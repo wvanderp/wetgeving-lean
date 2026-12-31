@@ -123,8 +123,9 @@ inductive Voorzaak where
 /-- Welke rechter over het verzoek oordeelt. -/
 @[artikel "1:378" 3, artikel "1:431" 4, artikel "1:432" 4, artikel "1:450" 4, artikel "1:451" 4]
 inductive Beschermingsrechter where
+  /-- De kantonrechter bij wie het verzoek zonder lopende voorziening thuishoort. -/
   | kantonrechter
-  /-- De rechter die over de opheffing van de curatele of bestuursopdracht kan beslissen. -/
+  /-- De rechter die over de opheffing van de curatele of bestuursopdracht kan beslissen. Bij een curatele is dat ook een kantonrechter (art. 1:389 lid 2), namelijk die van de curatele; bij een bestuursopdracht de rechtbank (art. 1:91). -/
   | rechterVanOpheffing (over : Voorzaak)
   /-- De rechter bij wie een zorgzaak aanhangig is. -/
   | zorgrechter (aanhangig : Option Zorgzaak)
@@ -145,7 +146,7 @@ def Beschermingsmaatregel.bevoegd (m : Beschermingsmaatregel) (lopend : Option V
   | .kantonrechter => m.voorgaand lopend == none
   | .rechterVanOpheffing v => m.voorgaand lopend == some v
 
-/-- **De rechter die over een zorgmachtiging beslist, kan meteen een mentor geven**, ook aan wie onder curatele staat. Zonder zorgzaak kan dan alleen de rechter die de curatele kan opheffen dat; een bestuursopdracht doet er alleen voor het bewind toe. -/
+/-- **De rechter die over een zorgmachtiging beslist, kan meteen een mentor geven**, ook aan wie onder curatele staat. Zonder zorgzaak kan dan alleen de (kanton)rechter die de curatele kan opheffen dat; een bestuursopdracht doet er alleen voor het bewind toe. -/
 theorem maatregel_rechter (m : Beschermingsmaatregel) (l : Option Voorzaak) (z : Zorgzaak) : m.bevoegd l (.zorgrechter (some z)) = true ∧ m.bevoegd l (.zorgrechter none) = false ∧
     Beschermingsmaatregel.mentorschap.bevoegd (some .curatele) .kantonrechter = false ∧ Beschermingsmaatregel.mentorschap.bevoegd (some .curatele) (.rechterVanOpheffing .curatele) = true ∧
     Beschermingsmaatregel.mentorschap.bevoegd (some .bestuursopdracht) .kantonrechter = true ∧ Beschermingsmaatregel.bewind.bevoegd (some .bestuursopdracht) .kantonrechter = false := by
@@ -485,17 +486,22 @@ theorem benoemingsvolgorde_huisarts : let k : Benoemingskandidaten := { gewenst 
       Beschermingsmaatregel.bewind.benoemingsvolgorde { k with gewenst := some {} } = .doorBetrokkeneGewenst ∧
       Beschermingsmaatregel.bewind.benoemingsvolgorde { k with gewenst := some {}, redenenTegenWens := true } = .ouderKindBroerOfZus := by decide
 
-/-- Art. 1:383 lid 3, 1:435 lid 4 en 1:452 lid 4, derde zin: krijgt de betrokkene na de benoeming een echtgenoot, partner of levensgezel, dan kan "ieder van hen" vragen dat die in de plaats komt. De nieuwe partner moet benoembaar zijn; art. 1:383 lid 3 zegt nog eens dat hij niet zelf onder
-curatele mag staan. -/
+/-- Art. 1:383 lid 3, 1:435 lid 4 en 1:452 lid 4, derde zin: krijgt de betrokkene na de benoeming een echtgenoot, partner of levensgezel, dan kan "ieder van hen" vragen dat die in de plaats komt. De nieuwe partner moet benoembaar zijn (bij curatele ook met
+eigen geldproblemen, als de medecurator het vermogen beheert, lid 6); art. 1:383 lid 3 zegt nog eens dat hij niet zelf onder curatele mag staan. -/
 @[artikel "1:383" 3, artikel "1:435" 4, artikel "1:452" 4]
-def Beschermingsmaatregel.partnerInDePlaats (m : Beschermingsmaatregel) (verzoeker : Beschermingsverzoeker) (partnerSindsBenoeming : Bool) (partner : Beschermer) : Bool :=
-  partnerSindsBenoeming && (verzoeker == .betrokkene || verzoeker == .partner) && m.benoembaar partner
+def Beschermingsmaatregel.partnerInDePlaats (m : Beschermingsmaatregel) (verzoeker : Beschermingsverzoeker) (partnerSindsBenoeming : Bool) (partner : Beschermer) (medecuratorVoertBewind : Bool := false) : Bool :=
+  partnerSindsBenoeming && (verzoeker == .betrokkene || verzoeker == .partner) && m.benoembaar partner medecuratorVoertBewind
 
 /-- **Ook de betrokkene zelf kan na zijn huwelijk vragen om zijn man of vrouw als curator**; zijn zoon kan dat niet. -/
 theorem partnerInDePlaats_wie (m : Beschermingsmaatregel) (v : Verwantschap) : m.partnerInDePlaats .betrokkene true { naaste := true } = true ∧ m.partnerInDePlaats .partner true { naaste := true } = true ∧
     m.partnerInDePlaats (.bloedverwant v) true { naaste := true } = false ∧ m.partnerInDePlaats .betrokkene true { naaste := true, handelingsonbekwaam := true } = false ∧
     m.partnerInDePlaats .betrokkene false { naaste := true } = false := by
   refine ⟨?_, ?_, by simp [Beschermingsmaatregel.partnerInDePlaats], ?_, by simp [Beschermingsmaatregel.partnerInDePlaats]⟩ <;> cases m <;> decide
+
+/-- **Een failliete echtgenoot kan een van twee curatoren opvolgen als de ander het vermogen beheert**, anders niet, en bij een bewind nooit. -/
+theorem partnerInDePlaats_failliet : let p : Beschermer := { naaste := true, failliet := true }
+    Beschermingsmaatregel.curatele.partnerInDePlaats .partner true p true = true ∧ Beschermingsmaatregel.curatele.partnerInDePlaats .partner true p = false ∧
+      Beschermingsmaatregel.bewind.partnerInDePlaats .partner true p true = false := by decide
 
 /-- Art. 1:435 lid 2 en 1:452 lid 2: "zo nodig" een tijdelijke bewindvoerder of mentor. Bij curatele noemt de wet die niet; daar is er de provisionele bewindvoerder (art. 1:380). -/
 @[artikel "1:435" 2, artikel "1:452" 2]
@@ -637,7 +643,7 @@ def Beschermingsbeschikking.werktVanaf (b : Beschermingsbeschikking) : Dag := ma
   | .bewind | .mentorschap => b.meerderjarigOp.getD b.naVerzending
 
 /-- Vanaf wanneer de benoemde zijn taak heeft. Curator (art. 1:383 lid 11): de dag na verzending, zonder dat de beschikking een later tijdstip kan noemen; is hij voor de meerderjarigheid benoemd, dan als de curatele begint. Bewindvoerder en mentor (art. 1:435 lid 10 en 1:452 lid 10):
-de dag na verzending of een later genoemd tijdstip; over een minderjarige zeggen die leden niets. -/
+de dag na verzending of een later genoemd tijdstip; over een minderjarige zeggen die leden niets. Gekozen lezing: ook dan begint de taak de dag na verzending, al werkt de maatregel pas later. Andere lezing: de taak begint dan met de maatregel. -/
 @[artikel "1:383" 11, artikel "1:435" 10, artikel "1:452" 10]
 def Beschermingsbeschikking.taakVanaf (b : Beschermingsbeschikking) : Dag := match b.maatregel with
   | .curatele => if b.meerderjarigOp.any (b.uitgesproken < ·) then b.werktVanaf else b.verzonden + 1
@@ -650,9 +656,10 @@ theorem art1_383_gat (b : Beschermingsbeschikking) (c : b.maatregel = .curatele)
 /-- **Noemt de beschikking dag 30, dan begint de bewindvoerder of mentor op dag 30, maar de curator de dag na verzending.** -/
 theorem taakVanaf_later : [Beschermingsmaatregel.curatele, .bewind, .mentorschap].map (fun m => ({ maatregel := m, uitgesproken := 10, verzonden := 10, later := some 30 } : Beschermingsbeschikking).taakVanaf) = [11, 30, 30] := by decide
 
-/-- **Wordt de beschikking pas verzonden nadat de betrokkene achttien is, dan loopt het bewind al voordat de bewindvoerder begint.** De curator begint dan wel meteen. -/
-theorem werktVanaf_achttien : let b (m : Beschermingsmaatregel) : Beschermingsbeschikking := { maatregel := m, uitgesproken := 98, verzonden := 101, meerderjarigOp := some 100 }
-    [Beschermingsmaatregel.curatele, .bewind, .mentorschap].map (fun m => ((b m).werktVanaf, (b m).taakVanaf)) = [(100, 100), (100, 102), (100, 102)] := by decide
+/-- **Wordt een bewind of mentorschap ruim voor de achttiende verjaardag uitgesproken, dan is er al een bewindvoerder of mentor voordat de maatregel werkt.** Komt de beschikking pas na die verjaardag, dan is het andersom. De curator begint altijd met de curatele. -/
+theorem werktVanaf_achttien : let b (m : Beschermingsmaatregel) (u v : Dag) : Beschermingsbeschikking := { maatregel := m, uitgesproken := u, verzonden := v, meerderjarigOp := some 100 }
+    [Beschermingsmaatregel.curatele, .bewind, .mentorschap].map (fun m => ((b m 98 101).werktVanaf, (b m 98 101).taakVanaf)) = [(100, 100), (100, 102), (100, 102)] ∧
+      [Beschermingsmaatregel.curatele, .bewind, .mentorschap].map (fun m => ((b m 10 11).werktVanaf, (b m 10 11).taakVanaf)) = [(100, 100), (100, 12), (100, 12)] := by decide
 
 /-- Waardoor een curator, bewindvoerder of mentor ophoudt. -/
 @[artikel "1:385" 1, artikel "1:448" 1, artikel "1:461" 1]
@@ -670,7 +677,8 @@ inductive Taakeinde where
   deriving DecidableEq, Repr
 
 /-- Art. 1:448 lid 1 en 1:461 lid 1: faillissement, schuldsanering en eigen bewind beëindigen de taak van een bewindvoerder, niet die van een mentor; een mentorschap voor hemzelf alleen die van een mentor. Voor de curator noemt art. 1:385 geen van deze gronden: hij verliest zijn taak door
-ontslag. Dat zij door zijn dood eindigt, staat er ook niet, maar volgt uit de nazorg van zijn erfgenamen (art. 1:385 lid 1 onder d met 1:448 lid 3). -/
+ontslag. Dat zij door zijn dood eindigt, staat er ook niet, maar volgt uit de nazorg van zijn erfgenamen (art. 1:385 lid 1 onder d met 1:448 lid 3). Gekozen lezing: bij zijn faillissement, schuldsanering of curatele, die art. 1:448 lid 3 in dezelfde zin noemt, moet de kantonrechter hem
+eerst ontslaan, want anders dan een dode kan hij worden ontslagen; de nazorg rust dan op hemzelf. Andere lezing: ook daardoor eindigt zijn taak, en de nazorg rust op zijn eigen curator of bewindvoerder. -/
 @[artikel "1:385" 1, artikel "1:448" 1, artikel "1:461" 1]
 def Beschermingsmaatregel.taakEindigtDoor (m : Beschermingsmaatregel) (e : Taakeinde) : Bool := match e with
   | .eindeMaatregel | .ontslag | .overlijden => true
@@ -754,7 +762,7 @@ inductive Nazorgdrager where
   deriving DecidableEq, Repr
 
 /-- Art. 1:448 lid 3 (voor de curator via art. 1:385 lid 1 onder d) en 1:461 lid 3: wie de nazorg op zich neemt. Kan de gewezen vertegenwoordiger het niet meer, dan zijn erfgenamen of zijn eigen vertegenwoordiger, "indien zij van het bewind kennisdragen". Bij de mentor noemt de wet alleen
-zijn curator en mentor, niet zijn erfgenamen. `none`: op niemand, of zijn taak eindigt hierdoor niet. -/
+zijn curator en mentor, niet zijn erfgenamen. `none`: op niemand, of zijn taak eindigt hierdoor niet. Gekozen lezing: ook de bewindvoerder over zijn eigen goederen (lid 1 onder d) moet ervan weten, omdat "dit" voor hem geldt; andere lezing: die eis staat alleen in de zin over onderdeel c. -/
 @[artikel "1:385" 1, artikel "1:448" 3, artikel "1:461" 3]
 def Beschermingsmaatregel.nazorgDoor (m : Beschermingsmaatregel) (e : Taakeinde) (kennis : Bool) : Option Nazorgdrager :=
   let alsKennis (n : Nazorgdrager) := if kennis then some n else none
@@ -775,8 +783,9 @@ def Beschermingsmaatregel.nazorg (m : Beschermingsmaatregel) (e : Taakeinde) (ke
 theorem nazorg_overlijden (m : Beschermingsmaatregel) (e : Taakeinde) (k : Bool) : [Beschermingsmaatregel.curatele, .bewind, .mentorschap].map (·.nazorg .overlijden true false false) = [some .erfgenamen, some .erfgenamen, none] ∧
     m.nazorgDoor .overlijden false = none ∧ m.nazorg e k true false = none ∧ m.nazorg e k false true = none ∧ m.nazorg .ontslag k false false = some .gewezenBeschermer ∧
     Beschermingsmaatregel.bewind.nazorgDoor .schuldsanering true = some .saneringsbewindvoerder ∧ Beschermingsmaatregel.bewind.nazorgDoor .bewindOverEigenGoederen true = some .bewindvoerder ∧
+    Beschermingsmaatregel.bewind.nazorgDoor .bewindOverEigenGoederen false = none ∧ Beschermingsmaatregel.curatele.nazorgDoor .faillissement k = none ∧ Beschermingsmaatregel.curatele.nazorgDoor .ontslag k = some .gewezenBeschermer ∧
     Beschermingsmaatregel.mentorschap.nazorgDoor .mentorschapVoorHemzelf true = some .mentor ∧ Beschermingsmaatregel.mentorschap.nazorgDoor .onderCuratele true = some .curator := by
-  refine ⟨by decide, by cases m <;> rfl, rfl, rfl, by cases m <;> rfl, by decide, by decide, by decide, by decide⟩
+  refine ⟨by decide, by cases m <;> rfl, rfl, rfl, by cases m <;> rfl, by decide, by decide, by decide, rfl, rfl, by decide, by decide⟩
 
 /-- Een maatregel die is ingesteld. -/
 @[artikel "1:389" 1, artikel "1:449" 1, artikel "1:462" 1]
@@ -791,15 +800,18 @@ structure LopendeMaatregel where
   overleden : Option Dag := none
   /-- Een andere maatregel die ervoor in de plaats kwam, en wanneer. Eindigt een curatele zo, dan moet die uitspraak in kracht van gewijsde zijn (art. 1:389 lid 1 onder c). -/
   vervangenDoor : Option (Beschermingsmaatregel × Dag) := none
+  /-- Art. 1:384, 1:448 lid 4 en 1:461 lid 4: de dag van de uitspraak in hoger beroep of cassatie die de maatregel vernietigt en het verzoek alsnog afwijst. -/
+  vernietigd : Option Dag := none
   deriving DecidableEq, Repr
 
 /-- Art. 1:389 lid 1 c, 1:449 lid 1 en 1:462 lid 1: curatele eindigt als er bewind of mentorschap voor in de plaats komt; bewind en mentorschap eindigen door curatele. Bewind en mentorschap kunnen samen bestaan. -/
 @[artikel "1:389" 1, artikel "1:449" 1, artikel "1:462" 1]
 def Beschermingsmaatregel.verdringt (nieuw oud : Beschermingsmaatregel) : Bool := (nieuw == .curatele) != (oud == .curatele)
 
-@[artikel "1:389" 1, artikel "1:389" 2, artikel "1:449" 1, artikel "1:449" 2, artikel "1:462" 1, artikel "1:462" 2]
+/-- Loopt de maatregel op deze dag? Een vernietiging telt vanaf de dag van die uitspraak, zoals bij `art1_381_onderCuratele`; de taak van de vertegenwoordiger eindigt daags daarna (`art1_384_taakTot`). -/
+@[artikel "1:384", artikel "1:389" 1, artikel "1:389" 2, artikel "1:448" 4, artikel "1:449" 1, artikel "1:449" 2, artikel "1:461" 4, artikel "1:462" 1, artikel "1:462" 2]
 def LopendeMaatregel.looptOp (l : LopendeMaatregel) (op : Dag) : Bool :=
-  decide (l.vanaf ≤ op) && l.tot.all (fun t => decide (op < t)) && l.opgeheven.all (fun t => decide (op < t)) && l.overleden.all (fun t => decide (op < t)) &&
+  decide (l.vanaf ≤ op) && l.tot.all (fun t => decide (op < t)) && l.opgeheven.all (fun t => decide (op < t)) && l.overleden.all (fun t => decide (op < t)) && l.vernietigd.all (fun t => decide (op < t)) &&
     l.vervangenDoor.all fun (m, t) => !m.verdringt l.soort || decide (op < t)
 
 /-- **Curatele staat altijd alleen, bewind en mentorschap gaan samen.** -/
@@ -807,12 +819,17 @@ theorem maatregelen_samen (a b : Beschermingsmaatregel) : a.verdringt b = false 
 
 /-- Een `Curatele` als maatregel. -/
 @[artikel "1:381" 1, artikel "1:389" 1]
-def Curatele.alsMaatregel (c : Curatele) : LopendeMaatregel := { soort := .curatele, vanaf := art1_381_lid1_werktVanaf c, tot := c.tijdsduurTot, opgeheven := c.vervangenOfOpgeheven, vervangenDoor := none }
+def Curatele.alsMaatregel (c : Curatele) : LopendeMaatregel := { soort := .curatele, vanaf := art1_381_lid1_werktVanaf c, tot := c.tijdsduurTot, opgeheven := c.vervangenOfOpgeheven, vervangenDoor := none, vernietigd := c.vernietigd }
 
-/-- **Wie onder een lopende curatele staat, staat onder curatele voor het gezag en de vergunning**: zolang de curatele niet in hoger beroep is vernietigd, geven `looptOp` en `art1_381_onderCuratele` hetzelfde antwoord. -/
-theorem curatele_looptOp (c : Curatele) (h : c.vernietigd = none) (op : Dag) : c.alsMaatregel.looptOp op = art1_381_onderCuratele c op := by
-  simp [Curatele.alsMaatregel, LopendeMaatregel.looptOp, art1_381_onderCuratele, h]
+/-- **Wie onder een lopende curatele staat, staat onder curatele voor het gezag en de vergunning**: `looptOp` en `art1_381_onderCuratele` geven altijd hetzelfde antwoord, ook na een vernietiging in hoger beroep. -/
+theorem curatele_looptOp (c : Curatele) (op : Dag) : c.alsMaatregel.looptOp op = art1_381_onderCuratele c op := by
+  simp [Curatele.alsMaatregel, LopendeMaatregel.looptOp, art1_381_onderCuratele]
   rfl
+
+/-- **Vernietigt het hof een curatele, bewind of mentorschap, dan loopt de maatregel vanaf die dag niet meer**; de dag ervoor nog wel. -/
+theorem maatregel_vernietigd (l : LopendeMaatregel) (e op : Dag) (h : l.vernietigd = some e) (g : e ≤ op) (m : Beschermingsmaatregel) : l.looptOp op = false ∧
+    ({ soort := m, vanaf := 1, vernietigd := some 100 } : LopendeMaatregel).looptOp 99 = true ∧ ({ uitgesproken := 1, vernietigd := some 100 } : Curatele).alsMaatregel.looptOp 200 = false := by
+  refine ⟨by simp [LopendeMaatregel.looptOp, h, Nat.not_lt.2 g], by cases m <;> decide, by decide⟩
 
 /-- Art. 1:389 lid 2, 1:449 lid 2 en 1:462 lid 2: kan de kantonrechter opheffen? Als de maatregel niet meer nodig is of niet zinvol is gebleken, op verzoek van de vertegenwoordiger of van wie de maatregel kan vragen, of ambtshalve. -/
 @[artikel "1:389" 2, artikel "1:449" 2, artikel "1:462" 2]
@@ -832,31 +849,42 @@ theorem opheffen_wie (m : Beschermingsmaatregel) (g : Beschermingsgrond) (v : Ve
 /-- Een verzoek om verlenging. -/
 @[artikel "1:389" 3, artikel "1:449" 3, artikel "1:462" 3]
 structure Verlengingsverzoek where
+  maatregel : LopendeMaatregel
+  /-- De grond van de maatregel; die telt voor het college. -/
+  grond : Beschermingsgrond := .toestand
   door : Initiatief
-  /-- De maatregel is "voor een bepaalde tijdsduur" ingesteld. -/
-  bepaaldeTijd : Bool
   ingediend : Dag
   deriving DecidableEq, Repr
 
-/-- Art. 1:389 lid 3, 1:449 lid 3 en 1:462 lid 3: kan dit verzoek? Alleen bij een maatregel voor bepaalde tijd, van de vertegenwoordiger of van wie de maatregel kan vragen; ambtshalve verlengen kan niet. -/
+/-- Art. 1:389 lid 3, 1:449 lid 3 en 1:462 lid 3: kan dit verzoek? Alleen bij een maatregel "die voor een bepaalde tijdsduur is ingesteld" en die op de dag van het verzoek niet is geëindigd, want wat voorbij is valt niet te verlengen; van de vertegenwoordiger of van wie de maatregel
+kan vragen. Ambtshalve verlengen kan niet. -/
 @[artikel "1:389" 3, artikel "1:449" 3, artikel "1:462" 3]
-def Beschermingsmaatregel.verlengen (m : Beschermingsmaatregel) (g : Beschermingsgrond) (v : Verlengingsverzoek) : Bool := v.bepaaldeTijd && v.door != .ambtshalve && v.door.mag m g
+def Verlengingsverzoek.kan (v : Verlengingsverzoek) : Bool :=
+  v.maatregel.tot.isSome && v.maatregel.looptOp (max v.maatregel.vanaf v.ingediend) && v.door != .ambtshalve && v.door.mag v.maatregel.soort v.grond
 
 /-- Tweede zin: de kantonrechter beslist "binnen twee maanden na het indienen". -/
 @[artikel "1:389" 3, artikel "1:449" 3, artikel "1:462" 3]
-def Beschermingsmaatregel.verlengingBeslissenVoor (m : Beschermingsmaatregel) (g : Beschermingsgrond) (v : Verlengingsverzoek) : Option Dag :=
-  if m.verlengen g v then AlgemeneTermijnenwet.einddag v.ingediend (.maanden 2) else none
+def Verlengingsverzoek.beslissenVoor (v : Verlengingsverzoek) : Option Dag := if v.kan then AlgemeneTermijnenwet.einddag v.ingediend (.maanden 2) else none
 
 /-- Vierde zin: tegen de afwijzing staat geen hogere voorziening open, tegen een toewijzing wel; wordt die in hoger beroep vernietigd, dan geldt art. 1:384 (`art1_384_taakTot`). -/
 @[artikel "1:389" 3, artikel "1:449" 3, artikel "1:462" 3]
 def verlengingHogereVoorziening (toegewezen : Bool) : Bool := toegewezen
 
-/-- **Een buurman kan geen verlenging vragen, en een maatregel voor onbepaalde tijd valt niet te verlengen.** De bewindvoerder kan het wel, en de gemeente alleen bij schulden. -/
-theorem verlengen_wie (m : Beschermingsmaatregel) (g : Beschermingsgrond) (i : Initiatief) (v : Verwantschap) (d : Dag) : m.verlengen g ⟨i, false, d⟩ = false ∧ m.verlengen g ⟨.ambtshalve, true, d⟩ = false ∧
-    m.verlengen g ⟨.verzoeker (.aanverwant v), true, d⟩ = false ∧ m.verlengen g ⟨.beschermer, true, d⟩ = true ∧ Beschermingsmaatregel.bewind.verlengen .verkwistingOfSchulden ⟨.verzoeker .college, true, d⟩ = true ∧
-    Beschermingsmaatregel.bewind.verlengen .toestand ⟨.verzoeker .college, true, d⟩ = false ∧ verlengingHogereVoorziening false = false ∧
-    m.verlengingBeslissenVoor g ⟨.beschermer, false, d⟩ = none ∧ Beschermingsmaatregel.bewind.verlengingBeslissenVoor .toestand ⟨.beschermer, true, Datum.nr ⟨2024, 2, 9⟩⟩ = some (Datum.nr ⟨2024, 4, 9⟩) := by
-  refine ⟨rfl, rfl, by simp [Beschermingsmaatregel.verlengen, Initiatief.mag, Beschermingsmaatregel.magVerzoeken], rfl, rfl, rfl, rfl, rfl, by decide +kernel⟩
+/-- **Een schoonzoon kan geen verlenging vragen, en een maatregel voor onbepaalde tijd valt niet te verlengen.** De bewindvoerder kan het wel, en de gemeente alleen bij schulden. -/
+theorem verlengen_wie (l : LopendeMaatregel) (m : Beschermingsmaatregel) (g : Beschermingsgrond) (i : Initiatief) (v : Verwantschap) (d : Dag) :
+    ({ maatregel := { l with tot := none }, grond := g, door := i, ingediend := d } : Verlengingsverzoek).kan = false ∧ ({ maatregel := l, grond := g, door := .ambtshalve, ingediend := d } : Verlengingsverzoek).kan = false ∧
+      ({ maatregel := l, grond := g, door := .verzoeker (.aanverwant v), ingediend := d } : Verlengingsverzoek).kan = false ∧
+      (let z (m : Beschermingsmaatregel) (g : Beschermingsgrond) (i : Initiatief) : Verlengingsverzoek := { maatregel := { soort := m, vanaf := 1, tot := some 100 }, grond := g, door := i, ingediend := 50 }
+       (z m g .beschermer).kan = true ∧ (z .bewind .verkwistingOfSchulden (.verzoeker .college)).kan = true ∧ (z .bewind .toestand (.verzoeker .college)).kan = false) ∧ verlengingHogereVoorziening false = false := by
+  refine ⟨by simp [Verlengingsverzoek.kan], by simp [Verlengingsverzoek.kan], by simp [Verlengingsverzoek.kan, Initiatief.mag, Beschermingsmaatregel.magVerzoeken], ⟨by cases m <;> cases g <;> decide, by decide, by decide⟩, rfl⟩
+
+/-- **Is de maatregel afgelopen, dan is het te laat om verlenging te vragen**; op de laatste dag kan het nog. De kantonrechter heeft dan twee maanden. -/
+theorem verlengen_teLaat (v : Verlengingsverzoek) (e : Dag) (h : v.maatregel.tot = some e) (l : e ≤ v.ingediend) : v.kan = false ∧ v.beslissenVoor = none ∧
+    (let n (j m d : Nat) : Dag := Datum.nr ⟨j, m, d⟩
+     let z (op : Dag) : Verlengingsverzoek := { maatregel := { soort := .bewind, vanaf := n 2020 2 10, tot := some (n 2024 2 10) }, door := .beschermer, ingediend := op }
+     [(z (n 2024 2 9)).beslissenVoor, (z (n 2024 2 10)).beslissenVoor] = [some (n 2024 4 9), none]) := by
+  have k : v.kan = false := by simp [Verlengingsverzoek.kan, LopendeMaatregel.looptOp, h, Nat.not_lt.2 (Nat.le_trans l (Nat.le_max_right _ _))]
+  exact ⟨k, by simp [Verlengingsverzoek.beslissenVoor, k], by decide +kernel⟩
 
 /-- Wie tijdens een later vernietigde maatregel handelde. -/
 @[artikel "1:384"]
@@ -870,7 +898,8 @@ inductive HandelendeVoorVernietiging where
 @[artikel "1:384", artikel "1:389" 3, artikel "1:448" 4, artikel "1:449" 3, artikel "1:461" 4, artikel "1:462" 3]
 def art1_384_taakTot (vernietigd : Dag) (alsnogAfgewezen : Bool) : Option Dag := if alsnogAfgewezen then some (vernietigd + 1) else none
 
-/-- Tweede zin: wat de vertegenwoordiger intussen deed, of de betrokkene met zijn toestemming, blijft de betrokkene binden. `false`: art. 1:384 zegt het niet. Dat geldt ook voor wat hij zonder toestemming deed; of dat hem bindt, volgt uit zijn bekwaamheid nu de maatregel is vernietigd. -/
+/-- Tweede zin: wat de vertegenwoordiger intussen deed, of de betrokkene met zijn toestemming, blijft de betrokkene binden. `false`: art. 1:384 zegt het niet. Dat geldt ook voor wat hij zonder toestemming deed; of dat hem bindt, volgt uit zijn bekwaamheid of bevoegdheid op de dag van de handeling. In de gekozen lezing stond hij tot de
+vernietiging onder de maatregel (`maatregel_vernietigd`), zodat hij toen onbekwaam of onbevoegd was. Andere lezing: de vernietiging werkt terug, en alleen de handelingen van deze zin blijven zoals zij waren. -/
 @[artikel "1:384", artikel "1:389" 3, artikel "1:448" 4, artikel "1:449" 3, artikel "1:461" 4, artikel "1:462" 3]
 def art1_384_blijftBinden (door : HandelendeVoorVernietiging) (handeling vernietigd : Dag) (alsnogAfgewezen : Bool := true) : Bool :=
   door != .betrokkeneZonderToestemming && (art1_384_taakTot vernietigd alsnogAfgewezen).any (handeling < ·)

@@ -139,7 +139,10 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
   tweede zin regelt het omzetten vanuit het buitenland helemaal, en dan kan het voor hen hier niet.
 - **1:82**: de plicht om te verzorgen en op te voeden geldt ook voor een kind van een van beiden, als het tot het gezin behoort (`art1_82_83_wanneer`). Andere lezing: alleen voor hun eigen kinderen.
 - **1:88 lid 4**: een begunstiging in een verzekering die gebruikelijk en niet bovenmatig is, heeft geen toestemming nodig (`art1_88_lid4_begunstiging`). Andere lezing: elke begunstiging wel, hoe klein ook.
+- **1:88 lid 7**: woont de andere echtgenoot buiten Nederland, dan geldt 1:88 als het huwelijksvermogensstelsel Nederlands is (`art1_88_lid7_nederland`). Andere lezing: dan geldt het artikel helemaal niet.
 - **1:89 lid 1**: de drie jaar van 3:52 beginnen als de andere echtgenoot van de handeling hoort (`Beroep89.poging`). Andere lezing: bij de handeling zelf.
+- **1:91 lid 2**: heft de rechtbank de opdracht om te besturen op, dan bestuurt de ander meteen weer, tegenover iedereen (`Bestuursopdracht91.werkt`). Andere lezing: tegen wie dat niet wist pas veertien dagen na de
+  inschrijving, zoals bij de opdracht zelf.
 - **1:97 lid 1**: een goed op naam van beiden besturen zij gezamenlijk (`Gemeenschapsgoed97.gewoonBestuur`). Andere lezing: ieder van beiden is bevoegd.
 - **1:106**: de rechtbank moet de verlenging geven voordat de termijn afloopt (`art1_106_opTijd`). Andere lezing: het is genoeg dat er voor de afloop om is verzocht.
 - **1:134**: een erflater of gever kan verrekening van zijn erfenis of gift en de vruchten uitsluiten, maar niet van goederen die ervoor in de plaats zijn gekomen, want die noemt 1:133 lid 2 wel en 1:134 niet
@@ -160,14 +163,20 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:297 lid 3**: letterlijk gelezen.
 - **1:331a en 1:332a**: de grond van 1:255 is wel vereist, al noemen de artikelen die niet.
 - **1:377e lid 3**: ontzegging voor onbepaalde tijd telt als "twee jaar of meer".
+- **1:381 lid 4**: wie onder curatele staat en in de zorg niet bevoegd is, is onbekwaam (3:32), omdat 1:381 lid 4 niet naar 1:457 verwijst (`Curandushandeling.zorg`). Andere lezing: hij is alleen onbevoegd, zoals
+  onder mentorschap.
 - **1:382**: staat iemand om beide gronden onder curatele, dan gelden de strengere regels van de toestand (`bepalendeGrond`). Andere lezing: hij blijft bekwaam tot familierechtelijke handelingen, omdat hij ook
   wegens misbruik onder curatele staat.
 - **1:383 lid 3, 1:435 lid 4 en 1:452 lid 4**: kan de partner niet worden benoemd, dan heeft de naaste familie voorkeur (`benoemingsvolgorde_huisarts`). Andere lezing: dan heeft niemand voorkeur, omdat de zin
   over de partner wel van toepassing is.
 - **1:383 lid 7, 1:435 lid 7 en 1:452 lid 7**: bij "drie of meer personen" telt de nieuwe benoeming mee. Andere lezing: alleen wie al benoemd is.
-- **1:384**: tot de dag van de vernietiging staat iemand onder curatele (`art1_384_naVernietiging`). Andere lezing: de vernietiging werkt terug, behalve voor wat de curator deed of goedvond.
-- **1:385 lid 1**: de taak van de curator eindigt door zijn dood, al staat dat er niet; het volgt uit de nazorg door zijn erfgenamen (1:448 lid 3).
+- **1:384, 1:448 lid 4 en 1:461 lid 4**: tot de dag van de vernietiging loopt de maatregel (`art1_384_naVernietiging`, `maatregel_vernietigd`). Andere lezing: de vernietiging werkt terug,
+  behalve voor wat de curator, bewindvoerder of mentor deed of goedvond.
+- **1:385 lid 1**: de taak van de curator eindigt door zijn dood, al staat dat er niet; het volgt uit de nazorg door zijn erfgenamen (1:448 lid 3). Bij zijn faillissement, schuldsanering of
+  curatele moet de kantonrechter hem ontslaan en rust de nazorg op hemzelf (`nazorg_overlijden`). Andere lezing: ook dan eindigt zijn taak vanzelf en gaat de nazorg naar zijn eigen curator of bewindvoerder, die
+  1:448 lid 3 in dezelfde zin noemt.
 - **1:385 lid 2, 1:446a en 1:459 lid 3**: een feit van betekenis "terstond" melden is op dezelfde dag.
+- **1:389 lid 3, 1:449 lid 3 en 1:462 lid 3**: verlenging kan alleen worden gevraagd zolang de maatregel niet is afgelopen (`verlengen_teLaat`). Andere lezing: het lid noemt geen uiterste dag.
 - **1:397**: onderhoudsplichtigen dragen bij naar draagkracht; hoe zwaar hun verhouding tot de gerechtigde weegt, blijft een oordeel van de rechter. Binnen een rang van 1:400 zegt de wet niet hoe de rechter verdeelt.
 - **1:406 lid 2**: ook tegelijk met een gezagsbeslissing bepaalt de rechtbank het bedrag alleen op verzoek van de andere ouder of de voogd, omdat het lid spreekt van "het in het vorige lid bedoelde bedrag"
   (`art1_406_reeds`). Andere lezing: zij kan het dan ook ambtshalve.
@@ -176,6 +185,11 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
   vervalt met de plichten waar zij bij hoort.
 - **1:432a lid 4**: de bewindvoerder bericht het college over elk bewind zolang het artikel van toepassing is (`Gemeenteadvies.berichtVoor`). Andere lezing: alleen als de stukken naar het college moeten.
 - **1:434 lid 2 en 1:451 lid 5**: is het voor de meerderjarigheid uitgesproken, dan werkt het vanaf die dag, ook als de beschikking een later tijdstip noemt (`werktVanaf_achttien`). Andere lezing: dan vanaf dat tijdstip.
+- **1:435 lid 10 en 1:452 lid 10**: is de maatregel voor de meerderjarigheid uitgesproken, dan begint de taak van de bewindvoerder of mentor toch de dag na verzending (`werktVanaf_achttien`). Andere lezing: samen met
+  de maatregel, als de betrokkene achttien wordt.
+- **1:441 lid 3**: een doorlopende machtiging kan niet voor een verdeling, omdat het lid alleen "het vorige lid" noemt (`art1_441_schikkenTot`). Andere lezing: wel, omdat 1:441 lid 4 naar lid 2 verwijst.
+- **1:448 lid 3**: ook de bewindvoerder over de goederen van de gewezen bewindvoerder heeft alleen nazorg als hij van het bewind weet (`nazorg_overlijden`). Andere lezing: die eis geldt alleen voor de gevallen
+  van lid 1 onder c.
 - "Binnen een jaar na" een dag loopt tot en met dezelfde datum een jaar later. Voor "te rekenen vanaf de datum" geldt dat niet; zie 1:19k, 1:46 en 1:49.
 
 Open normen ("in het belang van het kind", "klemmende redenen", "gewichtige redenen") en feiten zijn invoer.

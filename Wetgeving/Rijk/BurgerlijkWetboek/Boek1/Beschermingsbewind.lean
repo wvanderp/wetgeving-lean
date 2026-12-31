@@ -302,10 +302,29 @@ def Goedkeuring.vanWie (rechthebbendeKanEnWil : Bool) : Goedkeuring := if rechth
 @[artikel "1:441" 2]
 def art1_441_mag (h : Bewindshandeling) (g : Option Goedkeuring) (rechthebbendeKanEnWil : Bool) : Bool := !h.toestemmingNodig || g == some (Goedkeuring.vanWie rechthebbendeKanEnWil)
 
+/-- Waarvoor een doorlopende machtiging geldt: soorten "handelingen als in het vorige lid bedoeld", dus lid 2 onder a tot en met f. Gekozen lezing: een verdeling (lid 4) hoort daar niet bij en vraagt telkens toestemming of machtiging. Andere lezing: wel, omdat lid 4 naar lid 2 verwijst. -/
+@[artikel "1:441" 3]
+inductive Machtigingssoort where
+  | beschikken
+  | aannemenMetLast
+  | lenenOfBorg
+  | onverdeeldAfspreken
+  /-- Schikken, zo nodig tot en met een bedrag dat de kantonrechter als voorwaarde stelt. -/
+  | schikken (hoogstens : Option Nat)
+  | aangewezen
+  deriving DecidableEq, Repr
+
+/-- Valt deze handeling onder die soort? -/
+@[artikel "1:441" 3]
+def Machtigingssoort.omvat : Machtigingssoort → Bewindshandeling → Bool
+  | .beschikken, .beschikken _ | .aannemenMetLast, .aannemenMetLast | .lenenOfBorg, .lenenOfBorg | .onverdeeldAfspreken, .onverdeeldAfspreken | .aangewezen, .aangewezen => true
+  | .schikken hoogstens, .schikken waarde _ => hoogstens.all (waarde ≤ ·)
+  | _, _ => false
+
 /-- Art. 1:441 lid 3: een doorlopende machtiging van de kantonrechter. -/
 @[artikel "1:441" 3]
 structure DoorlopendeMachtiging where
-  voor : List Bewindshandeling
+  voor : List Machtigingssoort
   vanaf : Dag
   /-- Aan de voorwaarden die de kantonrechter stelde, is voldaan. -/
   voorwaardenVervuld : Bool := true
@@ -315,7 +334,7 @@ structure DoorlopendeMachtiging where
 
 /-- Lid 3: dekt de doorlopende machtiging deze handeling op deze dag? -/
 @[artikel "1:441" 3]
-def DoorlopendeMachtiging.dekt (m : DoorlopendeMachtiging) (h : Bewindshandeling) (op : Dag) : Bool := m.voor.contains h && decide (m.vanaf ≤ op) && m.voorwaardenVervuld && m.ingetrokken.all (op < ·)
+def DoorlopendeMachtiging.dekt (m : DoorlopendeMachtiging) (h : Bewindshandeling) (op : Dag) : Bool := m.voor.any (·.omvat h) && decide (m.vanaf ≤ op) && m.voorwaardenVervuld && m.ingetrokken.all (op < ·)
 
 /-- Lid 1–3: is de bewindvoerder tot deze handeling bevoegd? Hij vertegenwoordigt de rechthebbende "in en buiten rechte" voor zijn taak en kan "alle handelingen verrichten die aan een goed bewind bijdragen" (`voorZijnTaak`); voor die van lid 2 heeft hij toestemming of een machtiging nodig. -/
 @[artikel "1:441" 1, artikel "1:441" 2, artikel "1:441" 3]
@@ -328,10 +347,20 @@ theorem art1_441_eerstRechthebbende : art1_441_mag (.beschikken false) (some .re
 
 /-- **Met een doorlopende machtiging hoeft de bewindvoerder niet elke keer terug naar de rechter**, tot die haar intrekt. Wat niet aan het bewind bijdraagt, mag hij nooit. -/
 theorem art1_441_doorlopend (h : Bewindshandeling) (g : Option Goedkeuring) (k : Bool) (op : Dag) (d : Option DoorlopendeMachtiging) : art1_441_bevoegd false h g k op d = false ∧
-    (let m : DoorlopendeMachtiging := { voor := [.beschikken false], vanaf := 10, ingetrokken := some 20 }
+    (let m : DoorlopendeMachtiging := { voor := [.beschikken], vanaf := 10, ingetrokken := some 20 }
      [art1_441_bevoegd true (.beschikken false) none true 9 (some m), art1_441_bevoegd true (.beschikken false) none true 19 (some m), art1_441_bevoegd true (.beschikken false) none true 20 (some m),
         art1_441_bevoegd true .lenenOfBorg none true 19 (some m), art1_441_bevoegd true (.beschikken false) none true 19 (some { m with voorwaardenVervuld := false })] = [false, true, false, false, false]) :=
   ⟨rfl, by decide⟩
+
+/-- **Mag de bewindvoerder doorlopend schikken tot € 1.000, dan ook voor € 900, maar niet voor € 1.001**; zonder grens voor elk bedrag. Verdelen mag hij met geen enkele doorlopende machtiging. -/
+theorem art1_441_schikkenTot (w : Nat) (r : Bool) (d : DoorlopendeMachtiging) (op : Dag) : let m (h : Option Nat) : DoorlopendeMachtiging := { voor := [.schikken h], vanaf := 10 }
+    (m (some 1000)).dekt (.schikken 900 false) 10 = true ∧ (m (some 1000)).dekt (.schikken 1001 false) 10 = false ∧ (m none).dekt (.schikken w r) 10 = true ∧ d.dekt .verdelen op = false := by
+  refine ⟨by decide, by decide, rfl, ?_⟩
+  have : d.voor.any (·.omvat .verdelen) = false := by
+    rw [List.any_eq_false]
+    intro x _
+    cases x <;> simp [Machtigingssoort.omvat]
+  simp [DoorlopendeMachtiging.dekt, this]
 
 /-- **Beleggen als gewone beheersdaad kan de bewindvoerder zonder toestemming, de voogd niet.** Art. 1:441 kent geen tegenhanger van art. 1:350 lid 2; het moet wel doelmatig zijn. Is de belegging meer dan een gewone beheersdaad, dan valt zij onder a en is er wel toestemming nodig. Voor
 de curator: `art1_386_beleggen`. -/
@@ -480,23 +509,53 @@ theorem art1_445_vrijstelling (j : Nat) (v : Rekeningvrijstelling) : art1_445_te
 @[artikel "1:445" 2]
 def art1_445_opnieuwVragen (bewindGeeindigd onredelijk : Bool) : Bool := bewindGeeindigd && !onredelijk
 
-/-- Art. 1:445 lid 5: de regels over de voogdijrekening (art. 1:358–1:377) gelden "voor het overige". Hier de verjaring van vorderingen over het bewind (art. 1:377): vijf jaar na het einde. -/
+/-- Art. 1:445 lid 5: het "aangaande de voogdijrekening" bepaalde geldt "voor het overige". Hier de verjaring van vorderingen over het bewind (art. 1:377): vijf jaar na de dag waarop de taak van deze bewindvoerder eindigt, ook als het bewind met een ander doorgaat, want art. 1:377
+rekent vanaf het einde van de voogdij "van laatstgenoemde", de voogd zelf. -/
 @[artikel "1:445" 5]
-def art1_445_vorderingVerjaard (eindeBewind op : Dag) : Bool := art1_377_verjaard eindeBewind op
+def art1_445_vorderingVerjaard (eindeTaak op : Dag) : Bool := art1_377_verjaard eindeTaak op
 
 /-- Art. 1:445 lid 5 met 1:375: een kwijting die de rechthebbende geeft voordat er rekening is afgelegd, is vernietigbaar. -/
 @[artikel "1:445" 5]
 def art1_445_kwijtingVernietigbaar (betreftBewind rekeningAfgelegd doorRechthebbende : Bool) : Bool := art1_375_vernietigbaar betreftBewind rekeningAfgelegd doorRechthebbende
+
+/-- **De termijn voor vorderingen loopt per bewindvoerder**: gaat het bewind door met een opvolger, dan verjaart de vordering op de eerste vijf jaar na diens vertrek. -/
+theorem art1_445_opvolger : let eersteWeg := Datum.nr ⟨2018, 2, 8⟩; let bewindVoorbij := Datum.nr ⟨2023, 1, 1⟩; let nu := Datum.nr ⟨2024, 2, 9⟩
+    art1_445_vorderingVerjaard eersteWeg nu = true ∧ art1_445_vorderingVerjaard bewindVoorbij nu = false := by decide +kernel
 
 /-- **Wie weer voor zichzelf zorgt, kan alsnog uitleg vragen over de jaren onder bewind**, ook over een rekening die de rechter goedkeurde. Zijn vordering verjaart na vijf jaar. -/
 theorem art1_445_achteraf (o : Bool) : art1_445_opnieuwVragen true false = true ∧ art1_445_opnieuwVragen false o = false ∧ art1_445_opnieuwVragen true true = false ∧ art1_445_kwijtingVernietigbaar true false true = true ∧
     art1_445_vorderingVerjaard (Datum.nr ⟨2018, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) = true ∧ art1_445_vorderingVerjaard (Datum.nr ⟨2020, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) = false := by
   refine ⟨rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel⟩
 
-/-- Art. 1:446 lid 1 en 3: wat bij de periodieke rekening wordt uitgekeerd: de netto-opbrengst na aftrek van de beloning. Gaat de rekening naar de kantonrechter (`art1_445_aanKantonrechter`), dan blijft de opbrengst onder het bewind tot de rechthebbende haar kan ontvangen of vaststaat wie hij
-is. In beide gevallen kan de kantonrechter anders bepalen. In hele euro's. -/
+/-- Art. 1:445 lid 5 met 1:358: mag de bewindvoerder deze uitgave in rekening brengen? Loon alleen als het hem volgens art. 1:447 toekomt (`toegekend`). -/
+@[artikel "1:445" 5]
+def art1_445_uitgaveMag (u : Voogduitgave) : Bool := u.mag
+
+/-- Art. 1:445 lid 5 met 1:359 lid 3: legt een van twee bewindvoerders de rekening alleen over, dan heeft de ander twee maanden voor bezwaren. -/
+@[artikel "1:445" 5]
+def art1_445_bezwaarTot (afschriftOntvangen : Dag) : Option Dag := art1_359_bezwaarTot afschriftOntvangen
+
+/-- Art. 1:445 lid 5 met 1:360 lid 3 en 1:362: kunnen de kosten van een onderzoek door deskundigen en de schade die uit de rekening blijkt voor de bewindvoerder komen? -/
+@[artikel "1:445" 5]
+def art1_445_kostenVoorBewindvoerder (slechtBewind : Bool) : Bool := art1_360_kostenVoorVoogd slechtBewind
+
+/-- Art. 1:445 lid 5 met 1:372: wie de kosten van de eindrekening draagt. `.minderjarige` is hier de rechthebbende. Of diens ouders ook bij een meerderjarige aan de beurt komen, zegt de wet niet; de volgorde is letterlijk overgenomen. -/
+@[artikel "1:445" 5]
+def art1_445_rekeningkosten (verhaalbaarOpRechthebbende verhaalbaarOpOuders : Bool) : Kostendrager := art1_372_kosten verhaalbaarOpRechthebbende verhaalbaarOpOuders
+
+/-- Art. 1:445 lid 5 met 1:376: draagt wat de rechthebbende de bewindvoerder schuldig blijft rente? -/
+@[artikel "1:445" 5]
+def art1_445_rente (rekeningGesloten inVerzuim : Bool) : Bool := art1_376_rente rekeningGesloten inVerzuim
+
+/-- **Een voorschot van de bewindvoerder kost de rechthebbende geen rente zolang de rekening niet is gesloten**, en loon dat hem niet toekomt mag hij niet boeken. De kosten van de eindrekening draagt eerst de rechthebbende; die van een onderzoek kunnen bij slecht bewind voor de bewindvoerder zijn. -/
+theorem art1_445_overig (v o : Bool) : art1_445_rente false v = false ∧ art1_445_rente true true = true ∧ art1_445_uitgaveMag (.loon false) = false ∧ art1_445_uitgaveMag .verantwoord = true ∧ art1_445_rekeningkosten true o = .minderjarige ∧
+    art1_445_kostenVoorBewindvoerder true = true ∧ art1_445_kostenVoorBewindvoerder false = false ∧ art1_445_bezwaarTot (Datum.nr ⟨2024, 2, 9⟩) = some (Datum.nr ⟨2024, 4, 9⟩) := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, by decide +kernel⟩
+
+/-- Art. 1:446 lid 1 en 3: wat bij de periodieke rekening wordt uitgekeerd: de netto-opbrengst na aftrek van de beloning. Gaat de rekening naar de kantonrechter (`art1_445_aanKantonrechter`), dan blijft de opbrengst onder het bewind "totdat" de rechthebbende haar kan ontvangen of vaststaat wie hij
+is (`beletselVoorbij`). In beide gevallen kan de kantonrechter anders bepalen. In hele euro's. -/
 @[artikel "1:446" 1, artikel "1:446" 3]
-def art1_446_uitkering (nettoVruchten beloning : Nat) (aanKantonrechter : Bool := false) (andersBepaald : Option Nat := none) : Nat := andersBepaald.getD (if aanKantonrechter then 0 else nettoVruchten - beloning)
+def art1_446_uitkering (nettoVruchten beloning : Nat) (aanKantonrechter : Bool := false) (andersBepaald : Option Nat := none) (beletselVoorbij : Bool := false) : Nat := andersBepaald.getD (if aanKantonrechter && !beletselVoorbij then 0 else nettoVruchten - beloning)
 
 /-- **Is de rechthebbende dement, dan blijft de rente onder het bewind**, tenzij de kantonrechter anders bepaalt. Kan hij de rekening wel opnemen, dan krijgt hij haar, min de beloning die de regeling toelaat. -/
 theorem art1_446_dement (b : Nat) : art1_446_uitkering 1000 200 (art1_445_aanKantonrechter false true) = 0 ∧ art1_446_uitkering 1000 200 (art1_445_aanKantonrechter true false) = 0 ∧
@@ -508,14 +567,18 @@ theorem art1_446_dement (b : Nat) : art1_446_uitkering 1000 200 (art1_445_aanKan
 def art1_446_dagen (rekeningen : List Dag) (verzoekVanRechthebbende : Bool) (vastgesteld : Option (List Dag)) : List Dag := if verzoekVanRechthebbende then vastgesteld.getD rekeningen else rekeningen
 
 /-- Art. 1:446 lid 2 en 3: aan wie de bewindvoerder bij zijn eindrekening nu alle goederen afdraagt: aan wie na hem het beheer heeft (`na`). `none`: nog niet, omdat hij de afdracht opschort tot zijn saldo is betaald, of omdat de rekening naar de kantonrechter gaat; dan houdt hij ze onder zijn
-bewind, tenzij de kantonrechter anders bepaalt. -/
+bewind, tenzij de kantonrechter anders bepaalt, "totdat" de rechthebbende ze kan ontvangen of vaststaat wie hij is (`beletselVoorbij`). -/
 @[artikel "1:446" 2, artikel "1:446" 3]
-def art1_446_afdragenAan (na : Option Bewindspartij) (openstaandSaldo : Nat) (schortOp aanKantonrechter rechterBepaaltAnders : Bool) : Option Bewindspartij :=
-  if (schortOp && openstaandSaldo != 0) || (aanKantonrechter && !rechterBepaaltAnders) then none else na
+def art1_446_afdragenAan (na : Option Bewindspartij) (openstaandSaldo : Nat) (schortOp aanKantonrechter rechterBepaaltAnders : Bool) (beletselVoorbij : Bool := false) : Option Bewindspartij :=
+  if (schortOp && openstaandSaldo != 0) || (aanKantonrechter && !rechterBepaaltAnders && !beletselVoorbij) then none else na
 
 /-- **De bewindvoerder mag de goederen vasthouden tot zijn rekening is betaald**, maar niet als hij niets te goed heeft. Een maandelijkse uitkering kan alleen de rechthebbende vragen. -/
 theorem art1_446_afdracht (n : Option Bewindspartij) (s : Nat) (o r : Bool) (d m : List Dag) : art1_446_afdragenAan n (s + 1) true false r = none ∧ art1_446_afdragenAan n 0 true false r = n ∧ art1_446_afdragenAan n s o true false = none ∧
     art1_446_afdragenAan n s false false r = n ∧ art1_446_dagen d true (some m) = m ∧ art1_446_dagen d false (some m) = d := by simp [art1_446_afdragenAan, art1_446_dagen]
+
+/-- **Knapt de rechthebbende op nadat de rekening naar de kantonrechter ging, dan krijgt hij de opbrengst en zijn goederen alsnog**; tot dan blijven zij onder het bewind. Een onbetaald saldo mag de bewindvoerder ook dan nog afwachten. -/
+theorem art1_446_hersteld (v b s : Nat) (n : Option Bewindspartij) (r : Bool) : art1_446_uitkering v b true none true = v - b ∧ art1_446_uitkering v b true = 0 ∧ art1_446_afdragenAan n s false true r true = n ∧ art1_446_afdragenAan n s false true false = none ∧
+    art1_446_afdragenAan n (s + 1) true true r true = none := by simp [art1_446_uitkering, art1_446_afdragenAan]
 
 /-- Wat de kantonrechter kan doen als hij de vertegenwoordiger om een van deze redenen ontslaat. -/
 @[artikel "1:448" 5]

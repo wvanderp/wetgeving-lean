@@ -120,14 +120,24 @@ theorem art1_453a_wie (v : Verwantschap) (b : Bool) (d : Initiatief) : art1_453a
     art1_453a_kan false b d = false := by
   refine ⟨by simp [art1_453a_kan, Initiatief.mag, Beschermingsmaatregel.magVerzoeken], rfl, rfl, rfl⟩
 
-/-- Art. 1:453a lid 1 met 1:246: is iemand op deze dag onbevoegd tot het gezag, ook gelet op zijn mentorschap? `maatregelen`: met de beslissing van de rechter over art. 1:246. -/
+/-- Art. 1:453a lid 1 met 1:246: is iemand op deze dag onbevoegd tot het gezag, ook gelet op zijn mentorschap? `maatregelen`: met de beslissing van de rechter over art. 1:246. `stoornis` en `tijdelijk`: zijn geestvermogens maken gezag onmogelijk, en of
+dat tijdelijk is; een blijvende stoornis maakt hem al volgens art. 1:246 zelf onbevoegd, zonder die beslissing. -/
 @[artikel "1:453a" 1]
-def art1_453a_onbevoegd (geboren op : Datum) (maatregelen : List (LopendeMaatregel × Bool)) (curatelen : List Curatele := []) : Bool :=
-  art1_246_onbevoegd geboren op curatelen || maatregelen.any fun (l, verklaard) => l.looptOp op.nr && onbevoegdTotGezagDoor l.soort verklaard
+def art1_453a_onbevoegd (geboren op : Datum) (maatregelen : List (LopendeMaatregel × Bool)) (stoornis tijdelijk : Bool) (curatelen : List Curatele := []) : Bool :=
+  art1_246_onbevoegd geboren op curatelen (stoornis := stoornis) (tijdelijk := tijdelijk) || maatregelen.any fun (l, verklaard) => l.looptOp op.nr && onbevoegdTotGezagDoor l.soort verklaard
 
 /-- **Met een verklaring van de rechter kan een ouder onder mentorschap het gezag niet uitoefenen, zolang het mentorschap loopt.** Zonder die verklaring geldt alleen art. 1:246 zelf. -/
 theorem art1_453a_mentorschap : let m : LopendeMaatregel := { soort := .mentorschap, vanaf := Datum.nr ⟨2024, 1, 1⟩, tot := some (Datum.nr ⟨2025, 1, 1⟩) }
-    art1_453a_onbevoegd ⟨1990, 1, 1⟩ ⟨2024, 2, 9⟩ [(m, true)] = true ∧ art1_453a_onbevoegd ⟨1990, 1, 1⟩ ⟨2024, 2, 9⟩ [(m, false)] = false ∧ art1_453a_onbevoegd ⟨1990, 1, 1⟩ ⟨2025, 1, 1⟩ [(m, true)] = false := by decide +kernel
+    art1_453a_onbevoegd ⟨1990, 1, 1⟩ ⟨2024, 2, 9⟩ [(m, true)] false false = true ∧ art1_453a_onbevoegd ⟨1990, 1, 1⟩ ⟨2024, 2, 9⟩ [(m, false)] false false = false ∧
+      art1_453a_onbevoegd ⟨1990, 1, 1⟩ ⟨2025, 1, 1⟩ [(m, true)] false false = false := by decide +kernel
+
+/-- **Kan een ouder door een blijvende stoornis het gezag niet uitoefenen, dan is hij onbevoegd, ook als de rechter bij het mentorschap niets over het gezag zei**; is de stoornis tijdelijk, dan niet. Is zijn curatele in hoger beroep vernietigd, dan telt die niet meer mee. -/
+theorem art1_453a_stoornis (g op : Datum) (l : List (LopendeMaatregel × Bool)) (c : List Curatele) : art1_453a_onbevoegd g op l true false c = true ∧
+    (let m : LopendeMaatregel := { soort := .mentorschap, vanaf := Datum.nr ⟨2024, 1, 1⟩ }
+     let c : Curatele := { uitgesproken := Datum.nr ⟨2024, 1, 1⟩, vernietigd := some (Datum.nr ⟨2024, 2, 1⟩) }
+     art1_453a_onbevoegd ⟨1990, 1, 1⟩ ⟨2024, 2, 9⟩ [(m, false)] true true = false ∧ art1_453a_onbevoegd ⟨1990, 1, 1⟩ ⟨2024, 2, 9⟩ [(c.alsMaatregel, false)] false false [c] = false ∧
+       art1_453a_onbevoegd ⟨1990, 1, 1⟩ ⟨2024, 1, 31⟩ [(c.alsMaatregel, false)] false false = true) := by
+  refine ⟨by simp [art1_453a_onbevoegd, art1_246_onbevoegd], by decide +kernel⟩
 
 /-- Wat de mentor tegenover de betrokkene moet. -/
 @[artikel "1:454" 1, artikel "1:381" 4]
