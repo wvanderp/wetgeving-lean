@@ -404,14 +404,19 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **7:305 leent zijn grond van art. 13 Woningwet, dat nu alleen over het onderhoudsplan gaat**; isolatie en ketels passen daar slecht bij.
 - Redactie: 7:268 lid 2 "in elk zolang" en "duurzame gemeenschappelijk huishouding"; 7:269 lid 2 "een behoorlijk nakoming"; 7:271 lid 4 "in gevolge"; 7:296 lid 4 begint bij onderdeel c; 7:300 lid 1 "de oorspronkelijk duur"; 7:308 lid 3 mist de punt.
 
-
 ### Vaststelling (titel 15)
 
 - **7:908 lid 2 en 3 verwijzen naar de persoon "onder f" van 7:907 lid 2; die staat onder g.** Onder f staat de wijze waarop de vergoeding wordt vastgesteld en kan worden verkregen. De naam en de woonplaats van degene aan wie de mededeling kan worden gedaan, staan onder g. Wij lezen de verwijzing als een naar onder g (`art7_908_lid2_stel` en `art7_908_lid3_stel`, met `verkeerdeVerwijzing`). Letterlijk genomen is er onder f geen persoon om de mededeling aan te richten.
+- Redactie: 7:907 lid 8 "op hun rustende verbintenissen"; 7:909 lid 5 "een van dan de in de eerste zin afwijkende wijze van vermindering".
 
 ### Pacht (titel 5)
 
 - **Schrijffout in 7:340 lid 2.** Er staat "krachten artikel 351" in plaats van "krachtens". De betekenis verandert niet.
+- Redactie: 7:314 "degenen die duurzaam als eigen kind is onderhouden"; 7:319 lid 5 "is toegedeeld heeft gekregen".
+
+### Agentuur (titel 7, afdeling 4)
+
+- Redactie: 7:428 lid 2 "waarop de de Wet op het financieel toezicht".
 
 ### Huwelijk: voltrekking en erkenning (titel 3, afdeling 1)
 
