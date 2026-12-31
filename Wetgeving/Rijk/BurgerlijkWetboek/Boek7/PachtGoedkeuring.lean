@@ -31,8 +31,9 @@ geen map in Lean, dus er is hier geen `vereist` naar gelegd.
   vergoeding onder 7:389 lid 2 onder c is geen pachtprijs. Lid 2: zij kan niet hoger zijn dan de pachtprijs van een door
   de grondkamer goedgekeurde overeenkomst. Lid 3: de AMvB over de hoogst toelaatbare vergoeding. Onderdeel a van 7:319 lid 1
   noemt "393" zonder lid; de grens komt uit lid 3.
-- 7:325 (de duur, volgende afdeling): `art7_322_lid1_gevolg` en `art7_322_lid2_eerder` verwijzen er in de docstring naar.
-  Zodra titel 5 afdeling 4 er is, koppelt die afdeling dat met een rekenregel, geen `vereist` binnen het BW.
+- 7:325 (de duur) staat in `PachtDuur.lean`, met de ingang van 7:322 lid 1. De grens van 7:327 staat in `PachtPrijs.lean`.
+- 7:395 tot en met 7:397 (afdeling 12, nog zonder regel) sluiten deze artikelen geheel of deels uit voor bepaalde pacht van los
+  land, zoals land van ten hoogste één hectare. De regels hier gelden voor gewone pacht.
 - 7:389 lid 2 noemt 7:319 lid 1 onder b (bepaalde natuurverplichtingen gelden niet als buitensporig). Dat hoort bij 7:389;
   hier is onderdeel b de invoer zonder die uitzondering.
 - Gecontroleerd op de tekst: 7:296 e.v. komt in 7:319 niet voor.
@@ -41,12 +42,11 @@ geen map in Lean, dus er is hier geen `vereist` naar gelegd.
 (lezing 13); voor de wijziging en de beëindiging is het `none`. De bevoegdheid van 7:324 lid 4 geldt alleen voor de
 ontwerp-pachtovereenkomst; voor de wijziging en de beëindiging is niets geregeld (`none`).
 
-**Lezingen.** Elke keuze die de tekst open laat, staat hier met de andere lezing erbij. Nummers 1, 8, 10, 12 en 13 zijn
+**Lezingen.** Elke keuze die de tekst open laat, staat hier met de andere lezing erbij. Nummers 8, 10 en 13 zijn
 twijfelgevallen.
-1. *7:319 lid 1 onder e, 1° t/m 3° (twijfel):* de tekst zegt "onder meer" en "bevoegd ... aan te merken". Wij nemen elk van
-   de gevallen 1° t/m 3° als schadelijk, dus als weigeringsgrond; lid 3 en lid 5 halen alleen die gevallen eraf, niet het
-   algemene oordeel. Andere lezing: de opsomming is alleen een bevoegdheid om het open oordeel te vormen. Dan zijn 1° t/m 3°
-   alleen invoer voor `schaadtAlgemeneBelangen`, en vervallen de uitzonderingen daarop.
+1. *7:319 lid 1 onder e, 1° t/m 3°:* de grondkamer is "onder meer bevoegd als schadelijk ... aan te merken". Een geval van 1° t/m 3° is dus
+   pas een weigeringsgrond als zij het zo aanmerkt (`aangemerktAlsSchadelijk`, invoer). Lid 3 en lid 5 nemen alleen die bevoegdheid
+   weg, niet het algemene oordeel. Andere lezing: elk geval van 1° t/m 3° is vanzelf schadelijk.
 2. *7:319 lid 2:* de grondkamer "kan" goedkeuren; dat is een bevoegdheid, geen plicht. Wij houden de weigering staan tot de
    grondkamer die bevoegdheid gebruikt (`verleend`), en alleen waar de voorwaarden gelden. De voorwaarde is "bijzondere
    omstandigheden", en daarnaast dat weigering onredelijk zou zijn of zou indruisen tegen het landbouwbelang; die "of" lezen
@@ -54,40 +54,35 @@ twijfelgevallen.
 3. *7:319 lid 3:* de tekst noemt "onder c en onder e met betrekking tot 1°, 2° en 3°". Wij lezen dat als: c helemaal, en e
    alleen voor 1° t/m 3°. Onderdeel d noemt lid 3 niet, dus blijft d staan. Andere lezing: ook d. (c heeft geen 1° t/m 3°;
    dat is een drafting-kwestie, geen tikfout.)
-4. *7:319 lid 3, verwantschap (beperking):* verwantschap is `Verwantschap.rechteLijn`, zonder zijlijn; bloedverwantschap in de
-   rechte lijn telt. Aanverwantschap (art. 1:3 lid 2: aanverwantschap in dezelfde graad als de bloedverwantschap van de
-   andere echtgenoot of partner) is niet gemodelleerd, want `Verwantschap` kent alleen de bloedgraad. Aanverwanten vallen dus
-   buiten de stelling `art7_319_lid3_naastenZonderAanverwant`. Uitbreiden is open.
+4. *7:319 lid 3, "bloed- of aanverwanten in de rechte lijn":* een aanverwant staat in dezelfde lijn als de echtgenoot of partner aan
+   wiens kant hij familie is (art. 1:3 lid 2). Beide zijn een `Verwantschap` met de toets `rechteLijn`.
 5. *7:319 lid 1 onder a:* "hoger dan" is strikt. De verdere inhoud is invoer; de tekst zegt niet hoe die in een bedrag
    wordt omgerekend.
-6. *7:319 lid 6:* "de wet" is breder dan titel 5; daarom is `strijdigMetDeWet` apart van onderdeel f.
+6. *7:319 lid 6:* "de wet" is breder dan titel 5; daarom is `strijdigMetDeWet` apart van onderdeel f. Strijd met een andere wet
+   is geen weigeringsgrond: lid 1 zegt "keurt ... goed, tenzij" a t/m f. Het beding blijft wel ongeldig, ook na de goedkeuring.
 7. *7:321 lid 3 en 7:322 lid 1:* "niet voldaan aan 321 lid 1" lezen wij als: geen van de partijen heeft tijdig ingezonden; de
    eerste inzending telt. Andere lezing: per partij.
 8. *7:323 lid 1 (twijfel):* de tekst zegt "aan een overeenkomst tot wijziging of – voorzover die niet reeds feitelijk is
    uitgevoerd – aan een overeenkomst tot beëindiging". Wij lezen de voorwaarde alleen bij de beëindiging. Andere lezing: zij
    geldt ook voor de wijziging; dan valt een wijziging die feitelijk is uitgevoerd vrij.
-9. *7:323 lid 2:* "later dan overeengekomen" is strikt; "uiterlijk op het tijdstip van inzending" is inbegrepen.
+9. *7:323 lid 2:* "later dan overeengekomen" is strikt; "uiterlijk op het tijdstip van inzending" is inbegrepen. "De overeenkomst" is
+   die van lid 1, dus de wijziging of de beëindiging; voor de pachtovereenkomst regelt 7:322 de ingang van de duur. Andere lezing: ook
+   de pachtovereenkomst.
 10. *7:324 lid 2 (twijfel):* de grondkamer "kan haar goedkeuring afhankelijk stellen van wijzigingen"; dat is discretionair.
    Lean maakt er een vaste uitkomst van: de voorwaarden zijn de weigeringsgronden van 7:319 (`art7_324_lid2_voorwaarden`).
    Andere lezing: de grondkamer kiest zelf welke wijzigingen zij vraagt; de Lean-uitkomst is dan een bovengrens. Lid 2 noemt
    7:319 leden 1 t/m 5, niet lid 7; of dat bedoeld is, is niet nagegaan.
-11. *7:324 lid 3:* "nadat" is strikt; "binnen twee maanden" is inbegrepen.
-12. *7:319 lid 6 (keuze, twijfel):* lid 6 zegt dat op de goedkeuring geen beroep kan worden gedaan voor de geldigheid van een
-   bepaling die in strijd met de wet is. Wij kiezen: strijd met de wet is een weigeringsgrond voor alle drie de handelingen
-   (`Onderdeel319.wet`, in `art7_319_lid1_keurtGoed`). Dan toetsen de pachtovereenkomst, de wijziging en de beëindiging
-   hetzelfde; lid 7 past dat toe op de wijziging en de beëindiging. Andere lezing: lid 6 zegt alleen dat zo'n bepaling
-   ongeldig blijft en de goedkeuring daar niets aan verandert; dan hoort `wet` niet bij de weigeringsgronden, en vervalt de
-   wetstoets uit lid 7. De tekst geeft het gevolg voor de goedkeuring zelf niet expliciet, dus deze keuze is de onzekerste.
+11. *7:321 en 7:324 lid 3:* "binnen twee maanden, nadat": een inzending op de dag zelf telt, en de laatste dag ook.
+12. *7:322 lid 1, "niet is voldaan":* de termijn van 7:321 moet voorbij zijn. Tot die dag is er nog niets verzuimd, ook als niemand
+   heeft ingezonden (`peil`).
 13. *7:322 lid 1 voor de wijziging (keuze):* lid 1 spreekt van "de pachtovereenkomst" die voor onbepaalde tijd geldt en niet
    opzegbaar is. Wij passen het gevolg alleen op de pachtovereenkomst toe (`aangaan`); voor de wijziging en de beëindiging
    is het `none`. Andere lezing: het gevolg geldt ook voor de wijziging, zodat de gewijzigde overeenkomst voor onbepaalde
    tijd geldt zonder betalingsvordering. Dat staat niet in de tekst, want de wijziging is niet de pachtovereenkomst.
 
 **Beperkingen van de stellingen.**
-- *7:319 lid 4:* `art7_319_lid4_persoonTelt` is `rfl`. Hij bewijst alleen dat de functie voor onderdeel e het veld
-  `persoonPachterGoed` niet leest. Onderdeel e (1° en 3°) gaat over de ondernemer en het gebruik van het land; de invoervelden
-  kunnen lid 4 niet afdwingen. Of het oordeel over e de pachter indirect meeneemt, ligt bij de aanroeper.
-- *Aanverwantschap:* zie lezing 4.
+- *7:319 lid 4:* `art7_319_lid4_persoonTeltNiet` bewijst alleen dat de functie voor onderdeel e het veld `persoonPachterGoed` niet
+  leest. Of het oordeel over e de pachter indirect meeneemt, ligt bij de aanroeper.
 
 **Invoer (open normen en feiten).** De open normen buitensporig (b), ondoelmatig (c), minder doelmatig (d), schade aan de
 algemene belangen en de 1°–3°-feiten (e), strijdigheid met titel 5 (f) en met de wet (lid 6), bijzondere omstandigheden,
@@ -127,6 +122,8 @@ structure Goedkeuringsvraag where
   bedrijfsgrootteBestaand : Nat := 0
   /-- Art. 7:319 lid 1 onder e: de overeenkomst zou algemene belangen van de landbouw schaden. -/
   schaadtAlgemeneBelangen : Bool := false
+  /-- Art. 7:319 lid 1 onder e: de grondkamer gebruikt haar bevoegdheid om een geval van 1° t/m 3° als schadelijk "aan te merken". -/
+  aangemerktAlsSchadelijk : Bool := false
   /-- Art. 7:319 lid 1 onder e, 1°: een zo geringe bedrijfsgrootte dat de ondernemer zijn volledige arbeidskracht op het
   bedrijf niet productief kan maken. -/
   arbeidskrachtOnbenut : Bool := false
@@ -151,8 +148,10 @@ structure Goedkeuringsvraag where
   verpachterVerantwoordeBedrijfsvoering : Bool := false
   /-- Art. 7:319 lid 3: de overeenkomst is met een echtgenoot of geregistreerde partner. -/
   echtOfGeregistreerdPartner : Bool := false
-  /-- Art. 7:319 lid 3: de bloedverwantschap tussen de partijen (art. 1:3 lid 1); `none` is geen band. Aanverwantschap (lid 2) is hier niet gemodelleerd. -/
+  /-- Art. 7:319 lid 3: de bloedverwantschap tussen de partijen (art. 1:3 lid 1); `none` is geen band. -/
   verwantschap : Option Verwantschap := none
+  /-- Art. 7:319 lid 3: de aanverwantschap tussen de partijen (art. 1:3 lid 2), bijvoorbeeld met een schoonzoon; `none` is geen band. -/
+  aanverwantschap : Option Verwantschap := none
   /-- Art. 7:319 lid 3: de pachter is een pleegkind, eerste kenmerk (art. 7:314: duurzaam). -/
   pleegDuurzaam : Bool := false
   /-- Art. 7:319 lid 3: de pachter is een pleegkind, tweede kenmerk (art. 7:314: onderhouden). -/
@@ -161,28 +160,29 @@ structure Goedkeuringsvraag where
   pleegOpgevoed : Bool := false
   /-- Art. 7:319 lid 3: de overeenkomst is met een medepachter. -/
   medepachter : Bool := false
-  /-- Art. 7:319 lid 4: de persoon van de pachter. Telt niet mee bij onderdeel e; zie `art7_319_lid4_persoonTelt`. -/
+  /-- Art. 7:319 lid 4: de persoon van de pachter. Telt niet mee bij onderdeel e; zie `art7_319_lid4_persoonTeltNiet`. -/
   persoonPachterGoed : Bool := false
-  /-- Art. 7:319 lid 5: een goedgekeurd omgevingsplan heeft voor het land een niet tot de landbouw betrekkelijke functie
-  gekregen, blijkend uit een verklaring van burgemeester en wethouders. -/
+  /-- Art. 7:319 lid 5: er is een verklaring van burgemeester en wethouders van de gemeente waar het land ligt. -/
+  verklaringBenW : Bool := false
+  /-- Art. 7:319 lid 5: volgens die verklaring is het land opgenomen in een goedgekeurd omgevingsplan, met een niet tot de landbouw
+  betrekkelijke functie. -/
   omgevingsplanNietLandbouw : Bool := false
   /-- Art. 7:319 lid 6: de overeenkomst bevat bepalingen die in strijd zijn met de wet (breder dan titel 5). -/
   strijdigMetDeWet : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 7:319 lid 3: de overeenkomst is met een naaste, te weten een echtgenoot, een geregistreerde partner, een
-bloedverwant in de rechte lijn (art. 1:3), een pleegkind (art. 7:314) of een medepachter. Dan blijven onderdeel c en de
-1°–3° van onderdeel e buiten toepassing. Aanverwanten (art. 1:3 lid 2) tellen hier niet mee: `Verwantschap` kent alleen de
-bloedgraad (zie de kop). -/
+bloed- of aanverwant in de rechte lijn (art. 1:3), een pleegkind (art. 7:314) of een medepachter. Dan blijven onderdeel c en de
+1°–3° van onderdeel e buiten toepassing. -/
 @[artikel "7:319" 3]
 def art7_319_lid3_naaste (v : Goedkeuringsvraag) : Bool :=
-  v.echtOfGeregistreerdPartner || v.verwantschap.any Verwantschap.rechteLijn ||
+  v.echtOfGeregistreerdPartner || v.verwantschap.any Verwantschap.rechteLijn || v.aanverwantschap.any Verwantschap.rechteLijn ||
     art7_314_pleegkind v.pleegDuurzaam v.pleegOnderhouden v.pleegOpgevoed || v.medepachter
 
-/-- Art. 7:319 lid 5: een goedgekeurd omgevingsplan geeft het land een niet tot de landbouw betrekkelijke functie. Dan
+/-- Art. 7:319 lid 5: uit een verklaring van burgemeester en wethouders blijkt dat een goedgekeurd omgevingsplan het land een niet tot de landbouw betrekkelijke functie geeft. Dan
 blijven onderdeel c, onderdeel d en de 1°–3° van onderdeel e buiten toepassing. -/
 @[artikel "7:319" 5]
-def art7_319_lid5_omgevingsplan (v : Goedkeuringsvraag) : Bool := v.omgevingsplanNietLandbouw
+def art7_319_lid5_omgevingsplan (v : Goedkeuringsvraag) : Bool := v.verklaringBenW && v.omgevingsplanNietLandbouw
 
 /-! ## De weigeringsgronden (art. 7:319 lid 1) -/
 
@@ -216,13 +216,13 @@ def art7_319_lid1_d (v : Goedkeuringsvraag) : Bool :=
 def art7_319_lid1_e_opsomming (v : Goedkeuringsvraag) : Bool :=
   v.arbeidskrachtOnbenut || v.neveninkomsten || (v.vergrotingZonderOverwegendBelang && v.kleineBedrijvenNabij)
 
-/-- Art. 7:319 lid 1 onder e: de overeenkomst schaadt de algemene belangen van de landbouw, of een van de 1°–3°-gevallen
-doet zich voor. De 1°–3°-gevallen vallen weg bij een naaste (lid 3) of bij een omgevingsplan (lid 5). De persoon van
+/-- Art. 7:319 lid 1 onder e: de overeenkomst schaadt de algemene belangen van de landbouw, of de grondkamer merkt een
+van de 1°–3°-gevallen als schadelijk aan (lezing 1). De 1°–3°-gevallen vallen weg bij een naaste (lid 3) of bij een omgevingsplan (lid 5). De persoon van
 de pachter telt niet mee (lid 4). -/
 @[artikel "7:319" 1]
 def art7_319_lid1_e (v : Goedkeuringsvraag) : Bool :=
   v.schaadtAlgemeneBelangen ||
-    (art7_319_lid1_e_opsomming v && !art7_319_lid3_naaste v && !art7_319_lid5_omgevingsplan v)
+    (v.aangemerktAlsSchadelijk && art7_319_lid1_e_opsomming v && !art7_319_lid3_naaste v && !art7_319_lid5_omgevingsplan v)
 
 /-- Art. 7:319 lid 1 onder f: de overeenkomst bevat bepalingen die in strijd zijn met titel 5. Geen uitzondering in de
 leden 2 t/m 5; lid 2 helpt hier niet. -/
@@ -256,9 +256,6 @@ inductive Onderdeel319 where
   | e
   /-- Onder f: bepalingen in strijd met titel 5. -/
   | f
-  /-- Lid 6: strijd met de wet. Geen beroep op de goedkeuring voor de geldigheid; de toets geldt voor alle drie de
-  handelingen (lid 7 voor de wijziging en de beëindiging). -/
-  | wet
   deriving DecidableEq, Repr
 
 /-- Doet dit onderdeel van art. 7:319 lid 1 zich voor? -/
@@ -269,7 +266,6 @@ def Onderdeel319.geldt : Onderdeel319 → Goedkeuringsvraag → Bool
   | .d, v => art7_319_lid1_d v
   | .e, v => art7_319_lid1_e v
   | .f, v => art7_319_lid1_f v
-  | .wet, v => v.strijdigMetDeWet
 
 /-- Kan de grondkamer dit onderdeel met lid 2 toch goedkeuren? Alleen c, d en e; bij d ook met de tweede zin van lid 2.
 Onderdelen a, b en f kent lid 2 niet. -/
@@ -280,15 +276,14 @@ def Onderdeel319.lid2Mogelijk : Onderdeel319 → Goedkeuringsvraag → Bool
   | .d, v => art7_319_lid2_bijzonder v || art7_319_lid2_verpachter v
   | .e, v => art7_319_lid2_bijzonder v
   | .f, _ => false
-  | .wet, _ => false
 
 /-- De onderdelen van art. 7:319 lid 1 die de goedkeuring verhinderen. `verleend`: de grondkamer heeft van de
 bevoegdheid van lid 2 gebruikgemaakt. Die helpt alleen waar lid 2 het toestaat. -/
 def weigeringsgronden (v : Goedkeuringsvraag) (verleend : Bool) : List Onderdeel319 :=
-  ([.a, .b, .c, .d, .e, .f, .wet] : List Onderdeel319).filter fun o => o.geldt v && !(verleend && o.lid2Mogelijk v)
+  ([.a, .b, .c, .d, .e, .f] : List Onderdeel319).filter fun o => o.geldt v && !(verleend && o.lid2Mogelijk v)
 
 /-- Art. 7:319 lid 1: de grondkamer keurt de overeenkomst goed, tenzij een van de onderdelen zich voordoet en lid 2 dat
-niet opheft. Die onderdelen zijn a t/m f van lid 1 en de wetstoets van lid 6 (`Onderdeel319.wet`). Deze toets geldt voor
+niet opheft. Strijd met een andere wet dan titel 5 staat daar niet bij (lezing 6). Deze toets geldt voor
 de pachtovereenkomst, de wijziging en de beëindiging; voor de wijziging en de beëindiging is zij ook in lid 7 genoemd. -/
 @[artikel "7:319" 1]
 def art7_319_lid1_keurtGoed (v : Goedkeuringsvraag) (verleend : Bool) : Bool :=
@@ -298,7 +293,7 @@ def art7_319_lid1_keurtGoed (v : Goedkeuringsvraag) (verleend : Bool) : Bool :=
 stelling bewijst alleen dat de functie voor e het veld `persoonPachterGoed` niet leest. Zij kan niet bewijzen dat de
 invoer over e (de ondernemer, de bedrijfsvoering) niet indirect de pachter meeneemt; dat ligt bij de aanroeper (zie de
 kop). -/
-theorem art7_319_lid4_persoonTelt (v : Goedkeuringsvraag) (p : Bool) :
+theorem art7_319_lid4_persoonTeltNiet (v : Goedkeuringsvraag) (p : Bool) :
     art7_319_lid1_e { v with persoonPachterGoed := p } = art7_319_lid1_e v := rfl
 
 /-- Art. 7:319 lid 6: voor de geldigheid van bepalingen die in strijd met de wet zijn, kan op de goedkeuring door de
@@ -311,8 +306,8 @@ tot beëindiging. Voor de pachtovereenkomst zelf gelden de leden 1 t/m 6 rechtst
 @[artikel "7:319" 7]
 def art7_319_lid7_overeenkomstig (h : Pachthandeling) : Bool := h == .wijziging || h == .beeindiging
 
-/-- Art. 7:319 lid 7: de toetsing van lid 1, en de wetstoets van lid 6 (strijdig met de wet, geen beroep op de goedkeuring),
-gelden overeenkomstig voor de wijziging en de beëindiging. Voor de pachtovereenkomst zelf geeft deze functie `none`; daar
+/-- Art. 7:319 lid 7: de toetsing van lid 1 tot en met 5
+geldt overeenkomstig voor de wijziging en de beëindiging. Voor de pachtovereenkomst zelf geeft deze functie `none`; daar
 gelden de leden 1 t/m 6 rechtstreeks, en dezelfde toets zit in `art7_319_lid1_keurtGoed`. -/
 @[artikel "7:319" 7]
 def art7_319_lid7_keurtGoed (h : Pachthandeling) (v : Goedkeuringsvraag) (verleend : Bool) : Option Bool :=
@@ -328,8 +323,12 @@ theorem art7_319_lid1_c_uitzonderingen :
     art7_319_lid1_keurtGoed { c with bijzondereOmstandigheden := true, weigeringOnredelijk := true } true = true ∧
     art7_319_lid1_keurtGoed { c with bijzondereOmstandigheden := true, weigeringOnredelijk := true } false = false ∧
     art7_319_lid1_keurtGoed { c with bijzondereOmstandigheden := true } true = false ∧
+    art7_319_lid1_keurtGoed { c with weigeringIndruistTegenLandbouwbelang := true } true = false ∧
+    art7_319_lid1_keurtGoed { c with bijzondereOmstandigheden := true, weigeringIndruistTegenLandbouwbelang := true } true = true ∧
+    art7_319_lid1_keurtGoed { c with omgevingsplanNietLandbouw := true } false = false ∧
+    art7_319_lid1_keurtGoed { c with verklaringBenW := true } false = false ∧
     art7_319_lid1_keurtGoed { c with medepachter := true } false = true ∧
-    art7_319_lid1_keurtGoed { c with omgevingsplanNietLandbouw := true } false = true := by
+    art7_319_lid1_keurtGoed { c with verklaringBenW := true, omgevingsplanNietLandbouw := true } false = true := by
   decide
 
 /-- **Een pachtprijs boven de toegelaten grens weigert, ook als de grondkamer lid 2 zou toepassen. Precies op de grens
@@ -360,66 +359,56 @@ theorem art7_319_lid1_d_grootte :
     art7_319_lid1_keurtGoed { d with bedrijfsgrootteNa := 10 } false = true ∧
     art7_319_lid1_keurtGoed { d with ruilOfPolder := false } false = true ∧
     art7_319_lid1_keurtGoed { d with medepachter := true } false = false ∧
-    art7_319_lid1_keurtGoed { d with omgevingsplanNietLandbouw := true } false = true ∧
+    art7_319_lid1_keurtGoed { d with verklaringBenW := true, omgevingsplanNietLandbouw := true } false = true ∧
     art7_319_lid1_keurtGoed { hoogsteToegelaten := 0, ruilOfPolder := true, minderDoelmatig := true } false = false ∧
     art7_319_lid1_keurtGoed { d with verpachterVerantwoordeBedrijfsvoering := true } true = true ∧
     art7_319_lid1_keurtGoed { d with verpachterVerantwoordeBedrijfsvoering := true } false = false := by
   decide
 
-/-- **Schade aan de algemene belangen weigert altijd, ook bij familie. De gevallen 1° t/m 3° weigeren niet bij familie
-of een omgevingsplan. Een uitzondering van lid 2 helpt bij e, maar alleen met bijzondere omstandigheden.** -/
+/-- **Schade aan de algemene belangen weigert altijd, ook bij familie. De gevallen 1° t/m 3° weigeren alleen als de grondkamer ze als
+schadelijk aanmerkt, en niet bij familie of een omgevingsplan. Een uitzondering van lid 2 helpt bij e, maar alleen met bijzondere
+omstandigheden.** -/
 theorem art7_319_lid1_e_gevallen :
-    let e : Goedkeuringsvraag := { hoogsteToegelaten := 0, neveninkomsten := true }
+    let e : Goedkeuringsvraag := { hoogsteToegelaten := 0, neveninkomsten := true, aangemerktAlsSchadelijk := true }
     art7_319_lid1_keurtGoed e false = false ∧
+    art7_319_lid1_keurtGoed { e with aangemerktAlsSchadelijk := false } false = true ∧
+    art7_319_lid1_keurtGoed { e with neveninkomsten := false } false = true ∧
+    art7_319_lid1_keurtGoed { e with neveninkomsten := false, arbeidskrachtOnbenut := true } false = false ∧
     art7_319_lid1_keurtGoed { e with medepachter := true } false = true ∧
     art7_319_lid1_keurtGoed { e with medepachter := true, schaadtAlgemeneBelangen := true } false = false ∧
-    art7_319_lid1_keurtGoed { e with omgevingsplanNietLandbouw := true } false = true ∧
-    art7_319_lid1_keurtGoed { hoogsteToegelaten := 0, vergrotingZonderOverwegendBelang := true } false = true ∧
-    art7_319_lid1_keurtGoed { hoogsteToegelaten := 0, vergrotingZonderOverwegendBelang := true, kleineBedrijvenNabij := true } false = false ∧
+    art7_319_lid1_keurtGoed { e with verklaringBenW := true, omgevingsplanNietLandbouw := true } false = true ∧
+    art7_319_lid1_keurtGoed { e with neveninkomsten := false, vergrotingZonderOverwegendBelang := true } false = true ∧
+    art7_319_lid1_keurtGoed { e with neveninkomsten := false, vergrotingZonderOverwegendBelang := true, kleineBedrijvenNabij := true } false = false ∧
+    art7_319_lid1_keurtGoed { e with schaadtAlgemeneBelangen := true, weigeringOnredelijk := true } true = false ∧
     art7_319_lid1_keurtGoed { e with schaadtAlgemeneBelangen := true, bijzondereOmstandigheden := true, weigeringOnredelijk := true } true = true ∧
     art7_319_lid1_keurtGoed { e with schaadtAlgemeneBelangen := true, bijzondereOmstandigheden := true, weigeringOnredelijk := true } false = false := by
   decide
 
-/-- **Een strijdige bepaling kan niet worden gered met een beroep op de goedkeuring (lid 6). Lid 7 past dat toe op de
-wijziging en de beëindiging: die keurt de grondkamer niet goed als alleen de wetstoets faalt, en wel goed als die slaagt.** -/
-theorem art7_319_lid6_lid7 :
+/-- **Een beding dat met een andere wet strijdt, houdt de goedkeuring niet tegen, maar wordt er ook niet door gered (lid 6). Strijd met titel 5
+houdt haar wel tegen (lid 1 onder f). Voor de wijziging en de beëindiging geldt hetzelfde (lid 7).** -/
+theorem art7_319_lid6_lid7 (h : Pachthandeling) (hh : h ≠ .aangaan) :
     let w : Goedkeuringsvraag := { hoogsteToegelaten := 0, strijdigMetDeWet := true }
-    let v : Goedkeuringsvraag := { hoogsteToegelaten := 0 }
     art7_319_lid6_beroepOpGoedkeuring w = false ∧
     art7_319_lid6_beroepOpGoedkeuring { w with strijdigMetDeWet := false } = true ∧
-    art7_319_lid7_keurtGoed .wijziging w false = some false ∧
-    art7_319_lid7_keurtGoed .beeindiging w false = some false ∧
-    art7_319_lid7_keurtGoed .aangaan w false = none ∧
-    art7_319_lid7_keurtGoed .wijziging v false = some true ∧
-    art7_319_lid7_keurtGoed .beeindiging { w with strijdigMetDeWet := false } false = some true ∧
-    art7_319_lid7_keurtGoed .wijziging { hoogsteToegelaten := 0, strijdigMetTitel5 := true } false = some false := by
-  decide
+    art7_319_lid1_keurtGoed w false = true ∧
+    art7_319_lid1_keurtGoed { w with strijdigMetTitel5 := true } false = false ∧
+    art7_319_lid7_keurtGoed h w false = some true ∧
+    art7_319_lid7_keurtGoed h { w with strijdigMetTitel5 := true } false = some false ∧
+    art7_319_lid7_keurtGoed .aangaan w false = none := by
+  cases h <;> first | exact absurd rfl hh | decide
 
-/-- **Een echtgenoot of partner, een bloedverwant in de rechte lijn, een pleegkind of een medepachter maakt c buiten
-toepassing. Een bloedverwant in de zijlijn telt niet mee. Aanverwanten zijn hier niet getest: `Verwantschap` kent alleen
-de bloedgraad.** -/
-theorem art7_319_lid3_naastenZonderAanverwant :
+/-- **Een echtgenoot of partner, een bloed- of aanverwant in de rechte lijn, een pleegkind of een medepachter maakt c buiten
+toepassing. Een schoonzoon telt dus mee, een broer of zwager niet.** -/
+theorem art7_319_lid3_naasten :
     let c : Goedkeuringsvraag := { hoogsteToegelaten := 0, ondoelmatigeVerkaveling := true }
     art7_319_lid1_keurtGoed { c with echtOfGeregistreerdPartner := true } false = true ∧
     art7_319_lid1_keurtGoed { c with verwantschap := some { omhoog := 0, omlaag := 2 } } false = true ∧
     art7_319_lid1_keurtGoed { c with verwantschap := some { omhoog := 1, omlaag := 1 } } false = false ∧
+    art7_319_lid1_keurtGoed { c with aanverwantschap := some { omhoog := 0, omlaag := 1 } } false = true ∧
+    art7_319_lid1_keurtGoed { c with aanverwantschap := some { omhoog := 1, omlaag := 1 } } false = false ∧
     art7_319_lid1_keurtGoed { c with pleegDuurzaam := true, pleegOnderhouden := true, pleegOpgevoed := true } false = true ∧
     art7_319_lid1_keurtGoed { c with pleegDuurzaam := true, pleegOnderhouden := true } false = false ∧
     art7_319_lid1_keurtGoed { c with medepachter := true } false = true := by
-  decide
-
-/-- **Strijd met de wet houdt alle drie de handelingen tegen: de pachtovereenkomst (lid 1 en 6), de wijziging en de
-beëindiging (lid 7). Verlening van lid 2 helpt daar niet bij. Zonder die strijd keurt de grondkamer alle drie goed.** -/
-theorem art7_319_lid6_drieHandelingen :
-    let w : Goedkeuringsvraag := { hoogsteToegelaten := 0, strijdigMetDeWet := true }
-    let v : Goedkeuringsvraag := { hoogsteToegelaten := 0 }
-    art7_319_lid1_keurtGoed w false = false ∧
-    art7_319_lid1_keurtGoed w true = false ∧
-    art7_319_lid7_keurtGoed .wijziging w false = some false ∧
-    art7_319_lid7_keurtGoed .beeindiging w false = some false ∧
-    art7_319_lid1_keurtGoed v false = true ∧
-    art7_319_lid7_keurtGoed .wijziging v false = some true ∧
-    art7_319_lid7_keurtGoed .beeindiging v false = some true := by
   decide
 
 /-! ## Goedkeuring en wat de grondkamer doet (art. 7:318 en 7:320) -/
@@ -504,11 +493,11 @@ theorem art7_320_lid2_punten :
 
 /-! ## Inzending, gevolgen en binding (art. 7:321–7:323) -/
 
-/-- Art. 7:321 lid 1 en 2: de inzending van de pachtovereenkomst, de wijziging of de beëindiging moet binnen twee maanden
-na het aangaan. -/
+/-- Art. 7:321 lid 1 en 2: de inzending van de pachtovereenkomst, de wijziging of de beëindiging moet "binnen twee maanden, nadat zij is
+aangegaan". Wat vóór het aangaan is ingezonden, is een ontwerp (art. 7:324) en telt niet. -/
 @[artikel "7:321" 1, artikel "7:321" 2]
 def art7_321_binnenTwee (aangegaan ingezonden : Dag) : Bool :=
-  decide (ingezonden ≤ maandenLater aangegaan 2)
+  decide (aangegaan ≤ ingezonden) && decide (ingezonden ≤ maandenLater aangegaan 2)
 
 /-- Art. 7:321 lid 1: de pachtovereenkomst en de overeenkomst tot wijziging moeten worden ingezonden. -/
 @[artikel "7:321" 1]
@@ -532,6 +521,8 @@ theorem art7_321_termijnEnLid3 :
     let aangegaan := Datum.nr ⟨2026, 3, 1⟩
     art7_321_binnenTwee aangegaan (Datum.nr ⟨2026, 5, 1⟩) = true ∧
     art7_321_binnenTwee aangegaan (Datum.nr ⟨2026, 5, 2⟩) = false ∧
+    art7_321_binnenTwee aangegaan aangegaan = true ∧
+    art7_321_binnenTwee aangegaan (Datum.nr ⟨2026, 2, 28⟩) = false ∧
     art7_321_lid3_verplichtingBlijft false true = false ∧
     art7_321_lid3_verplichtingBlijft false false = true ∧
     art7_321_lid3_verplichtingBlijft true false = false := by
@@ -549,78 +540,81 @@ theorem art7_321_lid1_lid2_soorten :
 
 /-- Art. 7:321 lid 4: op de overeenkomst die de rechter ingevolge art. 7:317 lid 3 schriftelijk heeft vastgelegd, past de
 grondkamer de artikelen 319 en 320 ambtshalve toe. Dus de uitkomst is die van 320 lid 1 op de weigeringsgronden van 319.
-Elke door de rechter vastgelegde overeenkomst valt eronder; het soort vastlegging maakt geen verschil. -/
+`doorRechterVastgelegd`: de rechter heeft de overeenkomst zo vastgelegd; anders past lid 4 niet (`none`). -/
 @[artikel "7:321" 4]
-def art7_321_lid4_ambtshalve (v : Goedkeuringsvraag) (verleend wijzigen : Bool) : Goedkeuringsuitkomst :=
-  art7_320_lid1_uitkomst (weigeringsgronden v verleend) wijzigen
+def art7_321_lid4_ambtshalve (doorRechterVastgelegd : Bool) (v : Goedkeuringsvraag) (verleend wijzigen : Bool) :
+    Option Goedkeuringsuitkomst :=
+  if doorRechterVastgelegd then some (art7_320_lid1_uitkomst (weigeringsgronden v verleend) wijzigen) else none
 
 /-- **Een overeenkomst die de rechter heeft vastgelegd, en waarop de grondkamer een weigeringsgrond ziet, wordt ambtshalve
-gewijzigd op dat punt.** -/
+gewijzigd op dat punt. Een andere overeenkomst niet.** -/
 theorem art7_321_lid4_voorbeeld :
     let v : Goedkeuringsvraag := { waarde := 101, hoogsteToegelaten := 100 }
-    art7_321_lid4_ambtshalve v false true = .gewijzigd [.a] := by
+    art7_321_lid4_ambtshalve true v false true = some (.gewijzigd [.a]) ∧ art7_321_lid4_ambtshalve false v false true = none := by
   decide
 
 /-- **Een weigering van de pachtovereenkomst of de wijziging blijft na 7:320 niet ongewijzigd goedgekeurd: de uitkomst is
-vernietigd, of gewijzigd op de punten die de goedkeuring verhinderen (met de wetstoets als een van die punten). De gewijzigde
+vernietigd, of gewijzigd op de punten die de goedkeuring verhinderen. De gewijzigde
 overeenkomst geldt als goedgekeurd (7:320 lid 2). 7:319, 7:320 en 7:321 lid 4 gebruiken dezelfde weigeringsgronden.** -/
 theorem art7_319_320_321_koppel :
-    let w : Goedkeuringsvraag := { waarde := 101, hoogsteToegelaten := 100, strijdigMetDeWet := true }
-    weigeringsgronden w false = [.a, .wet] ∧
+    let w : Goedkeuringsvraag := { waarde := 101, hoogsteToegelaten := 100, strijdigMetTitel5 := true }
+    weigeringsgronden w false = [.a, .f] ∧
     art7_319_lid1_keurtGoed w false = false ∧
     art7_319_lid7_keurtGoed .wijziging w false = some false ∧
-    art7_320_lid1_uitkomst (weigeringsgronden w false) false = .vernietigd [.a, .wet] ∧
-    art7_320_lid1_uitkomst (weigeringsgronden w false) true = .gewijzigd [.a, .wet] ∧
+    art7_320_lid1_uitkomst (weigeringsgronden w false) false = .vernietigd [.a, .f] ∧
+    art7_320_lid1_uitkomst (weigeringsgronden w false) true = .gewijzigd [.a, .f] ∧
     (art7_320_lid1_uitkomst (weigeringsgronden w false) false).geldtAlsGoedgekeurd = false ∧
     (art7_320_lid1_uitkomst (weigeringsgronden w false) true).geldtAlsGoedgekeurd = true ∧
-    art7_321_lid4_ambtshalve w false false = .vernietigd [.a, .wet] ∧
-    art7_321_lid4_ambtshalve w false true = .gewijzigd [.a, .wet] := by
+    art7_321_lid4_ambtshalve true w false false = some (.vernietigd [.a, .f]) ∧
+    art7_321_lid4_ambtshalve true w false true = some (.gewijzigd [.a, .f]) := by
   decide
 
 /-- Art. 7:322 lid 1: de gevolgen van het niet tijdig inzenden. De verpachter kan geen betaling vorderen, de overeenkomst
 geldt voor onbepaalde tijd en is niet opzegbaar. -/
 structure Gevolg322 where
-  /-- De verpachter kan geen rechtsvordering tot betaling van de pachtprijs instellen. -/
+  /-- Kan de verpachter een rechtsvordering tot betaling van de pachtprijs instellen? -/
   betalingVorderbaar : Bool
   /-- De pachtovereenkomst geldt voor onbepaalde tijd. -/
   onbepaaldeTijd : Bool
-  /-- De pachtovereenkomst is niet door een van de partijen opzegbaar. -/
+  /-- Kan een van de partijen de pachtovereenkomst opzeggen? -/
   opzegbaar : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 7:322 lid 1: is er niet tijdig ingezonden (art. 321 lid 1 en lid 3, de eerste inzending telt) en heeft de
+/-- Art. 7:322 lid 1: is er op dag `peil` niet voldaan aan art. 321 lid 1 (de twee maanden zijn om en geen inzending was op tijd; de eerste telt, lid 3) en heeft de
 grondkamer nog niet goedgekeurd, dan geldt het gevolg. Lid 1 spreekt van "de pachtovereenkomst" die voor onbepaalde tijd
 geldt en niet opzegbaar is; het gevolg geldt daarom alleen voor de pachtovereenkomst (`aangaan`). Voor de wijziging en de
 beëindiging is niets geregeld (`none`); zie lezing 13 in de kop. `eersteInzending` is `none` als niemand heeft ingezonden.
 De duur van art. 7:325 is hier niet uitgewerkt; de ingang volgt uit 7:322 lid 1 (aanvang van het pachtjaar volgend op dat van de inzending, mogelijk vóór de goedkeuring) en staat in PachtDuur.lean. -/
 @[artikel "7:322" 1]
 def art7_322_lid1_gevolg (h : Pachthandeling) (aangegaan : Dag) (eersteInzending : Option Dag)
-    (goedgekeurd : Bool) : Option Gevolg322 :=
+    (goedgekeurd : Bool) (peil : Dag) : Option Gevolg322 :=
   let nietTijdig : Bool :=
-    match eersteInzending with
-    | none => true
-    | some d => !art7_321_binnenTwee aangegaan d
+    decide (maandenLater aangegaan 2 < peil) && eersteInzending.all fun d => !art7_321_binnenTwee aangegaan d
   if decide (h = .aangaan) && nietTijdig && !goedgekeurd then some ⟨false, true, false⟩ else none
 
 
 /-- **Zonder tijdige inzending is de pacht voor onbepaalde tijd, niet opzegbaar, en vordert de verpachter geen betaling,
-zolang de grondkamer niet heeft goedgekeurd. Een tijdige eerste inzending houdt dat tegen; een latere niet.** -/
+zolang de grondkamer niet heeft goedgekeurd. Een tijdige eerste inzending houdt dat tegen; een latere niet. Zolang de twee maanden lopen, is er nog geen gevolg.** -/
 theorem art7_322_lid1_gevolgen :
     let aangegaan := Datum.nr ⟨2026, 3, 1⟩
-    art7_322_lid1_gevolg .aangaan aangegaan none false = some ⟨false, true, false⟩ ∧
-    art7_322_lid1_gevolg .aangaan aangegaan (some (Datum.nr ⟨2026, 5, 2⟩)) false = some ⟨false, true, false⟩ ∧
-    art7_322_lid1_gevolg .aangaan aangegaan (some (Datum.nr ⟨2026, 5, 1⟩)) false = none ∧
-    art7_322_lid1_gevolg .aangaan aangegaan (some (Datum.nr ⟨2026, 4, 1⟩)) false = none ∧
-    art7_322_lid1_gevolg .aangaan aangegaan none true = none := by
+    let peil := Datum.nr ⟨2026, 6, 1⟩
+    art7_322_lid1_gevolg .aangaan aangegaan none false peil = some ⟨false, true, false⟩ ∧
+    art7_322_lid1_gevolg .aangaan aangegaan (some (Datum.nr ⟨2026, 5, 2⟩)) false peil = some ⟨false, true, false⟩ ∧
+    art7_322_lid1_gevolg .aangaan aangegaan (some (Datum.nr ⟨2026, 5, 1⟩)) false peil = none ∧
+    art7_322_lid1_gevolg .aangaan aangegaan (some (Datum.nr ⟨2026, 4, 1⟩)) false peil = none ∧
+    art7_322_lid1_gevolg .aangaan aangegaan none true peil = none ∧
+    art7_322_lid1_gevolg .aangaan aangegaan none false (Datum.nr ⟨2026, 5, 1⟩) = none ∧
+    art7_322_lid1_gevolg .aangaan aangegaan none false (Datum.nr ⟨2026, 5, 2⟩) = some ⟨false, true, false⟩ := by
   decide +kernel
 
 /-- **Bij een wijziging en een beëindiging geldt dit gevolg niet, ook niet als niemand tijdig heeft ingezonden. Alleen de
 pachtovereenkomst krijgt het.** -/
 theorem art7_322_lid1_alleenPachtovereenkomst :
     let aangegaan := Datum.nr ⟨2026, 3, 1⟩
-    art7_322_lid1_gevolg .wijziging aangegaan none false = none ∧
-    art7_322_lid1_gevolg .beeindiging aangegaan none false = none ∧
-    art7_322_lid1_gevolg .wijziging aangegaan (some (Datum.nr ⟨2026, 5, 2⟩)) false = none := by
+    let peil := Datum.nr ⟨2026, 6, 1⟩
+    art7_322_lid1_gevolg .wijziging aangegaan none false peil = none ∧
+    art7_322_lid1_gevolg .beeindiging aangegaan none false peil = none ∧
+    art7_322_lid1_gevolg .wijziging aangegaan (some (Datum.nr ⟨2026, 5, 2⟩)) false peil = none := by
   decide +kernel
 
 /-- Art. 7:322 lid 2: op verzoek van een partij kan de grondkamer in bijzondere gevallen bepalen dat de in artikel 325
@@ -636,43 +630,54 @@ theorem art7_322_lid2_bijzonder :
     art7_322_lid2_eerder true true = true := by
   decide
 
-/-- Art. 7:323 lid 1: aan een wijziging, en aan een beëindiging die niet feitelijk is uitgevoerd, zijn partijen gebonden tot
-de grondkamer heeft goedgekeurd: zij kunnen niet eenzijdig terugtreden. Voor de pachtovereenkomst zelf zegt de tekst niets;
-daarom `none`. De voorwaarde "voorzover niet feitelijk uitgevoerd" lezen wij bij de beëindiging alleen (lezing 8 in de kop). -/
+/-- Hoe ver partijen aan een wijziging of beëindiging vastzitten (art. 7:323 lid 1). -/
 @[artikel "7:323" 1]
-def art7_323_lid1_bindend (h : Pachthandeling) (goedgekeurd feitelijkUitgevoerd : Bool) : Option Bool :=
-  match h with
-  | .aangaan => none
-  | .wijziging => some (!goedgekeurd)
-  | .beeindiging => some (!goedgekeurd && !feitelijkUitgevoerd)
+inductive Gebondenheid323 where
+  /-- "slechts in zoverre gebonden, dat zij niet eenzijdig kunnen terugtreden". -/
+  | nietEenzijdigTerug
+  /-- Gebonden als aan elke overeenkomst. -/
+  | volledig
+  deriving DecidableEq, Repr
 
-/-- **Een wijziging is niet terug te draaien tot goedkeuring, ook niet als zij al is uitgevoerd. Een beëindiging die al
-is uitgevoerd, wel.** -/
-theorem art7_323_lid1_terugtreden :
-    art7_323_lid1_bindend .wijziging false false = some true ∧
-    art7_323_lid1_bindend .wijziging true false = some false ∧
-    art7_323_lid1_bindend .wijziging false true = some true ∧
-    art7_323_lid1_bindend .beeindiging false false = some true ∧
-    art7_323_lid1_bindend .beeindiging false true = some false ∧
-    art7_323_lid1_bindend .aangaan false false = none := by
-  decide
+/-- Art. 7:323 lid 1: aan een wijziging, en aan een beëindiging die niet feitelijk is uitgevoerd, zijn partijen vóór de goedkeuring slechts
+in zoverre gebonden dat zij niet eenzijdig kunnen terugtreden. Daarna zijn zij gewoon gebonden. Een uitgevoerde beëindiging heeft geen
+goedkeuring meer nodig (7:318 lid 2) en bindt ook. Voor de pachtovereenkomst zelf zegt de tekst niets (`none`). De voorwaarde
+"voorzover niet feitelijk uitgevoerd" lezen wij alleen bij de beëindiging (lezing 8 in de kop). -/
+@[artikel "7:323" 1]
+def art7_323_lid1_gebonden (h : Pachthandeling) (goedgekeurd feitelijkUitgevoerd : Bool) : Option Gebondenheid323 :=
+  if h == .aangaan then none
+  else if goedgekeurd || art7_318_lid2_vervalt h feitelijkUitgevoerd then some .volledig
+  else some .nietEenzijdigTerug
+
+/-- **Vóór de goedkeuring kan geen van beide partijen eenzijdig terug, en na de goedkeuring zitten zij volledig vast. Een uitgevoerde
+beëindiging bindt ook zonder goedkeuring; een uitgevoerde wijziging niet meer dan een andere.** -/
+theorem art7_323_lid1_terugtreden (u : Bool) :
+    art7_323_lid1_gebonden .wijziging false u = some .nietEenzijdigTerug ∧
+    art7_323_lid1_gebonden .wijziging true u = some .volledig ∧
+    art7_323_lid1_gebonden .beeindiging false false = some .nietEenzijdigTerug ∧
+    art7_323_lid1_gebonden .beeindiging false true = some .volledig ∧
+    art7_323_lid1_gebonden .beeindiging true u = some .volledig ∧
+    art7_323_lid1_gebonden .aangaan true u = none := by
+  cases u <;> decide
 
 /-- Art. 7:323 lid 2: is de overeenkomst niet binnen twee maanden ter goedkeuring ingezonden, dan kan de grondkamer de
-ingang later laten zijn dan overeengekomen, maar niet later dan de inzending. -/
+ingang van de wijziging of beëindiging later laten zijn dan overeengekomen, maar niet later dan de inzending (lezing 9). -/
 @[artikel "7:323" 2]
-def art7_323_lid2_ingang (aangegaan overeengekomen inzending ingang : Dag) : Bool :=
-  decide (maandenLater aangegaan 2 < inzending) && decide (overeengekomen < ingang) && decide (ingang ≤ inzending)
+def art7_323_lid2_ingang (h : Pachthandeling) (aangegaan overeengekomen inzending ingang : Dag) : Bool :=
+  h != .aangaan && decide (maandenLater aangegaan 2 < inzending) && decide (overeengekomen < ingang) && decide (ingang ≤ inzending)
 
 /-- **Alleen bij late inzending kan de grondkamer de ingang later laten zijn, en niet na de inzending zelf.** -/
 theorem art7_323_lid2_ingangLater :
     let aangegaan := Datum.nr ⟨2026, 3, 1⟩
     let overeengekomen := Datum.nr ⟨2026, 3, 15⟩
     let laat := Datum.nr ⟨2026, 6, 1⟩
-    art7_323_lid2_ingang aangegaan overeengekomen laat (Datum.nr ⟨2026, 4, 1⟩) = true ∧
-    art7_323_lid2_ingang aangegaan overeengekomen laat laat = true ∧
-    art7_323_lid2_ingang aangegaan overeengekomen laat overeengekomen = false ∧
-    art7_323_lid2_ingang aangegaan overeengekomen laat (Datum.nr ⟨2026, 6, 2⟩) = false ∧
-    art7_323_lid2_ingang aangegaan overeengekomen (Datum.nr ⟨2026, 5, 1⟩) (Datum.nr ⟨2026, 4, 1⟩) = false := by
+    art7_323_lid2_ingang .wijziging aangegaan overeengekomen laat (Datum.nr ⟨2026, 4, 1⟩) = true ∧
+    art7_323_lid2_ingang .wijziging aangegaan overeengekomen laat laat = true ∧
+    art7_323_lid2_ingang .wijziging aangegaan overeengekomen laat overeengekomen = false ∧
+    art7_323_lid2_ingang .wijziging aangegaan overeengekomen laat (Datum.nr ⟨2026, 6, 2⟩) = false ∧
+    art7_323_lid2_ingang .wijziging aangegaan overeengekomen (Datum.nr ⟨2026, 5, 1⟩) (Datum.nr ⟨2026, 4, 1⟩) = false ∧
+    art7_323_lid2_ingang .aangaan aangegaan overeengekomen laat laat = false ∧
+    art7_323_lid2_ingang .beeindiging aangegaan overeengekomen laat laat = true := by
   decide +kernel
 
 /-! ## Het ontwerp (art. 7:324) -/
@@ -690,21 +695,21 @@ def art7_324_lid2_voorwaarden (v : Goedkeuringsvraag) (verleend : Bool) : List O
   weigeringsgronden v verleend
 
 /-- **Een ontwerp kan voor een pachtovereenkomst of een wijziging worden ingezonden, niet voor een beëindiging. Zonder
-weigeringsgronden is er geen voorwaarde.** -/
+weigeringsgronden is er geen voorwaarde; strijd met een andere wet is er geen, want lid 2 noemt 7:319 lid 6 niet.** -/
 theorem art7_324_lid1_lid2 :
     art7_324_lid1_ontwerp .aangaan = true ∧
     art7_324_lid1_ontwerp .wijziging = true ∧
     art7_324_lid1_ontwerp .beeindiging = false ∧
     art7_324_lid2_voorwaarden { hoogsteToegelaten := 100, waarde := 120 } false = [.a] ∧
-    art7_324_lid2_voorwaarden { hoogsteToegelaten := 100, waarde := 100 } false = [] := by
+    art7_324_lid2_voorwaarden { hoogsteToegelaten := 100, waarde := 100, strijdigMetDeWet := true } false = [] := by
   decide
 
 /-- Art. 7:324 lid 3: wordt binnen twee maanden nadat de grondkamer of de Centrale Grondkamer een ontwerp heeft
 goedgekeurd, een overeenkomst ingezonden die gelijk is aan het goedgekeurde ontwerp, dan is de grondkamer tot
-goedkeuring gehouden. "Nadat" telt als strikt later dan de goedkeuring. -/
+goedkeuring gehouden. Ook een inzending op de dag van de goedkeuring zelf telt (lezing 11). -/
 @[artikel "7:324" 3]
 def art7_324_lid3_gehouden (ontwerpGoedgekeurd ingezonden : Dag) (gelijkAanOntwerp : Bool) : Bool :=
-  gelijkAanOntwerp && decide (ontwerpGoedgekeurd < ingezonden) &&
+  gelijkAanOntwerp && decide (ontwerpGoedgekeurd ≤ ingezonden) &&
     decide (ingezonden ≤ maandenLater ontwerpGoedgekeurd 2)
 
 /-- **De grondkamer is tot goedkeuring gehouden als de gelijke overeenkomst binnen twee maanden komt, niet later en niet
@@ -714,7 +719,8 @@ theorem art7_324_lid3_tweeMaanden :
     art7_324_lid3_gehouden g (Datum.nr ⟨2026, 5, 1⟩) true = true ∧
     art7_324_lid3_gehouden g (Datum.nr ⟨2026, 5, 2⟩) true = false ∧
     art7_324_lid3_gehouden g (Datum.nr ⟨2026, 4, 1⟩) false = false ∧
-    art7_324_lid3_gehouden g g true = false := by
+    art7_324_lid3_gehouden g g true = true ∧
+    art7_324_lid3_gehouden g (Datum.nr ⟨2026, 2, 28⟩) true = false := by
   decide +kernel
 
 /-- Art. 7:324 lid 4: over een verzoek tot goedkeuring van een ontwerp-pachtovereenkomst kan niet meer worden beslist, nadat

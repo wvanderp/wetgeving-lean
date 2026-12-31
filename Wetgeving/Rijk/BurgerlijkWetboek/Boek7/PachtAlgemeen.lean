@@ -17,9 +17,8 @@ Dit bestand bevat: wat verpacht wordt (7:313), het pleegkind in deze titel (7:31
 **Lezingen.** Hier staat elke keuze die de tekst open laat, met de andere lezing erbij.
 - *7:313 lid 2:* "geldt mede" betekent dat de regels voor los land ook gelden voor gebouwen die voor de landbouw dienen, ook als er geen land bij hoort. De andere lezing: alleen als het gebouw bij een hoeve hoort. Wij volgen de eerste.
 - *7:313 lid 3:* de tekst noemt "een of meer gebouwen ... verpacht". Elke overeenkomst is pacht volgens 7:311, dus ter uitoefening van de landbouw. Daarom eisen wij `landbouw` voor beide overeenkomsten, net als in lid 1 en 2. Gekozen-niet: gebouwen zonder landbouw meetellen. Tegenvoorbeeld: een los stuk land voor de landbouw en een opslagloods van dezelfde partijen, verhuurd als opslag. Dat is geen pacht (7:311), dus geen hoeve, en lid 3 geldt niet. Een overeenkomst met gebouwen telt wel mee als er grond bij zit.
-- *7:315, 5:30 lid 1 en 2:* lid 1: de vastlegging geldt voor de werkelijke eigenaar die partij was. Lid 2: was in plaats van de werkelijke eigenaar de ingeschrevene (de schijneigenaar) partij, dan geldt de vastlegging ook voor de werkelijke eigenaar, tenzij die vóór de inschrijving van de akte of het vonnis verzet heeft gedaan. `art5_30_geldtVoorEigenaar` zet dat om; `grensVerplaatst` niet, en de aanroeper geeft de feiten mee. Andere lezing: alleen als de verpachter zelf partij was.
+- *7:315, 5:30 lid 1 en 2:* de vastlegging "geldt jegens een ieder". Zij bindt dus ook een verpachter die er zelf niet bij was, zoals wie het land later kocht of wie geen eigenaar is. Wie erbij was, telt alleen voor de vraag of er een vastlegging is: de werkelijke eigenaar van toen, of de ingeschrevene in zijn plaats zonder tijdig verzet (`art5_30_geldtVoorEigenaar`). Andere lezing: "de verpachter ... is gebonden" vraagt dat de verpachter zelf partij was.
 - *7:315, 5:34:* 7:315 noemt 5:29 en 5:34 samen. De omvang gebruikt 5:29, de grens die meeschuift. 5:34, waar de oeverlijn ligt, zit in `art7_315_landzijde`. De twee zijn niet in één functie gecombineerd.
-- *7:315, verpachter zonder eigendom (open, niet opgelost):* 5:30 lid 1 zegt dat de vastlegging "jegens een ieder" geldt. Een verpachter die geen eigenaar is en niet partij was, valt onder geen van de twee wegen van lid 2; Lean behandelt hem dan als niet gebonden. Andere lezing: "jegens een ieder" bindt hem ook, en dan geldt de vastlegging altijd. De keuze blijft zichtbaar in de invoer.
 - *7:316 lid 2:* de uitzondering geldt alleen voor ontbinding door de rechter die anders bepaalt. Buitengerechtelijke ontbinding noemt de tekst niet. De andere lezing: elke ontbinding.
 - *7:317 lid 2:* "de overeenkomst" is de pachtovereenkomst (aangaan). Voor wijziging en beëindiging geeft lid 2 geen vordering. De andere lezing: ook voor die twee.
 - *7:317 lid 3:* alleen een nietig beding wordt door de rechter in overeenstemming met de wet gebracht. Een vernietigbaar beding blijft staan tot het is vernietigd.
@@ -127,18 +126,18 @@ theorem art7_314_alleDrie :
 
 /-! ## Langs het water (art. 7:315) -/
 
-/-- Art. 7:315 met 5:29, 5:30 lid 1 en lid 2: schuift de omvang van het gepachte langs een water op dag `op` mee met de oeverlijn? Ja, tenzij de verpachter gebonden is aan de vastlegging `v` (5:30–5:32). Of `v` de verpachter bindt, bepaalt 5:30 lid 2 uit `wasPartij`, `schijneigenaarWasPartij` en `verzetVoorInschrijving`. Daarna geldt `grensVerplaatst` uit Boek 5, dat de datum controleert. 7:315 noemt 5:29 en 5:34 samen; deze functie gebruikt 5:29, en 5:34 zit in `art7_315_landzijde`. Zie de kop voor de verpachter zonder eigendom. -/
+/-- Art. 7:315 met 5:29, 5:30 lid 1 en lid 2: schuift de omvang van het gepachte langs een water op dag `op` mee met de oeverlijn? Ja, tenzij de verpachter gebonden is aan de vastlegging `v` (5:30–5:32). Een vastlegging geldt "jegens een ieder" (5:30 lid 1), dus ook voor een verpachter die er niet bij was. Zij geldt als de eigenaar van toen partij was (`eigenaarWasPartij`), of de ingeschrevene in zijn plaats zonder tijdig verzet (5:30 lid 2). Daarna geldt `grensVerplaatst` uit Boek 5, dat de datum controleert. 7:315 noemt 5:29 en 5:34 samen; deze functie gebruikt 5:29, en 5:34 zit in `art7_315_landzijde`. -/
 @[artikel "7:315"]
-def art7_315_omvangVolgtOever (v : Option Grensvastlegging) (wasPartij schijneigenaarWasPartij verzetVoorInschrijving : Bool)
+def art7_315_omvangVolgtOever (v : Option Grensvastlegging) (eigenaarWasPartij schijneigenaarWasPartij verzetVoorInschrijving : Bool)
     (o : Oeververschuiving) (op : Dag) : Bool :=
-  grensVerplaatst (if art5_30_geldtVoorEigenaar wasPartij schijneigenaarWasPartij verzetVoorInschrijving then v else none) o op
+  grensVerplaatst (if art5_30_geldtVoorEigenaar eigenaarWasPartij schijneigenaarWasPartij verzetVoorInschrijving then v else none) o op
 
 /-- Art. 7:315 met 5:34: ligt grond langs het water op deze hoogte aan de landzijde van de oeverlijn, en dus bij het gepachte? Dat is `Waterstand.landzijde`. -/
 @[artikel "7:315"]
 def art7_315_landzijde (w : Waterstand) (hoogte : Int) (landplanten : Bool) : Bool :=
   w.landzijde hoogte landplanten
 
-/-- **Een weiland aan het water groeit mee met de oever, tot de grens is vastgelegd. Was de ingeschrevene partij, dan bindt de vastlegging ook de werkelijke eigenaar, tenzij die vóór de inschrijving verzette.** Een droogmaking neemt de grens niet mee. Grond boven de normale waterstand ligt aan de landzijde; grond eronder alleen als er planten op groeien die niet in het water leven. -/
+/-- **Een weiland aan het water groeit mee met de oever, tot de eigenaars van land en water de grens hebben vastgelegd; wie daarna verpachter wordt, zit daaraan vast. Was de ingeschrevene partij, dan bindt de vastlegging ook de werkelijke eigenaar, tenzij die vóór de inschrijving verzette.** Een droogmaking neemt de grens niet mee. Grond boven de normale waterstand ligt aan de landzijde; grond eronder alleen als er planten op groeien die niet in het water leven. -/
 theorem art7_315_pachtVolgtOever :
     let akte := Grensvastlegging.akte (Datum.nr ⟨2026, 3, 2⟩) (Datum.nr ⟨2026, 3, 11⟩)
     let na := Datum.nr ⟨2026, 4, 1⟩
@@ -188,7 +187,7 @@ def Pachteinde.teVeldeVanPachter : Pachteinde → Bool
 
 /-- **De pachter krijgt wat nog op het land staat, ook als de pacht eindigt. Alleen een rechter die bij de ontbinding anders bepaalt, neemt het hem af.** -/
 theorem art7_316_lid2_teVelde :
-    Pachteinde.verstreken.teVeldeVanPachter = true ∧
+    Pachteinde.verstreken.teVeldeVanPachter = true ∧ Pachteinde.opgezegd.teVeldeVanPachter = true ∧
     (Pachteinde.ontbondenDoorRechter false).teVeldeVanPachter = true ∧
     (Pachteinde.ontbondenDoorRechter true).teVeldeVanPachter = false ∧
     Pachteinde.ontbondenBuitengerechtelijk.teVeldeVanPachter = true := by
@@ -239,19 +238,21 @@ inductive Vastgelegd where
   | inWetGebracht (naarBedoeling : Bool)
   deriving DecidableEq, Repr
 
-/-- Art. 7:317 lid 3: legt de rechter de overeenkomst vast, dan worden nietige bedingen zo veel mogelijk naar de bedoelingen van partijen in overeenstemming met de wet gebracht. Of een beding nietig is, volgt uit `Geldigheid` (Boek 3). -/
+/-- Art. 7:317 lid 3: legt de rechter de overeenkomst vast "in het in het vorige lid bedoelde geval" (`gevorderd`: de vordering van lid 2 slaagt), dan worden nietige bedingen zo veel mogelijk naar de bedoelingen van partijen in overeenstemming met de wet gebracht. Of een beding nietig is, volgt uit `Geldigheid` (Boek 3). -/
 @[artikel "7:317" 3]
-def art7_317_lid3_vastlegging (g : Geldigheid) (naarBedoeling : Bool) : Vastgelegd :=
-  match g with
-  | .nietig => .inWetGebracht naarBedoeling
-  | .geldig | .vernietigbaar => .zoalsBedongen
+def art7_317_lid3_vastlegging (gevorderd : Bool) (g : Geldigheid) (naarBedoeling : Bool) : Option Vastgelegd :=
+  if gevorderd then
+    match g with
+    | .nietig => some (.inWetGebracht naarBedoeling)
+    | .geldig | .vernietigbaar => some .zoalsBedongen
+  else none
 
-/-- **Een nietig beding blijft de rechter niet zoals bedongen: hij brengt het in overeenstemming met de wet. Een vernietigbaar beding blijft staan tot het is vernietigd.** -/
+/-- **Een nietig beding legt de rechter niet vast zoals bedongen: hij brengt het in overeenstemming met de wet. Een vernietigbaar beding blijft staan tot het is vernietigd. Staat de overeenkomst al op schrift, dan legt hij niets vast.** -/
 theorem art7_317_lid3_nietigNiet (b : Bool) :
-    art7_317_lid3_vastlegging .nietig b ≠ .zoalsBedongen ∧
-    art7_317_lid3_vastlegging .vernietigbaar b = .zoalsBedongen ∧
-    art7_317_lid3_vastlegging .geldig b = .zoalsBedongen ∧
-    art7_317_lid3_vastlegging .nietig b = .inWetGebracht b := by
-  refine ⟨by simp [art7_317_lid3_vastlegging], rfl, rfl, rfl⟩
+    art7_317_lid3_vastlegging (art7_317_lid2_vorderbaar false true) .nietig b = some (.inWetGebracht b) ∧
+    art7_317_lid3_vastlegging (art7_317_lid2_vorderbaar false true) .vernietigbaar b = some .zoalsBedongen ∧
+    art7_317_lid3_vastlegging (art7_317_lid2_vorderbaar false true) .geldig b = some .zoalsBedongen ∧
+    art7_317_lid3_vastlegging (art7_317_lid2_vorderbaar true true) .nietig b = none :=
+  ⟨rfl, rfl, rfl, rfl⟩
 
 end Wetgeving.BurgerlijkWetboek

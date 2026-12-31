@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Ontbinding
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurGebreken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtDuur
 
@@ -22,9 +23,9 @@ norm voor de verpachter, en er is daarom geen regel voor geschreven.
 - 7:325 lid 1: `art7_325_lid1_minimumMaanden` (Boek7/PachtDuur.lean), in 7:345 lid 1.
 - 3:40 lid 2 via `halfdwingend` (Boek7/Overeenkomsten.lean, zoals bij 7:755), in 7:342.
 - 7:341: `art7_341_schadeplicht`, in 7:343 lid 2.
-- 7:344 lid 1: `art7_344_lid1_vordering`. Dezelfde vordering is de "bewering van recht" van 7:337 lid 3 (`art7_337_lid3_bewering`).
-  Dat koppelt lid 3 aan 7:344; de stelling `art7_344_337_koppel` bewijst dat het dezelfde feiten zijn. Lezing: de bewering van
-  7:337 lid 3 is de vordering zoals 7:344 lid 1 die beschrijft, met beide feiten (uitwinning of verlening, en niet belast mogen zijn).
+- 7:344 lid 1: `Pachtersproces.magNiet`. Dezelfde vordering is de "bewering van recht" van 7:337 lid 3 (`Pachtgebreksoort.derde`).
+  Dat koppelt lid 3 aan 7:344; zie de stelling `art7_344_337_koppel`. Lezing: de bewering van
+  7:337 lid 3 is de vordering zoals 7:344 lid 1 die beschrijft: uitwinning, of een recht waarmee het verpachte niet belast mocht zijn.
 7:351 (kleine herstellingen) staat wel in de bron, maar niet in Lean, en is een open verwijzing binnen het BW: geen `vereist`, alleen
 de docstring van `kleinePachterHerstelling`.
 Geen andere regeling is hier nodig, dus ook geen `vereist`.
@@ -47,12 +48,10 @@ dat `art7_337_lid1_geldt` dezelfde uitkomst geeft als lid 2 (in de stelling `art
    "staat of eigenschap". Wij lezen de bijzin bij beide. Andere lezing (de grammatica): alleen bij de andere omstandigheid. Dan is een
    staat die de pachter zelf veroorzaakte een gebrek, en kan hij op 7:343 ontbinden voor wat hij zelf deed, terwijl 7:339 lid 2 hem de
    herstelplicht al ontneemt. Dat wijkt af van de bedoeling van de regel; daarom deze lezing. De grammatica is hier de onzekere kant.
-4. *7:337 lid 3 (lezing, twijfel):* de uitsluiting is op de stoornis, niet op de staat. Een feitelijke stoornis door derden zonder bewering
-   van recht, en een bewering zonder stoornis, zijn als andere omstandigheid geen gebrek; beide samen niet (`stoornisDerden != bewering`).
-   Een staat die er los naast bestaat, wordt door die zin niet uitgesloten: met een staat blijft het gebrek bestaan, ook bij een
-   stoornis door derden of een bewering. Het causale "waardoor" van lid 2 (de staat of omstandigheid veroorzaakt het ontbreken van genot)
-   is niet gemodelleerd; `genotNietVerwacht` veronderstelt het (twijfel). Andere lezing: de uitsluiting geldt ook voor de staat in dat
-   geval; dan moet de staat-tak naast een stoornis door derden onderuit.
+4. *7:337 lid 3:* elke oorzaak wordt apart getoetst (`Pachtgebreksoort`, zoals `Huurgebreksoort` bij 7:204). Een derde geeft pas een gebrek
+   als hij het gebruik feitelijk stoort en daarbij een recht beweert als bedoeld in 7:344. Andere oorzaken, zoals een lekkend dak of een
+   gebruiksverbod van de overheid, vallen niet onder lid 3, ook niet als daarnaast een buurman overlast geeft. Het causale "waardoor" van
+   lid 2 zit in `genotNietVerwacht`.
 5. *7:339 lid 3, verhaal:* het bedrag is het minimum van de gemaakte en de redelijke kosten, en alleen bij verzuim van een bestaande
    plicht. De verrekening met de pachtprijs is de wijze van verhalen en niet gemodelleerd.
 6. *7:341, "toen":* "kende of had behoren te kennen" en "te kennen gegeven" gaan over het moment van het aangaan. Andere lezing:
@@ -73,17 +72,18 @@ dat `art7_337_lid1_geldt` dezelfde uitkomst geeft als lid 2 (in de stelling `art
     pachter nog niet heeft gemeld, kan het genot geheel onmogelijk maken. Andere lezing: pas na een verzoek dat niet wordt ingewilligd.
 14. *7:343 lid 1, "op de voet van artikel 267 van Boek 6":* 6:267 geeft de wijze van ontbinden (verklaring of uitspraak). Het recht
     zelf komt uit 7:343, niet uit 6:265 of 6:266: er is geen tekortkoming nodig.
-15. *7:344 lid 2 en 3:* lid 3 zegt "de voorgaande leden van overeenkomstige toepassing": dezelfde soort vordering als in lid 1
-    (uitwinning of verlening van een recht), met dezelfde kennisgeving. Andere lezing: elke vordering van de hoofdverpachter over het
-    ondergepachte. Twijfel bij lid 2: in Lean geldt de kostenregel alleen als lid 1 de plicht geeft (de vordering en de kennisgeving).
-    De tekst zegt dat niet uitdrukkelijk. Andere lezing: de vergoeding volgt de vordering, ook zonder kennisgeving.
+15. *7:344 lid 2 en 3:* bij lid 3 volstaat "een vordering betreffende het ondergepachte" van de hoofdverpachter; die komt in de plaats van de
+    omschrijving in lid 1, zoals bij huur (7:211 lid 3). Andere lezing: alleen uitwinning of een recht als in lid 1. Twijfel bij lid 2: de
+    kostenregel geldt hier alleen als lid 1 de plicht geeft (de vordering en de kennisgeving). Andere lezing: de vergoeding volgt de
+    vordering, ook zonder kennisgeving.
 16. *7:345 lid 1, "voorzover ... noodzakelijk":* de plicht is ja of nee per opstal; een deel van de opstallen is niet gemodelleerd.
 17. *7:345 lid 1, "kortere dan de wettelijke duur" (twijfel):* onbepaalde tijd (`none`) is niet korter. Geen wettelijke duur volgens
     7:325 (`none`) betekent ook: niet korter. Andere lezing voor het laatste: de plicht vervalt dan.
 18. *7:345 lid 2, "of":* de twee gronden voor ontheffing zijn alternatieven: niet verzekerbaar op redelijke voorwaarden, of
     aannemelijk dat de plicht bij het tenietgaan zal vervallen op grond van lid 4 eerste zin. Het besluit van de grondkamer is invoer
     en telt alleen met de voorwaarden.
-19. *7:345 lid 3, "afdoende":* een verzekering is voor de herbouwwaarde als het verzekerde bedrag de herbouwwaarde niet onderschrijdt
+19. *7:345 lid 3, "afdoende":* de verzekering dekt brand en storm, en het bedrag is genoeg. Is er geen plicht tot wederopbouw, bijvoorbeeld na
+    een ontheffing, dan is er ook geen machtiging: het gaat om "de in lid 1 genoemde verplichting". Een verzekering is voor de herbouwwaarde als het verzekerde bedrag de herbouwwaarde niet onderschrijdt
     (de slotzin van lid 3). "Niet of niet afdoende" is het tegendeel.
 20. *7:345 lid 4, tweede zin (twijfel):* "door brand ontstane schade" is letterlijk brandschade; stormschade schorst dus niet. Lid 3
     spreekt bij de verzekering wel van "brand- of stormschade", wat de letterlijke lezing steunt. Andere lezing: alle schade door het
@@ -129,41 +129,47 @@ theorem art7_336_noodzakelijk :
 
 /-! ## De vordering van een derde (art. 7:344 lid 1) -/
 
-/-- De vordering van een derde tegen de pachter, zoals art. 7:344 lid 1 die beschrijft: een vordering tot uitwinning of tot verlening van
-een recht, waarmee het verpachte volgens de pachtovereenkomst niet belast had mogen zijn. -/
-structure Derdenvordering where
-  /-- Art. 7:344 lid 1: de vordering strekt tot uitwinning of tot verlening van een recht. -/
-  uitwinningOfRecht : Bool := false
-  /-- Art. 7:344 lid 1: het verpachte had daarmee volgens de pachtovereenkomst niet belast mogen zijn. -/
-  nietMogenBelast : Bool := false
+/-- Wat er in een proces van de pachter of onderpachter wordt geëist (art. 7:344). -/
+@[artikel "7:344" 1, artikel "7:344" 3]
+inductive Pachtersproces where
+  /-- Lid 1: een derde vordert "uitwinning": hij eist de zaak op. -/
+  | uitwinning
+  /-- Lid 1: een derde vordert een recht op de zaak. `volgensPachtToegestaan`: volgens de pachtovereenkomst mocht zij daarmee belast zijn. -/
+  | verleningRecht (volgensPachtToegestaan : Bool)
+  /-- Lid 3: de hoofdverpachter stelt tegen de onderpachter een vordering in over het ondergepachte. -/
+  | doorHoofdverpachter
   deriving DecidableEq, Repr
 
-/-- Art. 7:344 lid 1: de vordering van de derde is een vordering tot uitwinning of verlening van een recht waarmee het verpachte niet
-belast had mogen zijn. Dezelfde vordering is de "bewering van recht" van art. 7:337 lid 3 (zie `art7_337_lid3_bewering`). -/
-@[artikel "7:344" 1]
-def art7_344_lid1_vordering (v : Derdenvordering) : Bool := v.uitwinningOfRecht && v.nietMogenBelast
+/-- Art. 7:344 lid 1 en 3: valt deze vordering onder het artikel? "Niet belast had mogen zijn" hoort bij het recht, niet bij de uitwinning. -/
+@[artikel "7:344" 1, artikel "7:344" 3]
+def Pachtersproces.magNiet : Pachtersproces → Bool
+  | .uitwinning | .doorHoofdverpachter => true
+  | .verleningRecht toegestaan => !toegestaan
 
 /-! ## Wat een gebrek is (art. 7:337) -/
 
-/-- De feiten over het verpachte die bepalen of er een gebrek is (art. 7:337 lid 2 en 3), en de gronden die de artikelen 7:339 en
-7:340 gebruiken. `genotNietVerwacht` is de open norm van lid 2: het genot dat de pachter bij het aangaan mag verwachten van een goed
-onderhouden zaak van die soort, wordt niet geleverd. Alle velden zijn feiten of open normen; de standaardwaarde is steeds "niet waar". -/
+/-- Waar een mogelijk gebrek uit bestaat (art. 7:337 lid 2 en 3). -/
+@[artikel "7:337" 2, artikel "7:337" 3]
+inductive Pachtgebreksoort where
+  /-- Lid 2: "een staat of eigenschap van de verpachte zaak", zoals een lekkend dak. -/
+  | staat
+  /-- Lid 2: een "andere ... omstandigheid", zoals een gebruiksverbod van de overheid. -/
+  | omstandigheid
+  /-- Lid 3: een derde. `feitelijkeStoornis`: hij stoort het gebruik; `bewering`: het recht dat hij beweert, als bedoeld in art. 7:344. -/
+  | derde (feitelijkeStoornis : Bool) (bewering : Option Pachtersproces)
+  deriving DecidableEq, Repr
+
+/-- De feiten over één mogelijk gebrek (art. 7:337 lid 2 en 3), en de gronden die de artikelen 7:339 en 7:340 gebruiken. Zijn er meer
+oorzaken, dan is elk een eigen geval. `genotNietVerwacht` is de open norm van lid 2: daardoor ontbreekt het genot dat de pachter bij het
+aangaan mag verwachten van een goed onderhouden zaak van die soort. -/
 structure Gebrekfeiten where
-  /-- Art. 7:337 lid 2: een staat of eigenschap van de verpachte zaak. -/
-  staatOfEigenschap : Bool := false
-  /-- Art. 7:337 lid 2: een andere omstandigheid dan een staat of eigenschap van de zaak. -/
-  andereOmstandigheid : Bool := false
+  /-- Art. 7:337 lid 2 en 3: waar het om gaat. -/
+  soort : Pachtgebreksoort := .staat
   /-- Art. 7:337 lid 2: de staat of omstandigheid is aan de pachter toe te rekenen. Dit is het tegendeel van "niet aan de pachter toe te
   rekenen"; lezing 3 bepaalt dat het voor beide takken geldt. -/
   aanPachterToerekenbaar : Bool := false
   /-- Art. 7:337 lid 2, open norm: het genot dat de pachter mag verwachten, wordt niet verschaft. -/
   genotNietVerwacht : Bool := false
-  /-- Art. 7:337 lid 3: een feitelijke stoornis door derden. Zonder bewering van recht (de vordering van 7:344 lid 1, zie `vordering`) is
-  zij geen gebrek (lezing 4). -/
-  stoornisDerden : Bool := false
-  /-- Art. 7:337 lid 3: de bewering van recht als bedoeld in art. 7:344, dat is de vordering van 7:344 lid 1 (zie `art7_337_lid3_bewering`).
-  Zonder feitelijke stoornis is zij geen gebrek (lezing 4). -/
-  vordering : Derdenvordering := {}
   /-- Art. 7:351 (niet in Lean; invoer): de soort van de kleine herstelling. Of de pachter haar moet verrichten, zie
   `kleinePachterHerstelling`. -/
   kleineHerstelling : Bool := false
@@ -175,23 +181,18 @@ structure Gebrekfeiten where
   pachterAansprakelijk : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:337 lid 3: de bewering van recht is de vordering van art. 7:344 lid 1. Dit is de koppeling met 7:344: het zijn dezelfde feiten
-(zie de stelling `art7_344_337_koppel`). -/
+/-- Art. 7:337 lid 3: een feitelijke stoornis door derden zonder bewering van recht als bedoeld in art. 7:344, en een bewering van recht
+zonder feitelijke stoornis, zijn geen gebreken (lezing 4). -/
 @[artikel "7:337" 3]
-def art7_337_lid3_bewering (g : Gebrekfeiten) : Bool := art7_344_lid1_vordering g.vordering
-
-/-- Art. 7:337 lid 3: een feitelijke stoornis door derden zonder bewering van recht, of een bewering van recht zonder feitelijke stoornis,
-is geen gebrek. Zijn beide er, dan geldt lid 3 niet. De uitsluiting geldt voor de andere omstandigheid, niet voor de staat (lezing 4). -/
-@[artikel "7:337" 3]
-def art7_337_lid3_uitgesloten (g : Gebrekfeiten) : Bool := g.stoornisDerden != art7_337_lid3_bewering g
+def art7_337_lid3_uitgesloten : Pachtgebreksoort → Bool
+  | .staat | .omstandigheid => false
+  | .derde stoornis bewering => !(stoornis && bewering.any Pachtersproces.magNiet)
 
 /-- Art. 7:337 lid 2: is er een gebrek? Een staat of eigenschap van de zaak, of een andere omstandigheid, die niet aan de pachter is toe te
-rekenen en waardoor het genot ontbreekt dat de pachter mag verwachten (lezing 3). Lid 3 sluit op de andere omstandigheid de stoornis door derden en de bewering van
-recht uit; een staat valt daar niet onder (lezing 4). -/
+rekenen en waardoor het genot ontbreekt dat de pachter mag verwachten (lezing 3), en die lid 3 niet uitsluit. -/
 @[artikel "7:337" 2]
 def art7_337_lid2_gebrek (g : Gebrekfeiten) : Bool :=
-  g.genotNietVerwacht && !g.aanPachterToerekenbaar &&
-    (g.staatOfEigenschap || (g.andereOmstandigheid && !art7_337_lid3_uitgesloten g))
+  g.genotNietVerwacht && !g.aanPachterToerekenbaar && !art7_337_lid3_uitgesloten g.soort
 
 /-- Art. 7:337 lid 1: de verpachter heeft met betrekking tot gebreken de verplichtingen van deze afdeling. Die gelden dus alleen als er
 een gebrek is in de zin van lid 2 (zie de kop). -/
@@ -199,32 +200,14 @@ een gebrek is in de zin van lid 2 (zie de kop). -/
 def art7_337_lid1_geldt (g : Gebrekfeiten) : Bool := art7_337_lid2_gebrek g
 
 /-- **Een gebrek is een staat of een andere omstandigheid die niet aan de pachter is toe te rekenen, en die het genot wegneemt dat de
-pachter mocht verwachten. Een stoornis door een derde of een bewering van recht zonder de andere is als andere omstandigheid geen gebrek (lid 3); een staat blijft staan.
-Een staat die de pachter zelf veroorzaakte, is geen gebrek (lezing 3).** -/
-theorem art7_337_gebrek :
-    let v : Derdenvordering := { uitwinningOfRecht := true, nietMogenBelast := true }
-    art7_337_lid2_gebrek { genotNietVerwacht := true, staatOfEigenschap := true } = true ∧
-    art7_337_lid2_gebrek { genotNietVerwacht := false, staatOfEigenschap := true } = false ∧
-    art7_337_lid2_gebrek { genotNietVerwacht := true, staatOfEigenschap := true, aanPachterToerekenbaar := true } = false ∧
-    art7_337_lid2_gebrek { genotNietVerwacht := true, andereOmstandigheid := true } = true ∧
-    art7_337_lid2_gebrek { genotNietVerwacht := true, andereOmstandigheid := true, aanPachterToerekenbaar := true } = false ∧
-    art7_337_lid2_gebrek { genotNietVerwacht := true, andereOmstandigheid := true, stoornisDerden := true } = false ∧
-    art7_337_lid2_gebrek { genotNietVerwacht := true, andereOmstandigheid := true, vordering := v } = false ∧
-    art7_337_lid2_gebrek { genotNietVerwacht := true, andereOmstandigheid := true, stoornisDerden := true, vordering := v } = true ∧
-    art7_337_lid2_gebrek { genotNietVerwacht := true, staatOfEigenschap := true, stoornisDerden := true } = true ∧
-    art7_337_lid2_gebrek { genotNietVerwacht := true, staatOfEigenschap := true, vordering := v } = true ∧
-    art7_337_lid2_gebrek { genotNietVerwacht := true, staatOfEigenschap := true, stoornisDerden := true, vordering := v } = true ∧
-    art7_337_lid1_geldt { genotNietVerwacht := true, staatOfEigenschap := true } = art7_337_lid2_gebrek { genotNietVerwacht := true, staatOfEigenschap := true } := by
-  decide
-
-/-- **Een stoornis door derden zonder bewering, of een bewering zonder stoornis, valt onder lid 3. Beide samen vallen er niet onder.** -/
-theorem art7_337_lid3_uitsluiting :
-    let v : Derdenvordering := { uitwinningOfRecht := true, nietMogenBelast := true }
-    art7_337_lid3_uitgesloten { stoornisDerden := true } = true ∧
-    art7_337_lid3_uitgesloten { vordering := v } = true ∧
-    art7_337_lid3_uitgesloten { stoornisDerden := true, vordering := v } = false ∧
-    art7_337_lid3_uitgesloten { vordering := { v with nietMogenBelast := false } } = false := by
-  decide
+pachter mocht verwachten.** Een gebruiksverbod van de overheid is dus een gebrek. Een staat die de pachter zelf veroorzaakte, niet (lezing 3). -/
+theorem art7_337_gebrek (t : Bool) :
+    art7_337_lid2_gebrek { genotNietVerwacht := true } = true ∧
+    art7_337_lid2_gebrek { genotNietVerwacht := false } = false ∧
+    art7_337_lid2_gebrek { genotNietVerwacht := true, soort := .omstandigheid, aanPachterToerekenbaar := t } = !t ∧
+    art7_337_lid2_gebrek { genotNietVerwacht := true, aanPachterToerekenbaar := t } = !t ∧
+    art7_337_lid1_geldt { genotNietVerwacht := true } = true := by
+  cases t <;> decide
 
 /-! ## De herstelplicht en het verhaal van de kosten (art. 7:339) -/
 
@@ -263,7 +246,7 @@ of een gebrek waarvoor de pachter aansprakelijk is, valt eruit. Een kleine herst
 is geworden, valt er niet uit. Zonder verzuim verhaalt de pachter niets; met verzuim het redelijke deel van zijn kosten, en alleen als de
 plicht bestaat.** -/
 theorem art7_339_herstel :
-    let g : Gebrekfeiten := { genotNietVerwacht := true, staatOfEigenschap := true }
+    let g : Gebrekfeiten := { genotNietVerwacht := true }
     art7_339_plicht g true false false = true ∧
     art7_339_plicht g false false false = false ∧
     art7_339_plicht g true true false = false ∧
@@ -319,7 +302,7 @@ def art7_340_aanspraak (g : Gebrekfeiten) : Bool := art7_340_lid1_genotVerloren 
 /-- **De vermindering begint op de vroegste van kennisgeving en bekendheid, en loopt tot de verhelping, die dag niet meegerekend. Zij is
 evenredig aan het verlies van genot. Een gebrek dat de pachter moet verhelpen of waarvoor hij aansprakelijk is, geeft geen aanspraak.** -/
 theorem art7_340_vermindering :
-    let g : Gebrekfeiten := { genotNietVerwacht := true, staatOfEigenschap := true }
+    let g : Gebrekfeiten := { genotNietVerwacht := true }
     art7_340_lid1_ingang (some 10) (some 5) = some 5 ∧
     art7_340_lid1_ingang (some 10) none = some 10 ∧
     art7_340_lid1_ingang none none = none ∧
@@ -339,7 +322,7 @@ theorem art7_340_vermindering :
     art7_340_aanspraak { g with kleineHerstelling := true } = false ∧
     art7_340_aanspraak { g with kleineHerstelling := true, nodigDoorTekortVerpachter := true } = true ∧
     art7_340_aanspraak { g with pachterAansprakelijk := true } = false ∧
-    art7_340_aanspraak { genotNietVerwacht := false, staatOfEigenschap := true } = false := by
+    art7_340_aanspraak { genotNietVerwacht := false } = false := by
   decide
 
 /-! ## De schadevergoeding en het beding daarover (art. 7:341 en 7:342) -/
@@ -372,7 +355,7 @@ def art7_341_schadeplicht (g : Gebrekfeiten) (s : Schadefeiten) : Bool :=
 /-- **Na het aangaan is de verpachter schadeplichtig als het gebrek aan hem is toe te rekenen. Was het er al bij het aangaan, dan als hij
 het kende of had moeten kennen, of als hij zei dat de zaak het niet had. Zonder schade of zonder gebrek geen plicht.** -/
 theorem art7_341_schade :
-    let g : Gebrekfeiten := { genotNietVerwacht := true, staatOfEigenschap := true }
+    let g : Gebrekfeiten := { genotNietVerwacht := true }
     art7_341_schadeplicht g { schadeDoorGebrek := true, naAangaan := true, toerekenbaar := true } = true ∧
     art7_341_schadeplicht g { schadeDoorGebrek := true, naAangaan := true } = false ∧
     art7_341_schadeplicht g { schadeDoorGebrek := true, kendOfBehoorde := true } = true ∧
@@ -423,7 +406,7 @@ def art7_343_lid2_omvat (schadeVerplicht schadeDoorEindigen : Bool) : Bool := sc
 op de voet van 6:267. Een gebrek dat hij wel moet verhelpen, niet. Schade door het eindigen valt onder een schadeplicht voor het gebrek,
 zoals die van 7:341; zonder zo'n plicht is er niets om eronder te laten vallen.** -/
 theorem art7_343_gevolgen :
-    let g : Gebrekfeiten := { genotNietVerwacht := true, staatOfEigenschap := true }
+    let g : Gebrekfeiten := { genotNietVerwacht := true }
     let s : Schadefeiten := { schadeDoorGebrek := true, naAangaan := true, toerekenbaar := true }
     art7_343_lid1_bevoegd g true false true = true ∧
     art7_343_lid1_bevoegd g false false true = false ∧
@@ -440,68 +423,50 @@ theorem art7_343_gevolgen :
 /-! ## De vrijwaring tegen derden (art. 7:344) -/
 
 /-- Art. 7:344 lid 1: na kennisgeving door de pachter is de verpachter gehouden in het geding te komen om de belangen van de pachter te
-verdedigen, bij de vordering van art. 7:344 lid 1 (`art7_344_lid1_vordering`). `kennisgeving`: de pachter heeft kennisgegeven, ook als
+verdedigen, bij een vordering tot uitwinning of tot verlening van een recht waarmee het verpachte niet belast had mogen zijn. Lid 3: dezelfde plicht
+heeft de onderverpachter bij een vordering van de hoofdverpachter over het ondergepachte (lezing 15). `kennisgeving`: de pachter heeft kennisgegeven, ook als
 dat niet onverwijld was. -/
-@[artikel "7:344" 1]
-def art7_344_lid1_plicht (v : Derdenvordering) (kennisgeving : Bool) : Bool :=
-  art7_344_lid1_vordering v && kennisgeving
+@[artikel "7:344" 1, artikel "7:344" 3]
+def Pachtersproces.verpachterVerdedigt (p : Pachtersproces) (kennisgeving : Bool) : Bool := p.magNiet && kennisgeving
 
-/-- Art. 7:344 lid 2: de verpachter vergoedt alle door de vordering ontstane kosten. Is de kennisgeving niet onverwijld geschied, dan
-alleen de kosten die na de kennisgeving zijn ontstaan. Dit geldt alleen als de plicht van lid 1 bestaat (twijfel, lezing 15). `onverwijld`:
-invoer. -/
-@[artikel "7:344" 2]
-def art7_344_lid2_kosten (plicht onverwijld : Bool) (kostenTotaal kostenNaKennisgeving : Nat) : Nat :=
-  if plicht then (if onverwijld then kostenTotaal else kostenNaKennisgeving) else 0
-
-/-- Art. 7:344 lid 3: wordt tegen de onderpachter een vordering betreffende het ondergepachte ingesteld door de hoofdverpachter, dan gelden
-de leden 1 en 2 overeenkomstig voor de onderverpachter. `hoofdverpachterVordert` en `betreftOndergepachte` zijn feiten; de vordering is van
-dezelfde soort als in lid 1 (lezing 15). -/
-@[artikel "7:344" 3]
-def art7_344_lid3_onderverpachter (hoofdverpachterVordert betreftOndergepachte : Bool) (v : Derdenvordering) (kennisgeving : Bool) : Bool :=
-  hoofdverpachterVordert && betreftOndergepachte && art7_344_lid1_plicht v kennisgeving
-
-/-- Art. 7:344 lid 3, met lid 2: de kosten die de onderverpachter moet vergoeden. De voorgaande leden gelden overeenkomstig, dus ook
-lid 2, op dezelfde voorwaarden als voor de verpachter. -/
+/-- Art. 7:344 lid 2 en 3: de (onder)verpachter vergoedt alle door de vordering ontstane kosten. `onverwijld`: `none` zonder kennisgeving. Is zij
+niet onverwijld geschied, dan alleen de kosten die erna zijn ontstaan. Dit geldt alleen als de plicht van lid 1 bestaat (lezing 15). -/
 @[artikel "7:344" 2, artikel "7:344" 3]
-def art7_344_lid3_kosten (hoofdverpachterVordert betreftOndergepachte : Bool) (v : Derdenvordering) (kennisgeving onverwijld : Bool)
-    (kostenTotaal kostenNaKennisgeving : Nat) : Nat :=
-  art7_344_lid2_kosten (art7_344_lid3_onderverpachter hoofdverpachterVordert betreftOndergepachte v kennisgeving) onverwijld
-    kostenTotaal kostenNaKennisgeving
+def Pachtersproces.kosten (p : Pachtersproces) (onverwijld : Option Bool) (ervoor erna : Nat) : Nat :=
+  if p.verpachterVerdedigt onverwijld.isSome then (if onverwijld == some true then ervoor + erna else erna) else 0
 
-/-- **Na kennisgeving moet de verpachter in het geding komen bij een vordering tot uitwinning of verlening waarmee het verpachte niet belast
-mocht zijn. Hij vergoedt dan alle kosten bij een onverwijlde kennisgeving, anders alleen wat na de kennisgeving ontstond. Voor de
-onderverpachter, bij een vordering van de hoofdverpachter op het ondergepachte, geldt hetzelfde.** -/
-theorem art7_344_vrijwaring :
-    let v : Derdenvordering := { uitwinningOfRecht := true, nietMogenBelast := true }
-    art7_344_lid1_plicht v true = true ∧
-    art7_344_lid1_plicht v false = false ∧
-    art7_344_lid1_plicht { v with nietMogenBelast := false } true = false ∧
-    art7_344_lid1_plicht { v with uitwinningOfRecht := false } true = false ∧
-    art7_344_lid2_kosten (art7_344_lid1_plicht v true) true 100 50 = 100 ∧
-    art7_344_lid2_kosten (art7_344_lid1_plicht v true) false 100 50 = 50 ∧
-    art7_344_lid2_kosten (art7_344_lid1_plicht v false) true 100 50 = 0 ∧
-    art7_344_lid3_onderverpachter true true v true = true ∧
-    art7_344_lid3_onderverpachter false true v true = false ∧
-    art7_344_lid3_onderverpachter true false v true = false ∧
-    art7_344_lid3_onderverpachter true true v false = false ∧
-    art7_344_lid3_kosten true true v true true 100 50 = 100 ∧
-    art7_344_lid3_kosten true true v true false 100 50 = 50 ∧
-    art7_344_lid3_kosten true false v true true 100 50 = 0 := by
-  decide
+/-- **Eist een derde de zaak op, dan moet de verpachter na kennisgeving komen, wat er ook in de pacht staat over rechten van anderen. Eist hij
+een recht op de zaak, dan alleen als zij daarmee niet belast mocht zijn. Bij de onderpachter volstaat elke vordering van de
+hoofdverpachter.** Een late kennisgeving kost de pachter de kosten van die tijd; zonder kennisgeving krijgt hij niets. -/
+theorem art7_344_vrijwaring (v n : Nat) (o : Option Bool) :
+    Pachtersproces.uitwinning.verpachterVerdedigt true = true ∧ Pachtersproces.uitwinning.verpachterVerdedigt false = false ∧
+    (Pachtersproces.verleningRecht false).verpachterVerdedigt true = true ∧ (Pachtersproces.verleningRecht true).verpachterVerdedigt true = false ∧
+    Pachtersproces.doorHoofdverpachter.verpachterVerdedigt true = true ∧
+    Pachtersproces.uitwinning.kosten (some true) v n = v + n ∧ Pachtersproces.uitwinning.kosten (some false) v n = n ∧
+    Pachtersproces.uitwinning.kosten none v n = 0 ∧ (Pachtersproces.verleningRecht true).kosten o v n = 0 ∧
+    Pachtersproces.doorHoofdverpachter.kosten (some true) v n = v + n := by
+  cases o <;> simp [Pachtersproces.kosten, Pachtersproces.verpachterVerdedigt, Pachtersproces.magNiet]
 
-/-- **De bewering van art. 7:337 lid 3 is de vordering van art. 7:344 lid 1, met dezelfde feiten. Een feitelijke stoornis door derden zonder
-bewering van recht als bedoeld in art. 7:344 is geen gebrek (lid 3). Een vordering die 7:344 niet toelaat, telt dus niet als bewering.** -/
-theorem art7_344_337_koppel :
-    let v : Derdenvordering := { uitwinningOfRecht := true, nietMogenBelast := true }
-    let w : Derdenvordering := { v with nietMogenBelast := false }
-    let u : Derdenvordering := { v with uitwinningOfRecht := false }
-    art7_337_lid3_bewering { vordering := w } = false ∧
-    art7_337_lid3_uitgesloten { stoornisDerden := true, vordering := u } = true ∧
-    art7_344_lid1_plicht w true = false ∧
-    art7_337_lid3_uitgesloten { stoornisDerden := true, vordering := w } = true ∧
-    art7_337_lid3_uitgesloten { stoornisDerden := true, vordering := v } = false ∧
-    art7_337_lid2_gebrek { genotNietVerwacht := true, andereOmstandigheid := true, vordering := v } = false := by
-  decide
+/-- Hetzelfde proces tegen een huurder (art. 7:211). -/
+def Pachtersproces.bijHuur : Pachtersproces → Huurdersproces
+  | .uitwinning => .uitwinning
+  | .verleningRecht t => .verleningRecht t
+  | .doorHoofdverpachter => .doorHoofdverhuurder
+
+/-- **Een pachter wordt tegen derden net zo beschermd als een huurder**: art. 7:344 en 7:211 geven in elk geval dezelfde plicht en dezelfde kosten. -/
+theorem art7_344_als_211 (p : Pachtersproces) (o : Option Bool) (v n : Nat) :
+    p.verpachterVerdedigt o.isSome = p.bijHuur.verhuurderVerdedigt o.isSome ∧ p.kosten o v n = p.bijHuur.kosten o v n := by
+  cases p <;> cases o <;> simp [Pachtersproces.kosten, Pachtersproces.verpachterVerdedigt, Pachtersproces.magNiet, Pachtersproces.bijHuur,
+    Huurdersproces.kosten, Huurdersproces.verhuurderVerdedigt]
+
+/-- **Een derde geeft alleen een gebrek als hij stoort én een recht beweert dat onder 7:344 valt (lid 3).** Alleen overlast, alleen een claim, of
+overlast met een recht dat volgens de pacht op de zaak mocht rusten, is geen gebrek. -/
+theorem art7_344_337_koppel (s : Bool) (p : Pachtersproces) :
+    let g (soort : Pachtgebreksoort) : Gebrekfeiten := { genotNietVerwacht := true, soort := soort }
+    art7_337_lid2_gebrek (g (.derde s none)) = false ∧ art7_337_lid2_gebrek (g (.derde false (some p))) = false ∧
+    art7_337_lid2_gebrek (g (.derde true (some p))) = p.verpachterVerdedigt true ∧
+    art7_337_lid2_gebrek (g (.derde true (some (.verleningRecht true)))) = false := by
+  cases s <;> rcases p with _ | t | _ <;> first | decide | (cases t <;> decide)
 
 /-! ## De wederopbouw na brand of storm (art. 7:345) -/
 
@@ -516,10 +481,11 @@ structure Wederopbouwfeiten where
   deriving DecidableEq, Repr
 
 /-- Art. 7:345 lid 1, tweede zin: de pachtovereenkomst geldt voor kortere dan de wettelijke duur van 7:325 lid 1. `duurMaanden`: de duur in
-maanden; `none` is onbepaalde tijd. Is er geen wettelijke duur (`none` van 7:325), dan is niets korter (lezing 17). -/
+maanden; `none` is onbepaalde tijd. Is er geen wettelijke duur (`none` van 7:325), dan is niets korter (lezing 17). `hoeveregels`: 7:313
+lid 3 geldt, zodat de wettelijke duur twaalf jaar is. -/
 @[artikel "7:345" 1]
-def art7_345_lid1_kortDanWettelijk (p : Pachtgoed) (duurMaanden : Option Nat) : Bool :=
-  match art7_325_lid1_minimumMaanden p, duurMaanden with
+def art7_345_lid1_kortDanWettelijk (p : Pachtgoed) (duurMaanden : Option Nat) (hoeveregels : Bool := false) : Bool :=
+  match art7_325_lid1_minimumMaanden p hoeveregels, duurMaanden with
   | some m, some d => decide (d < m)
   | _, _ => false
 
@@ -542,16 +508,18 @@ def art7_345_lid2_voorwaarden (verzoek bijAangaanOfToetsing nietVerzekerbaar aan
 def art7_345_lid2_ontheven (voorwaarden verleend : Bool) : Bool := voorwaarden && verleend
 
 /-- Art. 7:345 lid 3, slotzin: een verzekering voor de herbouwwaarde is een verzekering tot zodanig bedrag dat de plicht van lid 1 ermee
-kan worden nagekomen (lezing 19). `verzekerd` is het verzekerde bedrag, `herbouwwaarde` de herbouwwaarde. -/
+kan worden nagekomen, en afdoende is zij als zij dekt tegen brand en tegen storm (lezing 19). `verzekerd` is het verzekerde bedrag. -/
 @[artikel "7:345" 3]
-def art7_345_lid3_afdoende (verzekerd herbouwwaarde : Nat) : Bool := decide (herbouwwaarde ≤ verzekerd)
+def art7_345_lid3_afdoende (tegenBrand tegenStorm : Bool) (verzekerd herbouwwaarde : Nat) : Bool :=
+  tegenBrand && tegenStorm && decide (herbouwwaarde ≤ verzekerd)
 
 /-- Art. 7:345 lid 3, eerste zin: de voorwaarden waaronder de rechter de pachter op diens verzoek kan machtigen een verzekering te sluiten:
 de verpachter is niet of niet afdoende verzekerd, de opstallen zijn op redelijke voorwaarden voor de herbouwwaarde verzekerbaar, en de
-verpachter biedt geen andere zekerheid. `afdoende`: zie `art7_345_lid3_afdoende`. -/
+verpachter biedt geen andere zekerheid dat hij "de in lid 1 genoemde verplichting" zal nakomen. `plicht`: die verplichting rust op hem
+(lid 1 en 2). `afdoende`: zie `art7_345_lid3_afdoende`. -/
 @[artikel "7:345" 3]
-def art7_345_lid3_voorwaarden (verzoek verzekerbaarRedelijk afdoende anderszinsZekerheid : Bool) : Bool :=
-  verzoek && verzekerbaarRedelijk && !afdoende && !anderszinsZekerheid
+def art7_345_lid3_voorwaarden (plicht verzoek verzekerbaarRedelijk afdoende anderszinsZekerheid : Bool) : Bool :=
+  plicht && verzoek && verzekerbaarRedelijk && !afdoende && !anderszinsZekerheid
 
 /-- Art. 7:345 lid 3: de machtiging van de rechter geldt voor ten hoogste de duur van de lopende pachttermijn. Een aanvullende verzekering
 sluit de pachter bij de verzekeraar van de opstallen, tenzij de rechter anders bepaalt. De premie komt voor rekening van de verpachter; dat
@@ -581,7 +549,7 @@ def art7_345_verschuldigd (plicht ontheven vervallen geschorst : Bool) : Bool :=
   plicht && !ontheven && !vervallen && !geschorst
 
 /-- **Wederopbouw geldt voor opstallen die door brand of storm zijn tenietgegaan, voor zover voor het bedrijf nodig, en niet bij een
-kortere duur of voor de onderverpachter. Een ontheffing telt alleen met de voorwaarden van lid 2. Een verzekering dekt als het bedrag de
+kortere duur of voor de onderverpachter. Zonder plicht is er ook geen machtiging voor een verzekering. Een ontheffing telt alleen met de voorwaarden van lid 2. Een verzekering dekt als het bedrag de
 herbouwwaarde niet onderschrijdt; een machtiging van de rechter blijft binnen de lopende termijn.** -/
 theorem art7_345_wederopbouw :
     let w : Wederopbouwfeiten := { tenietDoorBrandOfStorm := true, noodzakelijkVoorBedrijf := true }
@@ -602,13 +570,25 @@ theorem art7_345_wederopbouw :
     art7_345_lid2_voorwaarden false true true true = false ∧
     art7_345_lid2_ontheven (art7_345_lid2_voorwaarden true true true false) true = true ∧
     art7_345_lid2_ontheven (art7_345_lid2_voorwaarden true true false false) true = false ∧
-    art7_345_lid3_afdoende 100 100 = true ∧
-    art7_345_lid3_afdoende 99 100 = false ∧
-    art7_345_lid3_voorwaarden true true false false = true ∧
-    art7_345_lid3_voorwaarden true true true false = false ∧
-    art7_345_lid3_machtiging (art7_345_lid3_voorwaarden true true false false) true 12 12 true true false = true ∧
-    art7_345_lid3_machtiging (art7_345_lid3_voorwaarden true true false false) true 13 12 true true false = false ∧
-    art7_345_lid3_machtiging (art7_345_lid3_voorwaarden true true false false) true 12 12 true false false = false ∧
+    art7_345_lid1_plicht { w with tenietDoorBrandOfStorm := false } false = false ∧
+    art7_345_lid1_kortDanWettelijk losLand (some 100) true = true ∧
+    art7_345_lid2_voorwaarden true false true true = false ∧
+    art7_345_lid3_afdoende true true 100 100 = true ∧
+    art7_345_lid3_afdoende true true 99 100 = false ∧
+    art7_345_lid3_afdoende true false 100 100 = false ∧
+    art7_345_lid3_afdoende false true 100 100 = false ∧
+    art7_345_lid3_voorwaarden true true true false false = true ∧
+    art7_345_lid3_voorwaarden (art7_345_lid1_plicht { w with onderverpachter := true } false) true true false false = false ∧
+    art7_345_lid3_voorwaarden true false true false false = false ∧
+    art7_345_lid3_voorwaarden true true false false false = false ∧
+    art7_345_lid3_voorwaarden true true true true false = false ∧
+    art7_345_lid3_voorwaarden true true true false true = false ∧
+    art7_345_lid3_machtiging (art7_345_lid3_voorwaarden true true true false false) true 12 12 true true false = true ∧
+    art7_345_lid3_machtiging (art7_345_lid3_voorwaarden true true true false false) true 13 12 true true false = false ∧
+    art7_345_lid3_machtiging (art7_345_lid3_voorwaarden true true true false false) true 12 12 true false false = false ∧
+    art7_345_lid3_machtiging (art7_345_lid3_voorwaarden true true true false false) true 12 12 true false true = true ∧
+    art7_345_lid3_machtiging (art7_345_lid3_voorwaarden true true true false false) true 12 12 false false false = true ∧
+    art7_345_lid3_machtiging (art7_345_lid3_voorwaarden true true true false false) false 12 12 true true false = false ∧
     art7_345_lid4_geschorst true false = true ∧
     art7_345_lid4_geschorst true true = false ∧
     art7_345_verschuldigd (art7_345_lid1_plicht w false) false (art7_345_lid4_vervalt false) false = true ∧

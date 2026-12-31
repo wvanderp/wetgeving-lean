@@ -997,12 +997,28 @@ landinrichting is daar nog niet uitgewerkt.
 
 ### Nagekeken
 
-Op 31 december 2026 is elke afdeling minstens één keer langs de officiële tekst gelegd door een agent die de regels niet schreef; de fouten zijn
-hersteld. Afdeling 4, 5 en 6 zijn na het laatste herstel niet opnieuw gelezen; 7:337 lid 3 verdient de meeste aandacht. Breekproef van
-afdeling 3 tot en met 6: 247 van 247 veranderingen gevangen.
+Op 31 december 2026 opnieuw nagekeken, 7:313 tot en met 7:345, elk lid, door twee agents die de regels niet schreven. De eerdere tegenlezing en
+steekproef hadden achttien echte fouten in de regels gemist. Hersteld, telkens met een stelling die de fout had gevangen:
 
-Steekproef van de coördinator, dezelfde dag: zes getrokken artikelen (7:321, 7:323, 7:327, 7:330, 7:340, 7:341), geen fout in een regel, één in een
-toelichting: bij 7:340 lid 1 gaat het om een gebrek dat de verpachter al bekend was, niet de pachter.
+- **7:313 lid 3**: werkte niet door in de duur van 7:325 (`art7_325_lid1_landEnSchuur`).
+- **7:315**: een vastgelegde oevergrens bindt ook een latere verpachter, want zij geldt "jegens een ieder" (5:30 lid 1).
+- **7:317 lid 3**: de rechter legt alleen vast als de vordering van lid 2 slaagt (`art7_317_lid3_nietigNiet`).
+- **7:319 lid 1**: strijd met een andere wet dan titel 5 is geen weigeringsgrond (`art7_319_lid6_lid7`, `art7_324_lid1_lid2`); 1° tot en met 3° van onder e
+  weigeren alleen als de grondkamer ze als schadelijk aanmerkt (`art7_319_lid1_e_gevallen`).
+- **7:319 lid 3 en 5**: aanverwanten ontbraken (`art7_319_lid3_naasten`), en de verklaring van burgemeester en wethouders.
+- **7:322 lid 1**: het gevolg trad in voordat de twee maanden om waren (`art7_322_lid1_gevolgen`), en de verschoven ingang gold ook na een tijdige
+  inzending (`art7_322_325_koppel`).
+- **7:323**: na goedkeuring zijn partijen volledig gebonden, niet "niet gebonden" (`art7_323_lid1_terugtreden`).
+- **7:324 lid 3**: een inzending op de dag van de goedkeuring telt (`art7_324_lid3_tweeMaanden`).
+- **7:326 lid 4 en 7:335**: een wijziging op grond van 6:258 is bij pacht helemaal uitgesloten (`art7_335_geen258`).
+- **7:327 lid 3 en 7:333 lid 2**: een besluit of verzoek van vóór de inwerkingtreding telde al.
+- **7:330 lid 2**: een prijsdaling hield de vermindering wegens hagel tegen (`art7_330_lid2_perOorzaak`).
+- **7:333 lid 3**: de drie jaar ontbraken (`art7_333_lid3_326_lid1_koppel`).
+- **7:337 lid 3**: een losse stoornis door een derde hief een ander gebrek op, en een bewering buiten 7:344 telde als gebrek (`art7_344_337_koppel`).
+- **7:344 lid 1 en 3**: bij uitwinning en bij de hoofdverpachter gold een eis te veel (`art7_344_vrijwaring`, `art7_344_als_211`).
+- **7:345 lid 3**: de rechter kon ook machtigen als er geen plicht tot wederopbouw is, en een verzekering tegen alleen brand was genoeg (`art7_345_wederopbouw`).
+
+Niet gemodelleerd: de uitsluitingen van 7:395 tot en met 7:397 voor bepaalde pacht van los land; zij horen bij afdeling 12, die nog geen regel heeft.
 
 ## Boek 7, titel 7, afdeling 1 en 2: opdracht en lastgeving
 
