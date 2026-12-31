@@ -333,8 +333,8 @@ Verwijzingen binnen het BW naar artikelen die nog geen regel hebben, te koppelen
 
 | Bepaling | Nodig voor |
 |---|---|
-| 2:349a, 2:356 | 2:114b, 2:132a, 2:138, 2:142a, 2:142b, 2:242a, 2:248, 2:252a, 2:297a, 2:297b |
-| 2:350, 2:351, 2:352 | 2:71, 2:92a, 2:201a |
+| 2:71 lid 3 (verwijst naar 2:351 en 2:352, die nu zijn uitgewerkt) | – |
+| 2:239a | 2:346 lid 2 |
 | 2:359b | 2:114b |
 | 2:383c–2:383e | 2:135, 2:135b |
 | 2:398 lid 5 | 2:297a |
@@ -365,6 +365,36 @@ Open:
 - **2:343 lid 3 en 2:341 lid 5–6**: de bedragen van de billijke verhoging en de kostenverdeling zijn niet berekend, alleen of ze mogen.
 
 Nagekeken: 31 december 2026, door een tegenlezer die de regels niet schreef, met de officiële tekst naast elk lid van 2:336–2:343c. Elf bevindingen: negen hersteld, één stelling herschreven (2:337, arbitrage; geen fout in de tekst), en 2:343c lid 1 bleek geen fout. De drie open punten staan hierboven. Breekproef: 113 veranderingen, 111 gevangen; de twee overige zijn gelijkwaardig.
+
+### Recht van enquête (titel 8, afdeling 2)
+
+[`Enquete.lean`](Boek2/Enquete.lean) werkt 2:344–2:359 uit, behalve 2:359b (afdeling 3), dat hier alleen wordt verwezen. Geen artikel is vervallen. Elk geldend lid met een norm heeft een regel, behalve de discretionaire bevoegdheden van 2:349a lid 1 (ambtshalve horen) en 2:357 lid 1 en 2.
+
+Gekoppeld:
+
+- de tijdelijke aanstelling door de ondernemingskamer (2:349a lid 2, 2:356 onder c) aan de toezichtflags van 2:132a, 2:138, 2:142a, 2:142b en 2:248;
+- de deskundigen (2:350 lid 3, 2:351, 2:352) aan 2:92a lid 5 en 2:201a lid 5;
+- het verweerschrift en de verschijning (2:349a lid 1, 2:355 lid 3 en 5) aan 2:114b lid 4 en 2:336a lid 4 en 5, met de lezing dat de tekst "behandeling" zegt en niet "mondelinge behandeling";
+- de termijn van 2:355 lid 2 aan het Atw-model, met de verlenging bij weekend en feestdag.
+
+Gekozen lezingen:
+
+- **2:346 lid 1 onder b**: "tot een nominale waarde van € 225 000" leest als ondergrens. De tekst zegt "tot", wat op een plafond wijst; dat staat in de kop met de redenering.
+- **2:346 lid 1 onder d**: op de beurs telt de honderdste of de slotkoers van € 20 miljoen, ook onder € 22,5 miljoen.
+- **2:349a lid 2**: een onmiddellijke voorziening is niet de ontbinding; de motivering loopt via 2:358 lid 1.
+- **2:350 lid 4**: de zienswijze van de rechtspersoon is vereist alleen als hij in de procedure is verschenen.
+- **2:355 lid 2**: de termijn van twee maanden. De premisse dat de dag van nederlegging niet meetelt, is een lezing zonder bron in de Atw-tekst; de maandklem op de laatste dag van de maand is een modelkeuze.
+
+Open:
+
+- de omvang van het onderzoek (2:345, 2:346);
+- de hoogte van het maximum voor de kosten van het onderzoek (2:350 lid 3);
+- de inlichtingsplicht voor de nauw verbonden rechtspersoon (2:351 lid 2), met de lezing dat die niet van de machtiging afhangt;
+- de tweede zin van 2:352a (vragen bij getuigen);
+- de publicatie in de Staatscourant (2:353 lid 4);
+- het verweer van de ECB (2:348; verordening 1024/2013, niet in Lean).
+
+Nagekeken: door twee subagents die de regels niet schreven, op 31 december 2026. De eerste ronde vond zes fouten en de tweede acht punten. De schrijver heeft de laatste ronde hersteld; een nieuwe tegenlezer heeft die herstellingen niet meer nagelopen. Breekproef: 105 veranderingen, 104 gevangen; de overige is gelijkwaardig.
 
 ### Nagekeken: breekproef op titel 1 tot en met 4
 
