@@ -277,7 +277,7 @@ def art3_77_erfgenamenGebonden (v : Vertegenwoordiging) : Bool := v.gebonden
 @[artikel "3:78"]
 def art3_78_overeenkomstig : List String := ["3:63 lid 1", "3:66 lid 1", "3:67", "3:69", "3:70", "3:71", "3:75 lid 2"]
 
-/-- **De schijn van art. 3:61 lid 2 staat niet in die lijst.** Bij een ouder of bewindvoerder moet bescherming dus uit een andere bepaling komen, zoals art. 3:36 of art. 1:442 lid 2. -/
+/-- **De schijn van art. 3:61 lid 2 staat niet in die lijst.** Bij een ouder of bewindvoerder moet bescherming dus uit een andere bepaling komen, zoals art. 3:36 of art. 1:442 lid 1. -/
 theorem art3_78_geenSchijn : "3:61 lid 2" ∉ art3_78_overeenkomstig := by decide
 
 end Wetgeving.BurgerlijkWetboek
