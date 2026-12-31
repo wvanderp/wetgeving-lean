@@ -438,6 +438,15 @@ theorem art7_907_lid3_stel :
     art7_907_lid3_afgewezen vol { derdeVerstrekt := true } = false := by
   decide
 
+/-- **De gronden onder e, f en g wijzen het verzoek elk af, ook alleen: een onvoldoende gewaarborgd belang, een stichting die niet representatief is, en een te kleine groep.** -/
+@[artikel "7:907" 3]
+theorem art7_907_lid3_efg :
+    let vol : Inhoud907 := { gebeurtenis := true, groepen := true, aantalPersonen := true, vergoeding := true, voorwaarden := true, wijzeVanVaststelling := true, mededelingAdres := true }
+    art7_907_lid3_afgewezen vol { belangenOnvoldoendeGewaarborgd := true } = true ∧
+    art7_907_lid3_afgewezen vol { onvoldoendeRepresentatief := true } = true ∧
+    art7_907_lid3_afgewezen vol { groepTeKlein := true } = true := by
+  decide
+
 /-! ### Aanvullen en wijzigen door de rechter (art. 7:907 lid 4) -/
 
 /-- Art. 7:907 lid 4: de rechter kan de overeenkomst "met instemming van partijen" zelf aanvullen of wijzigen, "of die partijen de gelegenheid geven" dat te doen. `rechterWijzigt` is de eerste weg, die alleen met instemming kan; `partijenDoen` is de tweede. -/
@@ -630,6 +639,20 @@ theorem art7_908_lid3_stel (a : Dag) :
     art7_908_lid3_termijnGeldig false a (Kalender.maandenLater a 6) = false := by
   simp [art7_908_lid3_nietGebonden, art7_908_lid3_termijnGeldig]
 
+/-- **Een gerechtigde die geen mededeling doet, is gebonden, ook als de schade al bekend is en de partij een termijn heeft gesteld.** -/
+@[artikel "7:908" 3]
+theorem art7_908_lid3_zonderMededeling :
+    art7_908_lid3_nietGebonden true 5 none none = false ∧
+    art7_908_lid3_nietGebonden true 5 none (some 6) = false := by
+  decide
+
+/-- **De mededeling telt ook op de laatste dag van de termijn die de partij heeft gesteld: "waarbinnen" is inclusief. Een dag later telt niet mee.** -/
+@[artikel "7:908" 3]
+theorem art7_908_lid3_laatsteDag :
+    art7_908_lid3_nietGebonden true 5 (some 6) (some 6) = true ∧
+    art7_908_lid3_nietGebonden true 5 (some 7) (some 6) = false := by
+  decide
+
 /-- Art. 7:908 lid 4: een beding dat een partij bij de overeenkomst ten nadele van de gerechtigden van een verbintenis tot vergoeding bevrijdt, is na verbindendverklaring nietig, "tenzij" de partijen die de vergoeding verschuldigd zijn gezamenlijk de bevoegdheid hebben om uiterlijk binnen zes maanden na de termijn van lid 2 op te zeggen. `opzegBevoegdheid`: die gezamenlijke bevoegdheid staat in de overeenkomst (invoer). `opzegTijdig`: de opzegging valt uiterlijk binnen zes maanden na de termijn van lid 2 (`art7_908_lid4_opzegTijdig`). De uitzondering is de bevoegdheid én de tijdigheid samen; ontbreekt één van beide, dan is het beding nietig. -/
 @[artikel "7:908" 4]
 def art7_908_lid4_nietig (verklaard bevrijdt opzegBevoegdheid opzegTijdig : Bool) : Bool :=
@@ -744,6 +767,13 @@ theorem art7_909_lid5_stel :
     art7_909_lid5_opschorten 100 120 false = false := by
   decide
 
+/-- **Is het totaal precies gelijk aan wat te voldoen is, dan overschrijdt het niet: er is dan niets te verminderen en niets op te schorten.** -/
+@[artikel "7:909" 5]
+theorem art7_909_lid5_opschortenBijGelijk :
+    art7_909_lid5_opschorten 100 100 true = false ∧
+    art7_909_lid5_opschorten 100 101 true = true := by
+  decide
+
 /-- **De nog verschuldigde vergoedingen samen blijven binnen het bedrag dat na de betaling nog overblijft.** -/
 @[artikel "7:909" 5]
 theorem art7_909_lid5_nietMeer (tv av tot : Nat) (nadien l : List Nat) (h : tv < tot)
@@ -823,6 +853,13 @@ theorem art7_910_lid2_stel :
     art7_910_lid2_afgewezen .geheel true false = false ∧
     art7_910_lid2_afgewezen .deel true false = true ∧
     art7_910_lid2_afgewezen .deel false true = false := by
+  decide
+
+/-- **Een restant van één cent is ook een restant, dus de partij kan uitkering verzoeken. Zonder voldoening door het vaste bedrag kan zij dat niet.** -/
+@[artikel "7:910" 2]
+theorem art7_910_lid2_eenCent :
+    art7_910_lid2_verzoek true 1 = true ∧
+    art7_910_lid2_verzoek false 1 = false := by
   decide
 
 end Wetgeving.BurgerlijkWetboek
