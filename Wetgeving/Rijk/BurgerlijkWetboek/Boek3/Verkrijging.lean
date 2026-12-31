@@ -85,9 +85,9 @@ theorem art3_81_bank : Tenietgaan.vermenging.werktTegenover .rechtOpBeperktRecht
 /-- **Afstand geeft een lagere hypotheekhouder voordeel, vermenging niet.** -/
 theorem art3_81_afstandOfVermenging : Tenietgaan.afstand.werktTegenover .lagerOpBezwaardGoed = true ∧ Tenietgaan.vermenging.werktTegenover .lagerOpBezwaardGoed = false := by decide
 
-/-- Art. 3:82: een afhankelijk recht gaat mee met het recht waar het aan vastzit: wie de vordering krijgt, krijgt het pand- of hypotheekrecht. -/
+/-- Art. 3:82: een afhankelijk recht gaat mee met het recht waar het aan vastzit: wie de vordering krijgt, krijgt het pand- of hypotheekrecht. `afhankelijkVan`: het recht waarvan een opstalrecht afhankelijk is gemaakt (art. 5:101 lid 2). -/
 @[artikel "3:82"]
-def art3_82_gaatMee (r : Recht) (hoofdrechtGaatOver : Bool) : Bool := art3_7_afhankelijk r && hoofdrechtGaatOver
+def art3_82_gaatMee (r : Recht) (hoofdrechtGaatOver : Bool) (afhankelijkVan : Option Recht := none) : Bool := art3_7_afhankelijk r afhankelijkVan && hoofdrechtGaatOver
 
 /-! ## Overdraagbaarheid en titel (art. 3:83–3:85) -/
 
@@ -244,7 +244,7 @@ structure Leveringsomstandigheden where
   bestaatOfUitBestaandeVerhouding : Bool := true
   deriving DecidableEq, Repr
 
-/-- Art. 3:89–3:98: de leveringen die voor dit goed volstaan. Een beperkt recht (art. 3:98) en een aandeel (art. 3:96) volgen het goed waar zij op rusten. Rust pand, hypotheek of een ander recht op een vordering, dan volgt ook dat de vordering. Voor het vestigen van pand
+/-- Art. 3:89–3:98: de leveringen die voor dit goed volstaan. Een beperkt recht (art. 3:98) en een aandeel (art. 3:96) volgen het goed waar zij op rusten. Huur, pacht en bruikleen zijn rechten tegen een bepaalde persoon en gaan als een vordering op naam (art. 3:94); de hele overeenkomst overdragen is iets anders (art. 6:159). Rust pand, hypotheek of een ander recht op een vordering, dan volgt ook dat de vordering. Voor het vestigen van pand
 geven art. 3:236 en 3:237 nog eigen vormen. -/
 @[artikel "3:89" 1, artikel "3:89" 4, artikel "3:90" 1, artikel "3:91", artikel "3:93", artikel "3:94" 1, artikel "3:94" 3, artikel "3:95", artikel "3:96", artikel "3:98"]
 def Goed.levering (o : Leveringsomstandigheden) : Goed → List Levering
@@ -254,7 +254,8 @@ def Goed.levering (o : Leveringsomstandigheden) : Goed → List Levering
   | .vordering .aanToonder => if o.inMachtVervreemder then [.papier] else .akteEnMededeling :: if o.bestaatOfUitBestaandeVerhouding then [.authentiekeOfGeregistreerdeAkte] else []
   | .vordering .aanOrder => if o.inMachtVervreemder then [.papierMetEndossement] else .akteEnMededeling :: if o.bestaatOfUitBestaandeVerhouding then [.authentiekeOfGeregistreerdeAkte] else []
   | .vordering .opNaam => .akteEnMededeling :: if o.bestaatOfUitBestaandeVerhouding then [.authentiekeOfGeregistreerdeAkte] else []
-  | .beperktRecht _ g | .aandeel g => g.levering o
+  | .beperktRecht r g => if r.soort == .zakelijk then g.levering o else .akteEnMededeling :: if o.bestaatOfUitBestaandeVerhouding then [.authentiekeOfGeregistreerdeAkte] else []
+  | .aandeel g => g.levering o
   | .anderRecht inschrijving => [if inschrijving then .akteEnInschrijving else .akte]
 
 /-- **Voor elk registergoed is er precies één weg: notaris en register.** Voor andere goederen komt die weg nooit voor. -/
@@ -269,7 +270,10 @@ theorem art3_89_registergoed (g : Goed) (o : Leveringsomstandigheden) : g.regist
   | vordering v =>
     obtain ⟨a, b, c⟩ := o
     cases v <;> cases a <;> cases c <;> simp [Goed.registergoed, Goed.levering]
-  | beperktRecht _ _ ih | aandeel _ ih => simpa [Goed.registergoed, Goed.levering] using ih
+  | beperktRecht r _ ih =>
+    obtain ⟨a, b, c⟩ := o
+    cases r <;> cases c <;> simp [Goed.registergoed, Goed.levering, Recht.soort, ih]
+  | aandeel _ ih => simpa [Goed.registergoed, Goed.levering] using ih
   | anderRecht i => cases i <;> simp [Goed.registergoed, Goed.levering]
 
 /-- Art. 3:89 lid 2 en 3: de leveringsakte vermeldt nauwkeurig de titel en een volmacht; bijkomende bedingen mogen weg. -/

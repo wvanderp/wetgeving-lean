@@ -29,6 +29,10 @@ def Opstalrecht.mogelijk (o : Opstalrecht) : Bool := Recht.opstal.mogelijkOp o.o
 theorem art5_101_huurderschuur : Opstalrecht.mogelijk ⟨voorbeeldPerceel, some .huur, true⟩ = true ∧ Opstalrecht.mogelijk ⟨voorbeeldPerceel, some .bruikleen, true⟩ = false ∧ Opstalrecht.mogelijk ⟨voorbeeldPerceel, none, true⟩ = true ∧
     Opstalrecht.mogelijk ⟨voorbeeldKraam, none, true⟩ = false := by decide
 
+/-- **Draagt de huurder zijn huur over, dan gaat het opstalrecht op zijn schuur mee; een los verleend opstalrecht blijft bij hem** (art. 3:7 en 3:82). -/
+theorem art5_101_lid2_volgtHuur : let schuur : Opstalrecht := ⟨voorbeeldPerceel, some .huur, true⟩; let los : Opstalrecht := ⟨voorbeeldPerceel, none, true⟩
+    schuur.mogelijk = true ∧ art3_82_gaatMee .opstal true schuur.afhankelijkVan = true ∧ art3_82_gaatMee .opstal false schuur.afhankelijkVan = false ∧ art3_82_gaatMee .opstal true los.afhankelijkVan = false := by decide
+
 /-- Art. 5:101 lid 1 en 5:105 lid 1: wie is eigenaar van het gebouw? Zolang het opstalrecht loopt de opstaller; daarna valt het van rechtswege aan de grondeigenaar (art. 5:20 lid 1 onder e). -/
 @[artikel "5:101" 1, artikel "5:105" 1]
 def Opstalrecht.gebouwVan (o : Opstalrecht) (opstaller grondeigenaar : String) : String :=

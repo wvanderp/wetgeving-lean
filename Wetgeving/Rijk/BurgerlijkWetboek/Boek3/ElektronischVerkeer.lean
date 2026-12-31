@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Administratie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Goederen
 
 /-!
@@ -6,7 +7,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Goederen
 Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
 <https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
-Art. 3:15b is vervallen; art. 3:15c staat bij `Schakelbepaling` in `Goederen.lean`. De administratieplicht van een rechtspersoon (art. 2:10) staat in `Boek2/Administratie.lean`.
+Art. 3:15b is vervallen; art. 3:15c staat bij `Schakelbepaling` in `Goederen.lean`. De administratieplicht van een rechtspersoon (art. 2:10) staat in `Boek2/Administratie.lean`; art. 3:15i rekent ermee.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -54,17 +55,28 @@ example : Dienst.informatiemaatschappij ⟨true, true, true, false⟩ = false :=
 /-- Wat de dienstverlener over zichzelf bekendmaakt (art. 3:15d lid 1). -/
 @[artikel "3:15d" 1]
 inductive Dienstgegeven where
-  /-- a en b. -/
-  | identiteitEnAdres | snelContactMetEmail
-  /-- c. -/
+  /-- a: identiteit en adres van vestiging zijn twee gegevens. -/
+  | identiteit | adresVanVestiging
+  /-- b: gegevens voor snel contact, met het elektronische postadres erbij. -/
+  | snelContactMetEmail
+  /-- c: het register en het inschrijvingsnummer, of een vergelijkbaar middel ter identificatie. -/
   | registerinschrijving
   /-- d. -/
   | toezichthouder
-  /-- e. -/
-  | beroepsgegevens
+  /-- e, eerste streepje: de beroepsvereniging of -organisatie waarbij hij is ingeschreven. -/
+  | beroepsvereniging
+  /-- e, tweede streepje: de beroepstitel en de EU- of EER-staat waar die is toegekend. -/
+  | beroepstitelEnStaat
+  /-- e, derde streepje: een verwijzing naar de beroepsregels in Nederland en hoe men daarbij komt. -/
+  | beroepsregels
   /-- f. -/
   | btwNummer
   deriving DecidableEq, Repr
+
+/-- Alle gegevens van art. 3:15d lid 1. -/
+@[artikel "3:15d" 1]
+def Dienstgegeven.alle : List Dienstgegeven :=
+  [.identiteit, .adresVanVestiging, .snelContactMetEmail, .registerinschrijving, .toezichthouder, .beroepsvereniging, .beroepstitelEnStaat, .beroepsregels, .btwNummer]
 
 /-- Welke omstandigheden een gegeven verplicht maken. -/
 @[artikel "3:15d" 1]
@@ -77,27 +89,89 @@ structure Dienstverlener where
 
 @[artikel "3:15d" 1]
 def Dienstgegeven.verplicht (v : Dienstverlener) : Dienstgegeven → Bool
-  | .identiteitEnAdres | .snelContactMetEmail => true
+  | .identiteit | .adresVanVestiging | .snelContactMetEmail => true
   | .registerinschrijving => v.ingeschrevenInRegister
   | .toezichthouder => v.vergunningplichtig
-  | .beroepsgegevens => v.gereglementeerdBeroep
+  | .beroepsvereniging | .beroepstitelEnStaat | .beroepsregels => v.gereglementeerdBeroep
   | .btwNummer => v.btwPlichtig
 
-/-- Art. 3:15d lid 1 en 2: alle verplichte gegevens staan er, gemakkelijk, rechtstreeks en permanent toegankelijk, en prijzen zijn duidelijk met de vermelding of belasting en leveringskosten erin zitten. -/
+/-- Hoe een prijs in de dienst is aangeduid (art. 3:15d lid 2). -/
+@[artikel "3:15d" 2]
+structure Prijsaanduiding where
+  duidelijkEnOndubbelzinnig : Bool := true
+  /-- Uitdrukkelijk vermeld of er belasting bij is inbegrepen. -/
+  vermeldtOfBelasting : Bool := true
+  /-- Uitdrukkelijk vermeld of er leveringskosten bij zijn inbegrepen. -/
+  vermeldtOfLeveringskosten : Bool := true
+  /-- Het is mogelijk te vermelden welke belasting en kosten dat zijn. -/
+  welkeIsMogelijk : Bool := true
+  vermeldtWelke : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 3:15d lid 2: "of, en zo mogelijk welke, belasting en leveringskosten daarbij inbegrepen zijn". -/
+@[artikel "3:15d" 2]
+def Prijsaanduiding.voldoet (p : Prijsaanduiding) : Bool :=
+  p.duidelijkEnOndubbelzinnig && p.vermeldtOfBelasting && p.vermeldtOfLeveringskosten && (!p.welkeIsMogelijk || p.vermeldtWelke)
+
+/-- Een dienst zoals de verlener hem aanbiedt (art. 3:15d lid 1 en 2). -/
 @[artikel "3:15d" 1, artikel "3:15d" 2]
-def art3_15d_voldaan (v : Dienstverlener) (getoond : List Dienstgegeven) (toegankelijk noemtPrijzen prijsDuidelijkMetBelastingEnKosten : Bool) : Bool :=
-  [Dienstgegeven.identiteitEnAdres, .snelContactMetEmail, .registerinschrijving, .toezichthouder, .beroepsgegevens, .btwNummer].all
-    (fun g => !g.verplicht v || getoond.contains g) && toegankelijk && (!noemtPrijzen || prijsDuidelijkMetBelastingEnKosten)
+structure Dienstaanbod where
+  dienst : Dienst
+  verlener : Dienstverlener := {}
+  /-- Wat de gebruikers van de dienst over de verlener te zien krijgen. -/
+  getoond : List Dienstgegeven
+  /-- Lid 1: "gemakkelijk, rechtstreeks en permanent toegankelijk". -/
+  toegankelijk : Bool := true
+  /-- Lid 2: de prijzen die in de dienst staan. -/
+  prijzen : List Prijsaanduiding := []
+  deriving DecidableEq, Repr
+
+/-- Art. 3:15d lid 1 en 2: voldoet de verlener? Bij een dienst van de informatiemaatschappij (lid 3) staan alle verplichte gegevens er, goed toegankelijk, en voldoet elke prijs. Voor een andere dienst geldt het artikel niet. -/
+@[artikel "3:15d" 1, artikel "3:15d" 2]
+def art3_15d_voldaan (a : Dienstaanbod) : Bool := !a.dienst.informatiemaatschappij ||
+  (Dienstgegeven.alle.all (fun g => !g.verplicht a.verlener || a.getoond.contains g) && a.toegankelijk && a.prijzen.all (·.voldoet))
+
+/-- **Eén verplicht gegeven weglaten is genoeg om niet te voldoen**, wat er verder ook staat. -/
+theorem art3_15d_ietsWeg (a : Dienstaanbod) (g : Dienstgegeven) (hd : a.dienst.informatiemaatschappij = true) (hv : g.verplicht a.verlener = true) (hg : g ∉ a.getoond) : art3_15d_voldaan a = false := by
+  have hall : g ∈ Dienstgegeven.alle := by cases g <;> decide
+  have : Dienstgegeven.alle.all (fun g => !g.verplicht a.verlener || a.getoond.contains g) = false := by
+    rw [List.all_eq_false]
+    exact ⟨g, hall, by simp [hv, hg]⟩
+  rw [art3_15d_voldaan, hd, this]; rfl
 
 /-- **Een adres is ook voor een webwinkel zonder kantoor verplicht**: een contactformulier alleen voldoet nooit. -/
-theorem art3_15d_alleenContact (v : Dienstverlener) (a b c : Bool) : art3_15d_voldaan v [.snelContactMetEmail] a b c = false := by
-  simp [art3_15d_voldaan, Dienstgegeven.verplicht]
+theorem art3_15d_alleenContact (a : Dienstaanbod) (hd : a.dienst.informatiemaatschappij = true) (hg : a.getoond = [.snelContactMetEmail]) : art3_15d_voldaan a = false :=
+  art3_15d_ietsWeg a .adresVanVestiging hd rfl (by simp [hg])
+
+/-- Een webwinkel: een dienst van de informatiemaatschappij. -/
+def voorbeeldWebwinkel : Dienst := ⟨true, true, true, true⟩
+
+/-- **Alles behalve het adres is niet genoeg, en alles behalve de naam ook niet.** Een advocaat met een webdienst noemt zijn orde, zijn titel én de beroepsregels. Een winkel in de straat valt niet onder dit artikel. -/
+theorem art3_15d_zonderAdres : let advocaat : Dienstverlener := { gereglementeerdBeroep := true }; let met := fun v weg => art3_15d_voldaan { dienst := voorbeeldWebwinkel, verlener := v, getoond := Dienstgegeven.alle.filter (· != weg) }
+    met {} .adresVanVestiging = false ∧ met {} .identiteit = false ∧ met {} .beroepsregels = true ∧ met advocaat .beroepsvereniging = false ∧ met advocaat .beroepstitelEnStaat = false ∧ met advocaat .beroepsregels = false ∧
+    met advocaat .btwNummer = true ∧ art3_15d_voldaan { dienst := { voorbeeldWebwinkel with geheelElektronisch := false }, getoond := [] } = true := by decide
+
+/-- **"€ 20" zonder te zeggen of de verzendkosten erbij zitten, mag niet.** Welke kosten dat zijn, hoeft er alleen bij als dat kan. -/
+theorem art3_15d_lid2_verzendkosten : let met := fun p => art3_15d_voldaan { dienst := voorbeeldWebwinkel, getoond := Dienstgegeven.alle, prijzen := [{}, p] }
+    met {} = true ∧ met { vermeldtOfLeveringskosten := false } = false ∧ met { vermeldtOfBelasting := false } = false ∧ met { duidelijkEnOndubbelzinnig := false } = false ∧
+    met { vermeldtWelke := false } = false ∧ met { vermeldtWelke := false, welkeIsMogelijk := false } = true := by decide
 
 vereist WetOpDeOmzetbelasting1968 art "2a" lid 1 voor Dienstverlener omdat "art. 3:15d lid 1 onder f: het btw-identificatienummer"
 
-/-- Reclame binnen een dienst van de informatiemaatschappij (art. 3:15e). Lid 2 is vervallen. -/
-@[artikel "3:15e" 1]
+/-- Art. 3:15e lid 3: commerciële communicatie prijst goederen, diensten of het imago aan van wie een activiteit of gereglementeerd beroep uitoefent. Een domeinnaam of e-mailadres is het niet, en een onafhankelijke
+mededeling, vooral zonder betaling, ook niet. -/
+@[artikel "3:15e" 3]
+def art3_15e_commercieel (prijstAan alleenToegangsinformatie onafhankelijkOpgesteld : Bool) : Bool := prijstAan && !alleenToegangsinformatie && !onafhankelijkOpgesteld
+
+/-- Een uiting die misschien commerciële communicatie is (art. 3:15e). Lid 2 is vervallen. -/
+@[artikel "3:15e" 1, artikel "3:15e" 3]
 structure Reclame where
+  /-- De dienst waarvan de uiting deel uitmaakt of die zij zelf vormt; `none`: geen dienst, zoals een poster. -/
+  bijDienst : Option Dienst
+  /-- Lid 3: zij prijst aan, geeft alleen toegang (domeinnaam, e-mailadres), of is onafhankelijk opgesteld. -/
+  prijstAan : Bool := true
+  alleenToegangsinformatie : Bool := false
+  onafhankelijkOpgesteld : Bool := false
   /-- a -/
   herkenbaar : Bool
   /-- b -/
@@ -110,58 +184,190 @@ structure Reclame where
   herkenbaarBijOntvangst : Bool := false
   deriving DecidableEq, Repr
 
+/-- Art. 3:15e lid 1: geldt het voor deze uiting? Alleen voor commerciële communicatie (lid 3) die deel is van een dienst van de informatiemaatschappij of er zelf een is. -/
+@[artikel "3:15e" 1, artikel "3:15e" 3]
+def Reclame.valtOnder15e (r : Reclame) : Bool := art3_15e_commercieel r.prijstAan r.alleenToegangsinformatie r.onafhankelijkOpgesteld && r.bijDienst.any (·.informatiemaatschappij)
+
+/-- Art. 3:15e lid 1: voldoet de opdrachtgever? -/
 @[artikel "3:15e" 1]
-def art3_15e_voldaan (r : Reclame) : Bool :=
-  r.herkenbaar && r.noemtOpdrachtgever && (!r.aanbiedingOfSpel || r.voorwaardenDuidelijk) && (!r.ongevraagdeMail || r.herkenbaarBijOntvangst)
+def art3_15e_voldaan (r : Reclame) : Bool := !r.valtOnder15e ||
+  (r.herkenbaar && r.noemtOpdrachtgever && (!r.aanbiedingOfSpel || r.voorwaardenDuidelijk) && (!r.ongevraagdeMail || r.herkenbaarBijOntvangst))
 
-/-- Art. 3:15e lid 3: commerciële communicatie prijst goederen, diensten of het imago aan van wie een activiteit of gereglementeerd beroep uitoefent. Een domeinnaam of e-mailadres is het niet, en een onafhankelijke
-mededeling, vooral zonder betaling, ook niet. -/
-@[artikel "3:15e" 3]
-def art3_15e_commercieel (prijstAan alleenToegangsinformatie onafhankelijkOpgesteld : Bool) : Bool := prijstAan && !alleenToegangsinformatie && !onafhankelijkOpgesteld
+/-- **Een anonieme banner op een website mag niet, een anonieme poster in de straat raakt dit artikel niet.** Een onafhankelijke recensie en een losse domeinnaam ook niet. Een prijsvraag zonder voorwaarden en spam die pas na openen reclame blijkt, mogen niet. -/
+theorem art3_15e_bannerEnPoster : let banner : Reclame := { bijDienst := some voorbeeldWebwinkel, herkenbaar := true, noemtOpdrachtgever := false }; let net : Reclame := { banner with noemtOpdrachtgever := true }
+    art3_15e_voldaan banner = false ∧ art3_15e_voldaan { banner with bijDienst := none } = true ∧ art3_15e_voldaan { banner with bijDienst := some { voorbeeldWebwinkel with opIndividueelVerzoek := false } } = true ∧
+    art3_15e_voldaan { banner with onafhankelijkOpgesteld := true } = true ∧ art3_15e_voldaan { banner with alleenToegangsinformatie := true } = true ∧ art3_15e_voldaan net = true ∧
+    art3_15e_voldaan { net with herkenbaar := false } = false ∧ art3_15e_voldaan { net with aanbiedingOfSpel := true } = false ∧ art3_15e_voldaan { net with ongevraagdeMail := true } = false := by decide
 
-/-- Art. 3:15f: waarvoor afnemers en dienstverleners bij de aangewezen rechtspersoon terechtkunnen (lid 1); hij werkt samen met die in andere EER-staten (lid 2). -/
-@[artikel "3:15f" 1, artikel "3:15f" 2]
+/-- Waarmee iemand bij de aangewezen rechtspersoon komt (art. 3:15f lid 1). -/
+@[artikel "3:15f" 1]
 inductive Informatiepunt where
-  /-- a -/
+  /-- a: algemene informatie over contractuele rechten en plichten, klachtenprocedures en rechtsmiddelen bij een geschil. -/
   | rechtenKlachtenEnRechtsmiddelen
-  /-- b -/
+  /-- b: gegevens over autoriteiten en organisaties die verder kunnen helpen. -/
   | waarHulpTeVinden
+  /-- Iets anders, zoals bijstand in een lopend geschil. -/
+  | anders
   deriving DecidableEq, Repr
 
-/-- Art. 3:15f lid 3: controleurs van de FIOD-ECD sporen overtredingen op van art. 3:15d en van art. 3:15e lid 1. De straf staat in de Wet op de economische delicten. -/
+/-- Art. 3:15f lid 1: kan iemand zich met deze vraag tot de rechtspersoon richten? Dat kunnen wie een dienst van de informatiemaatschappij verleent en wie haar gebruikt, zodra de minister een rechtspersoon heeft aangewezen. -/
+@[artikel "3:15f" 1]
+def Informatiepunt.magGesteld (v : Informatiepunt) (d : Dienst) (verleent gebruikt rechtspersoonAangewezen : Bool) : Bool :=
+  d.informatiemaatschappij && (verleent || gebruikt) && rechtspersoonAangewezen && v != .anders
+
+/-- **Niet alleen de klant, ook de webwinkel zelf kan met vragen terecht**, maar niet voor bijstand in een zaak, en niet als er niemand is aangewezen. -/
+theorem art3_15f_ookWebwinkel : Informatiepunt.rechtenKlachtenEnRechtsmiddelen.magGesteld voorbeeldWebwinkel true false true = true ∧ Informatiepunt.waarHulpTeVinden.magGesteld voorbeeldWebwinkel false true true = true ∧
+    Informatiepunt.waarHulpTeVinden.magGesteld voorbeeldWebwinkel false false true = false ∧ Informatiepunt.anders.magGesteld voorbeeldWebwinkel false true true = false ∧
+    Informatiepunt.waarHulpTeVinden.magGesteld voorbeeldWebwinkel false true false = false := by decide
+
+/-- Waar een overeenkomstige organisatie zit (art. 3:15f lid 2). -/
+@[artikel "3:15f" 2]
+inductive Organisatiestaat where
+  | andereEuLidstaat
+  /-- Partij bij de EER-overeenkomst en geen lidstaat: Noorwegen, IJsland en Liechtenstein. -/
+  | overigeEerStaat
+  | buitenEer
+  deriving DecidableEq, Repr
+
+/-- Art. 3:15f lid 2: moet de rechtspersoon met de organisatie in die staat samenwerken? -/
+@[artikel "3:15f" 2]
+def Organisatiestaat.samenwerken (s : Organisatiestaat) (overeenkomstigeOrganisatie : Bool) : Bool := overeenkomstigeOrganisatie && s != .buitenEer
+
+/-- **Met de zusterorganisatie in Noorwegen wel, met die in Zwitserland niet**: de EER beslist, niet alleen de EU. -/
+theorem art3_15f_noorwegen : Organisatiestaat.overigeEerStaat.samenwerken true = true ∧ Organisatiestaat.andereEuLidstaat.samenwerken true = true ∧ Organisatiestaat.buitenEer.samenwerken true = false ∧
+    Organisatiestaat.andereEuLidstaat.samenwerken false = false := by decide
+
+/-- Art. 3:15f lid 3: is er een overtreding die de controleurs van de FIOD-ECD opsporen? Dat is overtreding van art. 3:15d of van art. 3:15e lid 1. De straf staat in de Wet op de economische delicten. -/
 @[artikel "3:15f" 3]
-def art3_15f_opsporing (dienstVoldoet reclameVoldoet : Bool) : Bool := !(dienstVoldoet && reclameVoldoet)
+def art3_15f_opsporing (a : Dienstaanbod) (reclames : List Reclame) : Bool := !art3_15d_voldaan a || reclames.any (!art3_15e_voldaan ·)
+
+/-- **Eén anonieme banner is genoeg voor opsporing, ook als de website zelf in orde is**, en omgekeerd. Buiten een dienst van de informatiemaatschappij valt er niets op te sporen. -/
+theorem art3_15f_banner : let site : Dienstaanbod := { dienst := voorbeeldWebwinkel, getoond := Dienstgegeven.alle }; let banner : Reclame := { bijDienst := some voorbeeldWebwinkel, herkenbaar := true, noemtOpdrachtgever := false }
+    art3_15f_opsporing site [] = false ∧ art3_15f_opsporing site [banner] = true ∧ art3_15f_opsporing { site with getoond := [] } [] = true ∧ art3_15f_opsporing site [{ banner with bijDienst := none }] = false := by decide
 
 /-! ## Administratie (art. 3:15i en 3:15j) -/
 
-/-- Art. 3:15i lid 1: de administratie is zo gevoerd en bewaard dat rechten en verplichtingen te allen tijde kenbaar zijn. De plicht geldt voor wie een bedrijf of zelfstandig een beroep uitoefent. Lid 2 verklaart art. 2:10 lid 2–4 van
-overeenkomstige toepassing: jaarlijks een balans en staat van baten en lasten, zeven jaar bewaren, en overbrengen op een andere gegevensdrager (`art2_10_bewaarjaren`). -/
-@[artikel "3:15i" 1, artikel "3:15i" 2]
-def art3_15i_nageleefd (bedrijfOfZelfstandigBeroep rechtenEnPlichtenKenbaar balansBinnenZesMaanden bewaard : Bool) : Bool :=
-  !bedrijfOfZelfstandigBeroep || (rechtenEnPlichtenKenbaar && balansBinnenZesMaanden && bewaard)
+/-- Een stuk uit de administratie van een ondernemer (art. 3:15i lid 2 met art. 2:10 lid 3 en 4). -/
+@[artikel "3:15i" 2]
+structure Bewaarstuk where
+  soort : Administratiestuk := .administratie
+  /-- De dag waarop de zeven jaren zijn verstreken. -/
+  eindeTermijn : Dag
+  origineelBewaard : Bool := true
+  /-- Overgebracht op een andere gegevensdrager. -/
+  overgebracht : Bool := false
+  /-- Art. 2:10 lid 4: juist en volledig weergegeven, de volledige bewaartijd beschikbaar, en binnen redelijke tijd leesbaar te maken. -/
+  juistVolledig : Bool := false
+  volledigBeschikbaar : Bool := false
+  leesbaar : Bool := false
+  deriving DecidableEq, Repr
 
-/-- Wie openlegging kan vorderen (art. 3:15j). -/
+/-- Art. 3:15i lid 2 met art. 2:10 lid 3 en 4: is voor dit stuk op dag `t` aan de bewaarplicht voldaan? Een omzetting vervangt het origineel als art. 2:10 lid 4 haar toelaat. -/
+@[artikel "3:15i" 2]
+def Bewaarstuk.inOrde (s : Bewaarstuk) (t : Dag) : Bool := art2_10_bewaringNageleefd .bedrijfOfBeroep s.soort.bewaarplichtig
+  (s.origineelBewaard || (s.overgebracht && art2_10_lid4_magOverbrengen (s.soort == .balansOfStaat) s.juistVolledig s.volledigBeschikbaar s.leesbaar)) s.eindeTermijn t
+
+/-- De administratie van iemand op een bepaald moment (art. 3:15i). -/
+@[artikel "3:15i" 1, artikel "3:15i" 2]
+structure Ondernemersadministratie where
+  /-- Lid 1: hij oefent een bedrijf of zelfstandig een beroep uit. -/
+  bedrijfOfZelfstandigBeroep : Bool := true
+  /-- Lid 1: "naar de eisen van dat bedrijf of beroep" (oordeel). -/
+  naarEisenVanBedrijf : Bool := true
+  /-- Lid 1: zo gevoerd dat zijn rechten en verplichtingen te allen tijde kunnen worden gekend. -/
+  kenbaarUitAdministratie : Bool := true
+  /-- Lid 1: ook zo bewaard. -/
+  kenbaarUitBewaardeStukken : Bool := true
+  /-- Lid 2: de laatste dag van het afgelopen boekjaar, en de dag waarop balans en staat van baten en lasten op papier stonden. -/
+  eindeBoekjaar : Dag
+  balansEnStaatOpPapier : Option Dag := none
+  stukken : List Bewaarstuk := []
+  deriving DecidableEq, Repr
+
+/-- Art. 3:15i lid 1 en 2: is de plicht op dag `t` nageleefd? Voeren en bewaren zijn twee eisen (lid 1, zoals art. 2:10 lid 1). Lid 2 verklaart art. 2:10 lid 2–4 van overeenkomstige toepassing: de balans en staat binnen zes maanden na het boekjaar, zeven
+jaar bewaren, en overbrengen op een andere gegevensdrager. Zolang de zes maanden lopen, hoeft de balans er nog niet te zijn. -/
+@[artikel "3:15i" 1, artikel "3:15i" 2]
+def art3_15i_nageleefd (a : Ondernemersadministratie) (t : Dag) : Bool := !a.bedrijfOfZelfstandigBeroep ||
+  (art2_10_administratieNageleefd a.naarEisenVanBedrijf a.kenbaarUitAdministratie a.kenbaarUitBewaardeStukken &&
+    (decide (t ≤ maandenNaAfloop a.eindeBoekjaar 6) || art2_10_lid2_opTijd a.eindeBoekjaar a.balansEnStaatOpPapier) && a.stukken.all (·.inOrde t))
+
+/-- **De schoenendoos met bonnetjes is niet genoeg**: de administratie moet passen bij het bedrijf, goed zijn gevoerd én goed zijn bewaard. Wie geen bedrijf of zelfstandig beroep heeft, hoeft niets. -/
+theorem art3_15i_schoenendoos (e t : Dag) (h : t ≤ maandenNaAfloop e 6) : art3_15i_nageleefd { eindeBoekjaar := e } t = true ∧ art3_15i_nageleefd { eindeBoekjaar := e, naarEisenVanBedrijf := false } t = false ∧
+    art3_15i_nageleefd { eindeBoekjaar := e, kenbaarUitAdministratie := false } t = false ∧ art3_15i_nageleefd { eindeBoekjaar := e, kenbaarUitBewaardeStukken := false } t = false ∧
+    ∀ a : Ondernemersadministratie, a.bedrijfOfZelfstandigBeroep = false → art3_15i_nageleefd a t = true := by
+  refine ⟨?_, ?_, ?_, ?_, fun a ha => ?_⟩ <;> simp_all [art3_15i_nageleefd, art2_10_administratieNageleefd]
+
+/-- **Over 2025 moet ook een eenmanszaak uiterlijk op 30 juni 2026 een balans hebben**; op 1 juli is het te laat. -/
+theorem art3_15i_balans : let a : Ondernemersadministratie := { eindeBoekjaar := Datum.nr ⟨2025, 12, 31⟩ }
+    art3_15i_nageleefd a (Datum.nr ⟨2026, 6, 30⟩) = true ∧ art3_15i_nageleefd a (Datum.nr ⟨2026, 7, 1⟩) = false ∧
+    art3_15i_nageleefd { a with balansEnStaatOpPapier := some (Datum.nr ⟨2026, 6, 30⟩) } (Datum.nr ⟨2026, 7, 1⟩) = true ∧
+    art3_15i_nageleefd { a with balansEnStaatOpPapier := some (Datum.nr ⟨2026, 7, 1⟩) } (Datum.nr ⟨2026, 7, 2⟩) = false := by decide +kernel
+
+/-- **Facturen inscannen en weggooien mag, de papieren balans weggooien niet.** Een onvolledige of onleesbare scan telt niet, en na zeven jaar mag alles weg. -/
+theorem art3_15i_scannen (e : Dag) (h : 0 < e) : let scan : Bewaarstuk := { eindeTermijn := e, origineelBewaard := false, overgebracht := true, juistVolledig := true, volledigBeschikbaar := true, leesbaar := true }
+    scan.inOrde 0 = true ∧ { scan with soort := .balansOfStaat }.inOrde 0 = false ∧ { scan with juistVolledig := false }.inOrde 0 = false ∧ { scan with volledigBeschikbaar := false }.inOrde 0 = false ∧
+    { scan with leesbaar := false }.inOrde 0 = false ∧ { scan with overgebracht := false }.inOrde 0 = false ∧ { scan with overgebracht := false }.inOrde e = true ∧
+    art3_15i_nageleefd { eindeBoekjaar := 0, stukken := [{ scan with overgebracht := false }] } 0 = false := by
+  simp [Bewaarstuk.inOrde, art3_15i_nageleefd, art2_10_bewaringNageleefd, art2_10_bewaarjaren, art2_10_lid4_magOverbrengen, Administratiestuk.bewaarplichtig, h]
+
+/-- De procedure die een schuldeiser toegang geeft (art. 3:15j onder d). -/
+@[artikel "3:15j"]
+inductive Insolventieprocedure where
+  | faillissement
+  /-- De schuldsaneringsregeling natuurlijke personen. -/
+  | schuldsanering
+  deriving DecidableEq, Repr
+
+/-- Wiens boekhouding het is (art. 3:15j). -/
+@[artikel "3:15j"]
+inductive Boekhouding where
+  | vanErflater
+  | overGemeenschap
+  | vanVennootschap
+  | vanFailliet
+  /-- Van degene op wie de schuldsaneringsregeling van toepassing is. -/
+  | vanSaniet
+  | andere
+  deriving DecidableEq, Repr
+
+/-- Wie openlegging kan vorderen (art. 3:15j): iemand met deze hoedanigheid in dezelfde nalatenschap, gemeenschap, vennootschap of procedure als de boekhouding. -/
 @[artikel "3:15j"]
 inductive Openleggingseiser where
-  /-- a: boekhouding van de erflater. -/
+  /-- a -/
   | erfgenaam
-  /-- b: boekhouding over de gemeenschap. -/
+  /-- b -/
   | deelgenoot
-  /-- c: boekhouding van de vennootschap. -/
+  /-- c -/
   | vennoot
-  /-- d: alleen bij faillissement of schuldsanering. -/
-  | schuldeiser (faillissementOfSanering : Bool)
+  /-- d: `none`: er loopt geen faillissement of schuldsanering. -/
+  | schuldeiser (procedure : Option Insolventieprocedure)
   | ander
   deriving DecidableEq, Repr
 
-/-- Art. 3:15j: openlegging, voor zover de eiser een rechtstreeks en voldoende belang heeft. -/
+/-- Art. 3:15j: de boekhouding waarvan deze eiser openlegging kan vorderen. -/
 @[artikel "3:15j"]
-def Openleggingseiser.kanVorderen (e : Openleggingseiser) (rechtstreeksEnVoldoendeBelang : Bool) : Bool := rechtstreeksEnVoldoendeBelang && match e with
-  | .erfgenaam | .deelgenoot | .vennoot => true
-  | .schuldeiser f => f
-  | .ander => false
+def Openleggingseiser.boekhouding : Openleggingseiser → Option Boekhouding
+  | .erfgenaam => some .vanErflater
+  | .deelgenoot => some .overGemeenschap
+  | .vennoot => some .vanVennootschap
+  | .schuldeiser (some .faillissement) => some .vanFailliet
+  | .schuldeiser (some .schuldsanering) => some .vanSaniet
+  | .schuldeiser none | .ander => none
 
-/-- **Een schuldeiser krijgt de boeken pas te zien als het te laat is**: bij een slecht betalende schuldenaar die nog niet failliet is, geeft dit artikel hem niets. (Art. 843a Rv geeft een eigen weg naar bescheiden.) -/
-theorem art3_15j_schuldeiser (b : Bool) : (Openleggingseiser.schuldeiser false).kanVorderen b = false := by cases b <;> rfl
+/-- Art. 3:15j: openlegging, alleen van de genoemde boekhouding en voor zover de eiser daarbij een rechtstreeks en voldoende belang heeft. -/
+@[artikel "3:15j"]
+def Openleggingseiser.kanVorderen (e : Openleggingseiser) (van : Boekhouding) (rechtstreeksEnVoldoendeBelang : Bool) : Bool := rechtstreeksEnVoldoendeBelang && e.boekhouding == some van
+
+/-- **Een erfgenaam mag in de boeken van de erflater kijken, niet in die van diens vennootschap**; daarvoor moet hij vennoot zijn. Elke eiser heeft hoogstens één boekhouding, en zonder belang geen enkele. -/
+theorem art3_15j_eigenBoekhouding (e : Openleggingseiser) (x y : Boekhouding) (hx : e.kanVorderen x true = true) (hy : e.kanVorderen y true = true) : x = y ∧ e.kanVorderen x false = false ∧
+    Openleggingseiser.erfgenaam.kanVorderen .vanErflater true = true ∧ Openleggingseiser.erfgenaam.kanVorderen .vanVennootschap true = false ∧ Openleggingseiser.vennoot.kanVorderen .vanVennootschap true = true ∧
+    Openleggingseiser.deelgenoot.kanVorderen .overGemeenschap true = true := by
+  refine ⟨?_, rfl, rfl, rfl, rfl, rfl⟩
+  simp [Openleggingseiser.kanVorderen] at hx hy
+  simpa [hx] using hy
+
+/-- **Een schuldeiser krijgt de boeken pas te zien als het te laat is**: bij een slecht betalende schuldenaar die nog niet failliet is of in de schuldsanering zit, geeft dit artikel hem niets. (Art. 194 Rv geeft een eigen weg naar gegevens.) -/
+theorem art3_15j_schuldeiser (van : Boekhouding) (b : Bool) : (Openleggingseiser.schuldeiser none).kanVorderen van b = false ∧ (Openleggingseiser.schuldeiser (some .faillissement)).kanVorderen .vanFailliet true = true ∧
+    (Openleggingseiser.schuldeiser (some .schuldsanering)).kanVorderen .vanSaniet true = true := ⟨by cases b <;> rfl, rfl, rfl⟩
 
 end Wetgeving.BurgerlijkWetboek

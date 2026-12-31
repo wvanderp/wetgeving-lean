@@ -35,10 +35,37 @@ objecten." "Dieren zijn geen zaken." -/
 @[artikel "3:2", artikel "3:2a" 1]
 def art3_2_zaak (o : Object) : Bool := o.stoffelijk && o.beheersbaar && !o.dier
 
-/-- Art. 3:2a lid 2: de bepalingen over zaken zijn wel op dieren van toepassing (behoudens de
-daar genoemde beperkingen). -/
+/-- Art. 3:2a lid 2: de bepalingen over zaken zijn wel op dieren van toepassing. De beperkingen die
+het lid daarbij noemt, staan in `art3_2a_lid2_toepasbaar`. -/
 @[artikel "3:2a" 2]
 def art3_2a_zaakbepalingenGelden (o : Object) : Bool := o.stoffelijk && o.beheersbaar
+
+/-- Wat zich in het gegeven geval verzet tegen een bepaling over zaken (art. 3:2a lid 2). -/
+@[artikel "3:2a" 2]
+structure Dierbeperking where
+  /-- Een beperking, verplichting of rechtsbeginsel uit een wettelijk voorschrift, zoals de Wet dieren. -/
+  wettelijkVoorschrift : Bool := false
+  /-- Een beperking, verplichting of rechtsbeginsel uit ongeschreven recht. -/
+  ongeschrevenRecht : Bool := false
+  openbareOrde : Bool := false
+  goedeZeden : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 3:2a lid 2: kan een bepaling over zaken in dit geval op het object worden toegepast? Bij een
+dier alleen "met in achtneming van" de genoemde beperkingen; voor een zaak zegt dit lid niets. -/
+@[artikel "3:2a" 2]
+def art3_2a_lid2_toepasbaar (o : Object) (b : Dierbeperking) : Bool :=
+  art3_2a_zaakbepalingenGelden o &&
+    !(o.dier && (b.wettelijkVoorschrift || b.ongeschrevenRecht || b.openbareOrde || b.goedeZeden))
+
+/-- **Een eigenaar mag met zijn hond niet alles wat hij met zijn fiets mag**: elk van de vier
+beperkingen is genoeg. Zonder beperking is er geen verschil. -/
+theorem art3_2a_lid2_hondEnFiets (b : Dierbeperking) :
+    art3_2a_lid2_toepasbaar {} b = true ∧ art3_2a_lid2_toepasbaar { dier := true } {} = true ∧
+    art3_2a_lid2_toepasbaar { dier := true } { wettelijkVoorschrift := true } = false ∧
+    art3_2a_lid2_toepasbaar { dier := true } { ongeschrevenRecht := true } = false ∧
+    art3_2a_lid2_toepasbaar { dier := true } { openbareOrde := true } = false ∧
+    art3_2a_lid2_toepasbaar { dier := true } { goedeZeden := true } = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Art. 3:3 lid 1: "Onroerend zijn de grond, de nog niet gewonnen delfstoffen, de met de grond
 verenigde beplantingen, alsmede de gebouwen en werken die duurzaam met de grond zijn verenigd,

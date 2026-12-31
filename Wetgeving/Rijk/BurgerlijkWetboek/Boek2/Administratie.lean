@@ -72,9 +72,9 @@ def art2_10_bewaringNageleefd (wie : Administratieplichtige) (behoortTotAdminist
   !((art2_10_bewaarjaren wie).isSome && behoortTotAdministratie && decide (t < eindeTermijn)) ||
     bewaard
 
-/-- Een exploitant heeft een bewaarplicht, ook als natuurlijk persoon. -/
-theorem art3_15i_zelfdeTermijn :
-    art2_10_bewaarjaren .bedrijfOfBeroep = art2_10_bewaarjaren .bestuurRechtspersoon := rfl
+/-- Een exploitant heeft een bewaarplicht van zeven jaar, ook als natuurlijk persoon: even lang als een rechtspersoon. -/
+theorem art3_15i_zelfdeTermijn : art2_10_bewaarjaren .bedrijfOfBeroep = some 7 ∧
+    art2_10_bewaarjaren .bedrijfOfBeroep = art2_10_bewaarjaren .bestuurRechtspersoon := ⟨rfl, rfl⟩
 
 /-- **Ook de balans blijft zeven jaar liggen**, niet alleen de boekhouding zelf. -/
 theorem art2_10_lid3_balans (e : Dag) (h : 0 < e) :
