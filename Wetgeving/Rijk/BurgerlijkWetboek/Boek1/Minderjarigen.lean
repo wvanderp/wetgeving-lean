@@ -230,6 +230,10 @@ def Raadsinrichting.bijAMvB : Raadsinrichting → Bool
 /-- **Hoe de raad een zaak onderzoekt, hoeft de regering niet te regelen; hoe hij met de instelling samenwerkt wel.** -/
 theorem art1_238_lid5_werkwijze : (Raadsinrichting.werkwijze false).bijAMvB = false ∧ (Raadsinrichting.werkwijze true).bijAMvB = true := ⟨rfl, rfl⟩
 
+/-- **Waar de raad zetelt en hoe hij is ingericht, regelt de regering in elk geval bij algemene maatregel van bestuur.** Alleen bij de werkwijze staat er een beperking bij. -/
+@[artikel "1:238" 5]
+theorem art1_238_lid5_zetelEnOrganisatie : Raadsinrichting.zetel.bijAMvB = true ∧ Raadsinrichting.organisatie.bijAMvB = true := ⟨rfl, rfl⟩
+
 vereist Jeugdwet art "1.1" voor Raadsinrichting.bijAMvB omdat "art. 1:238 lid 5: de gecertificeerde instelling"
 
 /-- Waar een minderjarige is of hoort. -/
@@ -340,6 +344,12 @@ theorem art1_241_lid3_vooraf :
     (p (some { gegeven := ⟨2024, 1, 4⟩ })).voorlopigeVoogdijMogelijk ⟨2024, 2, 9⟩ = false ∧ (p (some { gegeven := ⟨2024, 1, 12⟩ })).voorlopigeVoogdijMogelijk ⟨2024, 2, 9⟩ = true ∧
     (p (some { gegeven := ⟨2024, 1, 4⟩, schriftelijk := false })).voorlopigeVoogdijMogelijk ⟨2024, 2, 9⟩ = true := by decide +kernel
 
+/-- **Toestemming op de dag van de opname is op tijd, een dag later niet meer.** -/
+@[artikel "1:241" 3]
+theorem art1_241_lid3_zelfdeDag :
+    let p (d : Datum) : Pleegsituatie := { geboren := ⟨2024, 1, 1⟩, opgenomen := ⟨2024, 1, 5⟩, toestemming := some { gegeven := d } }
+    (p ⟨2024, 1, 5⟩).toestemmingVooraf = true ∧ (p ⟨2024, 1, 6⟩).toestemmingVooraf = false := by decide +kernel
+
 /-- Art. 1:241 lid 1: ontbreekt het gezag of wordt het niet uitgeoefend, dan verzoekt de raad de rechter erin te voorzien; dat is een plicht. -/
 @[artikel "1:241" 1]
 def art1_241_raadMoetVerzoeken (ondergezag gezagUitgeoefend : Bool) : Bool := !(ondergezag && gezagUitgeoefend)
@@ -399,6 +409,12 @@ eerste dag dat zij niet meer geldt doordat zij is ingetrokken (lid 5) of de verz
 def art1_241_lid4_geldt (beschikking op : Dag) (verzoekOp : Option Dag) (geeindigdOp : Option Dag := none) : Bool :=
   decide (beschikking ≤ op) && geeindigdOp.all (fun e => decide (op < e)) &&
     (decide (op ≤ Kalender.maandenLater beschikking 3) || verzoekOp.any fun v => decide (v ≤ Kalender.maandenLater beschikking 3))
+
+/-- **De maatregel werkt vanaf de dag van de beschikking zelf**, en niet eerder. -/
+@[artikel "1:241" 4]
+theorem art1_241_lid4_eersteDag (b op : Dag) (v : Option Dag) (h : op < b) :
+    art1_241_lid4_geldt (Datum.nr ⟨2024, 1, 9⟩) (Datum.nr ⟨2024, 1, 9⟩) none = true ∧ art1_241_lid4_geldt b op v = false :=
+  ⟨by decide +kernel, by simp [art1_241_lid4_geldt, Nat.not_le.mpr h]⟩
 
 /-- **Een ingetrokken maatregel geldt niet meer, ook niet binnen de drie maanden of na een tijdig verzoek.** -/
 theorem art1_241_lid5_ingetrokken (b op e : Dag) (v : Option Dag) (h : e ≤ op) : art1_241_lid4_geldt b op v (some e) = false := by
@@ -562,6 +578,12 @@ def art1_243_zonderAdvocaat (titel : Nat) (vordering : Bool) (voor : Kinderbesch
 /-- **Bij adoptie (titel 12) procedeert de raad zonder advocaat, maar hoeven aangewezen instanties hem niets te vertellen**: de rij van lid 4 noemt die titel, die van lid 1 niet. Bij afstamming (titel 11) geldt geen van beide. -/
 theorem art1_243_adoptie : art1_243_zonderAdvocaat 12 false = true ∧ Informatieplichtige.aangewezenBijAMvB.moet { titel := 12 } = false ∧
     art1_243_zonderAdvocaat 11 false = false ∧ Informatieplichtige.aangewezenBijAMvB.moet { titel := 11 } = false := by decide
+
+/-- **De raad heeft bij twee rijen titels een voorrecht, en adoptie is het enige verschil**: aangewezen instanties lichten hem in bij de titels 9, 10, 13, 14, 15 en 17, en zonder advocaat procedeert hij ook bij titel 12. Wie niet is aangewezen, hoeft niets te
+vertellen. -/
+@[artikel "1:243" 1, artikel "1:243" 4]
+theorem art1_243_titels (v : Inlichtingenvraag) : (List.range 21).filter (fun t => Informatieplichtige.aangewezenBijAMvB.moet { titel := t }) = [9, 10, 13, 14, 15, 17] ∧
+    (List.range 21).filter (fun t => art1_243_zonderAdvocaat t false) = [9, 10, 12, 13, 14, 15, 17] ∧ Informatieplichtige.ander.moet v = false := ⟨by decide, by decide, by simp [Informatieplichtige.moet]⟩
 
 /-- **Als voorlopige voogd procedeert een gecertificeerde instelling zonder advocaat, net als de raad; in een andere rol geeft dit artikel haar dat recht niet.** -/
 @[artikel "1:241a", artikel "1:243" 4]
