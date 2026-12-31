@@ -228,8 +228,10 @@ inductive Lastgevingseinde where
   | curateleLastgever
   /-- Faillissement of schuldsanering van de lastgever. -/
   | insolventieLastgever
-  /-- Onder b: dood, curatele, faillissement of schuldsanering van de lasthebber. `andersBepaald`: partijen spraken af dat de lastgeving dan doorloopt; lid 2 verbiedt alleen een afwijking van onder a (lezing, zie README). -/
-  | bijLasthebber (andersBepaald : Bool)
+  /-- Onder b: dood van de lasthebber. `andersBepaald`: partijen spraken af dat de lastgeving dan doorloopt; lid 2 verbiedt alleen een afwijking van onder a (lezing, zie README). -/
+  | doodLasthebber (andersBepaald : Bool)
+  /-- Onder b: curatele, faillissement of schuldsanering van de lasthebber. -/
+  | curateleOfInsolventieLasthebber (andersBepaald : Bool)
   deriving DecidableEq, Repr
 
 /-- De dood of ondercuratelestelling van de lastgever: dan telt de kennis van de lasthebber (lid 1 onder a) en loopt zijn zorg door (lid 3). -/
@@ -247,7 +249,7 @@ def Lastgevingseinde.eindigt (e : Lastgevingseinde) (beding : Option Onherroepel
   | .doodLastgever => Volmachteinde.doodVolmachtgever.beeindigt beding wederpartijMagAannemen
   | .curateleLastgever => Volmachteinde.curateleVolmachtgever.beeindigt beding wederpartijMagAannemen
   | .insolventieLastgever => Volmachteinde.insolventieVolmachtgever.beeindigt beding wederpartijMagAannemen
-  | .bijLasthebber andersBepaald => (Volmachteinde.doodCurateleOfInsolventieGevolmachtigde andersBepaald).beeindigt beding wederpartijMagAannemen
+  | .doodLasthebber andersBepaald | .curateleOfInsolventieLasthebber andersBepaald => (Volmachteinde.doodCurateleOfInsolventieGevolmachtigde andersBepaald).beeindigt beding wederpartijMagAannemen
 
 /-- Art. 7:422 lid 1 onder a, slot: de dag waarop de lastgeving eindigt. Dood of ondercuratelestelling van de lastgever werkt pas op het tijdstip waarop de lasthebber
 daarvan kennis krijgt (`none`: hij weet het nog niet, of het beding houdt de lastgeving in stand). Anders telt de dag van het feit, bij opzegging de dag waartegen is opgezegd. -/
@@ -272,10 +274,10 @@ Anders is het beding nietig (art. 3:40 lid 2), ook tussen bedrijven; art. 7:413 
 def Lastgevingsbeding.geldigheid (b : Lastgevingsbeding) (belang : Bool) : Geldigheid :=
   if belang && b != .overleeftInsolventie then .geldig else ({} : Wetsstrijd).gevolg .meerzijdig
 
-/-- Art. 7:422 lid 2: een geldig beding als `Onherroepelijkheid` van Boek 3; `none` als het niet mag. -/
+/-- Art. 7:422 lid 2: het beding als `Onherroepelijkheid` van Boek 3. Of het vereiste belang er is, weegt `Lastgevingseinde.eindigt` mee, want de wederpartij mag daarop vertrouwen (art. 3:74 lid 2). `none`: een beding dat lid 2 nooit toelaat. -/
 @[artikel "7:422" 2]
 def Lastgevingsbeding.werking (b : Lastgevingsbeding) (belang : Bool) : Option Onherroepelijkheid :=
-  if b.geldigheid belang == .geldig then
+  if b != .overleeftInsolventie then
     some { belangGevolmachtigdeOfDerde := belang, onherroepelijk := b == .nietOpzegbaar, overleeftDoodEnCuratele := b == .overleeftDoodOfCuratele }
   else none
 
@@ -294,19 +296,21 @@ theorem art7_422_lid3_dood : art7_422_lid3_plicht .doodLastgever (Lastgevingsein
 /-- Art. 7:422 lid 4: eindigt de lastgeving door de dood van de lasthebber, dan rust op zijn erfgenamen die van de erfopvolging en de lastgeving weten, en op zijn werkgever of vakgenoten,
 dezelfde plicht als bij de opdrachtnemer (art. 7:409 lid 2). -/
 @[artikel "7:422" 4]
-def art7_422_lid4_plicht (eindigtDoorDood : Bool) (wie : Nazorgplichtige) : Bool := wie.moet eindigtDoorDood
+def art7_422_lid4_plicht (e : Lastgevingseinde) (wie : Nazorgplichtige) : Bool := wie.moet (match e with
+  | .doodLasthebber _ => e.eindigt
+  | _ => false)
 
-/-- **Bij de lasthebber geldt na zijn dood hetzelfde als bij elke opdrachtnemer.** Zijn kantoor moet waarnemen; een erfgenaam die niets weet, niet. Loopt de lastgeving door, dan is er geen nazorg. -/
-theorem art7_422_lid4_alsOpdracht : art7_422_lid4_plicht (Lastgevingseinde.bijLasthebber false).eindigt .werkgeverOfVakgenoot = true ∧
-    art7_422_lid4_plicht (Lastgevingseinde.bijLasthebber true).eindigt .werkgeverOfVakgenoot = false ∧
-    art7_422_lid4_plicht true (.erfgenaam true false) = false ∧ art7_422_lid4_plicht true (.erfgenaam true true) = true := by decide
+/-- **Sterft de lasthebber, dan moet zijn kantoor waarnemen; een erfgenaam alleen als die van de erfenis en de lastgeving weet.** Gaat hij failliet, of loopt de lastgeving volgens afspraak door, dan is er geen nazorg. -/
+theorem art7_422_lid4_alsOpdracht (e k : Bool) : art7_422_lid4_plicht (.doodLasthebber false) .werkgeverOfVakgenoot = true ∧
+    art7_422_lid4_plicht (.doodLasthebber true) .werkgeverOfVakgenoot = false ∧ art7_422_lid4_plicht (.curateleOfInsolventieLasthebber false) .werkgeverOfVakgenoot = false ∧
+    art7_422_lid4_plicht (.doodLasthebber false) (.erfgenaam e k) = (e && k) := by cases e <;> cases k <;> decide
 
 /-- **Een lastgeving eindigt door opzegging, en door dood, curatele of insolventie van een van beiden.** De lastgever kan altijd opzeggen; een beroepsmatige lasthebber alleen zoals art. 7:408 lid 2 zegt. -/
 theorem art7_422_gronden : (Lastgevingseinde.opzegging { Opzegging.beroepsmatig with doorOpdrachtgever := true }).eindigt = true ∧
     (Lastgevingseinde.opzegging Opzegging.beroepsmatig).eindigt = false ∧
     (Lastgevingseinde.opzegging { Opzegging.beroepsmatig with gewichtigeRedenen := true }).eindigt = true ∧
     Lastgevingseinde.doodLastgever.eindigt = true ∧ Lastgevingseinde.curateleLastgever.eindigt = true ∧ Lastgevingseinde.insolventieLastgever.eindigt = true ∧
-    (Lastgevingseinde.bijLasthebber false).eindigt = true := by decide
+    (Lastgevingseinde.doodLasthebber false).eindigt = true ∧ (Lastgevingseinde.curateleOfInsolventieLasthebber false).eindigt = true := by decide
 
 /-- **Is de lastgeving er ook in het belang van de lasthebber of een derde, dan mag worden afgesproken dat de lastgever niet kan opzeggen, en dan overleeft zij ook zijn dood en curatele.** Zijn faillissement
 nooit. De lasthebber kan nog wel opzeggen. Zonder dat belang is de afspraak nietig, ook tussen bedrijven. -/
@@ -320,10 +324,11 @@ theorem art7_422_lid2_belang : let beding := Lastgevingsbeding.nietOpzegbaar.wer
     Lastgevingseinde.doodLastgever.eindigt (Lastgevingsbeding.overleeftDoodOfCuratele.werking false) = true := by decide
 
 /-- **De wederpartij mag erop vertrouwen dat het beding klopt** (art. 3:74 lid 2): ontbreekt het belang en kon zij dat niet weten, dan loopt de lastgeving voor haar door. -/
-theorem art7_422_lid2_vertrouwen : let o : Onherroepelijkheid := { belangGevolmachtigdeOfDerde := false, overleeftDoodEnCuratele := true, onherroepelijk := true }
-    Lastgevingseinde.doodLastgever.eindigt (some o) = true ∧ Lastgevingseinde.doodLastgever.eindigt (some o) true = false ∧
-    Lastgevingseinde.curateleLastgever.eindigt (some o) true = false ∧
-    (Lastgevingseinde.opzegging { Opzegging.beroepsmatig with doorOpdrachtgever := true }).eindigt (some o) true = false := by decide
+theorem art7_422_lid2_vertrouwen : let dood := Lastgevingsbeding.overleeftDoodOfCuratele.werking false; let vast := Lastgevingsbeding.nietOpzegbaar.werking false
+    Lastgevingseinde.doodLastgever.eindigt dood = true ∧ Lastgevingseinde.doodLastgever.eindigt dood true = false ∧
+    Lastgevingseinde.curateleLastgever.eindigt dood true = false ∧ Lastgevingseinde.insolventieLastgever.eindigt (Lastgevingsbeding.overleeftInsolventie.werking true) true = true ∧
+    (Lastgevingseinde.opzegging { Opzegging.beroepsmatig with doorOpdrachtgever := true }).eindigt vast = true ∧
+    (Lastgevingseinde.opzegging { Opzegging.beroepsmatig with doorOpdrachtgever := true }).eindigt vast true = false := by decide
 
 /-- **De dood van de lastgever doet de lastgeving pas eindigen als de lasthebber het weet, zijn faillissement meteen.** -/
 theorem art7_422_lid1a_kennis : Lastgevingseinde.doodLastgever.vanaf none none 100 = none ∧ Lastgevingseinde.doodLastgever.vanaf none (some 120) 100 = some 120 ∧
@@ -331,11 +336,11 @@ theorem art7_422_lid1a_kennis : Lastgevingseinde.doodLastgever.vanaf none none 1
 
 /-! ## Opzegging en uitsluiting van de lastgever (art. 7:423) -/
 
-/-- Art. 7:423 lid 1: is bedongen dat de lasthebber een recht van de lastgever in eigen naam en met uitsluiting van de lastgever uitoefent, dan mist de
+/-- Art. 7:423 lid 1, tegenover derden: is bedongen dat de lasthebber een recht van de lastgever in eigen naam en met uitsluiting van de lastgever uitoefent, dan mist de
 lastgever die bevoegdheid voor de duur van de overeenkomst, ook jegens derden. De uitsluiting kan niet worden tegengeworpen aan derden die haar niet
 kenden en niet behoorden te kennen. `derdeKentOfBehoorde`: de derde kende de uitsluiting of had haar moeten kennen. `looptNog`: de overeenkomst is niet geëindigd. -/
 @[artikel "7:423" 1]
-def art7_423_lid1_uitsluitingWerkt (uitsluitingBedongen looptNog derdeKentOfBehoorde : Bool) : Bool := uitsluitingBedongen && looptNog && derdeKentOfBehoorde
+def art7_423_lid1_werktTegenDerde (uitsluitingBedongen looptNog derdeKentOfBehoorde : Bool) : Bool := uitsluitingBedongen && looptNog && derdeKentOfBehoorde
 
 /-- Art. 7:423 lid 2, eerste zin: wie mag bedingen dat de lastgeving bijna niet eindigt? De lasthebber "die de uitsluiting bedong" (lid 1), als hij een rechtspersoon is die volgens zijn statuten
 de gezamenlijke belangen van meer lastgevers behartigt door hun rechten uit te oefenen. -/
@@ -375,7 +380,7 @@ def art7_423_lid2_bevoegde (echtgenootErft : Bool) (relatie : Relatie) (ervendeK
   if art4_13_vanToepassing echtgenootErft relatie ervendeKinderen afdelingUitgesloten then .partnerVanLastgever else .erfgenamen
 
 /-- **Wie zijn rechten met uitsluiting aan een ander geeft, kan ze zolang niet zelf uitoefenen.** Tegen een derde die daar niets van wist of hoefde te weten, werkt dat niet, en na het einde van de lastgeving ook niet. -/
-theorem art7_423_lid1_uitsluiting (b l d : Bool) : art7_423_lid1_uitsluitingWerkt b l d = true ↔ b = true ∧ l = true ∧ d = true := by
+theorem art7_423_lid1_uitsluiting (b l d : Bool) : art7_423_lid1_werktTegenDerde b l d = true ↔ b = true ∧ l = true ∧ d = true := by
   cases b <;> cases l <;> cases d <;> decide
 
 /-- **Een auteur die zijn rechten bij een belangenorganisatie onderbrengt, kan worden gehouden aan een opzegtermijn van een jaar; zijn erfgenamen aan een maand.** Een gewone bv kan dat niet bedingen. -/

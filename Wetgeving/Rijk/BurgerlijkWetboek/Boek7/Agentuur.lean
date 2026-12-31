@@ -258,7 +258,7 @@ theorem art7_431_voorbeelden : let c : Provisiegrond := { klantenkringOfGebied :
     art7_431_lid2_naEinde true false false true {} = false ∧ art7_431_lid2_naEinde false true true true c = false ∧
     art7_431_lid2_naEinde true true false false c = false ∧ art7_431_lid2_naEinde true false true false c = false := by decide
 
-/-- **Een nieuwe agent krijgt provisie voor elke order in zijn tijd, tenzij zijn voorganger er nog recht op heeft; dan alleen als delen billijk is.** Zijn eigen recht komt uit lid 1, dat van de voorganger uit lid 2. -/
+/-- **Een nieuwe agent krijgt provisie voor de orders in zijn tijd die onder lid 1 vallen, tenzij zijn voorganger er nog recht op heeft; dan alleen als delen billijk is.** Zijn eigen recht komt uit lid 1, dat van de voorganger uit lid 2. -/
 theorem art7_431_lid3_opvolger (g : Provisiegrond) (hg : g.vervuld = true) (b : Bool) :
     art7_431_lid3_recht (art7_431_lid1_recht true g) (art7_431_lid2_naEinde true false false false {}) b = true ∧
     art7_431_lid3_recht (art7_431_lid1_recht true g) (art7_431_lid2_naEinde true true true false {}) b = b ∧
@@ -596,9 +596,9 @@ def art7_442_lid1_recht (nieuweOfUitgebreideKlanten voordelenPrincipaal billijk 
   nieuweOfUitgebreideKlanten && voordelenPrincipaal && billijk
 
 /-- Art. 7:442 lid 2: de vergoeding is niet hoger dan de beloning van één jaar, "berekend naar het gemiddelde van de laatste vijf jaren of, indien de overeenkomst korter heeft geduurd, naar het gemiddelde van de gehele duur".
-`beloning`: wat hij in die periode verdiende, in centen; `duurMaanden`: hoe lang de overeenkomst duurde. Naar beneden afgerond. -/
+`beloning`: wat hij in die periode verdiende, in centen; `duurMaanden`: hoe lang de overeenkomst duurde, ten minste één maand gerekend. Naar beneden afgerond. -/
 @[artikel "7:442" 2]
-def art7_442_lid2_maximum (vergoeding beloning duurMaanden : Nat) : Nat := min vergoeding (beloning * 12 / min duurMaanden 60)
+def art7_442_lid2_maximum (vergoeding beloning duurMaanden : Nat) : Nat := min vergoeding (beloning * 12 / max 1 (min duurMaanden 60))
 
 /-- Art. 7:442 lid 3: het recht vervalt als de handelsagent de principaal niet uiterlijk een jaar na het einde heeft medegedeeld dat hij vergoeding
 verlangt. Lezing: een mededeling op de dag één jaar na het einde telt nog mee (zie README). -/
@@ -651,7 +651,7 @@ inductive Bedingeinde where
   | anders
   deriving DecidableEq, Repr
 
-/-- Art. 7:443 lid 3: in deze gevallen kan de principaal aan het beding geen rechten ontlenen. Onder a gebruikt dezelfde woorden als art. 7:439 lid 1; onder b moet de dringende reden onverwijld aan de principaal zijn gemeld en moet hem een
+/-- Art. 7:443 lid 3: in deze gevallen kan de principaal aan het beding geen rechten ontlenen. Onder a rekent met art. 7:439 lid 1, maar noemt alleen de opzegtermijn en niet het einde vóór de afgesproken duur; onder b moet de dringende reden onverwijld aan de principaal zijn gemeld en moet hem een
 verwijt treffen (art. 7:439 lid 3). -/
 @[artikel "7:443" 3]
 def Bedingeinde.geenRechten : Bedingeinde → Bool
@@ -665,7 +665,7 @@ tot het te beschermen belang van de principaal onbillijk door wordt benadeeld. -
 @[artikel "7:443" 4]
 def art7_443_lid4_tenietDoen (verzoekHandelsagent onbillijkBenadeeld : Bool) : Bool := verzoekHandelsagent && onbillijkBenadeeld
 
-/-- **Een concurrentiebeding van drie jaar geldt twee jaar, en niet nul.** Op de dag twee jaar na het einde nog wel, een dag later niet; een korter beding houdt eerder op. -/
+/-- **Een concurrentiebeding van drie jaar geldt twee jaar, en niet nul.** Op de dag twee jaar na het einde nog wel (als het beding dan nog loopt), een dag later niet; een korter beding houdt eerder op. -/
 theorem art7_443_lid2_twee_jaar (e : Dag) :
     art7_443_lid2_geldtOp e (jarenLater e 3) (jarenLater e 2 + 1) = false ∧ (jarenLater e 2 ≤ jarenLater e 3 → art7_443_lid2_geldtOp e (jarenLater e 3) (jarenLater e 2) = true) ∧
     (∀ b op, b < op → art7_443_lid2_geldtOp e b op = false) := by
@@ -674,7 +674,7 @@ theorem art7_443_lid2_twee_jaar (e : Dag) :
   · simp [art7_443_lid2_geldtOp, h]
   · simp [art7_443_lid2_geldtOp, Nat.not_le.mpr h]
 
-/-- **Wie zonder reden wordt weggestuurd, is van zijn concurrentiebeding af; wie zelf opzegt alleen met een dringende, onverwijld gemelde reden die de principaal te verwijten is.** -/
+/-- **Wie zonder reden en zonder de opzegtermijn wordt weggestuurd, is van zijn concurrentiebeding af; wie zelf opzegt alleen met een dringende, onverwijld gemelde reden die de principaal te verwijten is.** -/
 theorem art7_443_lid3_onverwijld (t d g v : Bool) : (Bedingeinde.doorPrincipaal true false false g).geenRechten = true ∧ (Bedingeinde.doorPrincipaal true false true true).geenRechten = false ∧
     (Bedingeinde.doorPrincipaal true false true false).geenRechten = true ∧ (Bedingeinde.doorPrincipaal true true d g).geenRechten = false ∧ (Bedingeinde.doorPrincipaal false t d g).geenRechten = false ∧
     ((Bedingeinde.doorHandelsagent d g v).geenRechten = true ↔ d = true ∧ g = true ∧ v = true) ∧
@@ -693,7 +693,7 @@ theorem art7_442_voorbeelden : art7_442_lid1_recht true true true = true ∧ art
     art7_442_lid1_recht true false true = false ∧
     art7_442_lid1_recht false true true = false ∧
     art7_442_lid2_maximum 5000000 12000000 60 = 2400000 ∧ art7_442_lid2_maximum 5000000 12000000 120 = 2400000 ∧
-    art7_442_lid2_maximum 5000000 6000000 24 = 3000000 ∧ art7_442_lid2_maximum 200000 12000000 60 = 200000 ∧
+    art7_442_lid2_maximum 5000000 6000000 24 = 3000000 ∧ art7_442_lid2_maximum 200000 12000000 60 = 200000 ∧ art7_442_lid2_maximum 5000000 100000 0 = 1200000 ∧
     art7_442_lid3_tijdig (Datum.nr ⟨2027, 3, 1⟩) (Datum.nr ⟨2028, 3, 1⟩) = true ∧
     art7_442_lid3_tijdig (Datum.nr ⟨2027, 3, 1⟩) (Datum.nr ⟨2028, 3, 2⟩) = false ∧
     (Agentuureinde.doorPrincipaal true true).geenVergoeding = true ∧ (Agentuureinde.doorPrincipaal true false).geenVergoeding = false ∧

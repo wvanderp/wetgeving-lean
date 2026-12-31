@@ -34,7 +34,7 @@ inductive Werkduur where
   | geen
   /-- Voor bepaalde tijd: het einde is bij de overeenkomst of de wet aangegeven (art. 7:667 lid 1). -/
   | bepaald
-  /-- "voor onbepaalde tijd aangegaan" (art. 7:667 lid 6): het einde komt pas door opzegging. -/
+  /-- Voor onbepaalde tijd (art. 7:667 lid 6): er is geen einddatum. Zo is het ook als over de duur van een doorlopende band niets is afgesproken. -/
   | onbepaald
   deriving DecidableEq, Repr
 
@@ -114,7 +114,7 @@ theorem art7_610_onbepaaldeTijd (s : Werksoort) (t : Tegenprestatie) (h : t ≠ 
 theorem art7_400_in_dienst_zonder_loon (z : Werkduur) : art7_400_opdracht ⟨.werk .dienst true z, .geen⟩ = true ∧
     art7_610_arbeidsovereenkomst ⟨.werk .dienst true z, .geen⟩ = false := by cases z <;> decide
 
-/-- **Alleen als er helemaal geen duur is afgesproken, is betaald werk in dienst een opdracht.** Het ontbreken van een einddatum is daarvoor niet genoeg. -/
+/-- **Alleen als het om een losse prestatie zonder duur gaat, is betaald werk in dienst een opdracht.** Het ontbreken van een einddatum is daarvoor niet genoeg. -/
 theorem art7_400_in_dienst_zonder_duur (z : Werkduur) : art7_400_opdracht ⟨.werk .dienst true z, .geld⟩ = true ↔ z = .geen := by cases z <;> decide
 
 /-- **Een overeenkomst is hooguit één van deze vier.** -/
@@ -225,11 +225,12 @@ def art7_175_lid2_aangenomen (aanBepaaldePersoon kennisgenomen onverwijldAfgewez
 @[artikel "7:186" 2]
 def art7_186_gift (b : Bevoordeling) : Bool := b.verrijktUitEigenVermogen && b.ontvangenOfOpeisbaar
 
-/-- **Elke uitgevoerde schenking is een gift, maar niet elke gift een schenking.** Je huis voor een vriendenprijs verkopen, is een gift zonder schenking. -/
+/-- **Elke uitgevoerde schenking is een gift, maar niet elke gift een schenking.** Je huis voor een vriendenprijs verkopen, is een gift zonder schenking. Een belofte die nog niet is
+uitgevoerd en niet kan worden opgeëist, is nog geen gift. -/
 theorem schenking_isGift (b : Bevoordeling) (h : art7_175_schenking b = true) (ho : b.ontvangenOfOpeisbaar = true) : art7_186_gift b = true ∧
-    art7_186_gift ⟨true, .geld, true, true⟩ = true ∧ art7_175_schenking ⟨true, .geld, true, true⟩ = false := by
+    art7_186_gift ⟨true, .geld, true, true⟩ = true ∧ art7_175_schenking ⟨true, .geld, true, true⟩ = false ∧ art7_186_gift ⟨true, .geen, true, false⟩ = false := by
   simp only [art7_175_schenking, Bool.and_eq_true] at h
-  exact ⟨by simp [art7_186_gift, h.2, ho], by decide, by decide⟩
+  exact ⟨by simp [art7_186_gift, h.2, ho], by decide, by decide, by decide⟩
 
 /-- **Wie zwijgt, neemt een cadeau aan.** Wie het meteen afwijst, niet. -/
 theorem art7_175_zwijgen : art7_175_lid2_aangenomen true true false false = true ∧ art7_175_lid2_aangenomen true true true false = false ∧

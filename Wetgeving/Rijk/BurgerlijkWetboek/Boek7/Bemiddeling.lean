@@ -61,7 +61,7 @@ def art7_426_loon (bemiddelingsovereenkomst totStandDoorBemiddeling : Bool) (uit
     | some (.nietUitgevoerd toerekenbaar) => toerekenbaar
 
 /-- **Een makelaar heeft zijn loon verdiend zodra de koop is gesloten, ook als die later niet doorgaat.** Is het loon van de levering afhankelijk gemaakt, dan krijgt hij het ook als de levering door toedoen van zijn eigen
-opdrachtgever niet doorgaat. Zonder afgesproken loon is er geen bemiddelingsovereenkomst en geen loon. -/
+opdrachtgever niet doorgaat. Werkt hij om niet, dan is er geen bemiddelingsovereenkomst en geen loon. -/
 theorem art7_426_voorbeelden (t : Bool) (u : Option Uitvoering426) : let b := art7_425_bemiddeling ⟨.werk .dienst false .geen, .geld⟩ true
     art7_426_loon b true none = true ∧ art7_426_loon b false u = false ∧ art7_426_loon b true (some (.nietUitgevoerd t)) = t ∧ art7_426_loon b true (some .uitgevoerd) = true ∧
     art7_426_loon b true (some .nogNiet) = false ∧ art7_426_loon (art7_425_bemiddeling ⟨.werk .dienst false .geen, .geen⟩ true) true u = false := by

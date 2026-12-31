@@ -76,7 +76,7 @@ theorem art7_404_zelfdoen : art7_404_zelfVerrichten true false false = false ∧
 /-- **De persoon die het werk zelf moet doen, neemt de aansprakelijkheid van de opdrachtnemer niet over** ("alles onverminderd de aansprakelijkheid van de
 opdrachtnemer"): zijn fout komt voor rekening van het kantoor (art. 6:76). -/
 @[artikel "7:404"]
-theorem art7_404_aansprakelijk : ({ schuldHulppersoon := true } : Oorzaak).toerekenbaar = true := by decide
+theorem art7_404_aansprakelijk : art7_404_zelfVerrichten true false false = false ∧ ({ schuldHulppersoon := true } : Oorzaak).toerekenbaar = true := by decide
 
 /-! ## Loon en onkosten (art. 7:405 en 7:406) -/
 
@@ -276,8 +276,10 @@ def art7_413_lid3_verjaring (afwijkt magVolgensTitel11 : Bool) : Bool := !afwijk
 
 /-- **Wie vooraf belooft zich niet op de verjaring van 7:412 te beroepen, zit daar niet aan vast**: titel 11 laat afstand pas toe als de verjaring is voltooid (art. 3:322 lid 3). -/
 theorem art7_413_lid3_afstandVooraf (eind afstand op : Dag) (h : art7_412_verjaard eind op = true) (ha : afstand ≤ (art7_412_termijn eind).laatsteDag) :
-    art3_322_afgewezen (art7_412_verjaard eind op) true (some afstand) ((art7_412_termijn eind).laatsteDag + 1) = true := by
-  rw [h]; exact art3_322_vooraf _ _ (Nat.lt_succ_of_le ha)
+    art3_322_afgewezen (art7_412_verjaard eind op) true (some afstand) ((art7_412_termijn eind).laatsteDag + 1) = true ∧
+    art7_413_lid3_verjaring true (decide ((art7_412_termijn eind).laatsteDag < afstand)) = false := by
+  refine ⟨by rw [h]; exact art3_322_vooraf _ _ (Nat.lt_succ_of_le ha), ?_⟩
+  simp [art7_413_lid3_verjaring, Nat.not_lt.mpr ha]
 
 /-- **Van de consumentenbescherming in 7:408 lid 3 valt niet af te wijken, en wat de consument benadeelt is vernietigbaar.** -/
 theorem art7_413_dwingend : art7_413_lid1_geenAfwijking true = .vernietigbaar ∧ art7_413_lid1_geenAfwijking false = .geldig ∧
@@ -305,7 +307,7 @@ inductive Opdrachtbepaling where
   | opzeggenOfLoonBijEinde
   /-- Art. 7:412 (lid 3). -/
   | verjaringStukken
-  /-- Elke andere bepaling: vrij. -/
+  /-- Elke andere bepaling: vrij volgens art. 7:413. Bij lastgeving en agentuur is meer dwingend (art. 7:422 lid 2 en 7:445 lid 1). -/
   | andere
   deriving DecidableEq, Repr
 

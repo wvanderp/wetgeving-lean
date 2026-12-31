@@ -1060,7 +1060,7 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`: `Opdra
 | 7:422 lid 1 | `Lastgevingseinde.eindigt` (sluit aan op 7:408, 3:72 en 3:74), `Lastgevingseinde.vanaf` |
 | 7:422 lid 2 | `Lastgevingsbeding.geldigheid`, `Lastgevingsbeding.werking` (sluit aan op 3:74 via `Onherroepelijkheid`) |
 | 7:422 lid 3 en 4 | `art7_422_lid3_plicht` (als 7:410 lid 2, alleen na dood of ondercuratelestelling van de lastgever), `art7_422_lid4_plicht` (als 7:409 lid 2) |
-| 7:423 lid 1 | `art7_423_lid1_uitsluitingWerkt` |
+| 7:423 lid 1 | `art7_423_lid1_werktTegenDerde` |
 | 7:423 lid 2 | `art7_423_lid2_magBedingen`, `Collectiefeinde.eindigt`, `art7_423_lid2_bevoegde` (sluit aan op 4:13 via `art4_13_vanToepassing`) |
 | 7:424 lid 1 en 2 | `art7_424_lid1_analoog`, `art7_424_lid2_geenVervoer` |
 
@@ -1081,12 +1081,13 @@ Alle artikelen met een norm hebben een regel per lid, behalve 7:414 lid 2: dat i
 ### Gekozen lezingen in opdracht en lastgeving
 
 - **7:408 lid 2**: een opdrachtnemer die niet in een beroep of bedrijf handelt, is niet beperkt. Andere lezing: de beperking geldt voor elke opdrachtnemer.
-- **7:409 lid 2**: de tekst eist kennis alleen van de erfgenamen. Voor de mensen in de dienst van of met wie de persoon een beroep uitoefende, staat "overeenkomstige verplichting" zonder kennisvereiste; de regel neemt die groep dus zonder kennisvereiste op. Andere lezing: ook zij moeten het weten.
+- **7:409 lid 2**: de tekst eist kennis alleen van de erfgenamen. Voor "degenen in wier dienst of met wie" hij een beroep uitoefende (zijn werkgever en vakgenoten) staat er "een overeenkomstige verplichting" zonder die eis. Andere lezing: ook zij moeten het weten.
 - **7:411 lid 2**: de besparingen gaan alleen af van het volle loon, niet van het deel van lid 1. Andere lezing: van beide. De aftrek kan niet onder nul uitkomen (`Nat`).
 - **7:413 lid 1**: een beding tegen 7:408 lid 3 is vernietigbaar (3:40 lid 2), omdat die bepaling alleen de opdrachtgever beschermt die niet in beroep handelt. Andere lezing: nietig, omdat lid 1 zonder "ten nadele van" elke afwijking verbiedt.
 - **7:413 lid 3**: "op dezelfde voet" is: wat partijen volgens titel 11 van Boek 3 kunnen doen. Afstand vooraf kan dus niet (3:322 lid 3, `art7_413_lid3_afstandVooraf`). Andere lezing: alleen de wet kan afwijken.
 - **7:408 lid 3**: "een opzegging" is ook die van de opdrachtnemer. Andere lezing: alleen de opzegging door de consument zelf.
 - **7:422 lid 1 onder b**: partijen mogen afspreken dat de lastgeving na de dood van de lasthebber doorloopt, omdat lid 2 alleen onder a dwingend maakt.
+- **7:422 lid 2**: een beding zonder het vereiste belang is nietig (3:40 lid 2), ook tussen bedrijven. Andere lezing: bij een consument vernietigbaar, zoals 7:413 lid 2.
 - **7:610 lid 1 en 7:400 lid 1** (in `Overeenkomsten.lean`): een arbeidsovereenkomst voor onbepaalde tijd is er een "gedurende zekere tijd". De wet noemt haar zelf zo: "een voor onbepaalde tijd aangegane arbeidsovereenkomst" (7:667 lid 6). Het type `Werkduur` kent daarom geen duur, bepaalde tijd en onbepaalde tijd, en alleen zonder duur ontbreekt de zekere tijd. Een vast contract is dus geen opdracht (`art7_610_onbepaaldeTijd`); werk in dienst zonder loon wel (`art7_400_in_dienst_zonder_loon`). Andere lezing: "zekere tijd" is een bepaalde tijd, en dan zou werk in dienst zonder einddatum een opdracht zijn; dat past niet bij 7:667 lid 6. Rechtspraak en literatuur hierover zijn niet nagegaan.
 - **7:416 lid 4**: de regel geeft `true` ook als de lasthebber niet als wederpartij optreedt. Dan zegt lid 4 niets, en het loon van 7:405 blijft.
 - **7:417 lid 4**: "een der lastgevers" is consument; dat hoeft niet de koper of huurder te zijn, jegens wie het loon vervalt.
@@ -1120,12 +1121,7 @@ echte fouten gemist. Hersteld, met een stelling die de fout had gevangen:
 
 ### Breekproef op afdeling 1 en 2
 
-Op 31 december 2026 is met `tools/breek.py --alles` in de rekenregels van `Opdracht.lean` en `Lastgeving.lean` elke verandering van een getal, vergelijking, ontkenning, en/of, minimum of maximum een voor een gemaakt.
-
-- `Opdracht.lean`: 47 veranderingen. Eerst 34 gevangen en 13 gemist; na nieuwe stellingen (`--alleen`) alle 47 gevangen. De gemiste waren een `&&` in plaats van `||` bij 7:400 lid 2, 7:402 lid 2, 7:403 lid 2 en 7:409 lid 1, een grens in 7:406 lid 1, 7:407 lid 1 en de voorbeeldwaarden van `Opzegging.beroepsmatig`.
-- `Lastgeving.lean`: eerst 58 veranderingen, 49 gevangen en 9 gemist. Acht daarvan zijn met nieuwe stellingen gevangen (7:416, 7:417, 7:418, 7:420, 7:421). De negende was de vlag `onherroepelijk` in `art7_422_lid2_beding`: naast `overleeftDoodEnCuratele` overbodig voor het eindigen, en de tekst van 7:422 lid 2 noemt alleen het niet-eindigen door dood en curatele. Die vlag is weggehaald. Daarna: 57 veranderingen, alle gevangen.
-
-Een verandering die niet gevangen wordt, is in deze regels geen betekenisverandering van wat `art7_422_eindigt` en de andere regels zeggen; wel blijft het beding over opzegging (7:422 lid 2, eerste deel) buiten het model.
+Op 31 december 2026, na het herstel, met `tools/breek.py --alles`: `Overeenkomsten.lean` 38 van 38, `Opdracht.lean` 58 van 58 en `Lastgeving.lean` 78 van 78 veranderingen gevangen.
 
 ## Boek 10: internationaal privaatrecht
 
@@ -1263,7 +1259,7 @@ Alle leden hebben een regel. Elke regel komt in een stelling voor, of gebruikt e
 - Invoer, zoals de tekst vraagt: "kennelijke wanverhouding" (7:429 lid 4) en het deel dat de rechter laat staan; "redelijke termijn" (7:430 lid 4, 7:431 lid 2); "nodig in de omstandigheden" (7:430 lid 1 en 2); "aanzienlijk geringere mate" en "redelijkerwijs niet voor zijn rekening" (7:430 lid 3, 7:435 lid 1); "dringende reden" (7:439 lid 2); "billijk" en "verandering in de omstandigheden" (7:431 lid 3, 7:440 lid 1 onder b, 7:442 lid 1 onder b); "onbillijk benadeeld" (7:443 lid 4); "aanzienlijke voordelen" en "aanmerkelijk" (7:442 lid 1 onder a); het bedrag van de beloning, de som en de vergoeding (7:441, 7:442 lid 2); "bemiddeling" (7:428 lid 1), die uit de prestatie niet blijkt.
 - Niet gemodelleerd: de inhoud van een schriftelijke afspraak die van het delcredere-beding afwijkt (7:429 lid 2; `Delcredere.schriftelijkAnders` is alleen een vlag). De Wft zelf: 7:428 lid 2 maakt de hele afdeling niet van toepassing, maar de andere regels hangen niet af van `afdelingGeldt`.
 - Niet gemodelleerd: "voor zover" in 7:442 lid 1 en 7:443 lid 1 maakt van elk onderdeel een Bool; een deel van een bedrag of van een gebied is niet vastgelegd.
-- 7:435 lid 2 zegt dat de verdiende provisie en de besparingen meetellen, zonder formule; de regel legt alleen vast dat ze meetellen.
+- 7:435 lid 2 zegt dat de verdiende provisie en alle andere factoren meetellen, zonder formule; de regel legt alleen vast dat ze meetellen.
 - "Alle andere factoren" (7:435 lid 2) en "de verdiende provisie en andere factoren" (7:441 lid 1): de tekst geeft geen formule, dus de beloning en de som zijn invoer. Reden: het gewicht van die factoren is een oordeel.
 - 7:444 zonder stuiting van de verjaring (Boek 3).
 - 7:445 lid 1 noemt 7:401 tot en met 7:403 en 7:426 lid 2 als dwingend. Die bepalingen gelden dus ook voor de agentuur; hier is alleen het verbod vastgelegd.
@@ -1293,9 +1289,8 @@ Alle leden hebben een regel. Elke regel komt in een stelling voor, of gebruikt e
 
 ### Breekproef
 
-Op 31 december 2026 is met `tools/breek.py --alles` elke verandering in `Bemiddeling.lean` (13 veranderingen) en in `Agentuur.lean` (147) gemaakt. Bemiddeling: alle 13 gevangen.
-
-Agentuur: eerst 142 gevangen en 5 gemist. Na nieuwe stellingen (de niet-agentuur-gevallen van 7:428 lid 1, de `&&` en `||` in 7:431 lid 2, de grens `≤` in 7:432 lid 1 en de grens in 7:437 lid 2) 146 gevangen. Na de herziening van 7:428 lid 1 via 7:425 en de nieuwe stellingen blijven er 145 gevangen en 2 gemist; beide zijn gelijkwaardig. De `| _ => false`-tak van 7:428 lid 1 verandert niets, want 7:425 geeft al `false` voor elke prestatie die geen dienst is. In 7:429 lid 4 verandert `<` naar `≤` de uitkomst niet, want bij gelijke provisie en bedrag is het resultaat gelijk.
+Op 31 december 2026, na het herstel, met `tools/breek.py --alles`: `Bemiddeling.lean` 12 van 12 en `Agentuur.lean` 157 van 159 veranderingen gevangen. De twee gemiste veranderen geen uitkomst: de tak zonder werk in 7:428 lid 1
+(7:425 geeft daar al `false`) en `<` tegenover `≤` in 7:429 lid 4 (bij gelijke provisie en bedrag is het resultaat gelijk).
 
 ### Nagekeken
 
