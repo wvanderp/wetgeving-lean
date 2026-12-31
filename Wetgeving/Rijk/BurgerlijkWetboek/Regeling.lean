@@ -221,6 +221,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtAlgemeen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtDuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtGoedkeuring
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtPrijs
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Pandbelening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Schenking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Servicekosten
