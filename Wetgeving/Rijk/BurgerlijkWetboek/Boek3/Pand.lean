@@ -82,9 +82,15 @@ def art3_238_beschermd (g : Goed) (inMacht : Option Wetenschap) : Bool := g.pand
 /-- **Een stil pandrecht van een onbevoegde is niets waard, hoe goed het vertrouwen van de bank ook was.** Eerst moet de zaak worden afgegeven, en dan moet zij nog steeds te goeder trouw zijn. -/
 theorem art3_238_stil (g : Goed) : art3_238_beschermd g none = false := by simp [art3_238_beschermd]
 
-/-- Art. 3:238 lid 2: een ouder beperkt recht dat hij op dat moment niet kende en niet hoefde te kennen, komt in rang na zijn pand. Bij eigendomsoverdracht vervalt zo'n recht (art. 3:86 lid 2), hier zakt het alleen. -/
+/-- Art. 3:238 lid 2: een ouder beperkt recht dat hij op dat moment "kent noch behoort te kennen", komt in rang na zijn pand. Wie goede reden tot twijfel had, geldt als iemand die het behoorde te kennen (art. 3:11). Bij eigendomsoverdracht vervalt zo'n recht (art. 3:86 lid 2), hier zakt het alleen. -/
 @[artikel "3:238" 2]
-def art3_238_gaatVoor (g : Goed) (kendeRecht : Option Wetenschap) : Bool := g.pandAlsZaak && kendeRecht.any fun w => !w.kende && !w.behoordeTeKennen
+def art3_238_gaatVoor (g : Goed) (kendeRecht : Option Wetenschap) : Bool := g.pandAlsZaak && kendeRecht.any (·.teGoederTrouw)
+
+/-- **Een bank die een ouder vruchtgebruik kon vermoeden en niets onderzocht, krijgt geen voorrang**, ook niet als onderzoek onmogelijk was. Wist zij van niets, dan gaat haar pand voor; zolang het pand stil is, nog niet. -/
+theorem art3_238_lid2_twijfel (g : Goed) (w : Wetenschap) (h : w.redenTotTwijfel = true) (hn : w.twijfelWeggenomen = false ∨ w.onderzoekOnmogelijk = true) : art3_238_gaatVoor g (some w) = false ∧
+    art3_238_gaatVoor voorbeeldFiets (some {}) = true ∧ art3_238_gaatVoor voorbeeldFiets (some { kende := true }) = false ∧ art3_238_gaatVoor voorbeeldFiets (some { behoordeTeKennen := true }) = false ∧ art3_238_gaatVoor g none = false := by
+  refine ⟨?_, by decide, by decide, by decide, by simp [art3_238_gaatVoor]⟩
+  rcases hn with hn | hn <;> simp [art3_238_gaatVoor, Wetenschap.teGoederTrouw, h, hn]
 
 /-- Art. 3:238 lid 3: een gestolen zaak kan drie jaar worden opgeëist, ook bij de pandhouder. Alleen de uitzondering voor geld en toonderpapier geldt; die voor de consument in de winkel (art. 3:86 lid 3 onder a) is niet overgenomen. -/
 @[artikel "3:238" 3]

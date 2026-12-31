@@ -40,6 +40,11 @@ het lid daarbij noemt, staan in `art3_2a_lid2_toepasbaar`. -/
 @[artikel "3:2a" 2]
 def art3_2a_zaakbepalingenGelden (o : Object) : Bool := o.stoffelijk && o.beheersbaar
 
+/-- **De bepalingen over zaken gelden niet voor de zon en niet voor een idee**: het een is stoffelijk maar niet te
+beheersen, het ander niet stoffelijk (art. 3:2). -/
+theorem art3_2_zonEnIdee : art3_2a_zaakbepalingenGelden { beheersbaar := false } = false ∧
+    art3_2a_zaakbepalingenGelden { stoffelijk := false } = false ∧ art3_2a_zaakbepalingenGelden {} = true := ⟨rfl, rfl, rfl⟩
+
 /-- Wat zich in het gegeven geval verzet tegen een bepaling over zaken (art. 3:2a lid 2). -/
 @[artikel "3:2a" 2]
 structure Dierbeperking where
@@ -84,6 +89,11 @@ def art3_3_lid2_roerend (o : Object) : Bool := art3_2_zaak o && !art3_3_onroeren
 theorem art3_3_verdeling (o : Object) (h : art3_2_zaak o = true) :
     art3_3_onroerend o = !art3_3_lid2_roerend o := by
   simp [art3_3_lid2_roerend, h]
+
+/-- **Grond, olie in de bodem en een boom met wortels zijn elk op zichzelf onroerend**: geen van de drie
+heeft een ander kenmerk uit lid 1 nodig. -/
+theorem art3_3_elkGenoeg : art3_3_onroerend { grond := true } = true ∧ art3_3_onroerend { nogNietGewonnenDelfstof := true } = true ∧
+    art3_3_onroerend { beplantingMetGrondVerenigd := true } = true := by decide
 
 def voorbeeldPerceel : Object := { grond := true }
 def voorbeeldWoning : Object := { gebouwOfWerk := true, duurzaamRechtstreeksVerenigd := true }

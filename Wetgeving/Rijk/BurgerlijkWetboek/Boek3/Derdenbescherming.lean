@@ -75,10 +75,19 @@ theorem art3_86_opNaam (o : Overdracht) (v : Verkrijgerspositie) (h : o.goed = .
 @[artikel "3:94" 3]
 def art3_94_goedeTrouwBeslissend (stil : Bool) (bijLevering bijMededeling : Wetenschap) : Bool := (if stil then bijMededeling else bijLevering).teGoederTrouw
 
-/-- Art. 3:86 lid 2: een beperkt recht dat de verkrijger niet kende en niet hoefde te kennen, vervalt; bij een levering onder opschortende voorwaarde pas als die is vervuld. -/
+/-- Art. 3:86 lid 2: een beperkt recht dat de verkrijger "kent noch behoort te kennen", vervalt; bij een levering onder opschortende voorwaarde pas als die is vervuld. Wie goede reden tot twijfel had, geldt als iemand die het behoorde te kennen (art. 3:11). -/
 @[artikel "3:86" 2]
 def art3_86_lid2_vervalt (o : Overdracht) (wetenschapRecht : Wetenschap) (omNiet : Bool) (voorwaardeVervuld : Bool) : Bool :=
-  o.beschermd86 { wetenschap := { kende := wetenschapRecht.kende, behoordeTeKennen := wetenschapRecht.behoordeTeKennen }, omNiet := omNiet } && (o.levering != .machtsverschaffing || voorwaardeVervuld)
+  o.beschermd86 { wetenschap := wetenschapRecht, omNiet := omNiet } && (o.levering != .machtsverschaffing || voorwaardeVervuld)
+
+/-- **Wie goede reden had om een pandrecht te vermoeden en niets onderzocht, koopt de machine met het pandrecht erop**, ook als onderzoek onmogelijk was (art. 3:11). Wie van niets wist of na onderzoek gerust mocht zijn, krijgt haar vrij; bij eigendomsvoorbehoud pas na de
+laatste betaling. -/
+theorem art3_86_lid2_twijfel (o : Overdracht) (w : Wetenschap) (omNiet v : Bool) (h : w.redenTotTwijfel = true) (hn : w.twijfelWeggenomen = false ∨ w.onderzoekOnmogelijk = true) : art3_86_lid2_vervalt o w omNiet v = false ∧
+    (let koop : Overdracht := { goed := voorbeeldFiets, levering := .bezitsverschaffing }; let voorbehoud : Overdracht := { goed := voorbeeldFiets, levering := .machtsverschaffing, omstandigheden := { opschortendeVoorwaarde := true } }
+      art3_86_lid2_vervalt koop {} false false = true ∧ art3_86_lid2_vervalt koop { redenTotTwijfel := true, twijfelWeggenomen := true } false false = true ∧ art3_86_lid2_vervalt koop {} true false = false ∧
+      art3_86_lid2_vervalt voorbehoud {} false false = false ∧ art3_86_lid2_vervalt voorbehoud {} false true = true) := by
+  refine ⟨?_, by decide⟩
+  rcases hn with hn | hn <;> simp [art3_86_lid2_vervalt, Overdracht.beschermd86, Wetenschap.teGoederTrouw, h, hn]
 
 /-! ## Gestolen zaken (art. 3:86 lid 3 en 4) -/
 

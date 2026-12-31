@@ -84,6 +84,8 @@ structure Dienstverlener where
   ingeschrevenInRegister : Bool := false
   vergunningplichtig : Bool := false
   gereglementeerdBeroep : Bool := false
+  /-- Onder e, eerste streepje: hij is bij een beroepsvereniging of -organisatie ingeschreven. -/
+  ingeschrevenBijBeroepsorganisatie : Bool := false
   btwPlichtig : Bool := false
   deriving DecidableEq, Repr
 
@@ -92,7 +94,8 @@ def Dienstgegeven.verplicht (v : Dienstverlener) : Dienstgegeven → Bool
   | .identiteit | .adresVanVestiging | .snelContactMetEmail => true
   | .registerinschrijving => v.ingeschrevenInRegister
   | .toezichthouder => v.vergunningplichtig
-  | .beroepsvereniging | .beroepstitelEnStaat | .beroepsregels => v.gereglementeerdBeroep
+  | .beroepsvereniging => v.gereglementeerdBeroep && v.ingeschrevenBijBeroepsorganisatie
+  | .beroepstitelEnStaat | .beroepsregels => v.gereglementeerdBeroep
   | .btwNummer => v.btwPlichtig
 
 /-- Hoe een prijs in de dienst is aangeduid (art. 3:15d lid 2). -/
@@ -139,17 +142,22 @@ theorem art3_15d_ietsWeg (a : Dienstaanbod) (g : Dienstgegeven) (hd : a.dienst.i
     exact ⟨g, hall, by simp [hv, hg]⟩
   rw [art3_15d_voldaan, hd, this]; rfl
 
-/-- **Een adres is ook voor een webwinkel zonder kantoor verplicht**: een contactformulier alleen voldoet nooit. -/
-theorem art3_15d_alleenContact (a : Dienstaanbod) (hd : a.dienst.informatiemaatschappij = true) (hg : a.getoond = [.snelContactMetEmail]) : art3_15d_voldaan a = false :=
-  art3_15d_ietsWeg a .adresVanVestiging hd rfl (by simp [hg])
+/-- **Een adres is ook voor een webwinkel zonder kantoor verplicht**: wat hij verder ook toont, zonder adres voldoet hij niet. -/
+theorem art3_15d_adresVerplicht (a : Dienstaanbod) (hd : a.dienst.informatiemaatschappij = true) (hg : .adresVanVestiging ∉ a.getoond) : art3_15d_voldaan a = false :=
+  art3_15d_ietsWeg a .adresVanVestiging hd rfl hg
 
 /-- Een webwinkel: een dienst van de informatiemaatschappij. -/
 def voorbeeldWebwinkel : Dienst := ⟨true, true, true, true⟩
 
 /-- **Alles behalve het adres is niet genoeg, en alles behalve de naam ook niet.** Een advocaat met een webdienst noemt zijn orde, zijn titel én de beroepsregels. Een winkel in de straat valt niet onder dit artikel. -/
-theorem art3_15d_zonderAdres : let advocaat : Dienstverlener := { gereglementeerdBeroep := true }; let met := fun v weg => art3_15d_voldaan { dienst := voorbeeldWebwinkel, verlener := v, getoond := Dienstgegeven.alle.filter (· != weg) }
+theorem art3_15d_zonderAdres : let advocaat : Dienstverlener := { gereglementeerdBeroep := true, ingeschrevenBijBeroepsorganisatie := true }; let met := fun v weg => art3_15d_voldaan { dienst := voorbeeldWebwinkel, verlener := v, getoond := Dienstgegeven.alle.filter (· != weg) }
     met {} .adresVanVestiging = false ∧ met {} .identiteit = false ∧ met {} .beroepsregels = true ∧ met advocaat .beroepsvereniging = false ∧ met advocaat .beroepstitelEnStaat = false ∧ met advocaat .beroepsregels = false ∧
     met advocaat .btwNummer = true ∧ art3_15d_voldaan { dienst := { voorbeeldWebwinkel with geheelElektronisch := false }, getoond := [] } = true := by decide
+
+/-- **Wie een gereglementeerd beroep heeft maar nergens lid is, hoeft geen beroepsvereniging te noemen**, wel zijn titel en de beroepsregels. Wie lid is van een vereniging zonder zo'n beroep te hebben, hoeft niets van dit alles te noemen. -/
+theorem art3_15d_nietIngeschreven : let v : Dienstverlener := { gereglementeerdBeroep := true }; let lid : Dienstverlener := { ingeschrevenBijBeroepsorganisatie := true }
+    Dienstgegeven.beroepsvereniging.verplicht v = false ∧ Dienstgegeven.beroepstitelEnStaat.verplicht v = true ∧ Dienstgegeven.beroepsregels.verplicht v = true ∧
+    Dienstgegeven.beroepsvereniging.verplicht { v with ingeschrevenBijBeroepsorganisatie := true } = true ∧ [Dienstgegeven.beroepsvereniging, .beroepstitelEnStaat, .beroepsregels].any (·.verplicht lid) = false := by decide
 
 /-- **"€ 20" zonder te zeggen of de verzendkosten erbij zitten, mag niet.** Welke kosten dat zijn, hoeft er alleen bij als dat kan. -/
 theorem art3_15d_lid2_verzendkosten : let met := fun p => art3_15d_voldaan { dienst := voorbeeldWebwinkel, getoond := Dienstgegeven.alle, prijzen := [{}, p] }
@@ -241,9 +249,17 @@ theorem art3_15f_noorwegen : Organisatiestaat.overigeEerStaat.samenwerken true =
 @[artikel "3:15f" 3]
 def art3_15f_opsporing (a : Dienstaanbod) (reclames : List Reclame) : Bool := !art3_15d_voldaan a || reclames.any (!art3_15e_voldaan ·)
 
-/-- **Eén anonieme banner is genoeg voor opsporing, ook als de website zelf in orde is**, en omgekeerd. Buiten een dienst van de informatiemaatschappij valt er niets op te sporen. -/
+/-- **Eén anonieme banner is genoeg voor opsporing, ook als de website zelf in orde is**, en omgekeerd. Een anonieme poster naast zo'n site telt niet. -/
 theorem art3_15f_banner : let site : Dienstaanbod := { dienst := voorbeeldWebwinkel, getoond := Dienstgegeven.alle }; let banner : Reclame := { bijDienst := some voorbeeldWebwinkel, herkenbaar := true, noemtOpdrachtgever := false }
     art3_15f_opsporing site [] = false ∧ art3_15f_opsporing site [banner] = true ∧ art3_15f_opsporing { site with getoond := [] } [] = true ∧ art3_15f_opsporing site [{ banner with bijDienst := none }] = false := by decide
+
+/-- **Buiten een dienst van de informatiemaatschappij valt er niets op te sporen**, wat er ook ontbreekt: niet bij een andere dienst, en niet bij reclame die geen deel is van zo'n dienst. -/
+theorem art3_15f_buitenDienst (a : Dienstaanbod) (reclames : List Reclame) (ha : a.dienst.informatiemaatschappij = false) (hr : ∀ r ∈ reclames, r.bijDienst.any (·.informatiemaatschappij) = false) : art3_15f_opsporing a reclames = false := by
+  have h : reclames.any (!art3_15e_voldaan ·) = false := by
+    rw [List.any_eq_false]
+    intro r hm
+    simp [art3_15e_voldaan, Reclame.valtOnder15e, hr r hm]
+  rw [art3_15f_opsporing, h, art3_15d_voldaan, ha]; rfl
 
 /-! ## Administratie (art. 3:15i en 3:15j) -/
 

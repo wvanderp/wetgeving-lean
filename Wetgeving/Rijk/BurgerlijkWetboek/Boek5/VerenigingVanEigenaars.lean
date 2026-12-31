@@ -328,9 +328,15 @@ theorem art5_131_eenBestuurder (a : Bool) : art5_131_aantal none = 1 ∧ (Verteg
 @[artikel "5:131" 2]
 def art5_131_ontslag (besluitVergadering : VveStemming) (_dienstbetrekking : Bool) : Bool × Bool := (besluitVergadering.aangenomen, false)
 
-/-- Art. 5:131 lid 3 en 4: een aanwijzing of beperking van de vergadering aan het bestuur werkt alleen tegen een wederpartij die haar kende of behoorde te kennen. -/
+/-- Art. 5:131 lid 3 en 4: een aanwijzing of beperking van de vergadering aan het bestuur werkt alleen tegen een wederpartij die haar kende of behoorde te kennen. Wie goede reden tot twijfel had, geldt als iemand die haar behoorde te kennen (art. 3:11). -/
 @[artikel "5:131" 3, artikel "5:131" 4]
-def art5_131_tegenWederpartij (beperktBijBesluit : Bool) (w : Wetenschap) : Bool := beperktBijBesluit && (w.kende || w.behoordeTeKennen)
+def art5_131_tegenWederpartij (beperktBijBesluit : Bool) (w : Wetenschap) : Bool := beperktBijBesluit && !w.teGoederTrouw
+
+/-- **Een schilder die goede reden had om aan de toestemming te twijfelen en niets navroeg, kan zich niet op zijn onwetendheid beroepen**, ook niet als navraag onmogelijk was. Mocht hij na navraag gerust zijn, dan houdt hij zijn contract. -/
+theorem art5_131_lid4_twijfel (w : Wetenschap) (h : w.redenTotTwijfel = true) (hn : w.twijfelWeggenomen = false ∨ w.onderzoekOnmogelijk = true) : art5_131_tegenWederpartij true w = true ∧
+    art5_131_tegenWederpartij true { redenTotTwijfel := true, twijfelWeggenomen := true } = false := by
+  refine ⟨?_, rfl⟩
+  rcases hn with hn | hn <;> simp [art5_131_tegenWederpartij, Wetenschap.teGoederTrouw, h, hn]
 
 /-- **De vergadering kan het bestuur verbieden een dure schilder te nemen, maar de schilder die daar niets van weet, houdt zijn contract.** Ontslaan kan met een gewone meerderheid, op elk moment. -/
 theorem art5_131_schilder (d : Bool) : art5_131_tegenWederpartij true {} = false ∧ art5_131_tegenWederpartij true { behoordeTeKennen := true } = true ∧ art5_131_tegenWederpartij false { kende := true } = false ∧ art5_131_ontslag ⟨6, 4, 10, none⟩ d = (true, false) := ⟨rfl, rfl, rfl, rfl⟩

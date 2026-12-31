@@ -177,9 +177,9 @@ vereist VerordeningOnlineTussenhandel art "2" voor BijzondereInformatie omdat "a
 theorem art6_193e_prijs : Informatielot.weggelaten.misleidendeOmissie (Aankoopinformatie.prijs.essentieel true false) true = true ∧ Informatielot.weggelaten.misleidendeOmissie (Aankoopinformatie.prijs.essentieel false false) true = false ∧
     Informatielot.gegeven.misleidendeOmissie (Aankoopinformatie.prijs.essentieel true false) true = false ∧ Informatielot.langsAndereWeg.misleidendeOmissie (Aankoopinformatie.prijs.essentieel true false) true = false := by decide
 
-/-- **Een webwinkel legt uit hoe hij zoekresultaten ordent, een zoekmachine hoeft dat volgens dit artikel niet**; daarvoor geldt de Europese verordening. Laat een webwinkel zijn adres weg, dan voldoet hij ook niet aan art. 3:15d. -/
-theorem art6_193e_en_f (a : Dienstaanbod) (hd : a.dienst.informatiemaatschappij = true) (hg : a.getoond = [.snelContactMetEmail]) : (BijzondereInformatie.rangschikking true false).essentieel = true ∧ (BijzondereInformatie.rangschikking true true).essentieel = false ∧
-    (art3_15d_voldaan a = false ∧ Informatielot.weggelaten.misleidendeOmissie (BijzondereInformatie.elektronischeDienst true).essentieel true = true) := ⟨rfl, rfl, art3_15d_alleenContact a hd hg, rfl⟩
+/-- **Een webwinkel legt uit hoe hij zoekresultaten ordent, een zoekmachine hoeft dat volgens dit artikel niet**; daarvoor geldt de Europese verordening. Laat een webwinkel zijn adres weg, dan voldoet hij ook niet aan art. 3:15d, wat hij verder ook toont. -/
+theorem art6_193e_en_f (a : Dienstaanbod) (hd : a.dienst.informatiemaatschappij = true) (hg : .adresVanVestiging ∉ a.getoond) : (BijzondereInformatie.rangschikking true false).essentieel = true ∧ (BijzondereInformatie.rangschikking true true).essentieel = false ∧
+    (art3_15d_voldaan a = false ∧ Informatielot.weggelaten.misleidendeOmissie (BijzondereInformatie.elektronischeDienst true).essentieel true = true) := ⟨rfl, rfl, art3_15d_adresVerplicht a hd hg, rfl⟩
 
 /-! ## De zwarte lijst (art. 6:193g) -/
 

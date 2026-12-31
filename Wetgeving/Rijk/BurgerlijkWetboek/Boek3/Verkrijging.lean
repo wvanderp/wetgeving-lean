@@ -276,6 +276,12 @@ theorem art3_89_registergoed (g : Goed) (o : Leveringsomstandigheden) : g.regist
   | aandeel _ ih => simpa [Goed.registergoed, Goed.levering] using ih
   | anderRecht i => cases i <;> simp [Goed.registergoed, Goed.levering]
 
+/-- **Huur, pacht en bruikleen gaan over als een vordering op naam, wat het verhuurde goed ook is**: de huur van een huis niet langs de notaris, die van een fiets niet door de fiets te geven (art. 3:94). -/
+theorem art3_94_huur (g : Goed) (o : Leveringsomstandigheden) : (Goed.beperktRecht .huur g).levering o = (Goed.vordering .opNaam).levering o ∧ (Goed.beperktRecht .pacht g).levering o = (Goed.vordering .opNaam).levering o ∧
+    (Goed.beperktRecht .bruikleen g).levering o = (Goed.vordering .opNaam).levering o ∧ .akteEnMededeling ∈ (Goed.vordering .opNaam).levering o ∧ .akte ∉ (Goed.vordering .opNaam).levering o := by
+  obtain ⟨a, b, c⟩ := o
+  cases c <;> simp [Goed.levering, Recht.soort]
+
 /-- Art. 3:89 lid 2 en 3: de leveringsakte vermeldt nauwkeurig de titel en een volmacht; bijkomende bedingen mogen weg. -/
 @[artikel "3:89" 2, artikel "3:89" 3]
 def art3_89_akteVoldoet (titelNauwkeurig gevolmachtigdeTreedtOp volmachtNauwkeurig : Bool) : Bool := titelNauwkeurig && (!gevolmachtigdeTreedtOp || volmachtNauwkeurig)

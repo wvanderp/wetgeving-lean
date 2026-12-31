@@ -94,6 +94,10 @@ theorem art3_105_huurder (l : Option Dag) (op : Dag) : art3_105_verkrijgt l (Hou
 /-- **Goede trouw maakt bij roerende zaken zeventien jaar verschil, bij grond tien.** -/
 theorem art3_99_verschil : 20 - art3_99_jaren voorbeeldFiets = 17 ∧ 20 - art3_99_jaren voorbeeldGrond = 10 := by decide
 
+/-- **Huur, pacht en bruikleen verjaren in tien jaar, ook die van een fiets**: zij rusten niet op de zaak. Het vruchtgebruik van een fiets rust er wel op en volgt haar drie jaar. -/
+theorem art3_99_huur (g : Goed) : art3_99_jaren (.beperktRecht .huur g) = 10 ∧ art3_99_jaren (.beperktRecht .pacht g) = 10 ∧ art3_99_jaren (.beperktRecht .bruikleen g) = 10 ∧
+    art3_99_jaren (.beperktRecht .vruchtgebruik voorbeeldFiets) = 3 := ⟨rfl, rfl, rfl, by decide⟩
+
 /-- Art. 3:106: laat een beperkt gerechtigde de hoofdgerechtigde begaan tot zijn vordering is verjaard, dan gaat zijn recht teniet voor zover de toestand de uitoefening belette. Delen in willekeurige eenheden. -/
 @[artikel "3:106"]
 def art3_106_resterend (omvangRecht belet : Nat) (verjaard : Bool) : Nat := if verjaard then omvangRecht - belet else omvangRecht

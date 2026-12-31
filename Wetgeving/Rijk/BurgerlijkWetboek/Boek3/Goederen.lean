@@ -80,6 +80,10 @@ def Goed.roerendOfToonder : Goed → Bool
   | .vordering v => v != .opNaam
   | _ => false
 
+/-- **Een octrooi, de huur van een fiets en een aandeel in een fiets zijn geen roerende zaak en geen papier**, ook niet als het goed eronder dat wel is. -/
+theorem Goed.roerendOfToonder_alleenZaakOfPapier (i : Bool) (r : Recht) (g : Goed) : (Goed.anderRecht i).roerendOfToonder = false ∧ (Goed.beperktRecht r g).roerendOfToonder = false ∧ (Goed.aandeel g).roerendOfToonder = false ∧
+    voorbeeldFiets.roerendOfToonder = true := ⟨rfl, rfl, rfl, by decide⟩
+
 /-- Art. 3:6: wanneer een recht een vermogensrecht is. Een van de drie is genoeg; overdraagbaar kan het afzonderlijk zijn of alleen tezamen met een ander recht. -/
 @[artikel "3:6"]
 def art3_6_vermogensrecht (afzonderlijkOverdraagbaar tezamenOverdraagbaar stoffelijkVoordeel inRuilVoorVoordeel : Bool) : Bool :=
@@ -107,6 +111,9 @@ def art3_4_bestanddeel (z : Zaakverband) : Bool := z.onderdeelNaarVerkeersopvatt
 
 /-- **Loszitten helpt niet**: wat volgens verkeersopvatting onderdeel is, is bestanddeel, ook als het zonder schade te verwijderen is (een motor die zo uit de auto kan). -/
 theorem art3_4_los (verbonden : Bool) : art3_4_bestanddeel { onderdeelNaarVerkeersopvatting := true, verbonden := verbonden } = true := by cases verbonden <;> rfl
+
+/-- **Vastzitten alleen is niet genoeg, schade alleen ook niet** (lid 2): een aangekoppelde aanhanger is geen bestanddeel van de auto, een ingemetselde balk wel van het huis. -/
+theorem art3_4_lid2_beide : art3_4_bestanddeel { verbonden := true } = false ∧ art3_4_bestanddeel { afscheidenBeschadigt := true } = false ∧ art3_4_bestanddeel { verbonden := true, afscheidenBeschadigt := true } = true := ⟨rfl, rfl, rfl⟩
 
 /-- Art. 3:5: inboedel: roerende zaken die dienen tot huisraad, stoffering of meubilering, en wel van een woning, zonder boekerijen en verzamelingen van kunst, wetenschap of geschiedenis. -/
 @[artikel "3:5"]
@@ -164,8 +171,8 @@ def art3_7_afhankelijk (r : Recht) (afhankelijkVan : Option Recht := none) : Boo
 theorem art3_7_ookBeperkt (r : Recht) (van : Option Recht) (h : art3_7_afhankelijk r van = true) : art3_8_beperkt r = true ∧ art3_8_beperkt .vruchtgebruik = true ∧ art3_7_afhankelijk .vruchtgebruik van = false := by
   cases r <;> simp_all [art3_7_afhankelijk, art3_8_beperkt]
 
-/-- **Hetzelfde opstalrecht kan zelfstandig of afhankelijk zijn**: voor de schuur van een huurder hangt het aan de huur, los verleend staat het op zichzelf. Een pandrecht heeft die keuze niet. -/
-theorem art3_7_opstal (van : Recht) : art3_7_afhankelijk .opstal (some van) = true ∧ art3_7_afhankelijk .opstal = false ∧ art3_7_afhankelijk .pand = true ∧ art3_7_afhankelijk .huur (some van) = false := ⟨rfl, rfl, rfl, rfl⟩
+/-- **Hetzelfde opstalrecht kan zelfstandig of afhankelijk zijn**: voor de schuur van een huurder hangt het aan de huur, los verleend staat het op zichzelf. Een pandrecht heeft die keuze niet. Van welke rechten opstal afhankelijk kan zijn, zoals huur en pacht maar niet bruikleen, toetst `Opstalrecht.mogelijk` (art. 5:101 lid 2). -/
+theorem art3_7_opstal : art3_7_afhankelijk .opstal (some .huur) = true ∧ art3_7_afhankelijk .opstal (some .pacht) = true ∧ art3_7_afhankelijk .opstal = false ∧ art3_7_afhankelijk .pand = true ∧ art3_7_afhankelijk .huur = false := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ## Goede trouw, redelijkheid en misbruik (art. 3:11–3:15) -/
 
@@ -289,6 +296,11 @@ def Schakelbepaling.voor (nummer : Nat) (letter : String := "") : Option Schakel
   if 11 ≤ nummer ∧ nummer ≤ 14 then some .begrippen else if nummer = 15 ∧ letter = "a" then some .elektronischeHandtekening
   else if 32 ≤ nummer ∧ nummer ≤ 59 then some .rechtshandelingen else if 60 ≤ nummer ∧ nummer ≤ 79 then some .volmacht
   else if 296 ≤ nummer ∧ nummer ≤ 326 then some .rechtsvorderingen else none
+
+/-- **Elke schakel begint en eindigt bij het juiste artikel**: het eerste en laatste artikel van elke titel vallen eronder, het artikel ervoor en erna niet of onder een andere. Art. 3:15 zelf heeft geen schakel, en de letter a telt alleen bij 3:15. -/
+theorem Schakelbepaling.voor_grenzen : [10, 11, 14, 15, 31, 32, 59, 60, 79, 80, 295, 296, 326, 327].map (Schakelbepaling.voor ·) =
+      [none, some .begrippen, some .begrippen, none, none, some .rechtshandelingen, some .rechtshandelingen, some .volmacht, some .volmacht, none, none, some .rechtsvorderingen, some .rechtsvorderingen, none] ∧
+    Schakelbepaling.voor 15 "a" = some .elektronischeHandtekening ∧ Schakelbepaling.voor 15 "d" = none ∧ Schakelbepaling.voor 86 "a" = none := by decide
 
 /-- Waar die schakels naar kijken. De tekst noemt niet steeds hetzelfde: art. 3:15 en 3:326 alleen de rechtsbetrekking of rechtsverhouding, de andere drie ook de rechtshandeling. -/
 @[artikel "3:15", artikel "3:15c", artikel "3:59", artikel "3:79", artikel "3:326"]
