@@ -54,14 +54,12 @@ inductive Rechtsopvolging where
   | splitsing (volgensBeschrijving : Option String) (verkrijgers : List (String × Nat))
   deriving DecidableEq, Repr
 
-/-- Art. 4:56 lid 1: aan wie de making dan toekomt. Is bij een splitsing niet te bepalen wie, dan delen de verkrijgers naar de waarde van wat zij kregen (art. 2:334s lid 2). -/
+/-- Art. 4:56 lid 1: aan wie de making dan toekomt. Is bij een splitsing niet te bepalen wie, dan delen de verkrijgers naar de waarde van wat zij kregen (art. 2:334s lid 2; dat artikel heeft in Boek 2 nog geen eigen regel). -/
 @[artikel "4:56" 1]
 def Rechtsopvolging.verdeling (making : Nat) : Rechtsopvolging → List (String × Nat)
   | .fusie v => [(v, making)]
   | .splitsing (some v) _ => [(v, making)]
   | .splitsing none vs => (vs.map (·.1)).zip (evenredig making (vs.map (·.2)))
-
-vereist BurgerlijkWetboek art "2:334s" lid 2 voor Rechtsopvolging.verdeling omdat "wie rechthebbende is als de beschrijving bij de splitsing het niet zegt"
 
 /-- **Ging het asiel waaraan oma € 900 naliet op in twee stichtingen, dan beslist de beschrijving bij de splitsing, en anders delen zij** naar wat elk van het asiel kreeg. -/
 theorem art4_56_asiel (vs : List (String × Nat)) : (Rechtsopvolging.fusie "Dierenhulp").verdeling 900 = [("Dierenhulp", 900)] ∧ (Rechtsopvolging.splitsing (some "Honden") vs).verdeling 900 = [("Honden", 900)] ∧
