@@ -32,6 +32,20 @@ def Voogdsoort.benoembaar (v : Voogdsoort) (asielkindOfAangewezen : Bool) : Bool
   | .gecertificeerdeInstelling => !asielkindOfAangewezen
   | .aanvaardeRechtspersoon => asielkindOfAangewezen
 
+/-- Waardoor iemand de voogdij kwijtraakte (art. 1:335). -/
+@[artikel "1:335"]
+inductive Voogdijverlies where
+  /-- Een natuurlijk persoon, op grond van art. 1:327 onder a, b of c. -/
+  | beeindiging327
+  /-- Een rechtspersoon, op grond van art. 1:328. -/
+  | beeindiging328
+  | ontslag
+  deriving DecidableEq, Repr
+
+/-- Art. 1:335: kan hij opnieuw voogd over dit kind worden? Niet na een beëindiging op grond van art. 1:327. ("Artikel 327, eerste lid": art. 1:327 heeft geen leden.) Een instelling die de voogdij op grond van art. 1:328 verloor, noemt het artikel niet. -/
+@[artikel "1:335"]
+def art1_335_herbenoembaar (v : Voogdijverlies) : Bool := v != .beeindiging327
+
 /-- Iemand die tot voogd kan worden benoemd. -/
 @[artikel "1:302" 1, artikel "1:302" 2, artikel "1:302" 3]
 structure Voogdkandidaat where
@@ -40,11 +54,13 @@ structure Voogdkandidaat where
   onbevoegd : Bool := false
   /-- De aanvaarding door de minister, met voorwaarden en voor bepaalde tijd (lid 3). -/
   aanvaarding : Option AanvaardeRechtspersoon := none
+  /-- Hij had al eens de voogdij over dit kind en raakte die zo kwijt (art. 1:335). -/
+  eerderVerlies : Option Voogdijverlies := none
   deriving DecidableEq, Repr
 
-/-- Art. 1:246 en 1:302 lid 1 tot en met 3: kan deze kandidaat op deze dag voogd worden over dit kind? -/
-@[artikel "1:302" 1, artikel "1:302" 2, artikel "1:302" 3]
-def Voogdkandidaat.kan (k : Voogdkandidaat) (kind : Asielkind) (op : Dag) : Bool := k.soort.benoembaar kind.onderLid6 && match k.soort with
+/-- Art. 1:246, 1:302 lid 1 tot en met 3 en 1:335: kan deze kandidaat op deze dag voogd worden over dit kind? -/
+@[artikel "1:302" 1, artikel "1:302" 2, artikel "1:302" 3, artikel "1:335"]
+def Voogdkandidaat.kan (k : Voogdkandidaat) (kind : Asielkind) (op : Dag) : Bool := k.soort.benoembaar kind.onderLid6 && k.eerderVerlies.all art1_335_herbenoembaar && match k.soort with
   | .natuurlijkPersoon => !k.onbevoegd
   | .gecertificeerdeInstelling => true
   | .aanvaardeRechtspersoon => k.aanvaarding.any (·.bevoegd op)
@@ -79,9 +95,13 @@ def art1_303_heeft (s : Voogdsoort) (gewoneVoogd : Bool) (wetAnders : Option Boo
 @[artikel "1:302" 4, artikel "1:304" 1, artikel "1:304" 2]
 def art1_304_bestuurderAansprakelijk (s : Voogdsoort) (schadeDoorSlechteVoogdij : Nat) (bewijstGeenSchuld : Bool) : Nat := if s.valtOnder 304 && !bewijstGeenSchuld then schadeDoorSlechteVoogdij else 0
 
-/-- Art. 1:306 lid 1: mag deze voogd het kind daar plaatsen? "Zonder toestemming van de rechtbank" mag een gecertificeerde instelling het "niet buiten Nederland plaatsen"; voor de aanvaarde rechtspersoon noemt art. 1:302 lid 4 het artikel niet. -/
-@[artikel "1:306" 1]
-def art1_306_magPlaatsen (s : Voogdsoort) (buitenNederland toestemmingRechtbank : Bool) : Bool := !(buitenNederland && s.valtOnder 306) || toestemmingRechtbank
+/-- Art. 1:306a: geldt dit artikel van de zesde afdeling (art. 1:280 tot en met 1:377) voor deze voogdij? Niet voor voorlopige voogdij (art. 1:241, 1:268 en 1:331). -/
+@[artikel "1:306a"]
+def art1_306a_vanToepassing (voorlopig : Bool) : Bool := !voorlopig
+
+/-- Art. 1:306 lid 1: mag deze voogd het kind daar plaatsen? "Zonder toestemming van de rechtbank" mag een gecertificeerde instelling het "niet buiten Nederland plaatsen"; voor de aanvaarde rechtspersoon noemt art. 1:302 lid 4 het artikel niet, en voor voorlopige voogdij geldt het niet (art. 1:306a). -/
+@[artikel "1:306" 1, artikel "1:306a"]
+def art1_306_magPlaatsen (s : Voogdsoort) (buitenNederland toestemmingRechtbank : Bool) (voorlopig : Bool := false) : Bool := !(buitenNederland && s.valtOnder 306 && art1_306a_vanToepassing voorlopig) || toestemmingRechtbank
 
 /-- Art. 1:306 lid 2: geeft de rechter die toestemming? "Slechts, indien hij de plaatsing voor de minderjarige wenselijk acht." -/
 @[artikel "1:306" 2]
@@ -122,14 +142,14 @@ structure Voogdbereidverklaring where
   juisteGriffie : Bool := true
   deriving DecidableEq, Repr
 
-/-- Art. 1:280 onder a: de dag waarop de voogdij van de door een ouder benoemde voogd begint: die van zijn verklaring "na het overlijden van deze ouder"; `none`: zij begint zo niet. `betekend := none`: de benoeming is nog niet betekend, en dan loopt er ook geen termijn. `aanwijzingWerkt`: `art1_293_werkt`. -/
+/-- Art. 1:280 onder a: de dag waarop de voogdij van de door een ouder benoemde voogd begint: die van zijn verklaring "na het overlijden van deze ouder"; `none`: zij begint zo niet. `betekend`: de dag en van wie de opdracht kwam; zonder betekening, of in opdracht van wie dat niet kon vragen, loopt er geen termijn. `aanwijzingWerkt`: `art1_293_werkt`. -/
 @[artikel "1:280", artikel "1:293"]
-def art1_280_begint (overleden : Dag) (betekend : Option Dag) (buitenNederland aanwijzingWerkt : Bool) (v : Voogdbereidverklaring) : Option Dag :=
-  if aanwijzingWerkt && v.persoonlijkOfBijzondereVolmacht && v.juisteGriffie && decide (overleden ≤ v.op) && betekend.all (fun b => (art1_280_bereidverklaringTot b buitenNederland).any fun e => decide (v.op ≤ e)) then some v.op else none
+def art1_280_begint (overleden : Dag) (betekend : Option (Dag × Betekeningsopdracht)) (buitenNederland aanwijzingWerkt : Bool) (v : Voogdbereidverklaring) : Option Dag :=
+  if aanwijzingWerkt && v.persoonlijkOfBijzondereVolmacht && v.juisteGriffie && decide (overleden ≤ v.op) && betekend.all (fun (b, o) => !o.kan || (art1_280_bereidverklaringTot b buitenNederland).any fun e => decide (v.op ≤ e)) then some v.op else none
 
 /-- **Wie bij leven van de ouder al ja zei, moet dat na het overlijden nog eens doen, en op tijd.** Zolang de benoeming niet is betekend, kan het altijd nog. -/
-theorem art1_280_overlijden : let overleden := Datum.nr ⟨2024, 1, 10⟩; let betekend := Datum.nr ⟨2024, 1, 26⟩; let v (d : Datum) : Voogdbereidverklaring := { op := d.nr }
-    art1_280_begint overleden (some betekend) false true (v ⟨2023, 6, 1⟩) = none ∧ art1_280_begint overleden (some betekend) false true (v ⟨2024, 2, 9⟩) = some (Datum.nr ⟨2024, 2, 9⟩) ∧ art1_280_begint overleden (some betekend) false true (v ⟨2024, 2, 10⟩) = none ∧
+theorem art1_280_overlijden : let overleden := Datum.nr ⟨2024, 1, 10⟩; let betekend := (Datum.nr ⟨2024, 1, 26⟩, Betekeningsopdracht.raad); let v (d : Datum) : Voogdbereidverklaring := { op := d.nr }
+    art1_280_begint overleden (some betekend) false true (v ⟨2023, 6, 1⟩) = none ∧ art1_280_begint overleden (some betekend) false true (v ⟨2024, 2, 9⟩) = some (Datum.nr ⟨2024, 2, 9⟩) ∧ art1_280_begint overleden (some betekend) false true (v ⟨2024, 2, 10⟩) = none ∧ art1_280_begint overleden (some (betekend.1, .iemandAnders)) false true (v ⟨2024, 2, 10⟩) = some (Datum.nr ⟨2024, 2, 10⟩) ∧
     art1_280_begint overleden (some betekend) true true (v ⟨2024, 3, 26⟩) = some (Datum.nr ⟨2024, 3, 26⟩) ∧ art1_280_begint overleden (some betekend) true true (v ⟨2024, 3, 27⟩) = none ∧ art1_280_begint overleden none false true (v ⟨2024, 6, 1⟩) = some (Datum.nr ⟨2024, 6, 1⟩) ∧
     art1_280_begint overleden none false false (v ⟨2024, 6, 1⟩) = none ∧ art1_280_begint overleden none false true { v ⟨2024, 6, 1⟩ with persoonlijkOfBijzondereVolmacht := false } = none ∧
     art1_280_begint overleden none false true { v ⟨2024, 6, 1⟩ with juisteGriffie := false } = none ∧ [Betekeningsopdracht.belanghebbende, .raad, .iemandAnders].map (·.kan) = [true, true, false] := by decide +kernel
@@ -211,8 +231,8 @@ theorem art1_282_eenIsVoogd (b : Belangenweging) (s : SamenVoogd) : let v : Same
 @[artikel "1:282" 2]
 def art1_282_voogden (voogd ander : String) (gezamenlijk : Bool) : List String := if gezamenlijk then [voogd, ander] else [voogd]
 
-/-- Art. 1:282 lid 5 met 1:253a lid 1: aan wie voogden een geschil over de gezamenlijke uitoefening kunnen voorleggen. Lid 5 noemt art. 1:253i niet, dat bij ouders geschillen over het bewind naar de kantonrechter stuurt; dus altijd de rechtbank. De regeling van art. 1:253a lid 2 (`Gezagsregeling.vaststelbaar`) geldt
-ook voor hen. -/
+/-- Art. 1:282 lid 5 met 1:253a lid 1: aan wie voogden een geschil over de gezamenlijke uitoefening kunnen voorleggen. Lid 5 noemt art. 1:253i niet, dat bij ouders geschillen over het bewind naar de kantonrechter stuurt; dus altijd de rechtbank. De andere leden
+van art. 1:253a staan voor voogden in `GezagKoppelingen.lean`. -/
 @[artikel "1:282" 5]
 def art1_282_geschil (gezamenlijk doorVoogd : Bool) : Option Geschilrechter := ({ gezamenlijkGezag := gezamenlijk, doorOuder := doorVoogd } : Gezagsgeschil).rechter
 
@@ -312,13 +332,13 @@ theorem art1_282a_lid2_beroep (gewijsde verzonden : Dag) :
     (EindeSamenVoogd.beschikking gewijsde (some verzonden)).dag = verzonden + 1 ∧ (EindeSamenVoogd.beschikking gewijsde none).dag = gewijsde := by
   simp [EindeSamenVoogd.dag, gezagsingang]
 
-/-- Art. 1:283: kan deze voogd zijn verzoek "zonder advocaat" indienen en wordt het "kosteloos" behandeld? Alleen een gecertificeerde instelling of aanvaarde rechtspersoon, en alleen een verzoek "in verband met de uitoefening van de voogdij". -/
-@[artikel "1:283"]
-def art1_283_zonderAdvocaatEnKosteloos (verzoeker : Voogdsoort) (verbandMetVoogdij : Bool) : Bool := verzoeker != .natuurlijkPersoon && verbandMetVoogdij
+/-- Art. 1:283: kan deze voogd zijn verzoek "zonder advocaat" indienen en wordt het "kosteloos" behandeld? Alleen een gecertificeerde instelling of aanvaarde rechtspersoon, en alleen een verzoek "in verband met de uitoefening van de voogdij"; niet bij voorlopige voogdij (art. 1:306a). -/
+@[artikel "1:283", artikel "1:306a"]
+def art1_283_zonderAdvocaatEnKosteloos (verzoeker : Voogdsoort) (verbandMetVoogdij : Bool) (voorlopig : Bool := false) : Bool := verzoeker != .natuurlijkPersoon && verbandMetVoogdij && art1_306a_vanToepassing voorlopig
 
 /-- Art. 1:283, tweede zin: krijgt hij grossen, afschriften en uittreksels "vrij van alle kosten"? Alleen als hij ze voor zo'n verzoek vraagt. -/
 @[artikel "1:283"]
-def art1_283_stukkenKosteloos (verzoeker : Voogdsoort) (verbandMetVoogdij voorDitDoel : Bool) : Bool := art1_283_zonderAdvocaatEnKosteloos verzoeker verbandMetVoogdij && voorDitDoel
+def art1_283_stukkenKosteloos (verzoeker : Voogdsoort) (verbandMetVoogdij voorDitDoel : Bool) (voorlopig : Bool := false) : Bool := art1_283_zonderAdvocaatEnKosteloos verzoeker verbandMetVoogdij voorlopig && voorDitDoel
 
 /-- **Een instelling procedeert gratis over het kind, niet over de huur van haar kantoor.** Een gewone voogd heeft een advocaat nodig. -/
 theorem art1_283_huur (v : Voogdsoort) (b : Bool) : art1_283_zonderAdvocaatEnKosteloos .gecertificeerdeInstelling true = true ∧ art1_283_zonderAdvocaatEnKosteloos .aanvaardeRechtspersoon true = true ∧ art1_283_zonderAdvocaatEnKosteloos v false = false ∧
@@ -343,7 +363,7 @@ structure Voogdaanwijzing where
   aangewezenen : List Aangewezene
   deriving DecidableEq, Repr
 
-/-- Art. 1:292 lid 1 en 2: wie de ouder als voogd kan aanwijzen. Een rechtspersoon kan hij niet aanwijzen, dus die telt niet mee; wie twee keer is genoemd, telt een keer. -/
+/-- Art. 1:292 lid 1 en 2: wie de ouder als voogd kan aanwijzen. Een rechtspersoon kan hij niet aanwijzen, dus die telt niet mee; wie twee keer is genoemd, telt een keer. Gekozen lezing: noemt hij een persoon en een rechtspersoon samen, dan blijft de aanwijzing van de persoon over. Andere lezing: dan geldt de hele aanwijzing niet, want hij wilde die persoon niet alleen. -/
 @[artikel "1:292" 1, artikel "1:292" 2]
 def Voogdaanwijzing.personen (v : Voogdaanwijzing) : List String := ((v.aangewezenen.filter (!·.rechtspersoon)).map (·.naam)).eraseDups
 
@@ -371,28 +391,56 @@ def art1_293_werkt (andereOuderHeeftGezag overledeneHadGezag partnerWordtVoogd :
 
 /-- **Zolang de andere ouder gezag heeft, kan een ouder in zijn testament niet over de opvoeding beschikken.** Heeft die geen gezag, dan wordt de aangewezene voogd, maar kan die ouder hem een jaar lang verdringen zonder nieuwe omstandigheden, tenzij het belang van het kind zich verzet
 (art. 1:253h lid 3). -/
-theorem art1_293_testamentZwak (o p : Bool) (v : Dag) (b : Belangenweging) (h : b.verzet = false) (hj : v ≤ Kalender.jarenLater v 1) : art1_293_werkt true o p = false ∧ naOverlijden true false = .ouderHoudtGezag ∧ art1_293_werkt false true false = true ∧ art1_293_werkt o false p = false ∧
-    art1_293_werkt o p true = false ∧ art1_253h_alsnog .overlevendeOuder true true v v b false false = true := by
-  refine ⟨by simp [art1_293_werkt], by decide, rfl, by simp [art1_293_werkt], by simp [art1_293_werkt], (art1_253h_eersteJaar b h v hj true false false).1⟩
+theorem art1_293_testamentZwak (o p : Bool) (v w : Dag) (b : Belangenweging) (h : b.verzet = false) : art1_293_werkt true o p = false ∧ naOverlijden true false = .ouderHoudtGezag ∧ art1_293_werkt false true false = true ∧ art1_293_werkt o false p = false ∧ art1_293_werkt o p true = false ∧
+    (w ≤ Kalender.jarenLater v 1 → art1_253h_alsnog .overlevendeOuder true true v w b false false = true) ∧ (Kalender.jarenLater v 1 < w → art1_253h_alsnog .overlevendeOuder true true v w b false false = false) := by
+  refine ⟨by simp [art1_293_werkt], by decide, rfl, by simp [art1_293_werkt], by simp [art1_293_werkt], fun k => ?_, fun k => ?_⟩
+  · simp [art1_253h_alsnog, Gezagsverzoek.toets, Gezagstoets.toewijzen, h, k]
+  · simp [art1_253h_alsnog, wijzigingsgrond, Nat.not_le.mpr k]
 
 /-- Van wie de aanwijzing telt als beide ouders er een deden en allebei zijn overleden. -/
 @[artikel "1:292" 3]
 inductive Oudersaanwijzing where
-  | vanEersteOverledene
-  | vanLaatsteOverledene
+  | vanEerste
+  | vanTweede
   /-- "Dan bepaalt de rechtbank ambtshalve wiens beschikking of aantekening gevolg heeft." -/
   | rechtbankBepaalt
   | geen
   deriving DecidableEq, Repr
 
-/-- Art. 1:292 lid 3 en 1:293: beide ouders wezen een voogd aan. Is niet te weten wie het eerst stierf, dan bepaalt de rechtbank wiens aanwijzing telt. Staat de volgorde vast, dan vervalt de eerste aanwijzing als de ander toen het gezag had of kreeg, en telt die van een ouder zonder gezag niet
-(`…HadGezag`: bij zijn eigen overlijden). -/
+/-- Een ouder die een voogd aanwees en overleed. -/
 @[artikel "1:292" 3, artikel "1:293"]
-def art1_292_lid3_wiens (volgordeBekend eersteHadGezag laatsteHadGezag : Bool) : Oudersaanwijzing :=
-  if !volgordeBekend then .rechtbankBepaalt else if art1_293_werkt laatsteHadGezag eersteHadGezag false then .vanEersteOverledene else if art1_293_werkt false laatsteHadGezag false then .vanLaatsteOverledene else .geen
+structure AanwijzendeOuder where
+  /-- Bij zijn eigen overlijden had hij het gezag (art. 1:293 onder b). -/
+  hadGezag : Bool
+  /-- Wie met hem het gezag had, werd na zijn dood van rechtswege voogd (onder c). -/
+  partnerWerdVoogd : Bool := false
+  deriving DecidableEq, Repr
 
-/-- **Sterft de moeder met alleen gezag en daarna de vader zonder gezag, dan telt haar aanwijzing, niet de zijne.** Kreeg hij het gezag, dan de zijne; en na een ongeluk waarbij niemand de volgorde weet, bepaalt de rechtbank het. -/
-theorem art1_292_lid3_volgorde (e l : Bool) : art1_292_lid3_wiens true true false = .vanEersteOverledene ∧ art1_292_lid3_wiens true e true = .vanLaatsteOverledene ∧ art1_292_lid3_wiens false e l = .rechtbankBepaalt ∧ art1_292_lid3_wiens true false false = .geen := by cases e <;> cases l <;> decide
+/-- Weet men wie het eerst overleed? -/
+@[artikel "1:292" 3]
+inductive Sterfvolgorde where
+  /-- De eerste ouder stierf eerst; `tweedeKreegGezag`: de tweede had daarna op enig moment het gezag, van rechtswege of door een beschikking (art. 1:293 onder a), ook als hij het later weer verloor. -/
+  | bekend (tweedeKreegGezag : Bool)
+  | onbekend
+  deriving DecidableEq, Repr
+
+/-- Art. 1:292 lid 3 en 1:293: beide ouders wezen een voogd aan. Van wie telt de aanwijzing? Een aanwijzing die volgens art. 1:293 geen gevolg heeft, telt in geen enkele volgorde. Zijn er dan nog twee en is niet te weten wie het eerst stierf, dan bepaalt de rechtbank het. -/
+@[artikel "1:292" 3, artikel "1:293"]
+def art1_292_lid3_wiens (eerste tweede : AanwijzendeOuder) (volgorde : Sterfvolgorde) : Oudersaanwijzing :=
+  let tweedeHadGezagNaEerste := match volgorde with
+    | .bekend kreeg => kreeg || tweede.hadGezag
+    | .onbekend => false
+  match art1_293_werkt tweedeHadGezagNaEerste eerste.hadGezag eerste.partnerWerdVoogd, art1_293_werkt false tweede.hadGezag tweede.partnerWerdVoogd with
+  | true, true => .rechtbankBepaalt
+  | true, false => .vanEerste
+  | false, true => .vanTweede
+  | false, false => .geen
+
+/-- **Na een ongeluk waarbij niemand de volgorde weet, kiest de rechtbank alleen als beide ouders gezag hadden**; had alleen de moeder het, dan telt haar aanwijzing. Kreeg de vader na haar dood het gezag, dan is de hare vervallen, ook als hij het weer verloor, en die van een ouder wiens partner voogd werd ook. -/
+theorem art1_292_lid3_volgorde (k p : Bool) : let met : AanwijzendeOuder := { hadGezag := true }; let zonder : AanwijzendeOuder := { hadGezag := false }
+    art1_292_lid3_wiens met met .onbekend = .rechtbankBepaalt ∧ art1_292_lid3_wiens met zonder .onbekend = .vanEerste ∧ art1_292_lid3_wiens zonder met .onbekend = .vanTweede ∧ art1_292_lid3_wiens zonder zonder .onbekend = .geen ∧
+    art1_292_lid3_wiens met zonder (.bekend false) = .vanEerste ∧ art1_292_lid3_wiens met zonder (.bekend true) = .geen ∧ art1_292_lid3_wiens met met (.bekend k) = .vanTweede ∧ art1_292_lid3_wiens { met with partnerWerdVoogd := true } zonder (.bekend k) = .geen ∧
+    art1_292_lid3_wiens met { met with partnerWerdVoogd := true } .onbekend = .vanEerste ∧ art1_292_lid3_wiens { hadGezag := false, partnerWerdVoogd := p } zonder (.bekend k) = .geen := by cases k <;> cases p <;> decide
 
 /-! ## Benoeming door de rechter (art. 1:295–1:301 en 1:306a) -/
 
@@ -417,7 +465,7 @@ structure Voogdijsituatie where
   onderOuderlijkGezag : Bool := false
   /-- Er is "op wettige wijze" in de voogdij voorzien. -/
   inVoogdijVoorzien : Bool := true
-  /-- De voogdij moet volgens art. 1:280 nog beginnen. -/
+  /-- Er is een voogd aangewezen of benoemd, maar zijn voogdij moet volgens art. 1:280 nog beginnen. Dan is er een tijdelijke voogd voor de tussentijd, geen blijvende, ook als `inVoogdijVoorzien` nog `false` is. -/
   moetNogBeginnen : Bool := false
   /-- Art. 1:297 lid 1 onder a, b en c. -/
   onmogelijk : Bool := false
@@ -432,7 +480,7 @@ structure Voogdijsituatie where
 /-- Art. 1:295, 1:296 lid 1 en 1:297 lid 1 en 4: op welke gronden de rechtbank een voogd benoemt; een lege lijst: niet. -/
 @[artikel "1:295", artikel "1:296" 1, artikel "1:297" 1, artikel "1:297" 4]
 def Voogdijsituatie.gronden (s : Voogdijsituatie) : List Benoemingsgrond :=
-  if s.onderOuderlijkGezag then [] else if !s.inVoogdijVoorzien then [.geenGezag] else if !s.voorzieningNodig then [] else
+  if s.onderOuderlijkGezag then [] else if !s.inVoogdijVoorzien && !s.moetNogBeginnen then [.geenGezag] else if !s.voorzieningNodig then [] else
     (if s.moetNogBeginnen then [.wachtenOpVoogd] else []) ++ if s.medevoogdGaatDoor then [] else
       (if s.onmogelijk then [.tijdelijkOnmogelijk] else []) ++ (if s.onbekend then [.onbekendeVerblijfplaats] else []) ++ if s.inGebreke then [.inGebreke] else []
 
@@ -448,16 +496,16 @@ def art1_298_geschorst (tijdelijkeBenoeming : Option Benoemingsgrond) (betreft v
 
 /-- **Is een voogd zoek, dan komt er een tijdelijke voogd en is hij zolang geschorst; heeft hij een medevoogd, dan gaat die alleen door.** Een kind zonder ouderlijk gezag en zonder voogd krijgt er altijd een. -/
 theorem art1_295_wanneer (s : Voogdijsituatie) : ({ onbekend := true } : Voogdijsituatie).gronden = [.onbekendeVerblijfplaats] ∧ ({ onbekend := true, medevoogdGaatDoor := true } : Voogdijsituatie).gronden = [] ∧ ({ onbekend := true, voorzieningNodig := false } : Voogdijsituatie).gronden = [] ∧
-    ({ inVoogdijVoorzien := false, voorzieningNodig := false } : Voogdijsituatie).gronden = [.geenGezag] ∧ { s with onderOuderlijkGezag := true }.gronden = [] ∧ ({ moetNogBeginnen := true } : Voogdijsituatie).gronden = [.wachtenOpVoogd] ∧
+    ({ inVoogdijVoorzien := false, voorzieningNodig := false } : Voogdijsituatie).gronden = [.geenGezag] ∧ { s with onderOuderlijkGezag := true }.gronden = [] ∧ ({ moetNogBeginnen := true } : Voogdijsituatie).gronden = [.wachtenOpVoogd] ∧ ({ moetNogBeginnen := true, inVoogdijVoorzien := false } : Voogdijsituatie).gronden = [.wachtenOpVoogd] ∧
     ({ onmogelijk := true, inGebreke := true } : Voogdijsituatie).gronden = [.tijdelijkOnmogelijk, .inGebreke] ∧ ({} : Voogdijsituatie).gronden = [] ∧ art1_298_geschorst (some .onbekendeVerblijfplaats) "Anna" "Anna" = true ∧ art1_298_geschorst (some .onbekendeVerblijfplaats) "Anna" "Bram" = false ∧
     art1_298_geschorst (some .geenGezag) "Anna" "Anna" = false ∧ art1_298_geschorst none "Anna" "Anna" = false := by
-  refine ⟨by decide, by decide, by decide, by decide, rfl, by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  refine ⟨by decide, by decide, by decide, by decide, rfl, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 /-- Art. 1:297 lid 4 en 1:324 lid 3 en 4: gaat de andere voogd alleen door? Als er gezamenlijke voogdij is en maar een van beiden uitvalt. Valt de reden weg, dan "herleeft de gezamenlijke voogdij" vanzelf. -/
 @[artikel "1:297" 4, artikel "1:324" 3, artikel "1:324" 4]
 def art1_297_lid4_anderAlleen (gezamenlijk eersteValtUit tweedeValtUit : Bool) : Bool := gezamenlijk && (eersteValtUit != tweedeValtUit)
 
-/-- Art. 1:297 lid 2 en 4: is de voogd aansprakelijk voor zijn vervanging? Als hij in gebreke is; niet als zijn medevoogd alleen doorgaat (`art1_297_lid4_anderAlleen`). In hetzelfde geval kan de rechtbank de benoemde voogd een beloning toekennen. -/
+/-- Art. 1:297 lid 2 en 4: is de voogd aansprakelijk voor zijn vervanging? Als hij in gebreke is; niet als zijn medevoogd alleen doorgaat (`art1_297_lid4_anderAlleen`). -/
 @[artikel "1:297" 2, artikel "1:297" 4]
 def Benoemingsgrond.voogdAansprakelijk (g : Benoemingsgrond) (medevoogdGaatDoor : Bool) : Bool := g == .inGebreke && !medevoogdGaatDoor
 
@@ -466,10 +514,15 @@ def Benoemingsgrond.voogdAansprakelijk (g : Benoemingsgrond) (medevoogdGaatDoor 
 def Benoemingsgrond.vergoeding (g : Benoemingsgrond) (medevoogdGaatDoor : Bool) (kostenVervanging schadeDoorBenoemde : Nat) : Nat × Nat :=
   if g.voogdAansprakelijk medevoogdGaatDoor then (kostenVervanging + schadeDoorBenoemde, schadeDoorBenoemde) else (0, 0)
 
-/-- **Een voogd die ziek of zoek is, betaalt niet voor zijn vervanger; een voogd die het laat afweten wel**, tenzij zijn medevoogd het overneemt (lid 4). Laten beide voogden het afweten, dan zijn zij allebei aansprakelijk. -/
+/-- Art. 1:297 lid 2 en 4: de beloning van de benoemde voogd: wat de rechtbank toekent, wat alleen in hetzelfde geval kan. -/
+@[artikel "1:297" 2, artikel "1:297" 4]
+def Benoemingsgrond.beloning (g : Benoemingsgrond) (medevoogdGaatDoor : Bool) (toegekend : Nat) : Nat := if g == .inGebreke && !medevoogdGaatDoor then toegekend else 0
+
+/-- **Een voogd die ziek of zoek is, betaalt niet voor zijn vervanger; een voogd die het laat afweten wel**, tenzij zijn medevoogd het overneemt (lid 4). Laten beide voogden het afweten, dan zijn zij allebei aansprakelijk. Alleen wie voor een voogd in gebreke invalt, kan daarvoor worden beloond. -/
 theorem art1_297_lid2_alleenInGebreke (g : Benoemingsgrond) (door : Bool) (k s : Nat) : (g.voogdAansprakelijk door = true ↔ g = .inGebreke ∧ door = false) ∧ Benoemingsgrond.inGebreke.vergoeding (art1_297_lid4_anderAlleen true true true) k s = (k + s, s) ∧
-    Benoemingsgrond.inGebreke.vergoeding (art1_297_lid4_anderAlleen true true false) k s = (0, 0) ∧ Benoemingsgrond.inGebreke.vergoeding (art1_297_lid4_anderAlleen false true false) k s = (k + s, s) ∧ art1_297_lid4_anderAlleen true false false = false := by
-  refine ⟨by cases g <;> cases door <;> decide, rfl, rfl, rfl, rfl⟩
+    Benoemingsgrond.inGebreke.vergoeding (art1_297_lid4_anderAlleen true true false) k s = (0, 0) ∧ Benoemingsgrond.inGebreke.vergoeding (art1_297_lid4_anderAlleen false true false) k s = (k + s, s) ∧ art1_297_lid4_anderAlleen true false false = false ∧
+    Benoemingsgrond.inGebreke.beloning false k = k ∧ g.beloning true k = 0 ∧ Benoemingsgrond.tijdelijkOnmogelijk.beloning false k = 0 ∧ Benoemingsgrond.onbekendeVerblijfplaats.beloning false k = 0 := by
+  refine ⟨by cases g <;> cases door <;> decide, rfl, rfl, rfl, rfl, rfl, by simp [Benoemingsgrond.beloning], rfl, rfl⟩
 
 /-- Wie vraagt om de tijdelijke voogd te ontslaan (art. 1:296 lid 2 en 1:297 lid 3). -/
 @[artikel "1:296" 2, artikel "1:297" 3]
@@ -505,7 +558,7 @@ inductive Voogdijverzoeker where
   | raad
   | schuldeiser
   | andereBelanghebbende
-  /-- De voogd zelf; die noemt alleen art. 1:324 lid 2. -/
+  /-- De voogd zelf. Art. 1:324 lid 2 noemt hem apart; bij art. 1:299 is hij een van de "andere belanghebbenden", bijvoorbeeld als hij tijdelijk niet kan. -/
   | voogdZelf
   | ambtshalve
   | geenBelanghebbende
@@ -513,14 +566,14 @@ inductive Voogdijverzoeker where
 
 /-- Art. 1:299: kan de rechtbank zo een voogd benoemen? "Behoudens artikel 282a": eindigde de gezamenlijke voogdij en heeft een van beiden daarna het gezag alleen (`anderHeeftGezag`), dan is er geen benoeming. -/
 @[artikel "1:299"]
-def Voogdijverzoeker.kanBenoeming (v : Voogdijverzoeker) (anderHeeftGezag : Bool) : Bool := v != .voogdZelf && v != .geenBelanghebbende && !anderHeeftGezag
+def Voogdijverzoeker.kanBenoeming (v : Voogdijverzoeker) (anderHeeftGezag : Bool) : Bool := v != .geenBelanghebbende && !anderHeeftGezag
 
 /-- Art. 1:324 lid 2: kan de rechtbank zo een onbevoegde voogd ontslaan? -/
 @[artikel "1:324" 2]
 def Voogdijverzoeker.kanOntslagOnbevoegde (v : Voogdijverzoeker) : Bool := v != .geenBelanghebbende
 
-/-- **Een schuldeiser kan om een voogd vragen, en ook om het ontslag van een voogd die onder curatele staat.** De rechtbank kan het ook uit zichzelf. -/
-theorem art1_299_schuldeiser (v : Voogdijverzoeker) : Voogdijverzoeker.schuldeiser.kanBenoeming false = true ∧ Voogdijverzoeker.schuldeiser.kanOntslagOnbevoegde = true ∧ Voogdijverzoeker.ambtshalve.kanBenoeming false = true ∧ v.kanBenoeming true = false ∧ Voogdijverzoeker.voogdZelf.kanBenoeming false = false ∧
+/-- **Een schuldeiser kan om een voogd vragen, en ook om het ontslag van een voogd die onder curatele staat.** Een voogd die naar het ziekenhuis moet, kan zelf om een tijdelijke voogd vragen, en de rechtbank kan het ook uit zichzelf. -/
+theorem art1_299_schuldeiser (v : Voogdijverzoeker) : Voogdijverzoeker.schuldeiser.kanBenoeming false = true ∧ Voogdijverzoeker.schuldeiser.kanOntslagOnbevoegde = true ∧ Voogdijverzoeker.ambtshalve.kanBenoeming false = true ∧ v.kanBenoeming true = false ∧ Voogdijverzoeker.voogdZelf.kanBenoeming false = true ∧ Voogdijverzoeker.geenBelanghebbende.kanBenoeming false = false ∧
     Voogdijverzoeker.voogdZelf.kanOntslagOnbevoegde = true ∧ Voogdijverzoeker.geenBelanghebbende.kanOntslagOnbevoegde = false := by cases v <;> decide
 
 /-- Van wie het verzoek van art. 1:299a uitgaat. -/
@@ -574,15 +627,15 @@ inductive Pleegvoogdkeuze where
 @[artikel "1:299a" 1, artikel "1:299a" 4]
 def Pleegvoogdijverzoek.benoemt (p : Pleegvoogdijverzoek) (kind : Asielkind := {}) : Option Pleegvoogdkeuze := if !p.toewijsbaar then none else some (if p.voorgesteld.kan kind p.verzoek.nr then .voorgesteldeBijVoorkeur else .iemandAnders)
 
-/-- Art. 1:299a lid 5: is dit verzoek gedaan en is er nog niet "bij gewijsde" op beslist? Zolang "blijft het tweede lid van artikel 336a buiten toepassing" (`Weghaler.toestemming`). -/
+/-- Art. 1:299a lid 5: is dit verzoek gedaan en is er nog niet "bij gewijsde" op beslist? De dag van het gewijsde telt nog mee, zoals in `art1_336a_afwijzingTot`. Zolang "blijft het tweede lid van artikel 336a buiten toepassing" (`Weghaler.toestemming`). -/
 @[artikel "1:299a" 5]
-def art1_299a_lid5_loopt (v : Option Maatregelverzoek) (op : Dag) : Bool := v.any fun m => decide (m.aanhangig ≤ op) && m.gewijsde.all fun g => decide (op < g)
+def art1_299a_lid5_loopt (v : Option Maatregelverzoek) (op : Dag) : Bool := v.any fun m => decide (m.aanhangig ≤ op) && m.gewijsde.all fun g => decide (op ≤ g)
 
-/-- **Wil een van de twee pleegouders niet meedoen, dan kan de raad het verzoek nog doen.** Staat de pleegouder onder curatele, dan kan de voogdij wel weg bij de voogd, maar niet naar haar. -/
+/-- **Wil een van de twee pleegouders niet meedoen, dan kan de raad het verzoek nog doen.** Staat de pleegouder onder curatele, dan kan de voogdij wel weg bij de voogd, maar niet naar haar, en ook niet als de rechtbank haar de voogdij over dit kind eerder afnam (art. 1:335). -/
 theorem art1_299a_raad : let p : Pleegvoogdijverzoek := { inGezinSinds := ⟨2023, 2, 9⟩, verzoek := ⟨2024, 2, 9⟩, belangKind := true, voogdWilNietWeg := true }
     p.benoemt = some .voorgesteldeBijVoorkeur ∧ { p with door := .verzorgers false }.benoemt = none ∧ { p with door := .raad }.benoemt = some .voorgesteldeBijVoorkeur ∧ { p with door := .iemandAnders }.benoemt = none ∧ { p with voorgesteld := { onbevoegd := true } }.benoemt = some .iemandAnders ∧
     { p with voorgesteld := { soort := .gecertificeerdeInstelling } }.benoemt = some .voorgesteldeBijVoorkeur ∧ { p with verzoek := ⟨2024, 2, 8⟩ }.benoemt = none ∧ { p with viaMaatregel := true }.benoemt = none ∧ { p with instemmingVoogd := false }.benoemt = none ∧ { p with belangKind := false }.benoemt = none ∧
-    { p with voogdWilNietWeg := false }.benoemt = none := by decide +kernel
+    { p with voogdWilNietWeg := false }.benoemt = none ∧ { p with voorgesteld := { eerderVerlies := some .beeindiging327 } }.benoemt = some .iemandAnders := by decide +kernel
 
 /-- Een bericht van de ambtenaar van de burgerlijke stand aan de rechtbank (art. 1:301). -/
 @[artikel "1:301" 1, artikel "1:301" 2]
@@ -618,13 +671,11 @@ theorem art1_301_gescheiden (g l : Bool) (d : Dag) : art1_301_berichten true tru
     art1_301_doorzenden "Den Haag" "Utrecht" = true ∧ art1_301_doorzenden "Den Haag" "Den Haag" = false ∧ art1_301_opTijd d (some (d + 1)) = false ∧ art1_301_opTijd d (some d) = true := by
   refine ⟨rfl, rfl, rfl, rfl, by decide, by decide, by simp [art1_301_opTijd, zonderUitstel], by simp [art1_301_opTijd, zonderUitstel]⟩
 
-/-- Art. 1:306a: geldt dit artikel van de zesde afdeling (art. 1:280 tot en met 1:377) voor deze voogdij? Niet voor voorlopige voogdij (art. 1:241, 1:268 en 1:331). -/
-@[artikel "1:306a"]
-def art1_306a_vanToepassing (voorlopig : Bool) : Bool := !voorlopig
-
-/-- **Een instelling met voorlopige voogdij hoeft geen boedelbeschrijving in te leveren, een gewone voogd wel.** -/
-theorem art1_306a_boedel (b : Dag) : ((some b).filter fun _ => art1_306a_vanToepassing true).bind (Voogdopgave.boedelbeschrijving.uiterlijk ·) = none ∧
-    ((some b).filter fun _ => art1_306a_vanToepassing false).bind (Voogdopgave.boedelbeschrijving.uiterlijk ·) = Voogdopgave.boedelbeschrijving.uiterlijk b := ⟨rfl, rfl⟩
+/-- **Een instelling met voorlopige voogdij hoeft geen boedelbeschrijving in te leveren, een gewone voogd wel.** Art. 1:283 (kosteloos) en 1:306 (buitenland) gelden voor haar evenmin. -/
+theorem art1_306a_boedel (b : Dag) (s : Voogdsoort) (v d t : Bool) : ((some b).filter fun _ => art1_306a_vanToepassing true).bind (Voogdopgave.boedelbeschrijving.uiterlijk ·) = none ∧
+    ((some b).filter fun _ => art1_306a_vanToepassing false).bind (Voogdopgave.boedelbeschrijving.uiterlijk ·) = Voogdopgave.boedelbeschrijving.uiterlijk b ∧
+    art1_283_zonderAdvocaatEnKosteloos s v true = false ∧ art1_283_stukkenKosteloos s v d true = false ∧ art1_306_magPlaatsen s d t true = true ∧ art1_306_magPlaatsen .gecertificeerdeInstelling true false = false := by
+  refine ⟨rfl, rfl, ?_, ?_, ?_, rfl⟩ <;> simp [art1_283_zonderAdvocaatEnKosteloos, art1_283_stukkenKosteloos, art1_306_magPlaatsen, art1_306a_vanToepassing]
 
 /-! ## Ontslag, onbevoegdheid en beëindiging (art. 1:322–1:335) -/
 
@@ -741,19 +792,18 @@ def VerzoekerVoogdijeinde.bevoegd : VerzoekerVoogdijeinde → Bool
 
 /-- **Een neef kan de voogdij laten beëindigen, een achterneef niet.** Het gezag van een ouder kunnen alleen de raad, het openbaar ministerie en, als de raad het niet doet, wie het kind een jaar verzorgt laten beëindigen (art. 1:267); familie als zodanig staat daar niet bij. -/
 theorem art1_329_familie (p : Jeugdpartij) (e : Bool) (h : Kinderrechtbesluit.beeindigingGezag.magVerzoeken p e = true) : (VerzoekerVoogdijeinde.verwant ⟨2, 2⟩).bevoegd = true ∧ (VerzoekerVoogdijeinde.verwant ⟨3, 2⟩).bevoegd = false ∧
-    (p = .raad ∨ p = .openbaarMinisterie ∨ p = .verzorger true) := by
+    (p = .raad ∨ p = .openbaarMinisterie ∨ (p = .verzorger true ∧ e = true)) := by
   refine ⟨by decide, by decide, ?_⟩
   revert h
   cases p <;> cases e <;> simp [Kinderrechtbesluit.magVerzoeken, Kinderrechtbesluit.rechtstreeks, Kinderrechtbesluit.subsidiair]
 
 /-- Art. 1:329 lid 3: kan de rechtbank de voogdij ambtshalve beëindigen? "In het geval, bedoeld in artikel 367": de kantonrechter meldde de raad een verzuim en de raad legde de rechtbank daarna de vraag voor (`voorgelegd`). -/
 @[artikel "1:329" 3]
-def art1_329_ambtshalve (verzuimen : List Bewindsverzuim) (gemeld voorgelegd : Option Dag) : Bool := (art1_365_raadLegtVoor verzuimen gemeld).isSome && voorgelegd.isSome
+def art1_329_ambtshalve (verzuimen : List Bewindsverzuim) (gemeld voorgelegd : Option Dag) : Bool := (art1_365_raadLegtVoor verzuimen gemeld).isSome && gemeld.any fun g => voorgelegd.any fun d => decide (g ≤ d)
 
 /-- **Na een melding van de kantonrechter beslist de rechtbank ook als de raad geen beëindiging vraagt**, maar zij moet de zaak wel van de raad hebben gekregen. -/
-theorem art1_329_naMelding (v : List Bewindsverzuim) (g o : Option Dag) : art1_329_ambtshalve [.ontrouw] (some (Datum.nr ⟨2024, 2, 9⟩)) (some (Datum.nr ⟨2024, 3, 1⟩)) = true ∧ art1_329_ambtshalve v g none = false ∧ art1_329_ambtshalve v none o = false ∧ art1_329_ambtshalve [] g o = false := by
-  refine ⟨by decide +kernel, by simp [art1_329_ambtshalve], ?_, rfl⟩
-  cases v <;> rfl
+theorem art1_329_naMelding (v : List Bewindsverzuim) (g o : Option Dag) : art1_329_ambtshalve [.ontrouw] (some (Datum.nr ⟨2024, 2, 9⟩)) (some (Datum.nr ⟨2024, 3, 1⟩)) = true ∧ art1_329_ambtshalve v g none = false ∧ art1_329_ambtshalve [.ontrouw] (some (Datum.nr ⟨2024, 3, 1⟩)) (some (Datum.nr ⟨2024, 2, 1⟩)) = false ∧ art1_329_ambtshalve v none o = false ∧ art1_329_ambtshalve [] g o = false := by
+  refine ⟨by decide +kernel, by simp [art1_329_ambtshalve], by decide +kernel, by simp [art1_329_ambtshalve], rfl⟩
 
 /-- Art. 1:331 lid 1: schorsing van een natuurlijk persoon als voogd, op dezelfde gronden als bij een ouder (art. 1:268 lid 1). "Geheel of gedeeltelijk": `Schorsingsomvang`. -/
 @[artikel "1:331" 1]
@@ -783,9 +833,9 @@ theorem art1_331_beiden (b i k g w : Bool) (s : Spoedgrond) (l : Nat) : art1_331
     art1_331_kanSchorsen .natuurlijkPersoon ⟨true, true, true⟩ l k g w = true ∧ art1_331_lid4_geldt (Datum.nr ⟨2024, 1, 9⟩) (Datum.nr ⟨2024, 4, 9⟩) none none = true ∧ art1_331_lid4_geldt (Datum.nr ⟨2024, 1, 9⟩) (Datum.nr ⟨2024, 4, 10⟩) none none = false := by
   refine ⟨rfl, rfl, by cases b <;> cases i <;> decide, by cases b <;> cases i <;> decide, by decide, rfl, by simp [art1_331_kanSchorsen, art1_268_kanSchorsen, Spoedgrond.aanwezig], by decide +kernel, by decide +kernel⟩
 
-/-- Art. 1:331a en 1:332a: kan de rechtbank zelf onder toezicht stellen "in plaats van schorsing", of als zij "een verzoek tot beëindiging van de voogdij afwijst"? Er staat niet bij op welke grond; omdat zij naar art. 1:255 verwijzen, is die van dat artikel hier wel gevraagd. -/
+/-- Art. 1:331a en 1:332a: kan de rechtbank zelf onder toezicht stellen "in plaats van schorsing", of als zij "een verzoek tot beëindiging van de voogdij afwijst"? Er staat niet bij op welke grond; omdat zij naar art. 1:255 verwijzen, is die van dat artikel hier wel gevraagd. Gekozen lezing: alleen bij een natuurlijk persoon als voogd, omdat art. 1:326 lid 1 toezicht alleen bij "natuurlijke personen" kent. Andere lezing: na art. 1:332a ook bij een instelling, want dat artikel maakt geen onderscheid. -/
 @[artikel "1:331a", artikel "1:332a"]
-def art1_331a_toezicht (g : Gezagsuitkomst) (f : Toezichtsfeiten) : Bool := art1_267a_toezichtInPlaatsVan g f
+def art1_331a_toezicht (voogd : Voogdsoort) (g : Gezagsuitkomst) (f : Toezichtsfeiten) : Bool := art1_326_mogelijk voogd f && art1_267a_toezichtInPlaatsVan g f
 
 /-- Art. 1:334 lid 1 en 3: voorziet de rechtbank bij beëindiging meteen in het gezag? Ja, tenzij de andere voogd alleen verdergaat. -/
 @[artikel "1:334" 1, artikel "1:334" 3]
@@ -795,26 +845,12 @@ def art1_334_rechtbankVoorziet (gezamenlijk slechtsEenVoogd : Bool) : Bool := !(
 @[artikel "1:334" 2]
 def art1_334_lid2_kanVragen (bevoegd onderzoekLoopt schriftelijk : Bool) : Bool := art1_275_lid2_kanVragen bevoegd onderzoekLoopt schriftelijk
 
-/-- **Beëindigt de rechtbank de voogdij, dan geeft zij het kind meteen een ander, of het houdt zijn tweede voogd.** Wijst zij het verzoek af, dan kan zij toezicht instellen; wijst zij het toe, dan niet. -/
+/-- **Beëindigt de rechtbank de voogdij, dan geeft zij het kind meteen een ander, of het houdt zijn tweede voogd.** Wijst zij het verzoek af, dan kan zij toezicht instellen, behalve bij een instelling als voogd; wijst zij het toe, dan niet. -/
 theorem art1_334_geenGat (f : Toezichtsfeiten) (g s o : Bool) : art1_334_rechtbankVoorziet false s = true ∧ art1_334_rechtbankVoorziet true false = true ∧ art1_334_rechtbankVoorziet true true = false ∧ naGezamenlijkeVoogdij .beeindigingVanEen = .anderVanRechtswege ∧
-    art1_331a_toezicht (.beeindiging false) f = f.grond ∧ art1_331a_toezicht (.beeindiging true) f = false ∧ art1_331a_toezicht (.schorsing true) f = false ∧ art1_331a_toezicht (.schorsing false) f = f.grond ∧
-    art1_334_lid2_kanVragen true true true = true ∧ art1_334_lid2_kanVragen g false s = false ∧ art1_334_lid2_kanVragen g o false = false ∧ art1_334_lid2_kanVragen false o s = false := by
-  refine ⟨rfl, rfl, rfl, rfl, by simp [art1_331a_toezicht, art1_267a_toezichtInPlaatsVan], by simp [art1_331a_toezicht, art1_267a_toezichtInPlaatsVan], by simp [art1_331a_toezicht, art1_267a_toezichtInPlaatsVan], by simp [art1_331a_toezicht, art1_267a_toezichtInPlaatsVan], rfl,
+    art1_331a_toezicht .natuurlijkPersoon (.beeindiging false) f = f.grond ∧ art1_331a_toezicht .natuurlijkPersoon (.beeindiging true) f = false ∧ art1_331a_toezicht .natuurlijkPersoon (.schorsing true) f = false ∧ art1_331a_toezicht .natuurlijkPersoon (.schorsing false) f = f.grond ∧
+    art1_331a_toezicht .gecertificeerdeInstelling (.beeindiging false) f = false ∧ art1_334_lid2_kanVragen true true true = true ∧ art1_334_lid2_kanVragen g false s = false ∧ art1_334_lid2_kanVragen g o false = false ∧ art1_334_lid2_kanVragen false o s = false := by
+  refine ⟨rfl, rfl, rfl, rfl, by simp [art1_331a_toezicht, art1_326_mogelijk, art1_267a_toezichtInPlaatsVan], by simp [art1_331a_toezicht, art1_326_mogelijk, art1_267a_toezichtInPlaatsVan], by simp [art1_331a_toezicht, art1_326_mogelijk, art1_267a_toezichtInPlaatsVan], by simp [art1_331a_toezicht, art1_326_mogelijk, art1_267a_toezichtInPlaatsVan], rfl, rfl,
     by simp [art1_334_lid2_kanVragen, art1_275_lid2_kanVragen], by simp [art1_334_lid2_kanVragen, art1_275_lid2_kanVragen], by simp [art1_334_lid2_kanVragen, art1_275_lid2_kanVragen]⟩
-
-/-- Waardoor iemand de voogdij kwijtraakte (art. 1:335). -/
-@[artikel "1:335"]
-inductive Voogdijverlies where
-  /-- Een natuurlijk persoon, op grond van art. 1:327 onder a, b of c. -/
-  | beeindiging327
-  /-- Een rechtspersoon, op grond van art. 1:328. -/
-  | beeindiging328
-  | ontslag
-  deriving DecidableEq, Repr
-
-/-- Art. 1:335: kan hij opnieuw voogd over dit kind worden? Niet na een beëindiging op grond van art. 1:327. ("Artikel 327, eerste lid": art. 1:327 heeft geen leden.) Een instelling die de voogdij op grond van art. 1:328 verloor, noemt het artikel niet. -/
-@[artikel "1:335"]
-def art1_335_herbenoembaar (v : Voogdijverlies) : Bool := v != .beeindiging327
 
 /-- **Een ouder kan in zijn gezag worden hersteld, een natuurlijk persoon als voogd na beëindiging nooit.** Na ontslag kan hij wel terugkomen, en een instelling altijd. -/
 theorem art1_335_onherstelbaar : art1_277_herstel true true false false false = true ∧ art1_335_herbenoembaar .beeindiging327 = false ∧ art1_335_herbenoembaar .ontslag = true ∧ art1_335_herbenoembaar .beeindiging328 = true := ⟨rfl, rfl, rfl, rfl⟩
@@ -849,9 +885,9 @@ def art1_336a_magWijzigen (instemmingAlleVoogden : Bool) (sinds op : Datum) (toe
 /-- **Vragen de pleegouders zelf de voogdij, dan kan de voogd het kind niet meer met hulp van de rechtbank weghalen tot daarover onherroepelijk is beslist**, hoe nodig zij dat ook vindt. -/
 theorem art1_336a_lopendVerzoek (b n : Bool) : let sinds : Datum := ⟨2023, 2, 9⟩; let nu : Datum := ⟨2024, 2, 9⟩; let verzoek : Maatregelverzoek := { aanhangig := nu.nr }
     art1_336a_magWijzigen true sinds nu false (Weghaler.voogd.toestemming b true (art1_299a_lid5_loopt (some verzoek) nu.nr)) = false ∧ art1_336a_magWijzigen true sinds nu false (Weghaler.voogd.toestemming b true (art1_299a_lid5_loopt none nu.nr)) = true ∧
-    art1_299a_lid5_loopt (some { verzoek with gewijsde := some nu.nr }) nu.nr = false ∧ art1_299a_lid5_loopt (some verzoek) (nu.nr - 1) = false ∧ art1_336a_magWijzigen true sinds nu true false = true ∧ art1_336a_magWijzigen true sinds ⟨2024, 2, 8⟩ false false = true ∧
+    art1_299a_lid5_loopt (some { verzoek with gewijsde := some (nu.nr + 9) }) (nu.nr + 9) = true ∧ art1_299a_lid5_loopt (some { verzoek with gewijsde := some (nu.nr + 9) }) (nu.nr + 10) = false ∧ art1_299a_lid5_loopt (some verzoek) (nu.nr - 1) = false ∧ art1_336a_magWijzigen true sinds nu true false = true ∧ art1_336a_magWijzigen true sinds ⟨2024, 2, 8⟩ false false = true ∧
     art1_336a_magWijzigen false sinds nu false false = true ∧ Weghaler.voogd.toestemming b n true = false := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> cases b <;> cases n <;> decide +kernel
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> cases b <;> cases n <;> decide +kernel
 
 /-- Een verzoek dat na een afwijzing volgens art. 1:336a wordt gedaan. -/
 @[artikel "1:336a" 3]
@@ -863,15 +899,16 @@ inductive Verblijfsverzoek where
   | iets
   deriving DecidableEq, Repr
 
-/-- Art. 1:336a lid 3: de laatste dag waarop de afwijzing geldt; `none`: het einde staat nog niet vast. De rechtbank bepaalt een termijn van hoogstens zes maanden; een van de drie genoemde verzoeken voor het einde daarvan houdt de beschikking in stand tot daarop bij gewijsde is beslist, zoals bij art. 1:253s lid 3. -/
+/-- Art. 1:336a lid 3: de laatste dag waarop de afwijzing geldt; `none`: het einde staat nog niet vast. De rechtbank bepaalt een termijn van hoogstens zes maanden; een van de drie genoemde verzoeken voor het einde daarvan houdt de beschikking in stand tot daarop bij gewijsde is beslist, zoals bij art. 1:253s lid 3. Lopen er meer, dan telt de laatste beslissing. -/
 @[artikel "1:336a" 3]
-def art1_336a_afwijzingTot (beschikking termijn : Dag) (verzoek : Option (Verblijfsverzoek × Maatregelverzoek)) : Option Dag :=
-  art1_253s_afwijzingTot beschikking termijn ((verzoek.filter (·.1 != .iets)).map (·.2))
+def art1_336a_afwijzingTot (beschikking termijn : Dag) (verzoeken : List (Verblijfsverzoek × Maatregelverzoek)) : Option Dag :=
+  (verzoeken.filter (·.1 != .iets)).foldl (fun tot v => tot.bind fun d => (art1_253s_afwijzingTot beschikking termijn (some v.2)).map (max d)) (art1_253s_afwijzingTot beschikking termijn none)
 
 /-- **Vragen de pleegouders op tijd de voogdij, dan blijft het kind bij hen tot daarover is beslist.** Een maand te laat helpt niet meer, en een snelle beslissing maakt de termijn niet korter. -/
-theorem art1_336a_lid3_opTijd : let b := Datum.nr ⟨2024, 1, 1⟩; let t := Datum.nr ⟨2024, 7, 1⟩; let v (w : Verblijfsverzoek) (a : Datum) (g : Option Datum) := some (w, ({ aanhangig := a.nr, gewijsde := g.map (·.nr) } : Maatregelverzoek))
-    art1_336a_afwijzingTot b t (v .andereVoogd299a ⟨2024, 6, 1⟩ none) = none ∧ art1_336a_afwijzingTot b t (v .andereVoogd299a ⟨2024, 6, 1⟩ (some ⟨2024, 11, 1⟩)) = some (Datum.nr ⟨2024, 11, 1⟩) ∧ art1_336a_afwijzingTot b t (v .beeindigingVoogdij ⟨2024, 8, 1⟩ (some ⟨2024, 11, 1⟩)) = some t ∧
-    art1_336a_afwijzingTot b t (v .ondertoezichtstelling ⟨2024, 2, 1⟩ (some ⟨2024, 3, 1⟩)) = some t ∧ art1_336a_afwijzingTot b t (v .iets ⟨2024, 6, 1⟩ none) = some t ∧ art1_336a_afwijzingTot b (Datum.nr ⟨2025, 1, 1⟩) none = some t := by decide +kernel
+theorem art1_336a_lid3_opTijd : let b := Datum.nr ⟨2024, 1, 1⟩; let t := Datum.nr ⟨2024, 7, 1⟩; let v (w : Verblijfsverzoek) (a : Datum) (g : Option Datum) := (w, ({ aanhangig := a.nr, gewijsde := g.map (·.nr) } : Maatregelverzoek))
+    art1_336a_afwijzingTot b t [v .andereVoogd299a ⟨2024, 6, 1⟩ none] = none ∧ art1_336a_afwijzingTot b t [v .andereVoogd299a ⟨2024, 6, 1⟩ (some ⟨2024, 11, 1⟩)] = some (Datum.nr ⟨2024, 11, 1⟩) ∧ art1_336a_afwijzingTot b t [v .beeindigingVoogdij ⟨2024, 8, 1⟩ (some ⟨2024, 11, 1⟩)] = some t ∧
+    art1_336a_afwijzingTot b t [v .ondertoezichtstelling ⟨2024, 2, 1⟩ (some ⟨2024, 3, 1⟩)] = some t ∧ art1_336a_afwijzingTot b t [v .iets ⟨2024, 6, 1⟩ none] = some t ∧ art1_336a_afwijzingTot b (Datum.nr ⟨2025, 1, 1⟩) [] = some t ∧
+    art1_336a_afwijzingTot b t [v .andereVoogd299a ⟨2024, 6, 1⟩ none, v .ondertoezichtstelling ⟨2024, 2, 1⟩ (some ⟨2024, 3, 1⟩)] = none ∧ art1_336a_afwijzingTot b t [v .andereVoogd299a ⟨2024, 6, 1⟩ (some ⟨2024, 9, 1⟩), v .ondertoezichtstelling ⟨2024, 2, 1⟩ (some ⟨2024, 11, 1⟩)] = some (Datum.nr ⟨2024, 11, 1⟩) := by decide +kernel
 
 vereist Vreemdelingenwet2000 art "28" voor Voogdsoort.benoembaar omdat "art. 1:302 lid 2: de aanvraag van een asielvergunning"
 

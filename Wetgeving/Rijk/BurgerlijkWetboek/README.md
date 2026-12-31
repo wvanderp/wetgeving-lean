@@ -203,10 +203,12 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:268 lid 5**: wordt het tijdige verzoek tot beëindiging afgewezen of ingetrokken, dan eindigt de schorsing, maar niet voor de drie maanden om zijn (`art1_268_lid5_tijdig`). Andere lezing: zij loopt door tot de rechter
   haar opheft, want de tekst noemt dan geen einde.
 - **1:277 lid 2**: het gezag is alleen aan de andere ouder "opgedragen" als de rechtbank dat deed (1:274 lid 2), niet als hij na gezamenlijk gezag vanzelf alleen doorging (`art1_277_lid2_grond`). Andere lezing: ook dan.
+- **1:292 lid 2**: noemt een ouder een persoon en een rechtspersoon samen, dan blijft de aanwijzing van de persoon over (`art1_292_stichting`). Andere lezing: dan geldt de hele aanwijzing niet.
 - **1:297 lid 3**: letterlijk gelezen: de tijdelijke voogd krijgt alleen ontslag als dat voor het kind noodzakelijk is (`art1_296_lid2_wie`). Andere lezing: ontslag, tenzij het belang van het kind zich verzet.
 - **1:331 lid 2**: zijn beide voogden geschorst of was er maar een, dan krijgt een instelling de voorlopige voogdij, zoals bij ouders (1:268 lid 3); 1:331a gaat daarvan uit (`art1_331_beiden`). Andere lezing: 1:331
   regelt dat niet, en de voorlopige voogdij moet apart worden gevraagd (1:241).
-- **1:331a en 1:332a**: de grond van 1:255 is wel vereist, al noemen de artikelen die niet.
+- **1:331a en 1:332a**: de grond van 1:255 is wel vereist, al noemen de artikelen die niet, en toezicht kan alleen bij een natuurlijk persoon als voogd (1:326 lid 1, `art1_334_geenGat`). Andere lezing: na 1:332a ook bij een
+  instelling als voogd.
 - **1:339 lid 1**: heeft een van de kinderen meer dan € 11.250, dan moet er voor alle kinderen een boedelbeschrijving komen (`art1_339_tweeKinderen`). Andere lezing: voor de andere kinderen volstaat een verklaring.
 - **1:359 lid 3**: de twee maanden voor bezwaren lopen vanaf de ontvangst van het afschrift (`art1_359_bezwaarTot`). Andere lezing: vanaf de indiening van de rekening.
 - **1:365 onder d**: "die hij niet te diens name heeft doen stellen" slaat alleen op de toondereffecten (`art1_365_opNaam`). Andere lezing: ook op spaarbankboekjes en gelden.

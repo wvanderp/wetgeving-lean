@@ -1,10 +1,11 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Levensonderhoud
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Naam
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Omgang
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Voogdij
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Woonplaats
 
 /-!
-# Burgerlijk Wetboek Boek 1: gezag met andere titels (art. 1:235 lid 4, 1:253a, 1:253t lid 5, 1:253w en 1:282 lid 7)
+# Burgerlijk Wetboek Boek 1: gezag met andere titels (art. 1:235 lid 4, 1:253a, 1:253t lid 5, 1:253w en 1:282 lid 5 en 7)
 
 Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
 <https://wetten.overheid.nl/BWBR0002656/2025-07-05>
@@ -86,6 +87,29 @@ theorem art1_253t_lid5_namen :
       n.kan ["Jansen", "Bakker"] = true ∧ n.kan ["Jansen", "Smit"] = false ∧ n.toewijzen ["Bakker"] 12 false true false = false ∧ n.toewijzen ["Bakker"] 11 false true false = true ∧
       n.toewijzen ["Jansen"] 11 true true false = false := by decide
 
+/-! ## De regeling tussen voogden (art. 1:282 lid 5) -/
+
+/-- Art. 1:282 lid 5 met 1:253a lid 2: kan de rechtbank dit onderdeel voor twee voogden vaststellen? Lid 3, over het ouderschapsplan, heeft bij hen geen zin: de plicht van art. 1:247a rust op ouders. -/
+@[artikel "1:282" 5]
+def art1_282_regeling (r : Gezagsregeling) (gezamenlijk doorVoogd : Bool) (f : Ontzeggingsfeiten) : Bool := r.vaststelbaar { gezamenlijkGezag := gezamenlijk, doorOuder := doorVoogd } f
+
+/-- Art. 1:282 lid 5 met 1:253a lid 4: kan de rechtbank die regeling op verzoek van een voogd wijzigen? -/
+@[artikel "1:282" 5]
+def art1_282_wijzigen (verbod : Option Ontzegging) (op : Dag) (omstandighedenGewijzigd onjuisteGegevens : Bool) : Bool := art1_253a_lid4_wijzigen verbod op omstandighedenGewijzigd onjuisteGegevens
+
+/-- Art. 1:282 lid 5 met 1:253a lid 5: kan zij een dwangmiddel opleggen? Pas na een mislukt vergelijk. -/
+@[artikel "1:282" 5]
+def art1_282_dwangmiddel (vergelijkBeproefd vergelijkBereikt belangKindVerzet : Bool) : Bool := art1_253a_dwangmiddel vergelijkBeproefd vergelijkBereikt belangKindVerzet
+
+/-- Art. 1:282 lid 5 met 1:253a lid 6: de uiterste dag voor de behandeling. -/
+@[artikel "1:282" 5]
+def art1_282_behandelenVoor (verzoek : Dag) : Dag := art1_253a_behandelenVoor verzoek
+
+/-- **Twee voogden die het niet eens worden over waar het kind woont, krijgen binnen zes weken een zitting, zoals ouders.** Een contactverbod vraagt ook hier een zware grond, en een dwangsom eerst een poging tot een vergelijk. -/
+theorem art1_282_lid5_zoalsOuders (l : Nat) (op : Dag) (d : Bool) : art1_282_regeling .hoofdverblijfplaats true true { leeftijdKind := l } = true ∧ art1_282_regeling .tijdelijkContactverbod true true { leeftijdKind := l } = false ∧ art1_282_regeling .hoofdverblijfplaats false d { leeftijdKind := l } = false ∧
+    art1_282_wijzigen none op false false = false ∧ art1_282_wijzigen none op true false = true ∧ art1_282_dwangmiddel false false d = false ∧ art1_282_dwangmiddel true false false = true ∧ art1_282_behandelenVoor (Datum.nr ⟨2026, 3, 1⟩) = Datum.nr ⟨2026, 4, 12⟩ := by
+  refine ⟨by simp [art1_282_regeling, Gezagsregeling.vaststelbaar], by simp [art1_282_regeling, Gezagsregeling.vaststelbaar, Ontzeggingsfeiten.ontzeggen], by simp [art1_282_regeling, Gezagsregeling.vaststelbaar], rfl, rfl, rfl, rfl, by decide +kernel⟩
+
 /-! ## De naam bij gezamenlijke voogdij (art. 1:282 lid 7) -/
 
 /-- De namen waaruit bij een verzoek om gezamenlijke voogdij kan worden gekozen. -/
@@ -111,7 +135,8 @@ def Voogdnaambronnen.toewijzen (n : Voogdnaambronnen) (k : Geslachtsnaam) (leeft
 theorem art1_282_lid7_namen (s v : Bool) :
     let n : Voogdnaambronnen := { voogd := ["De Vries"], medevoogd := ["Bakker"], kind := ["Jansen", "Smit"] }
     n.kan ["De Vries"] = true ∧ n.kan ["Bakker"] = true ∧ n.kan ["Bakker", "De Vries"] = true ∧ n.kan ["Smit", "Bakker"] = true ∧ n.kan ["De Vries", "Jansen"] = true ∧ n.kan ["Jansen", "Smit"] = false ∧ n.kan ["Jansen", "Smit", "Bakker"] = false ∧ n.kan ["Klaassen"] = false ∧
-      n.toewijzen ["Smit", "Bakker"] 12 true true false = true ∧ n.toewijzen ["Smit", "Bakker"] 12 false true false = false ∧ n.toewijzen ["Smit", "Bakker"] 11 false true false = true ∧ n.toewijzen ["Smit", "Bakker"] 11 s false v = false ∧ n.toewijzen ["Klaassen"] 11 s true v = false := by
+      n.toewijzen ["Smit", "Bakker"] 12 true true false = true ∧ n.toewijzen ["Smit", "Bakker"] 12 false true false = false ∧ n.toewijzen ["Smit", "Bakker"] 11 false true false = true ∧ n.toewijzen ["Smit", "Bakker"] 11 s false v = false ∧ n.toewijzen ["Klaassen"] 11 s true v = false ∧
+      (let stief : Gezagsnaambronnen := { gezagsouder := ["De Vries"], ander := ["Bakker"], andereOuder := some ["Jansen"] }; stief.kan ["Smit", "Bakker"] = false ∧ stief.kan ["Jansen", "Bakker"] = true) := by
   cases s <;> cases v <;> decide
 
 /-! ## Levensonderhoud door de ander (art. 1:253w) -/
