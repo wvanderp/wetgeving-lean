@@ -414,5 +414,4 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 ### Pacht (titel 5)
 
-- **Twee schrijffouten in de wettekst.** 7:317 lid 3 zegt "in het in het vorige lid", en 7:340 lid 2 "krachten artikel 351" in plaats van
-  "krachtens". Zij veranderen de betekenis niet.
+- **Schrijffout in 7:340 lid 2.** Er staat "krachten artikel 351" in plaats van "krachtens". De betekenis verandert niet.
