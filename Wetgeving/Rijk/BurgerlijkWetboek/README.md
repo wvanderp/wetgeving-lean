@@ -67,6 +67,8 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - 1:262a: ingetrokken voordat het in werking trad; de tekst verwijst nog naar de Wet op de jeugdzorg.
 - 1:424: vervallen. Het BWB voert het nog zonder de status "vervallen", zodat `dekking` het als ontbrekend telt.
 - 1:18 lid 4: nog niet in werking.
+- 1:402a lid 3 en 1:408 lid 3: het indexcijfer der lonen en de inningskosten volgen uit een AMvB die niet in Lean staat; de cijfers zijn invoer. Hetzelfde geldt voor de beloning van 1:410 lid 2 en 1:420 lid 3 (een
+  ministeriële regeling).
 - 1:7 lid 5: het besluit met de gronden voor naamswijziging staat niet in Lean; of eraan is voldaan, is invoer.
 - 1:383, 1:435 en 1:452 lid 7 tot en met 9, en 1:386, 1:447 en 1:460: de kwaliteitseisen (een AMvB) en de beloning (een ministeriële regeling) staan niet in Lean; de uitkomst ervan is invoer.
 
@@ -140,7 +142,14 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:89 lid 1**: de drie jaar van 3:52 beginnen als de andere echtgenoot van de handeling hoort (`Beroep89.poging`). Andere lezing: bij de handeling zelf.
 - **1:97 lid 1**: een goed op naam van beiden besturen zij gezamenlijk (`Gemeenschapsgoed97.gewoonBestuur`). Andere lezing: ieder van beiden is bevoegd.
 - **1:106**: de rechtbank moet de verlenging geven voordat de termijn afloopt (`art1_106_opTijd`). Andere lezing: het is genoeg dat er voor de afloop om is verzocht.
-- **1:157 lid 1**: de duur van het huwelijk loopt tot de inschrijving van de echtscheiding. Andere lezing: tot de indiening van het verzoek.
+- **1:134**: een erflater of gever kan verrekening van zijn erfenis of gift en de vruchten uitsluiten, maar niet van goederen die ervoor in de plaats zijn gekomen, want die noemt 1:133 lid 2 wel en 1:134 niet
+  (`art1_133_134_herkomst`). Andere lezing: de uitsluiting gaat op die goederen over.
+- **1:138 lid 2**: "jaarlijks" om een opgave vragen kan een vol jaar na de vorige keer (`art1_138_139_opgave`). Andere lezing: een keer per kalenderjaar.
+- **1:157 lid 1**: de duur van het huwelijk loopt tot de inschrijving van de echtscheiding, zoals 1:169 lid 2 voor de scheiding van tafel en bed zegt. De helft is in dagen gerekend, en een halve dag valt weg
+  (`art1_157_lid1_helft`). Andere lezingen: tot de indiening van het verzoek, of in hele maanden.
+- **1:158**: zonder afgesproken termijn begint de wettelijke termijn bij de inschrijving, al noemt 1:158 het zesde lid van 1:157 niet (`art1_158_termijn`). Andere lezing: als de eerste betaling is verschuldigd.
+- **1:169 lid 2**: de duur tot de inschrijving geldt ook voor de vijftien jaar van 1:157 lid 2 en 3 (`art1_169_lid2_duur`). Andere lezing: die blijft gemeten op de dag van het verzoek.
+- **1:179 lid 1**: de scheiding van tafel en bed moet drie jaar hebben geduurd op de dag van de uitspraak (`art1_179_langereWeg`). Andere lezing: al op de dag van het verzoek.
 - **1:200 lid 5**: wist de vader het al voor de geboorte, dan loopt zijn jaar vanaf de geboorte (`art1_200_wistVoorGeboorte`). Andere lezing: vanaf de dag dat hij het wist.
 - **1:201, 1:202b en 1:205 lid 5**: een nabestaande heeft niet meer recht dan de overledene; wie zelf niet mocht ontkennen, laat dat recht ook niet na (`Aantasting.nabestaandeKan`). Andere lezing: 1:200 lid 2 en 3
   gelden alleen voor de vader en de moeder zelf.
@@ -160,6 +169,11 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:385 lid 1**: de taak van de curator eindigt door zijn dood, al staat dat er niet; het volgt uit de nazorg door zijn erfgenamen (1:448 lid 3).
 - **1:385 lid 2, 1:446a en 1:459 lid 3**: een feit van betekenis "terstond" melden is op dezelfde dag.
 - **1:397**: onderhoudsplichtigen dragen bij naar draagkracht; hoe zwaar hun verhouding tot de gerechtigde weegt, blijft een oordeel van de rechter. Binnen een rang van 1:400 zegt de wet niet hoe de rechter verdeelt.
+- **1:406 lid 2**: ook tegelijk met een gezagsbeslissing bepaalt de rechtbank het bedrag alleen op verzoek van de andere ouder of de voogd, omdat het lid spreekt van "het in het vorige lid bedoelde bedrag"
+  (`art1_406_reeds`). Andere lezing: zij kan het dan ook ambtshalve.
+- **1:412 lid 3**: de termijnen van 1:423 lopen hier vanaf de dag van de machtiging, want een akte van overlijden is er niet (`art1_412_broer`).
+- **1:419**: de plicht om stukken ter griffie neer te leggen vervalt niet na vijf jaar, omdat 1:418 lid 7 alleen gaat over "de in dit artikel genoemde verplichtingen" (`ErfgenaamPlicht.geldt`). Andere lezing: zij
+  vervalt met de plichten waar zij bij hoort.
 - **1:432a lid 4**: de bewindvoerder bericht het college over elk bewind zolang het artikel van toepassing is (`Gemeenteadvies.berichtVoor`). Andere lezing: alleen als de stukken naar het college moeten.
 - **1:434 lid 2 en 1:451 lid 5**: is het voor de meerderjarigheid uitgesproken, dan werkt het vanaf die dag, ook als de beschikking een later tijdstip noemt (`werktVanaf_achttien`). Andere lezing: dan vanaf dat tijdstip.
 - "Binnen een jaar na" een dag loopt tot en met dezelfde datum een jaar later. Voor "te rekenen vanaf de datum" geldt dat niet; zie 1:19k, 1:46 en 1:49.

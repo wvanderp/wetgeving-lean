@@ -39,6 +39,8 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 - **De tweede zin van 1:104 lid 2 voegt niets toe** (`art1_104_lid2_overbodig`).
 - **Eén dag huwelijk kan vijf jaar alimentatie schelen** (1:157, `art1_157_eenDag`).
+- **1:182 verkort ook de termijn voor een jong kind** (`art1_182_kind`): was er tijdens de scheiding van tafel en bed al alimentatie, dan eindigt zij na de ontbinding voordat het jongste kind twaalf is.
+- **1:133 lid 2 noemt de goederen die voor een erfenis in de plaats zijn gekomen, 1:134 niet** (`art1_133_134_herkomst`).
 
 ### Afstamming en adoptie
 

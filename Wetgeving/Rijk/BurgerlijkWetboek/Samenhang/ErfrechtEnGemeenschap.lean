@@ -22,10 +22,10 @@ theorem art1_94_wettelijkeRechten (c : Clausule) (v : Bool) : (⟨.krachtensBoek
 
 /-- **Heffen echtgenoten de gemeenschap op bij huwelijkse voorwaarden, dan geldt tegenover een derde hetzelfde als voor elke andere bepaling in die voorwaarden**: wie van niets wist, merkt er niets van tot zij veertien dagen in het register staan
 (art. 1:99 lid 1 onder g en 1:120 lid 2). -/
-theorem art1_99_opheffingBijVoorwaarden (v : HuwelijkseVoorwaarden) (g : v.geldig = true) (t : v.huwelijk ≤ v.akteOp) (onkundig : Bool) (op : Dag) (w : v.werktVanaf ≤ op) :
+theorem art1_99_opheffingBijVoorwaarden (v : HuwelijkseVoorwaarden) (g : v.geldig = true) (t : v.vooraf = false) (onkundig : Bool) (op : Dag) (w : v.werktVanaf ≤ op) :
     (Gemeenschapseinde.huwelijkseVoorwaarden v.werktVanaf).tegenDerde onkundig v.ingeschreven op = v.tegenDerde onkundig op ∧ (Gemeenschapseinde.huwelijkseVoorwaarden v.werktVanaf).ontbondenOp = v.werktVanaf := by
   refine ⟨?_, rfl⟩
-  simp [Gemeenschapseinde.tegenDerde, HuwelijkseVoorwaarden.tegenDerde, g, w, Nat.not_lt.2 t]
+  simp [Gemeenschapseinde.tegenDerde, HuwelijkseVoorwaarden.tegenDerde, g, w, t]
 
 /-- Art. 1:90 lid 3 en 1:91 lid 2: laat een echtgenoot zijn bestuur aan de ander over, of draagt de rechtbank het op, dan zijn "de bepalingen omtrent opdracht van overeenkomstige toepassing", hier de verantwoording van art. 7:403 lid 2, "met inachtneming
 van de aard van de huwelijksverhouding en de aard der goederen" (`aardVerzetZich`). -/
@@ -84,6 +84,13 @@ def Boek4verkrijging.buitenVerrekening : Boek4verkrijging → Bool
   | .bijDode (.verzekering isGift _) => isGift
   | .bijDode g => g.alsLegaat false
 
+/-- Wat voor vermogen het is voor art. 1:133 lid 2 en 1:134. Een gift die pas na het overlijden wordt uitgevoerd en een begunstiging die een gift is, zijn ook "gift", dus de gever kan verrekening ervan uitsluiten; bij de andere rechten kan dat niet. -/
+@[artikel "1:133" 2, artikel "1:134"]
+def Boek4verkrijging.herkomst (v : Boek4verkrijging) : Vermogensherkomst :=
+  if !v.buitenVerrekening then .gewoon else match v with
+    | .bijDode .gift | .bijDode (.verzekering ..) => .erfenisOfGift
+    | _ => .rechtUitBoek4
+
 /-- Hoe art. 1:94 lid 2 dezelfde verkrijging ziet, als zij tijdens de gemeenschap is gedaan. Een begunstiging die een gift is, valt onder a; een beding tegen een redelijke prestatie is een gewone verkrijging tegen betaling. -/
 @[artikel "1:94" 2]
 def Boek4verkrijging.alsVerkrijging : Boek4verkrijging → Verkrijging
@@ -106,13 +113,20 @@ theorem art1_94_zoalsArt1_133 (v : Boek4verkrijging) : (⟨v.alsVerkrijging, .ge
   · cases b <;> cases d <;> decide
 
 /-- **Kreeg een onterfde dochter haar legitieme, dan hoeft zij die niet met haar man te delen**, ook al spraken zij af om alles te verrekenen. Een polis die geen gift was, moet wel worden verrekend. -/
-theorem art1_133_legitieme (w : Nat) (d r : Bool) : let post (v : Boek4verkrijging) : Vermogenspost := { waarde := w, erfenisGiftOfBoek4 := v.buitenVerrekening }
-    teVerrekenen [post .legitieme, post .vruchtgebruik, post .somIneens, post .bedrijfsovername, post (.bijDode (.verblijvingsbeding false r)), post (.bijDode .omzetting), post (.bijDode .gift), post (.bijDode (.verzekering true d))] = 0 ∧ teVerrekenen [post (.bijDode (.verzekering false d))] = w ∧ teVerrekenen [post (.bijDode (.verblijvingsbeding true r d))] = w := by
-  simp [teVerrekenen, Vermogenspost.telt, Boek4verkrijging.buitenVerrekening, GiftBijDode.alsLegaat]
+theorem art1_133_legitieme (w : Nat) (d r : Bool) : let post (v : Boek4verkrijging) : Vermogenspost := { waarde := w, herkomst := v.herkomst }
+    teVerrekenen {} [post .legitieme, post .vruchtgebruik, post .somIneens, post .bedrijfsovername, post (.bijDode (.verblijvingsbeding false r)), post (.bijDode .omzetting), post (.bijDode .gift), post (.bijDode (.verzekering true d))] = 0 ∧ teVerrekenen {} [post (.bijDode (.verzekering false d))] = w ∧
+    teVerrekenen {} [post (.bijDode (.verblijvingsbeding true r d))] = w ∧ teVerrekenen {} [post (.bijDode (.verblijvingsbeding false r false))] = w := by
+  cases d <;> simp [teVerrekenen, Verrekenbeding.afdelingGeldt, Vermogenspost.telt, Boek4verkrijging.herkomst, Boek4verkrijging.buitenVerrekening, GiftBijDode.alsLegaat]
+
+/-- **Nemen de voorwaarden alles mee, dan kan een vader zijn schenking buiten de verrekening houden, maar niet de legitieme die zijn dochter opeist** (art. 1:134). -/
+theorem art1_134_legitieme (w : Nat) :
+    let post (v : Boek4verkrijging) : Vermogenspost := { waarde := w, herkomst := v.herkomst, volgensVoorwaarden := some true, uitgeslotenDoorGever := true }
+    teVerrekenen {} [post (.bijDode .gift)] = 0 ∧ teVerrekenen {} [post .legitieme] = w ∧ teVerrekenen {} [post .vruchtgebruik] = w := by
+  simp [teVerrekenen, Verrekenbeding.afdelingGeldt, Vermogenspost.telt, Boek4verkrijging.herkomst, Boek4verkrijging.buitenVerrekening, GiftBijDode.alsLegaat, Vermogensherkomst.uitTeSluiten]
 
 /-- **Het half jaar blijven wonen (art. 4:28) staat niet in het rijtje van art. 1:133 lid 2**, het vruchtgebruik van de woning (art. 4:29) wel. -/
-theorem art1_133_blijvenWonen (w : Nat) : let post (v : Boek4verkrijging) : Vermogenspost := { waarde := w, erfenisGiftOfBoek4 := v.buitenVerrekening }
-    teVerrekenen [post .blijvenWonen, post .vruchtgebruik] = w := by simp [teVerrekenen, Vermogenspost.telt, Boek4verkrijging.buitenVerrekening]
+theorem art1_133_blijvenWonen (w : Nat) : let post (v : Boek4verkrijging) : Vermogenspost := { waarde := w, herkomst := v.herkomst }
+    teVerrekenen {} [post .blijvenWonen, post .vruchtgebruik] = w := by simp [teVerrekenen, Verrekenbeding.afdelingGeldt, Vermogenspost.telt, Boek4verkrijging.herkomst, Boek4verkrijging.buitenVerrekening]
 
 /-- Een bewind buiten het erfrecht dat de regels van titel 5, afdeling 7 van Boek 4 leent (art. 3:168 lid 5 en 3:221 lid 3). -/
 @[artikel "3:168" 5, artikel "3:221" 3]

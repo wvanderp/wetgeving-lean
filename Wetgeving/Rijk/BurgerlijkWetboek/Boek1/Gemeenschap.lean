@@ -175,14 +175,39 @@ inductive Vermoedenpartij where
   | schuldeiser (tenNadele : Bool)
   deriving DecidableEq, Repr
 
-/-- Art. 1:94 lid 8 (gemeenschap) en 1:131 (geen gemeenschap): kan niemand bewijzen van wie een goed is, dan is het gemeenschappelijk, of van ieder de helft. Dat "werkt niet ten nadele van de schuldeisers". -/
-@[artikel "1:94" 8, artikel "1:131" 1, artikel "1:131" 2]
+/-- Art. 1:94 lid 8: kan geen van beiden bewijzen van wie "een goed" is, dan is het gemeenschappelijk. Dat "werkt niet ten nadele van de schuldeisers". Buiten gemeenschap van goederen geldt `art1_131_vermoeden`. -/
+@[artikel "1:94" 8, artikel "1:131" 2, artikel "1:136" 2]
 def vermoedenGezamenlijk (eenVanBeidenBewijst : Bool) (tegenover : Vermoedenpartij) : Bool := !eenVanBeidenBewijst && tegenover != .schuldeiser true
 
 /-- **Een schuldeiser mag het vermoeden wel gebruiken, maar het kan niet tegen hem worden gebruikt.** -/
 theorem art1_94_lid8_schuldeiser (b : Bool) :
     vermoedenGezamenlijk false (.schuldeiser false) = true ∧ vermoedenGezamenlijk false .echtgenoten = true ∧ vermoedenGezamenlijk b (.schuldeiser true) = false ∧ ∀ p, vermoedenGezamenlijk true p = false := by
   cases b <;> simp [vermoedenGezamenlijk]
+
+/-- Waarover de echtgenoten twisten (art. 1:131 lid 1). -/
+@[artikel "1:131" 1]
+inductive Goedsoort131 where
+  | rechtAanToonder
+  | registergoed
+  /-- "een zaak die geen registergoed is", zoals een schilderij. -/
+  | andereZaak
+  /-- Een ander recht, zoals een vordering op naam of een bankrekening. -/
+  | anderRecht
+  deriving DecidableEq, Repr
+
+/-- Art. 1:131: zijn de echtgenoten "niet in gemeenschap van goederen gehuwd" en kan geen van beiden zijn recht bewijzen, wordt het goed dan geacht aan ieder voor de helft toe te behoren? Alleen "een recht aan toonder of een zaak die geen
+registergoed is", en niet ten nadele van de schuldeisers. -/
+@[artikel "1:131" 1, artikel "1:131" 2]
+def art1_131_vermoeden (inGemeenschapGehuwd : Bool) (goed : Goedsoort131) (eenVanBeidenBewijst : Bool) (tegenover : Vermoedenpartij) : Bool :=
+  !inGemeenschapGehuwd && (goed == .rechtAanToonder || goed == .andereZaak) && vermoedenGezamenlijk eenVanBeidenBewijst tegenover
+
+/-- **Wie buiten gemeenschap is getrouwd en over een schilderij twist, krijgt zonder bewijs de helft; over een huis of een bankrekening zegt art. 1:131 niets.** In een gemeenschap maakt de soort niet uit. Een schuldeiser mag het vermoeden wel
+gebruiken, maar het kan niet tegen hem worden gebruikt. -/
+theorem art1_131_soort (b : Bool) (p : Vermoedenpartij) (g : Goedsoort131) :
+    art1_131_vermoeden false .andereZaak b p = vermoedenGezamenlijk b p ∧ art1_131_vermoeden false .rechtAanToonder b p = vermoedenGezamenlijk b p ∧ art1_131_vermoeden false .registergoed b p = false ∧
+      art1_131_vermoeden false .anderRecht b p = false ∧ art1_131_vermoeden true g b p = false ∧ art1_131_vermoeden false .andereZaak false (.schuldeiser false) = true ∧
+      art1_131_vermoeden false .andereZaak false (.schuldeiser true) = false := by
+  simp [art1_131_vermoeden, vermoedenGezamenlijk]
 
 /-- Art. 1:95a: een redelijke vergoeding aan de gemeenschap voor werk in een onderneming die er buiten valt, voor zover zij niet al is betaald. Ook bij een vennootschap of rechtspersoon waarvan de echtgenoot de
 winst in overwegende mate stuurt. -/
@@ -881,26 +906,118 @@ def art1_109_kan (gronden : List Opheffingsgrond) : Bool := !gronden.isEmpty
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "768" voor art1_109_kan omdat "art. 1:110: bewarende maatregelen"
 
-/-- Benadeling van de gemeenschap (art. 1:111 bij opheffing, 1:164 bij echtscheiding, 1:174 bij scheiding van tafel en bed en 1:139 lid 2 bij verrekening): lichtvaardige schulden, verspilling of een handeling zonder de toestemming van
-art. 1:88. Alleen "na de aanvang van het geding of binnen zes maanden daarvóór", teruggerekend vanaf het geding, en alleen als het verzoek is toegewezen (art. 1:111 lid 1: "tegen wie het verzoek is toegewezen"). -/
-@[artikel "1:111" 1, artikel "1:164" 1, artikel "1:174" 1, artikel "1:139" 2]
-def benadeling (toegewezen : Bool) (gedingAanvang gedaan : Dag) (lichtvaardigOfVerspild zonderToestemming88 : Bool) : Bool :=
-  toegewezen && (lichtvaardigOfVerspild || zonderToestemming88) && decide (Kalender.maandenEerder gedingAanvang 6 ≤ gedaan)
+/-- In welk geding een echtgenoot wordt aangesproken omdat hij de gemeenschap of het te verrekenen vermogen benadeelde. Art. 1:164 geldt ook na een geregistreerd partnerschap (art. 1:80d lid 2 en 1:80e lid 1). -/
+@[artikel "1:111" 1, artikel "1:139" 2, artikel "1:164" 1, artikel "1:174" 1]
+inductive Benadelingsgeding where
+  /-- Art. 1:111: opheffing van de gemeenschap; `toegewezen`: "tegen wie het verzoek is toegewezen". -/
+  | opheffingGemeenschap (toegewezen : Bool)
+  /-- Art. 1:139 lid 2: opheffing van de plicht tot verrekening. Daar is genoeg dat "het verzoek zich richt" tegen hem. -/
+  | opheffingVerrekening
+  /-- Art. 1:164: echtscheiding, met de dag waarop de beschikking is ingeschreven. -/
+  | echtscheiding (ingeschreven : Option Dag)
+  /-- Art. 1:174: scheiding van tafel en bed, met de dag waarop de beschikking is ingeschreven. -/
+  | tafelEnBed (ingeschreven : Option Dag)
+  deriving DecidableEq, Repr
 
-/-- **Wordt het verzoek afgewezen, dan hoeft de verspiller niets te vergoeden.** Wordt het toegewezen, dan telt bij een geding van 31 augustus 2023 ook wat op 28 februari is gedaan, en wat op 27 februari is gedaan niet. -/
-theorem art1_111_toegewezen (g d : Dag) (l z : Bool) :
-    benadeling false g d l z = false ∧ benadeling true (Datum.nr ⟨2023, 8, 31⟩) (Datum.nr ⟨2023, 2, 28⟩) true false = true ∧
-      benadeling true (Datum.nr ⟨2023, 8, 31⟩) (Datum.nr ⟨2023, 2, 27⟩) true false = false ∧ benadeling true g d false false = false := by
-  refine ⟨by simp [benadeling], by decide +kernel, by decide +kernel, by simp [benadeling]⟩
+/-- Waarmee hij benadeelde. -/
+@[artikel "1:111" 1, artikel "1:139" 2, artikel "1:164" 1, artikel "1:174" 1]
+inductive Benadelingswijze where
+  | lichtvaardigeSchulden
+  /-- Van goederen der gemeenschap, of bij art. 1:139 van te verrekenen goederen. -/
+  | verspilling
+  /-- "een rechtshandeling als bedoeld in artikel 88". -/
+  | handeling88 (h : Handeling88) (plicht : Option Handelingsplicht) (toestemming : Toestemming88)
+  /-- Iets anders, zoals een belegging die tegenvalt. -/
+  | anders
+  deriving DecidableEq, Repr
 
-/-- Art. 1:111 lid 2, 1:164 lid 2 en 1:174 lid 2: vorderen kan tot drie jaar, bij opheffing na het verzoek, bij de andere na de inschrijving van de beschikking. -/
+/-- Art. 1:111 lid 1, 1:139 lid 2, 1:164 lid 1 en 1:174 lid 1: telt deze handeling? Een handeling van art. 1:88 alleen "zonder de vereiste toestemming of beslissing van de rechtbank". -/
+@[artikel "1:111" 1, artikel "1:139" 2, artikel "1:164" 1, artikel "1:174" 1, artikel "1:88" 1, artikel "1:88" 6]
+def Benadelingswijze.telt : Benadelingswijze → Bool
+  | .lichtvaardigeSchulden | .verspilling => true
+  | .handeling88 h plicht t => h.toestemmingNodig .gehuwd plicht && !t.inOrde
+  | .anders => false
+
+/-- Een benadeling, tussen echtgenoten. -/
+@[artikel "1:111" 1, artikel "1:139" 2, artikel "1:164" 1, artikel "1:174" 1]
+structure Benadeling where
+  geding : Benadelingsgeding
+  /-- De aanvang van het geding: de dag waarop het verzoek is ingediend. -/
+  aanvang : Dag
+  handeling : Benadelingswijze
+  gedaan : Dag
+  /-- Hij is degene tegen wie het verzoek is gericht. Bij art. 1:164 en 1:174 maakt dat niet uit: daar gaat het om "één van hen". -/
+  isVerweerder : Bool := true
+  /-- "de aangerichte schade". -/
+  schade : Nat
+  deriving DecidableEq, Repr
+
+/-- Art. 1:111 lid 1, 1:139 lid 2, 1:164 lid 1 en 1:174 lid 1: is hij op deze dag, gelet op het geding, al gehouden te vergoeden? Bij een echtscheiding en een scheiding van tafel en bed pas "na de inschrijving van de beschikking". -/
+@[artikel "1:111" 1, artikel "1:139" 2, artikel "1:164" 1, artikel "1:174" 1]
+def Benadeling.gehouden (b : Benadeling) (op : Dag) : Bool := match b.geding with
+  | .opheffingGemeenschap toegewezen => toegewezen && b.isVerweerder
+  | .opheffingVerrekening => b.isVerweerder
+  | .echtscheiding i | .tafelEnBed i => i.any (· ≤ op)
+
+/-- Art. 1:111 lid 2, 1:164 lid 2 en 1:174 lid 2: tot en met welke dag de vordering kan worden ingesteld: drie jaar, bij opheffing nadat het verzoek is ingediend, bij de andere na de inschrijving. Art. 1:139 noemt geen termijn. -/
 @[artikel "1:111" 2, artikel "1:164" 2, artikel "1:174" 2]
-def benadelingUiterlijk (verzoekOpheffing : Option Dag) (inschrijving : Dag) : Dag := Kalender.jarenLater (verzoekOpheffing.getD inschrijving) 3
+def Benadeling.uiterlijk (b : Benadeling) : Option Dag := match b.geding with
+  | .opheffingGemeenschap _ => some (Kalender.jarenLater b.aanvang 3)
+  | .opheffingVerrekening => none
+  | .echtscheiding i | .tafelEnBed i => i.map (Kalender.jarenLater · 3)
 
-/-- **Bij opheffing lopen de drie jaar vanaf het verzoek, bij een echtscheiding pas vanaf de inschrijving**: na een verzoek van 10 januari 2024 en een inschrijving op 1 augustus 2024 scheelt dat bijna zeven maanden. -/
+/-- Art. 1:111, 1:139 lid 2, 1:164 en 1:174: wat hij moet vergoeden als dat op dag `op` wordt gevorderd: de schade, als de handeling "na de aanvang van het geding of binnen zes maanden daarvóór" is verricht, teruggerekend vanaf het geding. -/
+@[artikel "1:111" 1, artikel "1:111" 2, artikel "1:139" 2, artikel "1:164" 1, artikel "1:164" 2, artikel "1:174" 1, artikel "1:174" 2]
+def Benadeling.vergoeding (b : Benadeling) (op : Dag) : Nat :=
+  if b.gehouden op && b.handeling.telt && decide (Kalender.maandenEerder b.aanvang 6 ≤ b.gedaan) && b.uiterlijk.all (op ≤ ·) then b.schade else 0
+
+/-- Aan wie de vergoeding toekomt. -/
+@[artikel "1:111" 1, artikel "1:139" 2, artikel "1:164" 1, artikel "1:174" 1]
+inductive Vergoedingsgerechtigde where
+  | gemeenschap
+  | andereEchtgenoot
+  deriving DecidableEq, Repr
+
+/-- Aan wie hij vergoedt. Art. 1:139 lid 2 noemt niemand; het gaat daar om te verrekenen vermogen, dus het is de ander, met wie hij moet verrekenen. -/
+@[artikel "1:111" 1, artikel "1:139" 2, artikel "1:164" 1, artikel "1:174" 1]
+def Benadelingsgeding.vergoedenAan : Benadelingsgeding → Vergoedingsgerechtigde
+  | .opheffingVerrekening => .andereEchtgenoot
+  | _ => .gemeenschap
+
+/-- **Wordt een verzoek om opheffing van de gemeenschap afgewezen, dan hoeft de verspiller niets te vergoeden; bij opheffing van een verrekenbeding maakt de toewijzing niet uit.** Bij een geding van 31 augustus 2023 telt wat op 28 februari is
+gedaan nog mee, en wat op 27 februari is gedaan niet. -/
+theorem art1_111_toegewezen :
+    let b (g : Benadelingsgeding) (gedaan : Datum) : Benadeling := { geding := g, aanvang := Datum.nr ⟨2023, 8, 31⟩, handeling := .verspilling, gedaan := gedaan.nr, schade := 100 }
+    let op := Datum.nr ⟨2024, 2, 9⟩
+    (b (.opheffingGemeenschap false) ⟨2023, 9, 1⟩).vergoeding op = 0 ∧ (b (.opheffingGemeenschap true) ⟨2023, 2, 28⟩).vergoeding op = 100 ∧ (b (.opheffingGemeenschap true) ⟨2023, 2, 27⟩).vergoeding op = 0 ∧
+      (b .opheffingVerrekening ⟨2023, 2, 28⟩).vergoeding op = 100 ∧ { b (.opheffingGemeenschap true) ⟨2023, 9, 1⟩ with isVerweerder := false }.vergoeding op = 0 ∧
+      { b .opheffingVerrekening ⟨2023, 9, 1⟩ with isVerweerder := false }.vergoeding op = 0 := by decide +kernel
+
+/-- **Trekt een van beiden het verzoek om echtscheiding in, dan is er op grond van art. 1:164 niets te vergoeden**, hoeveel er ook is verspild; pas na de inschrijving van de beschikking. Dat geldt voor allebei, ook voor wie zelf om de scheiding vroeg.
+Bij scheiding van tafel en bed is het hetzelfde. -/
+theorem art1_164_ingeschreven (b : Benadeling) (i op : Dag) (v : Bool) (h : op < i) :
+    ({ b with geding := .echtscheiding none }.vergoeding op = 0 ∧ { b with geding := .echtscheiding (some i) }.vergoeding op = 0 ∧ { b with geding := .tafelEnBed none }.vergoeding op = 0 ∧ { b with geding := .tafelEnBed (some i) }.vergoeding op = 0) ∧
+      { b with geding := .echtscheiding (some i), isVerweerder := v }.gehouden i = true ∧ { b with geding := .tafelEnBed (some i), isVerweerder := v }.gehouden i = true := by
+  simp [Benadeling.vergoeding, Benadeling.gehouden, Nat.not_le.2 h]
+
+/-- **Wie het huis zonder toestemming voor de volle prijs verkoopt, hoeft niets te vergoeden**, want er is geen schade; en met toestemming of bij pech met beleggen is er geen benadeling in de zin van de wet. -/
+theorem art1_111_schade (b : Benadeling) (op : Dag) :
+    let huis (t : Toestemming88) : Benadelingswijze := .handeling88 (.woningOfInboedel true) none t
+    { b with schade := 0 }.vergoeding op = 0 ∧ { b with handeling := .anders }.vergoeding op = 0 ∧ { b with handeling := huis { gegeven := true } }.vergoeding op = 0 ∧ { b with handeling := huis { rechtbank := some true } }.vergoeding op = 0 ∧
+      { b with handeling := huis {} }.vergoeding op = { b with handeling := .verspilling }.vergoeding op := by
+  have e : ([{ gegeven := true }, { rechtbank := some true }, {}] : List Toestemming88).map (fun t => (Benadelingswijze.handeling88 (.woningOfInboedel true) none t).telt) = [false, false, true] := by decide
+  simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at e
+  refine ⟨by simp [Benadeling.vergoeding], by simp [Benadeling.vergoeding, Benadelingswijze.telt], by simp [Benadeling.vergoeding, e.1], by simp [Benadeling.vergoeding, e.2.1], ?_⟩
+  simp only [Benadeling.vergoeding, e.2.2]
+  rfl
+
+/-- **Bij opheffing lopen de drie jaar vanaf het verzoek, bij een echtscheiding pas vanaf de inschrijving**: na een verzoek van 10 januari 2024 en een inschrijving op 1 augustus 2024 scheelt dat bijna zeven maanden. De laatste dag telt mee. -/
 theorem art1_111_lid2_vanaf :
-    let i := Datum.nr ⟨2024, 8, 1⟩
-    benadelingUiterlijk (some (Datum.nr ⟨2024, 1, 10⟩)) i = Datum.nr ⟨2027, 1, 10⟩ ∧ benadelingUiterlijk none i = Datum.nr ⟨2027, 8, 1⟩ := by decide +kernel
+    let b (g : Benadelingsgeding) : Benadeling := { geding := g, aanvang := Datum.nr ⟨2024, 1, 10⟩, handeling := .lichtvaardigeSchulden, gedaan := Datum.nr ⟨2024, 1, 11⟩, schade := 100 }
+    let i := some (Datum.nr ⟨2024, 8, 1⟩)
+    (b (.opheffingGemeenschap true)).vergoeding (Datum.nr ⟨2027, 1, 10⟩) = 100 ∧ (b (.opheffingGemeenschap true)).vergoeding (Datum.nr ⟨2027, 1, 11⟩) = 0 ∧ (b (.echtscheiding i)).vergoeding (Datum.nr ⟨2027, 8, 1⟩) = 100 ∧
+      (b (.echtscheiding i)).vergoeding (Datum.nr ⟨2027, 8, 2⟩) = 0 ∧ (b (.tafelEnBed i)).vergoeding (Datum.nr ⟨2027, 8, 1⟩) = 100 ∧ (b (.tafelEnBed i)).vergoeding (Datum.nr ⟨2027, 8, 2⟩) = 0 ∧
+      (b .opheffingVerrekening).vergoeding (Datum.nr ⟨2034, 8, 1⟩) = 100 ∧ ([.echtscheiding i, .opheffingVerrekening] : List Benadelingsgeding).map (·.vergoedenAan) = [.gemeenschap, .andereEchtgenoot] := by decide +kernel
 
 /-- Art. 1:113: na opheffing kan er alleen met huwelijkse voorwaarden weer een gemeenschap komen. -/
 @[artikel "1:113"]
