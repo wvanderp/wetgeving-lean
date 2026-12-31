@@ -11,6 +11,11 @@ De lijsten van art. 1 en 1a zijn vergeleken met de genoemde wetten zoals die op 
 - **Art. 6 lid 3** stelt een lichte straf op overtreding van art. 10.10a en 10.21a Omgevingswet (gedoogplichten bij bodemverontreiniging). Art. 1a noemt die artikelen niet, dus zij zijn geen economisch delict. Bewezen in `art6_lid3_nietInArt1a`. Leest men lid 3 als zelfstandige strafbepaling, dan is er wel straf, maar gelden de regels voor economische delicten niet.
 - **Art. 7 onder a** regelt hoe lang een ontzetting van rechten duurt bij een vrijheidsstraf en bij alleen een geldboete. Voor een veroordeling tot alleen een taakstraf noemt het geen duur (`art7_a_duur`).
 
+## Een bevoegdheid die niet past
+
+- **Art. 28 lid 2** verklaart art. 10 lid 1 van toepassing op bevelen van de officier van justitie. De bevelen uit dat lid (bescheiden inleveren, voorraden verkopen, meewerken aan inventarisatie) horen bij een stillegging,
+  en die kan alleen het gerecht bevelen (`art28_lid2_zonderStillegging`).
+
 ## Dezelfde overtreding in twee categorieën
 
 - **Art. 1a onder 1° en 3°** noemen allebei, in dezelfde woorden, overtreding van voorschriften bij een toestemming op grond van art. 7 of 21 Visserijwet 1963. Onder 1° kan dat een misdrijf zijn, onder 3° nooit (`visserijwet_dubbel`).

@@ -41,7 +41,7 @@ BesluitVervoerGevaarlijkeStoffen 4 1 0
 BesluitVervolgfunctiesBewindspersonen 10 0 0
 BesluitVoertuigen 6 0 0
 BesluitWettelijkeRente 2 0 0
-Binnenvaartpolitiereglement 397 16 0
+Binnenvaartpolitiereglement 397 8 0
 Bouwbesluit2012 4 0 0
 BurgerlijkWetboek 8642 2 0
 CameratoezichtNissewaard 8 0 0
@@ -325,7 +325,7 @@ WetBasisadministratiesPersoonsgegevensBES 4 0 0
 WetBasisregistratiePersonen 307 32 0
 WetBibob 8 2 0
 WetCentraalOrgaanOpvangAsielzoekers 6 0 0
-WetEconomischeDelicten 171 65 1
+WetEconomischeDelicten 172 23 0
 WetGeluidhinder 2 0 0
 WetGemeenschappelijkeRegelingen 310 0 0
 WetHerindelingHilversumWijdemeren 6 0 0
@@ -359,7 +359,7 @@ WetVervolgfunctiesBewindspersonen 42 0 0
 WetWapensEnMunitie 22 0 0
 WetboekVanBurgerlijkeRechtsvordering 115 0 0
 WetboekVanStrafrecht 1687 334 0
-WetboekVanStrafvordering 1620 785 0
+WetboekVanStrafvordering 1620 783 0
 WijzigingHerindelingKlimaat2018 1 0 0
 WinkeltijdenNissewaard 31 4 0
 Winkeltijdenwet 21 1 0
