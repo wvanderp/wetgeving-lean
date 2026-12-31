@@ -672,6 +672,42 @@ Breekproef op de hele titel: 151 veranderingen. In de eerste ronde werden er 140
 
 Niet gecontroleerd: of de Boek 3-aanpassing (`verlengTijdvak`) in andere bestanden die Boek 3 importeren ongewijzigd werkt (de bouw van die bestanden is niet nagelopen); de feestdagen van de Algemene termijnenwet zijn niet tegen de wet gelegd; rechtspraak over titel 12 is niet geraadpleegd.
 
+## Boek 7, titel 14: borgtocht
+
+Toestand 9 december 2026 van BWBR0005290. Alle 21 artikelen van titel 14 (7:850–7:870) staan in `Boek7/Borgtocht.lean`, in drie afdelingen: 7:850–7:856 (algemene bepalingen), 7:857–7:864 (borgtocht buiten beroep of bedrijf) en 7:865–7:870 (gevolgen tussen hoofdschuldenaar, borg en borgen).
+
+Gekoppeld aan Boek 6: de hoofdelijkheid (6:6, 6:7 lid 2, 6:9 lid 1–2 voor 7:850 lid 3), het verhaal en de bijdrage (6:10–6:14, voor 7:865–7:869), de verweren (6:11) en de subrogatie (6:154 voor 7:862 onder b, en `Boek6/OvergangVorderingen.lean` voor de gevolgen van de overgang), de verzuimregels (6:61, 6:80–6:83) en de rente (6:119) voor 7:856 en 7:866. Het verweer van de verjaring hangt aan Boek 3 (3:51 lid 3, de vernietiging).
+
+Gekozen lezingen (in de moduledoc of de kop van elke afdeling, met de andere lezing erbij):
+- **7:855 lid 1**: "tekort geschoten" is de tekortkoming van 6:74, niet de vervroegde van 6:80 lid 1.
+- **7:855 lid 2**: "doen" is de dag van ontvangst door de borg (3:37 lid 3), niet de verzending.
+- **7:856 lid 1**: de borg betaalt rente over zijn eigen verzuim; het schuldeisersverzuim van de hoofdschuldenaar is gekoppeld via 6:83 onder b, niet als eigen tijdvak van de borg (`Tekortkoming.eersteVerzuimdag` houdt daar geen rekening mee: gedocumenteerd, niet opgelost).
+- **7:858 lid 2**: "ongeacht dit maximum" is gelezen als "ook als er een maximum is"; de andere lezing (ook bij nietigheid) staat erbij.
+- **7:861 lid 1 onder b**: de vijfde verjaardag telt mee. De andere lezing (de dag erna) staat erbij; de ATW-regel over het tellen van jaren is niet gecontroleerd.
+- **7:864 lid 1, tweede zin**: de opzegging volgt dezelfde "indien" als de eerste zin (de naaste lezing); de andere lezing (de tweede zin staat op zichzelf) staat erbij.
+- **7:866 lid 1**: "de hele schuld" is hoofdsom, rente en kosten samen; de andere lezing (de grens alleen op de hoofdsom) staat erbij.
+- **7:866 lid 3**: de hoofdelijke hoofdschuldenaren verhalen het volle verhaalbare bedrag; de aandeelgrens geldt niet voor die tak (`verhaalbaar` is zonder de aandeelgrens bedoeld).
+- **7:868**: de aanspreekvoorwaarde ("krachtens 6:10 aangesproken") is invoer. Een afwijkende regel uit 6:11 lid 4 vervangt de leden 1–3, niet de aanspreekvoorwaarde.
+- **7:869 lid 3**: het openstaande bedrag is `bijgedragen − teruggehaald`; de andere lezing (het volle bijgedragene) staat erbij.
+
+Open punten (niet opgelost):
+- 7:866 lid 2 (kosten): `art7_866_lid2_kostenVerhaalbaar` rekent met "deel = schuld" en houdt geen rekening met het aandeel. Bij meerdere hoofdschuldenaren kan dat afwijken van 6:10 lid 3. Niet getoetst.
+- 7:868: `betalerKonVerjaringInroepen` is vast op `true`; de docstring legt dat niet uit. Twee gemiste veranderingen zijn daardoor gelijkwaardig; geen fout in de uitkomst.
+
+### Nagekeken
+
+Op 31 december 2026 is elke afdeling één keer langs de officiële tekst gelegd, door een agent die de regels niet schreef.
+
+- **Afdeling 1 (7:850–7:856)**: één zekere fout (7:856 lid 1, verzuim onder 6:83 onder b zonder de voorwaarden van 6:81 en 6:61 lid 2; hersteld met een stelling), en één onvolledige koppeling (7:850 lid 3, 6:7 en 6:9 toegevoegd). Twijfelpunten zijn leeskeuzes of docstrings geworden. De `rfl`-stelling bij 7:850 lid 2 is vervangen door concrete gevallen.
+- **Afdeling 2 (7:857–7:864)**: geen zekere fouten; één waarschijnlijke (7:864 lid 1, tweede zin): de naaste lezing is nu in de regel gezet, met een stelling die de andere lezing vangt. De overige punten zijn leeskeuzes.
+- **Afdeling 3 (7:865–7:870)**: één waarschijnlijke fout (7:866 lid 3, hoofdelijke tak begrensd op het aandeel; hersteld en getest met twee hoofdschuldenaren), en één ontbrekende voorwaarde (7:868, aanspreekvoorwaarde; hersteld als invoer met een stelling). Twijfelpunten zijn leeskeuzes.
+
+Na het herstel is de tegenlezing niet nog een keer over de gewijzigde leden gedraaid.
+
+Breekproef op de hele titel: 103 veranderingen. In de eerste ronde werden er 95 gevangen en 8 gemist. De acht zijn beoordeeld: één raakt de uitkomst (7:866 lid 2, de tak zonder tijdvak; daar is een stelling voor gekomen, `art7_866_lid2_geenTijdvak`), zeven doen dat niet (de kosten- en bijdragevelden die de functie niet gebruikt, de vaste `betalerKonVerjaringInroepen`, en 7:850 lid 3 met `bijRechtsopvolging`, waarvan beide takken dezelfde uitkomst geven). Eindstand: 96 gevangen, 7 onbetekenend.
+
+Niet gecontroleerd: de rechtspraak over titel 14; de ATW-regel over het tellen van jaren (7:861 lid 1 onder b); de rekenkern van 6:119 (alleen de interface); en of de Boek 3-regels (3:51, 3:320) van dezelfde toestand zijn als Boek 7 (Boek 3 is toestand 1 juli 2025, zoals de README van het BW zegt).
+
 ## Boek 7, titel 2A tot en met 2D en titel 3: krediet, geldlening, pandbelening en schenking
 
 Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`.

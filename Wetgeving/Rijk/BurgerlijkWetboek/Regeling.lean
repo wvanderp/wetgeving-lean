@@ -186,6 +186,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.AannemingVanWerk
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Agentuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Behandeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Bemiddeling
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Borgtocht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Conformiteit
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Consumentenkoop
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Consumentenkrediet
