@@ -137,7 +137,7 @@ structure Vervreemdingsvordering where
 def Vervreemdingsvordering.omvang (v : Vervreemdingsvordering) (voet : Dag → Nat) (jaren : Nat) (dagen : Nat := 0) : Option Nat :=
   if v.andersOvereengekomen then none else some (v.waarde + art4_13_verhoging voet v.afspraak v.waarde v.vervreemd jaren dagen)
 
-/-- Art. 4:23 lid 3 met art. 4:13 lid 3: wanneer hij haar kan opeisen: net als de vordering uit de verdeling zelf, en niet voordat zij bestaat. -/
+/-- Art. 4:23 lid 3 met art. 4:13 lid 3: wanneer hij haar kan opeisen: net als de vordering uit de verdeling zelf, en niet voordat zij bestaat. Leeskeuze: ook na het einde van een schuldsanering is zij weer niet opeisbaar, hoewel art. 4:23 lid 3 lid 5 van art. 4:13 niet noemt; dat lid hoort bij de opeisbaarheid van lid 3. -/
 @[artikel "4:23" 3]
 def Vervreemdingsvordering.opeisbaar (v : Vervreemdingsvordering) (l : Langstlevende) (op : Dag) : Bool := !v.andersOvereengekomen && decide (v.vervreemd ≤ op) && l.vorderingOpeisbaar op
 

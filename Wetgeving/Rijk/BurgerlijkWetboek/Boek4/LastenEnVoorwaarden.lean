@@ -23,14 +23,15 @@ open Kalender (jarenLater)
 @[artikel "4:131" 1]
 def art4_131_houdtRecht (vervallenVerklaard : Option Dag) (op : Dag) : Bool := Voorwaarde.ontbindend.werkt vervallenVerklaard op
 
-/-- Wie om vervallenverklaring vraagt (art. 4:131 lid 2). -/
-@[artikel "4:131" 2]
-def art4_131_vervallenverklaring (lastNietUitgevoerd onmiddellijkBelanghebbend verzoek : Bool) : Bool := lastNietUitgevoerd && onmiddellijkBelanghebbend && verzoek
+/-- Art. 4:131 lid 1 en 2: kan de rechter het recht van deze belaste vervallen verklaren? Het gaat om het recht van een erfgenaam of legataris; een executeur heeft er geen. -/
+@[artikel "4:131" 1, artikel "4:131" 2]
+def art4_131_vervallenverklaring (belaste : Belaste) (lastNietUitgevoerd onmiddellijkBelanghebbend verzoek : Bool) : Bool := (belaste == .erfgenaam || belaste == .legataris) && lastNietUitgevoerd && onmiddellijkBelanghebbend && verzoek
 
 /-- **"Verzorg mijn kat" is niet af te dwingen, maar wie het niet doet kan de erfenis kwijtraken**, als iemand die er direct belang bij heeft dat vraagt. Tot de uitspraak blijft hij erfgenaam. -/
 theorem art4_131_kat (d op : Dag) (h : op < d) : art4_117_legaat .verplichting = false ∧ art4_131_houdtRecht (some d) op = true ∧ art4_131_houdtRecht (some d) d = false ∧
-    art4_131_vervallenverklaring true false true = false ∧ art4_131_vervallenverklaring true true true = true := by
-  refine ⟨by decide, ?_, ?_, by decide, by decide⟩
+    art4_131_vervallenverklaring .erfgenaam true false true = false ∧ art4_131_vervallenverklaring .erfgenaam true true true = true ∧ art4_131_vervallenverklaring .legataris true true true = true ∧
+    art4_131_vervallenverklaring .executeur true true true = false ∧ art4_131_vervallenverklaring .erfgenaam false true true = false ∧ art4_131_vervallenverklaring .erfgenaam true true false = false := by
+  refine ⟨by decide, ?_, ?_, by decide, by decide, by decide, by decide, by decide, by decide⟩
   · simp [art4_131_houdtRecht, Voorwaarde.werkt, Nat.not_le.2 h]
   · simp [art4_131_houdtRecht, Voorwaarde.werkt]
 
@@ -97,8 +98,8 @@ inductive Lastverzoeker where
   | ander
   deriving DecidableEq, Repr
 
-/-- Art. 4:134: kan de rechter de last wijzigen? Hij houdt zoveel mogelijk rekening met de bedoeling van de erflater (lid 2). `voorEigenRekening`: lid 3 met art. 6:258 lid 2. -/
-@[artikel "4:134" 1, artikel "4:134" 2, artikel "4:134" 3]
+/-- Art. 4:134 lid 1 en 3: kan de rechter de last wijzigen of opheffen? `voorEigenRekening`: lid 3 met art. 6:258 lid 2 ("voor zover"). Wie de last overnam, geldt ook als belaste (art. 6:258 lid 3). Wat de uitspraak inhoudt en vanaf wanneer zij werkt, staat in `Erfrechtwijziging`. -/
+@[artikel "4:134" 1, artikel "4:134" 3]
 def Lastwijzigingsgrond.wijzigen (g : Lastwijzigingsgrond) (v : Lastverzoeker) (voorEigenRekening : Bool) : Bool := v != .ander && !voorEigenRekening && match g with
   | .gewijzigdeOmstandigheden na ong => na && ong
   | .doorInkorting | .overgegaan => true
@@ -124,11 +125,29 @@ inductive Stichtingspositie where
 def art4_135_positie (notarieel : Bool) (m : Making) : Option Stichtingspositie :=
   if !notarieel then some .lastTotOprichting else if art4_115_erfstelling m then some .erfgenaam else if art4_117_legaat m then some .legataris else none
 
-/-- Art. 4:135 lid 3: welke rechtbank de erfgenaam tot oprichting veroordeelt, op vordering van het openbaar ministerie. `woonplaatsNederland`: de laatste woonplaats van de erflater. -/
+/-- Art. 4:135 lid 3: welke rechtbank degene op wie de last rust (een erfgenaam, legataris of executeur) tot oprichting veroordeelt, op vordering van het openbaar ministerie. `woonplaatsNederland`: de laatste woonplaats van de erflater. -/
 @[artikel "4:135" 3]
 def art4_135_rechtbank (vorderingOM : Bool) (woonplaatsNederland : Bool) (rechtbankSterfhuis : String) : Option String := if !vorderingOM then none else some (if woonplaatsNederland then rechtbankSterfhuis else "Den Haag")
 
-/-- **Wie bij de notaris een stichting opricht in zijn testament, laat een erfgenaam na die er meteen is; in een onderhandse wil is het een opdracht.** Weigeren de erfgenamen, dan kan alleen het openbaar ministerie naar de rechter. -/
+/-- Hoe de stichting er toch komt als de belaste niet meewerkt (art. 4:135 lid 3, tweede zin). -/
+@[artikel "4:135" 3]
+inductive Oprichtingswijze where
+  /-- De belaste richt haar zelf op; daarvoor is een notariële akte nodig (art. 2:286 lid 1). -/
+  | doorBelaste
+  /-- Het vonnis heeft dezelfde rechtskracht als een akte van de belaste. -/
+  | vonnisAlsAkte
+  /-- Een door de rechter aangewezen vertegenwoordiger verricht de handeling. -/
+  | vertegenwoordiger
+  deriving DecidableEq, Repr
+
+/-- Art. 4:135 lid 3: kan het zo? De twee laatste wegen alleen als de rechter die in zijn vonnis bepaalt, dus na een veroordeling. -/
+@[artikel "4:135" 3]
+def Oprichtingswijze.mogelijk (veroordeeld : Bool) (rechterBepaalt : Option Oprichtingswijze) (o : Oprichtingswijze) : Bool := o == .doorBelaste || (veroordeeld && rechterBepaalt == some o)
+
+/-- **Een koppige erfgenaam kan de stichting niet tegenhouden**: de rechter kan zijn vonnis in de plaats van de akte stellen. -/
+theorem art4_135_koppig (r : Option Oprichtingswijze) : Oprichtingswijze.vonnisAlsAkte.mogelijk true (some .vonnisAlsAkte) = true ∧ Oprichtingswijze.vertegenwoordiger.mogelijk true (some .vonnisAlsAkte) = false ∧ Oprichtingswijze.vonnisAlsAkte.mogelijk false r = false ∧ Oprichtingswijze.doorBelaste.mogelijk false r = true := ⟨rfl, rfl, rfl, rfl⟩
+
+/-- **Wie bij de notaris een stichting opricht in zijn testament, laat een erfgenaam na die er meteen is; in een onderhandse wil is het een opdracht.** Weigeren de erfgenamen, dan kan alleen het openbaar ministerie de oprichting afdwingen; een belanghebbende kan hun erfenis wel vervallen laten verklaren (art. 4:131). -/
 theorem art4_135_stichting (m : Making) : art4_135_positie true .nalatenschapOfAandeel = some .erfgenaam ∧ art4_135_positie true .vorderingsrecht = some .legataris ∧ art4_135_positie false m = some .lastTotOprichting ∧
     art4_135_rechtbank false true "Rotterdam" = none ∧ art4_135_rechtbank true false "Rotterdam" = some "Den Haag" := ⟨by decide, by decide, rfl, rfl, rfl⟩
 
@@ -139,10 +158,12 @@ theorem art4_135_stichting (m : Making) : art4_135_positie true .nalatenschapOfA
 structure Tijdserfstelling where
   /-- Wie het eerst zou erven. -/
   eerste : String
-  /-- Wie het daarna zou krijgen; `none`: een ontbindende tijdsbepaling zonder vervolg, dan de erfgenamen bij versterf. -/
+  /-- Wie het daarna zou krijgen; `none`: een ontbindende tijdsbepaling zonder vervolg. -/
   daarna : Option String
-  /-- Bij `none`: de erflater sloot vervreemden en verteren uit. -/
-  verterenUitgesloten : Bool := false
+  /-- Aan wie het erfdeel zonder vervolg toevalt: de erfgenamen bij versterf, of door aanwas een andere erfgenaam uit het testament (art. 4:48). -/
+  zonderVervolg : String := "erfgenamen bij versterf"
+  /-- Wat de erflater over vervreemden en verteren bepaalde; `none`: niets. -/
+  verteren : Option Bool := none
   deriving DecidableEq, Repr
 
 /-- Wat de wet ervan maakt. -/
@@ -155,13 +176,14 @@ structure OmgezetteErfstelling where
   magVerteren : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 4:136: de omzetting. -/
+/-- Art. 4:136: de omzetting. Zonder vervolg mag de vruchtgebruiker vervreemden en verteren, tenzij de erflater dat uitsloot (lid 2); met een vervolg alleen als de erflater het toestond (art. 3:215). -/
 @[artikel "4:136" 1, artikel "4:136" 2]
 def Tijdserfstelling.gelezenAls (t : Tijdserfstelling) : OmgezetteErfstelling :=
-  { erfgenaam := t.daarna.getD "erfgenamen bij versterf", vruchtgebruiker := t.eerste, magVerteren := t.daarna.isNone && !t.verterenUitgesloten }
+  { erfgenaam := t.daarna.getD t.zonderVervolg, vruchtgebruiker := t.eerste, magVerteren := t.verteren.getD t.daarna.isNone }
 
 /-- **"Tien jaar voor mijn zus, dan voor mijn neef" maakt de neef meteen erfgenaam en de zus vruchtgebruiker.** Net zo leest de wet een overdracht voor bepaalde tijd (art. 3:85). Zegt het testament niet wie daarna komt, dan mag zij het ook opmaken. -/
-theorem art4_136_tienJaar : (Tijdserfstelling.mk "zus" (some "neef") false).gelezenAls = ⟨"neef", "zus", false⟩ ∧ (Tijdserfstelling.mk "zus" none false).gelezenAls.magVerteren = true ∧ (Tijdserfstelling.mk "zus" none true).gelezenAls.magVerteren = false ∧
+theorem art4_136_tienJaar : ({ eerste := "zus", daarna := some "neef" } : Tijdserfstelling).gelezenAls = ⟨"neef", "zus", false⟩ ∧ ({ eerste := "zus", daarna := none } : Tijdserfstelling).gelezenAls = ⟨"erfgenamen bij versterf", "zus", true⟩ ∧
+    ({ eerste := "zus", daarna := none, verteren := some false } : Tijdserfstelling).gelezenAls.magVerteren = false ∧ ({ eerste := "zus", daarna := some "neef", verteren := some true } : Tijdserfstelling).gelezenAls.magVerteren = true ∧
     TijdelijkeOverdracht.voorBepaaldeTijd.gelezenAls = .vruchtgebruikVerkrijger := by decide
 
 /-! ## Voorwaarde (art. 4:137–4:141) -/
@@ -178,27 +200,62 @@ theorem art4_137_afstuderen : art4_137_krijgt true false false = false ∧ art4_
 inductive Bezwaardehandeling where
   /-- Lid 1: tegenover derden optreden, zoals huur innen of procederen. -/
   | tegenoverDerden
-  /-- Lid 2: vervreemden of verteren. -/
-  | vervreemdenOfVerteren
+  /-- Lid 2: wat hij jegens degene na hem met het vermaakte wil doen; daarvoor gelden de regels van vruchtgebruik (titel 8 van Boek 3). -/
+  | alsVruchtgebruiker (h : Vruchtgebruikhandeling)
   deriving DecidableEq, Repr
 
-/-- Art. 4:138: mag de bezwaarde dit? `verwachter`: er is een aansluitende erfstelling voor een ander. `erflater`: wat hij erover bepaalde. Zonder verwachter mag verteren tenzij het is uitgesloten (lid 3), met een verwachter alleen als het is toegestaan (lid 2). Of het tegenover de verwachter mag; naar buiten is hij de enige rechthebbende (lid 1). -/
+/-- Art. 4:138: mag de bezwaarde dit? `verwachter`: er is een aansluitende erfstelling voor een ander. `erflater`: wat hij over verteren en vrij vervreemden bepaalde. `toestemming`: van de verwachter, of een machtiging van de kantonrechter (art. 3:212). Zonder verwachter heeft hij de ruimere bevoegdheid
+van art. 3:215 tenzij de erflater anders bepaalde (lid 3), met een verwachter alleen als die is toegekend (lid 2). Naar buiten is hij de enige rechthebbende (lid 1). -/
 @[artikel "4:138" 1, artikel "4:138" 2, artikel "4:138" 3]
-def Bezwaardehandeling.mag (h : Bezwaardehandeling) (verwachter : Bool) (erflater : Option Bool) : Bool := match h with
+def Bezwaardehandeling.mag (h : Bezwaardehandeling) (verwachter : Bool) (erflater : Option Bool) (toestemming : Bool := false) : Bool := match h with
   | .tegenoverDerden => true
-  | .vervreemdenOfVerteren => erflater.getD !verwachter
+  | .alsVruchtgebruiker v => v.bevoegd { ruimereBevoegdheid := erflater.getD !verwachter, toestemmingOfMachtiging := toestemming }
 
-/-- **Komt er na de zoon nog een kleinzoon aan de beurt, dan moet de zoon de erfenis bewaren; anders mag hij haar opmaken.** Het testament kan beide omdraaien. Voor het bewaren gelden de regels van vruchtgebruik, waar vervreemden evenmin zomaar mag. -/
-theorem art4_138_bewaren : Bezwaardehandeling.vervreemdenOfVerteren.mag true none = false ∧ Bezwaardehandeling.vervreemdenOfVerteren.mag false none = true ∧ Bezwaardehandeling.vervreemdenOfVerteren.mag true (some true) = true ∧
-    Bezwaardehandeling.tegenoverDerden.mag true none = true ∧ (Vruchtgebruikhandeling.vervreemden false).bevoegd = false := by decide
+/-- **Komt er na de zoon nog een kleinzoon aan de beurt, dan moet de zoon de erfenis bewaren; anders mag hij haar opmaken.** Het testament kan beide omdraaien, en met toestemming van de kleinzoon mag het huis ook weg. Gewoon beheer mag altijd, zoals bij vruchtgebruik. -/
+theorem art4_138_bewaren (v : Bool) (e : Option Bool) : let verkopen : Bezwaardehandeling := .alsVruchtgebruiker (.vervreemden false)
+    verkopen.mag true none = false ∧ verkopen.mag false none = true ∧ verkopen.mag true (some true) = true ∧ verkopen.mag false (some false) = false ∧ verkopen.mag true none true = true ∧
+    Bezwaardehandeling.tegenoverDerden.mag v e = true ∧ (Bezwaardehandeling.alsVruchtgebruiker .beheren).mag v e = true := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- Een voorwaarde bij een erfstelling, een legaat van een bepaald goed of een last, dertig jaar later (art. 4:140 en 4:141). -/
+/-- Waaraan een voorwaarde is toegevoegd (art. 4:133 lid 3 en 4:140). -/
+@[artikel "4:140" 1, artikel "4:140" 2, artikel "4:133" 3]
+inductive Voorwaardedrager where
+  | erfstelling
+  /-- Lid 2: een legaat van een bepaald goed der nalatenschap, of van een beperkt recht op zo'n goed. -/
+  | legaatVanGoed
+  /-- Een ander legaat, bijvoorbeeld van een geldsom. -/
+  | anderLegaat
+  /-- Een testamentaire last (art. 4:133 lid 3). -/
+  | last
+  deriving DecidableEq, Repr
+
+/-- Art. 4:140 en 4:133 lid 3: geldt de grens van dertig jaar ervoor? -/
+@[artikel "4:140" 1, artikel "4:140" 2, artikel "4:133" 3]
+def Voorwaardedrager.dertigJaar (v : Voorwaardedrager) : Bool := v != .anderLegaat
+
+/-- Een making onder ontbindende voorwaarde voor de een met een aansluitende making onder opschortende voorwaarde voor de ander (art. 4:141). -/
+@[artikel "4:141"]
+structure Tweetrapsmaking where
+  /-- De making voor de verwachter sluit aan op die voor de bezwaarde. -/
+  aansluitend : Bool := true
+  /-- Het vermaakte, of wat ervan onverteerd is, gaat over bij het overlijden van de bezwaarde of op een eerder tijdstip. -/
+  bijDoodBezwaardeOfEerder : Bool := true
+  /-- De making geldt alleen als de verwachter dat tijdstip overleeft. -/
+  alsVerwachterOverleeft : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 4:141: valt zij buiten de grens van dertig jaar? -/
+@[artikel "4:141"]
+def Tweetrapsmaking.valtOnder141 (t : Tweetrapsmaking) : Bool := t.aansluitend && t.bijDoodBezwaardeOfEerder && t.alsVerwachterOverleeft
+
+/-- Een voorwaarde bij een erfstelling, een legaat of een last, dertig jaar later (art. 4:140 en 4:141). -/
 @[artikel "4:140" 1, artikel "4:140" 2, artikel "4:141", artikel "4:133" 3]
 structure Langlopendevoorwaarde where
   soort : Voorwaarde
   overleden : Dag
-  /-- Art. 4:141: een tweetrapsmaking: het vermaakte of wat ervan over is gaat bij de dood van de bezwaarde of eerder naar een verwachter die dat beleeft. -/
-  tweetraps : Bool := false
+  bij : Voorwaardedrager := .erfstelling
+  tweetraps : Option Tweetrapsmaking := none
+  /-- Hoeveel jaar het testament zelf noemt, als het van de dertig jaar wil afwijken. -/
+  jarenVolgensTestament : Option Nat := none
   deriving DecidableEq, Repr
 
 /-- Wat dertig jaar na het overlijden met een onvervulde voorwaarde gebeurt. -/
@@ -209,20 +266,31 @@ inductive Voorwaardelot where
   | voorwaardeVervalt
   deriving DecidableEq, Repr
 
-/-- Art. 4:140 en 4:141: het lot op dag `op`. Het testament kan dit niet anders regelen. -/
-@[artikel "4:140" 1, artikel "4:140" 2, artikel "4:141"]
+/-- Art. 4:140 lid 1, tweede zin: hoe een beschikking ervoor staat die van de dertig jaar wil afwijken: nietig, als de grens geldt en zij een langere tijd noemt. Een kortere tijd is niet "hiermede strijdig". -/
+@[artikel "4:140" 1]
+def Langlopendevoorwaarde.afwijking (v : Langlopendevoorwaarde) : Geldigheid :=
+  if v.bij.dertigJaar && !v.tweetraps.any (·.valtOnder141) && v.jarenVolgensTestament.any (30 < ·) then .nietig else .geldig
+
+/-- Art. 4:133 lid 3, 4:140 en 4:141: het lot op dag `op`. Leeskeuze: "dertig jaren na het overlijden" is bereikt op de dertigste verjaardag van de sterfdag. Een langere tijd in het testament helpt niet; een kortere is hier niet uitgewerkt. -/
+@[artikel "4:140" 1, artikel "4:140" 2, artikel "4:141", artikel "4:133" 3]
 def Langlopendevoorwaarde.lot (v : Langlopendevoorwaarde) (op : Dag) : Voorwaardelot :=
-  if v.tweetraps || op < jarenLater v.overleden 30 then .loopt else match v.soort with
+  if !v.bij.dertigJaar || v.tweetraps.any (·.valtOnder141) || op < jarenLater v.overleden 30 then .loopt else match v.soort with
     | .opschortend => .beschikkingVervalt
     | .ontbindend => .voorwaardeVervalt
 
 /-- **Na dertig jaar is de erfenis definitief van wie haar heeft**: een opschortende beschikking vervalt, een ontbindende voorwaarde ook. Alleen "na jouw dood aan mijn kleinkind" kan langer duren. -/
 theorem art4_140_dertigJaar (s : Voorwaarde) : let o := Datum.nr ⟨1996, 3, 1⟩
-    (Langlopendevoorwaarde.mk .opschortend o false).lot (Datum.nr ⟨2026, 3, 1⟩) = .beschikkingVervalt ∧ (Langlopendevoorwaarde.mk .ontbindend o false).lot (Datum.nr ⟨2026, 3, 1⟩) = .voorwaardeVervalt ∧
-    (Langlopendevoorwaarde.mk s o false).lot (Datum.nr ⟨2026, 2, 28⟩) = .loopt ∧ ∀ d, (Langlopendevoorwaarde.mk s o true).lot d = .loopt := by
-  refine ⟨by decide +kernel, by decide +kernel, by cases s <;> decide +kernel, fun d => by cases s <;> simp [Langlopendevoorwaarde.lot]⟩
+    ({ soort := .opschortend, overleden := o } : Langlopendevoorwaarde).lot (Datum.nr ⟨2026, 3, 1⟩) = .beschikkingVervalt ∧ ({ soort := .ontbindend, overleden := o } : Langlopendevoorwaarde).lot (Datum.nr ⟨2026, 3, 1⟩) = .voorwaardeVervalt ∧
+    ({ soort := s, overleden := o } : Langlopendevoorwaarde).lot (Datum.nr ⟨2026, 2, 28⟩) = .loopt ∧ ∀ d, ({ soort := s, overleden := o, tweetraps := some {} } : Langlopendevoorwaarde).lot d = .loopt := by
+  refine ⟨by decide +kernel, by decide +kernel, by cases s <;> decide +kernel, fun d => by cases s <;> simp [Langlopendevoorwaarde.lot, Tweetrapsmaking.valtOnder141]⟩
 
-/-- **De tweetrapsmaking kan ook een kind bevoordelen dat bij het overlijden nog niet geboren was** (art. 4:56 lid 2 en 3), een gewone voorwaardelijke making niet (art. 4:137). -/
-theorem art4_141_ongeboren (b : Bool) : (Bevoordeelde.naEerste true true).kanKrijgen = true ∧ art4_137_krijgt false b b = false := ⟨rfl, rfl⟩
+/-- **Een testament kan de dertig jaar niet oprekken tot veertig**, ook niet bij een last. Voor een voorwaardelijk geldbedrag geldt de grens niet, en een making die pas overgaat als het kleinkind afstudeert, los van de dood van de eerste, is geen tweetrapsmaking die langer kan lopen. -/
+theorem art4_140_veertig : let v : Langlopendevoorwaarde := { soort := .opschortend, overleden := Datum.nr ⟨1996, 3, 1⟩, jarenVolgensTestament := some 40 }; let op := Datum.nr ⟨2030, 1, 1⟩
+    v.afwijking = .nietig ∧ v.lot op = .beschikkingVervalt ∧ { v with bij := .last }.lot op = .beschikkingVervalt ∧ { v with bij := .legaatVanGoed }.lot op = .beschikkingVervalt ∧ { v with bij := .anderLegaat }.lot op = .loopt ∧
+    { v with bij := .anderLegaat }.afwijking = .geldig ∧ { v with jarenVolgensTestament := some 30 }.afwijking = .geldig ∧ { v with tweetraps := some {} }.afwijking = .geldig ∧ { v with tweetraps := some { bijDoodBezwaardeOfEerder := false } }.lot op = .beschikkingVervalt ∧
+    { v with tweetraps := some { aansluitend := false } }.lot op = .beschikkingVervalt ∧ { v with tweetraps := some { alsVerwachterOverleeft := false } }.lot op = .beschikkingVervalt := by decide +kernel
+
+/-- **Na een kind of een broer kan ook diens kind erven dat bij het overlijden nog niet geboren was** (art. 4:56 lid 2), en na een vriend het nog ongeboren kind van een vooroverleden broer (lid 3). Rechtstreeks, onder een gewone voorwaarde, kan een ongeborene niets krijgen (art. 4:56 lid 1). -/
+theorem art4_141_ongeboren (b : Bool) : (Bevoordeelde.naEerste true true).kanKrijgen = true ∧ (Bevoordeelde.naEerste false true).kanKrijgen = false ∧ (Bevoordeelde.inPlaatsVanTweede true true true).kanKrijgen = true ∧ art4_137_krijgt false b b = false ∧ Bevoordeelde.nogNietBestaand.kanKrijgen = false := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 end Wetgeving.BurgerlijkWetboek

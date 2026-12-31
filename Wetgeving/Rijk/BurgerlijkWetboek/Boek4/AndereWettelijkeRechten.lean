@@ -45,7 +45,8 @@ inductive Woningtitel where
 inductive Voortgezetgebruik where
   /-- De woning; `bewoond`: hij bewoonde haar bij het overlijden. -/
   | woning (titel : Woningtitel) (bewoond : Bool)
-  | inboedel (titel : Woningtitel)
+  /-- De inboedel; `gebruikt`: hij gebruikte haar bij het overlijden, want het gaat om "voortzetting van het gebruik". -/
+  | inboedel (titel : Woningtitel) (gebruikt : Bool)
   deriving DecidableEq, Repr
 
 /-- Als wat iemand achterblijft gezien zijn relatie met de erflater. In heel titel 3 telt een van tafel en bed gescheiden echtgenoot niet als echtgenoot (art. 4:13 lid 6). -/
@@ -57,9 +58,9 @@ def Relatie.achterblijver (r : Relatie) (duurzameHuishouding : Bool) : Achterbli
 def Achterblijver.blijvenTot (a : Achterblijver) (g : Voortgezetgebruik) (begin' : Dag) : Option Dag :=
   let mag : Bool := match a, g with
     | .echtgenoot, .woning t bewoond => bewoond && (t == .nalatenschapOfGemeenschap || t == .anderGebruik)
-    | .echtgenoot, .inboedel t => t != .geen
+    | .echtgenoot, .inboedel t gebruikt => gebruikt && t != .geen
     | .huisgenoot, .woning t bewoond => bewoond && t == .nalatenschapOfGemeenschap
-    | .huisgenoot, .inboedel t => t == .nalatenschapOfGemeenschap
+    | .huisgenoot, .inboedel t gebruikt => gebruikt && t == .nalatenschapOfGemeenschap
     | .ander, _ => false
   if mag then some (maandenLater begin' 6) else none
 
@@ -70,9 +71,9 @@ theorem art4_28_vriendin : Achterblijver.huisgenoot.blijvenTot (.woning .nalaten
 
 /-- **Wie al was verhuisd, kan niet terug, en in een huurhuis geldt art. 4:28 alleen voor de meubels.** Wie van tafel en bed gescheiden is, kan hoogstens als huisgenoot blijven. -/
 theorem art4_28_meubels (d : Dag) (t : Woningtitel) (h : Bool) : Achterblijver.echtgenoot.blijvenTot (.woning t false) d = none ∧ Achterblijver.echtgenoot.blijvenTot (.woning .huur true) d = none ∧
-    Achterblijver.echtgenoot.blijvenTot (.inboedel .huur) d = some (maandenLater d 6) ∧ Achterblijver.echtgenoot.blijvenTot (.inboedel .geen) d = none ∧
+    Achterblijver.echtgenoot.blijvenTot (.inboedel .huur true) d = some (maandenLater d 6) ∧ Achterblijver.echtgenoot.blijvenTot (.inboedel t false) d = none ∧ Achterblijver.echtgenoot.blijvenTot (.inboedel .geen true) d = none ∧
     Relatie.tafelEnBedGescheiden.achterblijver h ≠ .echtgenoot ∧ Relatie.gehuwd.achterblijver h = .echtgenoot := by
-  refine ⟨rfl, rfl, rfl, rfl, by cases h <;> decide, by cases h <;> decide⟩
+  refine ⟨rfl, rfl, rfl, rfl, rfl, by cases h <;> decide, by cases h <;> decide⟩
 
 /-- Tegen wie het voortgezette gebruik wordt ingeroepen (art. 4:28). -/
 @[artikel "4:28" 1, artikel "4:28" 2]
@@ -338,25 +339,29 @@ structure Verzorgingsberoep where
   /-- Bij een vermiste: wanneer de beschikking in kracht van gewijsde ging (art. 4:40). -/
   beschikkingGewijsde : Option Dag := none
   gesteld : Option Dag := none
+  /-- Art. 4:31 lid 4: de erflater ontzegde het voorbehoud van vruchtgebruik, en op deze dag is dit goed door een kind opgevraagd. -/
+  naOntzegging : Option Dag := none
+  /-- De kantonrechter hief de plicht om mee te werken op (art. 4:29 lid 1, tweede zin, en 4:33 lid 2 onder a). -/
+  opgeheven : Bool := false
   /-- Wanneer hij verklaarde dat hij het vruchtgebruik wil. -/
   verklaardOp : Option Dag := none
   deriving DecidableEq, Repr
 
 /-- Art. 4:29 lid 2: komt de echtgenoot op deze dag nog een beroep toe? Niet na scheiding van tafel en bed (art. 4:13 lid 6) of als art. 4:32 hem uitsluit; zolang de tijd om te verklaren loopt wel, en na een tijdige verklaring totdat zijn vordering verjaart. -/
-@[artikel "4:29" 2, artikel "4:31" 2, artikel "4:31" 3, artikel "4:32", artikel "4:40"]
+@[artikel "4:29" 2, artikel "4:31" 2, artikel "4:31" 3, artikel "4:31" 4, artikel "4:32", artikel "4:40"]
 def Verzorgingsberoep.mogelijk (v : Verzorgingsberoep) (op : Dag) : Bool :=
-  let begin' := erfrechtBegin v.overleden v.beschikkingGewijsde
-  let uiterlijk := v.recht.verklarenTot begin' v.gesteld
-  v.relatie.echtgenootInTitel3 && !v.scheiding.any (·.sluitUit v.overleden) &&
+  let (uiterlijk, verjaard) := v.recht.dagen (erfrechtBegin v.overleden v.beschikkingGewijsde) v.gesteld v.naOntzegging
+  v.relatie.echtgenootInTitel3 && !v.scheiding.any (·.sluitUit v.overleden) && !v.opgeheven &&
     (match v.verklaardOp with
-      | none => decide (op ≤ uiterlijk)
-      | some d => decide (d ≤ uiterlijk) && decide (op ≤ art4_31_verjaring begin'))
+      | none => uiterlijk.any (op ≤ ·)
+      | some d => uiterlijk.any (d ≤ ·) && decide (op ≤ verjaard))
 
 /-- **De erfgenamen mogen het huis pas verkopen als de weduwe een half jaar heeft gezwegen**; vroeg zij het vruchtgebruik op tijd, dan moeten zij langer wachten. Rekte zij zelf de scheiding of is zij van tafel en bed gescheiden, dan hoeven zij niet te wachten. -/
 theorem art4_29_wachten : let v : Verzorgingsberoep := { recht := .woningEnInboedel, overleden := Datum.nr ⟨2026, 1, 10⟩ }
     art4_29_magBeschikken .erfgenaam (v.mogelijk (Datum.nr ⟨2026, 7, 10⟩)) = false ∧ art4_29_magBeschikken .erfgenaam (v.mogelijk (Datum.nr ⟨2026, 7, 11⟩)) = true ∧
     { v with verklaardOp := some (Datum.nr ⟨2026, 7, 10⟩) }.mogelijk (Datum.nr ⟨2027, 4, 10⟩) = true ∧ { v with verklaardOp := some (Datum.nr ⟨2026, 7, 10⟩) }.mogelijk (Datum.nr ⟨2027, 4, 11⟩) = false ∧
     { v with verklaardOp := some (Datum.nr ⟨2026, 7, 11⟩) }.mogelijk (Datum.nr ⟨2026, 7, 11⟩) = false ∧
+    { v with opgeheven := true }.mogelijk (Datum.nr ⟨2026, 2, 1⟩) = false ∧ { v with naOntzegging := some (Datum.nr ⟨2030, 1, 10⟩) }.mogelijk (Datum.nr ⟨2030, 2, 1⟩) = true ∧
     { v with scheiding := some ⟨Datum.nr ⟨2023, 1, 10⟩, true⟩ }.mogelijk (Datum.nr ⟨2026, 2, 1⟩) = false ∧ { v with relatie := .tafelEnBedGescheiden }.mogelijk (Datum.nr ⟨2026, 2, 1⟩) = false := by decide +kernel
 
 /-- **Bij een vermiste loopt de tijd voor de weduwe pas vanaf de beschikking** (art. 4:40), niet vanaf de dag waarop hij geacht wordt te zijn overleden. -/
@@ -585,14 +590,14 @@ theorem art4_37_helft (b : Boedel) (s : List Nat) : (b.sommenIneens s).sum ≤ b
 theorem art4_37_voorbeeld : ({ goederen := 100000, schulden := [(.vanErflater, 20000), (.legitieme, 30000)] } : Boedel).sommenIneens [30000, 50000] = [15000, 25000] := by decide
 
 /-- Art. 4:37 lid 5: wie de sommen betaalt: eerst het deel waarover niet bij testament is beschikt, dan de makingen. Daarvoor geldt art. 4:87 lid 2, tweede zin: ieder naar evenredigheid, en een making ter voldoening aan een natuurlijke verbintenis pas na de andere (`moreel`).
-Wees het testament een andere volgorde aan, geef dan die groepen in `volgensTestament`. -/
-@[artikel "4:37" 5]
-def art4_37_tenLaste (sommen onbeschikt : Nat) (gewoon moreel : List Nat) (volgensTestament : Option (List (List Nat)) := none) : Nat × List (List Nat) :=
-  (min sommen onbeschikt, verdeelOpbrengst (sommen - onbeschikt) (volgensTestament.getD [gewoon, moreel]))
+Wees het testament een andere volgorde aan, geef dan die groepen in `volgensTestament`. `giften`: die als legaat gelden en als allerlaatste worden ingekort (art. 4:126 lid 1). -/
+@[artikel "4:37" 5, artikel "4:126" 1]
+def art4_37_tenLaste (sommen onbeschikt : Nat) (gewoon moreel : List Nat) (giften : List Nat := []) (volgensTestament : Option (List (List Nat)) := none) : Nat × List (List Nat) :=
+  (min sommen onbeschikt, verdeelOpbrengst (sommen - onbeschikt) (volgensTestament.getD [gewoon, moreel] ++ [giften]))
 
 /-- **Een legaat betaalt pas mee als het niet-verdeelde deel op is**, en wat de erflater moreel verschuldigd was, betaalt als laatste mee. -/
-theorem art4_37_eerstOnbeschikt : art4_37_tenLaste 100 150 [80, 80] [] = (100, [[0, 0], []]) ∧ art4_37_tenLaste 230 150 [80, 80] [] = (150, [[40, 40], []]) ∧ art4_37_tenLaste 80 0 [80] [80] = (0, [[80], [0]]) ∧
-    art4_37_tenLaste 100 0 [80] [80] = (0, [[80], [20]]) ∧ art4_37_tenLaste 80 0 [80] [80] (some [[80, 80]]) = (0, [[40, 40]]) := by decide
+theorem art4_37_eerstOnbeschikt : art4_37_tenLaste 100 150 [80, 80] [] = (100, [[0, 0], [], []]) ∧ art4_37_tenLaste 230 150 [80, 80] [] = (150, [[40, 40], [], []]) ∧ art4_37_tenLaste 80 0 [80] [80] = (0, [[80], [0], []]) ∧
+    art4_37_tenLaste 100 0 [80] [80] = (0, [[80], [20], []]) ∧ art4_37_tenLaste 80 0 [] [80] [80] = (0, [[], [80], [0]]) ∧ art4_37_tenLaste 80 0 [80] [80] [] (some [[80, 80]]) = (0, [[40, 40], []]) := by decide
 
 /-! ## Het bedrijf voortzetten (art. 4:38) -/
 

@@ -402,7 +402,7 @@ def Testamentkennis.opTijd (k : Testamentkennis) (weg : Vernietigingsweg) (op : 
 theorem art4_54_dochter : let k (j : Nat) : Testamentkennis := { dood := some (Datum.nr ⟨j, 5, 1⟩), uitersteWil := some (Datum.nr ⟨j, 5, 1⟩), vernietigingsgrond := some (Datum.nr ⟨j, 5, 1⟩) }
     (k 2024).laatsteDagMetVoorganger (k 2020) = some (Datum.nr ⟨2021, 5, 1⟩) ∧ (k 2024).laatsteDagMetVoorganger {} = some (Datum.nr ⟨2025, 5, 1⟩) := by decide +kernel
 
-/-- **Wie wordt aangesproken op een vervalst testament, kan zich ook na tien jaar nog verweren**, maar zelf naar de rechter gaan kan dan niet meer. -/
+/-- **Wie wordt aangesproken op een testament dat door bedrog tot stand kwam, kan zich ook na tien jaar nog verweren**, maar zelf naar de rechter gaan kan dan niet meer. -/
 theorem art4_54_verweer (k : Testamentkennis) (op d : Dag) (h : k.laatsteDag = some d) (hd : d < op) : k.opTijd .verweer op = true ∧ k.opTijd (.vordering true) op = false ∧ k.opTijd (.verklaring true) op = false := by
   simp [Testamentkennis.opTijd, h, Nat.not_le.2 hd]
 

@@ -425,14 +425,14 @@ theorem art4_18_auto (v : Dag) : let o : Ongedaanmaking := { overleden := Datum.
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by simp [Ongedaanmaking.derdeHoudtRecht, Ongedaanmaking.werktVanaf, Ongedaanmaking.geldig]⟩
 
 /-- Art. 4:18 lid 2, derde zin: betalingen van schulden die de echtgenoot vóór de verklaring deed, worden verrekend. Wat ieder daarvan draagt, de echtgenoot eerst; leeskeuze: naar erfdeel, want na de ongedaanmaking zijn zij gewone deelgenoten (art. 3:172).
-`betalingen`: de dag en het bedrag. -/
+`betalingen`: de dag en het bedrag. `none`: zonder geldige verklaring valt er niets te verrekenen en draagt de echtgenoot alles (art. 4:14 lid 1). -/
 @[artikel "4:18" 2]
-def Ongedaanmaking.verrekening (o : Ongedaanmaking) (betalingen : List (Dag × Nat)) (erfdelen : List Nat) : List Nat :=
-  evenredig ((betalingen.filter fun b => decide (b.1 ≤ o.verklaring)).map (·.2)).sum erfdelen
+def Ongedaanmaking.verrekening (o : Ongedaanmaking) (betalingen : List (Dag × Nat)) (erfdelen : List Nat) : Option (List Nat) :=
+  o.werktVanaf.map fun _ => evenredig ((betalingen.filter fun b => decide (b.1 ≤ o.verklaring)).map (·.2)).sum erfdelen
 
 /-- **Betaalde de weduwe eerst de uitvaart van € 9.000, dan dragen de kinderen na de ongedaanmaking alsnog hun deel.** Wat zij na de verklaring betaalt, valt er niet onder. -/
-theorem art4_18_uitvaart (n : Nat) : let o : Ongedaanmaking := { overleden := 10, verklaring := 60, ingeschreven := 61 }
-    o.verrekening [(20, 9000), (61, n)] [1, 1, 1] = [3000, 3000, 3000] := by simp [Ongedaanmaking.verrekening, evenredig]
+theorem art4_18_uitvaart : let o : Ongedaanmaking := { overleden := Datum.nr ⟨2026, 2, 3⟩, verklaring := Datum.nr ⟨2026, 4, 1⟩, ingeschreven := Datum.nr ⟨2026, 4, 2⟩ }
+    o.verrekening [(Datum.nr ⟨2026, 2, 10⟩, 9000), (Datum.nr ⟨2026, 4, 2⟩, 500)] [1, 1, 1] = some [3000, 3000, 3000] ∧ { o with notarieel := false }.verrekening [(Datum.nr ⟨2026, 2, 10⟩, 9000)] [1, 1, 1] = none := by decide +kernel
 
 /-- Tekenen en inschrijven mag op dezelfde dag, maar niet in de omgekeerde volgorde. -/
 theorem art4_18_zelfdeDag : let o : Ongedaanmaking := { overleden := Datum.nr ⟨2026, 2, 3⟩, verklaring := Datum.nr ⟨2026, 4, 1⟩, ingeschreven := Datum.nr ⟨2026, 4, 1⟩ }

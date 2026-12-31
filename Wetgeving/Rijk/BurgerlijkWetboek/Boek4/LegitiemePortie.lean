@@ -102,8 +102,8 @@ def Giftvorm.ontoereikend : Giftvorm → Nat
 @[artikel "4:69" 1]
 inductive Giftkarakter where
   | gewoon
-  /-- a: aan iemand voor wiens onderhoud de erflater moreel moest zorgen. `uitvloeisel`: het bedrag dat daaruit voortvloeit; `passendBijMiddelen`: in overeenstemming met zijn inkomen en vermogen. -/
-  | morelePlicht (uitvloeisel : Nat) (passendBijMiddelen : Bool)
+  /-- a: aan iemand voor wiens onderhoud de erflater moreel moest zorgen. `uitvloeisel`: het bedrag dat daaruit voortvloeit; `passendBijMiddelen`: het bedrag dat in overeenstemming was met zijn inkomen en vermogen. -/
+  | morelePlicht (uitvloeisel passendBijMiddelen : Nat)
   /-- b: een gebruikelijke gift; `bovenmatig`: het bedrag dat te veel was. -/
   | gebruikelijk (bovenmatig : Nat)
   deriving DecidableEq, Repr
@@ -112,7 +112,7 @@ inductive Giftkarakter where
 @[artikel "4:69" 1]
 def Giftkarakter.geenGift (waarde : Nat) : Giftkarakter → Nat
   | .gewoon => 0
-  | .morelePlicht u passend => if passend then min waarde u else 0
+  | .morelePlicht u passend => min waarde (min u passend)
   | .gebruikelijk teVeel => waarde - teVeel
 
 /-- Een gift van de erflater, met wat art. 4:7, 4:67, 4:68 en 4:69 ervan willen weten. -/
@@ -135,16 +135,18 @@ structure Gift where
   alsLegaat : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 4:67 onder c: is het een voordeel dat pas na het overlijden ten volle wordt genoten? Leeskeuze: ook een huis tegen een woonrecht voor het leven, en een prestatie die bij het overlijden nog moest worden verricht; anders zou art. 4:66 lid 2 die laatste waarderen zonder dat zij ooit meetelt. -/
+/-- Art. 4:67 onder c: is het een voordeel dat pas na het overlijden ten volle wordt genoten? Leeskeuze: ook een huis tegen een woonrecht voor het leven, en een prestatie die bij het overlijden nog moest worden verricht; die laatste noemt art. 4:66 lid 2 in één adem met de andere. -/
 @[artikel "4:67"]
 def Giftvorm.naDeDood : Giftvorm → Bool
   | .genotNaOverlijden _ | .verzekering _ | .nietVerricht .. => true
   | .tegenRechtOpLeven _ _ genot => decide (0 < genot)
   | .gewoon _ => false
 
-/-- Art. 4:66, 4:68 en 4:69: de waarde die in deze afdeling als gift telt. De uitzondering voor passende en gebruikelijke giften geldt niet voor giften waaruit een schuld onder i ontstond (art. 4:69 lid 2). -/
+/-- Art. 4:66, 4:68 en 4:69: de waarde die in deze afdeling als gift telt. Verrijkte de gift de echtgenoot maar voor een deel, dan geldt art. 4:69 naar evenredigheid voor dat deel. De uitzondering voor passende en gebruikelijke giften geldt niet voor giften waaruit een schuld onder i ontstond (art. 4:69 lid 2). -/
 @[artikel "4:66" 1, artikel "4:68", artikel "4:69" 1, artikel "4:69" 2]
-def Gift.waarde (g : Gift) : Nat := g.vorm.waarde - g.zonderVerrijking - if g.alsLegaat then 0 else g.karakter.geenGift g.vorm.waarde
+def Gift.waarde (g : Gift) : Nat :=
+  let verrijking := g.vorm.waarde - g.zonderVerrijking
+  verrijking - if g.alsLegaat then 0 else g.karakter.geenGift g.vorm.waarde * verrijking / g.vorm.waarde
 
 /-- Art. 4:67: hoort de gift bij een van de groepen die bij de legitieme meetellen? -/
 @[artikel "4:67"]
@@ -155,11 +157,15 @@ def Gift.inAanmerking (g : Gift) (overleden : Dag) : Bool :=
 theorem art4_67_vijfJaar : let g : Gift := { vorm := .gewoon 50000, prestatie := Datum.nr ⟨2020, 4, 1⟩ }
     g.inAanmerking (Datum.nr ⟨2025, 4, 1⟩) = true ∧ g.inAanmerking (Datum.nr ⟨2025, 4, 2⟩) = false ∧ { g with aanLegitimaireTak := true }.inAanmerking (Datum.nr ⟨2060, 1, 1⟩) = true := by decide +kernel
 
-/-- **Verjaardagscadeaus tellen nooit mee, hoe kort voor het overlijden ook, maar wat bovenmatig was wel**: van een cadeau van € 1.000 waar € 200 gewoon was, telt € 800. Dat geldt ook voor onderhoud uit een morele plicht, tenzij hij het zich niet kon veroorloven. -/
+/-- **Verjaardagscadeaus tellen nooit mee, hoe kort voor het overlijden ook, maar wat bovenmatig was wel**: van een cadeau van € 1.000 waar € 200 gewoon was, telt € 800. Dat geldt ook voor onderhoud uit een morele plicht, voor zover hij het zich kon veroorloven. -/
 theorem art4_69_verjaardag (g : Gift) (hl : g.alsLegaat = false) : { g with karakter := .gebruikelijk 0 }.waarde = 0 ∧
-    ({ vorm := .gewoon 1000, prestatie := 0, karakter := .gebruikelijk 800 } : Gift).waarde = 800 ∧ ({ vorm := .gewoon 1000, prestatie := 0, karakter := .morelePlicht 700 true } : Gift).waarde = 300 ∧
-    ({ vorm := .gewoon 1000, prestatie := 0, karakter := .morelePlicht 700 false } : Gift).waarde = 1000 ∧ ({ vorm := .gewoon 1000, prestatie := 0, karakter := .gebruikelijk 0, alsLegaat := true } : Gift).waarde = 1000 := by
-  refine ⟨by simp [Gift.waarde, Giftkarakter.geenGift, hl], by decide, by decide, by decide, by decide⟩
+    ({ vorm := .gewoon 1000, prestatie := 0, karakter := .gebruikelijk 800 } : Gift).waarde = 800 ∧ ({ vorm := .gewoon 1000, prestatie := 0, karakter := .morelePlicht 700 900 } : Gift).waarde = 300 ∧
+    ({ vorm := .gewoon 1000, prestatie := 0, karakter := .morelePlicht 700 400 } : Gift).waarde = 600 ∧ ({ vorm := .gewoon 1000, prestatie := 0, zonderVerrijking := 600, karakter := .gebruikelijk 400 } : Gift).waarde = 160 ∧ ({ vorm := .gewoon 1000, prestatie := 0, karakter := .gebruikelijk 0, alsLegaat := true } : Gift).waarde = 1000 := by
+  refine ⟨?_, by decide, by decide, by decide, by decide, by decide⟩
+  simp only [Gift.waarde, Giftkarakter.geenGift, hl, Nat.sub_zero, Bool.false_eq_true, ite_false]
+  rcases Nat.eq_zero_or_pos g.vorm.waarde with h | h
+  · simp [h]
+  · rw [Nat.mul_div_cancel_left _ h]; exact Nat.sub_self _
 
 /-- **Wie zijn vrouw geld geeft dat toch al van hen samen was, geeft niets weg**; verrijkte het haar voor twee vijfde, dan telt dat deel. -/
 theorem art4_68_echtgenoot (w : Nat) (d : Dag) : ({ vorm := .gewoon w, prestatie := d, zonderVerrijking := w } : Gift).waarde = 0 ∧ ({ vorm := .gewoon 100000, prestatie := d, zonderVerrijking := 60000 } : Gift).waarde = 40000 := by
@@ -371,7 +377,7 @@ structure Bewindgeschil where
   geldGevraagdOp : Option Dag := none
   deriving DecidableEq, Repr
 
-/-- Art. 4:75 lid 2 en 3: wat het geschil oplevert. Betwisten kan alleen wie heeft aanvaard, binnen drie maanden na het overlijden; het geld moet hij daarna nog vragen, binnen een maand nadat de uitspraak in kracht van gewijsde is gegaan. Die maand kan niet worden verlengd (art. 4:77). -/
+/-- Art. 4:75 lid 2 en 3: wat het geschil oplevert. Betwisten kan alleen wie heeft aanvaard, binnen drie maanden na het overlijden; het geld moet hij daarna nog vragen, binnen een maand nadat de uitspraak in kracht van gewijsde is gegaan. Die maand kan niet worden verlengd (art. 4:77). Leeskeuze: dat de rechter te zware regels wijzigt of ten dele opheft (lid 2, tweede zin), is niet aan de drie maanden gebonden; wie de grond niet betwist, kan nog steeds klagen over de regels. -/
 @[artikel "4:75" 2, artikel "4:75" 3, artikel "4:77"]
 def Bewindgeschil.gevolg (g : Bewindgeschil) (overleden : Dag) (verlengdTot : Option Dag := none) : Grondgevolg := match g.oordeel with
   | .bewezen teZwaar => if g.aanvaard && teZwaar then .rechterWijzigt else .blijftZo

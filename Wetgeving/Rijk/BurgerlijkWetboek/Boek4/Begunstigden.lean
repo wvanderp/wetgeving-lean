@@ -67,7 +67,7 @@ vereist BurgerlijkWetboek art "2:334s" lid 2 voor Rechtsopvolging.verdeling omda
 theorem art4_56_asiel (vs : List (String × Nat)) : (Rechtsopvolging.fusie "Dierenhulp").verdeling 900 = [("Dierenhulp", 900)] ∧ (Rechtsopvolging.splitsing (some "Honden") vs).verdeling 900 = [("Honden", 900)] ∧
     (Rechtsopvolging.splitsing none [("Honden", 20), ("Katten", 10)]).verdeling 900 = [("Honden", 600), ("Katten", 300)] := ⟨rfl, rfl, by decide⟩
 
-/-- Wie bevoordeeld is, en hoe het hem vergaan is (art. 4:56). -/
+/-- Wie bevoordeeld is, en hoe het hem vergaan is (art. 4:56). `naEerste`, `inPlaatsVanTweede` en `verwachterVanOverschot` zijn voor wie bij het overlijden nog niet bestond; wie toen al leefde, valt onder `mens`, ook als hij pas na een ander aan de beurt komt. -/
 @[artikel "4:56" 1, artikel "4:56" 2, artikel "4:56" 3, artikel "4:56" 4]
 inductive Bevoordeelde where
   /-- Een mens: hij leeft of is verwekt bij het openvallen (art. 1:2 en 4:9). -/

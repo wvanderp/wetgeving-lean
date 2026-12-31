@@ -113,8 +113,8 @@ theorem art4_184_uitgekeerd : art4_184_verhaal 50000 10000 15000 { keuze := some
 @[artikel "4:14" 4, artikel "4:184" 2]
 def art4_14_lid4_uitEigenVermogen (schulden baten : Nat) (echtgenoot : Erfgenaamgedrag) : Nat := if echtgenoot.metEigenVermogen then (art4_14_draagplicht schulden).1 - baten else 0
 
-/-- **Laat vader meer schulden dan bezit na, dan legt moeder alleen bij als zij zuiver aanvaardde**; de kinderen dragen onderling hoe dan ook niets. -/
-theorem art4_14_lid4_tekort : art4_14_lid4_uitEigenVermogen 50000 30000 { keuze := some .beneficiair } = 0 ∧ art4_14_lid4_uitEigenVermogen 50000 30000 { keuze := some .zuiver } = 20000 ∧ (art4_14_draagplicht 50000).2 = 0 := by decide
+/-- **Laat vader meer schulden dan bezit na, dan legt moeder bij als zij zuiver aanvaardde, of beneficiair aanvaardde maar spullen wegmaakte**; anders niet. De kinderen dragen onderling hoe dan ook niets. -/
+theorem art4_14_lid4_tekort : art4_14_lid4_uitEigenVermogen 50000 30000 { keuze := some .beneficiair } = 0 ∧ art4_14_lid4_uitEigenVermogen 50000 30000 { keuze := some .beneficiair, goederenOnttrokken := true } = 20000 ∧ art4_14_lid4_uitEigenVermogen 50000 30000 { keuze := some .zuiver } = 20000 ∧ (art4_14_draagplicht 50000).2 = 0 := by decide
 
 /-! ## De eerste drie maanden (art. 4:185) -/
 

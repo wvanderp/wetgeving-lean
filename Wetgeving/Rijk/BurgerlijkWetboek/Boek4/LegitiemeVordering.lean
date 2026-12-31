@@ -119,11 +119,13 @@ def Legitiemeopeisbaarheid.opeisbaar (o : Legitiemeopeisbaarheid) (op : Dag) : B
   let overleden := l.overleden.any (· ≤ op)
   let uitstel82 := o.voorwaarde82.any (·.uitstelMogelijk)
   let na83 := o.omstandigheid83.any fun d => d.any (· ≤ op)
+  let naar13 := vanaf && (overleden || l.insolvent op)
   if o.vruchtgebruikMogelijkTot.any (op ≤ ·) then false
-  else if o.opLegaatAanAnder then zesMaanden
+  else if o.opLegaatAanAnder then
+    if o.verdeeldNaar13 then (if o.vruchtgebruikBestaat then vanaf && l.insolvent op else zesMaanden || naar13) else zesMaanden
   else if uitstel82 then vanaf && (overleden || na83)
   else if o.vruchtgebruikBestaat then vanaf && l.insolvent op
-  else if o.verdeeldNaar13 then vanaf && (overleden || l.insolvent op || na83)
+  else if o.verdeeldNaar13 then naar13 || (vanaf && na83)
   else if o.omstandigheid83.isSome then vanaf && (overleden || na83)
   else zesMaanden
 
@@ -134,6 +136,12 @@ vereist Faillissementswet art "358" lid 1 voor Legitiemeopeisbaarheid.opeisbaar 
 theorem art4_81_wachten (b op : Dag) : ({ begin' := b, verdeeldNaar13 := true } : Legitiemeopeisbaarheid).opeisbaar op = false ∧ ({ begin' := b, voorwaarde82 := some .echtgenoot } : Legitiemeopeisbaarheid).opeisbaar op = false ∧
     ({ begin' := b } : Legitiemeopeisbaarheid).opeisbaar op = decide (maandenLater b 6 < op) := by
   simp [Legitiemeopeisbaarheid.opeisbaar, Langstlevende.insolvent, Langstlevende.inSanering, Uitstelgerechtigde.uitstelMogelijk]
+
+/-- **Voor het deel dat op een legaat aan een vriend drukt, gaat de weduwe na een faillissement nog vóór het half jaar om betalen**: lid 2, slot, zegt alleen dat het niet later wordt. Heeft zij vruchtgebruik van dat goed, dan geldt lid 4 en moet het kind wel wachten. -/
+theorem art4_81_legaatEerder : let b := Datum.nr ⟨2026, 1, 10⟩
+    let o : Legitiemeopeisbaarheid := { begin' := b, verdeeldNaar13 := true, opLegaatAanAnder := true, langstlevende := { failliet := some (Datum.nr ⟨2026, 3, 10⟩) } }
+    o.opeisbaar (Datum.nr ⟨2026, 3, 10⟩) = true ∧ o.opeisbaar (Datum.nr ⟨2026, 3, 9⟩) = false ∧ { o with langstlevende := {}, vruchtgebruikBestaat := true }.opeisbaar (Datum.nr ⟨2027, 1, 1⟩) = false ∧
+    { o with langstlevende := {} }.opeisbaar (Datum.nr ⟨2026, 7, 11⟩) = true := by decide +kernel
 
 /-- **Staat een deel van de vordering tegenover een legaat aan een vriend, dan hoeft het kind daarvoor niet op moeders dood te wachten.** -/
 theorem art4_81_legaatAanVriend (b op : Dag) (h : maandenLater b 6 < op) : ({ begin' := b, verdeeldNaar13 := true, opLegaatAanAnder := true } : Legitiemeopeisbaarheid).opeisbaar op = true ∧ ({ begin' := b, verdeeldNaar13 := true } : Legitiemeopeisbaarheid).opeisbaar op = false := by
@@ -209,6 +217,11 @@ structure Medelegitimaris where
   portie : Nat
   /-- Wat hem uit de nalatenschap toekomt en zijn portie niet te boven gaat. -/
   toekomend : Nat
+  /-- Wat hij daarnaast al had, zoals een gift die van zijn portie afgaat. -/
+  hadAl : Nat := 0
+  /-- De volle portie van wie zijn legitieme vraagt, en wat die al had voordat zijn vordering is berekend. -/
+  portieEiser : Nat
+  eiserHadAl : Nat := 0
   deriving DecidableEq, Repr
 
 /-- Waaruit de legitieme wordt betaald (art. 4:87 lid 1–3 en 7). -/
@@ -224,7 +237,7 @@ structure Inkortingslagen where
   natuurlijkeVerbintenissen : List Nat := []
   /-- Art. 4:126 lid 1, tweede zin: giften die als legaat gelden en als laatste worden ingekort. -/
   giftenAlsLegaat : List Nat := []
-  /-- Lid 2: uit de uiterste wil volgt een andere volgorde voor de makingen; dan deze groepen in plaats van de drie hierboven. -/
+  /-- Lid 2: uit de uiterste wil volgt een andere volgorde voor de makingen; dan deze groepen in plaats van `makingen` en `natuurlijkeVerbintenissen`. De giften blijven het laatst: daarvan kan alleen bij de gift zelf worden afgeweken. -/
   volgensTestament : Option (List (List Nat)) := none
   /-- Lid 3: een andere legitimaris. -/
   medelegitimaris : Option Medelegitimaris := none
@@ -241,7 +254,7 @@ def art4_87_lid3 (beschikbaar portie andereLegitieme : Nat) : List Nat := verdee
 /-- De lagen waar niets bijzonders voor geldt, in volgorde. -/
 @[artikel "4:87" 1, artikel "4:87" 2, artikel "4:126" 1]
 def Inkortingslagen.groepen (l : Inkortingslagen) : List (List Nat) :=
-  [l.aanAfstammelingVanHem] :: [l.onbeschikt] :: l.volgensTestament.getD [l.makingen, l.natuurlijkeVerbintenissen, l.giftenAlsLegaat]
+  [l.aanAfstammelingVanHem] :: [l.onbeschikt] :: (l.volgensTestament.getD [l.makingen, l.natuurlijkeVerbintenissen] ++ [l.giftenAlsLegaat])
 
 /-- Art. 4:87 lid 1–3: hoeveel elke laag bijdraagt aan de schuld aan de legitimaris (of de legitimarissen samen). Dezelfde rekenwijze als bij rangen van schuldeisers (art. 3:277), maar nu met wat ieder kan missen. -/
 @[artikel "4:87" 1, artikel "4:87" 2, artikel "4:126" 1]
@@ -251,19 +264,23 @@ def Inkortingslagen.inkorten (l : Inkortingslagen) (schuld : Nat) : List (List N
 @[artikel "4:87" 3]
 def Inkortingslagen.vanMedelegitimaris (l : Inkortingslagen) (schuld : Nat) : Nat :=
   let rest := schuld - ((l.inkorten schuld).map List.sum).sum
-  l.medelegitimaris.elim 0 fun m => min rest (m.toekomend - (art4_87_lid3 (schuld - rest + m.toekomend) schuld m.portie).getD 1 0)
+  l.medelegitimaris.elim 0 fun m => min rest (m.hadAl + m.toekomend - (art4_87_lid3 (m.eiserHadAl + (schuld - rest) + m.hadAl + m.toekomend) m.portieEiser m.portie).getD 1 0)
 
 /-- **De kinderen van de onterfde zoon betalen hun eigen vader als eersten**, daarna de rest van de erfgenamen, dan wie iets in het testament kreeg, een legaat uit morele plicht pas daarna, en een onherroepelijke schenking op papier het laatst. Het testament kan de volgorde van de makingen veranderen. -/
 theorem art4_87_volgorde : let l : Inkortingslagen := { aanAfstammelingVanHem := 20, onbeschikt := 30, makingen := [40, 60], natuurlijkeVerbintenissen := [25], giftenAlsLegaat := [50] }
     l.inkorten 15 = [[15], [0], [0, 0], [0], [0]] ∧ l.inkorten 100 = [[20], [30], [20, 30], [0], [0]] ∧ l.inkorten 160 = [[20], [30], [40, 60], [10], [0]] ∧ l.inkorten 180 = [[20], [30], [40, 60], [25], [5]] ∧
-    { l with volgensTestament := some [[60], [40, 25, 50]] }.inkorten 100 = [[20], [30], [50], [0, 0, 0]] := by decide
+    { l with volgensTestament := some [[60], [40, 25]] }.inkorten 100 = [[20], [30], [50], [0, 0], [0]] ∧ { l with volgensTestament := some [[60], [40, 25]] }.inkorten 185 = [[20], [30], [60], [40, 25], [10]] := by decide
 
 /-- **Een last om € 40 aan een goed doel te geven, levert mee in; de last om de kat te verzorgen niet.** -/
 theorem art4_87_lid7_last (l : Inkortingslagen) (w s : Nat) : (l.metLast w false).inkorten s = l.inkorten s ∧ (({ makingen := [60] } : Inkortingslagen).metLast 40 true).inkorten 50 = [[0], [0], [20, 30], [], []] := ⟨rfl, by decide⟩
 
 /-- **Erft de broer alles en is dat € 100, terwijl beiden een portie van € 60 hebben, dan eindigen zij ieder op € 50**: eerst gaat af wat hij boven zijn portie had, en dan nog zoveel dat zij gelijk staan. -/
-theorem art4_87_tweeKinderen : let l : Inkortingslagen := { makingen := [40], medelegitimaris := some { portie := 60, toekomend := 60 } }
+theorem art4_87_tweeKinderen : let l : Inkortingslagen := { makingen := [40], medelegitimaris := some { portie := 60, toekomend := 60, portieEiser := 60 } }
     ((l.inkorten 60).map List.sum).sum = 40 ∧ l.vanMedelegitimaris 60 = 10 ∧ l.vanMedelegitimaris 40 = 0 := by decide
+
+/-- **Had de eiser bij leven al € 30 gekregen, dan telt dat mee voor het gelijke deel**: hij krijgt er € 15 bij, en beiden eindigen op € 45 van hun € 60. -/
+theorem art4_87_hadAl : let l : Inkortingslagen := { medelegitimaris := some { portie := 60, toekomend := 60, portieEiser := 60, eiserHadAl := 30 } }
+    l.vanMedelegitimaris 30 = 15 := by decide
 
 /-- Er wordt nooit meer ingekort dan de legitimaris te vorderen heeft. -/
 theorem art4_87_nietMeer (l : Inkortingslagen) (s : Nat) : ((l.inkorten s).map List.sum).sum + l.vanMedelegitimaris s ≤ s := by

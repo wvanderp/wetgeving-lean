@@ -75,7 +75,7 @@ structure Doodsschenking where
 @[artikel "7:177" 1]
 def Doodsschenking.blijftBestaan (s : Doodsschenking) : Bool := s.alUitgevoerd || (s.persoonlijk && match s.akte with
   | .notarieel => true
-  | .onderhands h g o => (s.inhoud == .klerenOfSieraden || s.inhoud == .inboedelOfBoeken) && s.inhoud.geldig h g o
+  | .onderhands h g o => (s.inhoud == .klerenOfSieraden || s.inhoud == .inboedelOfBoeken) && ({ geheelMetDeHand := h, gedagtekend := g, ondertekend := o } : Codicil).geldigheid s.inhoud == .geldig
   | .geen => false)
 
 /-- **"Als ik dood ben krijg jij mijn auto" op een briefje is niets waard; de ring wel.** Wat zo blijft bestaan, geldt voor de legitieme en de schulden als legaat (art. 4:126); wat al is gegeven niet. -/
@@ -174,12 +174,12 @@ theorem art7_179_sterft : ({} : Schenkingsaanbod).vervalt = true ∧ art6_221_aa
 
 /-- Art. 7:180: het lot van een schenking onder ontbindende voorwaarde met een aansluitende onder opschortende voorwaarde: de dertig jaar van art. 4:140 lid 1, behalve als het geschonkene bij de dood van de eerste begiftigde of eerder naar een ander gaat die dat beleeft (art. 4:141). Leeskeuze: de dertig jaar tellen vanaf het overlijden van de schenker. -/
 @[artikel "7:180"]
-def art7_180_lot (soort : Voorwaarde) (schenkerOverleden : Dag) (naarVerwachterDieBeleeft : Bool) (op : Dag) : Voorwaardelot := ({ soort := soort, overleden := schenkerOverleden, tweetraps := naarVerwachterDieBeleeft } : Langlopendevoorwaarde).lot op
+def art7_180_lot (soort : Voorwaarde) (schenkerOverleden : Dag) (naarVerwachterDieBeleeft : Bool) (op : Dag) : Voorwaardelot := ({ soort := soort, overleden := schenkerOverleden, tweetraps := if naarVerwachterDieBeleeft then some {} else none } : Langlopendevoorwaarde).lot op
 
 /-- **"Eerst voor mijn dochter, na haar dood voor mijn kleinkind" blijft ook na dertig jaar gelden**; elke andere voorwaarde houdt dan op. -/
 theorem art7_180_tweetraps (s : Voorwaarde) (d op : Dag) : art7_180_lot s d true op = .loopt ∧ art7_180_lot .opschortend (Datum.nr ⟨1996, 3, 1⟩) false (Datum.nr ⟨2026, 3, 1⟩) = .beschikkingVervalt ∧ art7_180_lot .ontbindend (Datum.nr ⟨1996, 3, 1⟩) false (Datum.nr ⟨2026, 3, 1⟩) = .voorwaardeVervalt ∧
     art7_180_lot .ontbindend (Datum.nr ⟨1996, 3, 1⟩) false (Datum.nr ⟨2026, 2, 28⟩) = .loopt := by
-  refine ⟨by simp [art7_180_lot, Langlopendevoorwaarde.lot], by decide +kernel, by decide +kernel, by decide +kernel⟩
+  refine ⟨by simp [art7_180_lot, Langlopendevoorwaarde.lot, Tweetrapsmaking.valtOnder141], by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 /-- Art. 7:181: kan deze persoon een aanbod aannemen dat na de dood van de schenker is blijven gelden? Alleen wie toen bestond, met dezelfde drie uitzonderingen als bij een testament (art. 4:56): latere afstammelingen en wie het onverteerde krijgt. -/
 @[artikel "7:181" 1, artikel "7:181" 2]
