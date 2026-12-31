@@ -323,7 +323,7 @@ De schakelbepalingen 3:15, 3:15c, 3:59, 3:79 en 3:326 staan samen in `Schakelbep
 - **3:76 lid 1 onder a**: een bekendmaking volgens 3:75 lid 2 valt hieronder.
 - **3:78**: noemt 3:76 en 3:77 niet. Bij een andere vertegenwoordiger werkt het einde dus tegenover iedereen, behalve wie 3:36 beschermt; 3:75 lid 2 neemt ook dat beroep weg. Andere lezing: de titel zwijgt.
 - **3:83 lid 3**: alleen een afspraak wijkt; de wet of de aard van het recht kan een handelsvordering nog onoverdraagbaar maken.
-- **3:86 lid 3**: de drie jaar lopen tot en met dezelfde datum als de diefstal.
+- **3:86 lid 3**: de drie jaar lopen tot en met dezelfde datum als de diefstal; die dag zelf telt dus niet mee.
 - **3:94 lid 5 en 3:239 lid 5**: een mondelinge mededeling heeft bij een handelsvordering geen gevolg (3:39). Andere lezing: het is een ordevoorschrift.
 - **3:99**: voor een beperkt recht of aandeel telt het goed waar het op rust.
 - **3:178 lid 3 en 5**: van een te lange uitsluiting van verdeling blijft het toegestane deel over. Andere lezing: zij is helemaal nietig.
@@ -335,13 +335,20 @@ De schakelbepalingen 3:15, 3:15c, 3:59, 3:79 en 3:326 staan samen in `Schakelbep
 - **3:292**: het retentierecht heeft dezelfde rang als kosten tot behoud (3:284). De wet regelt die samenloop niet.
 - **3:305a lid 2 onder a**: of niet-uitvoerende bestuurders als toezichthoudend orgaan tellen, is invoer. De toelichting (Kamerstukken II 36 638, nr. 3) zegt dat de bestaande praktijk kan doorgaan.
 - **3:305a lid 6**: representativiteit en de eis over de financier blijven ook in het lichte regime gelden.
+- **3:310 lid 4**: de dag van overlijden telt nog mee.
+- **3:310b lid 1 en 3:310c lid 2**: bezitsverlies op de dag van de aanwijzing telt als erna; kerkelijk bezit op een inventaris hoeft geen openbare collectie te zijn.
+- **3:314 lid 2**: het vroegste van de twee beginpunten telt.
+- **3:316 lid 2**: een nieuwe eis van vóór het einde van het eerste geding telt niet.
 - **3:310 lid 2**: "de laatste daardoor veroorzaakte bodembeweging" is de laatste van de hele gaswinning, ook als die dit huis niet raakte.
+- **3:323 lid 3**: de twintig jaar gelden alleen als de hypotheek er was voordat de verjaring, met stuiting en verlenging, was voltooid.
+- **3:324 lid 2 en 4**: na een aantasting blijft de verjaring van de hoofdveroordeling de grens, tenzij die dan al voorbij is en de bijkomende veroordeling voor het geding door eigen stuiting of verlenging al langer liep.
+- **3:324 lid 3**: een bedrag dat pas na de uitspraak vervalt, verjaart vanaf die vervaldag. De tekst zegt dat niet.
 - **3:319 lid 2**: de "oorspronkelijke" termijn is de korte. Dat maakt alleen bij 3:310a verschil.
 - **8:93 Awb met 3:310**: ook de twintig jaar beginnen pas als het besluit is vernietigd.
-- "Binnen" of "na verloop van" een aantal jaren loopt tot en met dezelfde datum. Bedragen zijn hele centen, naar beneden afgerond.
+- "Binnen" of "na verloop van" een aantal jaren loopt tot en met dezelfde datum. Begint de termijn na 28 februari op 1 maart, dan telt een schrikkeldag aan het einde mee (`termijnEinde`). Een termijn van zes maanden (3:316 lid 2, 3:317 lid 2 en 3:320) loopt tot dezelfde datum zes maanden later. Bedragen zijn hele centen, naar beneden afgerond.
 
 Vereenvoudigd: "gemakkelijk, rechtstreeks en permanent toegankelijk" (3:15d) is één feit; bij 3:15j horen eiser en boekhouding bij dezelfde nalatenschap, gemeenschap of vennootschap; wat een feit van 3:17 inhoudt voor 3:24 lid 2 en 3, geeft de
-gebruiker op. Of een deel onverbrekelijk verband houdt (3:41), is één gegeven per deel; "voor zover" in 3:74 lid 1 geldt per handeling; "geheel of ten dele" (3:53 lid 2) staat alleen in de docstring; niet meedelen (3:51 lid 3) heeft geen gevolg voor het verweer.
+gebruiker op. Of een deel onverbrekelijk verband houdt (3:41), is één gegeven per deel; "voor zover" in 3:74 lid 1 geldt per handeling; "geheel of ten dele" (3:53 lid 2) staat alleen in de docstring; niet meedelen (3:51 lid 3) heeft geen gevolg voor het verweer. Hoger beroep en cassatie samen tellen bij 3:324 lid 2 als één geding.
 
 Het overgangsrecht (Overgangswet nieuw Burgerlijk Wetboek), ook dat bij 3:310 lid 5, is niet uitgewerkt, behalve art. 85a bij 3:83 lid 3. Voorrechten uit andere wetten, zoals dat van de fiscus, staan niet in de rangorde.
 
@@ -370,8 +377,9 @@ Vanaf 31 december 2026: elk lid, door een lezer die de regels niet schreef. De h
 
 | 3:32–3:48, 3:57–3:59 | 45 | 12 | een grap waarvan de ander wist, bond toch (3:35); een ongevraagde bode bond de afzender (3:37 lid 4); de kring van een bestuurder werd vanaf de verkeerde kant gezien (3:46); een termijn van een dag was genoeg (3:57) |
 | 3:49–3:56, 3:60–3:79 | 54 | 11 | een voorstel van de wederpartij redde ook een bedreiging (3:54); de termijn wachtte op ouders die niets meer te zeggen hadden (3:52); een gedeeltelijke bekrachtiging was niet te weigeren zonder termijn (3:69 lid 4) |
+| 3:306–3:326 | 50 | 14 | een termijn die na 28 februari begon, kon een dag te vroeg eindigen; de dood van de dader werkte terug (3:310 lid 4); een lopend rechtsmiddel hield de verjaring van het vonnis niet tegen (3:324 lid 2) |
 
-In 3:1–3:79 kregen ook 41 leden of zinnen zonder regel er een, zoals 3:12, 3:18, 3:27 lid 1, 3:48, 3:66 lid 2 en 3:78. De tweede lezing vond nog tien fouten, waarvan enkele door het herstel zelf; de derde alleen nog in een stelling of toelichting.
+In 3:1–3:79 en 3:306–3:326 kregen ook 43 leden of zinnen zonder regel er een, zoals 3:12, 3:18, 3:27 lid 1, 3:48, 3:66 lid 2 en 3:78. De tweede lezing vond nog vijftien fouten, waarvan enkele door het herstel zelf; de derde nog twee, in 3:324, en enkele in een stelling of toelichting.
 
 Breekproef met alle veranderingen die `tools/breek.py` kent:
 
@@ -386,6 +394,8 @@ Breekproef met alle veranderingen die `tools/breek.py` kent:
 | `Pauliana.lean` | 67 | 1 | 0 |
 | `Vernietiging.lean` | 57 | 2 | 0 |
 | `Volmacht.lean` | 122 | 0 | 0 |
+| `Verjaring.lean` | 111 | 6 | 4 |
+| `VerjaringStrafbaarFeit.lean` | 1 | 0 | 0 |
 
 Wat overblijft, maakt geen verschil voor de uitkomst: een einddag die er altijd is, een geval dat de voorwaarde ernaast al uitsluit, en het gewicht van een rang waarvan alleen de volgorde telt. Dat is een oordeel, geen bewijs.
 
