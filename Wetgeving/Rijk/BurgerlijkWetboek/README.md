@@ -310,8 +310,18 @@ De schakelbepalingen 3:15, 3:15c, 3:59, 3:79 en 3:326 staan samen in `Schakelbep
 - **3:21 lid 2**: twee hypotheken van verschillende houders gelden als onverenigbare rechten.
 - **3:29 lid 3 en 5:32 lid 4**: de ruimere verzettermijn geldt alleen bij betekening aan een ingeschreven verweerder. Is een bevel van de rechter over de betekening niet nageleefd, dan geldt gewoon art. 143 Rv.
 - **3:37 lid 3**: komt een verklaring door toedoen van de ontvanger niet of te laat aan, dan werkt zij vanaf de dag waarop zij anders was aangekomen.
-- **3:46**: "tot in de derde graad" is tot en met de derde graad.
-- **3:52 lid 1 onder a**: hoorde de wettelijke vertegenwoordiger niets, dan loopt de termijn vanaf het einde van de onbekwaamheid. De stoornis van 3:34 valt onder d.
+- **3:37 lid 5**: kwam de verklaring door toedoen van de ontvanger nooit aan, dan moet de intrekking er zijn op de dag waarop zij was aangekomen. Andere lezing: elke intrekking is dan op tijd.
+- **3:45 lid 3 en 4**: eerst gaat eraf waarvoor de begiftigde niet meer is gebaat, daarna is het tekort van de schuldeiser de grens.
+- **3:46**: "tot in de derde graad" is tot en met de derde graad. Dezelfde datum een jaar eerder valt nog binnen het jaar; wie precies een jaar geleden aftrad, telt niet meer mee (lid 4). De gelijkstelling van lid 5 geldt voor een keten van elke lengte.
+- **3:46 lid 1 onder 5° d**: de persoon moet in beide rechtspersonen zelf deelnemen; één aandeel is genoeg als hij met zijn kring de helft haalt.
+- **3:52 lid 1 onder a**: hoorde de wettelijke vertegenwoordiger niets, dan loopt de termijn vanaf het einde van de onbekwaamheid. Hoort hij het pas na dat einde, dan telt ook dat einde. De stoornis van 3:34 valt onder d.
+- **3:55**: bevestigen kan later op de dag waarop de verjaring begint. Wie binnen de termijn van lid 2 voor bevestiging kiest, bevestigt volgens lid 1; een eerdere vernietiging blijft staan.
+- **3:58 lid 3**: "inmiddels" is na de handeling en vóór de bekrachtiging; op die dagen zelf is de volgorde invoer.
+- **3:62 lid 2**: "niettemin" zet een uitdrukkelijke uitsluiting door de volmachtgever niet opzij.
+- **3:67 lid 1**: de termijn uit de wet gaat voor die uit de overeenkomst, en die voor het gebruik.
+- **3:69 lid 4**: na de gestelde termijn kan bekrachtigen alleen als wie haar stelde daarmee instemt. De tekst zegt dat niet.
+- **3:76 lid 1 onder a**: een bekendmaking volgens 3:75 lid 2 valt hieronder.
+- **3:78**: noemt 3:76 en 3:77 niet. Bij een andere vertegenwoordiger werkt het einde dus tegenover iedereen, behalve wie 3:36 beschermt; 3:75 lid 2 neemt ook dat beroep weg. Andere lezing: de titel zwijgt.
 - **3:83 lid 3**: alleen een afspraak wijkt; de wet of de aard van het recht kan een handelsvordering nog onoverdraagbaar maken.
 - **3:86 lid 3**: de drie jaar lopen tot en met dezelfde datum als de diefstal.
 - **3:94 lid 5 en 3:239 lid 5**: een mondelinge mededeling heeft bij een handelsvordering geen gevolg (3:39). Andere lezing: het is een ordevoorschrift.
@@ -331,7 +341,7 @@ De schakelbepalingen 3:15, 3:15c, 3:59, 3:79 en 3:326 staan samen in `Schakelbep
 - "Binnen" of "na verloop van" een aantal jaren loopt tot en met dezelfde datum. Bedragen zijn hele centen, naar beneden afgerond.
 
 Vereenvoudigd: "gemakkelijk, rechtstreeks en permanent toegankelijk" (3:15d) is één feit; bij 3:15j horen eiser en boekhouding bij dezelfde nalatenschap, gemeenschap of vennootschap; wat een feit van 3:17 inhoudt voor 3:24 lid 2 en 3, geeft de
-gebruiker op.
+gebruiker op. Of een deel onverbrekelijk verband houdt (3:41), is één gegeven per deel; "voor zover" in 3:74 lid 1 geldt per handeling; "geheel of ten dele" (3:53 lid 2) staat alleen in de docstring; niet meedelen (3:51 lid 3) heeft geen gevolg voor het verweer.
 
 Het overgangsrecht (Overgangswet nieuw Burgerlijk Wetboek), ook dat bij 3:310 lid 5, is niet uitgewerkt, behalve art. 85a bij 3:83 lid 3. Voorrechten uit andere wetten, zoals dat van de fiscus, staan niet in de rangorde.
 
@@ -358,7 +368,26 @@ Vanaf 31 december 2026: elk lid, door een lezer die de regels niet schreef. De h
 | 3:1–3:15j | 37 | 9 | huur van grond was een registergoed (3:10); twijfel sloot goede trouw altijd uit (3:11); de regels voor webwinkels golden voor iedereen (3:15d en 3:15e); een vennoot kon de privéboekhouding van een ander opeisen (3:15j) |
 | 3:16–3:31 | 36 | 9 | de rang van twee inschrijvingen hing van de akte af, ook bij verenigbare rechten (3:21 lid 2); een bevel in hoger beroep redde de rang (3:20 lid 4); doorhalen kon zonder inschrijving van de verklaring of het vonnis (3:28 en 3:29) |
 
-In 3:1–3:31 kregen ook 22 leden of zinnen zonder regel er een, zoals 3:12, 3:18, 3:20 lid 2 en 3:27 lid 1. De tweede lezing vond nog vijf fouten, de derde geen nieuwe.
+| 3:32–3:48, 3:57–3:59 | 45 | 12 | een grap waarvan de ander wist, bond toch (3:35); een ongevraagde bode bond de afzender (3:37 lid 4); de kring van een bestuurder werd vanaf de verkeerde kant gezien (3:46); een termijn van een dag was genoeg (3:57) |
+| 3:49–3:56, 3:60–3:79 | 54 | 11 | een voorstel van de wederpartij redde ook een bedreiging (3:54); de termijn wachtte op ouders die niets meer te zeggen hadden (3:52); een gedeeltelijke bekrachtiging was niet te weigeren zonder termijn (3:69 lid 4) |
+
+In 3:1–3:79 kregen ook 41 leden of zinnen zonder regel er een, zoals 3:12, 3:18, 3:27 lid 1, 3:48, 3:66 lid 2 en 3:78. De tweede lezing vond nog tien fouten, waarvan enkele door het herstel zelf; de derde alleen nog in een stelling of toelichting.
+
+Breekproef met alle veranderingen die `tools/breek.py` kent:
+
+| Bestand | Geprobeerd | Eerst gemist | Na nieuwe stellingen |
+|---|---|---|---|
+| `Zaken.lean` | 18 | 2 | 0 |
+| `Goederen.lean` | 63 | 13 | 0 |
+| `ElektronischVerkeer.lean` | 59 | 0 | 0 |
+| `OpenbareRegisters.lean` | 141 | 17 | 3 |
+| `Rechtshandelingen.lean` | 114 | 2 | 2 |
+| `Handelingsbekwaamheid.lean` | 4 | 0 | 0 |
+| `Pauliana.lean` | 67 | 1 | 0 |
+| `Vernietiging.lean` | 57 | 2 | 0 |
+| `Volmacht.lean` | 122 | 0 | 0 |
+
+Wat overblijft, maakt geen verschil voor de uitkomst: een einddag die er altijd is, een geval dat de voorwaarde ernaast al uitsluit, en het gewicht van een rang waarvan alleen de volgorde telt. Dat is een oordeel, geen bewijs.
 
 ## Boek 2: rechtspersonen
 
