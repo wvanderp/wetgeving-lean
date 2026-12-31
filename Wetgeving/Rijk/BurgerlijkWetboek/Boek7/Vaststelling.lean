@@ -17,7 +17,7 @@ Afdeling 1 (art. 7:900–7:906) gaat over de vaststelling zelf. Afdeling 2 (art.
 
 Koppelingen.
 - Art. 7:901 lid 1 en art. 7:904 lid 1: de totstandkoming volgt de Boek 3-regels voor rechtshandelingen (`Rechtshandeling.geldigheid`, `Gebrek`). Het vernietigbare gevolg van 7:904 lid 1 is een gebrek van deze titel (`art7_904_lid1_gebrek`, `Gebrek.anders`), omdat art. 3:44 en art. 6:228 het niet noemen.
-- Art. 7:902: buiten de uitzondering op dwingend recht geldt het gevolg van art. 3:40 lid 2 en 3 (`Wetsstrijd.gevolg`).
+- Art. 7:902: strijd met de goede zeden of de openbare orde is nietig (art. 3:40 lid 1, `Gebrek.goedeZedenOfOpenbareOrde`), ook binnen de uitzondering op dwingend recht. Buiten die uitzondering geldt het gevolg van art. 3:40 lid 2 en 3 (`Wetsstrijd.gevolg`).
 - Art. 7:905: de ontbindingswijzen van Boek 6 (`Ontbindingswijze`, art. 6:267).
 - Art. 7:906 lid 3: art. 2:15 via `Besluitgebreken`.
 - Art. 7:907 lid 5: de verjaringstermijn van Boek 3 (`Verjaringstermijn`, art. 3:319).
@@ -34,17 +34,18 @@ Leeskeuzes, op één plek:
 - Art. 7:906 lid 1 en 4: "geen" is het geval waarin het verzet van lid 4 de analogie uitschakelt. Lid 4 geldt voor lid 1 en lid 2 samen.
 - Art. 7:907 lid 1: "kan … worden verklaard" is het oordeel van de rechter. Lid 3 noemt de gronden die hem verplichten af te wijzen; de rest van het oordeel is niet gemodelleerd.
 - Art. 7:907 lid 5, onder b: de termijn "is verstreken nadat een gerechtigde … een mededeling heeft gedaan". Lean telt de dag waarop de termijn verstrijkt, en alleen als er binnen die termijn een mededeling was. Andere lezing: de termijn telt ook zonder mededeling.
-- Art. 7:907 lid 6: de termijn van ten minste één jaar rekent als in Boek 3 (`Verjaringstermijn`): de dag erna is de eerste dag.
+- Art. 7:907 lid 6: de termijn van ten minste één jaar rekent als in Boek 3 (`Verjaringstermijn`): de laatste dag is de bekendheidsdag plus het aantal jaren, en de dag erna is de eerste dag. Lean telt een aanspraak op de bekendheidsdag zelf mee (`a ≤ laatsteDag`). Andere lezing: de termijn begint pas de dag erna, zodat een aanspraak op de bekendheidsdag buiten de termijn valt en het recht vervalt.
+- Art. 7:907 lid 8: de dag van het verzoek telt mee (`verzoekOp ≤ op`), want de tekst zegt "gedurende de tijd dat het verzoek in behandeling is"; de dag van onherroepelijkheid telt niet mee. Andere lezing: de dag van het verzoek telt niet mee, want de behandeling begint pas de dag erna.
 - Art. 7:908 lid 2: de mededeling telt op een dag ná de aankondiging en uiterlijk op de laatste dag van de termijn. De termijn moet ten minste drie maanden na de aankondiging eindigen.
 - Art. 7:908 lid 3: de termijn van ten minste zes maanden loopt vanaf de dag dat de partij hem stelt (`gesteldOp`). Andere lezing: vanaf de bekendheid met de schade. De mededeling van naam en woonplaats is in de tekst geen voorwaarde; hier ook niet.
-- Art. 7:909 lid 5: het overgebleven bedrag is het vastgestelde bedrag min wat al is voldaan. De nog verschuldigde vergoedingen worden naar evenredigheid verminderd.
+- Art. 7:909 lid 5: het overgebleven bedrag is het vastgestelde bedrag min wat al is voldaan. De nog verschuldigde vergoedingen worden naar evenredigheid verminderd. Eis (samenhang): die vergoedingen samen met wat al is voldaan, zijn het totaal (`nadien.sum + alVoldaan = totaalVerschuldigd`); zonder die eis kan een vergoeding hoger uitkomen (`art7_909_lid5_geenStijging`). Een afwijkende wijze van vermindering geeft in de Lean `none`, ook als er niets moet worden verminderd. Andere lezing: de afwijkende wijze geldt alleen bij een overschrijding; zonder overschrijding blijven de vergoedingen staan. Opschorten (`art7_909_lid5_opschorten`) vraagt in de Lean een overschrijding. De tekst zegt "in verband met het in de eerste en tweede zin bepaalde": andere lezing: ook de afwijkende wijze van de tweede zin kan de opschorting dragen, niet alleen de vermindering van de eerste zin.
 - Art. 7:910 lid 2: de twee gronden van de afwijzing gelden elk voor één soort verzoek: de eerste voor het gehele restant, de tweede voor een deel. Andere lezing: beide gelden voor elk verzoek.
 - Art. 7:910 lid 1: het beding van art. 6:14 is de toezegging om de vordering te verminderen met de bijdrage. De overeenkomst wordt geacht die toezegging te bevatten.
 
 Niet uitgewerkt:
 - De gevolgen van de vaststelling voor de partijen en de gerechtigden (art. 7:900–7:906 en 7:908 lid 1, tweede deel). 7:908 lid 1 maakt de gerechtigde partij; wat dat voor hen betekent, is hier niet doorgerekend.
 - De inhoud van een aanvulling of wijziging door de rechter (art. 7:907 lid 4), de deskundigen (art. 7:910 lid 2), en een afwijkende vermindering (art. 7:909 lid 5, tweede zin; `none`).
-- De opzegging van art. 7:908 lid 4 (aankondiging in twee nieuwsbladen en de mededeling aan de stichting), en de mededeling van art. 7:908 lid 2 en 3 zelf: de dag van bereiking is invoer.
+- De opzegging van art. 7:908 lid 4 (aankondiging in twee nieuwsbladen en de mededeling aan de stichting), de mededeling aan de bekende gerechtigden die daarna volgt (derde zin), en de mededeling van art. 7:908 lid 2 en 3 zelf: de dag van bereiking is invoer.
 - De bedragen van de vergoedingen en de beoordeling van de hoogte (art. 7:907 lid 3, onder b).
 -/
 
@@ -175,10 +176,11 @@ theorem art7_901_lid3_verklaring :
 
 /-! ### Dwingend recht en goede zeden (art. 7:902) -/
 
-/-- Art. 7:902: een vaststelling "ter beëindiging van onzekerheid of geschil op vermogensrechtelijk gebied is ook geldig als zij in strijd mocht blijken met dwingend recht, tenzij zij tevens naar inhoud of strekking in strijd komt met de goede zeden of de openbare orde". `beeindigt`: de vaststelling is ter beëindiging, niet ter voorkoming. `vermogensrechtelijk` en `goedeZedenOrde`: feiten (invoer). `strijd`: de strijd met dwingend recht. Buiten die uitzondering geldt art. 3:40 lid 2 en 3, met de vaststelling als meerzijdige handeling (`Wetsstrijd.gevolg`). -/
-@[artikel "7:902", artikel "3:40" 2, artikel "3:40" 3]
+/-- Art. 7:902: een vaststelling "ter beëindiging van onzekerheid of geschil op vermogensrechtelijk gebied is ook geldig als zij in strijd mocht blijken met dwingend recht, tenzij zij tevens naar inhoud of strekking in strijd komt met de goede zeden of de openbare orde". `beeindigt`: de vaststelling is ter beëindiging, niet ter voorkoming. `vermogensrechtelijk` en `goedeZedenOrde`: feiten (invoer). `strijd`: de strijd met dwingend recht. Strijd met de goede zeden of de openbare orde is altijd nietig (art. 3:40 lid 1), ook binnen de uitzondering. Buiten die uitzondering geldt art. 3:40 lid 2 en 3, met de vaststelling als meerzijdige handeling (`Wetsstrijd.gevolg`). -/
+@[artikel "7:902", artikel "3:40" 1, artikel "3:40" 2, artikel "3:40" 3]
 def art7_902_gevolg (beeindigt vermogensrechtelijk goedeZedenOrde : Bool) (strijd : Wetsstrijd) : Geldigheid :=
-  if beeindigt && vermogensrechtelijk && !goedeZedenOrde then .geldig
+  if goedeZedenOrde then Gebrek.goedeZedenOfOpenbareOrde.gevolg .meerzijdig
+  else if beeindigt && vermogensrechtelijk then .geldig
   else strijd.gevolg .meerzijdig
 
 /-- **Een vaststelling ter beëindiging op vermogensrechtelijk gebied blijft geldig ondanks dwingend recht, maar niet bij strijd met de goede zeden. Ter voorkoming, of buiten het vermogensrecht, is strijd met dwingend recht nietig, tenzij de wet zelf anders bepaalt.** -/
@@ -189,6 +191,14 @@ theorem art7_902_stel :
     art7_902_gevolg false true false {} = .nietig ∧
     art7_902_gevolg true false false {} = .nietig ∧
     art7_902_gevolg false true false { tastGeldigheidNietAan := true } = .geldig := by
+  decide
+
+/-- **Strijd met de goede zeden of de openbare orde is nietig, ook bij een vaststelling ter beëindiging op vermogensrechtelijk gebied, en ook als de dwingende bepaling de geldigheid niet wil aantasten (art. 3:40 lid 3). Zonder die strijd blijft de vaststelling geldig.** -/
+@[artikel "7:902", artikel "3:40" 1]
+theorem art7_902_goedeZeden :
+    art7_902_gevolg true true true { tastGeldigheidNietAan := true } = .nietig ∧
+    art7_902_gevolg false false true { tastGeldigheidNietAan := true } = .nietig ∧
+    art7_902_gevolg true true false { tastGeldigheidNietAan := true } = .geldig := by
   decide
 
 /-! ### Vaststelling van het verleden (art. 7:903) -/
@@ -576,7 +586,7 @@ def art7_908_lid2_termijnGeldig (aankondigingOp termijnEind : Dag) : Bool :=
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "1017" lid 3 voor art7_908_lid2_termijnGeldig omdat "de aankondiging van de beschikking waarvan de termijn van lid 2 loopt"
 
-/-- Art. 7:908 lid 2: een gerechtigde die "binnen een door de rechter te bepalen termijn … door een schriftelijke mededeling" laat weten niet gebonden te willen zijn, is het niet. Die mededeling telt op een dag ná de aankondiging en uiterlijk op de laatste dag van de termijn (`mededelingOp`: de dag waarop zij bereikt; `none`: geen mededeling). `_gegevensOk`: of de gegevens die de rechter de gerechtigde kan laten verstrekken, kloppen; zij doen niets af aan de geldigheid van de mededeling. De tekst zegt dat de mededeling aan de persoon "onder f" van art. 7:907 lid 2 gaat; die persoon staat onder g. Zie BEVINDINGEN.md. -/
+/-- Art. 7:908 lid 2: een gerechtigde die "binnen een door de rechter te bepalen termijn … door een schriftelijke mededeling" laat weten niet gebonden te willen zijn, is het niet. Die mededeling telt op een dag ná de aankondiging en uiterlijk op de laatste dag van de termijn (`mededelingOp`: de dag waarop zij bereikt; `none`: geen mededeling). `_gegevensOk`: of de gegevens die de rechter de gerechtigde kan laten verstrekken, kloppen; zij doen niets af aan de geldigheid van de mededeling. De tekst zegt dat de mededeling aan de persoon "onder f" van art. 7:907 lid 2 gaat; die persoon staat onder g. Zie BEVINDINGEN.md. De lengte van de termijn (ten minste drie maanden, `art7_908_lid2_termijnGeldig`) controleert deze functie niet: de aanroeper moet die eerst controleren. -/
 @[artikel "7:908" 2]
 def art7_908_lid2_nietGebonden (_gegevensOk : Bool) (aankondigingOp termijnEind : Dag) (mededelingOp : Option Dag) : Bool :=
   mededelingOp.any fun d => decide (aankondigingOp < d) && decide (d ≤ termijnEind)
@@ -598,7 +608,7 @@ theorem art7_908_lid2_drieMaanden :
     art7_908_lid2_termijnGeldig (Datum.nr ⟨2027, 1, 1⟩) (Datum.nr ⟨2027, 4, 1⟩) = true := by
   decide
 
-/-- Art. 7:908 lid 3, eerste zin: een gerechtigde die bij de aankondiging nog niet met zijn schade bekend kon zijn, is niet gebonden als hij "na het bekend worden van zijn schade" schriftelijk laat weten niet gebonden te willen zijn. `onbekendBijAankondiging`: die onbekendheid (invoer); `bekendOp`: de dag waarop de schade bekend werd; `termijnEind`: de termijn die de partij heeft gesteld (tweede zin), of `none` als er geen termijn is. -/
+/-- Art. 7:908 lid 3, eerste zin: een gerechtigde die bij de aankondiging nog niet met zijn schade bekend kon zijn, is niet gebonden als hij "na het bekend worden van zijn schade" schriftelijk laat weten niet gebonden te willen zijn. `onbekendBijAankondiging`: die onbekendheid (invoer); `bekendOp`: de dag waarop de schade bekend werd; `termijnEind`: de termijn die de partij heeft gesteld (tweede zin), of `none` als er geen termijn is. De lengte van die termijn (ten minste zes maanden, schriftelijk) controleert deze functie niet, want de dag van stellen ontbreekt hier: de aanroeper moet `art7_908_lid3_termijnGeldig` gebruiken. -/
 @[artikel "7:908" 3]
 def art7_908_lid3_nietGebonden (onbekendBijAankondiging : Bool) (bekendOp : Dag) (mededelingOp : Option Dag) (termijnEind : Option Dag) : Bool :=
   onbekendBijAankondiging && mededelingOp.any fun d => decide (bekendOp < d) && termijnEind.all (fun t => decide (d ≤ t))
@@ -620,10 +630,10 @@ theorem art7_908_lid3_stel (a : Dag) :
     art7_908_lid3_termijnGeldig false a (Kalender.maandenLater a 6) = false := by
   simp [art7_908_lid3_nietGebonden, art7_908_lid3_termijnGeldig]
 
-/-- Art. 7:908 lid 4: een beding dat een partij bij de overeenkomst ten nadele van de gerechtigden van een verbintenis tot vergoeding bevrijdt, is na verbindendverklaring nietig, "tenzij" de partijen die de vergoeding verschuldigd zijn gezamenlijk de bevoegdheid hebben om uiterlijk binnen zes maanden na de termijn van lid 2 op te zeggen. `opzegBevoegdheid`: die gezamenlijke bevoegdheid staat in de overeenkomst (invoer). -/
+/-- Art. 7:908 lid 4: een beding dat een partij bij de overeenkomst ten nadele van de gerechtigden van een verbintenis tot vergoeding bevrijdt, is na verbindendverklaring nietig, "tenzij" de partijen die de vergoeding verschuldigd zijn gezamenlijk de bevoegdheid hebben om uiterlijk binnen zes maanden na de termijn van lid 2 op te zeggen. `opzegBevoegdheid`: die gezamenlijke bevoegdheid staat in de overeenkomst (invoer). `opzegTijdig`: de opzegging valt uiterlijk binnen zes maanden na de termijn van lid 2 (`art7_908_lid4_opzegTijdig`). De uitzondering is de bevoegdheid én de tijdigheid samen; ontbreekt één van beide, dan is het beding nietig. -/
 @[artikel "7:908" 4]
-def art7_908_lid4_nietig (verklaard bevrijdt opzegBevoegdheid : Bool) : Bool :=
-  verklaard && bevrijdt && !opzegBevoegdheid
+def art7_908_lid4_nietig (verklaard bevrijdt opzegBevoegdheid opzegTijdig : Bool) : Bool :=
+  verklaard && bevrijdt && !(opzegBevoegdheid && opzegTijdig)
 
 /-- Art. 7:908 lid 4: de opzegging moet "uiterlijk binnen zes maanden na verloop van" de termijn van lid 2 gebeuren. `termijnLid2Eind`: de laatste dag van die termijn; `opzegOp`: de dag van opzegging. -/
 @[artikel "7:908" 4]
@@ -633,12 +643,19 @@ def art7_908_lid4_opzegTijdig (termijnLid2Eind opzegOp : Dag) : Bool :=
 /-- **Na verbindendverklaring is een bevrijdingsbeding nietig, tenzij de partijen gezamenlijk kunnen opzeggen. Die opzegging moet binnen zes maanden na de termijn van lid 2 gebeuren.** -/
 @[artikel "7:908" 4]
 theorem art7_908_lid4_stel (t : Dag) :
-    art7_908_lid4_nietig true true false = true ∧
-    art7_908_lid4_nietig true true true = false ∧
-    art7_908_lid4_nietig false true false = false ∧
-    art7_908_lid4_nietig true false false = false ∧
+    art7_908_lid4_nietig true true false true = true ∧
+    art7_908_lid4_nietig true true true true = false ∧
+    art7_908_lid4_nietig false true false true = false ∧
+    art7_908_lid4_nietig true false false true = false ∧
     art7_908_lid4_opzegTijdig t (Kalender.maandenLater t 6) = true ∧
     art7_908_lid4_opzegTijdig t (Kalender.maandenLater t 6 + 1) = false := by
+  simp [art7_908_lid4_nietig, art7_908_lid4_opzegTijdig]
+
+/-- **Een gezamenlijke opzegbevoegdheid maakt het beding alleen geldig als de opzegging uiterlijk zes maanden na de termijn van lid 2 valt. Valt zij een dag later, dan blijft het beding nietig.** -/
+@[artikel "7:908" 4]
+theorem art7_908_lid4_tijdig (t : Dag) :
+    art7_908_lid4_nietig true true true (art7_908_lid4_opzegTijdig t (Kalender.maandenLater t 6)) = false ∧
+    art7_908_lid4_nietig true true true (art7_908_lid4_opzegTijdig t (Kalender.maandenLater t 6 + 1)) = true := by
   simp [art7_908_lid4_nietig, art7_908_lid4_opzegTijdig]
 
 /-- Art. 7:908 lid 5, eerste deel: na verbindendverklaring kunnen de partijen die de overeenkomst hebben gesloten zich niet beroepen op de vernietigingsgronden van art. 3:44 lid 3 (bedrog) en art. 6:228 (dwaling). `g` is de grond die zij zouden inroepen. -/
@@ -704,7 +721,7 @@ theorem art7_909_lid1_4_stel :
     art7_909_lid4_toegestaan false = true := by
   decide
 
-/-- Art. 7:909 lid 5, eerste zin: overschrijdt het totaal van de verschuldigde vergoedingen het bedrag dat de partijen die de vergoeding verschuldigd zijn kunnen voldoen, dan worden de nadien nog verschuldigde vergoedingen "naar evenredigheid verminderd tot het beloop van het dan nog overgebleven bedrag". `totaalTeVoldoen`: het in de overeenkomst vastgestelde bedrag; `alVoldaan`: wat tot dan is betaald; `totaalVerschuldigd`: de som van alle verschuldigde vergoedingen; `nadien`: de nog verschuldigde vergoedingen. `afwijkendeWijze`: de overeenkomst kiest een andere vermindering (tweede zin); dan is het resultaat `none`, want die wijze is hier niet uitgewerkt. -/
+/-- Art. 7:909 lid 5, eerste zin: overschrijdt het totaal van de verschuldigde vergoedingen het bedrag dat de partijen die de vergoeding verschuldigd zijn kunnen voldoen, dan worden de nadien nog verschuldigde vergoedingen "naar evenredigheid verminderd tot het beloop van het dan nog overgebleven bedrag". `totaalTeVoldoen`: het in de overeenkomst vastgestelde bedrag; `alVoldaan`: wat tot dan is betaald; `totaalVerschuldigd`: de som van alle verschuldigde vergoedingen; `nadien`: de nog verschuldigde vergoedingen. `afwijkendeWijze`: de overeenkomst kiest een andere vermindering (tweede zin); dan is het resultaat `none`, want die wijze is hier niet uitgewerkt. Eis (samenhang): `nadien.sum + alVoldaan = totaalVerschuldigd`; zonder die eis kan een vergoeding hoger uitkomen dan in `nadien` (zie `art7_909_lid5_geenStijging`). -/
 @[artikel "7:909" 5]
 def art7_909_lid5_nadien (totaalTeVoldoen alVoldaan totaalVerschuldigd : Nat) (nadien : List Nat) (afwijkendeWijze : Bool) : Option (List Nat) :=
   if afwijkendeWijze then none
@@ -734,6 +751,28 @@ theorem art7_909_lid5_nietMeer (tv av tot : Nat) (nadien l : List Nat) (h : tv <
   simp [art7_909_lid5_nadien, h] at hl
   subst hl
   exact evenredig_nietMeer _ _
+
+/-- **Met de samenhang komt geen nog verschuldigde vergoeding hoger uit dan zij was: het restant gaat naar evenredigheid, en elk bedrag (`l` tegenover `nadien`, paar voor paar) blijft onder het oorspronkelijke. Zonder die samenhang kan een vergoeding juist omhoog gaan.** -/
+@[artikel "7:909" 5]
+theorem art7_909_lid5_geenStijging (tv av tot : Nat) (nadien l : List Nat) (h : tv < tot)
+    (hs : nadien.sum + av = tot)
+    (hl : art7_909_lid5_nadien tv av tot nadien false = some l) :
+    ∀ p ∈ l.zip nadien, p.1 ≤ p.2 := by
+  have hb : tv - av ≤ nadien.sum := by omega
+  have key : ∀ ds : List Nat, (∀ d ∈ ds, (tv - av) * d / nadien.sum ≤ d) →
+      ∀ p ∈ (ds.map fun d => (tv - av) * d / nadien.sum).zip ds, p.1 ≤ p.2 := by
+    intro ds
+    induction ds with
+    | nil => intro _ p hp; simp at hp
+    | cons x xs ih =>
+      intro hf p hp
+      rw [List.map_cons, List.zip_cons_cons, List.mem_cons] at hp
+      rcases hp with rfl | hp
+      · exact hf x (by simp)
+      · exact ih (fun d hd => hf d (by simp [hd])) p hp
+  simp [art7_909_lid5_nadien, h] at hl
+  subst hl
+  exact key nadien fun d _ => Nat.div_le_of_le_mul (Nat.mul_le_mul hb (Nat.le_refl d))
 
 /-- Art. 7:910 lid 1: zijn naast de partijen die de vergoeding hebben toegezegd "andere schuldenaren hoofdelijk aansprakelijk", dan geldt art. 6:14 overeenkomstig, en "wordt de overeenkomst geacht mede een beding in te houden als in die bepaling bedoeld", tenzij van een andere bedoeling blijkt. `andereVerdeling`: de verdeling van die andere schuldenaren (art. 6:6); alleen `hoofdelijk` telt. `andersBedoeld`: er blijkt een andere bedoeling (invoer). Het beding van art. 6:14 is de toezegging om de vordering te verminderen met de bijdrage: deze regel levert `true` als die toezegging geacht wordt te zijn gedaan. -/
 @[artikel "7:910" 1, artikel "6:14", artikel "6:6"]
