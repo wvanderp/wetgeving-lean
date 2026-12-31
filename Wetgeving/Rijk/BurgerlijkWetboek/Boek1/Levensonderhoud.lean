@@ -47,7 +47,7 @@ lid 2 tot 21 jaar. -/
 theorem art1_395a_eenentwintig (b : Bool) :
     Onderhoudsband.ouder.plichtig 20 false = true ∧ Onderhoudsband.ouder.plichtig 21 b = b ∧ (Onderhoudsband.stiefouder true true).plichtig 21 true = false := by cases b <;> decide
 
-/-- **Een verwekker die niet erkent, heeft in precies dezelfde gevallen een onderhoudsplicht als een vader**: art. 1:394 behandelt hem "als ware hij ouder". -/
+/-- **Heeft het kind alleen een moeder, dan heeft de verwekker in precies dezelfde gevallen een onderhoudsplicht als een vader**: art. 1:394 behandelt hem "als ware hij ouder". Heeft een ander het kind erkend, dan geldt dat niet; zie `Onderhoudsband.verwekkerOfInstemmend`. -/
 theorem art1_394_alsOuder (l : Nat) (b : Bool) : Onderhoudsband.verwekkerOfInstemmend.plichtig l b = Onderhoudsband.ouder.plichtig l b := rfl
 
 /-- **Een rijke grootvader hoeft zijn kleinkind niets te geven, een schoonzoon zijn schoonmoeder wel** (als zij behoeftig is). -/
@@ -61,15 +61,15 @@ def art1_392_lid3_restbehoefte (behoefte vanEchtgenoot : Nat) : Nat := behoefte 
 theorem art1_392_lid3_exEerst (b e : Nat) (h : b ≤ e) : art1_392_lid3_restbehoefte b e = 0 ∧ art1_392_lid3_restbehoefte 100000 60000 = 40000 := ⟨Nat.sub_eq_zero_of_le h, rfl⟩
 
 /-- Art. 1:395b: is het bedrag voor een minderjarige door de rechter bepaald en was de plicht "tot aan het meerderjarig worden" van kracht, dan geldt de beslissing daarna als een bedrag voor levensonderhoud en studie "als in artikel 395a
-van dit boek bedoeld": tot 21 jaar, en voor een stiefouder zolang hij plichtig is (`Onderhoudsband.plichtig`). -/
+van dit boek bedoeld": tot 21 jaar, en voor een stiefouder zolang hij plichtig is (`Onderhoudsband.plichtig`). Wie met toepassing van art. 1:253ha eerder meerderjarig is verklaard (`meerderjarigVerklaard`), is dat vanaf die dag. -/
 @[artikel "1:395b"]
-def Onderhoudsband.beslissingLooptDoor (o : Onderhoudsband) (doorRechterBepaald goldTotMeerderjarigheid : Bool) (leeftijd : Nat) : Bool :=
-  doorRechterBepaald && goldTotMeerderjarigheid && decide (18 ≤ leeftijd) && decide (leeftijd < 21) && o.plichtig leeftijd false
+def Onderhoudsband.beslissingLooptDoor (o : Onderhoudsband) (doorRechterBepaald goldTotMeerderjarigheid : Bool) (leeftijd : Nat) (meerderjarigVerklaard : Bool := false) : Bool :=
+  doorRechterBepaald && goldTotMeerderjarigheid && (meerderjarigVerklaard || decide (18 ≤ leeftijd)) && decide (leeftijd < 21) && o.plichtig leeftijd false
 
-/-- **Een beschikking over kinderalimentatie geldt vanzelf door tot het kind 21 is**, een afspraak zonder rechter niet. Voor een stiefouder stopt het als zijn huwelijk eindigt. -/
+/-- **Een beschikking over kinderalimentatie geldt vanzelf door tot het kind 21 is**, een afspraak zonder rechter niet. Voor een stiefouder stopt het als zijn huwelijk eindigt. Voor een moeder van zeventien die meerderjarig is verklaard, begint het meteen. -/
 theorem art1_395b_tot21 (g : Bool) : Onderhoudsband.ouder.beslissingLooptDoor true true 18 = true ∧ Onderhoudsband.verwekkerOfInstemmend.beslissingLooptDoor true true 20 = true ∧
     Onderhoudsband.ouder.beslissingLooptDoor true true 21 = false ∧ Onderhoudsband.ouder.beslissingLooptDoor false true 18 = false ∧ Onderhoudsband.ouder.beslissingLooptDoor true false 18 = false ∧
-    (Onderhoudsband.stiefouder false g).beslissingLooptDoor true true 18 = false := by cases g <;> decide
+    (Onderhoudsband.stiefouder false g).beslissingLooptDoor true true 18 = false ∧ Onderhoudsband.ouder.beslissingLooptDoor true true 17 = false ∧ Onderhoudsband.ouder.beslissingLooptDoor true true 17 true = true := by cases g <;> decide
 
 /-! ## Hoeveel (art. 1:397–1:400) -/
 
@@ -98,9 +98,9 @@ theorem art1_397_nietTeveel (b : Nat) (l : List Nat) : (art1_397_delen b l).sum 
 /-- Een behoefte van € 600 bij draagkracht van € 900 en € 300: € 450 en € 150. Bij een behoefte van € 1500 geeft ieder alles wat hij kan. -/
 example : art1_397_delen 60000 [90000, 30000] = [45000, 15000] ∧ art1_397_delen 150000 [90000, 30000] = [90000, 30000] := by decide
 
-/-- Art. 1:398 lid 1: is de plichtige "buiten staat" het geld op te brengen, dan kan de rechtbank bevelen dat hij de ander in huis neemt. -/
+/-- Art. 1:398 lid 1: is iemand die levensonderhoud verschuldigd is (`verschuldigd`) aan een "bloed- of aanverwant" (`bloedOfAanverwant`) buiten staat het geld op te brengen, dan kan de rechtbank bevelen dat hij die verwant in huis neemt. Een (gewezen) echtgenoot is geen bloed- of aanverwant. -/
 @[artikel "1:398" 1]
-def art1_398_lid1_bevelen (buitenStaat : Bool) : Bool := buitenStaat
+def art1_398_lid1_bevelen (verschuldigd bloedOfAanverwant buitenStaat : Bool) : Bool := verschuldigd && bloedOfAanverwant && buitenStaat
 
 /-- Art. 1:398 lid 2: ouders kunnen "steeds" vragen hun behoeftige meerderjarige kind in huis te mogen nemen in plaats van te betalen, ook als zij wel geld hebben. Het is hun keuze: het kind of een ander kan dit niet verzoeken. -/
 @[artikel "1:398" 2]
@@ -108,10 +108,14 @@ def art1_398_lid2_toestaan (ouderVerzoekt behoeftigMeerderjarigKind : Bool) : Bo
 
 /-- Art. 1:398: kan de plichtige door de rechter in huis nemen in plaats van betalen, op bevel of met toestemming? -/
 @[artikel "1:398" 1, artikel "1:398" 2]
-def art1_398_inHuis (buitenStaat ouderVerzoekt behoeftigMeerderjarigKind : Bool) : Bool := art1_398_lid1_bevelen buitenStaat || art1_398_lid2_toestaan ouderVerzoekt behoeftigMeerderjarigKind
+def art1_398_inHuis (verschuldigd bloedOfAanverwant buitenStaat ouderVerzoekt behoeftigMeerderjarigKind : Bool) : Bool := art1_398_lid1_bevelen verschuldigd bloedOfAanverwant buitenStaat || art1_398_lid2_toestaan ouderVerzoekt behoeftigMeerderjarigKind
 
 /-- **Een kind kan een ouder die kan betalen niet dwingen het in huis te nemen; de ouder kan er wel zelf om vragen.** -/
-theorem art1_398_keuzeOuder (k : Bool) : art1_398_inHuis false false k = false ∧ art1_398_inHuis false true true = true ∧ art1_398_inHuis true false k = true := by cases k <;> decide
+theorem art1_398_keuzeOuder (k : Bool) : art1_398_inHuis true true false false k = false ∧ art1_398_inHuis true true false true true = true ∧ art1_398_inHuis true true true false k = true := by cases k <;> decide
+
+/-- **Wie de partneralimentatie niet kan betalen, hoeft zijn ex niet in huis te nemen**, en wie iemand niets verschuldigd is ook niet. -/
+theorem art1_398_ex (v b s k : Bool) : art1_398_inHuis v false s false k = false ∧ art1_398_inHuis false b s false k = false := by
+  cases v <;> cases b <;> cases s <;> cases k <;> decide
 
 /-- Art. 1:399: de rechter kan de plicht van "bloed- en aanverwanten" matigen wegens gedragingen van de gerechtigde waardoor betalen "niet of niet ten volle kan worden gevergd". Niet voor de kosten van een minderjarig (stief)kind.
 Voor (gewezen) echtgenoten geldt dit artikel niet. -/
@@ -249,17 +253,19 @@ def Onderhoudsvaststelling.isTermijn : Onderhoudsvaststelling → Bool
   | .termijnUitspraak | .termijnOvereenkomst _ => true
   | .uitspraak | .overeenkomst | .partnerovereenkomst _ _ => false
 
-/-- Art. 1:401 lid 2, tweede alinea: verlengen van de termijn is een wijziging, dus er moet een grond voor zijn. Het kan niet als de rechter dat "ingevolge artikel 157, zevende lid" uitsloot (`uitgesloten`), en alleen op een verzoek
-binnen de termijn van art. 1:157 lid 7, tweede zin (`Alimentatieverlenging`), dat hier "van overeenkomstige toepassing" is. -/
+/-- Art. 1:401 lid 2, tweede alinea: verlengen van de termijn is een wijziging, dus er moet een grond voor zijn. Het kan niet als de rechter dat "ingevolge artikel 157, zevende lid" uitsloot (`uitgesloten`), alleen "op verzoek van een van de gewezen echtgenoten of gewezen geregistreerde partners"
+(ook als de gegevens onjuist waren), en alleen binnen de termijn van art. 1:157 lid 7, tweede zin (`Alimentatieverlenging`), die hier "van overeenkomstige toepassing" is. De eerste zin van dat lid, over de termijn van de wet, geldt hier niet; daarom staat `doorWettelijkeTermijn`
+op `true`. -/
 @[artikel "1:401" 2]
 def Onderhoudsvaststelling.verlengbaar (o : Onderhoudsvaststelling) (f : Wijzigingsfeiten) (uitgesloten : Bool) (einde verzoek : Dag) : Bool :=
-  o.isTermijn && ({ einde := einde, verzoek := verzoek, nietTeVergen := o.wijzigbaar f, eerderUitgesloten := uitgesloten } : Alimentatieverlenging).toewijsbaar
+  o.isTermijn && f.doorGewezenPartner && ({ einde := einde, verzoek := verzoek, doorWettelijkeTermijn := true, nietTeVergen := o.wijzigbaar f, eerderUitgesloten := uitgesloten } : Alimentatieverlenging).toewijsbaar
 
-/-- **Op tijd vragen is niet genoeg: zonder zeer ingrijpende wijziging komt er geen verlenging.** De laatste dag is dezelfde als bij art. 1:157 lid 7. -/
-theorem art1_401_verlengen (e v : Dag) (u : Bool) :
+/-- **Op tijd vragen is niet genoeg: zonder zeer ingrijpende wijziging komt er geen verlenging.** De laatste dag is dezelfde als bij art. 1:157 lid 7. Een ander dan de gewezen partners kan het nooit vragen. -/
+theorem art1_401_verlengen (e v : Dag) (u : Bool) (o : Onderhoudsvaststelling) (f : Wijzigingsfeiten) : o.verlengbaar { f with doorGewezenPartner := false } u e v = false ∧
     let zwaar : Wijzigingsfeiten := { omstandigheden := .zeerIngrijpend }
     Onderhoudsvaststelling.termijnUitspraak.verlengbaar {} u e v = false ∧ Onderhoudsvaststelling.termijnUitspraak.verlengbaar zwaar true e v = false ∧
       Onderhoudsvaststelling.termijnUitspraak.verlengbaar zwaar false e v = ({ einde := e, verzoek := v } : Alimentatieverlenging).toewijsbaar ∧ Onderhoudsvaststelling.uitspraak.verlengbaar zwaar false e v = false := by
+  refine ⟨by simp [Onderhoudsvaststelling.verlengbaar], ?_⟩
   cases u <;> simp [Onderhoudsvaststelling.verlengbaar, Onderhoudsvaststelling.isTermijn, Onderhoudsvaststelling.wijzigbaar, Alimentatieverlenging.toewijsbaar]
 
 /-- Art. 1:402 lid 2: hoe vaak wordt betaald. -/
@@ -373,22 +379,23 @@ theorem art1_402a_vijfhonderd :
       b { uitsluiting := .geheel } (dag 2024 1) = 50000 ∧ b { uitsluiting := .geheel, eigenRegeling := [(dag 2023 1, 1020), (dag 2024 1, 1020)] } (dag 2024 1) = 52020 ∧
       b { eigenRegeling := [(dag 2023 1, 1020)] } (dag 2023 2) = 51700 := by decide +kernel
 
-/-- Art. 1:402a lid 6: bij een eigen regeling kan de rechter bepalen hoe en wanneer de plichtige gegevens verschaft, op verzoek van de plichtige of de gerechtigde, bij de uitspraak of later. -/
+/-- Art. 1:402a lid 6: "bij de uitspraak, waarbij de tweede zin van het vorige lid toepassing heeft gevonden, en ook nadien," kan de rechter bepalen hoe en wanneer de plichtige gegevens verschaft, op verzoek van de plichtige of de gerechtigde. `bijUitspraak`: de eigen regeling
+staat in een uitspraak; spraken partijen haar zelf af, dan geeft het lid de rechter die bevoegdheid niet. -/
 @[artikel "1:402a" 6]
-def Indexeringsafspraak.gegevensregelingMogelijk (a : Indexeringsafspraak) (verzoekVanPlichtigeOfGerechtigde : Bool) : Bool :=
-  !a.eigenRegeling.isEmpty && a.uitsluiting != .geen && verzoekVanPlichtigeOfGerechtigde
+def Indexeringsafspraak.gegevensregelingMogelijk (a : Indexeringsafspraak) (bijUitspraak verzoekVanPlichtigeOfGerechtigde : Bool) : Bool :=
+  bijUitspraak && !a.eigenRegeling.isEmpty && a.uitsluiting != .geen && verzoekVanPlichtigeOfGerechtigde
 
 /-- Art. 1:402a lid 7: de rechter kan een uitsluiting intrekken. Is er geen eigen regeling, dan alleen "in de gevallen bedoeld in artikel 401" (`Onderhoudsvaststelling.wijzigbaar`). -/
 @[artikel "1:402a" 7]
 def Indexeringsafspraak.intrekbaar (a : Indexeringsafspraak) (o : Onderhoudsvaststelling) (f : Wijzigingsfeiten) : Bool :=
   a.uitsluiting != .geen && (!a.eigenRegeling.isEmpty || o.wijzigbaar f)
 
-/-- **Wie de indexering zonder eigen regeling uitsloot, komt daar zonder grond van art. 1:401 niet op terug; met een eigen regeling kan dat wel**, en alleen dan kan de rechter ook gegevens laten verstrekken. -/
+/-- **Wie de indexering zonder eigen regeling uitsloot, komt daar zonder grond van art. 1:401 niet op terug; met een eigen regeling kan dat wel**, en alleen dan kan de rechter ook gegevens laten verstrekken, als de eigen regeling uit een uitspraak komt en niet uit een convenant. -/
 theorem art1_402a_intrekken (r : Dag × Nat) :
     let zonder : Indexeringsafspraak := { uitsluiting := .geheel }; let met : Indexeringsafspraak := { uitsluiting := .geheel, eigenRegeling := [r] }
     zonder.intrekbaar .uitspraak {} = false ∧ zonder.intrekbaar .uitspraak { omstandigheden := .gewijzigd } = true ∧ met.intrekbaar .uitspraak {} = true ∧
-      zonder.gegevensregelingMogelijk true = false ∧ met.gegevensregelingMogelijk true = true ∧ met.gegevensregelingMogelijk false = false := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+      zonder.gegevensregelingMogelijk true true = false ∧ met.gegevensregelingMogelijk true true = true ∧ met.gegevensregelingMogelijk true false = false ∧ met.gegevensregelingMogelijk false true = false := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Art. 1:403: over tijd die bij het verzoek al meer dan vijf jaar voorbij was, is niets verschuldigd. -/
 @[artikel "1:403"]
@@ -517,25 +524,25 @@ structure Kostenbrief where
   noemtBedragMetKosten : Bool := true
   deriving DecidableEq, Repr
 
-/-- Lid 5: inning met kosten kan "op de veertiende dag na de verzending van de brief". -/
+/-- Lid 5, tweede zin: het LBIO wordt "bevoegd tot invordering over te gaan op de veertiende dag na de verzending van de brief". -/
 @[artikel "1:408" 5]
 def Kostenbrief.bevoegdVanaf (b : Kostenbrief) : Dag := b.verzonden + 14
 
-/-- Lid 5: mag het LBIO op deze dag met kosten innen? Alleen na een brief die aan alle eisen voldoet. -/
+/-- Lid 5: mag het LBIO op deze dag innen? Alleen na een brief die aan alle eisen voldoet. -/
 @[artikel "1:408" 5]
 def Kostenbrief.bevoegdOp (b : Kostenbrief) (op : Dag) : Bool := b.metBerichtVanOntvangst && b.noemtReden && b.noemtBedragMetKosten && decide (b.bevoegdVanaf ≤ op)
 
 /-- Lid 3 en 8: het bedrag dat het LBIO op deze dag kan innen en executeren. De kosten komen erbij "door wijziging van het bedrag", volgens een algemene maatregel van bestuur (niet in Lean; `kosten` is invoer), en de executie volgt dat gewijzigde
-bedrag. -/
+bedrag. Voor de veertiende dag na een volledige brief is het LBIO niet bevoegd en is het dus niets. Andere lezing: de brief is alleen nodig voor "invordering met verhaal van kosten" (eerste zin), zodat het bedrag zonder kosten meteen kan worden geïnd. -/
 @[artikel "1:408" 3, artikel "1:408" 5, artikel "1:408" 8]
-def art1_408_invorderbaar (bedrag kosten : Nat) (brief : Option Kostenbrief) (op : Dag) : Nat := bedrag + if brief.any (·.bevoegdOp op) then kosten else 0
+def art1_408_invorderbaar (bedrag kosten : Nat) (brief : Option Kostenbrief) (op : Dag) : Nat := if brief.any (·.bevoegdOp op) then bedrag + kosten else 0
 
-/-- **De kosten komen er pas veertien dagen na een volledige brief bij.** -/
+/-- **Tot de veertiende dag na een volledige brief kan het LBIO niets innen, daarna het maandbedrag met de kosten.** Wie op tijd alsnog betaalt, voorkomt zo de kosten. -/
 theorem art1_408_brief (b k d : Nat) :
     let brief : Kostenbrief := { verzonden := d }
-    art1_408_invorderbaar b k (some brief) (d + 14) = b + k ∧ art1_408_invorderbaar b k (some brief) (d + 13) = b ∧ art1_408_invorderbaar b k (some { brief with noemtReden := false }) (d + 14) = b ∧
-      art1_408_invorderbaar b k (some { brief with metBerichtVanOntvangst := false }) (d + 14) = b ∧ art1_408_invorderbaar b k (some { brief with noemtBedragMetKosten := false }) (d + 14) = b ∧
-      art1_408_invorderbaar b k none (d + 14) = b := by
+    art1_408_invorderbaar b k (some brief) (d + 14) = b + k ∧ art1_408_invorderbaar b k (some brief) (d + 13) = 0 ∧ art1_408_invorderbaar b k (some { brief with noemtReden := false }) (d + 14) = 0 ∧
+      art1_408_invorderbaar b k (some { brief with metBerichtVanOntvangst := false }) (d + 14) = 0 ∧ art1_408_invorderbaar b k (some { brief with noemtBedragMetKosten := false }) (d + 14) = 0 ∧
+      art1_408_invorderbaar b k none (d + 14) = 0 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [art1_408_invorderbaar, Kostenbrief.bevoegdOp, Kostenbrief.bevoegdVanaf] <;> omega
 
 /-- Lid 6: hoeveel maanden er regelmatig moet zijn betaald: een half jaar, telkens verdubbeld als een eerdere inning ook op verzoek van de gerechtigde was begonnen. -/
@@ -546,16 +553,17 @@ def art1_408_betaaltermijn (eerdereInningen : Nat) : Nat := 6 * 2 ^ eerdereInnin
 example : art1_408_betaaltermijn 3 = 48 := by decide
 
 /-- Lid 6: eindigt de inning die de gerechtigde vroeg? "Slechts" als lang genoeg regelmatig aan het LBIO is betaald én er niets meer openstaat van wat het volgens lid 4 int. `open`: per dag waarop iets verschuldigd werd, wat daarvan nog
-openstaat. Voor een inning op verzoek van de plichtige of van beiden zegt lid 6 niets. -/
+openstaat. `none`: de plichtige of beiden vroegen om de inning, en dan zegt lid 6 niets. -/
 @[artikel "1:408" 6]
-def Inningsverzoek.eindigt (i : Inningsverzoek) (eerdereInningen maandenRegelmatigBetaald : Nat) (openPosten : List (Dag × Nat)) : Bool :=
-  decide (art1_408_betaaltermijn eerdereInningen ≤ maandenRegelmatigBetaald) && openPosten.all fun (d, bedrag) => bedrag == 0 || !i.intPost d
+def Inningsverzoek.eindigt (i : Inningsverzoek) (eerdereInningen maandenRegelmatigBetaald : Nat) (openPosten : List (Dag × Nat)) : Option Bool :=
+  if i.doorGerechtigde then some (decide (art1_408_betaaltermijn eerdereInningen ≤ maandenRegelmatigBetaald) && openPosten.all fun (d, bedrag) => bedrag == 0 || !i.intPost d) else none
 
-/-- **Een half jaar netjes betalen is niet genoeg zolang er nog achterstand openstaat**; een schuld die te oud is voor het LBIO, houdt de inning niet gaande. Bij een tweede inning is het een jaar. -/
+/-- **Een half jaar netjes betalen is niet genoeg zolang er nog achterstand openstaat**; een schuld die te oud is voor het LBIO, houdt de inning niet gaande. Bij een tweede inning is het een jaar. Vroeg de betaler zelf om de inning, dan geldt dat half jaar niet. -/
 theorem art1_408_lid6_achterstand :
     let i : Inningsverzoek := { verzoek := Datum.nr ⟨2024, 2, 9⟩, achterstandOp := some (Datum.nr ⟨2024, 2, 1⟩) }
     let recent := Datum.nr ⟨2023, 12, 1⟩; let oud := Datum.nr ⟨2023, 2, 1⟩
-    i.eindigt 0 6 [(recent, 90000)] = false ∧ i.eindigt 0 6 [(recent, 0), (oud, 90000)] = true ∧ i.eindigt 0 5 [] = false ∧ i.eindigt 1 11 [] = false ∧ i.eindigt 1 12 [] = true := by decide +kernel
+    i.eindigt 0 6 [(recent, 90000)] = some false ∧ i.eindigt 0 6 [(recent, 0), (oud, 90000)] = some true ∧ i.eindigt 0 5 [] = some false ∧ i.eindigt 1 11 [] = some false ∧ i.eindigt 1 12 [] = some true ∧
+      { i with doorGerechtigde := false }.eindigt 0 3 [] = none := by decide +kernel
 
 /-- Lid 7: een inning die loopt als het kind meerderjarig wordt, gaat voor het kind door, "tenzij deze op zijn verzoek wordt beëindigd". -/
 @[artikel "1:408" 7]
@@ -582,7 +590,7 @@ def Inningssoort.magStoppen (s : Inningssoort) (verwezenlijkt : Bool) (op : Dag)
 @[artikel "1:408" 9, artikel "1:408" 13]
 def Inningssoort.terechtGestopt (s : Inningssoort) (verwezenlijkt schriftelijkBericht : Bool) (op : Dag) : Bool := s.magStoppen verwezenlijkt op && schriftelijkBericht
 
-/-- **Kinderalimentatie wordt geïnd tot het kind 31 is**, ook als het verzoek van veel eerder is; partneralimentatie tien jaar. Zonder schriftelijk bericht mag het LBIO niet stoppen. -/
+/-- **Kinderalimentatie wordt geïnd tot het kind 31 is**, ook als het verzoek van veel eerder is; partneralimentatie tien jaar. Stopt het LBIO zonder schriftelijk bericht, dan doet het niet wat lid 9 vraagt; het bericht hoort bij het stoppen en is er geen voorwaarde voor. -/
 theorem art1_408_lid9_tienJaar :
     let kind : Inningssoort := .kind (Datum.nr ⟨2014, 2, 9⟩); let partner : Inningssoort := .partner (Datum.nr ⟨2014, 2, 10⟩); let nu := Datum.nr ⟨2024, 2, 9⟩
     kind.magStoppen false nu = true ∧ kind.magStoppen false (nu - 1) = false ∧ kind.magStoppen true nu = false ∧ partner.magStoppen false nu = false ∧ partner.magStoppen false (nu + 1) = true ∧

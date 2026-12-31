@@ -152,35 +152,54 @@ def Vermissingsverzoek.voldoet (v : Vermissingsverzoek) : Bool := v.verzoeker.ka
 structure Vermistenoproep where
   oproep : Dag
   zitting : Dag
-  /-- De termijn die de rechtbank beval, in maanden; `none`: zij bepaalde niets. -/
-  bevolenMaanden : Option Nat := none
+  /-- De termijn die de rechtbank beval, bijvoorbeeld zes weken of drie maanden; `none`: zij bepaalde niets. -/
+  bevolen : Option AlgemeneTermijnenwet.Termijnduur := none
   /-- Gedaan volgens de regels voor oproeping in de verzoekschriftprocedure (derde afdeling van de derde titel van Boek 1 Rv). -/
   volgensRv : Bool := true
-  deriving DecidableEq, Repr
 
 /-- Art. 1:414 lid 1: "een termijn van een maand of zoveel langer als de rechtbank mocht bevelen"; korter kan niet. -/
 @[artikel "1:414" 1]
-def Vermistenoproep.geldig (o : Vermistenoproep) : Bool := o.volgensRv && decide (Kalender.maandenLater o.oproep (max 1 (o.bevolenMaanden.getD 1)) ≤ o.zitting)
+def Vermistenoproep.geldig (o : Vermistenoproep) : Bool := o.volgensRv && decide (Kalender.maandenLater o.oproep 1 ≤ o.zitting) &&
+  o.bevolen.all fun t => (AlgemeneTermijnenwet.nominaleEinddag o.oproep t).any (· ≤ o.zitting)
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "271" voor Vermistenoproep.geldig omdat "art. 1:414 lid 1: hoe de vermiste wordt opgeroepen"
 
-/-- **Beveelt de rechtbank drie maanden, dan is een oproep van vijf weken te kort**, ook al is dat meer dan een maand. -/
+/-- **Beveelt de rechtbank drie maanden, dan is een oproep van vijf weken te kort**, ook al is dat meer dan een maand. Ook zes weken kan zij bevelen, maar twee weken nooit. -/
 theorem art1_414_oproepLanger :
-    let o (m : Option Nat) (z : Datum) : Vermistenoproep := { oproep := Datum.nr ⟨2024, 1, 1⟩, zitting := z.nr, bevolenMaanden := m }
-    (o none ⟨2024, 2, 5⟩).geldig = true ∧ (o (some 3) ⟨2024, 2, 5⟩).geldig = false ∧ (o (some 3) ⟨2024, 4, 1⟩).geldig = true ∧ (o (some 0) ⟨2024, 1, 31⟩).geldig = false ∧ (o none ⟨2024, 1, 31⟩).geldig = false ∧
+    let o (m : Option AlgemeneTermijnenwet.Termijnduur) (z : Datum) : Vermistenoproep := { oproep := Datum.nr ⟨2024, 1, 1⟩, zitting := z.nr, bevolen := m }
+    (o none ⟨2024, 2, 5⟩).geldig = true ∧ (o (some (.maanden 3)) ⟨2024, 2, 5⟩).geldig = false ∧ (o (some (.maanden 3)) ⟨2024, 4, 1⟩).geldig = true ∧ (o (some (.weken 6)) ⟨2024, 2, 11⟩).geldig = false ∧ (o (some (.weken 6)) ⟨2024, 2, 12⟩).geldig = true ∧
+      (o (some (.weken 2)) ⟨2024, 1, 31⟩).geldig = false ∧ (o none ⟨2024, 1, 31⟩).geldig = false ∧
       { o none ⟨2024, 2, 5⟩ with volgensRv := false }.geldig = false := by decide +kernel
 
-/-- Art. 1:414 lid 2: de rechtbank stelt de vermissing vast als aan art. 1:413 is voldaan, de vermiste geldig is opgeroepen, hij "niet verschijnt" en ook niemand voor hem opkomt die behoorlijk laat blijken dat hij leeft. Zij mag eerst nog een
-keer laten oproepen en getuigen en stukken vragen. -/
+/-- Art. 1:414 lid 2: de rechtbank stelt de vermissing vast als aan art. 1:413 is voldaan, de vermiste na het verzoek geldig is opgeroepen (zij gelast de oproep op dat verzoek, art. 1:413 lid 1), hij "niet verschijnt" en ook niemand voor hem opkomt die behoorlijk laat blijken dat
+hij leeft. Wat zij eerst nog kan doen, staat in `Vermissingsonderzoek.mag`. -/
 @[artikel "1:414" 2]
-def art1_414_vaststellen (v : Vermissingsverzoek) (o : Vermistenoproep) (verschenen anderBewijstLeven : Bool) : Bool := v.voldoet && o.geldig && !verschenen && !anderBewijstLeven
+def art1_414_vaststellen (v : Vermissingsverzoek) (o : Vermistenoproep) (verschenen anderBewijstLeven : Bool) : Bool := v.voldoet && decide (v.verzoek ≤ o.oproep) && o.geldig && !verschenen && !anderBewijstLeven
 
-/-- **Wie twee maanden weg is en niet verschijnt, wordt niet vermist verklaard**; na een jaar kan het, als zijn dood waarschijnlijk is, en anders na vijf jaar. -/
+/-- **Wie twee maanden weg is en niet verschijnt, wordt niet vermist verklaard**; na een jaar kan het, als zijn dood waarschijnlijk is, en anders na vijf jaar. Een oproep van voor het verzoek telt niet. -/
 theorem art1_414_pasNaTermijn :
     let v (nu : Datum) (w : Bool) : Vermissingsverzoek := { verzoeker := .belanghebbende, bestaanOnzeker := true, vertrekOfLaatsteTijding := Datum.nr ⟨2023, 2, 9⟩, doodWaarschijnlijk := w, verzoek := nu.nr }
     let o (nu : Datum) : Vermistenoproep := { oproep := nu.nr, zitting := (nu.plusMaanden 2).nr }
     let s (nu : Datum) (w : Bool) := art1_414_vaststellen (v nu w) (o nu) false false
-    s ⟨2023, 4, 9⟩ true = false ∧ s ⟨2024, 2, 8⟩ true = false ∧ s ⟨2024, 2, 9⟩ true = true ∧ s ⟨2024, 2, 9⟩ false = false ∧ s ⟨2028, 2, 9⟩ false = true := by decide +kernel
+    s ⟨2023, 4, 9⟩ true = false ∧ s ⟨2024, 2, 8⟩ true = false ∧ s ⟨2024, 2, 9⟩ true = true ∧ s ⟨2024, 2, 9⟩ false = false ∧ s ⟨2028, 2, 9⟩ false = true ∧
+      art1_414_vaststellen (v ⟨2028, 2, 9⟩ false) (o ⟨2027, 1, 1⟩) false false = false ∧ (o ⟨2027, 1, 1⟩).geldig = true := by decide +kernel
+
+/-- Wat de rechtbank kan doen voordat zij de vermissing vaststelt. -/
+@[artikel "1:414" 2]
+inductive Vermissingsonderzoek where
+  /-- De beschikking van lid 1 herhalen: de vermiste nog eens laten oproepen. -/
+  | opnieuwOproepen
+  | getuigen
+  | bewijsstukken
+  deriving DecidableEq, Repr
+
+/-- Art. 1:414 lid 2, slot: mag zij dit nog gelasten? De oproep "eerst nog eenmaal", getuigen en stukken zonder die grens. -/
+@[artikel "1:414" 2]
+def Vermissingsonderzoek.mag (m : Vermissingsonderzoek) (alHerhaald : Bool) : Bool := m != .opnieuwOproepen || !alHerhaald
+
+/-- **De rechtbank kan de vermiste twee keer laten oproepen, niet drie keer**; getuigen kan zij blijven horen. -/
+theorem art1_414_lid2_eenmaal (h : Bool) : Vermissingsonderzoek.opnieuwOproepen.mag false = true ∧ Vermissingsonderzoek.opnieuwOproepen.mag true = false ∧ Vermissingsonderzoek.getuigen.mag h = true ∧ Vermissingsonderzoek.bewijsstukken.mag h = true := by
+  cases h <;> decide
 
 /-- **Verschijnt hij, of blijkt anders dat hij leeft, dan komt er geen vaststelling**, en ook niet als zijn bestaan niet onzeker is of een buitenstaander het vraagt. -/
 theorem art1_414_geenVaststelling (v : Vermissingsverzoek) (o : Vermistenoproep) (a b : Bool) : art1_414_vaststellen v o true b = false ∧ art1_414_vaststellen v o a true = false ∧
@@ -188,7 +207,7 @@ theorem art1_414_geenVaststelling (v : Vermissingsverzoek) (o : Vermistenoproep)
   simp [art1_414_vaststellen, Vermissingsverzoek.voldoet, Vermistenverzoeker.kan]
 
 /-- Art. 1:414 lid 3: de dag van de vermissing: de dag na het laatste bericht waaruit blijkt dat hij leefde, tenzij er voldoende aanwijzingen zijn dat hij "daarna nog enige tijd in leven was" (`leefdeNogTot`). Aanwijzingen voor een eerdere dag
-tellen dus niet. Lid 5: de vermissing heeft de gevolgen van overlijden, en wel vanaf die dag. -/
+tellen dus niet. Welke dag bij zulke aanwijzingen geldt, zegt de wet niet; gelezen is: de dag na die waarop hij volgens de aanwijzingen nog leefde. Andere lezing: de rechtbank kiest de dag vrij. Lid 5: de vermissing heeft de gevolgen van overlijden, en wel vanaf die dag. -/
 @[artikel "1:414" 3, artikel "1:414" 5]
 def art1_414_dag (laatsteBericht : Dag) (leefdeNogTot : Option Dag) : Dag := (match leefdeNogTot with | none => laatsteBericht | some d => max laatsteBericht d) + 1
 
@@ -200,11 +219,12 @@ theorem art1_414_naBericht (l : Nat) (t : Option Nat) : l < art1_414_dag l t ∧
   | none => exact Nat.lt_succ_self l
   | some d => exact Nat.lt_succ_of_le (Nat.le_max_left l d)
 
-/-- **De dag van de vermissing ligt minstens een jaar voor de dag waarop iemand het kon vragen.** Een voorbeeld: laatste bericht op 9 februari 2023, vermist vanaf de dag erna, verzoek op zijn vroegst op 9 februari 2024, of in 2028 als zijn dood niet
-waarschijnlijk is. -/
-theorem art1_414_terugwerkend :
-    let laatste := Datum.nr ⟨2023, 2, 9⟩
-    art1_414_dag laatste none = Datum.nr ⟨2023, 2, 10⟩ ∧ art1_413_vanaf laatste true = Datum.nr ⟨2024, 2, 9⟩ ∧ art1_413_vanaf laatste false = Datum.nr ⟨2028, 2, 9⟩ := by decide +kernel
+/-- **Zonder aanwijzingen dat hij langer leefde, is iemand vermist vanaf de dag na het laatste bericht, terwijl het verzoek pas een of vijf jaar na dat bericht kan.** Laatste bericht op 9 februari 2023: vermist vanaf 10 februari, verzoek op zijn vroegst op 9 februari 2024, een jaar
+min een dag later, of in 2028 als zijn dood niet waarschijnlijk is. Zijn er aanwijzingen dat hij langer leefde, dan kan de dag van de vermissing veel later liggen. -/
+theorem art1_414_terugwerkend (l : Dag) : art1_414_dag l none = l + 1 ∧ art1_413_vanaf l true = Kalender.jarenLater l 1 ∧ art1_413_vanaf l false = Kalender.jarenLater l 5 ∧
+    (let laatste := Datum.nr ⟨2023, 2, 9⟩
+     art1_414_dag laatste none = Datum.nr ⟨2023, 2, 10⟩ ∧ art1_413_vanaf laatste true = Datum.nr ⟨2024, 2, 9⟩ ∧ art1_413_vanaf laatste false = Datum.nr ⟨2028, 2, 9⟩ ∧ art1_413_vanaf laatste true < art1_414_dag laatste (some (Datum.nr ⟨2024, 3, 1⟩))) :=
+  ⟨rfl, rfl, rfl, by decide +kernel⟩
 
 /-- Art. 1:414 lid 4: de rechtbank kan de kosten van "een verzoeker als bedoeld in artikel 413 lid 1", een belanghebbende dus, ten laste van het vermogen van de vermiste brengen. Het openbaar ministerie staat in lid 3 van dat artikel. -/
 @[artikel "1:414" 4]
@@ -259,6 +279,27 @@ theorem art1_417_waar : (Overlijdensbeschikking.vermissing .buitenNederland).ins
       (∀ b : Overlijdensbeschikking, b.inschrijvenIn false = none) ∧ Vermissingsbeschikking.vaststelling.hogereVoorziening = true ∧ Vermissingsbeschikking.bevelTotOproeping.hogereVoorziening = false :=
   ⟨rfl, rfl, rfl, rfl, fun _ => rfl, rfl, rfl⟩
 
+/-- De akte van inschrijving die de ambtenaar van zo'n beschikking opmaakt. -/
+@[artikel "1:417" 1, artikel "1:429"]
+structure Inschrijvingsakte where
+  /-- De dag van overlijden die erin staat. -/
+  dag : Dag
+  /-- Zij "vermeldt uitdrukkelijk" dat zij met de beschikking overeenstemt. -/
+  vermeldtOvereenstemming : Bool
+  inRegisterVanOverlijden : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 1:417 lid 1, laatste zin, en 1:429, laatste zin: is de akte goed? Na vermissing "in overeenstemming met de beschikking", wat zij uitdrukkelijk vermeldt; na een verklaring van overlijden opgenomen "in het register van overlijden". Dat ook die laatste akte de dag uit de
+beschikking overneemt, volgt eruit dat zij "van de beschikking" wordt opgemaakt. -/
+@[artikel "1:417" 1, artikel "1:429"]
+def Overlijdensbeschikking.akteInOrde (b : Overlijdensbeschikking) (dagInBeschikking : Dag) (a : Inschrijvingsakte) : Bool := a.dag == dagInBeschikking && match b with
+  | .vermissing _ => a.vermeldtOvereenstemming
+  | .verklaringOverlijden => a.inRegisterVanOverlijden
+
+/-- **De ambtenaar neemt de dag van de rechter over en kiest er zelf geen.** Bij vermissing moet de akte zeggen dat zij met de beschikking klopt; bij een verklaring van overlijden vraagt de wet dat niet, maar wel dat zij in het register van overlijden komt. -/
+theorem art1_417_akte (b : Overlijdensbeschikking) (w : VerlatenWoonplaats) (d e : Dag) (h : e ≠ d) (v r : Bool) : b.akteInOrde d ⟨e, v, r⟩ = false ∧ (Overlijdensbeschikking.vermissing w).akteInOrde d ⟨d, v, r⟩ = v ∧
+    Overlijdensbeschikking.verklaringOverlijden.akteInOrde d ⟨d, v, r⟩ = r := by simp [Overlijdensbeschikking.akteInOrde, h]
+
 /-- Art. 1:417 lid 2 en 1:430 lid 1: wat de akte over de dag van overlijden bewijst, en tegenover wie. Na vermissing "ten aanzien van een ieder dwingend" (art. 1:417 lid 2). De akte van art. 1:429 geldt als een akte van overlijden in de zin van
 art. 1:19f lid 1, dus als een gewone, met de kracht van art. 1:22 (`Aktefeit.kracht`). -/
 @[artikel "1:417" 2, artikel "1:430" 1]
@@ -311,11 +352,11 @@ inductive ErfgenaamPlicht where
 /-- Alle plichten. -/
 def ErfgenaamPlicht.alle : List ErfgenaamPlicht := [.zekerheid, .boedelbeschrijving, .registergoederenBehouden, .authentiekeVerdeling, .nietVerkwisten, .inlichtingen, .neerleggen]
 
-/-- Art. 1:418 en 1:421: voor wie geldt de plicht? Lid 2 noemt alleen "de erfgenamen", geen legatarissen. De echtgenoot heeft de plichten van een erfgenaam, behalve de zekerheid. -/
+/-- Art. 1:418 en 1:421: voor wie geldt de plicht? Lid 2 noemt alleen "de erfgenamen", geen legatarissen. Ook de akte van verdeling (lid 4) is niet de plicht van een legataris: hij verdeelt niet, maar krijgt iets uitgekeerd. De echtgenoot heeft de plichten van een erfgenaam, behalve de zekerheid. -/
 @[artikel "1:418" 1, artikel "1:418" 2, artikel "1:421"]
 def ErfgenaamPlicht.rustOp (p : ErfgenaamPlicht) : Vermistenverkrijger → Bool
   | .erfgenaam => true
-  | .legataris => p != .boedelbeschrijving
+  | .legataris => p != .boedelbeschrijving && p != .authentiekeVerdeling
   | .echtgenoot => p != .zekerheid
 
 /-- Wat de rechters over de plichten hebben bepaald. -/
@@ -333,10 +374,11 @@ art. 1:419. -/
 def ErfgenaamPlicht.geldt (p : ErfgenaamPlicht) (v : Vermistenverkrijger) (akte op : Dag) (b : Plichtenbeslissing := {}) : Bool :=
   p.rustOp v && (p == .neerleggen || (decide (op ≤ Kalender.jarenLater akte 5) && !b.nietOpgelegd.contains p && b.vervallenOp.all fun d => decide (op < d)))
 
-/-- **Een legataris stelt wel zekerheid, maar maakt geen boedelbeschrijving; bij de echtgenoot is het andersom.** -/
+/-- **Een legataris stelt wel zekerheid, maar maakt geen boedelbeschrijving of akte van verdeling; bij de echtgenoot is het andersom.** -/
 theorem art1_418_wie (akte : Dag) (h : akte ≤ Kalender.jarenLater akte 5) :
     ErfgenaamPlicht.boedelbeschrijving.geldt .legataris akte akte = false ∧ ErfgenaamPlicht.zekerheid.geldt .legataris akte akte = true ∧ ErfgenaamPlicht.boedelbeschrijving.geldt .echtgenoot akte akte = true ∧
-      ErfgenaamPlicht.zekerheid.geldt .echtgenoot akte akte = false ∧ ErfgenaamPlicht.alle.all (·.geldt .erfgenaam akte akte) = true := by
+      ErfgenaamPlicht.zekerheid.geldt .echtgenoot akte akte = false ∧ ErfgenaamPlicht.alle.all (·.geldt .erfgenaam akte akte) = true ∧
+      ErfgenaamPlicht.authentiekeVerdeling.geldt .legataris akte akte = false ∧ ErfgenaamPlicht.authentiekeVerdeling.geldt .echtgenoot akte akte = true := by
   simp [ErfgenaamPlicht.geldt, ErfgenaamPlicht.rustOp, ErfgenaamPlicht.alle, h]
 
 /-- **Na vijf jaar is iedereen van de plichten van art. 1:418 af, en eerder als de kantonrechter dat bepaalt.** Een plicht die de rechtbank niet oplegde, heeft nooit gegolden. -/
@@ -381,7 +423,15 @@ def art1_418_lid3_bewind (zonderVerkoopTeVerdelen bewindvoerderIsVerkrijger : Bo
 /-- Is het huis gewoon toe te delen, dan is er geen bewind; anders is alleen een buitenstaander als bewindvoerder goed. -/
 theorem art1_418_lid3_derde (b : Bool) : art1_418_lid3_bewind true b = none ∧ art1_418_lid3_bewind false true = some false ∧ art1_418_lid3_bewind false false = some true := ⟨rfl, rfl, rfl⟩
 
-/-- Art. 1:420 lid 1: kan de kantonrechter voor het deel van deze verkrijger een bewindvoerder benoemen? Als die een plicht van art. 1:418 of 1:419 niet is nagekomen die op deze dag nog geldt. Voor de echtgenoot volgt dit uit art. 1:421. -/
+/-- Art. 1:418 lid 3, tweede zin, slot: hoe die derde de inkomsten uitkeert: "overeenkomstig hetgeen dienaangaande bij de verdeling is vastgesteld". `vastgesteld`: ieders aandeel volgens de verdeling. In eurocent, naar beneden afgerond. -/
+@[artikel "1:418" 3]
+def art1_418_lid3_inkomsten (inkomsten : Nat) (vastgesteld : List Nat) : List Nat := evenredig inkomsten vastgesteld
+
+/-- **Is bij de verdeling afgesproken dat de weduwe de helft van de huur krijgt en elk van twee kinderen een kwart, dan keert de derde de huur zo uit**, en nooit meer dan er binnenkomt. -/
+theorem art1_418_lid3_huur (i : Nat) (v : List Nat) : art1_418_lid3_inkomsten 100000 [2, 1, 1] = [50000, 25000, 25000] ∧ (art1_418_lid3_inkomsten i v).sum ≤ i := ⟨by decide, evenredig_nietMeer i v⟩
+
+/-- Art. 1:420 lid 1: kan de kantonrechter voor het deel van deze verkrijger een bewindvoerder benoemen? Als die een plicht van art. 1:418 of 1:419 niet is nagekomen die op deze dag nog geldt: een bewind dient om hem de plicht alsnog te laten naleven. Andere lezing: genoeg is dat de plicht gold toen hij haar schond, ook als zij intussen is
+vervallen. Voor de echtgenoot volgt dit uit art. 1:421. -/
 @[artikel "1:420" 1, artikel "1:421"]
 def art1_420_bewindMogelijk (v : Vermistenverkrijger) (akte op : Dag) (g : Verkrijgersgedrag) (b : Plichtenbeslissing := {}) : Bool := ErfgenaamPlicht.alle.any fun p => p.geldt v akte op b && !p.nagekomen g
 
@@ -392,7 +442,7 @@ theorem art1_420_waarom :
       m op { bovenmatigeGift := true } = true ∧ m op { verkwist := true } = true ∧ m (Datum.nr ⟨2024, 2, 10⟩) { bovenmatigeGift := true } = false ∧ m op { stukkenNeergelegd := false } = true ∧
       m op { verdeeld := some (true, false) } = true ∧ m op { verdeeld := some (false, true) } = true ∧ m op { inlichtingenGeweigerd := true } = true ∧ m op { zekerheidVooraf := false } = true ∧
       m op { boedelbeschreven := false } = true ∧ m op { inBezitGenomen := false, zekerheidVooraf := false, boedelbeschreven := false } = false ∧
-      art1_420_bewindMogelijk .legataris akte op { boedelbeschreven := false } = false := by decide +kernel
+      art1_420_bewindMogelijk .legataris akte op { boedelbeschreven := false } = false ∧ art1_420_bewindMogelijk .legataris akte op { verdeeld := some (false, true) } = false := by decide +kernel
 
 /-- Art. 1:420 lid 1, slot: loopt het bewind op deze dag? Het eindigt "wanneer de kantonrechter beslist dat de betrokkene alsnog zijn wettelijke verplichtingen heeft nageleefd", dus door de beslissing en niet door het nakomen. -/
 @[artikel "1:420" 1]
@@ -409,35 +459,40 @@ theorem art1_420_totBeslissing (b d : Nat) (h : b ≤ d) : art1_420_bewindLoopt 
 structure Teruggave where
   /-- De goederen zelf, of wat er nog van is, met de prijs van wat is verkocht. -/
   goederen : Bool
-  /-- Het deel van de vruchten in procenten. -/
+  /-- Wat van de vruchten terug moet, in eurocent. -/
   vruchten : Nat
   /-- Vergoeding voor wat er niet meer is, en rekening en verantwoording. -/
   vergoedingEnRekening : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 1:422 lid 1 en 1:423: wat op de dag `gevraagd` moet worden teruggegeven. `akte`: de dag waarop de akte is opgemaakt; `bewezen`: de dag waarop haar onjuistheid is bewezen. Lid 1: wie "te goeder trouw de vruchten" genoot (`vruchtenTeGoeder`),
-geeft bij bewijs binnen vijf jaar de helft terug en later niets. Lid 2: wie "de goederen te goeder trouw in bezit" nam (`bezitTeGoeder`), geeft bij bewijs na meer dan tien jaar alleen wat er nog is. Lid 3: is het twintig jaar na de akte, dan is "iedere
+/-- Art. 1:422 lid 1 en 1:423: wat op de dag `gevraagd` moet worden teruggegeven. `akte`: de dag waarop de akte is opgemaakt; `bewezen`: de dag waarop haar onjuistheid is bewezen. Lid 1: van de vruchten die iemand te goeder trouw genoot (`vruchtenTeGoeder`),
+geeft hij bij bewijs binnen vijf jaar de helft terug en later niets. Wat hij genoot toen hij beter wist (`overigeVruchten`), geeft hij helemaal terug. Beide in eurocent; de helft naar beneden afgerond. Lid 2: wie "de goederen te goeder trouw in bezit" nam (`bezitTeGoeder`), geeft bij bewijs na meer dan tien jaar alleen wat er nog is. Lid 3: is het twintig jaar na de akte, dan is "iedere
 verbintenis tot teruggave" vervallen, ook als het bewijs er eerder was. -/
 @[artikel "1:422" 1, artikel "1:423" 1, artikel "1:423" 2, artikel "1:423" 3]
-def art1_423_teruggave (akte bewezen gevraagd : Dag) (vruchtenTeGoeder bezitTeGoeder : Bool) : Teruggave :=
+def art1_423_teruggave (akte bewezen gevraagd : Dag) (vruchtenTeGoeder overigeVruchten : Nat) (bezitTeGoeder : Bool) : Teruggave :=
   if Kalender.jarenLater akte 20 < gevraagd then ⟨false, 0, false⟩
   else if bezitTeGoeder && decide (Kalender.jarenLater akte 10 < bewezen) then ⟨true, 0, false⟩
-  else ⟨true, if !vruchtenTeGoeder then 100 else if bewezen ≤ Kalender.jarenLater akte 5 then 50 else 0, true⟩
+  else ⟨true, overigeVruchten + (if bewezen ≤ Kalender.jarenLater akte 5 then vruchtenTeGoeder / 2 else 0), true⟩
 
 /-- **Wie na drie jaar terugkeert krijgt zijn goederen en de helft van de opbrengst, na zeven jaar geen opbrengst meer, na twaalf alleen wat er nog is, na eenentwintig niets.** -/
 theorem art1_423_trap :
     let a := Datum.nr ⟨2000, 1, 1⟩
-    [3, 7, 12, 21].map (fun n => art1_423_teruggave a (Datum.nr ⟨2000 + n, 1, 1⟩) (Datum.nr ⟨2000 + n, 1, 1⟩) true true) = [⟨true, 50, true⟩, ⟨true, 0, true⟩, ⟨true, 0, false⟩, ⟨false, 0, false⟩] := by decide +kernel
+    [3, 7, 12, 21].map (fun n => art1_423_teruggave a (Datum.nr ⟨2000 + n, 1, 1⟩) (Datum.nr ⟨2000 + n, 1, 1⟩) 100000 0 true) = [⟨true, 50000, true⟩, ⟨true, 0, true⟩, ⟨true, 0, false⟩, ⟨false, 0, false⟩] := by decide +kernel
 
 /-- **Ook wie wist dat de vermiste leefde, mag na twintig jaar alles houden**: art. 1:423 lid 3 eist geen goede trouw. Bewijs op tijd helpt niet: wie de fout na negentien jaar bewijst en na eenentwintig jaar om zijn goederen vraagt, is te laat. -/
 theorem art1_423_kwadeTrouw :
     let a := Datum.nr ⟨2000, 1, 1⟩
-    (∀ v b, art1_423_teruggave a (Datum.nr ⟨2019, 1, 1⟩) (Datum.nr ⟨2020, 1, 2⟩) v b = ⟨false, 0, false⟩) ∧ art1_423_teruggave a (Datum.nr ⟨2019, 1, 1⟩) (Datum.nr ⟨2020, 1, 1⟩) false false = ⟨true, 100, true⟩ := by decide +kernel
+    (∀ v w b, art1_423_teruggave a (Datum.nr ⟨2019, 1, 1⟩) (Datum.nr ⟨2020, 1, 2⟩) v w b = ⟨false, 0, false⟩) ∧ art1_423_teruggave a (Datum.nr ⟨2019, 1, 1⟩) (Datum.nr ⟨2020, 1, 1⟩) 0 100000 false = ⟨true, 100000, true⟩ := by
+  refine ⟨fun v w b => ?_, by decide +kernel⟩
+  have h : Kalender.jarenLater (Datum.nr ⟨2000, 1, 1⟩) 20 < Datum.nr ⟨2020, 1, 2⟩ := by decide +kernel
+  simp only [art1_423_teruggave, ite_eq_left h]
 
-/-- **De goede trouw bij het in bezit nemen en die bij het genieten van de vruchten tellen apart.** Wie later hoorde dat de vermiste leefde, geeft na zeven jaar alle vruchten terug, maar na twaalf jaar geen. -/
+/-- **De goede trouw bij het in bezit nemen en die bij het genieten van de vruchten tellen apart.** Hoorde een erfgenaam na vijf jaar dat de vermiste leefde, en wordt dat na zeven jaar bewezen, dan houdt hij de huur van de eerste jaren (€ 1.000) en geeft hij alleen die van daarna
+(€ 400) terug; na twaalf jaar niets meer. Bij bewijs na drie jaar gaat van de eerste huur de helft terug. -/
 theorem art1_423_tweeKeerTrouw :
     let a := Datum.nr ⟨2000, 1, 1⟩; let na (n : Nat) := Datum.nr ⟨2000 + n, 1, 1⟩
-    art1_423_teruggave a (na 7) (na 7) false true = ⟨true, 100, true⟩ ∧ art1_423_teruggave a (na 12) (na 12) false true = ⟨true, 0, false⟩ ∧ art1_423_teruggave a (na 12) (na 12) true false = ⟨true, 0, true⟩ := by decide +kernel
+    art1_423_teruggave a (na 7) (na 7) 100000 40000 true = ⟨true, 40000, true⟩ ∧ art1_423_teruggave a (na 3) (na 3) 100000 40000 true = ⟨true, 90000, true⟩ ∧ art1_423_teruggave a (na 12) (na 12) 100000 40000 true = ⟨true, 0, false⟩ ∧
+      art1_423_teruggave a (na 12) (na 12) 100000 0 false = ⟨true, 0, true⟩ := by decide +kernel
 
 /-- Iemand die een goed van de vermiste kreeg van een erfgenaam. -/
 @[artikel "1:422" 2]
@@ -515,17 +570,17 @@ inductive Machtigingsvoorziening where
 @[artikel "1:412" 2]
 def art1_412_lid2_mag (opgelegd nodig : List Machtigingsvoorziening) : Bool := opgelegd.all nodig.contains
 
-/-- Art. 1:412 lid 3: leefde hij op de dag waarop de nalatenschap openviel, dan kunnen de goederen en de vruchten worden teruggevorderd "op de voet en onder de beperkingen" van art. 1:423. `none`: hij leefde toen niet meer, dus er is niets terug te
-geven. Een akte van overlijden is er hier niet; gelezen is dat de termijnen lopen vanaf de dag van de machtiging. -/
+/-- Art. 1:412 lid 3: leefde hij op de dag waarop de nalatenschap openviel, dan kunnen de goederen en de vruchten worden teruggevorderd "op de voet en onder de beperkingen" die bij vermissing gelden: art. 1:423, en voor derden te goeder trouw en verzekeringen art. 1:422 lid 2 en 3 (`Vermistenderde`, `Uitkeringsstand`). `none`: hij leefde toen niet meer, dus er is niets terug te
+geven. Een akte van overlijden is er hier niet; gelezen is dat de termijnen lopen vanaf de dag van de machtiging. Andere lezing: vanaf de dag waarop de goederen in bezit zijn genomen. -/
 @[artikel "1:412" 3, artikel "1:412" 4]
-def art1_412_teruggave (leefdeBijOpenvallen : Bool) (machtiging bewezen gevraagd : Dag) (vruchtenTeGoeder bezitTeGoeder : Bool) : Option Teruggave :=
-  if leefdeBijOpenvallen then some (art1_423_teruggave machtiging bewezen gevraagd vruchtenTeGoeder bezitTeGoeder) else none
+def art1_412_teruggave (leefdeBijOpenvallen : Bool) (machtiging bewezen gevraagd : Dag) (vruchtenTeGoeder overigeVruchten : Nat) (bezitTeGoeder : Bool) : Option Teruggave :=
+  if leefdeBijOpenvallen then some (art1_423_teruggave machtiging bewezen gevraagd vruchtenTeGoeder overigeVruchten bezitTeGoeder) else none
 
 /-- **Wie de erfenis van een onvindbare broer mocht aanvaarden, geeft haar terug als die broer nog leefde toen de erflater stierf**, met dezelfde trap van vijf, tien en twintig jaar. Een reservebegunstigde van een levensverzekering die nog niet aan de beurt
 is, telt niet. -/
 theorem art1_412_broer :
     let m := Datum.nr ⟨2010, 1, 1⟩; let na (n : Nat) := Datum.nr ⟨2010 + n, 1, 1⟩
-    art1_412_teruggave true m (na 3) (na 3) true true = some ⟨true, 50, true⟩ ∧ art1_412_teruggave true m (na 3) (na 21) true true = some ⟨false, 0, false⟩ ∧ art1_412_teruggave false m (na 3) (na 3) true true = none ∧
+    art1_412_teruggave true m (na 3) (na 3) 100000 0 true = some ⟨true, 50000, true⟩ ∧ art1_412_teruggave true m (na 3) (na 21) 100000 0 true = some ⟨false, 0, false⟩ ∧ art1_412_teruggave false m (na 3) (na 3) 100000 0 true = none ∧
       Onzekerecht.erfdeel.machtiging true true = true ∧ Onzekerecht.legaat.machtiging true true = true ∧ (Onzekerecht.levensverzekering false).machtiging true true = false ∧
       (Onzekerecht.levensverzekering true).machtiging true true = true ∧ Onzekerecht.erfdeel.machtiging false true = false ∧ Onzekerecht.erfdeel.machtiging true false = false ∧
       art1_412_lid2_mag [.behoedmiddelen] [] = false ∧ art1_412_lid2_mag [.openbareOproeping] [.openbareOproeping, .behoedmiddelen] = true := by decide +kernel
@@ -545,6 +600,9 @@ structure Vermistenkind where
   /-- De vermiste leefde nog na die dag. -/
   leefdeNogDaarna : Bool
   donorbevruchting : Option Donorbevruchting := none
+  /-- Sinds wanneer de moeder en de vermiste gescheiden leefden of van tafel en bed gescheiden waren, en de dag waarop zij verklaart dat de vermiste niet de ouder is (art. 1:198 lid 2 en 1:199 onder b; `OverledenPartner`). -/
+  gescheidenSinds : Option Dag := none
+  verklaring : Option Dag := none
   deriving DecidableEq, Repr
 
 /-- Art. 1:425 lid 1: geldt het huwelijk met de vermiste voor de afstamming van dit kind toch als ontbonden op de dag in de akte? Alleen als de moeder hertrouwde, de vermiste nog leefde, en het kind "voor het nieuwe huwelijk" is geboren. Hetzelfde bij
@@ -552,12 +610,12 @@ een geregistreerd partnerschap. -/
 @[artikel "1:425" 1]
 def Vermistenkind.ontbindingGeldt (k : Vermistenkind) : Bool := k.leefdeNogDaarna && k.nieuwHuwelijk.any fun d => decide (k.geboren < d)
 
-/-- Art. 1:425 lid 1: wie naast de moeder ouder is als het lid geldt: alsof de vermiste op de dag in de akte is overleden, dus met de 306 dagen van art. 1:199 of de donorbevruchting van art. 1:198. `none`: het lid geldt niet voor dit kind, en de gewone
+/-- Art. 1:425 lid 1: wie naast de moeder ouder is als het lid geldt: alsof de vermiste op de dag in de akte is overleden, dus met de 306 dagen en de verklaring van art. 1:199 of de donorbevruchting van art. 1:198. `none`: het lid geldt niet voor dit kind, en de gewone
 regels beslissen. -/
 @[artikel "1:425" 1]
 def Vermistenkind.tweedeOuder (k : Vermistenkind) : Option (Option TweedeOuder) :=
   if k.ontbindingGeldt then
-    some ({ geboren := k.geboren, overledenPartner := some { wie := k.vermiste, overleden := k.dagInAkteToen }, donorbevruchting := k.donorbevruchting } : Geboortesituatie).tweedeOuder
+    some ({ geboren := k.geboren, overledenPartner := some { wie := k.vermiste, overleden := k.dagInAkteToen, gescheidenSinds := k.gescheidenSinds, verklaring := k.verklaring }, donorbevruchting := k.donorbevruchting } : Geboortesituatie).tweedeOuder
   else none
 
 /-- **Hertrouwt de vrouw en keert de vermiste terug, dan is hij niet de vader van een kind dat zij een jaar na zijn verdwijning en voor haar nieuwe huwelijk kreeg.** Kwam het kind binnen 306 dagen, dan is hij dat wel. Is zij niet hertrouwd, of kwam het kind
@@ -568,6 +626,13 @@ theorem art1_425_naVerdwijning (d h : Nat) (t : d + 365 < h) :
       { k (d + 365) (some h) with leefdeNogDaarna := false }.tweedeOuder = none := by
   have : d + 200 < h := by omega
   simp [Vermistenkind.tweedeOuder, Vermistenkind.ontbindingGeldt, t, this, Geboortesituatie.tweedeOuder, Geboortesituatie.overledeneIsOuder, OverledenPartner.uitgesloten, OverledenPartner.gescheiden]
+
+/-- **Leefden zij al uit elkaar toen hij verdween, dan kan de moeder binnen een jaar na de geboorte verklaren dat de vermiste niet de vader is**, ook van een kind dat binnen 306 dagen kwam; zonder die verklaring, of als die te laat is, blijft hij de vader. Uit elkaar sinds 1 januari 2020,
+overleden volgens de akte op 1 september 2020, geboren op 1 maart 2021, nieuw huwelijk in 2023. -/
+theorem art1_425_verklaring :
+    let k (v : Option Datum) : Vermistenkind := { geboren := Datum.nr ⟨2021, 3, 1⟩, nieuwHuwelijk := some (Datum.nr ⟨2023, 1, 1⟩), dagInAkteToen := Datum.nr ⟨2020, 9, 1⟩, leefdeNogDaarna := true, gescheidenSinds := some (Datum.nr ⟨2020, 1, 1⟩), verklaring := v.map (·.nr) }
+    (k (some ⟨2021, 5, 1⟩)).tweedeOuder = some none ∧ (k none).tweedeOuder = some (some (.overledene .man)) ∧ (k (some ⟨2022, 3, 2⟩)).tweedeOuder = some (some (.overledene .man)) ∧
+      { k (some ⟨2021, 5, 1⟩) with gescheidenSinds := none }.tweedeOuder = some (some (.overledene .man)) := by decide +kernel
 
 /-- Art. 1:425 lid 2: de maatstaf als de teruggekeerde ouder om het gezag vraagt. Dat kan als het bij zijn terugkeer "niet is herleefd"; anders heeft hij het al (`none`). Samen met de andere ouder, of als er geen gezag of een voogd is, geldt de soepele
 toets. -/
@@ -634,7 +699,7 @@ inductive Vermistengegeven where
   | partners
   deriving DecidableEq, Repr
 
-/-- Art. 1:427: wat er altijd in moet. De rest, zoals het uur en de woonplaats, alleen "zo mogelijk". -/
+/-- Art. 1:427: wat er altijd in moet. De rest, zoals het uur en de woonplaats, alleen "zo mogelijk"; gelezen is dat die woorden in lid 2 op alles slaan wat erna komt. Andere lezing: alleen op de plaats van het overlijden. -/
 @[artikel "1:427" 1, artikel "1:427" 2]
 def Vermistengegeven.altijd : Vermistengegeven → Bool
   | .dag | .geslachtsnaam | .voornamen | .kunne => true
