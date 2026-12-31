@@ -415,3 +415,10 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 ### Pacht (titel 5)
 
 - **Schrijffout in 7:340 lid 2.** Er staat "krachten artikel 351" in plaats van "krachtens". De betekenis verandert niet.
+
+### Huwelijk: voltrekking en erkenning (titel 3, afdeling 1)
+
+- **15 januari 1999 valt onder geen van de leden 2 en 3 van art. 10:34.** Lid 2 geldt voor huwelijken "voor 15 januari 1999", lid 3 voor huwelijken "na 15 januari 1999". De dag zelf valt in geen van beide, zodat het diplomatieke overgangsrecht daarvoor niet is geregeld (`art10_34_gat15Januari1999`).
+- **Het partnerschap met een Nederlandse band is een weigeringsgrond die art. 11 van het Verdrag niet kent.** Art. 10:32 onder a noemt ook een geregistreerd partnerschap met een persoon die de Nederlandse nationaliteit heeft, of zelf die heeft, of in Nederland woont. Art. 11 van het Verdrag staat weigering alleen toe "indien ... een der echtgenoten reeds gehuwd was", en art. 13 laat alleen gunstiger regels toe. Of de BW-grond daarom met het Verdrag strookt, is niet beslist; de regel volgt de BW-tekst (`art10_32_partnerschapNlBand`).
+- **De leeftijdsgrond van 10:32 onder c kent geen ontheffing.** Art. 11, onder 3, van het Verdrag laat weigering alleen toe als de minimumleeftijd niet is bereikt "en niet de noodzakelijke ontheffing" is verkregen. Of het Nederlandse recht een ontheffing kent, is niet nagegaan.
+- **Het vermoeden van art. 10:31 lid 4 mist de woorden "tot het tegendeel is bewezen"** van art. 10 van het Verdrag. Een vermoeden is ook zonder die woorden weerlegbaar; het is een redactionele afwijking, geen inhoudelijke.

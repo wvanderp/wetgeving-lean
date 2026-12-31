@@ -1400,6 +1400,51 @@ Elk lid met een norm heeft een regel.
 
 Op 31 december 2026 is met `breek.sh --alles` elke verandering in `Bewaarneming.lean` gemaakt: 41 veranderingen, 36 gevangen en 5 gemist. In de eerste ronde waren er 35 gevangen en 5 gemist; de grens binnen de termijn (`art7_608_pas_na_verzuim`) en de onderbewaarnemer (`art7_608_lid3_voorbeeld`) zijn daarna als stelling toegevoegd. Na de tegenlezing is 7:606 herzien (`art7_606_teruggave`, ondeelbaar); de verandering van `ondeelbaar` wordt door `art7_606_hoofdelijk` gevangen. De vijf gemiste veranderen geen uitkomst van een regel: twee zijn een vlag van de voorbeeldbewaring `bewaringVoorbeeldOmNiet` (7:600 kijkt daar niet naar), één is `opeisbaar` van de voorbeeldtekortkoming (de termijngrond gebruikt die niet), en twee zijn `bijRechtsopvolging` in 7:606 (bij beide opties is de uitkomst hetzelfde).
 
+### Titel 3, afdeling 1: voltrekking en erkenning van het huwelijk
+
+De artikelen 10:27 t/m 10:34 staan in `Boek10/HuwelijkVoltrekking.lean`. Art. 10:29 is vervallen en telt niet mee. Art. 10:34a hoort bij afdeling 2 en is hier niet uitgewerkt. Geen geldend artikel staat open.
+
+| Artikel | Regel |
+|---|---|
+| 10:27 | `art10_27_vanToepassing` (met `Huwelijkskwestie`) |
+| 10:28 | `art10_28_voltrekbaar`, met `Huwelijksvoornemen.magTrouwen` uit Boek 1 |
+| 10:29 | vervallen, geen regel |
+| 10:30 | `art10_30_toegelaten` (met `Voltrekker`) |
+| 10:31 lid 1 | `art10_31_lid1` |
+| 10:31 lid 2 | `art10_31_lid2` |
+| 10:31 lid 3 | `art10_31_lid3_recht`, met `art10_19_renvoi` uit titel 2 |
+| 10:31 lid 4 | `art10_31_lid4` |
+| 10:32 | `art10_32_onthouden`, met `Erkenningsfeiten.onderA` t/m `onderE` (onder a t/m e) |
+| 10:33 | `art10_33_erkend` |
+| 10:34 lid 1 | `art10_34_lid1_vanToepassing` |
+| 10:34 lid 2 | `art10_34_lid2_periode`, `art10_34_lid2_geldig` (met `art10_6_openbareOrde` uit titel 1) |
+| 10:34 lid 3 | `art10_34_lid3_periode` |
+
+**Verdragen en verordeningen**
+
+- **Haags Huwelijksverdrag 1978** (Verdrag inzake de voltrekking en de erkenning van de geldigheid van huwelijken, 's-Gravenhage 14 maart 1978, Trb. 1987, 137; BWBV0002012). Nieuw: `Internationaal/HuwelijksVerdrag1978`, met de artikelnummers 1 t/m 31 in `bron/artikelen.txt`. Bron: de XML van het Basiswettenbestand, toestand 1 mei 1991 (verdragenbank 000878). **Vereist: ja**, bij: 10:27 (art. 1 en 7), 10:28 (art. 3), 10:30 (art. 2), 10:31 lid 1 en 2 (art. 9), 10:31 lid 4 (art. 10), 10:32 (art. 11 en 14), 10:33 (art. 12), 10:34 lid 1 (art. 15) en 10:34 lid 2 (art. 9).
+- Boek 1 (`HuwelijkVereisten`) en titel 1 en 2 (`Algemeen` en `Naam`) bestaan en staan in Lean: die worden gebruikt, geen `vereist`.
+- Vreemd recht en de regelingen van andere staten: invoer, want die staan niet in Lean.
+
+**Gekozen lezingen**
+
+- **10:27**: of een keuze van recht nodig is, volgt uit de nationaliteit en de woonplaats. De tekst geeft geen formule; dat oordeel is invoer (`keuzeVanRecht`). De uitsluitingen van art. 8 van het Verdrag (militaire huwelijken, scheeps- en luchtvaarthuwelijken, huwelijken bij volmacht, postume en vormloze huwelijken) staan niet in de BW-tekst en zijn hier niet verwerkt.
+- **10:28**: "indien" is een voorwaarde die volstaat. Lezing: de tekst zegt niet dat alleen het Nederlandse recht een huwelijk kan voltrekken (art. 3 onder 2 van het Verdrag laat ook het recht van de verwijzingsregels toe). Een beletsel uit Boek 1 maakt het onmogelijk (`art10_28_beletselTelt`). "Ieder der echtgenoten" is hier het hele voornemen, want de verwantschap van art. 1:41 raakt beiden.
+- **10:30**: de ambtenaar moet het Nederlandse recht in acht nemen; een diplomaat of consul volgt het recht van zijn staat, zolang geen partij de Nederlandse nationaliteit heeft. Alleen voor voltrekking in Nederland.
+- **10:31 lid 3**: het recht van een staat omvat zijn IPR, één stap ver, zoals 10:19 lid 1. Andere lezing: alleen het materiële recht van die staat telt; dan wordt niet teruggewezen (`art10_31_renvoiTelt`).
+- **10:31 lid 4**: een vermoeden is weerlegbaar, ook al staat dat niet in de tekst. Art. 10 van het Verdrag zegt het uitdrukkelijk.
+- **10:32 onder a**: de Nederlandse band van het partnerschap geldt niet voor het eerdere huwelijk; een eerder huwelijk telt altijd. Andere lezing: de band geldt ook voor het huwelijk. Het partnerschap met een Nederlandse band staat niet in art. 11 van het Verdrag (zie BEVINDINGEN.md).
+- **10:32 onder d en e**: uitdrukkelijke instemming met de erkenning maakt de grond ongedaan. Onder d ook de bekwaamheid nu, beide samen.
+- **10:33**: de uitzondering van art. 12, tweede zin, van het Verdrag (andere vraag onder recht van een niet-verdragsluitende staat) staat niet in de BW. De BW past altijd toe.
+- **10:34 lid 1 en 2**: "na 1 januari 1990" betekent vanaf die dag, zoals lid 1 (`art10_34_lid1_lid2`). "Onverminderd artikel 6" is `art10_6_openbareOrde`: de openbare orde gaat voor.
+- **10:34 lid 3**: art. 10:30 geldt na 15 januari 1999. Voor die dag zelf geldt geen van de leden; zie BEVINDINGEN.md (`art10_34_gat15Januari1999`). Dat is een gat in de tekst; het is niet gerepareerd.
+
+**Invoer (open normen en feiten die niet in Lean staan)**: "kennelijk onverenigbaar" (10:32, en via 10:6 in 10:34 lid 2), de keuze van recht (10:27), de nationaliteiten van de partijen en de Nederlandse band (10:30, 10:32, 10:34), de rechtsgeldigheid naar het recht van een staat (10:31 lid 1), "toegestaan" en "voldoet aan het recht van de vertegenwoordigde staat" (10:31 lid 2, 10:34 lid 2), de huwelijksverklaring en het weerleggen van het vermoeden (10:31 lid 4) en de bekwaamheid en vrije toestemming (10:32 onder d en e).
+
+**Breekproef** (31-12-2026, `breek.sh Boek10/HuwelijkVoltrekking.lean --alles`): eerste ronde 48 veranderingen, 36 gevangen, 12 gemist: de voorwaarden van 10:32 onder b, d en e, de "of" tussen de gronden van 10:32, de voorwaarden van 10:33 en de voorwaarden van 10:34 lid 2. Daarop zijn tien stellingen toegevoegd (`art10_32_onderBVerbroken`, `art10_32_onderDOpgeheven`, `art10_32_onderDZonderInstemming`, `art10_32_alleenB` t/m `alleenE`, `art10_33_nietRechtsgeldig`, `art10_33_onthoudenWint`, `art10_34_lid2_voorwaarden`). Tweede ronde: 48 van 48 gevangen, 0 gemist. `breek.py` verandert geen `match` en geen `=`; de keuze in 10:30 en de renvoi in 10:31 lid 3 zijn daarom niet met de breekproef getest, alleen met de stellingen.
+
+**Niet gecontroleerd**: het tegenlezen (de coördinator laat dat doen vóór de integratie); `lake exe wetgeving kwaliteit --bijwerk` en `controleer` heb ik niet gedraaid. Ook niet nagegaan: welke voorbehouden Nederland bij het Verdrag heeft gemaakt (art. 6 en 15), zie de README van `HuwelijksVerdrag1978`.
+
 ## Interpretatiekeuzes
 
 - "in de gemeente Nissewaard gevestigd" (5:13 lid 3 c) is gelezen als statutaire zetel (2:27 lid 4 a, 2:286 lid 4 d), niet als feitelijk adres.

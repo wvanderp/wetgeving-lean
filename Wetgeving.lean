@@ -52,6 +52,7 @@ import Wetgeving.Gemeente.Nissewaard.VerordeningSpeelautomatenhal.Regeling
 import Wetgeving.Gemeente.Nissewaard.VoerverbodStationNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.WinkeltijdenNissewaard.Regeling
 import Wetgeving.Internationaal.EVRM.Regeling
+import Wetgeving.Internationaal.HuwelijksVerdrag1978.Regeling
 import Wetgeving.Internationaal.IVRK.Regeling
 import Wetgeving.Internationaal.StatuutVanRome.Regeling
 import Wetgeving.Internationaal.VerdragMeervoudigeNationaliteit.Regeling
