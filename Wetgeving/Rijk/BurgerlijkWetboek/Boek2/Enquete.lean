@@ -35,7 +35,12 @@ Gekozen lezingen, één plek. De andere lezing staat erbij.
 - Art. 2:353 lid 1: de vermelding over 2:351 lid 4, tweede zin, is een eis aan de inhoud van het verslag. De tekst koppelt er geen gevolg aan
   voor de nederlegging, en de regel doet dat dus ook niet (`art2_353_lid1_inhoud`).
 - Art. 2:355 lid 2 ("binnen twee maanden na nederlegging"): de termijn wordt uitgerekend met het Atw-model (`einddag`, art. 1 tot en met 4 Atw): de
-  dag van nederlegging telt niet mee, en een einddag op een zaterdag, zondag of feestdag verschuift naar de eerstvolgende werkdag.
+  dag van nederlegging telt niet mee: dat volgt uit "na nederlegging" in lid 2 zelf. De Atw-tekst in de cache (BWBR0002448, art. 1 tot en met 4) bevat
+  geen telregel voor de dag van de gebeurtenis; de niet-meetelling is de aanname van het model (`nominaleEinddag` laat de termijn beginnen op de
+  dag na het beginpunt). Dat is een lezing, geen Atw-bron. Het verlengen volgt uit art. 1 lid 1 Atw: een einddag op een zaterdag, zondag of
+  algemeen erkende feestdag verschuift naar de eerstvolgende dag die dat niet is (de termijn is vooruitgerekend, dus lid 2 geldt niet).
+  Maanden klemmen op de laatste dag van de maand (`Kalender.plusMaanden`): 31 december plus twee maanden is 28 of 29 februari. Dat is een modelkeuze;
+  de BW-tekst zegt er niets over.
 - Art. 2:355 lid 5: de regel is een eigen regel (`art2_355_lid5_aanhouden`), niet die van 2:336a lid 5. Die noemt ook de vennootschap en
   aandeelhouders als degenen die maatregelen toezeggen; 2:355 lid 5 noemt alleen de rechtspersoon.
 - Art. 2:359 lid 1 ("buiten de personen bedoeld in artikel 426 lid 1 Rv ... ongeacht of deze bij de ondernemingskamer is verschenen"): de
@@ -376,10 +381,12 @@ vereist en de verzoekers of belanghebbenden dat verlangen. Hij beslist pas nadat
 def art2_350_lid4_aanwijzingVerzoekers (goedeGangVereist verlangd zienswijzeGegeven : Bool) : Bool :=
   goedeGangVereist && verlangd && zienswijzeGegeven
 
-/-- Art. 2:350 lid 4, derde zin: de raadsheer-commissaris kan ook de onderzoekers op hun verlangen een aanwijzing geven. Daarvoor is geen goede gang van zaken
-nodig; hij beslist pas nadat de rechtspersoon zijn zienswijze heeft kunnen geven. `zienswijzeRechtspersoon`: dat is gebeurd. -/
+/-- Art. 2:350 lid 4, vierde en vijfde zin: de raadsheer-commissaris kan ook de onderzoekers op hun verlangen een aanwijzing geven. Daarvoor is geen goede
+gang van zaken nodig. Hij beslist pas nadat de rechtspersoon zijn zienswijze heeft kunnen geven, maar alleen als die in de procedure is verschenen.
+`rechtspersoonVerschenen`: de rechtspersoon is verschenen; `zienswijzeRechtspersoon`: hij heeft zijn zienswijze kunnen geven. -/
 @[artikel "2:350" 4]
-def art2_350_lid4_aanwijzingOnderzoekers (verlangd zienswijzeRechtspersoon : Bool) : Bool := verlangd && zienswijzeRechtspersoon
+def art2_350_lid4_aanwijzingOnderzoekers (verlangd rechtspersoonVerschenen zienswijzeRechtspersoon : Bool) : Bool :=
+  verlangd && (!rechtspersoonVerschenen || zienswijzeRechtspersoon)
 
 /-- Art. 2:350 lid 4, laatste zin: tegen beslissingen van de raadsheer-commissaris staat geen beroep in cassatie open. -/
 @[artikel "2:350" 4]
@@ -514,8 +521,10 @@ anderen die aan art. 2:346 of 2:347 voldoen, als het verslag voor hen ter inzage
 def art2_355_lid1_verzoekbevoegd (wanbeleid oorspronkelijk inzageEnBevoegd ag : Bool) : Bool :=
   wanbeleid && (oorspronkelijk || inzageEnBevoegd || ag)
 
-/-- Art. 2:355 lid 2: het verzoek moet binnen twee maanden na de nederlegging van het verslag ter griffie worden gedaan. Lezing: de dag van nederlegging telt
-niet mee, en de termijn eindigt op de overeenkomende dag twee maanden later (zie de kop). -/
+/-- Art. 2:355 lid 2: het verzoek moet binnen twee maanden na de nederlegging van het verslag ter griffie worden gedaan. De einddag rekent het Atw-model uit:
+twee maanden na de nederlegging, en verlengd naar de eerstvolgende dag die geen zaterdag, zondag of algemeen erkende feestdag is (Atw art. 1 lid 1).
+`nedergelegd < verzoek`: "na" sluit de dag van nederlegging uit; de Atw-bron voor die premisse ontbreekt (zie de kop). Maanden klemmen op de laatste dag
+van de maand (zie de kop). -/
 @[artikel "2:355" 2]
 def art2_355_lid2_tijdig (nedergelegd verzoek : Dag) : Bool :=
   nedergelegd < verzoek && (Wetgeving.AlgemeneTermijnenwet.einddag nedergelegd (Wetgeving.AlgemeneTermijnenwet.Termijnduur.maanden 2) .overig).any (verzoek ≤ ·)
@@ -574,7 +583,11 @@ van gewijsde zijn gegaan. `inKrachtVanGewijsde`: dat is zo. -/
 @[artikel "2:358" 2]
 def art2_358_lid2_nederleggen (voorlopigUitvoerbaar inKrachtVanGewijsde : Bool) : Bool := voorlopigUitvoerbaar || inKrachtVanGewijsde
 
-attribute [artikel "2:358" 3] art2_348_afschrift
+/-- Art. 2:358 lid 3: in het geval van art. 2:348 ontvangt de toezichthouder van de griffier een afschrift van de beschikkingen van de ondernemingskamer.
+Dat is een ander afschrift dan dat van het verzoekschrift (2:348). `toezicht`: de rechtspersoon staat onder toezicht; dan gaat er een afschrift naar die
+toezichthouder. -/
+@[artikel "2:358" 3]
+def art2_358_lid3_afschrift (toezicht : Option EnqueteToezichthouder) : Bool := toezicht.isSome
 
 /-- Art. 2:359 lid 1: tegen de beschikkingen van de ondernemingskamer uit deze afdeling kan de rechtspersoon in cassatie gaan, ook als zij niet bij de
 ondernemingskamer is verschenen. `_verschenen`: dat maakt niet uit. -/
@@ -630,7 +643,7 @@ theorem art2_349_ontvankelijk : art2_349_lid1_ontvankelijk true false false = tr
     art2_349_lid1_kennisgeving true false = some .indienenAanBestuurEnOndernemingsraad ∧
     art2_349_lid1_kennisgeving false true = none := by decide
 
-/-- **Een onmiddellijke voorziening kan geen ontbinding zijn, en een tijdelijke aanstelling kan dat wel, mits de indiener het vraagt en het nodig is.** -/
+/-- **Een ontbinding is geen onmiddellijke voorziening; een tijdelijke aanstelling is er wel een, mits de indiener het vraagt en de voorziening nodig is (lid 2).** -/
 theorem art2_349a_voorziening : art2_349a_lid2_kan true true .ontbinding = false ∧
     art2_349a_lid2_kan true true .tijdelijkeAanstelling = true ∧ art2_349a_lid2_kan false true .tijdelijkeAanstelling = false ∧
     art2_349a_lid2_kan true false .tijdelijkeAanstelling = false ∧ art2_349a_lid3_voorlopig false false = false ∧
@@ -639,11 +652,11 @@ theorem art2_349a_voorziening : art2_349a_lid2_kan true true .ontbinding = false
 
 /-- **De raadsheer-commissaris geeft de onderzoekers een aanwijzing zonder goede gang van zaken, maar de verzoekers niet.** Het maximum van de kosten
 gaat alleen omhoog na verhoor of oproeping, en alleen als de ondernemingskamer een maximum heeft vastgesteld. -/
-theorem art2_350_aanwijzingen : art2_350_lid4_aanwijzingOnderzoekers true true = true ∧
+theorem art2_350_aanwijzingen : art2_350_lid4_aanwijzingOnderzoekers true true true = true ∧
     art2_350_lid4_aanwijzingVerzoekers false true true = false ∧ art2_350_lid4_aanwijzingVerzoekers true true false = false ∧
     art2_350_lid4_aanwijzingVerzoekers true true true = true ∧
     art2_350_lid3_verhogen true false true = false ∧ art2_350_lid3_verhogen true true false = false ∧
-    art2_350_lid3_verhogen true true true = true ∧ art2_350_lid3_vaststellen false = false ∧
+    art2_350_lid3_verhogen true true true = true ∧
     art2_350_lid3_vaststellen true = true ∧ art2_350_lid4_beroep = .uitgesloten := by decide
 
 /-- **Een onderzoeker die de inzage geweigerd krijgt, kan de raadsheer-commissaris om bevelen vragen; een woning gaat alleen open na vertoon van de last.** -/
@@ -682,7 +695,9 @@ theorem art2_355_termijn : art2_355_lid2_tijdig (Datum.nr ⟨2026, 1, 15⟩) (Da
     art2_355_lid1_verzoekbevoegd false true false false = false ∧ art2_355_lid1_verzoekbevoegd true false false false = false ∧
     art2_355_lid1_verzoekbevoegd true false true false = true ∧ art2_355_lid1_verzoekbevoegd true false false true = true ∧
     art2_355_lid4_beslissen (some .dnb) false = false ∧ art2_355_lid4_beslissen none false = true ∧
-    art2_355_lid5_aanhouden false true = false ∧ art2_355_lid5_aanhouden true true = true := by decide +kernel
+    art2_355_lid5_aanhouden false true = false ∧ art2_355_lid5_aanhouden true true = true ∧
+    art2_355_lid2_tijdig (Datum.nr ⟨2025, 12, 31⟩) (Datum.nr ⟨2026, 3, 2⟩) = true ∧
+    art2_355_lid2_tijdig (Datum.nr ⟨2025, 12, 31⟩) (Datum.nr ⟨2026, 3, 3⟩) = false := by decide +kernel
 
 /-- **Een door de ondernemingskamer getroffen voorziening kan de rechtspersoon niet ongedaan maken; een besluit daartoe werkt nooit.** -/
 theorem art2_357_besluitWerkt : art2_357_lid3_besluitWerkt true = false ∧ art2_357_lid3_besluitWerkt false = false ∧
@@ -691,7 +706,8 @@ theorem art2_357_besluitWerkt : art2_357_lid3_besluitWerkt true = false ∧ art2
 /-- **Een ontbinding is geen voorlopig uitvoerbare voorziening; een tijdelijke aanstelling wel.** -/
 theorem art2_358_voorlopig : art2_358_lid1_voorlopig .ontbinding true = false ∧
     art2_358_lid1_voorlopig .tijdelijkeAanstelling true = true ∧ art2_358_lid1_voorlopig .tijdelijkeAanstelling false = false ∧
-    art2_358_lid2_nederleggen false false = false ∧ art2_358_lid2_nederleggen true false = true := by decide
+    art2_358_lid2_nederleggen false false = false ∧ art2_358_lid2_nederleggen true false = true ∧
+    art2_358_lid3_afschrift (some .dnb) = true ∧ art2_358_lid3_afschrift none = false := by decide
 
 /-- **De rechtspersoon heeft cassatie, ook als zij niet verscheen.** -/
 theorem art2_359_cassatie : art2_359_lid1_cassatie true false = true ∧ art2_359_lid1_cassatie true true = true ∧
@@ -707,7 +723,8 @@ theorem enquete_aanstelling_telt_niet :
     (Enquetevoorziening.tijdelijkeAanstelling.quotum { zittend := ⟨3, 0⟩, vrouw := false }).kan = true ∧
     (Enquetevoorziening.schorsenOfOntslag.quotum { zittend := ⟨3, 0⟩, vrouw := false }).kan = false := by decide
 
-/-- **Een onderzoek wordt pas benoemd als het verzoek bevoegd én ontvankelijk is; het voorbereidende onderzoek van de advocaat-generaal ook.** -/
+/-- **Een onderzoek wordt pas benoemd als het verzoek bevoegd én ontvankelijk is. Het voorbereidende onderzoek van de advocaat-generaal (lid 2) heeft die eis
+niet; het hangt alleen af van zijn eigen verzoek.** -/
 theorem art2_345_kanBenoemen : art2_345_lid1_kanBenoemen true false = false ∧ art2_345_lid1_kanBenoemen false true = false ∧
     art2_345_lid1_kanBenoemen true true = true ∧ art2_345_lid2_voorbereiding true false = false ∧
     art2_345_lid2_voorbereiding false true = false ∧ art2_345_lid2_voorbereiding true true = true := by decide
@@ -720,11 +737,13 @@ theorem art2_346_wie : Enqueteverzoeker.bevoegd .toegekend = true ∧ art2_346_l
     art2_346_lid3_curator true false = false ∧ art2_346_lid3_curator false true = false := by decide
 
 /-- **Een schadevordering tegen de verzoekers vereist zowel afwijzing als een oordeel dat het verzoek niet op redelijke grond was. Verweerkosten vereisen
-redelijkheid én een vaststelling van aansprakelijkheid. De aanwijzing van de raadsheer-commissaris aan de onderzoekers vereist de zienswijze van de rechtspersoon.** -/
+redelijkheid én een vaststelling van aansprakelijkheid. De aanwijzing aan de onderzoekers vereist de zienswijze van de rechtspersoon alleen als die
+is verschenen; is zij niet verschenen, dan is die zienswijze niet nodig.** -/
 theorem art2_350_schade : art2_350_lid2_schadevordering true true = true ∧ art2_350_lid2_schadevordering true false = false ∧
     art2_350_lid2_schadevordering false true = false ∧ art2_350_lid3_verweer true false = false ∧
     art2_350_lid3_verweer false true = false ∧ art2_350_lid3_verweer true true = true ∧
-    art2_350_lid4_aanwijzingOnderzoekers false true = false ∧ art2_350_lid4_aanwijzingOnderzoekers true false = false := by decide
+    art2_350_lid4_aanwijzingOnderzoekers false false false = false ∧ art2_350_lid4_aanwijzingOnderzoekers true false false = true ∧
+    art2_350_lid4_aanwijzingOnderzoekers true true false = false ∧ art2_350_lid4_aanwijzingOnderzoekers true true true = true := by decide
 
 /-- **De machtiging voor een nauw verbonden vennootschap vereist verzoek, noodzaak en die verbondenheid. Bekendmaking verder dan de opdracht en het gebruik
 van het concept-verslag zijn verboden. Een getuigenverzoek noemt namen, adressen en feiten.** -/
