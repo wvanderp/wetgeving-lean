@@ -526,7 +526,7 @@ theorem art1_445_opvolger : let eersteWeg := Datum.nr ⟨2018, 2, 8⟩; let bewi
 /-- **Wie weer voor zichzelf zorgt, kan alsnog uitleg vragen over de jaren onder bewind**, ook over een rekening die de rechter goedkeurde. Zijn vordering verjaart na vijf jaar als de eindrekening is gesloten; is zij dat nooit, dan verjaart die niet. -/
 theorem art1_445_achteraf (o : Bool) : art1_445_opnieuwVragen true false = true ∧ art1_445_opnieuwVragen false o = false ∧ art1_445_opnieuwVragen true true = false ∧ art1_445_kwijtingVernietigbaar { op := 10 } true = true ∧
     art1_445_vorderingVerjaard (Datum.nr ⟨2018, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) = true ∧ art1_445_vorderingVerjaard (Datum.nr ⟨2020, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) = false ∧
-    (let verjaard (gesloten : Option Dag) := art1_445_vorderingVerjaard (Datum.nr ⟨2018, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) [] [{ grond := .bewindvoerder, van := Datum.nr ⟨2015, 1, 1⟩, tot := some (Datum.nr ⟨2018, 2, 8⟩), eindrekening := gesloten }]; verjaard (some (Datum.nr ⟨2018, 5, 1⟩)) = true ∧ verjaard none = false) := by
+    (let verjaard (gesloten : Option Dag) := art1_445_vorderingVerjaard (Datum.nr ⟨2018, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) [] [{ grond := .bewindvoerder true, van := Datum.nr ⟨2015, 1, 1⟩, tot := some (Datum.nr ⟨2018, 2, 8⟩), eindrekening := gesloten }]; verjaard (some (Datum.nr ⟨2018, 5, 1⟩)) = true ∧ verjaard none = false) := by
   refine ⟨rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 /-- Art. 1:445 lid 5 met 1:358: mag de bewindvoerder deze uitgave in rekening brengen? Loon alleen als het hem volgens art. 1:447 toekomt (`toegekend`). -/

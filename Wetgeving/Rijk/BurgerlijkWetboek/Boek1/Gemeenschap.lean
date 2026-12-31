@@ -447,17 +447,17 @@ def Huwelijkspartner.naam : Huwelijkspartner → String
   | .tweede => "tweede"
 
 /-- Art. 1:97 lid 1, derde zin: mogen deze echtgenoten samen de handeling verrichten? "Artikel 170, eerste lid, van Boek 3 is van overeenkomstige toepassing": gewoon onderhoud, behoud, wat geen uitstel kan lijden en het stuiten van verjaring
-kan ieder zelfstandig, wie het goed ook bestuurt. Voor het overige beslist het bestuur. -/
+kan ieder zelfstandig, wie het goed ook bestuurt; onderhoud, behoud en spoed alleen als het nodig is dat hij het zonder de ander doet ("zo nodig zelfstandig", zie `Deelgenootschap.magHandelen`). Voor het overige beslist het bestuur. -/
 @[artikel "1:97" 1, artikel "3:170" 1]
 def Bestuurder.magHandelen (b : Bestuurder) (wie : List Huwelijkspartner) (h : Gemeenschapshandeling) : Bool :=
-  ((h == .onderhoudBehoudOfSpoed || h == .verjaringStuiten) && huwelijksdeelgenoten.magHandelen .geen (wie.map (·.naam)) h) || match b with
+  ((h matches .onderhoudBehoudOfSpoed _ | .verjaringStuiten) && huwelijksdeelgenoten.magHandelen .geen (wie.map (·.naam)) h) || match b with
     | .alleen p => wie.contains p
     | .iederVanBeiden => !wie.isEmpty
     | .gezamenlijk => wie.contains .eerste && wie.contains .tweede
 
-/-- **Het dak van het huis dat op naam van de een staat, mag de ander met spoed laten repareren, maar hij mag het huis niet verkopen.** Besturen zij gezamenlijk, dan kan geen van beiden dat alleen. -/
+/-- **Het dak van het huis dat op naam van de een staat, mag de ander met spoed laten repareren, maar hij mag het huis niet verkopen.** Kan het onderhoud op de ander wachten, dan beslist wie het huis bestuurt. Besturen zij gezamenlijk, dan kan geen van beiden dat alleen. -/
 theorem art1_97_spoedreparatie (p : Huwelijkspartner) (b : Bestuurder) :
-    b.magHandelen [p] .onderhoudBehoudOfSpoed = true ∧ b.magHandelen [p] .verjaringStuiten = true ∧ (Bestuurder.alleen p).magHandelen [p.ander] .anders = false ∧
+    b.magHandelen [p] (.onderhoudBehoudOfSpoed true) = true ∧ (Bestuurder.alleen p).magHandelen [p.ander] (.onderhoudBehoudOfSpoed false) = false ∧ b.magHandelen [p] .verjaringStuiten = true ∧ (Bestuurder.alleen p).magHandelen [p.ander] .anders = false ∧
       (Bestuurder.alleen p).magHandelen [p.ander] .procederen = false ∧ (Bestuurder.alleen p).magHandelen [p] .anders = true ∧ Bestuurder.gezamenlijk.magHandelen [p] .anders = false ∧ Bestuurder.gezamenlijk.magHandelen [p, p.ander] .anders = true ∧
       Bestuurder.iederVanBeiden.magHandelen [p] .anders = true := by
   cases p <;> cases b <;> (try rename_i q; cases q) <;> decide
@@ -603,14 +603,14 @@ theorem art1_99_lid3_tussentijd (v b h : Dag) (g : v ≤ h) (k : h < b) (e : Gem
   · simp [art1_99_lid3_doorgelopen, art1_99_lid3_voorGeldigheid, x, Nat.not_lt.2 x]
   · simp [art1_99_lid3_doorgelopen, art1_99_lid3_voorGeldigheid, x, Nat.not_le.1 x]
 
-/-- Art. 1:99 lid 4 met art. 3:178 en 3:189: een echtgenoot kan verdeling vorderen zodra de gemeenschap is ontbonden, en samen met het verzoek dat haar ontbindt al eerder. -/
+/-- Art. 1:99 lid 4 met art. 3:178 en 3:189: een echtgenoot kan verdeling vorderen zodra de gemeenschap is ontbonden, en samen met het verzoek dat haar ontbindt al eerder. `echtgenoot`: wie vordert; een overeenkomst om niet te verdelen bindt alleen wie haar sloot (art. 3:178 lid 5). -/
 @[artikel "1:99" 4]
-def art1_99_verdelingVorderen (ontbonden tegelijkMetVerzoek : Bool) (uitsluitingen : List Verdelingsuitsluiting) (op : Dag) : Bool :=
-  ((Gemeenschapssoort.huwelijkOfPartnerschap ontbonden).titel7 || tegelijkMetVerzoek) && Verdelingseiser.deelgenoot.kanVorderen false uitsluitingen op
+def art1_99_verdelingVorderen (echtgenoot : String) (ontbonden tegelijkMetVerzoek : Bool) (uitsluitingen : List Verdelingsuitsluiting) (op : Dag) : Bool :=
+  ((Gemeenschapssoort.huwelijkOfPartnerschap ontbonden).titel7 || tegelijkMetVerzoek) && (Verdelingseiser.deelgenoot echtgenoot).kanVorderen false uitsluitingen op
 
 /-- **Wie niet om een scheiding of opheffing verzoekt, kan tijdens het huwelijk geen verdeling van de gemeenschap vorderen; samen met zo'n verzoek kan het wel.** -/
-theorem art1_99_zonderVerzoek (us : List Verdelingsuitsluiting) (op : Dag) : art1_99_verdelingVorderen false false us op = false ∧ art1_99_verdelingVorderen false true [] op = true := by
-  simp [art1_99_verdelingVorderen, Gemeenschapssoort.titel7, art3_178_teAllenTijde]
+theorem art1_99_zonderVerzoek (e : String) (us : List Verdelingsuitsluiting) (op : Dag) : art1_99_verdelingVorderen e false false us op = false ∧ art1_99_verdelingVorderen e false true [] op = true := by
+  simp [art1_99_verdelingVorderen, Gemeenschapssoort.titel7, (art3_178_teAllenTijde e [] true op).1]
 
 /-- Hoe de echtgenoten een ander aandeel hebben afgesproken (art. 1:100 lid 1). -/
 @[artikel "1:100" 1]
@@ -715,7 +715,7 @@ def art1_102_verjaartOp (alAansprakelijk : Bool) (eigenTermijn tegenAnder : Dag)
 /-- Art. 1:102, tweede zin, slot: "onverminderd de artikelen 190, eerste lid, en 191, eerste lid, van Boek 3": kan een schuldeiser het aandeel van deze echtgenoot in de ontbonden gemeenschap uitwinnen? `geheel`: in de hele gemeenschap, en niet in
 één goed. -/
 @[artikel "1:102", artikel "3:190" 1, artikel "3:191" 1]
-def art1_102_aandeelUitwinnen (geheel toestemmingAnder rechtsverhoudingVerzet : Bool) : Bool := art3_175_uitwinbaar (.huwelijkOfPartnerschap true) geheel toestemmingAnder rechtsverhoudingVerzet
+def art1_102_aandeelUitwinnen (geheel toestemmingAnder rechtsverhoudingVerzet : Bool) : Bool := art3_175_uitwinbaar (.huwelijkOfPartnerschap true) geheel toestemmingAnder rechtsverhoudingVerzet == some true
 
 /-- **Zolang er niet is verdeeld, kan een schuldeiser het aandeel in de hele gemeenschap uitwinnen, maar niet het halve huis**, tenzij de ander dat goedvindt. Stuit hij de verjaring tegen wie de schuld maakte, dan telt dat ook tegen de
 ander. -/

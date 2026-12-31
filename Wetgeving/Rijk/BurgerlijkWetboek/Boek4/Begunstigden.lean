@@ -39,7 +39,7 @@ theorem art4_55_zestien : (Testeerder.minderjarig ⟨2010, 6, 1⟩ ⟨2026, 6, 1
 curator nog niet bekwaam om te testeren. -/
 theorem art4_55_naastArt3_32 : (Handelende.minderjarig .geen false []).bekwaam .overig = false ∧ (Handelende.minderjarig .geen false []).bekwaam .overig (some (Testeerder.minderjarig ⟨2010, 6, 1⟩ ⟨2026, 6, 1⟩).kan) = true ∧
     (Handelende.minderjarig .bepaald false []).bekwaam .overig (some (Testeerder.minderjarig ⟨2010, 6, 1⟩ ⟨2026, 5, 31⟩).kan) = false ∧ (Handelende.minderjarig .bepaald false []).bekwaam .overig = true ∧
-    (Handelende.onderCuratele .toestand .gewoon .handeling).bekwaam .overig = true ∧ (Handelende.onderCuratele .toestand .gewoon .handeling).bekwaam .overig (some (Testeerder.onderCuratele .toestand none).kan) = false := by decide +kernel
+    (Handelende.onderCuratele .toestand .gewoon (.handeling true)).bekwaam .overig = true ∧ (Handelende.onderCuratele .toestand .gewoon (.handeling true)).bekwaam .overig (some (Testeerder.onderCuratele .toestand none).kan) = false := by decide +kernel
 
 /-- Art. 4:55 lid 3: de staat bij het maken telt, niet die bij het overlijden: het gebrek van een te vroeg gemaakt testament, met het gevolg van art. 3:32 lid 2. -/
 @[artikel "4:55" 3]

@@ -292,7 +292,7 @@ theorem art4_161_lid4_kwijting : (Voogdijrekeningregel.kwijtingVooraf false).gev
     (Voogdijrekeningregel.schadeVaststellen true true).gevolg = true ∧ (Voogdijrekeningregel.eindrekeningAanErfgenamen true).gevolg = true ∧ (Voogdijrekeningregel.eindrekeningAanErfgenamen false).gevolg = false := by decide
 
 theorem art4_161_lid4_vijfJaar : art4_161_lid4_verjaard (Datum.nr ⟨2020, 1, 1⟩) (Datum.nr ⟨2025, 1, 1⟩) = false ∧ art4_161_lid4_verjaard (Datum.nr ⟨2020, 1, 1⟩) (Datum.nr ⟨2025, 1, 2⟩) = true ∧
-    art4_161_lid4_verjaard (Datum.nr ⟨2020, 1, 1⟩) (Datum.nr ⟨2025, 1, 2⟩) [] [{ grond := .bewindvoerder, van := Datum.nr ⟨2015, 1, 1⟩, tot := some (Datum.nr ⟨2020, 1, 1⟩) }] = false := by decide +kernel
+    art4_161_lid4_verjaard (Datum.nr ⟨2020, 1, 1⟩) (Datum.nr ⟨2025, 1, 2⟩) [] [{ grond := .bewindvoerder true, van := Datum.nr ⟨2015, 1, 1⟩, tot := some (Datum.nr ⟨2020, 1, 1⟩) }] = false := by decide +kernel
 
 /-- Art. 4:162: wat bij elke rekening wordt uitgekeerd: de netto-opbrengst min het loon, zoals bij beschermingsbewind (art. 1:446). `bijInstelling`: hoeveel er volgens de instelling van het bewind wordt uitgekeerd, als die iets anders bepaalt (lid 1). Is onzeker wie recht heeft of kan die niets ontvangen, dan
 blijft het onder bewind, tenzij de uiterste wil of de kantonrechter anders bepaalt (`tochUitkeren`, lid 2). -/

@@ -142,8 +142,8 @@ def curatorBevoegd (h : Voogdhandeling) (machtiging : Bool) (maatregel : Option 
 /-- Wat iemand onder curatele wil doen. -/
 @[artikel "1:381" 2, artikel "1:381" 3, artikel "1:381" 4, artikel "1:381" 5, artikel "1:381" 6, artikel "1:382"]
 inductive Curandushandeling where
-  /-- Een vermogensrechtelijke handeling. `curatorGemachtigd`: de curator heeft er een machtiging van de kantonrechter voor, of diens aanwijzing van art. 1:357. -/
-  | gewoon (h : Voogdhandeling) (curatorGemachtigd : Bool)
+  /-- Een vermogensrechtelijke handeling. `curatorGemachtigd`: de curator heeft er een machtiging van de kantonrechter voor, of diens aanwijzing van art. 1:357. Standaard een handeling die geen machtiging vraagt, zoals een gewone koop. -/
+  | gewoon (h : Voogdhandeling := .overig) (curatorGemachtigd : Bool := false)
   /-- Besteden van geld dat de curator voor levensonderhoud gaf, waarvoor het bedoeld is (lid 5). -/
   | leefgeld (volgensBestemming : Bool)
   /-- Procederen over de curatele zelf (lid 6). -/

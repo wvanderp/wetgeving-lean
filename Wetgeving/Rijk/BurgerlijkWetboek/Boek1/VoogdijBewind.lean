@@ -1161,18 +1161,18 @@ def art1_376_rente (rekeningGesloten inVerzuim : Bool) : Bool := rekeningGeslote
 
 /-- **Een vernietigbare kwijting kun je drie jaar lang aanvallen; als verweer blijft art. 1:375 daarna werken.** De voogd kan er nooit een beroep op doen. -/
 theorem art1_375_termijn (a : Voogdafspraak) (op : Dag) (h : art1_375_vernietigbaar a true = true) (hb : a.bevestigdOp = none) (w : Vernietigingsweg) :
-    (op ≤ Kalender.jarenLater a.op 3 → a.beroepSlaagt true (.verklaring true) op = true) ∧ (Kalender.jarenLater a.op 3 < op → a.beroepSlaagt true (.verklaring true) op = false ∧ a.beroepSlaagt true (.vordering true) op = false ∧ a.beroepSlaagt true .verweer op = true) ∧
+    (op ≤ termijnEinde a.op 3 → a.beroepSlaagt true (.verklaring { partijen := true }) op = true) ∧ (termijnEinde a.op 3 < op → a.beroepSlaagt true (.verklaring { partijen := true }) op = false ∧ a.beroepSlaagt true (.vordering { partijen := true }) op = false ∧ a.beroepSlaagt true .verweer op = true) ∧
       a.beroepSlaagt false w op = false := by
   refine ⟨fun k => ?_, fun k => ?_, by simp [Voogdafspraak.beroepSlaagt, art1_375_vernietigbaar]⟩
-  · have hl : (Vernietigingsgrond.andere (some a.op)).laatsteDag = some (Kalender.jarenLater a.op 3) := rfl
-    simp [Voogdafspraak.beroepSlaagt, h, hb, Vernietigingspoging.slaagt, Vernietigingspoging.vervallen, isVerjaard, hl, Nat.not_lt.mpr k]
-  · obtain ⟨x, y, z⟩ := art3_51_schild (.andere (some a.op)) op _ rfl k (by simp)
+  · have hl : (Vernietigingsgrond.andere (some a.op)).laatsteDag = some (termijnEinde a.op 3) := rfl
+    simp [Voogdafspraak.beroepSlaagt, h, hb, Vernietigingspoging.slaagt, Vernietigingspoging.vervallen, Vernietigingspoging.bevestigingen, Vernietigingspoging.nadeelOpgeheven, Vernietigingspoging.laatsteDag_gewoon, Partijkring.volledig, Zijdigheid.medePartij, isVerjaard, hl, Nat.not_lt.mpr k]
+  · have ⟨x, y, z⟩ := art3_51_schild (.andere (some a.op)) op _ rfl k
     simp [Voogdafspraak.beroepSlaagt, h, hb, x, y, z]
 
 /-- **De kwijting is eerder onaantastbaar dan de vordering verjaart.** Wie op de dag dat hij achttien werd zonder rekening kwijting gaf, kan die na drie jaar niet meer vernietigen. Zijn vordering op de voogd verjaart vijf jaar na het einde als de eindrekening is gesloten; is zij dat nooit, dan verjaart de
 vordering niet (art. 3:321 lid 2). Een tweede handtekening helpt de voogd pas als er een rekening is. Rente loopt pas na het sluiten van de rekening. -/
 theorem art1_377_teLaat (v : Bool) : let achttien := Datum.nr ⟨2018, 2, 8⟩; let k : Voogdafspraak := { op := achttien }; let verjaard (gesloten : Option Dag) (op : Datum) := art1_377_verjaard achttien op.nr [] [voogdijverlenging (Datum.nr ⟨2010, 1, 1⟩) achttien gesloten]
-    k.beroepSlaagt true (.verklaring true) (Datum.nr ⟨2021, 2, 8⟩) = true ∧ k.beroepSlaagt true (.verklaring true) (Datum.nr ⟨2022, 2, 8⟩) = false ∧ verjaard (some (achttien + 30)) ⟨2022, 2, 8⟩ = false ∧ verjaard (some (achttien + 30)) ⟨2023, 2, 8⟩ = false ∧
+    k.beroepSlaagt true (.verklaring { partijen := true }) (Datum.nr ⟨2021, 2, 8⟩) = true ∧ k.beroepSlaagt true (.verklaring { partijen := true }) (Datum.nr ⟨2022, 2, 8⟩) = false ∧ verjaard (some (achttien + 30)) ⟨2022, 2, 8⟩ = false ∧ verjaard (some (achttien + 30)) ⟨2023, 2, 8⟩ = false ∧
       verjaard (some (achttien + 30)) ⟨2023, 2, 9⟩ = true ∧ verjaard none ⟨2040, 2, 9⟩ = false ∧ art1_377_verjaard achttien (Datum.nr ⟨2023, 2, 8⟩) = false ∧ art1_377_verjaard achttien (Datum.nr ⟨2023, 2, 9⟩) = true ∧
       (let na : Voogdafspraak := { k with rekeningAfgelegd := some (achttien + 30), bevestigdOp := some (achttien + 30) }
        na.beroepSlaagt true .verweer (achttien + 30) = false ∧ na.beroepSlaagt true .verweer (achttien + 29) = true ∧ { na with bevestigdOp := some (achttien + 29) }.beroepSlaagt true .verweer (achttien + 90) = true ∧ { na with rekeningAfgelegd := none }.beroepSlaagt true .verweer (achttien + 90) = true) ∧

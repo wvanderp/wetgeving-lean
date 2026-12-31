@@ -537,8 +537,8 @@ inductive Vernietigingsweg89 where
 partijen dus bereikt als alle wederpartijen dat zijn. -/
 @[artikel "1:89" 4]
 def Vernietigingsweg89.volgensBoek3 : Vernietigingsweg89 → Vernietigingsweg
-  | .verklaring wederpartijen _ => .verklaring wederpartijen
-  | .vordering wederpartijen _ => .vordering wederpartijen
+  | .verklaring wederpartijen _ => .verklaring { partijen := wederpartijen }
+  | .vordering wederpartijen _ => .vordering { partijen := wederpartijen }
   | .verweer => .verweer
 
 /-- Een beroep op de vernietigingsgrond van art. 1:89. -/
@@ -554,14 +554,14 @@ structure Beroep89 where
   registergoedMetAkteOfInschrijving : Bool := false
   allenBerusten : Bool := false
   bevestigdOp : Option Dag := none
-  keuzetermijn : Option (Dag × Dag) := none
+  keuzetermijn : Option Bevestigingstermijn := none
   deriving DecidableEq, Repr
 
 /-- Het beroep van art. 1:89 als poging in de zin van Boek 3, met een andere grond (art. 3:52 lid 1 onder d). Gekozen lezing: de bevoegdheid komt de echtgenoot pas "ten dienste" als hij van de handeling weet, en dan
 beginnen de drie jaar. Andere lezing: zij beginnen bij de handeling zelf. -/
 @[artikel "1:89" 1, artikel "1:89" 4]
 def Beroep89.poging (b : Beroep89) : Vernietigingspoging :=
-  { weg := b.weg.volgensBoek3, grond := .andere b.bekend, op := b.op, registergoedMetAkteOfInschrijving := b.registergoedMetAkteOfInschrijving, allenBerusten := b.allenBerusten, bevestigdOp := b.bevestigdOp,
+  { weg := b.weg.volgensBoek3, grond := .andere b.bekend, op := b.op, registergoedMetAkteOfInschrijving := b.registergoedMetAkteOfInschrijving, berusting := { partijen := b.allenBerusten }, bevestigdOp := b.bevestigdOp,
     keuzetermijn := b.keuzetermijn }
 
 /-- Art. 1:89 lid 1, 3 en 4: slaagt het beroep, als de handeling vernietigbaar is? Werd hij door het einde van het huwelijk schuldenaar, dan kan hij zich ook niet meer verweren na de drie jaar: art. 3:51 lid 3 geldt voor

@@ -964,7 +964,7 @@ def Staatsverzoek.kan (v : Staatsverzoek) (meerderjarigOp op : Dag) : Bool :=
 
 /-- **Inroeping en betwisting van staat verjaren nooit**: kan het vandaag, dan kan het over een eeuw nog. Een gewone rechtsvordering verjaart na twintig jaar (art. 3:306). -/
 theorem art1_210_nooit (v : Staatsverzoek) (m d op later : Dag) : v.kan m op = v.kan m later ∧ (Staatsverzoek.inroeping .kind).kan m op = true ∧
-    (Vordering.algemeen d).laatsteDag = some (Kalender.jarenLater d 20) := by
+    (Vordering.algemeen d).laatsteDag = some (termijnEinde d 20) := by
   refine ⟨?_, rfl, rfl⟩
   cases v <;> rfl
 
