@@ -375,7 +375,8 @@ Gekoppeld:
 - de tijdelijke aanstelling door de ondernemingskamer (2:349a lid 2, 2:356 onder c) aan de toezichtflags van 2:132a, 2:138, 2:142a, 2:142b en 2:248;
 - de deskundigen (2:350 lid 3, 2:351, 2:352) aan 2:92a lid 5 en 2:201a lid 5;
 - het verweerschrift en de verschijning (2:349a lid 1, 2:355 lid 3 en 5) aan 2:114b lid 4 en 2:336a lid 4 en 5, met de lezing dat de tekst "behandeling" zegt en niet "mondelinge behandeling";
-- de termijn van 2:355 lid 2 aan het Atw-model, met de verlenging bij weekend en feestdag.
+- de termijn van 2:355 lid 2 aan het Atw-model, met de verlenging bij weekend en feestdag;
+- 2:344 onderdeel b aan de WOR (`Onderneming.wettelijkVerplicht`, art. 2 lid 1 WOR), met de stelling `art2_344_wor`.
 
 Gekozen lezingen:
 

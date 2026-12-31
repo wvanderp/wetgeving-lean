@@ -5,6 +5,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Aandelenoverdracht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtsvormen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Kapitaalvennootschap
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
+import Wetgeving.Rijk.WetOpDeOndernemingsraden.H02.Instelling
 
 /-!
 # Burgerlijk Wetboek Boek 2, titel 8 afdeling 2: het recht van enquête (art. 2:344–2:359)
@@ -167,7 +168,15 @@ def art2_344_van (r : Rechtsvorm) (orVerplicht volledigeRechtsbevoegdheid : Bool
   | .vereniging => orVerplicht && volledigeRechtsbevoegdheid
   | .personenvennootschap | .natuurlijkPersoon => false
 
-vereist WetOpDeOndernemingsraden voor art2_344_van omdat "wanneer een onderneming ingevolge de wet een ondernemingsraad moet hebben (onderdeel b)"
+/-- Art. 2:344 onder b: een onderneming moet ingevolge de wet een ondernemingsraad hebben. Dat is de WOR-regel `Onderneming.wettelijkVerplicht` (art. 2 lid 1 en art. 5 WOR), die hier met de onderneming rekent. -/
+@[artikel "2:344"]
+def art2_344_orVerplicht (o : Wetgeving.WetOpDeOndernemingsraden.Onderneming) (d : Dag) : Bool := o.wettelijkVerplicht d
+
+/-- **Een stichting met vijftig personen en zonder ontheffing valt onder deze afdeling, omdat de WOR er een ondernemingsraad verplicht.** -/
+@[artikel "2:344"]
+theorem art2_344_wor (o : Wetgeving.WetOpDeOndernemingsraden.Onderneming) (d : Dag) (hp : 50 ≤ o.personen) (hn : o.ontheffing.vrijOp d = false) :
+    art2_344_van .stichting (art2_344_orVerplicht o d) true = true := by
+  simp [art2_344_orVerplicht, Wetgeving.WetOpDeOndernemingsraden.Onderneming.wettelijkVerplicht, art2_344_van, Wetgeving.WetOpDeOndernemingsraden.grensOndernemingsraad, hp, hn]
 
 /-- **Een coöperatie, een nv of een bv valt er altijd onder; een stichting of vereniging alleen als zij een onderneming met ondernemingsraad drijft.** -/
 theorem art2_344_kringen : art2_344_van .cooperatie false false = true ∧ art2_344_van .naamlozeVennootschap false false = true ∧
