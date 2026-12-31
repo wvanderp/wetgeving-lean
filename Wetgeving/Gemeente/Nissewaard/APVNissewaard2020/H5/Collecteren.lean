@@ -71,7 +71,7 @@ def art5_13_lid3b_cbf (i : Art5_13_Inzameling) : Bool :=
     Bronnen.CollecteroosterCBF.toegewezen i.instelling (Wetgeving.Kalender.datumVan i.inzameldag)
 
 /-- APV 5:13 lid 3 onder c: een collectevrije periode, dus zonder landelijke collecte op het
-CBF-rooster. Alleen het rooster van 2024 is uitgewerkt; daarbuiten is de vrijstelling hier niet
+CBF-rooster. De roosters van 2024 tot en met 2027 zijn uitgewerkt; daarbuiten is de vrijstelling hier niet
 vast te stellen en geldt zij niet. -/
 @[artikel "5:13" 3]
 def art5_13_lid3c_collectevrij (i : Art5_13_Inzameling) : Bool :=
@@ -212,6 +212,14 @@ theorem art5_13_lid3c_tienDagenVooraf : art5_13_overtreding (art5_13_voorbeeldLo
     art5_13_overtreding (art5_13_voorbeeldLokaal ⟨2024, 2, 3⟩) = true ∧
     art5_13_overtreding { art5_13_voorbeeldLokaal ⟨2024, 1, 2⟩ with
       inzameldag := voorbeelddag.nr } = true := by decide +kernel
+
+/-- **In 2026 beslist het rooster van 2026**: KWF Kankerbestrijding mag op dinsdag 1 september zonder vergunning collecteren en een week later
+niet meer. De Nissewaardse stichting mag dat in de vrije week van 17 augustus, niet in de week van KWF. -/
+theorem art5_13_lid3_rooster2026 :
+    let kwf (d : Datum) := art5_13_overtreding { art5_13_voorbeeldLandelijk "KWF Kankerbestrijding" with inzameldag := d.nr }
+    let stichting (d : Datum) := art5_13_overtreding { art5_13_voorbeeldLokaal ⟨2026, 8, 1⟩ with inzameldag := d.nr }
+    kwf ⟨2026, 9, 1⟩ = false ∧ kwf ⟨2026, 9, 8⟩ = true ∧ stichting ⟨2026, 8, 17⟩ = false ∧ stichting ⟨2026, 9, 1⟩ = true := by
+  decide +kernel
 
 /-- Een collectant van 13 jaar maakt de uitvoering in strijd met lid 4. -/
 example : art5_13_lid4_naleving

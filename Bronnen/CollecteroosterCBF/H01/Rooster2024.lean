@@ -55,38 +55,4 @@ def bereik2024 : Looptijd := ⟨⟨2023, 12, 31⟩, some ⟨2024, 12, 28⟩⟩
 def Week.bevat (w : Week) (d : Datum) : Bool :=
   decide (w.eersteDag.nr ≤ d.nr) && decide (d.nr < w.eersteDag.nr + 7)
 
-/-- Koppelpunt voor APV 5:13 lid 3 onder b: collecteert de instelling in de week die het CBF aan
-haar heeft toegewezen? -/
-def toegewezen (instelling : String) (d : Datum) : Bool :=
-  rooster2024.any fun w => w.instelling == instelling && w.bevat d
-
-/-- Koppelpunt voor APV 5:13 lid 3 onder c: valt de dag in een collectevrije periode? Buiten het
-rooster van 2024 geeft dit bestand geen antwoord (`none`). -/
-def collectevrij (d : Datum) : Option Bool :=
-  if bereik2024.geldtOp d then some (!rooster2024.any (·.bevat d)) else none
-
-/-- Elke week begint op zondag en de weken staan op volgorde zonder overlap. -/
-theorem rooster2024_weken :
-    (∀ w ∈ rooster2024, Kalender.weekdag w.eersteDag.nr = .zondag) ∧
-    (rooster2024.zip rooster2024.tail).all
-      (fun p => decide (p.1.eersteDag.nr + 7 ≤ p.2.eersteDag.nr)) = true := by decide
-
-/-- Op een collectevrije dag heeft geen enkele instelling een toegewezen week: de uitzonderingen
-van APV 5:13 lid 3 onder b en onder c gelden nooit op dezelfde dag. -/
-theorem collectevrij_nietToegewezen (d : Datum) (i : String) (h : collectevrij d = some true) :
-    toegewezen i d = false := by
-  unfold collectevrij at h
-  split at h
-  · simp only [Option.some.injEq, Bool.not_eq_true', List.any_eq_false] at h
-    simp only [toegewezen, List.any_eq_false, Bool.and_eq_true, not_and]
-    exact fun w hw _ => h w hw
-  · exact absurd h (by simp)
-
-/-- Over de peildatum zegt dit rooster niets meer; daarvoor is het rooster van dat jaar nodig. -/
-theorem collectevrij_peildatum : collectevrij peildatum = none := by decide
-
-/-- Op 9 februari 2024 loopt de week van Hartekind; twee dagen later begint een vrije periode. -/
-example : toegewezen "Hartekind" ⟨2024, 2, 9⟩ = true ∧ collectevrij ⟨2024, 2, 9⟩ = some false ∧
-    collectevrij ⟨2024, 2, 11⟩ = some true := by decide
-
 end Bronnen.CollecteroosterCBF

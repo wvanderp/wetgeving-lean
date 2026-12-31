@@ -1,5 +1,9 @@
 import Basis.Regeling
 import Bronnen.CollecteroosterCBF.H01.Rooster2024
+import Bronnen.CollecteroosterCBF.H01.Rooster2025
+import Bronnen.CollecteroosterCBF.H01.Rooster2026
+import Bronnen.CollecteroosterCBF.H01.Rooster2027
+import Bronnen.CollecteroosterCBF.H01.Toewijzing
 
 /-! # Landelijk collecterooster CBF -/
 

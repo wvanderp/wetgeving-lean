@@ -69,6 +69,7 @@ Wat opviel toen de APV aan andere regelingen werd gekoppeld, per regeling.
 ## Landelijk collecterooster CBF
 
 - De CBF-weken beginnen op zondag; APV 5:13 lid 4 onder a staat inzamelen alleen van maandag tot en met zaterdag toe. Van elke toegewezen week zijn dus zes dagen bruikbaar.
+- Op zondag 7 november 2027 zijn het Diabetes Fonds en Alzheimer Nederland allebei aan de beurt (`diabetesFonds2027_overlap`). In Nissewaard maakt het niet uit: op zondag mag geen van beide collecteren.
 
 ## Gemeentewet
 
