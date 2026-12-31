@@ -44,8 +44,8 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 | 7 Gemeenschap van goederen | 1:93–1:113 | `Gemeenschap.lean` |
 | 8 Huwelijkse voorwaarden | 1:114–1:143 | `HuwelijkseVoorwaarden.lean` |
 | 9 en 10 Ontbinding, scheiding van tafel en bed | 1:149–1:183 | `Echtscheiding.lean` |
-| 11 Afstamming | 1:197–1:212 | `Afstamming.lean` |
-| 12 Adoptie | 1:227–1:232 | `Adoptie.lean` |
+| 11 Afstamming | 1:197–1:212 | `Afstamming.lean`, `Levensonderhoud.lean` (1:208) |
+| 12 Adoptie | 1:227–1:232 | `Adoptie.lean`, `Adoptiegevolgen.lean` (1:229 lid 4 en 5) |
 | 13 Minderjarigheid | 1:233–1:244 | `Minderjarigheid.lean`, `Minderjarigen.lean` |
 | 14 Gezag | 1:245–1:377 | `OuderlijkGezag.lean`, `Kinderbescherming.lean`, `Voogdij.lean`, `VoogdijBewind.lean` |
 | 15 Omgang en informatie | 1:377a–1:377g | `Omgang.lean` |
@@ -141,8 +141,13 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:97 lid 1**: een goed op naam van beiden besturen zij gezamenlijk (`Gemeenschapsgoed97.gewoonBestuur`). Andere lezing: ieder van beiden is bevoegd.
 - **1:106**: de rechtbank moet de verlenging geven voordat de termijn afloopt (`art1_106_opTijd`). Andere lezing: het is genoeg dat er voor de afloop om is verzocht.
 - **1:157 lid 1**: de duur van het huwelijk loopt tot de inschrijving van de echtscheiding. Andere lezing: tot de indiening van het verzoek.
-- **1:201 lid 2**: bij een kind dat minderjarig overleed, loopt de termijn vanaf de dag dat het achttien zou zijn geworden. Andere lezing: zijn bijzondere curator had al kunnen verzoeken.
-- **1:230 lid 2, laatste zin**: het verzoek moet uiterlijk zes maanden na de geboorte binnen zijn.
+- **1:200 lid 5**: wist de vader het al voor de geboorte, dan loopt zijn jaar vanaf de geboorte (`art1_200_wistVoorGeboorte`). Andere lezing: vanaf de dag dat hij het wist.
+- **1:201, 1:202b en 1:205 lid 5**: een nabestaande heeft niet meer recht dan de overledene; wie zelf niet mocht ontkennen, laat dat recht ook niet na (`Aantasting.nabestaandeKan`). Andere lezing: 1:200 lid 2 en 3
+  gelden alleen voor de vader en de moeder zelf.
+- **1:201 lid 2**: bij een kind dat minderjarig overleed, loopt de termijn vanaf de dag dat het meerderjarig zou zijn geworden. Andere lezing: zijn bijzondere curator had al kunnen verzoeken.
+- **1:228 lid 1 onder f**: het jaar van verzorging moet vol zijn op de dag van de uitspraak en hoeft niet aaneengesloten te zijn (`art1_228_jaar`). Andere lezing: vol op de dag van het verzoek.
+- **1:230 lid 2, laatste zin**: het verzoek moet uiterlijk zes maanden na de geboorte binnen zijn. Adoptie na het overlijden kan ook als zij een band met een andere ouder verbreekt. Andere lezing: dan niet, omdat de
+  tweede zin de hele eerste zin opzij zet.
 - **1:297 lid 3**: letterlijk gelezen.
 - **1:331a en 1:332a**: de grond van 1:255 is wel vereist, al noemen de artikelen die niet.
 - **1:377e lid 3**: ontzegging voor onbepaalde tijd telt als "twee jaar of meer".

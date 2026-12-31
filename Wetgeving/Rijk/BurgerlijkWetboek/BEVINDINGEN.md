@@ -44,8 +44,12 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 - **Bij ontkenning van het moederschap ontbreekt de uitzondering voor bedrog die bij het vaderschap wel bestaat, en het kind heeft een andere termijn** (1:200 en 1:202a, `art1_202a_verschil`, `art1_202a_kindtermijn`).
 - **Een erkenning zonder de toestemming van 1:204 lid 5 is niet nietig** (`art1_204_lid5_nietNietig`).
-- **1:228 lid 3 geldt alleen voor ouders van gelijk geslacht** (`art1_228_lid3_ongelijk`).
-- **Een geadopteerde kan de adoptie alleen tussen de twintigste en de drieëntwintigste verjaardag laten herroepen** (1:231, `art1_231_venster`).
+- **Weigert een vader die de enige ouder is, dan kan de rechtbank zijn toestemming voor de erkenning niet vervangen.** 1:204 lid 1 onder c eist toestemming "van de moeder of de vader", maar lid 3 en 4 noemen
+  alleen die van de moeder en het kind (`art1_204_vaderWeigert`).
+- **De vrijstelling van 1:228 lid 3 geldt alleen voor twee vrouwen.** Er staat "binnen de relatie van de moeder met een levensgezel van gelijk geslacht", dus een man die het kind van zijn partner adopteert, moet het
+  eerst een jaar verzorgen, ook als die partner een man is (`art1_228_lid3_ongelijk`).
+- **Een geadopteerde kan de adoptie alleen van twee tot en met vijf jaar na zijn meerderjarigheid laten herroepen** (1:231 lid 2, `art1_231_venster`). Voor wie op zijn achttiende meerderjarig wordt, is dat van de
+  twintigste tot en met de drieëntwintigste verjaardag; na een meerderjarigverklaring (1:253ha) ligt het vroeger.
 
 ### Gezag en kinderbescherming
 

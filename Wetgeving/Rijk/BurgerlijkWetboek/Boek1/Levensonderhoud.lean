@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Afstamming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Echtscheiding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.VoogdijBewind
 
@@ -200,7 +201,30 @@ def art1_402a_intrekken (eigenRegeling grondVan401 : Bool) : Bool := eigenRegeli
 @[artikel "1:403"]
 def art1_403_verschuldigd (tijdvak verzoek : Dag) : Bool := decide (verzoek ≤ Kalender.jarenLater tijdvak 5)
 
-/-! ## Kinderalimentatie en inning (art. 1:404–1:408) -/
+/-! ## Kinderalimentatie en inning (art. 1:208 en 1:404–1:408) -/
+
+/-- Waarin een ouder voor zijn kind bijdraagt. -/
+@[artikel "1:208", artikel "1:395a" 1, artikel "1:404" 1]
+inductive Kinderbijdrage where
+  /-- Art. 1:404: voor een minderjarig kind. -/
+  | verzorgingEnOpvoeding
+  /-- Art. 1:395a: voor een meerderjarig kind tot 21 jaar. -/
+  | levensonderhoudEnStudie
+  deriving DecidableEq, Repr
+
+/-- Art. 1:208: "Bij de uitspraak waarbij het ouderschap wordt vastgesteld", kan de rechter "op een daartoe strekkend verzoek" (`verzocht`) meteen een bijdrage toekennen. Welke, hangt af van de leeftijd van het kind bij de uitspraak:
+als ouder is hij tot 21 jaar plichtig, ook als het kind niet behoeftig is. -/
+@[artikel "1:208"]
+def Vaststellingsverzoek.bijdrage (v : Vaststellingsverzoek) (verzocht : Bool) : Option Kinderbijdrage :=
+  if !(v.toewijsbaar && verzocht && v.kindOverleden.isNone) then none
+  else if art1_233_minderjarig v.geboren v.uitspraak then some .verzorgingEnOpvoeding
+  else if Onderhoudsband.ouder.plichtig (v.geboren.volleJaren v.uitspraak) false then some .levensonderhoudEnStudie else none
+
+/-- **Wijst de rechter de vaststelling af, dan is er ook geen bijdrage.** Bij toewijzing krijgt een kind van zeventien verzorging en opvoeding, een van twintig levensonderhoud en studie, en een van 21 niets. -/
+theorem art1_208_welke :
+    let v (geboren : Datum) : Vaststellingsverzoek := { door := .kind, grond := some .verwekker, ouderGeboren := ⟨1975, 1, 1⟩, geboren := geboren, verzoek := ⟨2024, 2, 9⟩ }
+    (v ⟨2006, 2, 10⟩).bijdrage true = some .verzorgingEnOpvoeding ∧ (v ⟨2006, 2, 9⟩).bijdrage true = some .levensonderhoudEnStudie ∧ (v ⟨2003, 2, 10⟩).bijdrage true = some .levensonderhoudEnStudie ∧
+      (v ⟨2003, 2, 9⟩).bijdrage true = none ∧ (v ⟨2006, 2, 10⟩).bijdrage false = none ∧ { v ⟨2006, 2, 10⟩ with aantalOuders := 2 }.bijdrage true = none := by decide +kernel
 
 /-- Art. 1:406 lid 1 en 2 en 1:407: komt een ouder of stiefouder tekort, dan bepaalt de rechtbank op verzoek het bedrag, ook tegelijk met een beslissing over het gezag. -/
 @[artikel "1:406" 1, artikel "1:406" 2, artikel "1:407"]

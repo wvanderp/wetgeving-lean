@@ -8,22 +8,37 @@ Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
 <https://wetten.overheid.nl/BWBR0002656/2025-07-05>
 
 `Adoptieverzoek.belemmeringen` geeft alles wat aan toewijzing in de weg staat. Het belang van het kind en de vraag of het nog iets van zijn ouders te
-verwachten heeft, zijn oordelen van de rechter en komen als invoer binnen.
+verwachten heeft, zijn oordelen van de rechter en komen als invoer binnen. Het gezag en de omgang na een adoptie (art. 1:229 lid 4 en 5) staan in `Adoptiegevolgen.lean`.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
 
-/-- Wat een oorspronkelijke ouder ertegen inbrengt. -/
+/-- Welk gezag een ouder over het kind heeft. -/
+@[artikel "1:228" 1]
+inductive Oudergezag where
+  | geen
+  | alleen
+  /-- Samen met zijn echtgenoot, geregistreerde partner of andere levensgezel die het kind adopteert. -/
+  | metAdoptant
+  /-- Samen met een ander, zoals de andere ouder. -/
+  | metAnder
+  deriving DecidableEq, Repr
+
+/-- Een ouder van het kind, en wat hij tegen de adoptie inbrengt. -/
 @[artikel "1:228" 1, artikel "1:228" 2]
 structure Ouderstandpunt where
   spreektTegen : Bool
+  /-- De adoptant is de echtgenoot, geregistreerde partner of andere levensgezel van deze ouder. Zijn band met het kind blijft (art. 1:229 lid 3). -/
+  partnerVanAdoptant : Bool := false
+  gezag : Oudergezag := .geen
   /-- Lid 2 onder a. -/
   nauwelijksSamengeleefd : Bool := false
   /-- Lid 2 onder b. -/
   gezagMisbruiktOfVerwaarloosd : Bool := false
   /-- Lid 2 onder c: artikelen van het Wetboek van Strafrecht waarvoor hij onherroepelijk is veroordeeld, gepleegd tegen het kind. -/
   veroordeeldWegens : List WetboekVanStrafrecht.Artikelnr := []
-  heeftGezag : Bool := false
+  /-- De rechter gaat aan de tegenspraak voorbij; dat "kan" hij in de gevallen van lid 2, en het hoeft niet. -/
+  rechterGaatVoorbij : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 1:228 lid 2 onder c: de titels XIII tot en met XV en XVIII tot en met XX van Boek 2 van het Wetboek van Strafrecht. -/
@@ -34,15 +49,19 @@ def art1_228_lid2_titels : List WetboekVanStrafrecht.TitelBoek2 := [.XIII, .XIV,
 def art1_228_lid2_misdrijf (a : WetboekVanStrafrecht.Artikelnr) : Bool := art1_228_lid2_titels.any (·.artikelen.bevat a)
 
 open WetboekVanStrafrecht.Notatie in
-/-- **Een ouder die het kind door schuld doodt of verwondt, houdt zijn stem; een ouder die het mishandelt niet.** Opzetverkrachting (243), mishandeling (300) en verlating (255) staan in de lijst, dood
-door schuld (307, titel XXI) en diefstal (310) niet. -/
+/-- **Een ouder die het kind door schuld zwaar verwondt, houdt zijn stem; een ouder die het mishandelt niet.** Opzetverkrachting (243), mishandeling (300) en verlating (255) staan in de lijst, zwaar letsel
+door schuld (308, titel XXI) en diefstal (310) niet. -/
 theorem art1_228_lid2_grens :
-    ([sr!"243", sr!"255", sr!"285", sr!"287", sr!"300"].all art1_228_lid2_misdrijf) = true ∧ ([sr!"307", sr!"310"].any art1_228_lid2_misdrijf) = false := by decide
+    ([sr!"243", sr!"255", sr!"285", sr!"287", sr!"300"].all art1_228_lid2_misdrijf) = true ∧ ([sr!"308", sr!"310"].any art1_228_lid2_misdrijf) = false := by decide
 
 /-- Lid 2: de rechter kan aan de tegenspraak voorbijgaan. -/
 @[artikel "1:228" 2]
 def Ouderstandpunt.magGepasseerd (o : Ouderstandpunt) : Bool :=
   o.nauwelijksSamengeleefd || o.gezagMisbruiktOfVerwaarloosd || o.veroordeeldWegens.any art1_228_lid2_misdrijf
+
+/-- Art. 1:228 lid 1 onder d en lid 2: houdt deze ouder de adoptie tegen? Alleen niet als de rechter aan zijn tegenspraak voorbij mag gaan én dat doet. -/
+@[artikel "1:228" 1, artikel "1:228" 2]
+def Ouderstandpunt.houdtTegen (o : Ouderstandpunt) : Bool := o.spreektTegen && !(o.magGepasseerd && o.rechterGaatVoorbij)
 
 /-- Wie adopteert. -/
 @[artikel "1:227" 1, artikel "1:227" 2]
@@ -52,6 +71,18 @@ inductive Adoptievorm where
   /-- Echtgenoot, geregistreerde partner of andere levensgezel van een ouder. -/
   | partnerVanOuder
   deriving DecidableEq, Repr
+
+/-- Art. 1:227 lid 1: "op verzoek van twee personen tezamen of op verzoek van één persoon alleen". Ook de partner van een ouder verzoekt alleen (lid 2, tweede zin). -/
+@[artikel "1:227" 1, artikel "1:227" 2]
+def Adoptievorm.aantal : Adoptievorm → Nat
+  | .samen => 2
+  | .alleen | .partnerVanOuder => 1
+
+/-- Art. 1:228 lid 1 onder g: heeft deze ouder het gezag dat de adoptie toelaat? De ouders hebben "niet of niet langer het gezag". Adopteert de partner van een ouder, dan heeft juist "deze ouder alleen of samen met" die partner
+het gezag, en de andere ouder niet. -/
+@[artikel "1:228" 1]
+def Ouderstandpunt.gezagLaatToe (o : Ouderstandpunt) (vorm : Adoptievorm) : Bool :=
+  if vorm == .partnerVanOuder && o.partnerVanAdoptant then o.gezag == .alleen || o.gezag == .metAdoptant else o.gezag == .geen
 
 /-- Een adoptant. -/
 structure Adoptant where
@@ -65,20 +96,30 @@ structure Adoptant where
 structure Adoptieverzoek where
   vorm : Adoptievorm
   adoptanten : List Adoptant
-  /-- Verwantschap tussen twee adoptanten onderling. -/
-  onderlingVerwant : Option Verwantschap := none
+  /-- Alle verwantschappen tussen twee adoptanten onderling. -/
+  onderlingVerwant : List Huwelijksverwantschap := []
+  /-- Ontheffing van de minister van het verbod van art. 1:41 (lid 2 van dat artikel). -/
+  ontheffing : Bool := false
   verzoek : Datum
+  /-- De dag van het eerste verzoek tot adoptie van dit kind, als dit een later verzoek is. -/
+  eersteVerzoek : Datum := verzoek
+  /-- De dag van de uitspraak. -/
+  uitspraak : Datum := verzoek
   kindGeboren : Datum
+  /-- Het kind is op deze dag met toepassing van art. 1:253ha meerderjarig verklaard. -/
+  kindMeerderjarigVerklaard : Option Datum := none
   /-- Onafgebroken samenleving, met elkaar of met de ouder, sinds deze dag. -/
   samenlevingSinds : Option Datum := none
-  /-- Verzorging en opvoeding door de adoptant(en), of samen met de ouder, sinds deze dag. -/
+  /-- Verzorging en opvoeding door de adoptant(en) sinds deze dag; bij de partner van een ouder "vanaf het moment van feitelijk gezamenlijk verzorgen en opvoeden" met die ouder. -/
   verzorgingSinds : Option Datum := none
-  /-- Het kind is of wordt geboren binnen de relatie van de adoptant en de ouder. -/
+  /-- Het aantal dagen sindsdien waarop hij of zij het kind niet verzorgden. -/
+  verzorgingOnderbroken : Nat := 0
+  /-- Het kind is of wordt geboren binnen de relatie van de adoptant en de ouder. Of die relatie nog bestaat, vragen art. 1:227 lid 4 en 1:228 lid 3 niet. -/
   geborenBinnenRelatie : Bool := false
-  /-- Die relatie is met een levensgezel van gelijk geslacht als de moeder (art. 1:228 lid 3). -/
+  /-- Die relatie is er een "van de moeder met een levensgezel van gelijk geslacht" (art. 1:228 lid 3). -/
   gelijkGeslacht : Bool := false
-  /-- Verklaring dat het kind door donorbevruchting met een onbekende donor is verwekt (art. 1:227 lid 4). -/
-  donorverklaring : Bool := false
+  /-- Het kind is verwekt "door en ten gevolge van" deze donorbevruchting (art. 1:227 lid 4). -/
+  donorbevruchting : Option Donorbevruchting := none
   /-- De dag waarop de adoptant het kind zelf heeft verwekt, of instemde met "een daad die de verwekking van het kind met eigen zaad tot gevolg heeft gehad" (art. 1:28c lid 3). -/
   verwektMetEigenZaad : Option Dag := none
   /-- De dag vanaf wanneer de wijziging van het geslacht van de adoptant werkt (art. 1:28c lid 1). -/
@@ -86,13 +127,12 @@ structure Adoptieverzoek where
   bezwaarKind : Bool := false
   /-- Een kind onder de twaalf dat zijn belangen redelijk kan waarderen. -/
   jongKindOordeelt : Bool := false
+  /-- Alle ouders die het kind heeft, ook de ouder wiens partner adopteert. -/
   ouders : List Ouderstandpunt := []
   /-- Geboortedatum van de moeder. -/
   moederGeboren : Option Datum := none
-  /-- Bij `partnerVanOuder`: de ouder heeft alleen of samen met de adoptant het gezag. -/
-  ouderHeeftGezagMetAdoptant : Bool := false
   kennelijkBelang : Bool
-  /-- Lid 3: het kind heeft van zijn ouders als ouder niets meer te verwachten. -/
+  /-- Lid 3: het kind heeft van zijn ouder of ouders als ouder niets meer te verwachten. -/
   nietsMeerTeVerwachten : Bool
   /-- Lid 4: de adoptie is kennelijk niet in het belang van het kind. -/
   kennelijkNietInBelang : Bool := false
@@ -101,6 +141,7 @@ structure Adoptieverzoek where
 /-- Wat aan toewijzing in de weg staat. -/
 @[artikel "1:227", artikel "1:228" 1]
 inductive Adoptiebelemmering where
+  | aantalAdoptanten
   | adoptantenMogenNietTrouwen
   | tekortSamengeleefd
   | belang
@@ -114,20 +155,28 @@ inductive Adoptiebelemmering where
   | gezag
   deriving DecidableEq, Repr
 
+/-- Art. 1:228 lid 1 onder a: het kind is "op de dag van het eerste verzoek" minderjarig (art. 1:233), ook als het bij een later verzoek al achttien is. -/
+@[artikel "1:228" 1]
+def Adoptieverzoek.kindMinderjarig (a : Adoptieverzoek) : Bool :=
+  art1_233_minderjarig a.kindGeboren a.eersteVerzoek (a.kindMeerderjarigVerklaard.any fun d => decide (d.nr ≤ a.eersteVerzoek.nr))
+
+/-- Art. 1:228 lid 1 onder f: "gedurende ten minste een jaar" verzorgd en opgevoed. Onderbrekingen tellen niet mee, maar het jaar hoeft niet aaneengesloten te zijn. Gekozen lezing: het jaar moet op de dag van de uitspraak vol
+zijn, want onder a en e staat "op de dag van het verzoek" en hier niet. Andere lezing: op de dag van het verzoek. -/
+@[artikel "1:228" 1]
+def Adoptieverzoek.jaarVerzorgd (a : Adoptieverzoek) : Bool := a.verzorgingSinds.any fun d => decide (Kalender.jarenLater (d.nr + a.verzorgingOnderbroken) 1 ≤ a.uitspraak.nr)
+
 /-- Art. 1:228 lid 1: de voorwaarden a tot en met g waaraan niet is voldaan. Lid 3: het jaar van verzorging geldt niet voor een kind geboren binnen een relatie van
-twee vrouwen. -/
+de moeder met een andere vrouw. -/
 @[artikel "1:228" 1, artikel "1:228" 2, artikel "1:228" 3]
 def Adoptieverzoek.voorwaarden (a : Adoptieverzoek) : List Adoptiebelemmering :=
-  (if art1_233_minderjarig a.kindGeboren a.verzoek then [] else [.kindMeerderjarig]) ++
+  (if a.kindMinderjarig then [] else [.kindMeerderjarig]) ++
   (if a.bezwaarKind && (a.kindGeboren.leeftijdBereikt a.verzoek 12 || a.jongKindOordeelt) then [.bezwaarKind] else []) ++
   (if a.adoptanten.any (·.grootouder) then [.kleinkind] else []) ++
   (if a.adoptanten.all (·.geboren.leeftijdBereikt a.kindGeboren 18) then [] else [.leeftijdsverschil]) ++
-  (if a.ouders.any (fun o => o.spreektTegen && !o.magGepasseerd) then [.tegenspraak] else []) ++
+  (if a.ouders.any (·.houdtTegen) then [.tegenspraak] else []) ++
   (if a.moederGeboren.any (!·.leeftijdBereikt a.verzoek 16) then [.moederJongerDanZestien] else []) ++
-  (if a.verzorgingSinds.any (·.leeftijdBereikt a.verzoek 1) || (a.geborenBinnenRelatie && a.gelijkGeslacht) then [] else [.tekortVerzorgd]) ++
-  (if (match a.vorm with
-      | .partnerVanOuder => a.ouderHeeftGezagMetAdoptant && a.ouders.all (!·.heeftGezag)
-      | _ => a.ouders.all (!·.heeftGezag)) then [] else [.gezag])
+  (if a.jaarVerzorgd || (a.geborenBinnenRelatie && a.gelijkGeslacht) then [] else [.tekortVerzorgd]) ++
+  (if a.ouders.all (·.gezagLaatToe a.vorm) && (a.vorm != .partnerVanOuder || a.ouders.any (·.partnerVanAdoptant)) then [] else [.gezag])
 
 /-- Art. 1:227 lid 2: drie jaar samenleven. Voor de partner van de ouder vervalt dat als het kind binnen de relatie is geboren. -/
 @[artikel "1:227" 2]
@@ -144,16 +193,28 @@ dag (lid 1), dus die dag telt mee. -/
 def Adoptieverzoek.verwekkerNaWijziging (a : Adoptieverzoek) : Bool :=
   a.geslachtGewijzigd.any fun w => a.verwektMetEigenZaad.any fun v => decide (w ≤ v)
 
+/-- Art. 1:227 lid 4: donorbevruchting "als bedoeld in artikel 1, onder c" van de wet, dus met zaad- of eicellen, met een verklaring over een onbekende donor bij het verzoek. Anders dan art. 1:198 noemt het lid niet alleen sub 1,
+en ook niet de geboorteaangifte. -/
+@[artikel "1:227" 4]
+def Donorbevruchting.lichteAdoptie (d : Donorbevruchting) : Bool := d.verklaring.any fun v => v.donorOnbekend && v.bijAdoptieverzoek
+
+/-- **Bij een eicel van een onbekende donor, of een verklaring die niet bij de aangifte lag, wordt de partner geen moeder door de geboorte, maar adopteert zij wel volgens de lichte maatstaf.** -/
+theorem art1_227_lid4_ruimer (d : Dag) (s : Donorsoort) (aangifte : Bool) :
+    let b : Donorbevruchting := { dag := d, soort := s, verklaring := some { donorOnbekend := true, bijAangifte := aangifte, bijAdoptieverzoek := true } }
+    b.lichteAdoptie = true ∧ b.maaktMoeder = (s == .zaadcellen && aangifte) ∧ { b with verklaring := none }.lichteAdoptie = false ∧
+      { b with verklaring := some { donorOnbekend := false, bijAdoptieverzoek := true } }.lichteAdoptie = false := by cases s <;> cases aangifte <;> exact ⟨rfl, rfl, rfl, rfl⟩
+
 /-- Lid 3 of lid 4: normaal moet het belang van het kind blijken; bij een onbekende donor binnen de relatie moet juist blijken dat adoptie er níet mee strookt. Die "maatstaf van het vierde lid"
 geldt ook voor wie het kind na een wijziging van het geslacht zelf verwekte, als het binnen de relatie is geboren (art. 1:28c lid 3). -/
 @[artikel "1:227" 3, artikel "1:227" 4, artikel "1:28c" 3]
 def Adoptieverzoek.belangVoldaan (a : Adoptieverzoek) : Bool :=
-  if a.geborenBinnenRelatie && (a.donorverklaring || a.verwekkerNaWijziging) then !a.kennelijkNietInBelang else a.kennelijkBelang && a.nietsMeerTeVerwachten
+  if a.geborenBinnenRelatie && (a.donorbevruchting.any (·.lichteAdoptie) || a.verwekkerNaWijziging) then !a.kennelijkNietInBelang else a.kennelijkBelang && a.nietsMeerTeVerwachten
 
-/-- Alle belemmeringen. Art. 1:227 lid 1: twee mensen die naar art. 1:41 niet mogen trouwen, kunnen niet samen adopteren. -/
+/-- Alle belemmeringen. Art. 1:227 lid 1: twee mensen samen of één alleen; twee mensen die naar art. 1:41 niet mogen trouwen, kunnen niet samen adopteren. -/
 @[artikel "1:227" 1, artikel "1:227" 2, artikel "1:227" 3, artikel "1:227" 4]
 def Adoptieverzoek.belemmeringen (a : Adoptieverzoek) : List Adoptiebelemmering :=
-  (if a.vorm == .samen && a.onderlingVerwant.any (art1_41_verboden · false false) then [.adoptantenMogenNietTrouwen] else []) ++
+  (if a.adoptanten.length == a.vorm.aantal then [] else [.aantalAdoptanten]) ++
+  (if a.vorm == .samen && huwelijkVerboden a.onderlingVerwant a.ontheffing then [.adoptantenMogenNietTrouwen] else []) ++
   (if a.genoegSamengeleefd then [] else [.tekortSamengeleefd]) ++
   (if a.belangVoldaan then [] else [.belang]) ++ a.voorwaarden
 
@@ -162,10 +223,11 @@ def Adoptieverzoek.toewijsbaar (a : Adoptieverzoek) : Bool := a.belemmeringen.is
 /-- Een duomoeder die het kind van haar partner adopteert op de dag van de geboorte. -/
 def adoptieDuomoeder : Adoptieverzoek :=
   { vorm := .partnerVanOuder, adoptanten := [{ geboren := ⟨1990, 1, 1⟩ }], verzoek := ⟨2024, 2, 9⟩, kindGeboren := ⟨2024, 2, 9⟩, geborenBinnenRelatie := true,
-    gelijkGeslacht := true, donorverklaring := true, ouderHeeftGezagMetAdoptant := true, kennelijkBelang := false, nietsMeerTeVerwachten := false }
+    gelijkGeslacht := true, ouders := [{ spreektTegen := false, partnerVanAdoptant := true, gezag := .metAdoptant }],
+    donorbevruchting := some { dag := Datum.nr ⟨2023, 5, 1⟩, verklaring := some { donorOnbekend := true, bijAdoptieverzoek := true } }, kennelijkBelang := false, nietsMeerTeVerwachten := false }
 
-/-- **Een duomoeder kan meteen adopteren; een mannelijke partner in dezelfde positie moet een jaar mee verzorgen.** De vrijstelling van lid 3 van art. 1:228 geldt alleen "van gelijk geslacht". Hij kan het
-kind meestal wel erkennen. -/
+/-- **Een duomoeder kan meteen adopteren; een mannelijke partner in dezelfde positie moet een jaar mee verzorgen.** De vrijstelling van lid 3 van art. 1:228 geldt alleen voor de relatie "van de moeder met een
+levensgezel van gelijk geslacht", dus ook niet voor twee mannen. Een mannelijke partner van de moeder kan het kind meestal wel erkennen. -/
 theorem art1_228_lid3_ongelijk : adoptieDuomoeder.belemmeringen = [] ∧
     ({ adoptieDuomoeder with gelijkGeslacht := false } : Adoptieverzoek).belemmeringen = [.tekortVerzorgd] := by decide +kernel
 
@@ -173,7 +235,7 @@ theorem art1_228_lid3_ongelijk : adoptieDuomoeder.belemmeringen = [] ∧
 Verwekte zij het de dag ervoor, of is het niet binnen de relatie geboren, dan moet het belang van het kind blijken. Ook met de lichte maatstaf gaat het niet door als de adoptie kennelijk niet
 in zijn belang is. -/
 theorem art1_28c_lid3_adoptie :
-    let a : Adoptieverzoek := { adoptieDuomoeder with donorverklaring := false, geslachtGewijzigd := some 100, verwektMetEigenZaad := some 100 }
+    let a : Adoptieverzoek := { adoptieDuomoeder with donorbevruchting := none, geslachtGewijzigd := some 100, verwektMetEigenZaad := some 100 }
     a.toewijsbaar = true ∧ { a with verwektMetEigenZaad := some 99 }.belemmeringen = [.belang] ∧ { a with verwektMetEigenZaad := none }.belemmeringen = [.belang] ∧
       { a with geslachtGewijzigd := none }.belemmeringen = [.belang] ∧ { a with kennelijkNietInBelang := true }.belemmeringen = [.belang] ∧
       { a with geborenBinnenRelatie := false }.belangVoldaan = false := by decide +kernel
@@ -187,36 +249,123 @@ theorem art1_228_leeftijdsverschil :
 theorem art1_228_grootouder (a : Adoptieverzoek) (h : a.adoptanten.any (·.grootouder) = true) : a.toewijsbaar = false := by
   simp [Adoptieverzoek.toewijsbaar, Adoptieverzoek.belemmeringen, Adoptieverzoek.voorwaarden, h]
 
-/-- **Tegenspraak van een ouder is een veto, tenzij een van de drie gronden van lid 2 er is.** Het belang van het kind weegt daar niet tegen op. -/
-theorem art1_228_veto (a : Adoptieverzoek) (o : Ouderstandpunt) (h : o ∈ a.ouders) (t : o.spreektTegen = true) (g : o.magGepasseerd = false) : a.toewijsbaar = false := by
-  have : a.ouders.any (fun o => o.spreektTegen && !o.magGepasseerd) = true := List.any_eq_true.2 ⟨o, h, by simp [t, g]⟩
+/-- **Tegenspraak van een ouder is een veto, tenzij een van de drie gronden van lid 2 er is en de rechter eraan voorbijgaat.** Het belang van het kind weegt daar niet tegen op. -/
+theorem art1_228_veto (a : Adoptieverzoek) (o : Ouderstandpunt) (h : o ∈ a.ouders) (t : o.spreektTegen = true) (g : o.magGepasseerd = false ∨ o.rechterGaatVoorbij = false) : a.toewijsbaar = false := by
+  have : a.ouders.any (·.houdtTegen) = true := List.any_eq_true.2 ⟨o, h, by rcases g with g | g <;> simp [Ouderstandpunt.houdtTegen, t, g]⟩
   simp only [Adoptieverzoek.toewijsbaar, Adoptieverzoek.belemmeringen, Adoptieverzoek.voorwaarden, this]
   simp
 
-/-- Art. 1:227 lid 5: zijn de voornamen onbekend, dan stelt de rechter ze vast; hij hoort dan ook het kind van twaalf of ouder. Lid 6: een minderjarige ouder kan zelf procederen. -/
-@[artikel "1:227" 5]
-def art1_227_lid5_kindHoren (voornamenOnbekend : Bool) (leeftijdKind : Nat) : Bool := voornamenOnbekend && decide (12 ≤ leeftijdKind)
+/-- **Heeft de rechter een grond van lid 2, dan mag hij aan de tegenspraak voorbijgaan, maar hij hoeft niet.** -/
+theorem art1_228_lid2_kan (r : Bool) :
+    let o : Ouderstandpunt := { spreektTegen := true, nauwelijksSamengeleefd := true, rechterGaatVoorbij := r }
+    { adoptieDuomoeder with ouders := o :: adoptieDuomoeder.ouders }.toewijsbaar = r := by cases r <;> decide +kernel
 
-/-- Lid 6: in adoptiezaken is de minderjarige ouder bekwaam. Hij kan het verzoek dus ook tegenspreken, maar de minderjarige moeder moet zelf zestien zijn voor het verzoek kan slagen. -/
+/-- **Samen adopteren doen er precies twee, alleen precies één.** Zonder adoptant, of met drie, gaat het niet. -/
+theorem art1_227_lid1_aantal (a : Adoptieverzoek) (h : a.adoptanten.length ≠ a.vorm.aantal) : a.toewijsbaar = false ∧ Adoptievorm.samen.aantal = 2 ∧ Adoptievorm.alleen.aantal = 1 ∧
+    Adoptievorm.partnerVanOuder.aantal = 1 := by
+  exact ⟨by simp [Adoptieverzoek.toewijsbaar, Adoptieverzoek.belemmeringen, h], rfl, rfl, rfl⟩
+
+/-- **Wie niet mogen trouwen, kunnen niet samen een kind adopteren, en ook niet langs erkenning of vaststelling samen ouder worden**: alle drie rekenen met hetzelfde verbod van art. 1:41 en dezelfde ontheffing. -/
+theorem art1_227_beletsel (l : List Huwelijksverwantschap) (o : Bool) (h : huwelijkVerboden l o = true) (a : Adoptieverzoek) (e : Erkenning) (v : Vaststellingsverzoek) :
+    { a with vorm := .samen, onderlingVerwant := l, ontheffing := o }.toewijsbaar = false ∧ { e with verwantAanMoeder := l, ontheffing := o }.geldig = false ∧
+      { v with verwantAanMoeder := l, ontheffing := o }.toewijsbaar = false := by
+  refine ⟨by simp [Adoptieverzoek.toewijsbaar, Adoptieverzoek.belemmeringen, h], by simp [Erkenning.geldig, Erkenning.gebreken, h], by simp [Vaststellingsverzoek.toewijsbaar, Vaststellingsverzoek.uitgesloten, h]⟩
+
+/-- Een echtpaar dat een kind van zeven adopteert dat het al jaren verzorgt; de ouders hebben geen gezag meer. -/
+def adoptieEchtpaar : Adoptieverzoek :=
+  { vorm := .samen, adoptanten := [{ geboren := ⟨1980, 1, 1⟩ }, { geboren := ⟨1982, 1, 1⟩ }], verzoek := ⟨2024, 2, 9⟩, kindGeboren := ⟨2017, 1, 1⟩, samenlevingSinds := some ⟨2010, 1, 1⟩,
+    verzorgingSinds := some ⟨2018, 1, 1⟩, ouders := [{ spreektTegen := false }, { spreektTegen := false }], kennelijkBelang := true, nietsMeerTeVerwachten := true }
+
+/-- **Broer en zus door adoptie mogen met een ontheffing samen adopteren**, zonder ontheffing niet. -/
+theorem art1_227_ontheffing (o : Bool) :
+    { adoptieEchtpaar with onderlingVerwant := [{ weg := ⟨1, 1⟩, doorAdoptie := true }], ontheffing := o }.belemmeringen = if o then [] else [.adoptantenMogenNietTrouwen] := by
+  cases o <;> decide +kernel
+
+/-- **Een eerste verzoek op zijn zeventiende telt nog als hij bij het nieuwe verzoek negentien is.** Wie bij het eerste verzoek al meerderjarig was, ook door een verklaring op grond van art. 1:253ha, kan niet worden geadopteerd. -/
+theorem art1_228_eersteVerzoek :
+    let a : Adoptieverzoek := { adoptieEchtpaar with kindGeboren := ⟨2005, 1, 1⟩, eersteVerzoek := ⟨2022, 6, 1⟩ }
+    a.toewijsbaar = true ∧ { a with eersteVerzoek := a.verzoek }.belemmeringen = [.kindMeerderjarig] ∧ { a with kindMeerderjarigVerklaard := some ⟨2022, 1, 1⟩ }.belemmeringen = [.kindMeerderjarig] ∧
+      { a with kindMeerderjarigVerklaard := some ⟨2022, 6, 2⟩ }.toewijsbaar = true := by decide +kernel
+
+/-- **Bij stiefouderadoptie moet de blijvende ouder juist wel gezag hebben**, alleen of met de adoptant; de andere ouder niet. Adopteert een vreemde, dan heeft geen ouder gezag. -/
+theorem art1_228_gezag (g : Oudergezag) :
+    let o : Ouderstandpunt := { spreektTegen := false, partnerVanAdoptant := true, gezag := g }
+    ({ adoptieDuomoeder with ouders := [o] }.toewijsbaar = true ↔ g = .alleen ∨ g = .metAdoptant) ∧
+      ({ adoptieDuomoeder with ouders := adoptieDuomoeder.ouders ++ [{ o with partnerVanAdoptant := false }] }.toewijsbaar = true ↔ g = .geen) ∧
+      ({ adoptieEchtpaar with ouders := [{ o with partnerVanAdoptant := false }] }.toewijsbaar = true ↔ g = .geen) := by cases g <;> decide +kernel
+
+/-- Een stiefouder kan niet adopteren zonder dat de ouder zelf erbij staat: iemand moet het gezag houden. -/
+theorem art1_228_blijvendeOuder : { adoptieDuomoeder with ouders := [] }.belemmeringen = [.gezag] := by decide +kernel
+
+/-- **Een kind dat bij het verzoek tien maanden wordt verzorgd, kan na veertien maanden worden geadopteerd.** Was de verzorging zeventig dagen onderbroken, dan is het jaar later vol. -/
+theorem art1_228_jaar :
+    let a (u : Datum) (n : Nat) : Adoptieverzoek := { adoptieEchtpaar with verzorgingSinds := some ⟨2023, 4, 9⟩, uitspraak := u, verzorgingOnderbroken := n }
+    (a ⟨2024, 4, 8⟩ 0).belemmeringen = [.tekortVerzorgd] ∧ (a ⟨2024, 4, 9⟩ 0).toewijsbaar = true ∧ (a ⟨2024, 6, 9⟩ 70).belemmeringen = [.tekortVerzorgd] ∧ (a ⟨2024, 7, 1⟩ 70).toewijsbaar = true := by
+  decide +kernel
+
+/-- Wie de rechter hoort voordat hij voornamen vaststelt. -/
+@[artikel "1:227" 5]
+inductive Voornamengehoorde where
+  | adoptanten
+  | kind
+  deriving DecidableEq, Repr
+
+/-- Art. 1:227 lid 5: "de adoptant of adoptanten en het kind, indien dat twaalf jaren of ouder is". -/
+@[artikel "1:227" 5]
+def art1_227_lid5_horen (leeftijdKind : Nat) : List Voornamengehoorde := .adoptanten :: if 12 ≤ leeftijdKind then [.kind] else []
+
+/-- Art. 1:227 lid 5: de voornamen na de adoptiebeschikking. Zijn zij "niet bekend" (`bekend = []`), dan stelt de rechter er "een of meer" vast, nadat hij de betrokkenen heeft gehoord. `none`: hij heeft dat nog niet geldig gedaan. -/
+@[artikel "1:227" 5]
+def art1_227_lid5_voornamen (bekend : List String) (leeftijdKind : Nat) (gehoord : List Voornamengehoorde) (vastgesteld : List String) : Option (List String) :=
+  if !bekend.isEmpty then some bekend
+  else if (art1_227_lid5_horen leeftijdKind).all gehoord.contains && !vastgesteld.isEmpty then some vastgesteld else none
+
+/-- **De rechter geeft alleen een naam aan een kind dat er geen heeft, en hoort dan een kind van twaalf ook zelf.** Bij een jonger kind volstaan de adoptanten. -/
+theorem art1_227_lid5_wieHoren (n : String) (ns v : List String) (g : List Voornamengehoorde) (l : Nat) :
+    art1_227_lid5_voornamen (n :: ns) l g v = some (n :: ns) ∧ art1_227_lid5_voornamen [] 11 [.adoptanten] [n] = some [n] ∧ art1_227_lid5_voornamen [] 12 [.adoptanten] [n] = none ∧
+      art1_227_lid5_voornamen [] 12 [.adoptanten, .kind] [n] = some [n] ∧ art1_227_lid5_voornamen [] 5 [] [n] = none ∧ art1_227_lid5_voornamen [] l g [] = none := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, by simp [art1_227_lid5_voornamen]⟩
+
+/-- Lid 6: "In zaken van adoptie is de minderjarige ouder bekwaam in rechte op te treden." Een ander die minderjarig is, en die ouder in een andere zaak, is dat naar dit lid niet. -/
 @[artikel "1:227" 6]
-def art1_227_lid6_bekwaam (_leeftijdOuder : Nat) : Bool := true
+def art1_227_lid6_bekwaam (adoptiezaak isOuder : Bool) (geboren op : Datum) (meerderjarigVerklaard : Bool := false) : Bool :=
+  (adoptiezaak && isOuder) || !art1_233_minderjarig geboren op meerderjarigVerklaard
+
+/-- **Een moeder van vijftien kan zelf tegen de adoptie van haar kind optreden**, al kan het verzoek dan ook daarom niet slagen (art. 1:228 lid 1 onder e). In een andere zaak is zij niet bekwaam. -/
+theorem art1_227_lid6_vijftien :
+    let geboren : Datum := ⟨2008, 6, 1⟩
+    art1_227_lid6_bekwaam true true geboren ⟨2024, 2, 9⟩ = true ∧ art1_227_lid6_bekwaam false true geboren ⟨2024, 2, 9⟩ = false ∧ art1_227_lid6_bekwaam true false geboren ⟨2024, 2, 9⟩ = false ∧
+      { adoptieEchtpaar with moederGeboren := some geboren }.belemmeringen = [.moederJongerDanZestien] := by decide +kernel
 
 /-! ## Gevolgen (art. 1:229 en 1:230) -/
 
-/-- Art. 1:229: de ouderbanden na adoptie. De oude banden vallen weg (lid 2), behalve die met de ouder wiens partner adopteert (lid 3). -/
+/-- Art. 1:229 lid 2 en 3: de familierechtelijke banden van het kind die door de adoptie ophouden: alle, behalve die met de ouder wiens partner adopteert. -/
+@[artikel "1:229" 2, artikel "1:229" 3]
+def Stamboom.vervaltDoorAdoptie (s : Stamboom) (kind : Nat) (blijvendeOuder : Option Nat) : Stamboom :=
+  s.filter fun b => b.kind == kind && b.grond.teltAlsGeboorte && some b.ouder != blijvendeOuder
+
+/-- Art. 1:229: de ouderbanden na adoptie. De oude banden vallen weg (lid 2), behalve die met de ouder wiens partner adopteert (lid 3). Van een band door geboorte blijft over dat zij er van nature is; dat telt voor het
+huwelijksverbod van art. 1:41 ("hetzij van nature"). -/
 @[artikel "1:229" 1, artikel "1:229" 2, artikel "1:229" 3]
 def Stamboom.naAdoptie (s : Stamboom) (kind : Nat) (adoptanten : List Nat) (blijvendeOuder : Option Nat) : Stamboom :=
-  s.filter (fun b => b.kind != kind || b.grond == .alleenBiologisch || some b.ouder == blijvendeOuder) ++ adoptanten.map (⟨·, kind, .adoptie⟩)
+  s.filterMap (fun b => if !(s.vervaltDoorAdoptie kind blijvendeOuder).contains b then some b else if b.grond == .geboorte then some { b with grond := .alleenBiologisch } else none) ++
+    adoptanten.map (⟨·, kind, .adoptie⟩)
 
-/-- **Na adoptie zijn oorspronkelijke ouders en broers geen familie meer, na stiefouderadoptie de achterblijvende ouder wel.** Kinderen 3 en 4 van 1 en 2; 3 wordt geadopteerd door 9. Met
-een biologische band in de lijst blijft het huwelijksbeletsel "van nature" (art. 1:41) wel bestaan. -/
+/-- **Na adoptie zijn oorspronkelijke ouders en broers geen familie meer, na stiefouderadoptie de achterblijvende ouder wel.** Kinderen 3 en 4 van 1 en 2; 3 wordt geadopteerd door 9. -/
 theorem art1_229_familie :
     let s : Stamboom := [⟨1, 3, .geboorte⟩, ⟨2, 3, .geboorte⟩, ⟨1, 4, .geboorte⟩, ⟨2, 4, .geboorte⟩]
     (s.naAdoptie 3 [9] none).verwantschap 3 4 = none ∧ (s.naAdoptie 3 [9] none).verwantschap 9 3 = some ⟨0, 1⟩ ∧
       (s.naAdoptie 3 [9] (some 2)).verwantschap 3 4 = some ⟨1, 1⟩ ∧ (s.naAdoptie 3 [9] (some 2)).verwantschap 1 3 = none := by decide +kernel
 
-/-- Art. 1:229 lid 4: adoptiefouders zonder huwelijk of partnerschap krijgen het gezag samen. Lid 5: de rechter kan een bestaande omgang laten doorgaan met een ouder wiens band vervalt. -/
-@[artikel "1:229" 4, artikel "1:229" 5]
+/-- **Een geadopteerd kind mag nog steeds niet met zijn broer of ouder van geboorte trouwen**, al zijn zij geen familie meer. Was de band er alleen door erkenning, dan houdt de adoptie ook het huwelijksverbod op. -/
+theorem art1_229_huwelijk :
+    let s : Stamboom := [⟨1, 3, .geboorte⟩, ⟨1, 4, .geboorte⟩, ⟨2, 3, .erkenning⟩, ⟨2, 5, .geboorte⟩]
+    let na := s.naAdoptie 3 [9] none
+    huwelijkVerboden (na.huwelijksverwantschappen 3 4) true = true ∧ huwelijkVerboden (na.huwelijksverwantschappen 1 3) true = true ∧
+      huwelijkVerboden (s.huwelijksverwantschappen 3 5) false = true ∧ huwelijkVerboden (na.huwelijksverwantschappen 3 5) false = false := by decide +kernel
+
+/-- Art. 1:229 lid 5: heeft het kind "op het tijdstip van de adoptie omgang" met een ouder wiens band ophoudt, dan "kan de rechtbank bepalen" dat zij recht op omgang houden. De grenzen daarvan staan bij `Adoptieomgang`. -/
+@[artikel "1:229" 5]
 def art1_229_omgangBlijft (omgangBijAdoptie bandVervalt rechterBepaalt : Bool) : Bool := omgangBijAdoptie && bandVervalt && rechterBepaalt
 
 /-- Art. 1:230 lid 1 en 2: vanaf wanneer de adoptie werkt. In beginsel vanaf gewijsde; voor een kind uit de relatie terug tot de geboorte (verzoek vooraf) of tot het verzoek (binnen zes maanden na de
@@ -234,39 +383,105 @@ theorem art1_230_voorbeelden :
       art1_230_werktVanaf true false geboren (Datum.nr ⟨2024, 7, 10⟩) gewijsde = Datum.nr ⟨2024, 7, 10⟩ ∧
       art1_230_werktVanaf true false geboren (Datum.nr ⟨2024, 7, 11⟩) gewijsde = gewijsde := by decide +kernel
 
-/-- Lid 2, laatste zin: is de adoptant na het verzoek overleden, dan kan de adoptie toch worden uitgesproken, maar alleen in het geval van de eerste zin. Dat is hier gelezen als elk verzoek voor een
-kind uit de relatie dat uiterlijk zes maanden na de geboorte is gedaan. -/
+/-- Lid 2, laatste zin: is de adoptant "na indiening van het verzoek" overleden, dan kan de adoptie toch worden uitgesproken, maar alleen "in het geval, bedoeld in de eerste volzin". Dat is hier gelezen als elk verzoek voor een
+kind uit de relatie dat voor de geboorte of uiterlijk zes maanden erna is gedaan. Gekozen lezing: ook als een band met een andere ouder wordt verbroken, want de tweede zin zet alleen "het bepaalde in de eerste volzin" opzij, dus de
+terugwerkende kracht. Andere lezing: dan is er geen geval van de eerste zin, en gaat de adoptie na het overlijden niet door. -/
 @[artikel "1:230" 2]
-def art1_230_naOverlijden (geborenBinnenRelatie : Bool) (geboren verzoek : Dag) : Bool :=
-  geborenBinnenRelatie && decide (verzoek ≤ Kalender.maandenLater geboren 6)
+def art1_230_naOverlijden (geborenBinnenRelatie : Bool) (geboren verzoek overleden : Dag) : Bool :=
+  geborenBinnenRelatie && decide (verzoek ≤ Kalender.maandenLater geboren 6) && decide (verzoek ≤ overleden)
 
-/-- Lid 3: een uitgesproken adoptie blijft in stand, ook als de voorwaarden achteraf niet vervuld waren. -/
-@[artikel "1:230" 3]
-def art1_230_lid3_blijft (uitgesproken _voorwaardenVervuld : Bool) : Bool := uitgesproken
+/-- **Sterft de adoptant de dag voordat het verzoek binnenkomt, dan is adoptie niet meer mogelijk; sterft hij de dag erna, dan wel.** Alleen voor een kind uit de relatie, en alleen bij een verzoek binnen zes maanden na de geboorte. -/
+theorem art1_230_overleden :
+    let geboren := Datum.nr ⟨2024, 1, 10⟩; let dag (d : Datum) := d.nr
+    art1_230_naOverlijden true geboren (dag ⟨2024, 3, 2⟩) (dag ⟨2024, 3, 1⟩) = false ∧ art1_230_naOverlijden true geboren (dag ⟨2024, 3, 2⟩) (dag ⟨2024, 3, 3⟩) = true ∧
+      art1_230_naOverlijden true geboren (dag ⟨2024, 7, 10⟩) (dag ⟨2024, 8, 1⟩) = true ∧ art1_230_naOverlijden true geboren (dag ⟨2024, 7, 11⟩) (dag ⟨2024, 8, 1⟩) = false ∧
+      art1_230_naOverlijden false geboren (dag ⟨2024, 3, 2⟩) (dag ⟨2024, 3, 3⟩) = false := by decide +kernel
+
+/-- Lid 3: een uitgesproken adoptie "blijft haar gevolgen behouden", ook al had de rechter de voorwaarden van art. 1:228 "ten onrechte als vervuld" aangenomen. Welke daarvan ontbraken (`_ontbraken`), maakt dus niet uit. Art. 1:232
+lid 3: hetzelfde voor een uitgesproken herroeping. -/
+@[artikel "1:230" 3, artikel "1:232" 3]
+def art1_230_lid3_blijft (uitgesproken : Bool) (_ontbraken : List Adoptiebelemmering) : Bool := uitgesproken
+
+/-- **Blijkt later dat het kind bij het verzoek al meerderjarig was, dan blijft het toch geadopteerd**, al had de rechter het verzoek moeten afwijzen. -/
+theorem art1_230_lid3_ondanksGebrek (a : Adoptieverzoek) (h : a.kindMinderjarig = false) : a.toewijsbaar = false ∧ art1_230_lid3_blijft true a.voorwaarden = true := by
+  simp [Adoptieverzoek.toewijsbaar, Adoptieverzoek.belemmeringen, Adoptieverzoek.voorwaarden, h, art1_230_lid3_blijft]
 
 /-! ## Herroeping (art. 1:231 en 1:232) -/
 
-/-- Art. 1:231: alleen de geadopteerde kan herroeping vragen, van twee tot en met vijf jaar na zijn meerderjarigheid. -/
+/-- Art. 1:231: herroeping "op verzoek van de geadopteerde", niet van een ander, "niet eerder dan twee jaren en niet later dan vijf jaren na de dag, waarop de geadopteerde meerderjarig is geworden". Dat is de achttiende verjaardag of,
+na een verklaring op grond van art. 1:253ha, de dag van die verklaring. -/
 @[artikel "1:231" 1, artikel "1:231" 2]
-def art1_231_herroepbaar (meerderjarigOp verzoek : Datum) (kennelijkBelang rechterOvertuigd : Bool) : Bool :=
-  meerderjarigOp.leeftijdBereikt verzoek 2 && decide (verzoek.nr ≤ (meerderjarigOp.plusJaren 5).nr) && kennelijkBelang && rechterOvertuigd
+def art1_231_herroepbaar (doorGeadopteerde : Bool) (meerderjarigOp verzoek : Datum) (kennelijkBelang rechterOvertuigd : Bool) : Bool :=
+  doorGeadopteerde && decide ((meerderjarigOp.plusJaren 2).nr ≤ verzoek.nr) && decide (verzoek.nr ≤ (meerderjarigOp.plusJaren 5).nr) && kennelijkBelang && rechterOvertuigd
 
-/-- **Herroepen kan alleen tussen de twintigste en de drieëntwintigste verjaardag.** -/
+/-- **Herroepen kan alleen van twee tot en met vijf jaar na de meerderjarigheid**, en alleen de geadopteerde kan het vragen. Wie op zijn achttiende meerderjarig werd, heeft daarvoor de tijd van zijn twintigste tot en met zijn
+drieëntwintigste verjaardag. -/
 theorem art1_231_venster :
     let m : Datum := ⟨2020, 2, 9⟩
-    [(⟨2022, 2, 8⟩ : Datum), ⟨2022, 2, 9⟩, ⟨2025, 2, 9⟩, ⟨2025, 2, 10⟩].map (art1_231_herroepbaar m · true true) = [false, true, true, false] := by decide +kernel
+    [(⟨2022, 2, 8⟩ : Datum), ⟨2022, 2, 9⟩, ⟨2025, 2, 9⟩, ⟨2025, 2, 10⟩].map (art1_231_herroepbaar true m · true true) = [false, true, true, false] ∧
+      ∀ op k r, art1_231_herroepbaar false m op k r = false := ⟨by decide +kernel, fun _ _ _ => rfl⟩
 
-/-- Art. 1:232: na de herroeping vervalt de adoptieband en herleeft de oude. Lid 3: vanaf gewijsde, zoals in art. 1:230. -/
+/-- Art. 1:232 lid 1 en 2: de ouderbanden na de herroeping van de adoptie door deze adoptanten. Hun band met het kind houdt op, een andere adoptie blijft; wat door de adoptie was opgehouden (`vervallen`:
+`Stamboom.vervaltDoorAdoptie`), herleeft. -/
+@[artikel "1:232" 1, artikel "1:232" 2]
+def Stamboom.naHerroeping (na : Stamboom) (kind : Nat) (adoptanten : List Nat) (vervallen : Stamboom) : Stamboom :=
+  na.filter (fun b => !(b.kind == kind && b.grond == .adoptie && adoptanten.contains b.ouder)) ++ vervallen
+
+/-- **Na herroeping zijn de familierechtelijke banden weer precies die van voor de adoptie**, ook als het kind al eerder door een ander was geadopteerd. -/
+theorem art1_232_herleeft (s : Stamboom) (kind : Nat) (adoptanten : List Nat) (blijvend : Option Nat) (h : ∀ a ∈ adoptanten, (⟨a, kind, .adoptie⟩ : Ouderband) ∉ s) (b : Ouderband) :
+    b ∈ ((s.naAdoptie kind adoptanten blijvend).naHerroeping kind adoptanten (s.vervaltDoorAdoptie kind blijvend)).familierechtelijk ↔ b ∈ s.familierechtelijk := by
+  have m (c : Ouderband) : c ∈ s.vervaltDoorAdoptie kind blijvend ↔ c ∈ s ∧ ((c.kind = kind ∧ c.grond.teltAlsGeboorte = true) ∧ some c.ouder ≠ blijvend) := by
+    simp [Stamboom.vervaltDoorAdoptie, List.mem_filter]
+  simp only [Stamboom.familierechtelijk, Stamboom.naHerroeping, Stamboom.naAdoptie, List.mem_filter, List.mem_append, List.mem_filterMap, List.mem_map]
+  constructor
+  · rintro ⟨⟨⟨c, hc, e⟩ | ⟨a, ha, rfl⟩, n⟩ | v, t⟩
+    · by_cases w : c ∈ s.vervaltDoorAdoptie kind blijvend
+      · by_cases g : c.grond = .geboorte
+        · simp [w, g] at e; subst e; simp [Ouderschapsgrond.teltAlsGeboorte] at t
+        · simp [w, g] at e
+      · simp [w] at e; subst e; exact ⟨hc, t⟩
+    · simp [ha] at n
+    · exact ⟨((m b).1 v).1, t⟩
+  · rintro ⟨hb, t⟩
+    refine ⟨?_, t⟩
+    by_cases w : b ∈ s.vervaltDoorAdoptie kind blijvend
+    · exact .inr w
+    · refine .inl ⟨.inl ⟨b, hb, by simp [w]⟩, ?_⟩
+      obtain ⟨o, k, g⟩ := b
+      by_cases x : k = kind ∧ g = .adoptie ∧ o ∈ adoptanten
+      · obtain ⟨rfl, rfl, y⟩ := x
+        exact absurd hb (h o y)
+      · simp only [Bool.not_eq_true', Bool.and_eq_false_iff, beq_eq_false_iff_ne, List.contains_eq_mem, decide_eq_false_iff_not, ne_eq]
+        by_cases p : k = kind <;> by_cases q : g = .adoptie <;> simp_all
+
+/-- **Wie na zijn adoptiefmoeder ook door haar partner is geadopteerd en alleen die tweede adoptie herroept, blijft kind van zijn adoptiefmoeder.** Kind 3, adoptiefmoeder 5, haar partner 6. -/
+theorem art1_232_tweedeAdoptie :
+    let s : Stamboom := [⟨5, 3, .adoptie⟩]
+    let na := (s.naAdoptie 3 [6] (some 5)).naHerroeping 3 [6] (s.vervaltDoorAdoptie 3 (some 5))
+    na.verwantschap 5 3 = some ⟨0, 1⟩ ∧ na.verwantschap 6 3 = none ∧ (s.naAdoptie 3 [6] (some 5)).verwantschap 6 3 = some ⟨0, 1⟩ := by decide +kernel
+
+/-- Art. 1:232 lid 3: vanaf welke dag de herroeping werkt, met art. 1:230 lid 1 en 2 "overeenkomstig". -/
+@[artikel "1:232" 3]
+def art1_232_werktVanaf (geborenBinnenRelatie verbreektAndereBand : Bool) (geboren verzoek gewijsde : Dag) : Dag := art1_230_werktVanaf geborenBinnenRelatie verbreektAndereBand geboren verzoek gewijsde
+
+/-- De ouderbanden op een dag, als de herroeping vanaf `werktVanaf` geldt. -/
 @[artikel "1:232" 1, artikel "1:232" 2, artikel "1:232" 3]
-def Stamboom.naHerroeping (na : Stamboom) (kind : Nat) (vervallen : Stamboom) : Stamboom :=
-  na.filter (fun b => !(b.kind == kind && b.grond == .adoptie)) ++ vervallen
+def Stamboom.bijHerroepingOp (na : Stamboom) (kind : Nat) (adoptanten : List Nat) (vervallen : Stamboom) (werktVanaf op : Dag) : Stamboom :=
+  if werktVanaf ≤ op then na.naHerroeping kind adoptanten vervallen else na
 
-/-- **Na herroeping is de familie weer die van voor de adoptie.** -/
-theorem art1_232_herleeft :
-    let s : Stamboom := [⟨1, 3, .geboorte⟩, ⟨2, 3, .geboorte⟩, ⟨1, 4, .geboorte⟩]
-    let na := (s.naAdoptie 3 [9] none).naHerroeping 3 (s.filter (·.kind == 3))
-    na.verwantschap 3 4 = s.verwantschap 3 4 ∧ na.verwantschap 9 3 = none := by decide +kernel
+/-- **Een herroeping werkt altijd pas vanaf de dag dat de uitspraak onherroepelijk is.** Terugwerken kan alleen bij een verzoek tot zes maanden na de geboorte, en herroeping vraagt een geadopteerde die al twee jaar meerderjarig is. De dag
+ervoor is hij dus nog kind van zijn adoptiefouders. -/
+theorem art1_232_lid3_nietTerug (r x : Bool) (geboren verzoek gewijsde : Dag) (h : geboren ≤ verzoek) (z : Kalender.maandenLater geboren 6 < verzoek) (na : Stamboom) (k : Nat) (l : List Nat) (w : Stamboom) :
+    art1_232_werktVanaf r x geboren verzoek gewijsde = gewijsde ∧ ∀ op, op < gewijsde → na.bijHerroepingOp k l w (art1_232_werktVanaf r x geboren verzoek gewijsde) op = na := by
+  have e : art1_232_werktVanaf r x geboren verzoek gewijsde = gewijsde := by
+    simp [art1_232_werktVanaf, art1_230_werktVanaf, Nat.not_lt.2 h, Nat.not_le.2 z]
+  exact ⟨e, fun op g => by simp [Stamboom.bijHerroepingOp, e, Nat.not_le.2 g]⟩
 
-vereist WetDonorgegevensKunstmatigeBevruchting art "1" voor Adoptieverzoek.belangVoldaan omdat "art. 1:227 lid 4: donorbevruchting met onbekende donor"
+/-- **Zes maanden na de geboorte is altijd ruim voor een verzoek tot herroeping**: geboren op 1 januari 2004, verzoek op zijn vroegst op 1 januari 2024. -/
+theorem art1_232_verzoekLaat :
+    let g : Datum := ⟨2004, 1, 1⟩; let v : Datum := ⟨2024, 1, 1⟩
+    art1_231_herroepbaar true (g.plusJaren 18) v true true = true ∧ g.nr ≤ v.nr ∧ Kalender.maandenLater g.nr 6 < v.nr := by decide +kernel
+
+vereist WetDonorgegevensKunstmatigeBevruchting art "1" voor Donorbevruchting.lichteAdoptie omdat "art. 1:227 lid 4: donorbevruchting met onbekende donor"
 
 end Wetgeving.BurgerlijkWetboek

@@ -1,5 +1,6 @@
 import Basis.Regeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Adoptie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Adoptiegevolgen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Afstamming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.BeedigdeVerklaring
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Beschermingsbewind

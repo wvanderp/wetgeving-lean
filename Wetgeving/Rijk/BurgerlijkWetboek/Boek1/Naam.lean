@@ -224,22 +224,21 @@ def Tweedeouderweg.naamgeval : Tweedeouderweg → Naamgeval
 geboorte (`g.partner`) als bij de ontkenning een nieuwe echtgenoot of partner. Anders `none`: dan zegt lid 6 niets. -/
 @[artikel "1:5" 6]
 def Geboortesituatie.naamgevalLid6 (g : Geboortesituatie) (nieuweBandBijOntkenning : Bool) : Option Naamgeval :=
-  if g.partner.isSome && nieuweBandBijOntkenning && g.overledenPartner.any (fun o => g.overledeneIsOuder { o with verklaring := none } &&
-      o.uitgesloten g.geboren && o.verklaring.any (decide <| g.geboren ≤ ·)) then some .ontkenningHertrouwd else none
+  if g.partner.isSome && nieuweBandBijOntkenning && g.overledenPartner.any (fun o => g.overledeneIsOuder { o with verklaring := none } && o.uitgesloten g) then some .ontkenningHertrouwd else none
 
 /-- **Wie bij de ontkenning alweer gescheiden is, kan niet met de nieuwe man een naam kiezen**; ook niet wie pas na de geboorte hertrouwde. -/
 theorem art1_5_lid6_tweeMomenten :
     let g : Geboortesituatie :=
       { geboren := Datum.nr ⟨2024, 1, 1⟩, partner := some .man,
-        overledenPartner := some ⟨.man, Datum.nr ⟨2023, 8, 1⟩, true, some (Datum.nr ⟨2024, 2, 9⟩)⟩ }
+        overledenPartner := some ⟨.man, Datum.nr ⟨2023, 8, 1⟩, some (Datum.nr ⟨2023, 1, 1⟩), some (Datum.nr ⟨2024, 2, 9⟩)⟩ }
     g.naamgevalLid6 true = some .ontkenningHertrouwd ∧ g.naamgevalLid6 false = none ∧ { g with partner := none }.naamgevalLid6 true = none ∧
-      { g with overledenPartner := some ⟨.man, Datum.nr ⟨2023, 8, 1⟩, true, none⟩ }.naamgevalLid6 true = none := by decide +kernel
+      { g with overledenPartner := some ⟨.man, Datum.nr ⟨2023, 8, 1⟩, some (Datum.nr ⟨2023, 1, 1⟩), none⟩ }.naamgevalLid6 true = none := by decide +kernel
 
 /-- **Lid 6 geldt alleen als de moeder "na de geboorte" ontkent, en die ontkenning ook werkt.** Een ontkenning op de geboortedag zelf telt; een van tijdens de zwangerschap niet, en ook niet een van
 wie tot het overlijden met haar man samenleefde. Zonder overleden partner is er niets te ontkennen. -/
 theorem art1_5_lid6_naGeboorte :
     let g (o : Option OverledenPartner) : Geboortesituatie := { geboren := Datum.nr ⟨2024, 1, 1⟩, partner := some .man, overledenPartner := o }
-    let man (gescheiden : Bool) (verklaring : Datum) : Option OverledenPartner := some ⟨.man, Datum.nr ⟨2023, 8, 1⟩, gescheiden, some (Datum.nr verklaring)⟩
+    let man (gescheiden : Bool) (verklaring : Datum) : Option OverledenPartner := some ⟨.man, Datum.nr ⟨2023, 8, 1⟩, if gescheiden then some (Datum.nr ⟨2023, 1, 1⟩) else none, some (Datum.nr verklaring)⟩
     (g (man true ⟨2024, 1, 1⟩)).naamgevalLid6 true = some .ontkenningHertrouwd ∧ (g (man true ⟨2023, 12, 1⟩)).naamgevalLid6 true = none ∧
       (g (man false ⟨2024, 2, 9⟩)).naamgevalLid6 true = none ∧ (g none).naamgevalLid6 true = none := by decide +kernel
 
