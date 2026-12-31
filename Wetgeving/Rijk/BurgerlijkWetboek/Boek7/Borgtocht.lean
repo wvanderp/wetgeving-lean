@@ -15,19 +15,19 @@ Bron: BWBR0005290, toestand 9 december 2026.
 
 Afdelingen 1 (art. 7:850–7:856) en 2 (art. 7:857–7:864) staan hier. Afdeling 3 (art. 7:865–7:870) komt later in dit bestand, onder een eigen kopje.
 
-Koppelingen. De hoofdelijkheid van de borg met de hoofdschuldenaar is art. 6:6 (`art6_6_verdeling`); art. 7:850 lid 3 maakt die bepalingen van toepassing. Het verzuim (art. 6:81–6:83, `Tekortkoming`, `Ingebrekestelling`), de rente (art. 6:119, `art6_119_rente`), de schadeplicht (art. 6:74, `Tekortkoming.schadeplichtig`) en de opschorting (art. 6:52 en 6:262–6:263, `Opschortingsgrond`) komen uit de bestaande regels. Ook de verjaring (art. 3:52 en 3:319 e.v.) en de vernietiging (art. 3:49 e.v.) komen daar vandaan. Het verhaal van de borg (art. 6:10 en 6:12) gebruiken art. 7:866 en 7:869; die volgen in hun afdelingen.
+Koppelingen. De hoofdelijkheid van de borg met de hoofdschuldenaar is art. 6:6 (`art6_6_verdeling`); art. 7:850 lid 3 maakt die bepalingen van toepassing, dus ook art. 6:7 lid 2 (`art6_7_restMedeschuld`) en art. 6:9 lid 1 en 2 (`art6_9_medeschuldenaar`). Het verzuim (art. 6:81–6:83, `Tekortkoming`, `Ingebrekestelling`), de rente (art. 6:119, `art6_119_rente`), de schadeplicht (art. 6:74, `Tekortkoming.schadeplichtig`) en de opschorting (art. 6:52 en 6:262–6:263, `Opschortingsgrond`) komen uit de bestaande regels. Ook de verjaring (art. 3:52 en 3:319 e.v.) en de vernietiging (art. 3:49 e.v.) komen daar vandaan. Het verhaal van de borg (art. 6:10 en 6:12) gebruiken art. 7:866 en 7:869; die volgen in hun afdelingen.
 
 Bedragen in centen; een percentage is naar beneden afgerond. Open normen ("redelijk", "tijdig", "voldoende bepaalbaar", de kosten) zijn invoer. Een lid zonder regel heeft een docstring met de reden. Tijden zijn hele dagen, zoals in `Tekortkoming`.
 
 Leeskeuzes, op één plek:
 - Art. 7:850 lid 3: de verdeling tussen borg en hoofdschuldenaar is hoofdelijk (art. 6:6), tenzij een afwijking uit de titel of een andere rechtshandeling anders bepaalt (`afwijkendeVerdeling`). De tekst zegt "voor zover daarvan in deze titel niet wordt afgeweken"; of een afwijking buiten de titel voorgaat, volgt uit art. 6:6 lid 2 en 3.
 - Art. 7:851 lid 1: de borgverplichting bestaat op een dag alleen als de hoofdverbintenis er op die dag is en de borgtocht niet teniet is (art. 7:853). De hoofdverbintenis is invoer.
-- Art. 7:852 lid 2: de borg schort op gedurende de termijn, de dag van stellen en de laatste dag inbegrepen. De hoofdschuldenaar is bevoegd zolang de vernietigingsgrond niet is verjaard (art. 3:52, `Vernietigingsgrond.laatsteDag`). Bevestiging en keuzetermijn (art. 3:54–3:55) zijn hier niet verwerkt.
+- Art. 7:852 lid 2: de borg schort op gedurende de termijn, de dag van stellen en de laatste dag inbegrepen. De hoofdschuldenaar is bevoegd zolang de vernietigingsgrond niet is verjaard (art. 3:52, `Vernietigingsgrond.laatsteDag`). Bevestiging en keuzetermijn (art. 3:54–3:55) zijn hier niet verwerkt. Leeskeuze: "bevoegd om ... een beroep op een vernietigingsgrond te doen" is het zwaard, de vordering of de verklaring, en dat verjaart. Art. 3:51 lid 3 laat het verweer "te allen tijde" toe, en dat blijft na verjaring (`art3_51_schild`). De termijn van lid 2 geldt "ter uitoefening van die bevoegdheid", en een verweer krijgt geen termijn. Andere lezing: ook na verjaring schort de borg op binnen de termijn, zolang de hoofdschuldenaar zich ter afwering kan beroepen. Zie `art7_852_lid2_verweerBlijft`.
 - Art. 7:853: "voltooiing van de verjaring" is de dag ná de laatste dag van de termijn. De laatste dag komt van `Vordering.laatsteDag` of `verjaringMet` (met stuiting), in Boek 3.
 - Art. 7:854: de schadeplicht is die van art. 6:74 (`Tekortkoming.schadeplichtig`). De vorm in geld (art. 6:103) blijft buiten beschouwing.
-- Art. 7:855 lid 1: "tekort geschoten" is: de prestatie is opeisbaar (de dag zelf telt mee) en op die dag niet verricht. Toerekening en verzuim doen er niet aan af. Overmacht maakt de hoofdschuldenaar dus ook tekort. De tekst zegt dat niet uitdrukkelijk.
-- Art. 7:855 lid 2: "overeenkomstig artikel 82" betekent een ingebrekestelling die verzuim geeft (`verzuimVanaf`). "Tegelijkertijd" is de dag waarop de ingebrekestelling werkt (`bezorgdOp`).
-- Art. 7:856 lid 1: "over het tijdvak dat hijzelf in verzuim is, tenzij de hoofdschuldenaar krachtens artikel 83 onder b van Boek 6 in verzuim is". Dan telt ook het tijdvak van de hoofdschuldenaar mee; de borg betaalt rente vanaf het eerste van beide (`eerste`). De tijdvak van de hoofdschuldenaar telt alleen mee als zijn prestatie op die dag nog openstaat en de tekortkoming toerekenbaar is.
+- Art. 7:855 lid 1: "tekort geschoten" is: de prestatie is opeisbaar (de dag zelf telt mee) en op die dag niet verricht. Toerekening en verzuim doen er niet aan af. Overmacht maakt de hoofdschuldenaar dus ook tekort. De tekst zegt dat niet uitdrukkelijk. Leeskeuze: die tekortkoming is die van art. 6:74 lid 1, dat haar van de toerekening scheidt. Schuldeisersverzuim van de hoofdschuldenaar (art. 6:58) doet er ook niet aan af: hij is dan tekort, maar niet in verzuim (art. 6:61). Andere lezing: art. 6:80 lid 1 laat de gevolgen van niet-nakoming al vóór de opeisbaarheid intreden (een mededeling dat hij zal tekortschieten, of vrees na een schriftelijke aanmaning). Dan is de hoofdschuldenaar tekort vanaf die dag (`Tekortkoming.vervroegd`), en is de borg eerder vorderbaar. De regel volgt de eerste lezing.
+- Art. 7:855 lid 2: "overeenkomstig artikel 82" betekent een ingebrekestelling die verzuim geeft (`verzuimVanaf`). "Tegelijkertijd" is de dag waarop de ingebrekestelling werkt (`bezorgdOp`). "Doen" is hier de dag waarop de borg de mededeling ontvangt (`borgMedeOp`), want een mededeling werkt pas als zij bereikt (art. 3:37 lid 3). Andere lezing: de dag waarop de schuldeiser haar verzendt; dan telt een mededeling die de borg later ontvangt wel.
+- Art. 7:856 lid 1: "over het tijdvak dat hijzelf in verzuim is, tenzij de hoofdschuldenaar krachtens artikel 83 onder b van Boek 6 in verzuim is". Dan telt ook het verzuim van de hoofdschuldenaar mee, en dat is het verzuim van art. 6:81 met zijn voorwaarden: toerekenbaar, prestatie nog openstaand, niet blijvend onmogelijk, en geen schuldeisersverzuim op die dag (art. 6:61 lid 2). Dat is `hoofdVerzuim83b`. De borg betaalt rente vanaf het eerste van beide (`eerste`). Leeskeuze: het schuldeisersverzuim van de hoofdschuldenaar reikt niet tot het eigen tijdvak van de borg, want art. 6:61 gaat over de schuldenaar van de eigen verbintenis, en de tekst koppelt alleen art. 83 onder b. Andere lezing: de borg is met de hoofdschuldenaar verbonden, dus stopt diens schuldeisersverzuim ook zijn eigen verzuim, en valt rente over die dagen weg. Beperking: het eigen tijdvak (`Tekortkoming.eersteVerzuimdag`) houdt geen rekening met schuldeisersverzuim of blijvende onmogelijkheid van de borg zelf. Art. 6:119 gaat daar ook van uit (`art6_119_overVerzuim`), en de regel neemt aan dat de borgverbintenis die niet heeft.
 - Art. 7:856 lid 2: "tijdig" betekent dat de mededeling vóór de dag van de kosten is gedaan. Op dezelfde dag is het te laat.
 
 Niet uitgewerkt in afdeling 1: het bedrag van de kosten (`kosten` is invoer), de hoofdsom van de rente (invoer), en de stuiting van de verjaring van de hoofdvordering (invoer, als resultaat van `verjaringMet`).
@@ -58,9 +58,11 @@ structure Borgtocht where
 @[artikel "7:850" 2]
 def art7_850_lid2_geldig (_hoofdschuldenaarKent overigGeldig : Bool) : Bool := overigGeldig
 
-/-- **De hoofdschuldenaar hoeft de borgtocht niet te kennen: of hij haar kent, verandert de uitkomst niet.** -/
-theorem art7_850_lid2_kennis (k overig : Bool) :
-    art7_850_lid2_geldig k overig = art7_850_lid2_geldig (!k) overig := rfl
+/-- **De hoofdschuldenaar hoeft de borgtocht niet te kennen: zonder kennis is zij geldig als de overige eisen gelden, en ongeldig als die niet gelden.** Telt kennis mee, of negeert de regel de overige eisen, dan faalt deze stelling. -/
+theorem art7_850_lid2_kennis :
+    art7_850_lid2_geldig false true = true ∧ art7_850_lid2_geldig true true = true ∧
+    art7_850_lid2_geldig false false = false ∧ art7_850_lid2_geldig true false = false := by
+  decide
 
 /-- Art. 7:850 lid 3: op borgtocht zijn de bepalingen omtrent hoofdelijke verbintenissen van toepassing, "voor zover daarvan in deze titel niet wordt afgeweken". Voor de verdeling tussen borg en hoofdschuldenaar betekent dat art. 6:6: hoofdelijk, tenzij een afwijking (`afwijkendeVerdeling`) anders bepaalt. -/
 @[artikel "7:850" 3]
@@ -73,6 +75,22 @@ theorem art7_850_lid3_hoofdelijk (schuld : Nat) :
     art7_850_lid3_verdeling (some .gelijk) = .gelijk ∧
     art7_850_lid3_verdeling (some (.ongelijk 300)) = .ongelijk 300 := by
   simp [art7_850_lid3_verdeling, art6_6_verdeling, VerdelingAansprakelijkheid.teVorderen]
+
+/-- Art. 7:850 lid 3 met art. 6:7 lid 2: nakoming door de hoofdschuldenaar bevrijdt ook de borg, voor het voldane. Wat overblijft, is wat de borg nog verschuldigd is. -/
+@[artikel "7:850" 3, artikel "6:7" 2]
+theorem art7_850_lid3_bevrijding (schuld nakoming : Nat) :
+    art6_7_restMedeschuld schuld nakoming 0 none false false = schuld - nakoming ∧
+    art6_7_restMedeschuld schuld schuld 0 none false false = 0 := by
+  simp [art6_7_restMedeschuld]
+
+/-- Art. 7:850 lid 3 met art. 6:9 lid 1 en 2: een afstand om niet die de hoofdschuldenaar aanvaardt, werkt voor de borg als zij hem betreft. Uitstel aan de hoofdschuldenaar werkt voor de borg alleen als de schuldeiser dat bedoelde. -/
+@[artikel "7:850" 3, artikel "6:9" 1, artikel "6:9" 2]
+theorem art7_850_lid3_medeschuldenaar :
+    (art6_9_medeschuldenaar true true false false).1 = true ∧
+    (art6_9_medeschuldenaar true false false false).1 = false ∧
+    (art6_9_medeschuldenaar false false true true).2 = true ∧
+    (art6_9_medeschuldenaar false false true false).2 = false := by
+  decide
 
 /-! ### Afhankelijkheid en toekomstige verbintenissen (art. 7:851) -/
 
@@ -133,6 +151,14 @@ theorem art7_852_lid2_verjaard (g : Vernietigingsgrond) (e van tot op : Dag) (h 
     art7_852_lid2_schorten (some g) true true van tot op = false := by
   simp [art7_852_lid2_schorten, h, isVerjaard, hop]
 
+/-- **Na verjaring blijft alleen het verweer over (art. 3:51 lid 3): de borg schort dan niet meer op, maar de hoofdschuldenaar kan zich nog ter afwering beroepen.** Dat past bij de leeskeuze: lid 2 gaat over het zwaard, dat de termijn krijgt om uit te oefenen. -/
+@[artikel "7:852" 2, artikel "3:51" 3]
+theorem art7_852_lid2_verweerBlijft (g : Vernietigingsgrond) (e van tot op : Dag) (h : g.laatsteDag = some e) (hop : e < op)
+    (ha : ∀ d, g ≠ .bedreigingOfMisbruik d) :
+    art7_852_lid2_schorten (some g) true true van tot op = false ∧
+      Vernietigingspoging.slaagt { weg := .verweer, grond := g, op := op } = true :=
+  ⟨art7_852_lid2_verjaard g e van tot op h hop, (art3_51_schild g op e h hop ha).2.2⟩
+
 /-- Art. 7:852 lid 3: "Zolang de hoofdschuldenaar bevoegdelijk de nakoming van zijn verbintenis jegens de schuldeiser opschort, is ook de borg bevoegd de nakoming van zijn verbintenis op te schorten." Dat is dezelfde grond en hetzelfde beletsel als bij de hoofdschuldenaar (art. 6:52, 6:262–6:263, `Opschortingsgrond.magOpschorten`). -/
 @[artikel "7:852" 3]
 def art7_852_lid3_schorten (hoofdGrond : Opschortingsgrond) (hoofdBeletsel : Opschortingsbeletsel) : Bool :=
@@ -179,7 +205,7 @@ theorem art7_854_schade :
 
 /-! ### Pas na tekortkoming, en de mededeling aan de borg (art. 7:855) -/
 
-/-- Art. 7:855 lid 1: "De borg is niet gehouden tot nakoming voordat de hoofdschuldenaar in de nakoming van zijn verbintenis is tekort geschoten." Tekort op dag `d`: de prestatie is opeisbaar (de dag zelf telt mee) en op die dag nog niet verricht (`Tekortkoming.openstaand`). Toerekening (art. 6:75 e.v.) en verzuim (art. 6:81) doen er niet aan af: de tekst zegt "tekort geschoten", niet "in verzuim". -/
+/-- Art. 7:855 lid 1: "De borg is niet gehouden tot nakoming voordat de hoofdschuldenaar in de nakoming van zijn verbintenis is tekort geschoten." Tekort op dag `d`: de prestatie is opeisbaar (de dag zelf telt mee) en op die dag nog niet verricht (`Tekortkoming.openstaand`). Toerekening (art. 6:75 e.v.) en verzuim (art. 6:81) doen er niet aan af: de tekst zegt "tekort geschoten", niet "in verzuim". Art. 6:74 lid 1 scheidt de tekortkoming al van de toerekening. -/
 @[artikel "7:855" 1]
 def art7_855_lid1_vorderbaar (t : Tekortkoming) (d : Dag) : Bool :=
   decide (t.opeisbaar ≤ d) && t.openstaand d
@@ -211,14 +237,13 @@ theorem art7_855_lid2_mededeling :
 
 /-! ### Rente en kosten (art. 7:856) -/
 
-/-- Art. 7:856 lid 1, uitzondering: de hoofdschuldenaar is krachtens art. 6:83 onder b in verzuim, zonder ingebrekestelling, als zijn verbintenis uit onrechtmatige daad voortvloeit of strekt tot schadevergoeding van art. 6:74 lid 1 en zij niet terstond is nagekomen (`Verzuimgrond.schadevergoeding`). Dan is het begin van dat verzuim de eerste dag waarop de borg rente kan betalen. Het telt alleen mee als de tekortkoming toerekenbaar is en de prestatie op die dag nog openstaat. -/
+/-- Art. 7:856 lid 1, uitzondering: de hoofdschuldenaar is krachtens art. 6:83 onder b in verzuim, zonder ingebrekestelling, als zijn verbintenis uit onrechtmatige daad voortvloeit of strekt tot schadevergoeding van art. 6:74 lid 1 en zij niet terstond is nagekomen (`Verzuimgrond.schadevergoeding`). Dat is verzuim van art. 6:81, dus met zijn voorwaarden: de tekortkoming is toerekenbaar, de prestatie staat op die dag nog open, nakoming is niet blijvend onmogelijk, en de schuldeiser is die dag niet zelf in verzuim (art. 6:61 lid 2). Dat toetst `Tekortkoming.inVerzuim` met die ene grond. Het begin is de eerste dag waarop dat verzuim geldt. -/
 @[artikel "7:856" 1]
 def hoofdVerzuim83b (hoofd : Tekortkoming) : Option Dag :=
-  if hoofd.oorzaak.toerekenbaar then
-    hoofd.gronden.foldr (fun g r => match g with
-      | .schadevergoeding _ => eerste ((hoofd.begin_ g).filter hoofd.openstaand) r
-      | _ => r) none
-  else none
+  hoofd.gronden.foldr (fun g r => match g with
+    | .schadevergoeding _ =>
+      eerste ((hoofd.begin_ g).filter fun b => ({ hoofd with gronden := [g] } : Tekortkoming).inVerzuim b) r
+    | _ => r) none
 
 /-- Art. 7:856 lid 1: de borg is rente verschuldigd "over het tijdvak dat hijzelf in verzuim is", tenzij de hoofdschuldenaar krachtens art. 6:83 onder b in verzuim is; dan telt ook dat tijdvak mee. Het begin is het eerste van beide (`eerste`). -/
 @[artikel "7:856" 1]
@@ -242,6 +267,20 @@ theorem art7_856_lid1_renteVanaf_stel :
         { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.schadevergoeding 4] } = some 4 ∧
     art7_856_lid1_renteVanaf { opeisbaar := 10 }
         { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.termijn 4] } = none := by
+  decide
+
+/-- **Een schadevergoedingsverzuim van de hoofdschuldenaar telt niet mee als zijn schuldeiser op die dag zelf in verzuim is, of als nakoming blijvend onmogelijk is (art. 6:61 lid 2, 6:81). Is het schuldeisersverzuim eerder geëindigd, dan telt het verzuim wel.** -/
+@[artikel "7:856" 1, artikel "6:61" 2, artikel "6:83"]
+theorem art7_856_lid1_hoofdVerzuimVoorwaarden :
+    art7_856_lid1_renteVanaf { opeisbaar := 10 }
+        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.schadevergoeding 4],
+          schuldeiser := some ⟨.verhindering true true, 2, none⟩ } = none ∧
+    art7_856_lid1_renteVanaf { opeisbaar := 10 }
+        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.schadevergoeding 4],
+          schuldeiser := some ⟨.verhindering true true, 2, some 3⟩ } = some 4 ∧
+    art7_856_lid1_renteVanaf { opeisbaar := 10 }
+        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.schadevergoeding 4],
+          onmogelijk := some { sinds := 4 } } = none := by
   decide
 
 /-- **De rente van de borg is die van art. 6:119 over het tijdvak van art. 7:856, en nul zonder tijdvak.** -/
