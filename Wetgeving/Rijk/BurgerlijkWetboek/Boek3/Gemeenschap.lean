@@ -168,8 +168,10 @@ inductive Gemeenschapshandeling where
   deriving DecidableEq, Repr
 
 /-- Art. 3:170 en 3:171: mogen deze mensen samen de handeling verrichten? Beheren doen de deelgenoten samen, tenzij een regeling anders bepaalt; bij bewind alleen de bewindvoerder (art. 3:168 lid 5 met 4:166). Kent een regeling het beheer aan deelgenoten toe, dan kunnen "de anderen" niet meer procederen;
-ieder van de beheerders nog wel, ook als zij het beheer samen moeten doen. Bepaalt de regeling zelf wie procedeert, dan geldt dat. Leeskeuze: is het niet nodig dat een deelgenoot het onderhoud alleen doet, dan geldt het als gewoon beheer; andere lezing: "zo nodig zelfstandig" is geen voorwaarde. -/
-@[artikel "3:170" 1, artikel "3:170" 2, artikel "3:170" 3, artikel "3:171"]
+ieder van de beheerders nog wel, ook als zij het beheer samen moeten doen. Bepaalt de regeling zelf wie procedeert, dan geldt dat. Leeskeuze: is het niet nodig dat een deelgenoot het onderhoud alleen doet, dan geldt het als gewoon beheer; andere lezing: "zo nodig zelfstandig" is geen voorwaarde.
+Bij bewind procedeert de bewindvoerder (art. 4:173) en kan ook hij de verjaring stuiten (art. 4:166 en 4:172); een deelgenoot houdt het stuiten (art. 3:170 lid 1). Leeskeuze: een deelgenoot procedeert dan niet meer zelf over deze goederen; andere lezing: art. 4:173 neemt hem die bevoegdheid niet met zoveel woorden af, zodat
+hij het naast de bewindvoerder mag. Of de deelgenoten bij `.anders` ook de bewindvoerder nodig hebben, zegt art. 4:167; dat staat hier niet. -/
+@[artikel "3:170" 1, artikel "3:170" 2, artikel "3:170" 3, artikel "3:171", artikel "3:168" 5]
 def Deelgenootschap.magHandelen (g : Deelgenootschap) (r : Beheersregeling) (wie : List String) (h : Gemeenschapshandeling) : Bool :=
   let allen := g.deelgenoten.all (wie.contains ·.naam)
   let iemand := g.deelgenoten.any (wie.contains ·.naam)
@@ -177,11 +179,11 @@ def Deelgenootschap.magHandelen (g : Deelgenootschap) (r : Beheersregeling) (wie
   let beheerders := g.deelgenoten.filter (r.inhoud.beheer.flatten.contains ·.naam)
   match h with
   | .onderhoudBehoudOfSpoed nodig => (nodig && iemand) || beheer
-  | .verjaringStuiten => iemand
+  | .verjaringStuiten => iemand || (r.onderBewind && beheer)
   | .beheer => beheer
   | .procederen => match r.inhoud.procederen with
     | some groepen => groepCompleet groepen wie
-    | none => if beheerders.isEmpty then iemand else beheerders.any (wie.contains ·.naam)
+    | none => if r.onderBewind then beheer else if beheerders.isEmpty then iemand else beheerders.any (wie.contains ·.naam)
   | .anders => allen
 
 /-- **Twee van de drie erfgenamen kunnen het huis niet verkopen of verhuren, maar één kan wel de lekkage laten repareren en een schuldenaar dagvaarden.** De meerderheid beslist nergens. Kan het schilderwerk wachten op de anderen, dan moet dat ook; en een buitenstaander kan niets. -/
@@ -217,6 +219,12 @@ def Deelgenootschap.uitgave (g : Deelgenootschap) (r : Beheersregeling) (wie : L
 theorem art3_172_schuur : let b : Deelgenoot := { naam := "B" }; let kosten (wie : List String) (h : Gemeenschapshandeling) (voorAllen : Bool) (anders : Option Nat) := voorbeeldBoedel.uitgave .geen wie h voorAllen anders 3000 b
     kosten ["A"] .anders true none = 0 ∧ kosten ["A", "B", "C"] .anders true none = 1000 ∧ kosten ["A"] (.onderhoudBehoudOfSpoed true) true none = 1000 ∧ kosten ["A"] (.onderhoudBehoudOfSpoed true) false none = 0 ∧ kosten ["A"] (.onderhoudBehoudOfSpoed true) true (some 500) = 500 ∧
     voorbeeldBoedel.voordeel none 3000 b = 1000 ∧ voorbeeldBoedel.voordeel (some 2000) 3000 b = 2000 := by decide
+
+/-- **Onder bewind procedeert de bewindvoerder, ook als hij een buitenstaander is, en de deelgenoten niet**, ook niet samen (art. 4:173). De proceskosten van de bewindvoerder dragen zij dus samen (art. 3:172). De verjaring stuiten kan hij, en ieder van hen. Zonder bewind mag een buitenstaander die het beheer heeft geen van beide. -/
+theorem art3_171_bewindvoerder : let mag (bewind : Bool) (i : Regelingsinhoud) := voorbeeldBoedel.magHandelen (.kantonrechter i bewind); let x : Regelingsinhoud := { beheer := [["X"]] }
+    mag true x ["X"] .procederen = true ∧ mag true x ["A"] .procederen = false ∧ mag true x ["A", "B", "C"] .procederen = false ∧ mag true { x with procederen := some [["A"]] } ["A"] .procederen = true ∧ mag true { x with procederen := some [["A"]] } ["X"] .procederen = false ∧
+    mag true x ["X"] .verjaringStuiten = true ∧ mag true x ["A"] .verjaringStuiten = true ∧ mag true x ["Y"] .verjaringStuiten = false ∧ mag false x ["X"] .verjaringStuiten = false ∧ mag false x ["X"] .procederen = false ∧
+    voorbeeldBoedel.uitgave (.kantonrechter x true) ["X"] .procederen true none 3000 { naam := "B" } = 1000 ∧ voorbeeldBoedel.uitgave (.kantonrechter x true) ["A"] .procederen true none 3000 { naam := "B" } = 0 := by decide
 
 /-- Art. 3:173: kan een deelgenoot rekening en verantwoording vorderen van de deelgenoot die voor de anderen beheerde? Elk jaar, en in elk geval bij het einde van het beheer. `verantwoordTot`: tot welke dag al rekening is afgelegd, of anders de dag waarop het beheer begon. -/
 @[artikel "3:173"]
@@ -309,12 +317,13 @@ theorem art3_190_erfgenaam (v : Bool) (b : Aandeelbeschikking) : let erf := art3
     huis (.aandeelInGoed none) false v = some !v ∧ huis (.aandeelInGoed (some .hypotheek)) false v = some !v ∧ huis .aandeelInGeheel false v = some !v ∧ erf b true v = some true ∧ huis b true v = some true ∧ art3_175_kanBeschikken (.maatschapOfVennootschap false) b true v = none := by
   cases v <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- Art. 3:190 lid 2: laat titel 7 toe dat de pand- of hypotheekhouder op een aandeel in één goed verkoopt? Bij een bijzondere gemeenschap niet zolang het goed gemeenschappelijk is, tenzij de anderen toestemmen. Bij een gewone gemeenschap geldt deze regel niet (art. 3:189 lid 2). -/
+/-- Art. 3:190 lid 2: laat titel 7 toe dat de pand- of hypotheekhouder op een aandeel in één goed verkoopt? Bij een bijzondere gemeenschap niet zolang het goed gemeenschappelijk is, tenzij de anderen toestemmen. Bij een gewone gemeenschap geldt deze regel niet (art. 3:189 lid 2). `none`: titel 7 geldt niet (art. 3:189 lid 1), dus dan beslissen andere regels. -/
 @[artikel "3:190" 2]
-def art3_190_lid2_magVerkopen (s : Gemeenschapssoort) (nogInGemeenschap anderenStemmenToe : Bool) : Bool := !s.bijzonder || !nogInGemeenschap || anderenStemmenToe
+def art3_190_lid2_magVerkopen (s : Gemeenschapssoort) (nogInGemeenschap anderenStemmenToe : Bool) : Option Bool := if !s.titel7 then none else some (!s.bijzonder || !nogInGemeenschap || anderenStemmenToe)
 
-/-- **De bank met een hypotheek op het deel van een erfgenaam moet wachten tot de verdeling, die met een hypotheek op een half gekocht huis niet.** -/
-theorem art3_190_bank (b : Bool) : art3_190_lid2_magVerkopen .nalatenschap true b = b ∧ art3_190_lid2_magVerkopen .nalatenschap false b = true ∧ art3_190_lid2_magVerkopen .gewoon true b = true := by cases b <;> decide
+/-- **De bank met een hypotheek op het deel van een erfgenaam moet wachten tot de verdeling, die met een hypotheek op een half gekocht huis niet.** Over een huwelijksgemeenschap die nog niet is ontbonden, zegt deze titel niets. -/
+theorem art3_190_bank (b : Bool) : art3_190_lid2_magVerkopen .nalatenschap true b = some b ∧ art3_190_lid2_magVerkopen .nalatenschap false b = some true ∧ art3_190_lid2_magVerkopen .gewoon true b = some true ∧
+    art3_190_lid2_magVerkopen (.huwelijkOfPartnerschap false) true b = none ∧ art3_190_lid2_magVerkopen (.huwelijkOfPartnerschap true) true b = some b := by cases b <;> decide
 
 /-- Art. 3:175 lid 3, 3:190 lid 1 en 3:191 lid 1: kunnen schuldeisers van een deelgenoot zijn aandeel uitwinnen? Bij een gewone gemeenschap altijd, zelfs als hij er zelf niet over mocht beschikken. `none`: titel 7 geldt niet. -/
 @[artikel "3:175" 3, artikel "3:190" 1, artikel "3:191" 1]
@@ -393,6 +402,9 @@ def art3_177_lid3_gaatVoor (bedongenBijToedeling voorSchuldUitVerdeling gelijkti
 /-- **Was het huis al verkocht voordat A zijn helft verhypothekeerde, dan hoeft de bank niet mee te werken.** En de hypotheek voor wat A aan B moet betalen, gaat voor op die van de bank, maar niet als zij een dag na de levering komt. -/
 theorem art3_177_volgorde : art3_177_medewerkingNodig false false = false ∧ art3_177_medewerkingNodig false true = true ∧ art3_177_medewerkingNodig true false = true ∧
     art3_177_lid3_gaatVoor true true true = true ∧ art3_177_lid3_gaatVoor true true false = false ∧ art3_177_lid3_gaatVoor true false true = false ∧ art3_177_lid3_gaatVoor false true true = false := by decide
+
+/-- **Bij een verdeling moet de beperkt gerechtigde altijd meewerken**, wanneer de deelgenoten zich er ook toe verplichtten. -/
+theorem art3_177_lid2_verdeling (b : Bool) : art3_177_medewerkingNodig true b = true := rfl
 
 /-! ## Verdeling vorderen (art. 3:178–3:181) -/
 
@@ -497,14 +509,18 @@ theorem art3_178_lid4_rechter : let v : Verdelingsverzoek := { vanDeelgenoot := 
 @[artikel "3:179" 1]
 def art3_179_meeverdeeld (verlangd gewichtigeRedenenVoorDeel : Bool) (e : Verdelingseiser) (aardVerzet : Bool) (uitsluitingen : List Verdelingsuitsluiting) (op : Dag) : Bool := verlangd && !gewichtigeRedenenVoorDeel && e.kanVorderen aardVerzet uitsluitingen op
 
-/-- Art. 3:179 lid 2: is een goed overgeslagen, dan heeft dat "alleen ten gevolge dat daarvan een nadere verdeling kan worden gevorderd". De eerste verdeling houdt haar geldigheid; de uitkomst noemt ook wat nog te verdelen is. -/
+/-- Art. 3:179 lid 2: is een goed overgeslagen, dan heeft dat "alleen ten gevolge dat daarvan een nadere verdeling kan worden gevorderd". De eerste verdeling houdt de geldigheid die zij had (`art3_195_geldigheid`); de functie geeft die alleen door. De uitkomst noemt ook wat nog te verdelen is. Per verdeeld goed gaat er één af: van twee gelijke rekeningen blijft de vergeten rekening over. -/
 @[artikel "3:179" 2]
-def Deelgenootschap.naEersteVerdeling (g : Deelgenootschap) (verdeeld : List Goed) (geldigheid : Geldigheid) : Geldigheid × List Goed := (geldigheid, g.goederen.filter (!verdeeld.contains ·))
+def Deelgenootschap.naEersteVerdeling (g : Deelgenootschap) (verdeeld : List Goed) (geldigheid : Geldigheid) : Geldigheid × List Goed := (geldigheid, verdeeld.foldl List.erase g.goederen)
 
 /-- **Vergeten de erfgenamen de fiets, dan blijft de verdeling van het huis geldig en verdelen zij de fiets later.** Vraagt iemand vooraf om alles mee te nemen, dan gebeurt dat, behalve met een goed dat onverdeeld moet blijven of als er gewichtige redenen zijn voor een deel. -/
 theorem art3_179_fiets : let g : Deelgenootschap := { voorbeeldBoedel with goederen := [voorbeeldGrond, voorbeeldFiets] }; let u : Verdelingsuitsluiting := { partijen := none, van := 0, tot := 100 }; let mee (v r a : Bool) (us : List Verdelingsuitsluiting) := art3_179_meeverdeeld v r (.deelgenoot "A") a us 50
     (∀ x, g.naEersteVerdeling [voorbeeldGrond] x = (x, [voorbeeldFiets])) ∧ g.naEersteVerdeling [voorbeeldFiets, voorbeeldGrond] .geldig = (.geldig, []) ∧
     mee true false false [] = true ∧ mee false false false [] = false ∧ mee true true false [] = false ∧ mee true false true [] = false ∧ mee true false false [u] = false := ⟨fun x => by cases x <;> decide, by decide, by decide, by decide, by decide, by decide, by decide +kernel⟩
+
+/-- **Van twee gelijke bankrekeningen is de vergeten rekening nog te verdelen.** Zijn beide verdeeld, dan blijft er niets over. -/
+theorem art3_179_tweeRekeningen (x : Geldigheid) : let r : Goed := .vordering .opNaam; let g : Deelgenootschap := { voorbeeldBoedel with goederen := [r, voorbeeldFiets, r] }
+    (g.naEersteVerdeling [r, voorbeeldFiets] x).2 = [r] ∧ (g.naEersteVerdeling [r] x).2 = [voorbeeldFiets, r] ∧ (g.naEersteVerdeling [r, voorbeeldFiets, r] x).2 = [] ∧ (g.naEersteVerdeling [] x).2 = g.goederen := by cases x <;> decide
 
 /-- Art. 3:180 lid 1: vordert de schuldeiser "niet verder dan nodig is voor het verhaal van zijn vordering"? `aandelen`: wat het aandeel van zijn schuldenaar in elk van de goederen waarvan hij verdeling vordert, waard is. Leeskeuze: het gaat te ver als hij er een kan missen en toch genoeg heeft. -/
 @[artikel "3:180" 1]
@@ -523,7 +539,7 @@ inductive Medewerker where
   | schuldeiserMetBevel (naam : String)
   deriving DecidableEq, Repr
 
-/-- Alle mensen wier medewerking nodig is. -/
+/-- Alle mensen wier medewerking nodig is. Dat een beperkt gerechtigde meewerkt, staat bij een verdeling al vast (art. 3:177 lid 2, `art3_177_lid2_verdeling`); of de deelgenoten zich al eerder tot een overdracht hadden verplicht, maakt hier dus niet uit. -/
 @[artikel "3:177" 2, artikel "3:180" 2]
 def Deelgenootschap.medewerkers (g : Deelgenootschap) (beperktGerechtigden schuldeisersMetBevel : List String) : List Medewerker :=
   g.deelgenoten.map (.deelgenoot ·.naam) ++ (if art3_177_medewerkingNodig true false then beperktGerechtigden.map .beperktGerechtigde else []) ++ schuldeisersMetBevel.map .schuldeiserMetBevel

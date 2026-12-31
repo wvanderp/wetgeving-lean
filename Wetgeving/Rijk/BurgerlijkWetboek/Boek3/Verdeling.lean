@@ -85,7 +85,7 @@ structure Boedelpost where
   verdeeld : Bool := true
   deriving DecidableEq, Repr
 
-/-- Art. 3:196 lid 3: waar een deelgenoot bij deze verdeling recht op had: zijn deel van de verdeelde goederen min de verdeelde schulden. -/
+/-- Art. 3:196 lid 3: waar een deelgenoot bij deze verdeling recht op had: zijn deel van de verdeelde goederen min de verdeelde schulden. Alleen bij een positief saldo: zijn er meer schulden dan goederen, dan geeft de regel 0, en wat "een vierde" van een negatief aandeel is, zegt de wet niet. -/
 @[artikel "3:196" 3]
 def Deelgenootschap.toekomendBijVerdeling (g : Deelgenootschap) (posten : List Boedelpost) (d : Deelgenoot) : Nat :=
   let som (schuld : Bool) := ((posten.filter fun p => p.verdeeld && p.isSchuld == schuld).map (·.waardeBijVerdeling)).sum

@@ -284,7 +284,7 @@ def Appartementsrecht.lastRustNaOpheffingOp (a : Appartementsrecht) : Goed := .a
 /-- **De bank houdt haar hypotheek, maar kan er minder mee.** Een appartement kon zij zelf verkopen (art. 5:117 lid 1); een aandeel in een opgeheven splitsing niet meer zonder toestemming van de anderen (art. 3:190 lid 2). Daarom vraagt art. 5:143 lid 2 haar
 toestemming voor de opheffing. -/
 theorem art5_146_bank (a : Appartementsrecht) : a.lastRustNaOpheffingOp.registergoed = a.inGoed.registergoed ∧ Splitsingsbeschikking.appartementsrecht.kan = true ∧ (Gemeenschapssoort.appartementen true).bijzonder = true ∧
-    art3_190_lid2_magVerkopen (.appartementen true) true false = false ∧ Toestemmer.beperktGerechtigde.nodig false = true := ⟨rfl, rfl, rfl, rfl, rfl⟩
+    art3_190_lid2_magVerkopen (.appartementen true) true false = some false ∧ Toestemmer.beperktGerechtigde.nodig false = true := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Art. 5:147 lid 1: de opheffing ontbindt de vereniging van rechtswege. -/
 @[artikel "5:147" 1]
