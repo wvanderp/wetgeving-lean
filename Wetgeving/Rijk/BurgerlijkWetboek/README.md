@@ -1193,6 +1193,64 @@ Nagekeken op 31 december 2026, door drie andere agents tegengelezen tegen de off
 
 Blijft open: de stelling `art7_427_toestemming_verlies` herhaalt de definitie en vangt zelf geen fout; de controle staat in `art7_427_417_lid2_lid4`. De 'zekere tijd' van 7:610 lid 1, die 7:400 en 7:425 gebruiken, is een lezing (zie 7:400 lid 1 bij afdeling 1 en 2). Bij 7:432 lid 1 moet de aanroeper een termijn omrekenen naar een dag; dat wordt niet afgedwongen.
 
+### Titel 2: de naam
+
+Alle negen geldende artikelen (10:18 t/m 10:26) staan in `Boek10/Naam.lean`. Art. 10:18 heeft geen norm: het zegt alleen dat de titel mede uitvoering geeft aan het Verdrag van München (zie hieronder). Het telt daarom niet mee, en staat hier met die reden. De overige acht hebben een regel per lid. Geen artikel staat open, behalve de twee `vereist`-punten hieronder.
+
+| Artikel | Regel |
+|---|---|
+| 10:18 | geen regel: geen norm, alleen de uitvoering van het Verdrag van München |
+| 10:19 lid 1 | `art10_19_lid1`, `art10_19_lid1_omstandigheden`, `art10_19_renvoi` |
+| 10:19 lid 2 | `art10_19_lid2`, `Nationaliteiten.vreemdMeer`, `art10_19_renvoi` |
+| 10:20 | `art10_20_naamrecht` |
+| 10:21 | `art10_21_vermelding` |
+| 10:22 lid 1 | `art10_22_lid1` |
+| 10:22 lid 2 | `art10_22_lid2_wijzigt` |
+| 10:23 lid 1 | `art10_23_lid1_toegepast`, `art10_23_lid1_mededeling` |
+| 10:23 lid 2 | `art10_23_lid2_verbeterbaar` |
+| 10:24 lid 1 | `art10_24_lid1_erkend` |
+| 10:24 lid 2 | `art10_24_lid2_naam` |
+| 10:25 lid 1 onder a, b, c, d, e, f | `art10_25_lid1_a` t/m `art10_25_lid1_f`, met `Keuzemaker` (wie verklaart) |
+| 10:25 lid 2 | `art10_25_lid2_ambtenaar` |
+| 10:25 lid 3 | `art10_25_lid3_vreemdeNaam`, en `art10_25_naamMag` voor de naam per onderdeel |
+| 10:26 | `art10_26_wijzigt`, `art10_26_naam` |
+
+Lid 1 onder g van 10:25 (de andere nationaliteit is onverschillig) heeft geen eigen regel: de functies onder a t/m f nemen die nationaliteit niet als invoer, en dat is de stelling zelf.
+
+**Verdragen en verordeningen**
+
+- **Verdrag van München** (5 september 1980, Trb. 1981, 72), genoemd in 10:18 als dat waaraan de titel uitvoering geeft. Nieuw: nee, niet gekoppeld. Er is geen map (geen `Internationaal/`-map voor dit verdrag), de tekst staat niet in de officiële XML, en het BWBV-nummer kon niet worden opgehaald (geen netwerk tijdens het werk). Geen `vereist`: 10:18 heeft geen norm, en 10:19 rekent met de regel uit de wet, niet met een artikel van het verdrag. Wie de tekst ophaalt, kan een map `Internationaal/VerdragMunchen` maken en 10:19 lid 1 koppelen.
+- **Rijkswet op het Nederlanderschap** (BWBR0003738, bestaand): art. 12 lid 2 gekoppeld aan `art10_22_lid2_wijzigt` via `art12_lid2_naamswijziging`. Art. 6 lid 6: `vereist RijkswetNederlanderschap art "6" lid 6` bij 10:22 lid 2, **open**; de bepaling staat nog niet in Lean.
+- **Wet op de rechtsbijstand** (BWBR0006368, bestaand, zonder regels in Lean): `vereist WetOpDeRechtsbijstand` bij 10:23 lid 2 voor "van rechtswege kosteloos", **open**. Het artikelnummer is niet vastgesteld: de XML van die wet is niet in de cache.
+- **Boek 1** (bestaand, gekoppeld): 1:5 lid 2, 3 en 4 (`Naamgeval.keuzeToegestaan`, voor 10:25); 1:24 lid 1 (`Registerfout.onvolledigOfMisslag.rechtbankNodig`, voor 10:23 lid 2); 1:233 (`art1_233_minderjarig`, voor 10:25 onder b).
+- **Titel 1** (gekoppeld): 10:5 (renvoi, stelling `art10_19_renvoiAnders`), 10:10 (`Rechtskeuze.geldig`, voor 10:19 lid 2), 10:11 lid 1 (`Nationaliteiten.nationaalRecht`, voor 10:19 lid 2 en 10:22).
+- Rome I, of een andere EU-verordening: niet genoemd in 10:18 tot 10:26, dus niet gebruikt.
+
+**Gekozen lezingen**
+
+- **10:19 lid 1**: een vreemdeling is wie de Nederlandse nationaliteit niet heeft. Een Nederlander met een andere nationaliteit valt onder 10:20 en niet onder lid 2 (`art10_19_lid2_nederlander`).
+- **10:19 lid 1, zin over het IPR**: het naamrecht volgt de terugverwijzing van het IPR van de staat, in één stap (`art10_19_renvoi`). Dat wijkt af van 10:5, en de stelling `art10_19_renvoiAnders` laat dat zien. Een keten van terugverwijzingen wordt niet verder gevolgd; de tekst zegt niets over een tweede stap. Dezelfde zin geldt voor lid 2 en 10:22 lid 1: de titel spreekt overal van "recht".
+- **10:19 lid 1, zin over de omstandigheden**: de omstandigheden worden alleen voor de naam naar het naamrecht beoordeeld; voor elke andere vraag blijft het eigen recht (`art10_19_lid1_omstandigheden`).
+- **10:19 lid 2**: de rechtskeuze voor een nationaliteit van de persoon is toegelaten door lid 2 zelf; alleen de vorm van 10:10 telt (`Rechtskeuze.geldig`). Een keuze voor een staat die geen nationaliteit van hem is, telt niet.
+- **10:20, tweede zin**: het familierecht telt niet; het Nederlandse recht blijft het naamrecht van een Nederlander.
+- **10:21**: een latere vermelding kan alleen als er meer dan één nationaliteit is, en niet voor het toegepaste recht.
+- **10:22 lid 1**: verlies van een nationaliteit zonder nieuwe valt niet onder lid 1 (`none` laat `voor` gelden). De tekst spreekt van "de nieuwe nationaliteit".
+- **10:22 lid 2**: de naam verandert door de keuze onder 10:25 onder b (feit), art. 6 lid 6 van de Rijkswet (invoer, open), of art. 12 lid 2 van de Rijkswet (Lean).
+- **10:23 lid 2**: de akte die is opgemaakt zonder de inhoud van het andere recht, is een misslag. De verbetering gaat daarom via de rechtbank (1:24 lid 1), zoals `art10_23_lid2_rechtbank` laat zien.
+- **10:24 lid 1**: de enige uitsluiting is een onverenigbaarheid met de openbare orde die ook op iets anders berust dan dat een ander recht is toegepast (`andereGrond`). Alleen het andere recht is geen grond om te weigeren (`art10_24_lid1_enkeleGrond`).
+- **10:24 lid 2**: een naamskeuze van 10:25 gaat voor de erkende naam (`art10_24_lid2_keuzeGaatVoor`).
+- **10:25 onder b**: de tekst noemt geen lid van 1:5 voor de naam; de namen zijn die van de geboorte met twee ouders (`geboorteTweeOuders`). Er is geen termijn van twee jaar; het kind kan zelf verklaren als het bij de optie zestien is. Of het kind minderjarig was bij de erkenning, volgt uit 1:233.
+- **10:25 onder a, c en f**: het kind dat zestien was, verklaart binnen dezelfde termijn van twee jaar als de ouders.
+- **10:25 onder e**: het kind zelf kan niet verklaren (`art10_25_lid1_e_geenKind`).
+- **10:25 lid 3**: een nationaliteit die het kind na registratie krijgt, wordt door de aanroeper in de nationaliteiten opgenomen (lezing).
+- **10:26**: "vóór 1 januari 1990 in de registers opgenomen" is de datum van opneming in de akte.
+
+**Invoer (open normen en besluiten die niet in Lean staan)**: de terugverwijzing van het IPR van andere staten (10:19 lid 1 en 2, `terug`); de rechtskeuze van partijen (10:19 lid 2); of de inhoud van het andere recht kan worden vastgesteld (10:23 lid 1); of de verzoeker belanghebbende is en of het OM vordert (10:23 lid 2); de onverenigbaarheid met de openbare orde en de andere grond (10:24 lid 1); of de naam alleen uit het andere recht volgt (10:25 lid 3); het stuk van de autoriteit van de nationaliteit (10:26); de feiten over erkenning, adoptie, optie en ouderschap (10:25).
+
+**Breekproef** (31-12-2026, `breek.sh Boek10/Naam.lean --alles`): eerste ronde 56 veranderingen, 34 gevangen, 22 gemist. De gemiste grenzen (`<=` naar `<`, `2` naar `3`, `16` naar `17`) en de voorwaarden van 10:25 onder a t/m f, 10:22 lid 2, 10:23 lid 1 en 2 en 10:26 zijn daarop met stellingen gevangen (`binnenTweeJaar_grens`, `zestienOp_grens`, `art10_25_lid1_*_voorwaarden`, `art10_25_lid1_*_kind`, `art10_19_lid2_tweeNationaliteiten`, `art10_22_lid2_rwn6Alleen`, `art10_23_lid1_bekendGeenMededeling`, `art10_23_lid2_omAlleen`, `art10_26_stukOfNl`). Een tweede verandering maakte `Rechtskeuze.vormGoed` tot `Rechtskeuze.geldig`, zodat de toelating meetelt; `vormGoed` leest het veld `toegelaten` niet. Tweede ronde: 56 van 56 gevangen, 0 gemist.
+
+**Nog open**: `vereist RijkswetNederlanderschap` (art. 6 lid 6) bij 10:22 lid 2, en `vereist WetOpDeRechtsbijstand` bij 10:23 lid 2 (zonder artikel). Het Verdrag van München is niet gekoppeld (zie hierboven).
+
 ## Interpretatiekeuzes
 
 - "in de gemeente Nissewaard gevestigd" (5:13 lid 3 c) is gelezen als statutaire zetel (2:27 lid 4 a, 2:286 lid 4 d), niet als feitelijk adres.
