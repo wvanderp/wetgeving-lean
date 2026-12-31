@@ -22,7 +22,7 @@ namespace Wetgeving.BurgerlijkWetboek
 /-! ## Bewaarneming (art. 7:600 tot en met 7:609) -/
 
 /-- Een bewaring om niet, door iemand die niet in zijn beroep handelt: het uitgangspunt van de voorbeelden. -/
-def bewaringVoorbeeldOmNiet : Contract := { prestatie := .werk .bewaren false false, tegenprestatie := .geen }
+def bewaringVoorbeeldOmNiet : Contract := { prestatie := .werk .bewaren false .geen, tegenprestatie := .geen }
 
 /-- Een tekortkoming in de teruggave: opeisbaar op dag 0, in verzuim vanaf dag 1 (termijn tot en met dag 0), met de gegeven oorzaak. -/
 def bewaringVoorbeeldTekortkoming (o : Oorzaak) : Tekortkoming :=
@@ -33,7 +33,7 @@ def bewaringVoorbeeldGedrag : Gedraging := { inbreukOpRecht := true }
 
 /-- Art. 7:600: bewaarneming is de overeenkomst waarbij de bewaarnemer zich verbindt een zaak die de bewaargever hem toevertrouwt
 of zal toevertrouwen, te bewaren en terug te geven. Bewaren is een soort werk dat 7:400 lid 1 uit de opdracht houdt. Het object is een
-zaak in de zin van 3:2a lid 2, dus ook een dier. Wie in dienst tegen loon voor zekere tijd bewaart, voldoet ook aan de omschrijving van
+zaak in de zin van 3:2a lid 2, dus ook een dier. Wie in dienst tegen loon voor bepaalde of onbepaalde tijd bewaart, voldoet ook aan de omschrijving van
 7:610 lid 1. Volgens 7:610 lid 2 gelden de bepalingen van beide soorten dan naast elkaar, en bij strijd gaat 7:610 voor. Die strijd
 beslist deze regel niet. De teruggave zelf is 7:605 lid 1. -/
 @[artikel "7:600", artikel "7:400" 1]
@@ -48,13 +48,13 @@ theorem art7_600_dier :
     art7_600_bewaarneming bewaringVoorbeeldOmNiet { dier := true } = true ∧
       art3_2_zaak { dier := true } = false := by decide
 
-/-- Art. 7:600 en 7:610 lid 2: een werk in dienst tegen loon voor zekere tijd voldoet aan beide omschrijvingen. Beide bepalingen gelden
+/-- Art. 7:600 en 7:610 lid 2: bewaren in dienst tegen loon voor onbepaalde tijd voldoet aan beide omschrijvingen. Beide bepalingen gelden
 naast elkaar, dus is het ook een bewaarneming. Een werk dat geen bewaren is, is geen bewaarneming. -/
 theorem art7_600_onderscheid :
-    art7_600_bewaarneming { prestatie := .werk .bewaren true true, tegenprestatie := .geld } {} = true ∧
-      art7_610_arbeidsovereenkomst { prestatie := .werk .bewaren true true, tegenprestatie := .geld } = true ∧
-      art7_600_bewaarneming { prestatie := .werk .bewaren true false, tegenprestatie := .geld } {} = true ∧
-      art7_600_bewaarneming { prestatie := .werk .stoffelijkWerk false false, tegenprestatie := .geen } {} = false := by decide
+    art7_600_bewaarneming { prestatie := .werk .bewaren true .onbepaald, tegenprestatie := .geld } {} = true ∧
+      art7_610_arbeidsovereenkomst { prestatie := .werk .bewaren true .onbepaald, tegenprestatie := .geld } = true ∧
+      art7_600_bewaarneming { prestatie := .werk .bewaren true .geen, tegenprestatie := .geld } {} = true ∧
+      art7_600_bewaarneming { prestatie := .werk .stoffelijkWerk false .geen, tegenprestatie := .geen } {} = false := by decide
 
 /-- Art. 7:601 lid 1: loon is verschuldigd als de bewaarnemer de overeenkomst in de uitoefening van zijn beroep of bedrijf is aangegaan.
 Alleen het beroep noemt lid 1. -/

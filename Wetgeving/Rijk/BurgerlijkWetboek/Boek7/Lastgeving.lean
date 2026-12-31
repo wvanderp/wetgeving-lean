@@ -25,10 +25,10 @@ namespace Wetgeving.BurgerlijkWetboek
 def art7_414_lid1_lastgeving (c : Contract) (rechtshandelingenVoorRekening : Bool) : Bool := art7_400_opdracht c && rechtshandelingenVoorRekening
 
 /-- **Een opdracht om rechtshandelingen te verrichten is lastgeving; een koop of een arbeidsovereenkomst niet.** -/
-theorem art7_414_lid1_onderscheid : art7_414_lid1_lastgeving ⟨.werk .dienst false false, .geen⟩ true = true ∧
-    art7_414_lid1_lastgeving ⟨.werk .dienst false false, .geen⟩ false = false ∧
-    art7_414_lid1_lastgeving ⟨.werk .dienst true true, .geld⟩ true = false ∧
-    art7_414_lid1_lastgeving ⟨.werk .stoffelijkWerk false false, .geld⟩ true = false := by decide
+theorem art7_414_lid1_onderscheid : art7_414_lid1_lastgeving ⟨.werk .dienst false .geen, .geen⟩ true = true ∧
+    art7_414_lid1_lastgeving ⟨.werk .dienst false .geen, .geen⟩ false = false ∧
+    art7_414_lid1_lastgeving ⟨.werk .dienst true .bepaald, .geld⟩ true = false ∧
+    art7_414_lid1_lastgeving ⟨.werk .stoffelijkWerk false .geen, .geld⟩ true = false := by decide
 
 /-- Art. 7:415: is de lastgeving met twee of meer lasthebbers aangegaan, dan is ieder van hen bevoegd zelfstandig te handelen. `true` bij twee of meer lasthebbers; de tekst kent geen afwijking. -/
 @[artikel "7:415"]

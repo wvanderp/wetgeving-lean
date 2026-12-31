@@ -134,7 +134,7 @@ def Consumentenkoopweg.geldt (w : Consumentenkoopweg) (artikel : String) : Bool 
   | .zakenEnDiensten l a => l.inBeroepOfBedrijf && a.consument && ["9", "11", "19a"].contains artikel
 
 /-- **Een maatkast is ook consumentenkoop, een aanbouw niet, en stroom bijna helemaal.** Voor stroom geldt de levertijd van dertig dagen niet. Bij een keuken met montage geldt voor de levertijd en het risico het hele contract als koop. -/
-theorem art7_5_maatkast : let particulier : Partij := ⟨true, false⟩; let bedrijf : Partij := ⟨false, true⟩; let werk : Contract := ⟨.werk .stoffelijkWerk false true, .geld⟩
+theorem art7_5_maatkast : let particulier : Partij := ⟨true, false⟩; let bedrijf : Partij := ⟨false, true⟩; let werk : Contract := ⟨.werk .stoffelijkWerk false .bepaald, .geld⟩
     (Consumentenkoopweg.teMaken werk {} bedrijf particulier).geldt "17" = true ∧ (Consumentenkoopweg.teMaken werk voorbeeldWoning bedrijf particulier).geldt "17" = false ∧ (Consumentenkoopweg.teMaken werk {} particulier particulier).geldt "17" = false ∧
     (Consumentenkoopweg.teMaken werk {} bedrijf bedrijf).geldt "17" = false ∧ (Consumentenkoopweg.energie (.elektriciteitWarmteKoudeOfGas false) particulier).geldt "17" = true ∧ (Consumentenkoopweg.energie .stadsverwarming particulier).geldt "28" = true ∧
     ["9", "11", "19a"].map (Consumentenkoopweg.energie .stadsverwarming particulier).geldt = [false, false, false] ∧ (Consumentenkoopweg.energie (.elektriciteitWarmteKoudeOfGas true) particulier).geldt "17" = false ∧ (Consumentenkoopweg.energie .stadsverwarming bedrijf).geldt "28" = false ∧

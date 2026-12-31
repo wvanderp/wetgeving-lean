@@ -28,20 +28,21 @@ open Kalender (jarenLater maandenLater)
 /-! ## De agentuurovereenkomst en de stukken (art. 7:428) -/
 
 /-- Art. 7:428 lid 1: de agentuurovereenkomst is een overeenkomst waarbij de handelsagent "bemiddeling te verlenen" bij de totstandkoming van
-overeenkomsten, "tegen beloning" en "zonder aan deze ondergeschikt te zijn". Ondergeschikt is hier "in dienst" (zie 7:610; lezing, zie README).
+overeenkomsten, "voor een bepaalde of een onbepaalde tijd", "tegen beloning" en "zonder aan deze ondergeschikt te zijn". Een losse klus zonder
+duur is dus geen agentuur. Ondergeschikt is hier "in dienst" (zie 7:610; lezing, zie README).
 `bemiddelingBijTotstandkoming`: die werkzaamheid is de inhoud van de prestatie (invoer). Het sluiten op naam en voor rekening van de principaal is
 "eventueel" en geen eis. -/
 @[artikel "7:428" 1]
 def art7_428_lid1_agentuur (c : Contract) (bemiddelingBijTotstandkoming : Bool) : Bool :=
   art7_425_bemiddeling c bemiddelingBijTotstandkoming &&
     (match c.prestatie with
-    | .werk _ inDienst _ => !inDienst
+    | .werk _ inDienst duur => !inDienst && duur != .geen
     | _ => false)
 
-/-- **Een agentuur is precies een bemiddelingsovereenkomst van 7:425 die niet in dienst is: voor elke soort werk, elke tijdsduur, elke tegenprestatie
-en elke bemiddeling.** Het verschil met 7:425 is dus de niet-ondergeschikte rol; de omschrijving van 7:428 lid 1 is in 7:425 al begrepen. -/
-theorem art7_428_lid1_is_425_niet_in_dienst : ∀ (s : Werksoort) (d z : Bool) (t : Tegenprestatie) (b : Bool),
-    art7_428_lid1_agentuur ⟨.werk s d z, t⟩ b = (art7_425_bemiddeling ⟨.werk s d z, t⟩ b && !d) := by
+/-- **Een agentuur is precies een bemiddelingsovereenkomst van 7:425 die niet in dienst is en een duur heeft, bepaald of onbepaald.** Wie één keer
+bemiddelt, zoals een makelaar bij één huis, is dus geen handelsagent. -/
+theorem art7_428_lid1_is_425_met_duur : ∀ (s : Werksoort) (d : Bool) (z : Werkduur) (t : Tegenprestatie) (b : Bool),
+    art7_428_lid1_agentuur ⟨.werk s d z, t⟩ b = (art7_425_bemiddeling ⟨.werk s d z, t⟩ b && !d && (z == .bepaald || z == .onbepaald)) := by
   intro s d z t b
   cases s <;> cases d <;> cases z <;> cases t <;> cases b <;> decide
 
@@ -58,17 +59,17 @@ def art7_428_lid3_geschrift (verzoekGedaan geschriftVerstrekt ondertekend inhoud
   !verzoekGedaan || (geschriftVerstrekt && ondertekend && inhoudDanGeldend)
 
 /-- **Getalvoorbeelden van 7:428 lid 1: een agent zonder ondergeschiktheid die tegen loon bemiddelt, heeft een agentuur en geen arbeidsovereenkomst; een
-agent in dienst niet. De algemene koppeling met 7:425 staat in `art7_428_lid1_is_425_niet_in_dienst`.** -/
-theorem art7_428_voorbeelden : art7_428_lid1_agentuur ⟨.werk .dienst false true, .geld⟩ true = true ∧
-    art7_428_lid1_agentuur ⟨.werk .dienst true true, .geld⟩ true = false ∧
-    art7_428_lid1_agentuur ⟨.werk .dienst false true, .geen⟩ true = false ∧
-    art7_428_lid1_agentuur ⟨.werk .dienst false true, .geld⟩ false = false ∧
-    art7_610_arbeidsovereenkomst ⟨.werk .dienst true true, .geld⟩ = true ∧
-    art7_610_arbeidsovereenkomst ⟨.werk .dienst false true, .geld⟩ = false ∧
+agent in dienst niet. De algemene koppeling met 7:425 staat in `art7_428_lid1_is_425_met_duur`.** -/
+theorem art7_428_voorbeelden : art7_428_lid1_agentuur ⟨.werk .dienst false .bepaald, .geld⟩ true = true ∧
+    art7_428_lid1_agentuur ⟨.werk .dienst true .bepaald, .geld⟩ true = false ∧
+    art7_428_lid1_agentuur ⟨.werk .dienst false .bepaald, .geen⟩ true = false ∧
+    art7_428_lid1_agentuur ⟨.werk .dienst false .bepaald, .geld⟩ false = false ∧
+    art7_610_arbeidsovereenkomst ⟨.werk .dienst true .bepaald, .geld⟩ = true ∧
+    art7_610_arbeidsovereenkomst ⟨.werk .dienst false .bepaald, .geld⟩ = false ∧
     art7_428_lid2_afdelingGeldt true false = true ∧ art7_428_lid2_afdelingGeldt true true = false ∧
     art7_428_lid3_geschrift true true true true = true ∧ art7_428_lid3_geschrift true true false true = false ∧
     art7_428_lid3_geschrift false false false false = true ∧
-    art7_428_lid1_agentuur ⟨.zaakGeven, .geld⟩ true = false ∧ art7_428_lid1_agentuur ⟨.werk .stoffelijkWerk false true, .geld⟩ true = false := by decide
+    art7_428_lid1_agentuur ⟨.zaakGeven, .geld⟩ true = false ∧ art7_428_lid1_agentuur ⟨.werk .stoffelijkWerk false .bepaald, .geld⟩ true = false := by decide
 
 /-! ## Aansprakelijkheid van de handelsagent (art. 7:429) -/
 

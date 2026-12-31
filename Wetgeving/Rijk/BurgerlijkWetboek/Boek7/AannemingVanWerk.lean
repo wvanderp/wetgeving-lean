@@ -64,7 +64,7 @@ def art7_750_titelGeldt (c : Contract) (aardVerzet : Bool) : Bool := match c.pre
   | _ => false
 
 /-- **De metselaar in loondienst is geen aannemer, en aanneming is nooit opdracht of koop.** -/
-theorem art7_750_metselaar (z v : Bool) (c : Contract) : art7_750_aanneming ⟨.werk .stoffelijkWerk false z, .geld⟩ = true ∧ art7_750_aanneming ⟨.werk .stoffelijkWerk true z, .geld⟩ = false ∧
+theorem art7_750_metselaar (z : Werkduur) (v : Bool) (c : Contract) : art7_750_aanneming ⟨.werk .stoffelijkWerk false z, .geld⟩ = true ∧ art7_750_aanneming ⟨.werk .stoffelijkWerk true z, .geld⟩ = false ∧
     art7_750_aanneming ⟨.werk .stoffelijkWerk false z, .anders⟩ = false ∧ art7_750_titelGeldt ⟨.werk .stoffelijkWerk false z, .anders⟩ v = !v ∧ art7_750_titelGeldt ⟨.werk .stoffelijkWerk true z, .geld⟩ v = false ∧ art7_750_titelGeldt ⟨.werk .stoffelijkWerk false z, .geld⟩ v = true ∧ art7_750_titelGeldt ⟨.werk .dienst false z, .geld⟩ v = false ∧ (art7_750_aanneming c = true → art7_400_opdracht c = false ∧ art7_1_koop c = false) := by
   refine ⟨rfl, rfl, rfl, by cases v <;> rfl, rfl, by cases v <;> rfl, rfl, fun h => ?_⟩
   obtain ⟨p, t⟩ := c
@@ -556,7 +556,7 @@ def art7_765_afdeling (c : Contract) (opdrachtgever : Partij) (bouwtWoning onroe
   art7_750_aanneming c && bouwtWoning && onroerendeZaakOfBestanddeel && opdrachtgever.consument
 
 /-- **Alleen een natuurlijk persoon die buiten beroep of bedrijf een woning laat bouwen, valt onder afdeling 2.** Een bedrijf of een rechtspersoon valt er niet onder, en werk in dienst evenmin. -/
-theorem art7_765_scope : art7_765_afdeling ⟨.werk .stoffelijkWerk false false, .geld⟩ ⟨true, false⟩ true true = true ∧ art7_765_afdeling ⟨.werk .stoffelijkWerk false false, .geld⟩ ⟨true, true⟩ true true = false ∧ art7_765_afdeling ⟨.werk .stoffelijkWerk false false, .geld⟩ ⟨false, false⟩ true true = false ∧ art7_765_afdeling ⟨.werk .stoffelijkWerk false false, .geld⟩ ⟨true, false⟩ false true = false ∧ art7_765_afdeling ⟨.werk .stoffelijkWerk true false, .geld⟩ ⟨true, false⟩ true true = false := by decide
+theorem art7_765_scope : art7_765_afdeling ⟨.werk .stoffelijkWerk false .geen, .geld⟩ ⟨true, false⟩ true true = true ∧ art7_765_afdeling ⟨.werk .stoffelijkWerk false .geen, .geld⟩ ⟨true, true⟩ true true = false ∧ art7_765_afdeling ⟨.werk .stoffelijkWerk false .geen, .geld⟩ ⟨false, false⟩ true true = false ∧ art7_765_afdeling ⟨.werk .stoffelijkWerk false .geen, .geld⟩ ⟨true, false⟩ false true = false ∧ art7_765_afdeling ⟨.werk .stoffelijkWerk true .geen, .geld⟩ ⟨true, false⟩ true true = false := by decide
 
 /-! ### De zekerheid vóór het aanbod (art. 7:765a) -/
 
@@ -758,7 +758,7 @@ def art7_769_beding (afdeling tenNadele bedrijfOfBeroep soortEnSectorAangewezen 
   if afdeling then halfdwingend tenNadele (art6_214_geldt bedrijfOfBeroep soortEnSectorAangewezen commissieBenoemdEnBesluit goedgekeurd afgekondigdMetGoedkeuring) else .geldig
 
 /-- **Een woning die een natuurlijk persoon buiten beroep of bedrijf laat bouwen, beschermt art. 7:769: een ander beding dan in een standaardregeling mag niet ten nadele van hem.** Een beding dat de afdeling niet raakt, of dat de bescherming laat staan, is geldig. -/
-theorem art7_769_beding_stelling : art7_769_beding (art7_765_afdeling ⟨.werk .stoffelijkWerk false false, .geld⟩ ⟨true, false⟩ true true) true false false false false false = .vernietigbaar ∧ art7_769_beding true true true true true true true = .geldig ∧ art7_769_beding false true false false false false false = .geldig ∧ art7_769_beding true false false false false false false = .geldig := by decide
+theorem art7_769_beding_stelling : art7_769_beding (art7_765_afdeling ⟨.werk .stoffelijkWerk false .geen, .geld⟩ ⟨true, false⟩ true true) true false false false false false = .vernietigbaar ∧ art7_769_beding true true true true true true true = .geldig ∧ art7_769_beding false true false false false false false = .geldig ∧ art7_769_beding true false false false false false false = .geldig := by decide
 
 /-- Art. 7:769, tweede deel: van art. 6:262 kan niet ten nadele van de opdrachtgever worden afgeweken, voor zover dat voor de toepassing van art. 7:768 nodig is, behoudens een standaardregeling als bedoeld in art. 6:214. `opschortingVoor768`: het beding sluit de bevoegdheid van art. 6:262 uit zoals art. 7:768 lid 2 en 3 die gebruiken. Buiten art. 7:768, of buiten deze afdeling, geldt dit deel niet. De bevoegdheid zelf, `Opschortingsgrond.magOpschorten`, staat in `Boek6/Schuldeisersverzuim.lean`. -/
 @[artikel "7:769"]

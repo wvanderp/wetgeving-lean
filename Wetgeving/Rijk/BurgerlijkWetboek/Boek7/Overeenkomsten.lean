@@ -27,6 +27,24 @@ inductive Werksoort where
   | vervoer
   deriving DecidableEq, Repr
 
+/-- Hoe lang de overeenkomst duurt waarbij iemand werk belooft: niet naar tijd, voor bepaalde of voor onbepaalde tijd. -/
+@[artikel "7:610" 1]
+inductive Werkduur where
+  /-- Geen duur: de overeenkomst gaat over een losse prestatie en niet over een periode. -/
+  | geen
+  /-- Voor bepaalde tijd: het einde is bij de overeenkomst of de wet aangegeven (art. 7:667 lid 1). -/
+  | bepaald
+  /-- "voor onbepaalde tijd aangegaan" (art. 7:667 lid 6): het einde komt pas door opzegging. -/
+  | onbepaald
+  deriving DecidableEq, Repr
+
+/-- "gedurende zekere tijd" (art. 7:610 lid 1): voor bepaalde of voor onbepaalde tijd. De wet zelf noemt een overeenkomst zonder einddatum
+"een voor onbepaalde tijd aangegane arbeidsovereenkomst" (art. 7:667 lid 6), dus "zekere tijd" is niet "bepaalde tijd". Andere lezing: zie de README. -/
+@[artikel "7:610" 1]
+def Werkduur.zekereTijd : Werkduur → Bool
+  | .geen => false
+  | .bepaald | .onbepaald => true
+
 /-- Waartoe de ene partij zich verbindt. -/
 @[artikel "7:1", artikel "7:129" 1, artikel "7:400" 1, artikel "7:610" 1]
 inductive Prestatie where
@@ -34,8 +52,8 @@ inductive Prestatie where
   | zaakGeven
   /-- Een som geld verstrekken. `terugTeBetalen`: de ander moet een overeenkomstige som terugbetalen. -/
   | geldVerstrekken (terugTeBetalen : Bool)
-  /-- Werk verrichten. `inDienst`: in dienst van de ander; `zekereTijd`: gedurende zekere tijd. -/
-  | werk (soort : Werksoort) (inDienst zekereTijd : Bool)
+  /-- Werk verrichten. `inDienst`: in dienst van de ander; `duur`: voor hoe lang. -/
+  | werk (soort : Werksoort) (inDienst : Bool) (duur : Werkduur)
   deriving DecidableEq, Repr
 
 /-- Wat daartegenover staat. -/
@@ -72,22 +90,32 @@ def art7_129_geldlening (c : Contract) : Bool := c.prestatie == .geldVerstrekken
 @[artikel "7:129" 2]
 def art7_129_lid2_totStand (c : Contract) (opvraagbaar opgevraagd : Bool) : Bool := art7_129_geldlening c && (!opvraagbaar || opgevraagd)
 
+/-- Art. 7:610 lid 1: de arbeidsovereenkomst: "in dienst van de andere partij … tegen loon gedurende zekere tijd arbeid … verrichten". Loon kan ook in natura (art. 7:617).
+De tijd mag bepaald of onbepaald zijn (`Werkduur.zekereTijd`). -/
+@[artikel "7:610" 1]
+def art7_610_arbeidsovereenkomst (c : Contract) : Bool := match c.prestatie with
+  | .werk _ inDienst duur => inDienst && duur.zekereTijd && c.tegenprestatie != .geen
+  | _ => false
+
 /-- Art. 7:400 lid 1: opdracht: werk doen "anders dan op grond van een arbeidsovereenkomst" dat iets anders is dan een stoffelijk werk, bewaren, uitgeven of vervoeren.
 Loon hoeft niet. -/
 @[artikel "7:400" 1]
 def art7_400_opdracht (c : Contract) : Bool := match c.prestatie with
-  | .werk .dienst inDienst zekereTijd => !(inDienst && zekereTijd && c.tegenprestatie != .geen)
+  | .werk .dienst _ _ => !art7_610_arbeidsovereenkomst c
   | _ => false
 
-/-- **Werk in dienst zonder loon, of zonder zekere tijd, is opdracht en geen arbeidsovereenkomst.** Dat is de ruimte tussen 7:400 en 7:610. -/
-theorem art7_400_in_dienst_zonder_loon : art7_400_opdracht ⟨.werk .dienst true true, .geen⟩ = true ∧ art7_400_opdracht ⟨.werk .dienst true false, .geld⟩ = true ∧
-    art7_400_opdracht ⟨.werk .dienst true true, .geld⟩ = false := by decide
+/-- **Een vast contract is een arbeidsovereenkomst en geen opdracht.** Wie in dienst en tegen loon voor onbepaalde tijd werkt, valt onder 7:610, net als wie dat voor
+bepaalde tijd doet, welk werk het ook is en of het loon geld is of iets anders. -/
+theorem art7_610_onbepaaldeTijd (s : Werksoort) (t : Tegenprestatie) (h : t ≠ .geen) : art7_610_arbeidsovereenkomst ⟨.werk s true .onbepaald, t⟩ = true ∧
+    art7_610_arbeidsovereenkomst ⟨.werk s true .bepaald, t⟩ = true ∧ art7_400_opdracht ⟨.werk s true .onbepaald, t⟩ = false ∧
+    art7_400_opdracht ⟨.werk s true .bepaald, t⟩ = false := by cases t <;> cases s <;> simp_all <;> decide
 
-/-- Art. 7:610 lid 1: de arbeidsovereenkomst: "in dienst van de andere partij … tegen loon gedurende zekere tijd arbeid … verrichten". Loon kan ook in natura (art. 7:617). -/
-@[artikel "7:610" 1]
-def art7_610_arbeidsovereenkomst (c : Contract) : Bool := match c.prestatie with
-  | .werk _ inDienst zekereTijd => inDienst && zekereTijd && c.tegenprestatie != .geen
-  | _ => false
+/-- **Werk in dienst zonder loon is opdracht en geen arbeidsovereenkomst, hoe lang het ook duurt.** -/
+theorem art7_400_in_dienst_zonder_loon (z : Werkduur) : art7_400_opdracht ⟨.werk .dienst true z, .geen⟩ = true ∧
+    art7_610_arbeidsovereenkomst ⟨.werk .dienst true z, .geen⟩ = false := by cases z <;> decide
+
+/-- **Alleen als er helemaal geen duur is afgesproken, is betaald werk in dienst een opdracht.** Het ontbreken van een einddatum is daarvoor niet genoeg. -/
+theorem art7_400_in_dienst_zonder_duur (z : Werkduur) : art7_400_opdracht ⟨.werk .dienst true z, .geld⟩ = true ↔ z = .geen := by cases z <;> decide
 
 /-- **Een overeenkomst is hooguit één van deze vier.** -/
 theorem contract_eenSoort (c : Contract) : [art7_1_koop c, art7_129_geldlening c, art7_400_opdracht c, art7_610_arbeidsovereenkomst c].count true ≤ 1 := by
@@ -99,12 +127,12 @@ theorem contract_eenSoort (c : Contract) : [art7_1_koop c, art7_129_geldlening c
 
 /-- **Het verschil tussen een zzp'er en een werknemer is het woord "in dienst".** Een vrijwilliger zonder loon heeft geen arbeidsovereenkomst, ook niet als hij onder
 gezag werkt. -/
-theorem art7_610_zzp (t : Tegenprestatie) : art7_400_opdracht ⟨.werk .dienst false true, t⟩ = true ∧ art7_610_arbeidsovereenkomst ⟨.werk .dienst false true, t⟩ = false ∧
-    art7_610_arbeidsovereenkomst ⟨.werk .dienst true true, .geld⟩ = true ∧ art7_610_arbeidsovereenkomst ⟨.werk .dienst true true, .geen⟩ = false := by
-  cases t <;> decide
+theorem art7_610_zzp (z : Werkduur) (t : Tegenprestatie) : art7_400_opdracht ⟨.werk .dienst false z, t⟩ = true ∧ art7_610_arbeidsovereenkomst ⟨.werk .dienst false z, t⟩ = false ∧
+    art7_610_arbeidsovereenkomst ⟨.werk .dienst true .bepaald, .geld⟩ = true ∧ art7_610_arbeidsovereenkomst ⟨.werk .dienst true .bepaald, .geen⟩ = false := by
+  cases z <;> cases t <;> decide
 
 /-- **Een verbouwing, een verhuizing en ruil** vallen buiten opdracht en koop. -/
-theorem art7_400_uitzonderingen (d z : Bool) (t : Tegenprestatie) : art7_400_opdracht ⟨.werk .stoffelijkWerk d z, t⟩ = false ∧ art7_400_opdracht ⟨.werk .vervoer d z, t⟩ = false ∧
+theorem art7_400_uitzonderingen (d : Bool) (z : Werkduur) (t : Tegenprestatie) : art7_400_opdracht ⟨.werk .stoffelijkWerk d z, t⟩ = false ∧ art7_400_opdracht ⟨.werk .vervoer d z, t⟩ = false ∧
     art7_400_opdracht ⟨.werk .bewaren d z, t⟩ = false ∧ art7_400_opdracht ⟨.werk .uitgeven d z, t⟩ = false ∧ art7_1_koop ⟨.zaakGeven, .anders⟩ = false :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 

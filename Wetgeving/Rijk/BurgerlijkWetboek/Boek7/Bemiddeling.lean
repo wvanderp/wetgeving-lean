@@ -29,13 +29,14 @@ theorem art7_425_is_opdracht (c : Contract) (t : Bool) (h : art7_425_bemiddeling
   simp only [art7_425_bemiddeling, Bool.and_eq_true] at h
   exact h.1.1
 
-/-- **Bemiddelen tegen loon is een bemiddelingsovereenkomst; zonder loon, of in dienst voor zekere tijd tegen loon, niet.** Die laatste is een
-arbeidsovereenkomst (art. 7:610 lid 1). -/
-theorem art7_425_voorbeelden : art7_425_bemiddeling ⟨.werk .dienst false false, .geld⟩ true = true ∧
-    art7_425_bemiddeling ⟨.werk .dienst false false, .geen⟩ true = false ∧
-    art7_425_bemiddeling ⟨.werk .dienst true true, .geld⟩ true = false ∧
-    art7_610_arbeidsovereenkomst ⟨.werk .dienst true true, .geld⟩ = true ∧
-    art7_425_bemiddeling ⟨.werk .dienst false false, .geld⟩ false = false := by decide
+/-- **Bemiddelen tegen loon is een bemiddelingsovereenkomst; zonder loon, of in dienst tegen loon voor bepaalde of onbepaalde tijd, niet.** Die laatste is
+een arbeidsovereenkomst (art. 7:610 lid 1). -/
+theorem art7_425_voorbeelden : art7_425_bemiddeling ⟨.werk .dienst false .geen, .geld⟩ true = true ∧
+    art7_425_bemiddeling ⟨.werk .dienst false .geen, .geen⟩ true = false ∧
+    art7_425_bemiddeling ⟨.werk .dienst true .bepaald, .geld⟩ true = false ∧
+    art7_610_arbeidsovereenkomst ⟨.werk .dienst true .bepaald, .geld⟩ = true ∧
+    art7_425_bemiddeling ⟨.werk .dienst true .onbepaald, .geld⟩ true = false ∧
+    art7_425_bemiddeling ⟨.werk .dienst false .geen, .geld⟩ false = false := by decide
 
 /-! ## Loon en de uitvoering van de bemiddelde overeenkomst (art. 7:426) -/
 
@@ -53,8 +54,8 @@ def art7_426_lid2_loonBijNietUitvoering (loonAfhankelijkVanUitvoering nietUitgev
   loonAfhankelijkVanUitvoering && nietUitgevoerd && toerekenbaarAanOpdrachtgever
 
 /-- **Zonder loon bij de bemiddeling geen loonrecht, en bij niet-uitvoering blijft het loon alleen staan als de opdrachtgever de schuld heeft.** -/
-theorem art7_426_voorbeelden : art7_426_lid1_loonRecht (art7_425_bemiddeling ⟨.werk .dienst false false, .geen⟩ true) true = false ∧
-    art7_426_lid1_loonRecht (art7_425_bemiddeling ⟨.werk .dienst false false, .geld⟩ true) true = true ∧
+theorem art7_426_voorbeelden : art7_426_lid1_loonRecht (art7_425_bemiddeling ⟨.werk .dienst false .geen, .geen⟩ true) true = false ∧
+    art7_426_lid1_loonRecht (art7_425_bemiddeling ⟨.werk .dienst false .geen, .geld⟩ true) true = true ∧
     art7_426_lid2_loonBijNietUitvoering true true true = true ∧ art7_426_lid2_loonBijNietUitvoering true true false = false ∧
     art7_426_lid2_loonBijNietUitvoering true false true = false ∧ art7_426_lid2_loonBijNietUitvoering false true true = false := by decide
 

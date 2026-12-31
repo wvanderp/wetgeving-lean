@@ -1064,7 +1064,7 @@ Alle artikelen met een norm hebben een regel per lid, behalve 7:414 lid 2: dat i
 - **7:409 lid 2**: de tekst eist kennis alleen van de erfgenamen. Voor de mensen in de dienst van of met wie de persoon een beroep uitoefende, staat "overeenkomstige verplichting" zonder kennisvereiste; de regel neemt die groep dus zonder kennisvereiste op. Andere lezing: ook zij moeten het weten.
 - **7:411 lid 2**: de besparingen gaan alleen af van het volle loon, niet van het deel van lid 1. Andere lezing: van beide. De aftrek kan niet onder nul uitkomen (`Nat`).
 - **7:413 lid 3**: "op dezelfde voet" als titel 11 van Boek 3 is "alleen bij wet": art. 3:306 zegt "indien de wet niet anders bepaalt". In de tekst van 3:306 tot en met 3:326 staat geen uitdrukkelijk afwijkingsverbod, dus dit is een lezing. Andere lezing: wat partijen volgens titel 11 kunnen doen.
-- **7:400 lid 1** (in `Overeenkomsten.lean`): werk in dienst is geen opdracht als het tegen loon gedurende zekere tijd is (7:610 lid 1). Werk in dienst zonder loon, of zonder zekere tijd, is dus opdracht. De vlag `zekereTijd` lezen wij als "gedurende zekere tijd" zoals de tekst het zegt, zonder te beslissen of onbepaalde tijd daaronder valt; dat is niet nagegaan in rechtspraak of literatuur. Andere lezing: die vallen onder 7:610 en zijn geen opdracht.
+- **7:610 lid 1 en 7:400 lid 1** (in `Overeenkomsten.lean`): een arbeidsovereenkomst voor onbepaalde tijd is er een "gedurende zekere tijd". De wet noemt haar zelf zo: "een voor onbepaalde tijd aangegane arbeidsovereenkomst" (7:667 lid 6). Het type `Werkduur` kent daarom geen duur, bepaalde tijd en onbepaalde tijd, en alleen zonder duur ontbreekt de zekere tijd. Een vast contract is dus geen opdracht (`art7_610_onbepaaldeTijd`); werk in dienst zonder loon wel (`art7_400_in_dienst_zonder_loon`). Andere lezing: "zekere tijd" is een bepaalde tijd, en dan zou werk in dienst zonder einddatum een opdracht zijn; dat past niet bij 7:667 lid 6. Rechtspraak en literatuur hierover zijn niet nagegaan.
 - **7:416 lid 4**: de regel geeft `true` ook als de lasthebber niet als wederpartij optreedt. Dan zegt lid 4 niets, en het loon van 7:405 blijft.
 - **7:417 lid 4**: "een der lastgevers" is consument; dat hoeft niet de koper of huurder te zijn, jegens wie het loon vervalt.
 
@@ -1157,7 +1157,7 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`: `Bemid
 | 7:426 lid 1 | `art7_426_lid1_loonRecht` |
 | 7:426 lid 2 | `art7_426_lid2_loonBijNietUitvoering` |
 | 7:427 | `art7_427_417_inStrijd` (met 7:417 lid 1 en lid 3), `art7_427_417lid2_toestemming` (met 7:417 lid 2), `art7_427_417lid4_geenLoon` (met 7:417 lid 4), `art7_427_418_geenLoon` (met 7:418 lid 1 en 2) |
-| 7:428 lid 1 | `art7_428_lid1_agentuur` (7:425 zonder ondergeschiktheid, dus niet in dienst; `art7_428_lid1_is_425_niet_in_dienst`) |
+| 7:428 lid 1 | `art7_428_lid1_agentuur` (7:425 zonder ondergeschiktheid, voor bepaalde of onbepaalde tijd; `art7_428_lid1_is_425_met_duur`) |
 | 7:428 lid 2 | `art7_428_lid2_afdelingGeldt`; `vereist` Wet op het financieel toezicht |
 | 7:428 lid 3 | `art7_428_lid3_geschrift` |
 | 7:429 lid 1 | `art7_429_lid1_aansprakelijk` |
@@ -1215,7 +1215,7 @@ Alle leden hebben een regel. Elke regel komt in een stelling voor, of gebruikt e
 
 ### Samenhang in Lean
 
-- 7:425 is een opdracht (7:400 lid 1). Een agent in dienst voor zekere tijd tegen loon is geen agent (7:610 lid 1, `art7_428_voorbeelden`). Een agentuur zonder ondergeschiktheid is een bemiddelingsovereenkomst van 7:425 (`art7_428_lid1_is_425_niet_in_dienst`).
+- 7:425 is een opdracht (7:400 lid 1). Een agent in dienst tegen loon, voor bepaalde of onbepaalde tijd, is geen agent (7:610 lid 1, `art7_428_voorbeelden`). Een agentuur zonder ondergeschiktheid is een bemiddelingsovereenkomst van 7:425 (`art7_428_lid1_is_425_met_duur`).
 - 7:427 past 7:417 lid 2 (toestemming), lid 3 (loon) en lid 4 (geen loon bij een onroerende koop of huur, met een consument die koper of huurder is) en 7:418 lid 2 (meldplicht) toe op de tussenpersoon (`art7_427_417_lid2_lid4`, `art7_427_toestemming_verlies`, `art7_427_voorbeelden`).
 - 7:436 maakt de overeenkomst onbepaald; 7:437 lid 1 geeft dan de opzegbevoegdheid. Zonder afspraak is de termijn van 7:437 lid 1 bij een looptijd van nul jaar vier maanden, en dat is ook wat 7:438 lid 2 zelf noemt (`art7_438_voorbeelden`).
 - 7:438 lid 2 gebruikt de wettelijke verdeling van 4:13.
@@ -1234,14 +1234,14 @@ Alle leden hebben een regel. Elke regel komt in een stelling voor, of gebruikt e
 - 7:444 zonder stuiting van de verjaring (Boek 3).
 - 7:445 lid 1 noemt 7:401 tot en met 7:403 en 7:426 lid 2 als dwingend. Of de opdrachtregels op de agentuur van toepassing zijn, zegt de tekst niet; hier is alleen het verbod vastgelegd, niet gekoppeld aan `Opdracht.lean`.
 - De berekening van het gemiddelde in 7:442 lid 2 (de laatste vijf jaren, of de hele duur bij een kortere overeenkomst): het bedrag `beloningEenJaar` is invoer. Reden: de rekenregel is een feit dat partijen vaststellen; het model legt de grens vast, niet de berekening.
-- De agentuur is een bemiddelingsovereenkomst van 7:425 zonder ondergeschiktheid (`art7_428_lid1_is_425_niet_in_dienst`); de eigen omschrijving van 7:428 lid 1 komt daarbovenop. Welke regels van 7:425 tot 7:427 op de agentuur gelden, is niet uitgewerkt: 7:426 gaat over loon, de handelsagent krijgt provisie. Of de afdelingen 3 en 4 elkaar uitsluiten, zegt de tekst niet en is niet nagegaan.
+- De agentuur is een bemiddelingsovereenkomst van 7:425 zonder ondergeschiktheid (`art7_428_lid1_is_425_met_duur`); de eigen omschrijving van 7:428 lid 1 komt daarbovenop. Welke regels van 7:425 tot 7:427 op de agentuur gelden, is niet uitgewerkt: 7:426 gaat over loon, de handelsagent krijgt provisie. Of de afdelingen 3 en 4 elkaar uitsluiten, zegt de tekst niet en is niet nagegaan.
 - Rechtspraak, literatuur en de parlementaire geschiedenis van de agentuur (handelsagent) zijn niet geraadpleegd.
 
 ### Gekozen lezingen
 
 - **7:425, tegen loon**: elke tegenprestatie die geen `geen` is, ook loon in natura (zoals 7:610). Andere lezing: alleen in geld.
 - **7:427**: een tussenpersoon die voor de wederpartij werkt of zelf als wederpartij optreedt (`art7_427_tweeKanten`), is in 7:417 lid 1 een dubbele lasthebber, en 7:418 geldt dan niet naast 7:417 (`alGeregeldIn416Of417`). Voor 7:417 lid 2 geldt de opdrachtgever als consument; voor lid 4 volstaat dat de opdrachtgever of de wederpartij consument is; het loon vervalt jegens de koper of huurder. Andere lezing: 7:418 geldt ook daarnaast. De tweede zin leest als uitbreiding: de regel geldt met of zonder loon.
-- **7:428 lid 1, zonder ondergeschikt te zijn**: niet "in dienst" in de zin van 7:610. Andere lezing: ondergeschiktheid als feit (gezag in de praktijk). De agentuur zonder ondergeschiktheid is een bemiddelingsovereenkomst van 7:425 (`art7_428_lid1_is_425_niet_in_dienst`); andere lezing: een eigen overeenkomst naast 7:425, zonder die koppeling.
+- **7:428 lid 1, zonder ondergeschikt te zijn**: niet "in dienst" in de zin van 7:610. Andere lezing: ondergeschiktheid als feit (gezag in de praktijk). De agentuur zonder ondergeschiktheid is een bemiddelingsovereenkomst van 7:425 (`art7_428_lid1_is_425_met_duur`); andere lezing: een eigen overeenkomst naast 7:425, zonder die koppeling.
 - **7:426 lid 2**: "hem" in "niet aan hem kan worden toegerekend" is de opdrachtgever.
 - **7:432 lid 1, "krachtens artikel 426"**: de XML zegt "krachtens artikel 426". Gelezen als 7:431 lid 1, omdat 7:426 over loon bij bemiddeling gaat en de agent provisie krijgt. Zie BEVINDINGEN.md en `@[verkeerdeVerwijzing]` bij `art7_432_lid1_te_laat`. Andere lezing: letterlijk 7:426; dan volgt uit 7:432 lid 1 geen provisierecht.
 - **7:432 lid 1, termijn**: de in de overeenkomst bepaalde uiterste dag (invoer); anders één maand na de mededeling van de order. De redelijke termijn van 7:430 lid 4 is hier niet dezelfde invoer als de termijn in de overeenkomst.
@@ -1269,7 +1269,7 @@ Steekproef van de coördinator, 31 december 2026: vijf getrokken artikelen uit 7
 beide bij 7:427 en hersteld met een stelling: een tussenpersoon die zelf als wederpartij optreedt ontbrak, en 7:417 lid 4 eiste dat de koper of huurder zelf
 de consument is.
 
-Nagekeken op 31 december 2026, door drie andere agents tegengelezen tegen de officiële tekst, alle artikelen 7:425 tot en met 7:445 (alle leden die een regel hebben, en de leden die alleen een gat zijn). Gevonden en hersteld: 7:443 lid 3 onder b zonder de onverwijld-eis (een fout in de regel; stelling `art7_443_lid3_onverwijld`); 7:427 zonder 417 lid 2 en lid 4 (gat; stellingen `art7_427_417_lid2_lid4`); 7:428 lid 1 los van 7:425 (`art7_428_lid1_is_425_niet_in_dienst`); de verwisselde naam van de uitzondering in 7:429 lid 3 (eigen naam tegenover "in naam van de principaal"); het loon van 7:427 lid 4 dat ook een consument-verkoper beschermde; en acht docstrings die meer beloofden dan het bewijs. In de laatste ronde is de docstring van 7:443 lid 3 onder b omgedraaid gevonden en hersteld.
+Nagekeken op 31 december 2026, door drie andere agents tegengelezen tegen de officiële tekst, alle artikelen 7:425 tot en met 7:445 (alle leden die een regel hebben, en de leden die alleen een gat zijn). Gevonden en hersteld: 7:443 lid 3 onder b zonder de onverwijld-eis (een fout in de regel; stelling `art7_443_lid3_onverwijld`); 7:427 zonder 417 lid 2 en lid 4 (gat; stellingen `art7_427_417_lid2_lid4`); 7:428 lid 1 los van 7:425 (`art7_428_lid1_is_425_met_duur`); de verwisselde naam van de uitzondering in 7:429 lid 3 (eigen naam tegenover "in naam van de principaal"); het loon van 7:427 lid 4 dat ook een consument-verkoper beschermde; en acht docstrings die meer beloofden dan het bewijs. In de laatste ronde is de docstring van 7:443 lid 3 onder b omgedraaid gevonden en hersteld.
 
 Blijft open: de stelling `art7_427_toestemming_verlies` herhaalt de definitie en vangt zelf geen fout; de controle staat in `art7_427_417_lid2_lid4`. De 'zekere tijd' van 7:610 lid 1, die 7:400 en 7:425 gebruiken, is een lezing (zie 7:400 lid 1 bij afdeling 1 en 2). Bij 7:432 lid 1 moet de aanroeper een termijn omrekenen naar een dag; dat wordt niet afgedwongen.
 
