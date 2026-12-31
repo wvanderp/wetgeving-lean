@@ -1058,7 +1058,7 @@ theorem art2_355_lid5_grenzen : art2_355_lid5_aanhouden true true false = true �
 
 /-- **De bepaalde duur verandert op verzoek van de verzoekers, de rechtspersoon of de advocaat-generaal, langer of korter, maar niet op verzoek van een
 ander.** -/
-theorem art2_357_duur : art2_357_lid1_geldt 10 20 none 19 = true ∧ art2_357_lid1_geldt 10 20 none 20 = false ∧ art2_357_lid1_geldt 10 20 none 9 = false ∧
+theorem art2_357_duur : art2_357_lid1_geldt 10 20 none 19 = true ∧ art2_357_lid1_geldt 10 20 none 20 = false ∧ art2_357_lid1_geldt 10 20 none 9 = false ∧ art2_357_lid1_geldt 10 20 none 10 = true ∧
     art2_357_lid1_geldt 10 20 (some (.rechtspersoon, 30)) 25 = true ∧ art2_357_lid1_geldt 10 20 (some (.verzoekers, 15)) 15 = false ∧
     art2_357_lid1_geldt 10 20 (some (.advocaatGeneraal, 30)) 29 = true ∧ art2_357_lid1_geldt 10 20 (some (.ander, 30)) 25 = false := by decide
 

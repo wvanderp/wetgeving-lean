@@ -712,7 +712,7 @@ theorem art2_342_overgang : let b : Beperktgerechtigde := .vruchtgebruiker { bep
     kan gewoon 34 (.vruchtgebruiker {} true true) true = false ∧
     kan gewoon 34 (.pandhouderNv { bepaald := true, vrijOverdraagbaar := true }) true = true ∧
     kan gewoon 34 (.pandhouderBv { bepaald := true, vrijOverdraagbaar := true } false) true = false ∧
-    art2_342_lid3_stemtNog (.vruchtgebruiker {} true) true none 5 = true := by decide
+    art2_342_lid1_bevelen [] [] b true = false ∧ art2_342_lid3_stemtNog (.vruchtgebruiker {} true) true none 5 = true := by decide
 
 /-! ## Uittreding en overname door medeaandeelhouders of de vennootschap (art. 2:343) -/
 

@@ -217,6 +217,16 @@ example : let v := Datum.nr ⟨2024, 2, 9⟩
     art11_medeverlening k v false = true ∧
       art11_medeverlening { k with geboren := ⟨2008, 1, 1⟩ } v false = false := by decide +kernel
 
+/-- Art. 6 lid 6 (optie) en art. 12 lid 1 (verlening): heeft iemand geen geslachtsnaam of voornaam, of staat de juiste spelling niet vast, dan wordt die in
+overleg met hem vastgesteld. -/
+@[artikel "6" 6, artikel "12" 1]
+def naamVastgesteld (geenNaam spellingOnzeker : Bool) : Bool := geenNaam || spellingOnzeker
+
+/-- Art. 6 lid 6 (optie) en art. 12 lid 2, eerste deel (verlening): de naam wordt zo nodig overgebracht in de lettertekens die in het Koninkrijk gebruikelijk
+zijn. -/
+@[artikel "6" 6, artikel "12" 2]
+def naamOvergebracht (andereLettertekens : Bool) : Bool := andereLettertekens
+
 /-- Art. 12 lid 2: de naam wordt gewijzigd als dat voor de inburgering van belang is en de verzoeker toestemt. -/
 @[artikel "12" 2]
 def art12_lid2_naamswijziging (belangInburgering toestemming : Bool) : Bool := belangInburgering && toestemming

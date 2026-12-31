@@ -17,6 +17,17 @@ Art. 10:19 lid 1 en 2 geven het naamrecht van een vreemdeling; art. 10:20 dat va
 van het IPR van de staat van de nationaliteit (art. 10:5 volgt die niet): dat staat in `art10_19_renvoi`. De naamregels van Boek 1
 (art. 1:5, 1:24 en 1:233) worden gebruikt waar ze er zijn.
 
+Een bindend verdrag, zoals dat van München, gaat volgens art. 10:1 voor op deze titel (`naamrecht`).
+
+Gekozen lezingen, met de andere erbij:
+- Art. 10:19 lid 2, "het recht van de staat waarmee hij ... het nauwst verbonden is": een staat van zijn nationaliteit, zoals art. 10:11 lid 1 zegt. Andere
+  lezing: elke staat, want de woorden "van zijn nationaliteit" ontbreken hier.
+- Art. 10:22 lid 1: wie er een nationaliteit bij krijgt en ook Nederlander is, valt onder art. 10:20; dat artikel geldt "ongeacht" andere nationaliteiten.
+- Art. 10:25 lid 1, "tot twee jaar na": de dag twee jaar later telt nog mee. Andere lezing: de dag ervoor is de laatste.
+- Art. 10:25 lid 1 onder a, c en f: een kind van zestien "kan ... zelf" verklaren, naast de ouders. Onder b verklaart het zelf, in plaats van de ouders.
+- Art. 10:25 lid 1 onder b, "minderjarigheid": naar Nederlands recht (art. 1:233), omdat het om een Nederlandse naamskeuze gaat. Andere lezing: naar het
+  nationale recht van het kind (art. 10:11 lid 1).
+
 Waar de wet een oordeel vraagt (`andereGrond`, `inhoudBekend`, `onverenigbaar`, `nlDoorErkenning`), is dat invoer (ADR 0003). Het
 recht van een andere staat dat niet in Lean staat, is invoer in de vorm van een terugverwijzing (`terug`) of een `Bool`.
 -/
@@ -27,9 +38,14 @@ namespace Wetgeving.BurgerlijkWetboek
 
 /-- Art. 10:19 lid 1, tweede zin, en lid 2 (waar het naamrecht het recht van de staat is): het recht van een staat, met zijn regels van
 internationaal privaatrecht. `terug` geeft per staat waarnaar het IPR voor de naam terugverwijst (`none`: niet). Dat wordt hier gevolgd, in
-één stap; anders dan bij art. 10:5. -/
+één stap; anders dan bij art. 10:5. Voor Nederland is het al het Nederlandse IPR dat het recht aanwijst; dan is er niets terug te verwijzen. -/
 @[artikel "10:19" 1, artikel "10:19" 2]
-def art10_19_renvoi (s : Staat) (terug : Staat → Option Staat) : Staat := (terug s).getD s
+def art10_19_renvoi (s : Staat) (terug : Staat → Option Staat) : Staat :=
+  if s = nederland then nederland else (terug s).getD s
+
+/-- Zonder terugverwijzing blijft het recht van de staat zelf gelden. -/
+theorem art10_19_renvoi_geen (s : Staat) : art10_19_renvoi s (fun _ => none) = s := by
+  unfold art10_19_renvoi; split <;> simp_all
 
 /-- Vraagsoort voor de omstandigheden van art. 10:19 lid 1. -/
 inductive Vraagsoort where
@@ -53,12 +69,17 @@ theorem art10_19_lid1_omstandigheden_naamAnders (naamrecht eigenRecht : Staat) (
 
 /-- Art. 10:19 lid 1: de geslachtsnaam en de voornamen van een vreemdeling met één nationaliteit worden bepaald door het recht van die staat.
 Een vreemdeling is hier iemand zonder de Nederlandse nationaliteit; een Nederlander valt onder art. 10:20. Met meer nationaliteiten geldt lid 2
-(hier `none`). -/
-@[artikel "10:19" 1]
+(hier `none`). Een staatloze heeft geen nationale staat: voor hem geldt volgens art. 10:16 lid 1 het recht van zijn gewone verblijfplaats. -/
+@[artikel "10:19" 1, artikel "10:16" 1]
 def art10_19_lid1 (p : Nationaliteiten) (terug : Staat → Option Staat) : Option Staat :=
   match p.staten with
   | [s] => if s == nederland then none else some (art10_19_renvoi s terug)
+  | [] => (art10_16_nationaalRecht p false).map (art10_19_renvoi · terug)
   | _ => none
+
+/-- **De naam van een staatloze volgt het recht van zijn gewone verblijfplaats.** -/
+theorem art10_19_lid1_staatloos (v : Staat) : art10_19_lid1 { staten := [], verblijfplaats := some v } (fun _ => none) = some v := by
+  simp [art10_19_lid1, art10_16_nationaalRecht, art10_19_renvoi_geen]
 
 /-- Een vreemdeling met meer dan één nationaliteit, zonder de Nederlandse: de voorwaarde van art. 10:19 lid 2. -/
 def Nationaliteiten.vreemdMeer (p : Nationaliteiten) : Bool :=
@@ -67,7 +88,7 @@ def Nationaliteiten.vreemdMeer (p : Nationaliteiten) : Bool :=
 /-- **Twee nationaliteiten, geen daarvan Nederlands: dat is een vreemdeling met meer nationaliteiten, en valt onder lid 2.** -/
 theorem art10_19_lid2_tweeNationaliteiten (a b : Staat) (ha : a ≠ nederland) (hb : b ≠ nederland) :
     Nationaliteiten.vreemdMeer { staten := [a, b] } = true := by
-  simp [Nationaliteiten.vreemdMeer, ha, hb, Ne.symm ha, Ne.symm hb]
+  simp [Nationaliteiten.vreemdMeer, Ne.symm ha, Ne.symm hb]
 
 /-- **Eén nationaliteit is geen meer dan één: lid 2 geldt daar niet.** -/
 theorem art10_19_lid2_eenNationaliteit (a : Staat) : Nationaliteiten.vreemdMeer { staten := [a] } = false := by
@@ -91,9 +112,9 @@ def art10_19_lid2 (p : Nationaliteiten) (terug : Staat → Option Staat) (keuze 
 
 /-- **Anders dan art. 10:5 volgt het naamrecht de terugverwijzing van het IPR: het naamrecht van de staat is dan het recht waarheen wordt
 terugverwezen, niet de staat zelf.** -/
-theorem art10_19_renvoiAnders (s t : Staat) (h : t ≠ s) :
+theorem art10_19_renvoiAnders (s t : Staat) (hs : s ≠ nederland) (h : t ≠ s) :
     art10_19_renvoi s (fun _ => some t) ≠ art10_5_toepassing s (some t) := by
-  simp [art10_19_renvoi, art10_5_toepassing]
+  simp [art10_19_renvoi, art10_5_toepassing, hs]
   exact h
 
 /-- **Een Nederlander met alleen de Nederlandse nationaliteit valt niet onder lid 1, maar onder art. 10:20.** -/
@@ -111,15 +132,15 @@ theorem art10_19_lid2_nederlander (p : Nationaliteiten) (t : Staat → Option St
 /-- **Zonder rechtskeuze en zonder terugverwijzing geeft lid 2 het nationale recht van art. 10:11 lid 1.** -/
 theorem art10_19_lid2_alsArt10_11 (p : Nationaliteiten) (u a : Bool) (h : p.vreemdMeer = true) :
     art10_19_lid2 p (fun _ => none) none u a = p.nationaalRecht := by
-  rw [art10_19_lid2, if_pos h]
-  cases hn : p.nationaalRecht <;> simp [art10_19_renvoi]
+  rw [art10_19_lid2, ite_eq_left h]
+  cases hn : p.nationaalRecht <;> simp [art10_19_renvoi_geen]
 
 /-- **Een geldige rechtskeuze voor een van zijn nationaliteiten wint van het nationale recht, ook als de gewone verblijfplaats in een andere
 staat ligt.** -/
 theorem art10_19_lid2_keuzeWint (p : Nationaliteiten) (terug : Staat → Option Staat) (k : Staat) (u a : Bool)
     (h : p.vreemdMeer = true) (hk : k ∈ p.staten) (hv : (u || a) = true) :
     art10_19_lid2 p terug (some k) u a = some (art10_19_renvoi k terug) := by
-  rw [art10_19_lid2, if_pos h]
+  rw [art10_19_lid2, ite_eq_left h]
   simp [hk, Rechtskeuze.geldig, Rechtskeuze.vormGoed, hv]
 
 /-- **Een rechtskeuze die niet in goede vorm is (niet uitdrukkelijk en niet anderszins duidelijk), telt niet.** -/
@@ -127,7 +148,7 @@ theorem art10_19_lid2_vormEis (p : Nationaliteiten) (terug : Staat → Option St
     (h : p.vreemdMeer = true) (hk : k ∈ p.staten) :
     art10_19_lid2 p terug (some k) false false = art10_19_lid2 p terug none false false := by
   unfold art10_19_lid2
-  rw [if_pos h, if_pos h]
+  rw [ite_eq_left h, ite_eq_left h]
   simp [hk, Rechtskeuze.geldig, Rechtskeuze.vormGoed]
 
 /-- **Een rechtskeuze voor een staat die geen nationaliteit van de persoon is, telt niet.** -/
@@ -135,17 +156,17 @@ theorem art10_19_lid2_vreemdeKeuze (p : Nationaliteiten) (terug : Staat → Opti
     (h : p.vreemdMeer = true) (hk : k ∉ p.staten) (u a : Bool) :
     art10_19_lid2 p terug (some k) u a = art10_19_lid2 p terug none u a := by
   unfold art10_19_lid2
-  rw [if_pos h, if_pos h]
+  rw [ite_eq_left h, ite_eq_left h]
   simp [hk]
 
-/-- **Heeft een vreemdeling met meer nationaliteiten zijn gewone verblijfplaats in één van die staten, dan is dat het nationale recht.** Dat
-is de regel van art. 10:11 lid 1, hier met de terugverwijzing van lid 2 erbij. -/
+/-- **Heeft een vreemdeling met meer nationaliteiten zijn gewone verblijfplaats in één van die staten, dan geldt het recht van die staat, als hij geen
+rechtskeuze deed en er niet wordt terugverwezen.** Dat is de regel van art. 10:11 lid 1. -/
 theorem art10_19_lid2_verblijfWint (p : Nationaliteiten) (v : Staat) (hv : p.verblijfplaats = some v) (hin : v ∈ p.staten)
     (h : p.vreemdMeer = true) (u a : Bool) :
     art10_19_lid2 p (fun _ => none) none u a = some v := by
   have hn : p.nationaalRecht = some v := art10_11_lid1_verblijfWint p v p.nauwstVerbonden hv hin
-  rw [art10_19_lid2, if_pos h]
-  simp [hn, art10_19_renvoi]
+  rw [art10_19_lid2, ite_eq_left h]
+  simp [hn, art10_19_renvoi_geen]
 
 /-! ## De Nederlandse naam (art. 10:20) -/
 
@@ -172,66 +193,99 @@ theorem art10_20_naastArt10_19 (p : Nationaliteiten) (f : Staat) (t : Staat → 
     simp [art10_19_lid1]
   · simp [art10_19_lid1]
 
+/-- Het recht dat iemands naam bepaalt: eerst een bindende regeling (art. 10:1), dan art. 10:20 voor een Nederlander, en voor een vreemdeling art. 10:19 lid 1
+of 2. `bindend`: het recht dat een verdrag aanwijst. -/
+@[artikel "10:19" 1, artikel "10:19" 2, artikel "10:20"]
+def naamrecht (bindend : Option Staat) (p : Nationaliteiten) (terug : Staat → Option Staat) (keuze : Option Staat)
+    (uitdrukkelijk anderszinsDuidelijk : Bool) : Option Staat :=
+  art10_1_voorrang (bindend.map some)
+    (art10_20_naamrecht p nederland <|> art10_19_lid1 p terug <|> art10_19_lid2 p terug keuze uitdrukkelijk anderszinsDuidelijk)
+
+/-- **Een verdrag gaat voor, dan de Nederlandse nationaliteit, dan pas de rechtskeuze en de verblijfplaats.** -/
+theorem naamrecht_volgorde : let geen : Staat → Option Staat := fun _ => none
+    naamrecht (some "V") { staten := [nederland, "A"] } geen none false false = some "V" ∧
+    naamrecht none { staten := ["A", nederland], verblijfplaats := some "A" } geen (some "A") true false = some nederland ∧
+    naamrecht none { staten := ["A", "B"], verblijfplaats := some "A" } geen (some "B") true false = some "B" ∧
+    naamrecht none { staten := ["A", "B"], verblijfplaats := some "A" } geen none false false = some "A" ∧
+    naamrecht none { staten := ["A"], verblijfplaats := some "B" } geen none false false = some "A" := by decide
+
 /-! ## Een latere vermelding van een andere naam (art. 10:21) -/
 
-/-- Art. 10:21: wie meer nationaliteiten heeft, kan de ambtenaar verzoeken op zijn geboorteakte later te laten vermelden de naam die hij voert in
-overeenstemming met het niet toegepaste recht van een van die staten. `toegepast`: het naamrecht dat is toegepast (art. 10:19 of 10:20).
-`staat`: de staat wiens recht het is. Dat kan alleen voor een van zijn nationaliteiten die niet de toegepaste is. -/
+/-- Art. 10:21: wie de nationaliteit van meer dan een staat bezit, kan de ambtenaar verzoeken op zijn geboorteakte een latere vermelding te plaatsen van de
+naam "die hij voert in overeenstemming met het niet toegepaste recht van een van die Staten". `toegepast`: het recht dat op zijn naam is toegepast
+(`naamrecht`); `staat`: de staat wiens recht de andere naam geeft; `voertNaam`: hij voert de naam volgens dat recht. -/
 @[artikel "10:21"]
-def art10_21_vermelding (p : Nationaliteiten) (toegepast : Option Staat) (verzoek : Bool) (staat : Staat) : Bool :=
-  verzoek && decide (2 ≤ p.staten.length) && p.staten.contains staat && toegepast != some staat
+def art10_21_vermelding (p : Nationaliteiten) (toegepast : Staat) (verzoek : Bool) (staat : Staat) (voertNaam : Bool) : Bool :=
+  verzoek && decide (2 ≤ p.staten.length) && p.staten.contains staat && toegepast != staat && voertNaam
 
-/-- **Wie maar één nationaliteit heeft, kan geen latere vermelding van een andere naam vragen.** -/
-theorem art10_21_eenNationaliteit (p : Nationaliteiten) (t : Option Staat) (v : Bool) (s : Staat) (h : p.staten.length < 2) :
-    art10_21_vermelding p t v s = false := by
-  simp [art10_21_vermelding, show ¬ (2 ≤ p.staten.length) from by omega]
-
-/-- **De naam volgens het toegepaste recht kan niet ook als latere vermelding komen: die is al in de akte.** -/
-theorem art10_21_nietToegepast (p : Nationaliteiten) (s : Staat) (v : Bool) :
-    art10_21_vermelding p (some s) v s = false := by
-  simp [art10_21_vermelding]
+/-- **Alleen een naam die hij echt voert, volgens het niet toegepaste recht van een van zijn meer nationaliteiten, kan er later bij.** -/
+theorem art10_21_grenzen : let p : Nationaliteiten := { staten := [nederland, "Spanje"] }
+    art10_21_vermelding p nederland true "Spanje" true = true ∧ art10_21_vermelding p nederland true "Spanje" false = false ∧
+    art10_21_vermelding p nederland true nederland true = false ∧ art10_21_vermelding p nederland true "Italië" true = false ∧
+    art10_21_vermelding p nederland false "Spanje" true = false ∧ art10_21_vermelding { staten := ["Spanje"] } nederland true "Spanje" true = false := by
+  decide
 
 /-! ## Verandering van nationaliteit (art. 10:22) -/
 
-/-- Art. 10:22 lid 1: bij verandering van nationaliteit is het recht van de staat van de nieuwe nationaliteit van toepassing, daaronder begrepen
-de regels van dat recht over de gevolgen van de verandering voor de naam. De tekst noemt de terugverwijzing van het IPR niet. Lezing: het
-woord "recht" heeft in art. 10:19 lid 1, tweede zin, de regels van het internationaal privaatrecht mee; zo volgt ook hier de terugverwijzing
-(`art10_19_renvoi`). Die lezing staat in 10:19, niet in 10:22.
-`nieuw`: de staat van de nieuwe nationaliteit. Zonder nieuwe nationaliteit (`none`) zegt lid 1 niets en blijft `voor` gelden. Lezing: verlies
-zonder nieuwe nationaliteit valt niet onder lid 1; de tekst spreekt van "de nieuwe nationaliteit". -/
+/-- Art. 10:22 lid 1: verandert iemands nationaliteit, dan is het recht van de staat van de nieuwe nationaliteit van toepassing. Het recht omvat ook hier het IPR
+van die staat (art. 10:19 lid 1, tweede zin). `nieuw`: de nieuwe nationaliteit; `ookNederlander`: hij is (ook) Nederlander, zodat art. 10:20 geldt (zie de
+kop). Verlies zonder nieuwe nationaliteit (`none`) valt hier niet onder; dan geldt art. 10:19 voor wat overblijft. -/
 @[artikel "10:22" 1]
-def art10_22_lid1 (nieuw : Option Staat) (terug : Staat → Option Staat) (voor : Staat) : Staat :=
-  match nieuw with
-  | some s => art10_19_renvoi s terug
-  | none => voor
+def art10_22_lid1 (nieuw : Option Staat) (ookNederlander : Bool) (terug : Staat → Option Staat) : Option Staat :=
+  nieuw.map fun s => if ookNederlander then nederland else art10_19_renvoi s terug
 
-/-- **Na de verandering geldt art. 10:19 lid 1 voor de nieuwe nationaliteit.** -/
-theorem art10_22_lid1_bindtAan10_19 (n : Staat) (t : Staat → Option Staat) (v : Staat) (h : n ≠ nederland) :
-    art10_19_lid1 { staten := [n] } t = some (art10_22_lid1 (some n) t v) := by
-  simp [art10_19_lid1, art10_22_lid1, h]
+/-- **Na de verandering geeft lid 1 hetzelfde recht als art. 10:19 lid 1 of art. 10:20 voor de nieuwe nationaliteit.** Wie Nederlander is geworden, kan dus niet via
+een terugverwijzing onder vreemd recht vallen. -/
+theorem art10_22_lid1_bindtAan10_19 (n : Staat) (t : Staat → Option Staat) (h : n ≠ nederland) :
+    art10_19_lid1 { staten := [n] } t = art10_22_lid1 (some n) false t ∧
+    art10_20_naamrecht { staten := [nederland] } n = art10_22_lid1 (some nederland) false t ∧ art10_22_lid1 (some n) true t = some nederland ∧
+    art10_22_lid1 none false t = none := by
+  simp [art10_19_lid1, art10_22_lid1, art10_20_naamrecht, art10_19_renvoi, h]
 
-/-- **Zonder nieuwe nationaliteit verandert het naamrecht niet door lid 1.** -/
-theorem art10_22_lid1_geenVerandering (t : Staat → Option Staat) (v : Staat) : art10_22_lid1 none t v = v := rfl
+/-- Hoe een vreemdeling het Nederlanderschap verkrijgt, met wat de Rijkswet op het Nederlanderschap (RWN) daarbij over zijn naam zegt. -/
+inductive Verkrijging where
+  /-- Door optie (art. 6 RWN). `keuzeGeldig`: er is volgens art. 10:25 lid 1 onder b een naam gekozen door wie dat mocht (`art10_25_b_gekozen`). -/
+  | optie (keuzeGeldig geenNaam spellingOnzeker andereLettertekens : Bool)
+  /-- Door verlening (art. 7 e.v. RWN). `gewijzigd`: de naam is bij het besluit gewijzigd. -/
+  | verlening (geenNaam spellingOnzeker andereLettertekens belangInburgering toestemming gewijzigd : Bool)
+  /-- Van rechtswege, bijvoorbeeld door erkenning. -/
+  | vanRechtswege
+  deriving DecidableEq, Repr
 
-/-- Art. 10:22 lid 2: de verkrijging van het Nederlanderschap door een vreemdeling brengt geen wijziging in zijn geslachtsnaam en voornamen,
-behalve in de gevallen van art. 10:25 onder b (`keuzeOptie`: bij de optie is onder dat onderdeel een naam gekozen, door de ouders of, als het kind
-zestien was, door het kind zelf; elke naamskeuze onder b telt) en van de artikelen 6 lid 6 en
-12 van de Rijkswet op het Nederlanderschap. Art. 12 lid 2 (`belang`, `toestemming`: de naamswijziging voor de inburgering) rekent deze regel
-met de Rijkswet mee; art. 6 lid 6 staat als `vereist` hieronder (`rwn6lid6`: die bepaling geldt hier). -/
+/-- Art. 10:22 lid 2: de verkrijging van het Nederlanderschap door een vreemdeling verandert zijn geslachtsnaam en voornamen niet, "behoudens" een naamskeuze bij
+de optie (art. 10:25 onder b), en art. 6 lid 6 en art. 12 RWN: het vaststellen van een ontbrekende of onzekere naam, het overbrengen in gebruikelijke
+lettertekens en, alleen bij verlening, de wijziging voor de inburgering. Uitkomst: de naam in de akten verandert. -/
 @[artikel "10:22" 2]
-def art10_22_lid2_wijzigt (keuzeOptie belang toestemming rwn6lid6 : Bool) : Bool :=
-  keuzeOptie || rwn6lid6 || Wetgeving.RijkswetNederlanderschap.art12_lid2_naamswijziging belang toestemming
+def art10_22_lid2_wijzigt : Verkrijging → Bool
+  | .optie keuzeGeldig geenNaam spellingOnzeker andereLettertekens => keuzeGeldig ||
+    Wetgeving.RijkswetNederlanderschap.naamVastgesteld geenNaam spellingOnzeker || Wetgeving.RijkswetNederlanderschap.naamOvergebracht andereLettertekens
+  | .verlening geenNaam spellingOnzeker andereLettertekens belang toestemming gewijzigd =>
+    Wetgeving.RijkswetNederlanderschap.naamVastgesteld geenNaam spellingOnzeker || Wetgeving.RijkswetNederlanderschap.naamOvergebracht andereLettertekens ||
+      (Wetgeving.RijkswetNederlanderschap.art12_lid2_naamswijziging belang toestemming && gewijzigd)
+  | .vanRechtswege => false
 
-/-- **Een verkrijging van het Nederlanderschap verandert de naam niet, tenzij een van de uitzonderingen geldt.** -/
-theorem art10_22_lid2_zonderUitzondering : art10_22_lid2_wijzigt false false false false = false := rfl
+/-- **Wie Nederlander wordt, houdt zijn naam, tenzij een van de genoemde uitzonderingen zich voordoet.** De wijziging voor de inburgering vraagt belang,
+toestemming en een besluit; van rechtswege verandert er nooit iets. -/
+theorem art10_22_lid2_grenzen : art10_22_lid2_wijzigt (.optie false false false false) = false ∧ art10_22_lid2_wijzigt (.optie true false false false) = true ∧
+    art10_22_lid2_wijzigt (.optie false true false false) = true ∧ art10_22_lid2_wijzigt (.optie false false true false) = true ∧
+    art10_22_lid2_wijzigt (.optie false false false true) = true ∧ art10_22_lid2_wijzigt (.verlening false false false false false false) = false ∧
+    art10_22_lid2_wijzigt (.verlening true false false false false false) = true ∧ art10_22_lid2_wijzigt (.verlening false true false false false false) = true ∧
+    art10_22_lid2_wijzigt (.verlening false false true false false false) = true ∧ art10_22_lid2_wijzigt (.verlening false false false true true true) = true ∧
+    art10_22_lid2_wijzigt (.verlening false false false true true false) = false ∧ art10_22_lid2_wijzigt (.verlening false false false false true true) = false ∧
+    art10_22_lid2_wijzigt (.verlening false false false true false true) = false ∧ art10_22_lid2_wijzigt .vanRechtswege = false := by decide
 
-/-- **Zonder keuze van 10:25 onder b, maar met art. 6 lid 6 van de Rijkswet, verandert de naam wel.** -/
-theorem art10_22_lid2_rwn6Alleen : art10_22_lid2_wijzigt false false false true = true := rfl
+/-- Art. 10:22: de naam na de verandering van nationaliteit. Lid 1: het nieuwe recht bepaalt ook of die verandering gevolgen heeft voor de naam ("daaronder begrepen
+de regels van dat recht betreffende de gevolgen"; `gevolg`). Lid 2: bij het Nederlanderschap blijft de naam, behalve bij een uitzondering (`nieuweNaam`). -/
+@[artikel "10:22" 1, artikel "10:22" 2]
+def art10_22_naam {α : Type} (verkrijging : Option Verkrijging) (gevolg : α → α) (nieuweNaam voor : α) : α :=
+  match verkrijging with
+  | some v => if art10_22_lid2_wijzigt v then nieuweNaam else voor
+  | none => gevolg voor
 
-/-- **Kiest de optie van 10:25 onder b een naam, dan verandert de naam.** -/
-theorem art10_22_lid2_optie (belang toestemming rwn6lid6 : Bool) :
-    art10_22_lid2_wijzigt true belang toestemming rwn6lid6 = true := by
-  simp [art10_22_lid2_wijzigt]
+/-- **Het nieuwe vreemde recht kan de naam veranderen; het verkrijgen van het Nederlanderschap op zichzelf niet.** -/
+theorem art10_22_naam_grenzen {α : Type} (g : α → α) (n v : α) : art10_22_naam none g n v = g v ∧ art10_22_naam (some .vanRechtswege) g n v = v ∧
+    art10_22_naam (some (.optie true false false false)) g n v = n := by
+  simp [art10_22_naam, art10_22_lid2_wijzigt]
 
 /-! ## Afwijken van de akte zonder de inhoud van het recht (art. 10:23) -/
 
@@ -241,71 +295,88 @@ recht toe. `vreemd`: het recht dat de naam zou bepalen; `inhoudBekend`: invoer, 
 def art10_23_lid1_toegepast (vreemd : Staat) (inhoudBekend : Bool) : Staat :=
   if inhoudBekend then vreemd else nederland
 
-/-- Art. 10:23 lid 1, tweede deel: als de ambtenaar het Nederlandse recht toepast omdat hij de inhoud van het andere recht niet kan vaststellen,
-deelt hij dat onverwijld mee aan de officier van justitie. Dat geldt alleen als het andere recht een ander recht dan het Nederlandse is. -/
+/-- Art. 10:23 lid 1, tweede deel: dan deelt hij zijn beslissing onverwijld mee aan de officier van justitie "in het arrondissement waarin de rechtbank is gelegen
+waar de akte in de registers van de burgerlijke stand is opgenomen" (`arrondissementAkte`). Uitkomst: van welk arrondissement; `none`: er is niets mee te
+delen, want de inhoud is bekend of het toepasselijke recht is het Nederlandse. -/
 @[artikel "10:23" 1]
-def art10_23_lid1_mededeling (vreemd : Staat) (inhoudBekend : Bool) : Bool :=
-  !inhoudBekend && vreemd != nederland
+def art10_23_lid1_mededeling (vreemd : Staat) (inhoudBekend : Bool) (arrondissementAkte : String) : Option String :=
+  if !inhoudBekend && vreemd != nederland then some arrondissementAkte else none
 
-/-- **Is de inhoud bekend, dan past de ambtenaar het andere recht toe en deelt hij niets mee.** -/
-theorem art10_23_lid1_bekendGeenMededeling (vreemd : Staat) : art10_23_lid1_mededeling vreemd true = false := by
-  simp [art10_23_lid1_mededeling]
-
-/-- **Is het recht Nederlands, dan is er niets mee te delen: de inhoud is dan geen probleem.** -/
-theorem art10_23_lid1_nederlandsGeenMededeling (i : Bool) : art10_23_lid1_mededeling nederland i = false := by
-  simp [art10_23_lid1_mededeling, nederland]
-
-/-- **Is de inhoud niet bekend en is het andere recht een ander recht dan het Nederlandse, dan past de ambtenaar het Nederlandse recht toe en
-deelt hij dat mee.** -/
-theorem art10_23_lid1_nietBekend (vreemd : Staat) (h : vreemd ≠ nederland) :
-    art10_23_lid1_toegepast vreemd false = nederland ∧ art10_23_lid1_mededeling vreemd false = true := by
+/-- **Alleen als vreemd recht niet is vast te stellen, past de ambtenaar het Nederlandse recht toe en deelt hij dat mee.** -/
+theorem art10_23_lid1_grenzen (vreemd : Staat) (i : Bool) (a : String) (h : vreemd ≠ nederland) :
+    art10_23_lid1_toegepast vreemd false = nederland ∧ art10_23_lid1_mededeling vreemd false a = some a ∧
+    art10_23_lid1_toegepast vreemd true = vreemd ∧ art10_23_lid1_mededeling vreemd true a = none ∧ art10_23_lid1_mededeling nederland i a = none := by
   simp [art10_23_lid1_toegepast, art10_23_lid1_mededeling, h]
 
-/-- Art. 10:23 lid 2: een akte die zo is opgemaakt (lid 1, eerste deel: het Nederlandse recht toegepast omdat de inhoud van het andere recht niet
-kon worden vastgesteld), kan met overeenkomstige toepassing van art. 1:24 Boek 1 worden verbeterd, op verzoek van een belanghebbende of op
-vordering van het openbaar ministerie. `inhoudBekend` is dezelfde invoer als in lid 1. De akte is dus opgemaakt zonder de inhoud precies als
-die niet bekend is; dan past lid 1 het Nederlandse recht toe (`art10_23_lid1_toegepast`). Het verzoek van een belanghebbende wordt van
-rechtswege kosteloos behandeld; dat volgt uit de Wet op de rechtsbijstand, zie het `vereist` hieronder. -/
+/-- Wie de verbetering vraagt (art. 10:23 lid 2). -/
+inductive Verbeteringsverzoeker where
+  | belanghebbende
+  /-- Het openbaar ministerie, met een vordering. -/
+  | openbaarMinisterie
+  | ander
+  deriving DecidableEq, Repr
+
+/-- Art. 10:23 lid 2, eerste zin: "de aldus opgemaakte akte", met Nederlands recht omdat de inhoud van het vreemde recht niet was vast te stellen, kan met
+overeenkomstige toepassing van art. 1:24 worden verbeterd op verzoek van iedere belanghebbende of op vordering van het openbaar ministerie. -/
 @[artikel "10:23" 2]
-def art10_23_lid2_verbeterbaar (inhoudBekend belanghebbende openbaarMinisterie : Bool) : Bool :=
-  !inhoudBekend && (belanghebbende || openbaarMinisterie)
+def art10_23_lid2_verbeterbaar (vreemd : Staat) (inhoudBekend : Bool) (door : Verbeteringsverzoeker) : Bool :=
+  !inhoudBekend && vreemd != nederland && door != .ander
 
-/-- **Een akte waarin de inhoud van het andere recht bekend was, is op deze grond niet verbeterbaar, ook niet op verzoek of vordering.** -/
-theorem art10_23_lid2_bekendNietVerbeterbaar (belanghebbende openbaarMinisterie : Bool) :
-    art10_23_lid2_verbeterbaar true belanghebbende openbaarMinisterie = false := by
-  simp [art10_23_lid2_verbeterbaar]
+/-- Art. 10:23 lid 2, tweede zin: het verzoek van een belanghebbende wordt van rechtswege kosteloos behandeld. Voor de vordering van het openbaar ministerie staat
+dat er niet. -/
+@[artikel "10:23" 2]
+def art10_23_lid2_kosteloos (vreemd : Staat) (inhoudBekend : Bool) (door : Verbeteringsverzoeker) : Bool :=
+  art10_23_lid2_verbeterbaar vreemd inhoudBekend door && door == .belanghebbende
 
-/-- **Een akte die is opgemaakt met het Nederlandse recht bij gebrek aan de inhoud van het andere, kan alleen op verzoek of vordering worden
-verbeterd.** -/
-theorem art10_23_lid2_zonderVerzoek (inhoudBekend : Bool) :
-    art10_23_lid2_verbeterbaar inhoudBekend false false = false := by
-  simp [art10_23_lid2_verbeterbaar]
+/-- **Verbeteren op deze grond kan alleen bij een akte die zo is opgemaakt, op verzoek van een belanghebbende (kosteloos) of op vordering van het openbaar
+ministerie.** Was het toepasselijke recht al Nederlands, dan is er geen zo opgemaakte akte. -/
+theorem art10_23_lid2_grenzen : art10_23_lid2_verbeterbaar "Iran" false .belanghebbende = true ∧
+    art10_23_lid2_verbeterbaar "Iran" false .openbaarMinisterie = true ∧ art10_23_lid2_verbeterbaar "Iran" false .ander = false ∧
+    art10_23_lid2_verbeterbaar "Iran" true .belanghebbende = false ∧ art10_23_lid2_verbeterbaar nederland false .belanghebbende = false ∧
+    art10_23_lid2_kosteloos "Iran" false .belanghebbende = true ∧ art10_23_lid2_kosteloos "Iran" false .openbaarMinisterie = false ∧
+    art10_23_lid2_kosteloos "Iran" true .belanghebbende = false := by decide
 
-/-- **Een OM kan de verbetering vorderen, ook zonder verzoek van een belanghebbende.** -/
-theorem art10_23_lid2_omAlleen : art10_23_lid2_verbeterbaar false false true = true := rfl
-
-/-- **De verbetering van zo'n akte gaat langs de rechtbank: art. 1:24 lid 1 Boek 1 kent geen andere weg voor een misslag.** -/
-theorem art10_23_lid2_rechtbank : Registerfout.onvolledigOfMisslag.rechtbankNodig = true := rfl
+/-- **De weg is die van art. 1:24 lid 1: een akte met zo'n misslag wordt verbeterd op last van de rechtbank.** -/
+@[artikel "10:23" 2, artikel "1:24" 1]
+theorem art10_23_lid2_rechtbank : art10_23_lid2_verbeterbaar "Iran" false .belanghebbende = true ∧
+    Registerfout.onvolledigOfMisslag.rechtbankNodig = true := by decide
 
 /-! ## Erkenning van een naam uit het buitenland (art. 10:24) -/
 
-/-- Art. 10:24 lid 1: een geslachtsnaam of voornamen die buiten Nederland zijn vastgelegd (bij de geboorte, of door een wijziging in de
-persoonlijke staat) in een akte van een bevoegde instantie, opgemaakt volgens de plaatselijke voorschriften, worden in Nederland erkend.
-`akteBevoegd`: invoer, die voorwaarden zijn vervuld. `onverenigbaar`: invoer, het oordeel dat erkenning onverenigbaar is met de openbare orde.
-`andereGrond`: invoer, dat oordeel rust op meer dan alleen het feit dat een ander recht is toegepast. Erkenning mag niet worden geweigerd op de
-enkele grond dat een ander recht is toegepast; dat is de enige uitsluiting in lid 1. -/
+/-- Hoe een naam in een buitenlandse akte is gekomen (art. 10:24 lid 1). -/
+structure Naamakte where
+  /-- De naam is "ter gelegenheid van de geboorte buiten Nederland" vastgelegd. -/
+  bijGeboorteBuitenNederland : Bool := false
+  /-- Of hij is gewijzigd "als gevolg van een buiten Nederland tot stand gekomen wijziging in de persoonlijke staat". -/
+  doorWijzigingBuitenNederland : Bool := false
+  /-- De akte is opgemaakt overeenkomstig de plaatselijke voorschriften. -/
+  volgensPlaatselijkeVoorschriften : Bool := true
+  /-- De akte is opgemaakt door een bevoegde instantie. -/
+  bevoegdeInstantie : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 10:24 lid 1: zo'n vastgelegde of gewijzigde naam wordt in Nederland erkend. De openbare orde kan zich verzetten (`onverenigbaar`, het oordeel), maar niet
+"op de enkele grond dat een ander recht is toegepast dan uit de bepalingen van deze wet zou zijn gevolgd": er moet een andere grond zijn (`andereGrond`). De
+erkende naam gaat voor op wat art. 10:19 of 10:20 zou geven. -/
 @[artikel "10:24" 1]
-def art10_24_lid1_erkend (akteBevoegd onverenigbaar andereGrond : Bool) : Bool :=
-  akteBevoegd && !(onverenigbaar && andereGrond)
+def art10_24_lid1_erkend (a : Naamakte) (onverenigbaar andereGrond : Bool) : Bool :=
+  (a.bijGeboorteBuitenNederland || a.doorWijzigingBuitenNederland) && a.volgensPlaatselijkeVoorschriften && a.bevoegdeInstantie &&
+    !(onverenigbaar && andereGrond)
+
+/-- **Alleen een naam die buiten Nederland bij de geboorte of door een wijziging in de persoonlijke staat ontstond, in een behoorlijke akte, wordt erkend.** -/
+theorem art10_24_lid1_akte : art10_24_lid1_erkend { bijGeboorteBuitenNederland := true } false false = true ∧
+    art10_24_lid1_erkend { doorWijzigingBuitenNederland := true } false false = true ∧ art10_24_lid1_erkend {} false false = false ∧
+    art10_24_lid1_erkend { bijGeboorteBuitenNederland := true, volgensPlaatselijkeVoorschriften := false } false false = false ∧
+    art10_24_lid1_erkend { bijGeboorteBuitenNederland := true, bevoegdeInstantie := false } false false = false := by decide
 
 /-- **Een ander recht dat is toegepast, is op zichzelf geen reden om de naam niet te erkennen.** -/
-theorem art10_24_lid1_enkeleGrond : art10_24_lid1_erkend true true false = true := rfl
+theorem art10_24_lid1_enkeleGrond : art10_24_lid1_erkend { bijGeboorteBuitenNederland := true } true false = true := rfl
 
 /-- **Is er naast het andere recht nog een onverenigbaarheid met de openbare orde, dan wordt de naam niet erkend.** -/
-theorem art10_24_lid1_weigert : art10_24_lid1_erkend true true true = false := rfl
+theorem art10_24_lid1_weigert : art10_24_lid1_erkend { bijGeboorteBuitenNederland := true } true true = false := rfl
 
 /-- Art. 10:24 lid 2: lid 1 laat art. 10:25 onverlet. De erkende naam (`erkend`) kan dus nog worden veranderd door een naamskeuze volgens art. 10:25
-(`keuze`). -/
+(`keuze`: een keuze van wie mocht kiezen, voor een naam die mocht, `art10_25_naamMag`). -/
 @[artikel "10:24" 2]
 def art10_24_lid2_naam (erkend : Geslachtsnaam) (keuze : Option Geslachtsnaam) : Geslachtsnaam :=
   keuze.getD erkend
@@ -341,16 +412,18 @@ inductive Keuzemaker where
   | kind
   deriving DecidableEq, Repr
 
-/-- Binnen twee jaar na het moment `gebeurtenis`: de termijn van art. 10:25 lid 1 onder a, c, e en f. -/
+/-- "Alsnog, tot twee jaar na" het moment `gebeurtenis`: de termijn van art. 10:25 lid 1 onder a, c, e en f. Een verklaring van voor die gebeurtenis is geen
+verklaring erna. -/
 def binnenTweeJaar (verklaring gebeurtenis : Datum) : Bool :=
-  decide (verklaring.nr ≤ Kalender.jarenLater gebeurtenis.nr 2)
+  decide (gebeurtenis.nr ≤ verklaring.nr) && decide (verklaring.nr ≤ Kalender.jarenLater gebeurtenis.nr 2)
 
 /-- Het kind heeft op het moment `op` zestien jaar bereikt. -/
 def zestienOp (geboren op : Datum) : Bool := geboren.leeftijdBereikt op 16
 
-/-- **De termijn van twee jaar loopt tot en met de dag twee jaar later, en niet langer.** -/
+/-- **De termijn van twee jaar loopt van de gebeurtenis zelf tot en met de dag twee jaar later.** -/
 theorem binnenTweeJaar_grens :
-    binnenTweeJaar ⟨2028, 6, 1⟩ ⟨2026, 6, 1⟩ = true ∧ binnenTweeJaar ⟨2028, 6, 2⟩ ⟨2026, 6, 1⟩ = false := by
+    binnenTweeJaar ⟨2028, 6, 1⟩ ⟨2026, 6, 1⟩ = true ∧ binnenTweeJaar ⟨2028, 6, 2⟩ ⟨2026, 6, 1⟩ = false ∧
+      binnenTweeJaar ⟨2026, 6, 1⟩ ⟨2026, 6, 1⟩ = true ∧ binnenTweeJaar ⟨2026, 5, 31⟩ ⟨2026, 6, 1⟩ = false := by
   decide +kernel
 
 /-- **Zestien is het kind op de zestiende verjaardag zelf, niet een dag eerder.** -/
@@ -359,131 +432,133 @@ theorem zestienOp_grens :
   decide +kernel
 
 /-- Art. 10:25 lid 1 onder a: een kind dat buiten Nederland rechtsgeldig is erkend of gewettigd, en daardoor het Nederlanderschap heeft verkregen of
-behouden, heeft geen naam volgens 1:5 lid 2 gekregen (`naamOnbepaald`). De moeder en de erkenner mogen dan alsnog, tot twee jaar na de erkenning
+behouden, staat daardoor in familierechtelijke betrekking tot de erkenner (`betrekking`). Zijn naam is niet bepaald met een naamskeuze van 1:5 lid 2
+(`zonderKeuze`); een naam die zonder keuze uit de wet volgt, telt dus niet. De moeder en de erkenner mogen dan alsnog, tot twee jaar na de erkenning
 of wettiging, gezamenlijk verklaren. Was het kind op dat moment zestien, dan mag het zelf binnen dezelfde termijn verklaren.
 `nlDoorErkenning`: invoer, het Nederlanderschap is door die erkenning verkregen of behouden. -/
 @[artikel "10:25" 1]
-def art10_25_lid1_a (geboren erkenning verklaring : Datum) (buitenlands nlDoorErkenning naamOnbepaald : Bool) : List Keuzemaker :=
-  if buitenlands && nlDoorErkenning && naamOnbepaald && binnenTweeJaar verklaring erkenning then
+def art10_25_lid1_a (geboren erkenning verklaring : Datum) (buitenlands betrekking nlDoorErkenning zonderKeuze : Bool) : List Keuzemaker :=
+  if buitenlands && betrekking && nlDoorErkenning && zonderKeuze && binnenTweeJaar verklaring erkenning then
     .moederEnErkenner :: (if zestienOp geboren erkenning then [.kind] else [])
   else []
 
 /-- Art. 10:25 lid 1 onder b: een kind dat tijdens zijn minderjarigheid door een Nederlander is erkend, of door wettiging het kind van een Nederlander
 is geworden, verkrijgt door optie het Nederlanderschap. Staat het op het moment van de optie tot beide ouders in familierechtelijke betrekking
 (`beideOuders`), dan verklaren de ouders ter gelegenheid van de optie gezamenlijk. Was het kind op dat moment zestien, dan "verklaart het zelf", in plaats van de ouders.
-Hier geldt geen termijn van twee jaar. `erkenning` is het moment van erkenning of wettiging; `optie` het moment van de optie.
+Hier geldt geen termijn van twee jaar: de keuze is er alleen "ter gelegenheid van de optie" (`bijOptie`). `nlDoorOptie`: door die optie verkrijgt het kind het
+Nederlanderschap. `erkenning` is het moment van erkenning of wettiging; `optie` het moment van de optie.
 `meerderjarigVerklaard`: invoer, of het kind al vóór de erkenning met toepassing van art. 1:253ha meerderjarig was verklaard. Dan was het bij de
 erkenning niet minderjarig (1:233) en valt het niet onder b. Een verklaring na de erkenning telt niet mee; de aanroeper geeft dan `false`. Er is
 geen standaardwaarde: de aanroeper moet dat zeggen. -/
 @[artikel "10:25" 1]
-def art10_25_lid1_b (geboren erkenning optie : Datum) (erkendDoorNederlander beideOuders meerderjarigVerklaard : Bool) : List Keuzemaker :=
-  if erkendDoorNederlander && art1_233_minderjarig geboren erkenning meerderjarigVerklaard && beideOuders then
+def art10_25_lid1_b (geboren erkenning optie : Datum) (erkendDoorNederlander beideOuders meerderjarigVerklaard nlDoorOptie bijOptie : Bool) : List Keuzemaker :=
+  if erkendDoorNederlander && art1_233_minderjarig geboren erkenning meerderjarigVerklaard && beideOuders && nlDoorOptie && bijOptie then
     if zestienOp geboren optie then [.kind] else [.ouders]
   else []
 
 /-- Art. 10:25 lid 1 onder c: een kind dat door een buiten Nederland uitgesproken adoptie het Nederlanderschap heeft verkregen, en wiens naam na de
-adoptie niet is bepaald volgens 1:5 lid 3 (`naamOnbepaald`), kunnen de ouders alsnog gezamenlijk verklaren, tot twee jaar nadat de uitspraak in
+adoptie niet is bepaald met een naamskeuze van 1:5 lid 3 (`zonderKeuze`), kunnen de ouders alsnog gezamenlijk verklaren, tot twee jaar nadat de uitspraak in
 kracht van gewijsde is gegaan (`gewijsde`). Was het kind op dat moment zestien, dan kan het zelf binnen dezelfde termijn verklaren. -/
 @[artikel "10:25" 1]
-def art10_25_lid1_c (geboren gewijsde verklaring : Datum) (buitenlandseAdoptie nlDoorAdoptie naamOnbepaald : Bool) : List Keuzemaker :=
-  if buitenlandseAdoptie && nlDoorAdoptie && naamOnbepaald && binnenTweeJaar verklaring gewijsde then
+def art10_25_lid1_c (geboren gewijsde verklaring : Datum) (buitenlandseAdoptie nlDoorAdoptie zonderKeuze : Bool) : List Keuzemaker :=
+  if buitenlandseAdoptie && nlDoorAdoptie && zonderKeuze && binnenTweeJaar verklaring gewijsde then
     .ouders :: (if zestienOp geboren gewijsde then [.kind] else [])
   else []
 
 /-- Art. 10:25 lid 1 onder d: de verklaring van 1:5 lid 4 kan voor de geboorte worden afgelegd, als ten minste een van de ouders op dat moment het
 Nederlanderschap bezit. `ouderNederlander` geeft per ouder, als invoer (een feit), of die op dat moment het Nederlanderschap bezit. Dat ten minste
-een van hen het bezit, is de norm van deze regel en staat daarom hier, niet bij de aanroeper. De verklaring is van de ouders. -/
+een van hen het bezit, is de norm van deze regel. `geboren`: de dag van geboorte; `none`: het kind is nog niet geboren. -/
 @[artikel "10:25" 1]
-def art10_25_lid1_d (ouderNederlander : List Bool) : List Keuzemaker :=
-  if ouderNederlander.any id then [.ouders] else []
+def art10_25_lid1_d (verklaring : Datum) (geboren : Option Datum) (ouderNederlander : List Bool) : List Keuzemaker :=
+  if ouderNederlander.any id && geboren.all (verklaring.nr < ·.nr) then [.ouders] else []
 
 /-- Art. 10:25 lid 1 onder e: een buiten Nederland geboren kind dat door geboorte in familierechtelijke betrekking tot beide ouders staat en het
-Nederlanderschap bezit, en waarvan de naam in de geboorteakte niet is bepaald volgens 1:5 lid 4 (`naamOnbepaald`), kunnen de ouders gezamenlijk
+Nederlanderschap bezit, en waarvan de naam in de geboorteakte niet is bepaald met een naamskeuze van 1:5 lid 4 (`zonderKeuze`), kunnen de ouders gezamenlijk
 alsnog verklaren, tot twee jaar na de geboorte. Het kind zelf kan hier niet verklaren. -/
 @[artikel "10:25" 1]
-def art10_25_lid1_e (geboren verklaring : Datum) (buitenlandsGeboren beideOuders nlBezit naamOnbepaald : Bool) : List Keuzemaker :=
-  if buitenlandsGeboren && beideOuders && nlBezit && naamOnbepaald && binnenTweeJaar verklaring geboren then [.ouders] else []
+def art10_25_lid1_e (geboren verklaring : Datum) (buitenlandsGeboren beideOuders nlBezit zonderKeuze : Bool) : List Keuzemaker :=
+  if buitenlandsGeboren && beideOuders && nlBezit && zonderKeuze && binnenTweeJaar verklaring geboren then [.ouders] else []
 
 /-- Art. 10:25 lid 1 onder f: het ouderschap van een kind is buiten Nederland rechtsgeldig vastgesteld, en het kind heeft daardoor het
-Nederlanderschap verkregen of behouden. Is de naam na de vaststelling niet bepaald volgens 1:5 lid 2 (`naamOnbepaald`), dan kunnen de moeder en
+Nederlanderschap verkregen of behouden. Is de naam na de vaststelling niet bepaald met een naamskeuze van 1:5 lid 2 (`zonderKeuze`), dan kunnen de moeder en
 de persoon wiens ouderschap gerechtelijk is vastgesteld gezamenlijk verklaren, tot twee jaar nadat de beslissing in kracht van gewijsde is
 gegaan (`gewijsde`). Was het kind op dat moment zestien, dan kan het zelf binnen die termijn verklaren. -/
 @[artikel "10:25" 1]
-def art10_25_lid1_f (geboren gewijsde verklaring : Datum) (buitenlandsVastgesteld nlDoorOuderschap naamOnbepaald : Bool) : List Keuzemaker :=
-  if buitenlandsVastgesteld && nlDoorOuderschap && naamOnbepaald && binnenTweeJaar verklaring gewijsde then
+def art10_25_lid1_f (geboren gewijsde verklaring : Datum) (buitenlandsVastgesteld nlDoorOuderschap zonderKeuze : Bool) : List Keuzemaker :=
+  if buitenlandsVastgesteld && nlDoorOuderschap && zonderKeuze && binnenTweeJaar verklaring gewijsde then
     .moederEnVastgesteldeOuder :: (if zestienOp geboren gewijsde then [.kind] else [])
   else []
 
-/-- **Onder a verklaart alleen wie aan alle voorwaarden voldoet: buiten Nederland erkend, Nederlanderschap door die erkenning, naam niet bepaald,
+/-- **Onder a verklaart alleen wie aan alle voorwaarden voldoet: buiten Nederland erkend, betrekking tot de erkenner, Nederlanderschap door die erkenning, geen
+naamskeuze,
 binnen twee jaar.** -/
-theorem art10_25_lid1_a_voorwaarden (g e v : Datum) (bu nl no : Bool) :
-    art10_25_lid1_a g e v bu nl no ≠ [] ↔ (bu = true ∧ nl = true ∧ no = true ∧ binnenTweeJaar v e = true) := by
-  cases bu <;> cases nl <;> cases no <;> cases hb : binnenTweeJaar v e <;> simp [art10_25_lid1_a, hb]
+theorem art10_25_lid1_a_voorwaarden (g e v : Datum) (bu be nl no : Bool) :
+    art10_25_lid1_a g e v bu be nl no ≠ [] ↔ (bu = true ∧ be = true ∧ nl = true ∧ no = true ∧ binnenTweeJaar v e = true) := by
+  cases bu <;> cases be <;> cases nl <;> cases no <;> cases hb : binnenTweeJaar v e <;> simp [art10_25_lid1_a, hb]
 
 /-- **Onder a kan het kind zelf verklaren alleen als het op de erkenning zestien was, en binnen dezelfde voorwaarden.** -/
-theorem art10_25_lid1_a_kind (g e v : Datum) (bu nl no : Bool) :
-    Keuzemaker.kind ∈ art10_25_lid1_a g e v bu nl no ↔
-      (bu = true ∧ nl = true ∧ no = true ∧ binnenTweeJaar v e = true ∧ zestienOp g e = true) := by
-  cases bu <;> cases nl <;> cases no <;> cases hb : binnenTweeJaar v e <;> cases hz : zestienOp g e <;>
+theorem art10_25_lid1_a_kind (g e v : Datum) (bu be nl no : Bool) :
+    Keuzemaker.kind ∈ art10_25_lid1_a g e v bu be nl no ↔
+      (bu = true ∧ be = true ∧ nl = true ∧ no = true ∧ binnenTweeJaar v e = true ∧ zestienOp g e = true) := by
+  cases bu <;> cases be <;> cases nl <;> cases no <;> cases hb : binnenTweeJaar v e <;> cases hz : zestienOp g e <;>
     simp [art10_25_lid1_a, hb, hz]
 
-/-- **Onder b verklaren de ouders alleen als het kind als minderjarige is erkend door een Nederlander, en beide ouders het bij de optie hebben.** -/
-theorem art10_25_lid1_b_voorwaarden (g e o : Datum) (ed bo mv : Bool) :
-    art10_25_lid1_b g e o ed bo mv ≠ [] ↔ (ed = true ∧ art1_233_minderjarig g e mv = true ∧ bo = true) := by
-  cases ed <;> cases bo <;> cases hm : art1_233_minderjarig g e mv <;> cases hz : zestienOp g o <;>
+/-- **Onder b is er alleen een keuze als een Nederlander het kind als minderjarige erkende, het bij de optie twee ouders heeft, door die optie Nederlander wordt, en
+de verklaring bij die gelegenheid komt.** -/
+theorem art10_25_lid1_b_voorwaarden (g e o : Datum) (ed bo mv nl bij : Bool) :
+    art10_25_lid1_b g e o ed bo mv nl bij ≠ [] ↔ (ed = true ∧ art1_233_minderjarig g e mv = true ∧ bo = true ∧ nl = true ∧ bij = true) := by
+  cases ed <;> cases bo <;> cases nl <;> cases bij <;> cases hm : art1_233_minderjarig g e mv <;> cases hz : zestienOp g o <;>
     simp [art10_25_lid1_b, hm, hz]
 
 /-- **Was het kind al vóór de erkenning meerderjarig verklaard, dan valt het niet onder b, hoe de optie ook verloopt.** -/
-theorem art10_25_lid1_b_meerderjarigVerklaard (g e o : Datum) (ed bo : Bool) :
-    art10_25_lid1_b g e o ed bo true = [] := by
+theorem art10_25_lid1_b_meerderjarigVerklaard (g e o : Datum) (ed bo nl bij : Bool) :
+    art10_25_lid1_b g e o ed bo true nl bij = [] := by
   simp [art10_25_lid1_b, art1_233_minderjarig]
 
-/-- **Onder b kan het kind zelf verklaren alleen als het bij de optie zestien was.** -/
-theorem art10_25_lid1_b_kind (g e o : Datum) (ed bo mv : Bool) :
-    Keuzemaker.kind ∈ art10_25_lid1_b g e o ed bo mv ↔
-      (ed = true ∧ art1_233_minderjarig g e mv = true ∧ bo = true ∧ zestienOp g o = true) := by
-  cases ed <;> cases bo <;> cases hm : art1_233_minderjarig g e mv <;> cases hz : zestienOp g o <;>
-    simp [art10_25_lid1_b, hm, hz]
-
-/-- **Onder b verklaren de ouders alleen als het kind bij de optie nog geen zestien was; daarna is de keuze van het kind zelf.** -/
+/-- **Onder b verklaart óf het kind zelf (zestien bij de optie), óf de ouders samen (jonger), nooit allebei.** -/
 @[artikel "10:25" 1]
-theorem art10_25_lid1_b_ouders (g e o : Datum) (ed bo mv : Bool) :
-    Keuzemaker.ouders ∈ art10_25_lid1_b g e o ed bo mv ↔
-      (ed = true ∧ art1_233_minderjarig g e mv = true ∧ bo = true ∧ zestienOp g o = false) := by
-  cases ed <;> cases bo <;> cases hm : art1_233_minderjarig g e mv <;> cases hz : zestienOp g o <;>
-    simp [art10_25_lid1_b, hm, hz]
+theorem art10_25_lid1_b_wie (g e o : Datum) (ed bo mv nl bij : Bool) (h : art10_25_lid1_b g e o ed bo mv nl bij ≠ []) :
+    art10_25_lid1_b g e o ed bo mv nl bij = if zestienOp g o then [.kind] else [.ouders] := by
+  unfold art10_25_lid1_b at h ⊢
+  split
+  · rfl
+  · simp_all
 
-/-- **Kiest het kind zelf onder b, vanaf zestien, dan verandert de naam ook: de keuze van het kind telt mee als keuze onder b (10:22 lid 2).** -/
-theorem art10_22_lid2_kindKiestOptie (g e o : Datum) (ed bo mv : Bool) (h : Keuzemaker.kind ∈ art10_25_lid1_b g e o ed bo mv)
-    (belang toestemming rwn6lid6 : Bool) :
-    art10_22_lid2_wijzigt (decide (art10_25_lid1_b g e o ed bo mv ≠ [])) belang toestemming rwn6lid6 = true := by
-  have hne : art10_25_lid1_b g e o ed bo mv ≠ [] := List.ne_nil_of_mem h
-  simp [art10_22_lid2_wijzigt, hne]
+/-- Art. 10:22 lid 2 met art. 10:25 lid 1 onder b: er is bij de optie een naam gekozen, door wie dat mocht. `door`: wie de verklaring aflegde; `none`: niemand. -/
+@[artikel "10:22" 2, artikel "10:25" 1]
+def art10_25_b_gekozen (keuzemakers : List Keuzemaker) (door : Option Keuzemaker) : Bool := door.any keuzemakers.contains
 
-/-- **Onder c verklaart alleen wie aan alle voorwaarden voldoet: buitenlandse adoptie, Nederlanderschap door die adoptie, naam niet bepaald, binnen twee jaar.** -/
+/-- **De naam verandert bij de optie pas als er echt is gekozen, en alleen door wie dat mag.** Dat iemand mocht kiezen, is niet genoeg; en kiezen de ouders terwijl
+het kind al zestien is, dan verandert er niets. -/
+theorem art10_22_lid2_keuzeBijOptie : let k := art10_25_lid1_b ⟨2010, 1, 1⟩ ⟨2015, 1, 1⟩ ⟨2026, 9, 1⟩ true true false true true
+    let wijzigt := fun door => art10_22_lid2_wijzigt (.optie (art10_25_b_gekozen k door) false false false)
+    wijzigt (some .kind) = true ∧ wijzigt (some .ouders) = false ∧ wijzigt none = false := by decide +kernel
+
+/-- **Onder c verklaart alleen wie aan alle voorwaarden voldoet: buitenlandse adoptie, Nederlanderschap door die adoptie, geen naamskeuze, binnen twee jaar.** -/
 theorem art10_25_lid1_c_voorwaarden (g w v : Datum) (bu nl no : Bool) :
     art10_25_lid1_c g w v bu nl no ≠ [] ↔ (bu = true ∧ nl = true ∧ no = true ∧ binnenTweeJaar v w = true) := by
   cases bu <;> cases nl <;> cases no <;> cases hb : binnenTweeJaar v w <;> simp [art10_25_lid1_c, hb]
 
-/-- **Onder c kan het kind zelf verklaren alleen als het op de uitspraak zestien was, en binnen dezelfde voorwaarden.** -/
+/-- **Onder c kan het kind zelf verklaren alleen als het zestien was toen de uitspraak in kracht van gewijsde ging, en binnen dezelfde voorwaarden.** -/
 theorem art10_25_lid1_c_kind (g w v : Datum) (bu nl no : Bool) :
     Keuzemaker.kind ∈ art10_25_lid1_c g w v bu nl no ↔
       (bu = true ∧ nl = true ∧ no = true ∧ binnenTweeJaar v w = true ∧ zestienOp g w = true) := by
   cases bu <;> cases nl <;> cases no <;> cases hb : binnenTweeJaar v w <;> cases hz : zestienOp g w <;>
     simp [art10_25_lid1_c, hb, hz]
 
-/-- **Onder e verklaren de ouders alleen als alle voorwaarden gelden: buitenlandse geboorte, beide ouders, Nederlanderschap, naam niet bepaald, binnen twee jaar.** -/
+/-- **Onder e verklaren de ouders alleen als alle voorwaarden gelden: buitenlandse geboorte, beide ouders, Nederlanderschap, geen naamskeuze, binnen twee jaar.** -/
 theorem art10_25_lid1_e_voorwaarden (g v : Datum) (bu bo nl no : Bool) :
     art10_25_lid1_e g v bu bo nl no ≠ [] ↔
       (bu = true ∧ bo = true ∧ nl = true ∧ no = true ∧ binnenTweeJaar v g = true) := by
   cases bu <;> cases bo <;> cases nl <;> cases no <;> cases hb : binnenTweeJaar v g <;> simp [art10_25_lid1_e, hb]
 
-/-- **Onder f verklaren de moeder en de vastgestelde ouder alleen als alle voorwaarden gelden, binnen twee jaar na de uitspraak.** -/
+/-- **Onder f verklaren de moeder en de vastgestelde ouder alleen als alle voorwaarden gelden, binnen twee jaar nadat de
+beslissing in kracht van gewijsde ging.** -/
 theorem art10_25_lid1_f_voorwaarden (g w v : Datum) (bu nl no : Bool) :
     art10_25_lid1_f g w v bu nl no ≠ [] ↔ (bu = true ∧ nl = true ∧ no = true ∧ binnenTweeJaar v w = true) := by
   cases bu <;> cases nl <;> cases no <;> cases hb : binnenTweeJaar v w <;> simp [art10_25_lid1_f, hb]
 
-/-- **Onder f kan het kind zelf verklaren alleen als het op de uitspraak zestien was, en binnen dezelfde voorwaarden.** -/
+/-- **Onder f kan het kind zelf verklaren alleen als het zestien was toen de uitspraak in kracht van gewijsde ging, en binnen dezelfde voorwaarden.** -/
 theorem art10_25_lid1_f_kind (g w v : Datum) (bu nl no : Bool) :
     Keuzemaker.kind ∈ art10_25_lid1_f g w v bu nl no ↔
       (bu = true ∧ nl = true ∧ no = true ∧ binnenTweeJaar v w = true ∧ zestienOp g w = true) := by
@@ -491,8 +566,8 @@ theorem art10_25_lid1_f_kind (g w v : Datum) (bu nl no : Bool) :
     simp [art10_25_lid1_f, hb, hz]
 
 /-- **Onder a kan het kind zelf alleen verklaren als het op het moment van de erkenning zestien was.** -/
-theorem art10_25_lid1_a_kindZestien (g e v : Datum) (bu nl no : Bool)
-    (h : Keuzemaker.kind ∈ art10_25_lid1_a g e v bu nl no) : zestienOp g e = true := by
+theorem art10_25_lid1_a_kindZestien (g e v : Datum) (bu be nl no : Bool)
+    (h : Keuzemaker.kind ∈ art10_25_lid1_a g e v bu be nl no) : zestienOp g e = true := by
   unfold art10_25_lid1_a at h
   split at h
   · split at h
@@ -501,8 +576,8 @@ theorem art10_25_lid1_a_kindZestien (g e v : Datum) (bu nl no : Bool)
   · simp at h
 
 /-- **Onder a verklaart niemand na de termijn van twee jaar.** -/
-theorem art10_25_lid1_a_termijn (g e v : Datum) (bu nl no : Bool) (h : binnenTweeJaar v e = false) :
-    art10_25_lid1_a g e v bu nl no = [] := by
+theorem art10_25_lid1_a_termijn (g e v : Datum) (bu be nl no : Bool) (h : binnenTweeJaar v e = false) :
+    art10_25_lid1_a g e v bu be nl no = [] := by
   simp [art10_25_lid1_a, h]
 
 /-- **Onder e kan het kind zelf niet verklaren; alleen de ouders gezamenlijk.** -/
@@ -511,15 +586,13 @@ theorem art10_25_lid1_e_geenKind (g v : Datum) (bu bo nl no : Bool) :
   unfold art10_25_lid1_e
   split <;> simp
 
-/-- **Voor de geboorte kunnen de ouders alleen verklaren als een van hen Nederlander is.** -/
-theorem art10_25_lid1_d_voorGeboorte :
-    art10_25_lid1_d [false, false] = [] ∧ art10_25_lid1_d [false] = [] ∧ art10_25_lid1_d [true] = [.ouders] :=
-  ⟨rfl, rfl, rfl⟩
-
-/-- **Het is genoeg dat één van de ouders het Nederlanderschap bezit, ook als de ander het niet heeft.** -/
-theorem art10_25_lid1_d_eenVolstaat :
-    art10_25_lid1_d [false, true] = [.ouders] ∧ art10_25_lid1_d [true, false] = [.ouders] :=
-  ⟨rfl, rfl⟩
+/-- **Voor de geboorte kunnen de ouders kiezen als een van hen dan Nederlander is; de ander hoeft dat niet te zijn. Vanaf de geboorte geldt onder d niet meer, maar
+onder e.** -/
+theorem art10_25_lid1_d_voorGeboorte : let d : Datum := ⟨2026, 6, 1⟩
+    art10_25_lid1_d d none [false, false] = [] ∧ art10_25_lid1_d d none [false, true] = [.ouders] ∧ art10_25_lid1_d d none [true, false] = [.ouders] ∧
+    art10_25_lid1_d d (some ⟨2026, 6, 2⟩) [true, true] = [.ouders] ∧ art10_25_lid1_d d (some d) [true, true] = [] ∧
+    art10_25_lid1_e d d true true true true = [.ouders] ∧ art10_25_lid1_e ⟨2026, 6, 2⟩ d true true true true = [] := by
+  decide +kernel
 
 /-- Art. 10:25 lid 2: bij onder b wordt de verklaring afgelegd ten overstaan van de ambtenaar van de burgerlijke stand van de gemeente waar de
 optie in ontvangst wordt genomen (`bijOptiegemeente`). In de overige gevallen kan de verklaring ten overstaan van iedere ambtenaar. -/
@@ -532,34 +605,35 @@ theorem art10_25_lid2_onderB : art10_25_lid2_ambtenaar .b false = false ∧ art1
 
 /-- Art. 10:25 lid 3: heeft het kind naast de Nederlandse nog een of meer andere nationaliteiten, dan kan ook de geslachtsnaam worden gekozen die
 het kind alleen volgens het recht van een van die andere nationaliteiten zou kunnen krijgen. `volgensVreemdRecht`: invoer, of die naam alleen
-uit dat recht volgt. De verkrijging van een nationaliteit na registratie is een feit dat de aanroeper in `p` opneemt. -/
+uit dat recht volgt. `naRegistratie`: de nationaliteiten die het kind "na registratie zal verkrijgen". -/
 @[artikel "10:25" 3]
-def art10_25_lid3_vreemdeNaam (p : Nationaliteiten) (volgensVreemdRecht : Geslachtsnaam → Bool) (k : Geslachtsnaam) : Bool :=
-  p.staten.contains nederland && decide (2 ≤ p.staten.length) && volgensVreemdRecht k
+def art10_25_lid3_vreemdeNaam (p : Nationaliteiten) (naRegistratie : List Staat) (volgensVreemdRecht : Geslachtsnaam → Bool) (k : Geslachtsnaam) : Bool :=
+  p.staten.contains nederland && (p.staten ++ naRegistratie).any (· != nederland) && volgensVreemdRecht k
 
 /-- De naam die bij een keuze van onderdeel `o` mag: wat 1:5 voor dat geval toestaat, of een naam van lid 3. De nationaliteiten van het kind en
 het andere recht zijn invoer. Onder lid 1 onder g telt de andere nationaliteit niet mee: dat zit in deze functie. -/
 @[artikel "10:25" 1, artikel "10:25" 3]
-def art10_25_naamMag (o : Onderdeel25) (n : Naambronnen) (p : Nationaliteiten) (volgensVreemdRecht : Geslachtsnaam → Bool)
+def art10_25_naamMag (o : Onderdeel25) (n : Naambronnen) (p : Nationaliteiten) (naRegistratie : List Staat) (volgensVreemdRecht : Geslachtsnaam → Bool)
     (k : Geslachtsnaam) : Bool :=
-  o.naamgeval.keuzeToegestaan n k || art10_25_lid3_vreemdeNaam p volgensVreemdRecht k
+  o.naamgeval.keuzeToegestaan n k || art10_25_lid3_vreemdeNaam p naRegistratie volgensVreemdRecht k
 
 /-- **Onder lid 1 onder g telt de andere nationaliteit niet mee: een naam die 1:5 voor het onderdeel toestaat, mag ook als het kind geen andere
 nationaliteit heeft, en met elke nationaliteit.** -/
-theorem art10_25_lid1_g_lid1Naam (o : Onderdeel25) (n : Naambronnen) (p : Nationaliteiten) (f : Geslachtsnaam → Bool) (k : Geslachtsnaam)
-    (h : o.naamgeval.keuzeToegestaan n k = true) : art10_25_naamMag o n p f k = true := by
+theorem art10_25_lid1_g_lid1Naam (o : Onderdeel25) (n : Naambronnen) (p : Nationaliteiten) (na : List Staat) (f : Geslachtsnaam → Bool) (k : Geslachtsnaam)
+    (h : o.naamgeval.keuzeToegestaan n k = true) : art10_25_naamMag o n p na f k = true := by
   simp [art10_25_naamMag, h]
 
 /-- **Voor een naam die niet uit lid 3 volgt, maakt een andere nationaliteit van het kind geen verschil: lid 1 onder g.** -/
-theorem art10_25_lid1_g_onverschillig (o : Onderdeel25) (n : Naambronnen) (p q : Nationaliteiten) (f : Geslachtsnaam → Bool)
-    (k : Geslachtsnaam) (hf : f k = false) : art10_25_naamMag o n p f k = art10_25_naamMag o n q f k := by
+theorem art10_25_lid1_g_onverschillig (o : Onderdeel25) (n : Naambronnen) (p q : Nationaliteiten) (na : List Staat) (f : Geslachtsnaam → Bool)
+    (k : Geslachtsnaam) (hf : f k = false) : art10_25_naamMag o n p na f k = art10_25_naamMag o n q na f k := by
   simp [art10_25_naamMag, art10_25_lid3_vreemdeNaam, hf]
 
 /-- **De oorspronkelijke naam van het kind kan onder c, bij een adoptie door twee personen, maar onder a niet.** Het voorbeeld: de moeder heet De Vries,
-de erkenner Smit, het kind Jansen; het kind heeft geen Nederlandse nationaliteit en dus geen lid 3. -/
+de erkenner Smit, het kind Jansen; het kind heeft
+alleen de Nederlandse nationaliteit, dus lid 3 speelt niet. -/
 theorem art10_25_cWelANiet :
-    art10_25_naamMag .c ⟨["De Vries"], ["Smit"], ["Jansen"]⟩ { staten := ["Frankrijk"] } (fun _ => false) ["Jansen"] = true ∧
-      art10_25_naamMag .a ⟨["De Vries"], ["Smit"], ["Jansen"]⟩ { staten := ["Frankrijk"] } (fun _ => false) ["Jansen"] = false := by
+    art10_25_naamMag .c ⟨["De Vries"], ["Smit"], ["Jansen"]⟩ { staten := [nederland] } [] (fun _ => false) ["Jansen"] = true ∧
+      art10_25_naamMag .a ⟨["De Vries"], ["Smit"], ["Jansen"]⟩ { staten := [nederland] } [] (fun _ => false) ["Jansen"] = false := by
   constructor
   · decide
   · decide
@@ -571,15 +645,18 @@ theorem art10_25_lid1_c_zinnen (n : Naambronnen) (k : Geslachtsnaam) :
   constructor <;> rfl
 
 /-- **Een naam die 1:5 voor onderdeel a niet toestaat, en die ook geen naam van lid 3 is, kan onder a niet.** -/
-theorem art10_25_naamUit15 (n : Naambronnen) (p : Nationaliteiten) (f : Geslachtsnaam → Bool) (k : Geslachtsnaam)
+theorem art10_25_naamUit15 (n : Naambronnen) (p : Nationaliteiten) (na : List Staat) (f : Geslachtsnaam → Bool) (k : Geslachtsnaam)
     (h1 : Naamgeval.erkenningOfVaststelling.keuzeToegestaan n k = false)
-    (h2 : art10_25_lid3_vreemdeNaam p f k = false) : art10_25_naamMag .a n p f k = false := by
+    (h2 : art10_25_lid3_vreemdeNaam p na f k = false) : art10_25_naamMag .a n p na f k = false := by
   simp [art10_25_naamMag, Onderdeel25.naamgeval, h1, h2]
 
-/-- **Lid 3 geeft alleen een extra naam als het kind meer nationaliteiten heeft, waarvan één Nederlands.** -/
-theorem art10_25_lid3_alleenMeer (p : Nationaliteiten) (f : Geslachtsnaam → Bool) (k : Geslachtsnaam) (h : p.staten.length < 2) :
-    art10_25_lid3_vreemdeNaam p f k = false := by
-  simp [art10_25_lid3_vreemdeNaam, show ¬ (2 ≤ p.staten.length) from by omega]
+/-- **Lid 3 geeft alleen een extra naam aan een kind dat Nederlander is en nog een andere nationaliteit heeft, of die na de registratie zal krijgen.** -/
+theorem art10_25_lid3_grenzen : let ja : Geslachtsnaam → Bool := fun _ => true
+    art10_25_lid3_vreemdeNaam { staten := [nederland, "Spanje"] } [] ja ["García"] = true ∧
+    art10_25_lid3_vreemdeNaam { staten := [nederland] } ["Spanje"] ja ["García"] = true ∧
+    art10_25_lid3_vreemdeNaam { staten := [nederland] } [] ja ["García"] = false ∧
+    art10_25_lid3_vreemdeNaam { staten := ["Spanje", "Italië"] } [] ja ["García"] = false ∧
+    art10_25_lid3_vreemdeNaam { staten := [nederland, "Spanje"] } [] (fun _ => false) ["García"] = false := by decide
 
 /-! ## Akten van voor 1990 (art. 10:26) -/
 
@@ -590,23 +667,36 @@ wijziging blijken uit een stuk van een bevoegde autoriteit van het land van zijn
 def art10_26_wijzigt (opgenomen : Datum) (verzoek vreemdeling stuk : Bool) : Bool :=
   verzoek && decide (opgenomen.nr < (⟨1990, 1, 1⟩ : Datum).nr) && (!vreemdeling || stuk)
 
-/-- De vermelding na de wijziging: de naam volgens deze titel (`naamVolgensTitel`), of de oude vermelding als er niet wordt gewijzigd. -/
-@[artikel "10:26"]
-def art10_26_naam (wijzigt : Bool) (naamVolgensTitel vermeld : Geslachtsnaam) : Geslachtsnaam :=
-  if wijzigt then naamVolgensTitel else vermeld
+/-- De geslachtsnaam en de voornamen in een akte. -/
+structure Aktenaam where
+  geslachtsnaam : Geslachtsnaam
+  voornamen : List String
+  deriving DecidableEq, Repr
 
-/-- **Wordt een akte van voor 1990 gewijzigd, dan staat in de vermelding de naam volgens deze titel.** -/
-theorem art10_26_naam_voor1990 (n o : Geslachtsnaam) :
-    art10_26_naam (art10_26_wijzigt ⟨1980, 1, 1⟩ true false false) n o = n := by
-  have h : art10_26_wijzigt ⟨1980, 1, 1⟩ true false false = true := by decide +kernel
-  simp [art10_26_naam, h]
+/-- Een akte met de namen zoals zij is opgemaakt, en de latere vermeldingen. -/
+structure Aktevermelding where
+  akte : Aktenaam
+  latereVermeldingen : List Aktenaam := []
+  deriving DecidableEq, Repr
+
+/-- Art. 10:26, eerste en derde zin: de wijziging, van geslachtsnaam en voornamen, gebeurt "door de plaatsing van een latere vermelding". De akte zelf blijft dus
+zoals zij was. `volgensTitel`: de namen volgens deze titel. -/
+@[artikel "10:26"]
+def art10_26_naWijziging (wijzigt : Bool) (volgensTitel : Aktenaam) (v : Aktevermelding) : Aktevermelding :=
+  if wijzigt then { v with latereVermeldingen := v.latereVermeldingen ++ [volgensTitel] } else v
+
+/-- **Een wijziging komt als latere vermelding bij de akte, met geslachtsnaam en voornamen; de oorspronkelijke tekst verandert nooit.** -/
+theorem art10_26_akteBlijft (w : Bool) (n : Aktenaam) (v : Aktevermelding) : (art10_26_naWijziging w n v).akte = v.akte ∧
+    (art10_26_naWijziging true n v).latereVermeldingen = v.latereVermeldingen ++ [n] ∧ art10_26_naWijziging false n v = v := by
+  cases w <;> simp [art10_26_naWijziging]
 
 /-- **Voor een akte van voor 1990 telt een Nederlander zonder stuk mee, en een vreemdeling met het stuk van zijn autoriteit.** -/
 theorem art10_26_stukOfNl :
-    art10_26_wijzigt ⟨1980, 1, 1⟩ true true true = true ∧ art10_26_wijzigt ⟨1980, 1, 1⟩ true false false = true := by
+    art10_26_wijzigt ⟨1980, 1, 1⟩ true true true = true ∧ art10_26_wijzigt ⟨1980, 1, 1⟩ true false false = true ∧
+      art10_26_wijzigt ⟨1989, 12, 31⟩ true false false = true ∧ art10_26_wijzigt ⟨1980, 1, 1⟩ false false true = false := by
   decide +kernel
 
-/-- **Een akte van na 1990 wordt niet met een latere vermelding gewijzigd.** -/
+/-- **Een akte die op of na 1 januari 1990 is opgenomen, wordt niet volgens art. 10:26 gewijzigd.** -/
 theorem art10_26_na1990 (d : Datum) (h : (⟨1990, 1, 1⟩ : Datum).nr ≤ d.nr) (v vr st : Bool) :
     art10_26_wijzigt d v vr st = false := by
   simp [art10_26_wijzigt, Nat.not_lt.mpr h]
@@ -618,8 +708,6 @@ theorem art10_26_vreemdZonderStuk (d : Datum) (h : d.nr < (⟨1990, 1, 1⟩ : Da
 
 /-! ## Vereist: wat in een andere regeling ligt en hier nog niet in Lean staat -/
 
-vereist RijkswetNederlanderschap art "6" lid 6 voor art10_22_lid2_wijzigt omdat "art. 10:22 lid 2 laat de naam ook wijzigen volgens art. 6 lid 6 van de Rijkswet op het Nederlanderschap; die bepaling staat nog niet in Lean"
-
-vereist WetOpDeRechtsbijstand voor art10_23_lid2_verbeterbaar omdat "art. 10:23 lid 2: het verzoek van een belanghebbende wordt van rechtswege kosteloos behandeld; de Wet op de rechtsbijstand staat in Lean zonder regels en het artikel is niet vastgesteld (geen netwerk, de XML van die wet is niet in de cache)"
+vereist WetOpDeRechtsbijstand voor art10_23_lid2_kosteloos omdat "art. 10:23 lid 2: het verzoek van een belanghebbende wordt van rechtswege kosteloos behandeld; de Wet op de rechtsbijstand staat in Lean zonder regels en het artikel is niet vastgesteld (geen netwerk, de XML van die wet is niet in de cache)"
 
 end Wetgeving.BurgerlijkWetboek

@@ -31,22 +31,22 @@ abbrev Stelsel := String
 /-! ## Voorrang, ambtshalve toepassing en het procesrecht (art. 10:1 t/m 10:4) -/
 
 /-- Art. 10:1: de regels van dit Boek en van andere wetten van internationaal privaatrecht laten de werking van voor Nederland bindende internationale
-en communautaire regelingen onverlet. `aanwijzing`: het recht dat zo'n regeling in dit geval aanwijst, `none` als geen bindende regeling het geval regelt. -/
+en communautaire regelingen onverlet. `bindend`: wat zo'n regeling over dit punt bepaalt (het toepasselijke recht, een vormvereiste, een erkenning), `none`
+als geen bindende regeling het regelt. -/
 @[artikel "10:1"]
-def art10_1_voorrang (aanwijzing : Option Staat) (regelVanDitBoek : Staat) : Staat :=
-  aanwijzing.getD regelVanDitBoek
+def art10_1_voorrang {α : Type} (bindend : Option α) (regelVanDitBoek : α) : α := bindend.getD regelVanDitBoek
 
-/-- **Een bindende regeling die het geval regelt, gaat voor de regel van dit Boek. Zonder zo'n regeling geldt die regel.** -/
-theorem art10_1_voorrang_stelling (a r : Staat) :
-    art10_1_voorrang (some a) r = a ∧ art10_1_voorrang none r = r := by
+/-- **Een bindende regeling die het punt regelt, gaat voor de regel van dit Boek. Zonder zo'n regeling geldt die regel.** -/
+theorem art10_1_voorrang_stelling {α : Type} (b r : α) :
+    art10_1_voorrang (some b) r = b ∧ art10_1_voorrang none r = r := by
   simp [art10_1_voorrang]
 
 /-- Art. 10:2: de regels van internationaal privaatrecht en het door hen aangewezen recht worden ambtshalve toegepast. `_verzoek`: wat een partij
-vraagt, verandert de aanwijzing niet; het is geen invoer van deze regel. -/
+vraagt; dat verandert de aanwijzing niet. Een geldige rechtskeuze is geen verzoek: die werkt via de regel die haar toelaat (art. 10:10). -/
 @[artikel "10:2"]
 def art10_2_ambtshalve (ipr : Staat) (_verzoek : Option Staat) : Staat := ipr
 
-/-- **Wat partijen vragen, verandert niet welk recht geldt. Alleen het internationaal privaatrecht wijst het aan.** -/
+/-- **Wat partijen de rechter vragen, verandert niet welk recht geldt.** -/
 theorem art10_2_verzoekVerandertNiets (ipr : Staat) (v w : Option Staat) :
     art10_2_ambtshalve ipr v = art10_2_ambtshalve ipr w := rfl
 
@@ -65,7 +65,7 @@ theorem art10_3_ongeacht (m m' : Staat) :
 /-- Art. 10:4: indien de vraag welke rechtsgevolgen aan een feit toekomen bij wijze van voorvraag in verband met een andere, aan vreemd recht onderworpen
 vraag moet worden beantwoord, wordt de voorvraag beschouwd als een zelfstandige vraag. `hoofdvraag`: het recht van de andere vraag. Is dat Nederlands, dan is
 die vraag niet aan vreemd recht onderworpen, en zegt het artikel niets over een eigen aanknoping van de voorvraag (`none`). Anders krijgt de voorvraag het
-recht dat haar eigen collisieregel (`eigen`) aanwijst. Welk recht de voorvraag dan volgt, staat niet in het artikel. -/
+recht dat haar eigen collisieregel (`eigen`) aanwijst; welke regel dat is, staat niet in dit artikel. -/
 @[artikel "10:4"]
 def art10_4_voorvraag (hoofdvraag : Staat) (eigen : Staat) : Option Staat :=
   if hoofdvraag = nederland then none else some eigen
@@ -90,26 +90,27 @@ def art10_5_toepassing (aangewezen : Staat) (_terug : Option Staat) : Staat := a
 theorem art10_5_geenRenvoi (s : Staat) (t : Option Staat) : art10_5_toepassing s t = s := rfl
 
 /-- Art. 10:6: vreemd recht wordt niet toegepast, voor zover de toepassing ervan kennelijk onverenigbaar is met de openbare orde. `kennelijkOnverenigbaar`
-is het oordeel van de rechter (invoer). Wat dan wel geldt, zegt de wet niet: dat is `none`. -/
+is het oordeel van de rechter (invoer), per bepaling: "voor zover" laat de rest van het vreemde recht staan. Nederlands recht valt hier niet onder. Wat in de
+plaats komt, zegt de wet niet: dat is `none`. -/
 @[artikel "10:6"]
-def art10_6_openbareOrde (vreemd : Staat) (kennelijkOnverenigbaar : Bool) : Option Staat :=
-  if kennelijkOnverenigbaar then none else some vreemd
+def art10_6_openbareOrde (recht : Staat) (kennelijkOnverenigbaar : Bool) : Option Staat :=
+  if recht != nederland && kennelijkOnverenigbaar then none else some recht
 
-/-- **Vreemd recht valt alleen weg bij het oordeel "kennelijk onverenigbaar". Zonder dat oordeel blijft het gelden.** -/
-theorem art10_6_alleenKennelijk (v : Staat) (k : Bool) :
-    art10_6_openbareOrde v k = none ↔ k = true := by
+/-- **Alleen vreemd recht valt weg, en alleen bij het oordeel "kennelijk onverenigbaar". Nederlands recht blijft altijd gelden.** -/
+theorem art10_6_alleenKennelijk (r : Staat) (k : Bool) :
+    art10_6_openbareOrde r k = none ↔ r ≠ nederland ∧ k = true := by
   cases k <;> simp [art10_6_openbareOrde]
 
 /-! ## Bijzonder dwingend recht (art. 10:7) -/
 
 /-- Art. 10:7 lid 1: een bepaling van bijzonder dwingend recht is een bepaling aan de inachtneming waarvan een staat zo veel belang hecht voor de
-handhaving van zijn openbare belangen (zijn politieke, sociale of economische organisatie), dat zij moet worden toegepast op elk geval dat onder haar
+handhaving van zijn openbare belangen ("zoals" zijn politieke, sociale of economische organisatie), dat zij moet worden toegepast op elk geval dat onder haar
 werkingssfeer valt, ongeacht welk recht overigens van toepassing is. -/
 @[artikel "10:7" 1]
 structure BijzonderDwingend where
   /-- De staat waarvan de bepaling is. -/
   staat : Staat
-  /-- Invoer (ADR 0003): de staat hecht zo veel belang aan de bepaling. -/
+  /-- Invoer (ADR 0003): de staat hecht zo veel belang aan de bepaling voor de handhaving van zijn openbare belangen. -/
   zoVeelBelang : Bool
   /-- Het geval valt onder de werkingssfeer van de bepaling. -/
   inWerkingssfeer : Bool
@@ -119,28 +120,41 @@ structure BijzonderDwingend where
 @[artikel "10:7" 1]
 def BijzonderDwingend.geldt (b : BijzonderDwingend) : Bool := b.zoVeelBelang && b.inWerkingssfeer
 
-/-- Art. 10:7 lid 2: is Nederlands bijzonder dwingend recht toepasselijk, dan blijft de toepassing van het recht waarnaar de verwijzingsregel verwijst
-achterwege, voor zover dat bijzonder dwingend recht het regelt. `true`: het verwezen recht blijft achterwege. -/
+/-- Art. 10:7 lid 2: is Nederlands bijzonder dwingend recht toepasselijk, dan blijft het recht waarnaar de verwijzingsregel verwijst achterwege, "voor
+zover". `regeltDitPunt`: de Nederlandse bepaling regelt het punt waar het om gaat; voor de andere punten blijft het verwezen recht gelden. -/
 @[artikel "10:7" 2]
-def art10_7_lid2_verwezenAchterwege (b : BijzonderDwingend) : Bool :=
-  b.staat == nederland && b.geldt
+def art10_7_lid2_verwezenAchterwege (b : BijzonderDwingend) (regeltDitPunt : Bool) : Bool :=
+  b.staat == nederland && b.geldt && regeltDitPunt
 
-/-- Art. 10:7 lid 3: bij de toepassing van het recht waarnaar een verwijzingsregel verwijst, kan gevolg worden toegekend aan bepalingen van bijzonder
-dwingend recht van een vreemde staat waarmee het geval nauw is verbonden. `nauwVerbonden` is invoer; `afweging` is het oordeel over aard, strekking en
-gevolgen. -/
+/-- Art. 10:7 lid 3, tweede zin: waarmee de rechter rekening houdt als hij beslist of een vreemde bepaling gevolg krijgt, en wat hij beslist. -/
 @[artikel "10:7" 3]
-def art10_7_lid3_vreemdGevolg (b : BijzonderDwingend) (nauwVerbonden afweging : Bool) : Bool :=
-  b.staat != nederland && b.geldt && nauwVerbonden && afweging
+structure Afweging where
+  /-- Hij hield rekening met de aard en strekking van de bepaling. -/
+  aardEnStrekking : Bool
+  /-- Hij hield rekening met de gevolgen van toepassen en van niet toepassen. -/
+  gevolgenVanBeide : Bool
+  /-- Zijn beslissing: de bepaling krijgt gevolg. "Kan": hij is er niet toe verplicht. -/
+  gevolgToekennen : Bool
+  deriving DecidableEq, Repr
 
-/-- **Alleen Nederlands bijzonder dwingend recht dat geldt, verdringt het verwezen recht. Een vreemde bepaling doet dat nooit.** -/
-theorem art10_7_nlVerdringt (b : BijzonderDwingend) :
-    art10_7_lid2_verwezenAchterwege b = true ↔ b.staat = nederland ∧ b.geldt = true := by
+/-- Art. 10:7 lid 3: bij de toepassing van het verwezen recht kan gevolg worden toegekend aan bijzonder dwingend recht van een vreemde staat waarmee het
+geval nauw is verbonden (`nauwVerbonden`, invoer), na de afweging van de tweede zin. -/
+@[artikel "10:7" 3]
+def art10_7_lid3_vreemdGevolg (b : BijzonderDwingend) (nauwVerbonden : Bool) (a : Afweging) : Bool :=
+  b.staat != nederland && b.geldt && nauwVerbonden && a.aardEnStrekking && a.gevolgenVanBeide && a.gevolgToekennen
+
+/-- **Alleen Nederlands bijzonder dwingend recht sluit het verwezen recht volgens lid 2 uit, en alleen op de punten die het regelt.** Een vreemde bepaling kan
+hooguit via lid 3 gevolg krijgen. -/
+theorem art10_7_nlVerdringt (b : BijzonderDwingend) (punt : Bool) :
+    art10_7_lid2_verwezenAchterwege b punt = true ↔ (b.staat = nederland ∧ b.geldt = true) ∧ punt = true := by
   simp [art10_7_lid2_verwezenAchterwege]
 
-/-- **Zonder nauwe band, of zonder oordeel over aard en gevolgen, krijgt een vreemde bepaling geen gevolg.** -/
-theorem art10_7_lid3_nauwEnOordeel (b : BijzonderDwingend) :
-    art10_7_lid3_vreemdGevolg b false true = false ∧ art10_7_lid3_vreemdGevolg b true false = false := by
-  simp [art10_7_lid3_vreemdGevolg]
+/-- **Een vreemde bepaling krijgt alleen gevolg bij een nauwe band en na een afweging van aard, strekking en beide soorten gevolgen.** -/
+theorem art10_7_lid3_nauwEnOordeel : let b : BijzonderDwingend := ⟨"België", true, true⟩
+    art10_7_lid3_vreemdGevolg b true ⟨true, true, true⟩ = true ∧ art10_7_lid3_vreemdGevolg b false ⟨true, true, true⟩ = false ∧
+    art10_7_lid3_vreemdGevolg b true ⟨false, true, true⟩ = false ∧ art10_7_lid3_vreemdGevolg b true ⟨true, false, true⟩ = false ∧
+    art10_7_lid3_vreemdGevolg b true ⟨true, true, false⟩ = false ∧
+    art10_7_lid3_vreemdGevolg { b with inWerkingssfeer := false } true ⟨true, true, true⟩ = false := by decide
 
 /-- **Een bepaling geldt alleen als zij zo veel belang heeft en het geval in haar werkingssfeer valt: beide.** -/
 theorem art10_7_lid1_beideNodig (b : BijzonderDwingend) :
@@ -148,8 +162,8 @@ theorem art10_7_lid1_beideNodig (b : BijzonderDwingend) :
   simp [BijzonderDwingend.geldt]
 
 /-- **Een Nederlandse bepaling krijgt via lid 3 geen gevolg; dat is lid 2.** -/
-theorem art10_7_lid3_nietNederlands (b : BijzonderDwingend) (h : b.staat = nederland) :
-    art10_7_lid3_vreemdGevolg b true true = false := by
+theorem art10_7_lid3_nietNederlands (b : BijzonderDwingend) (n : Bool) (a : Afweging) (h : b.staat = nederland) :
+    art10_7_lid3_vreemdGevolg b n a = false := by
   simp [art10_7_lid3_vreemdGevolg, h]
 
 /-! ## Rechtskeuze (art. 10:10) -/
@@ -190,62 +204,69 @@ theorem art10_10_duidelijkVolstaat (k : Rechtskeuze) (h : k.anderszinsDuidelijk 
 
 /-! ## Ontsnappingsclausule (art. 10:8) -/
 
-/-- Art. 10:8 lid 1: het recht dat is aangewezen door een wettelijke regel die op een veronderstelde nauwe band berust, blijft bij uitzondering buiten
-toepassing, als die band kennelijk slechts in zeer geringe mate bestaat en een ander recht een veel nauwere band heeft. Beide oordelen zijn invoer. -/
+/-- Art. 10:8 lid 1, eerste zin: het recht dat is aangewezen door een wettelijke regel "die berust op een veronderstelde nauwe band met dat recht"
+(`berustOpBand`), blijft bij uitzondering buiten toepassing als, gelet op alle omstandigheden, kennelijk die band slechts in zeer geringe mate bestaat en met
+een ander recht een veel nauwere band bestaat. Die twee oordelen zijn invoer. -/
 @[artikel "10:8" 1]
-def art10_8_lid1_ontsnapt (zeerGeringeBand veelNauwereAnder : Bool) : Bool :=
-  zeerGeringeBand && veelNauwereAnder
+def art10_8_lid1_ontsnapt (berustOpBand zeerGeringeBand veelNauwereAnder : Bool) : Bool :=
+  berustOpBand && zeerGeringeBand && veelNauwereAnder
 
 /-- Art. 10:8 lid 2: lid 1 is niet van toepassing in geval van een geldige rechtskeuze van partijen. -/
 @[artikel "10:8" 2]
 def art10_8_lid2_ontsnapt (k : Rechtskeuze) (ontsnapt : Bool) : Bool :=
   ontsnapt && !k.geldig
 
-/-- Het recht dat na art. 10:8 geldt: het andere recht als het aangewezen recht ontsnapt, anders het aangewezen recht. -/
-def art10_8_uitkomst (aangewezen ander : Staat) (k : Rechtskeuze) (zeerGeringeBand veelNauwereAnder : Bool) : Staat :=
-  if art10_8_lid2_ontsnapt k (art10_8_lid1_ontsnapt zeerGeringeBand veelNauwereAnder) then ander else aangewezen
+/-- Art. 10:8 lid 1, tweede zin, en lid 2: het recht dat dan geldt: "dat andere recht" als het aangewezen recht buiten toepassing blijft, anders het
+aangewezen recht. -/
+@[artikel "10:8" 1, artikel "10:8" 2]
+def art10_8_uitkomst (aangewezen ander : Staat) (k : Rechtskeuze) (berustOpBand zeerGeringeBand veelNauwereAnder : Bool) : Staat :=
+  if art10_8_lid2_ontsnapt k (art10_8_lid1_ontsnapt berustOpBand zeerGeringeBand veelNauwereAnder) then ander else aangewezen
 
-/-- **Een geldige rechtskeuze ontsnapt niet, ook niet als de band van het aangewezen recht zeer gering is.** -/
-theorem art10_8_geldigeKeuzeBlijft (aangewezen ander : Staat) (k : Rechtskeuze) (z v : Bool) (hk : k.geldig = true) :
-    art10_8_uitkomst aangewezen ander k z v = aangewezen := by
+/-- **Een geldige rechtskeuze houdt stand, ook als de band met het gekozen recht zeer gering is.** -/
+theorem art10_8_geldigeKeuzeBlijft (aangewezen ander : Staat) (k : Rechtskeuze) (b z v : Bool) (hk : k.geldig = true) :
+    art10_8_uitkomst aangewezen ander k b z v = aangewezen := by
   simp [art10_8_uitkomst, art10_8_lid2_ontsnapt, hk]
 
-/-- **Zonder geldige rechtskeuze ontsnapt het aangewezen recht wel, als beide oordelen er liggen.** -/
+/-- **Zonder geldige rechtskeuze geldt het andere recht, als de regel op een nauwe band berust en beide oordelen er liggen.** -/
 theorem art10_8_zonderKeuzeOntsnapt (aangewezen ander : Staat) (k : Rechtskeuze) (hk : k.geldig = false) :
-    art10_8_uitkomst aangewezen ander k true true = ander := by
+    art10_8_uitkomst aangewezen ander k true true true = ander := by
   simp [art10_8_uitkomst, art10_8_lid2_ontsnapt, art10_8_lid1_ontsnapt, hk]
 
-/-- **Het aangewezen recht ontsnapt alleen als de band zeer gering is én een ander recht veel nauwer.** -/
-theorem art10_8_lid1_beideNodig (z v : Bool) : art10_8_lid1_ontsnapt z v = true ↔ z = true ∧ v = true := by
+/-- **Alle drie de voorwaarden zijn nodig: ook een regel die niet op een nauwe band berust, houdt stand.** -/
+theorem art10_8_lid1_alleNodig (b z v : Bool) : art10_8_lid1_ontsnapt b z v = true ↔ (b = true ∧ z = true) ∧ v = true := by
   simp [art10_8_lid1_ontsnapt]
 
 /-! ## Gerechtvaardigd vertrouwen (art. 10:9) -/
 
-/-- Art. 10:9: aan een feit dat in het buitenland rechtsgevolgen heeft naar het internationaal privaatrecht van die staat, kunnen in Nederland ook dezelfde
-rechtsgevolgen worden toegekend, ook in afwijking van het Nederlandse IPR, voor zover de niet-toekenning een onaanvaardbare schending zou zijn van het
-gerechtvaardigd vertrouwen of van de rechtszekerheid. `volgensVreemdIPR`: het recht dat het vreemde IPR aanwijst, geeft dat gevolg; dat is een besluit dat
-in Lean niet staat, dus invoer. `onaanvaardbareSchending`: het oordeel. -/
+/-- Art. 10:9: heeft een feit rechtsgevolgen naar het recht dat toepasselijk is volgens het internationaal privaatrecht van een betrokken vreemde staat, dan
+kunnen in Nederland dezelfde gevolgen worden toegekend, ook in afwijking van het recht dat het Nederlandse internationaal privaatrecht aanwijst, voor zover
+niet-toekenning een onaanvaardbare schending zou zijn van het bij partijen levende gerechtvaardigde vertrouwen of van de rechtszekerheid.
+`betrokken`: die vreemde staat is bij het geval betrokken. `gevolgViaVreemdIPR`: het recht dat het IPR van die staat aanwijst, geeft het gevolg. De twee
+schendingen zijn oordelen (invoer). Uitkomst: de rechter kan het gevolg toekennen. -/
 @[artikel "10:9"]
-def art10_9_gevolg (volgensVreemdIPR onaanvaardbareSchending : Bool) : Bool :=
-  volgensVreemdIPR && onaanvaardbareSchending
+def art10_9_kanToekennen (betrokken gevolgViaVreemdIPR schendtVertrouwen schendtRechtszekerheid : Bool) : Bool :=
+  betrokken && gevolgViaVreemdIPR && (schendtVertrouwen || schendtRechtszekerheid)
 
-/-- **Zonder onaanvaardbare schending krijgt het gevolg niet, ook niet als het vreemde recht het geeft.** -/
-theorem art10_9_zonderSchending (v : Bool) : art10_9_gevolg v false = false := by
-  simp [art10_9_gevolg]
-
-/-- **Een schending zonder vreemd gevolg is niet genoeg: er moet ook iets zijn om toe te kennen.** -/
-theorem art10_9_zonderVreemdGevolg (s : Bool) : art10_9_gevolg false s = false := by
-  simp [art10_9_gevolg]
+/-- **Eén van beide schendingen is genoeg, maar zonder schending, zonder gevolg volgens het vreemde IPR of zonder betrokken staat helpt dit artikel niet.** Het
+gevolg kan dan nog wel uit het gewone Nederlandse IPR volgen. -/
+theorem art10_9_grenzen : art10_9_kanToekennen true true true false = true ∧ art10_9_kanToekennen true true false true = true ∧
+    art10_9_kanToekennen true true false false = false ∧ art10_9_kanToekennen true false true true = false ∧
+    art10_9_kanToekennen false true true true = false := by decide
 
 /-! ## Nationaliteit, nationaal recht en staatlozen (art. 10:11, 10:15 en 10:16) -/
 
 /-- De nationaliteiten van een persoon, en waar hij gewoon verblijft. `nauwstVerbonden`: invoer, van zijn nationaliteiten de staat waarmee hij alle
-omstandigheden in aanmerking genomen het nauwst is verbonden. Die is alleen nodig bij meer dan één nationaliteit; `none` betekent dat het niet is gevonden. -/
+omstandigheden in aanmerking genomen het nauwst is verbonden. Die is alleen nodig bij meer dan één nationaliteit; `none` betekent dat het niet is gevonden. Een staat waarvan hij de
+nationaliteit niet heeft, telt niet. -/
 structure Nationaliteiten where
   staten : List Staat
   verblijfplaats : Option Staat := none
   nauwstVerbonden : Option Staat := none
   deriving DecidableEq, Repr
+
+/-- De staat van zijn nationaliteit waarmee hij het nauwst is verbonden (art. 10:11 lid 1, derde zin): alleen een van zijn eigen staten. -/
+@[artikel "10:11" 1]
+def Nationaliteiten.nauwsteEigen (p : Nationaliteiten) : Option Staat := p.nauwstVerbonden.filter (p.staten.contains ·)
 
 /-- Art. 10:11 lid 1: of een natuurlijke persoon minderjarig is en in hoeverre hij bekwaam is, wordt bepaald door zijn nationale recht. Heeft hij meer
 nationaliteiten en verblijft hij gewoon in één van die staten, dan geldt het recht van die staat. Verblijft hij in geen van die staten, dan het recht van
@@ -257,8 +278,8 @@ def Nationaliteiten.nationaalRecht (p : Nationaliteiten) : Option Staat :=
   | [s] => some s
   | _ :: _ :: _ =>
     match p.verblijfplaats with
-    | some v => if v ∈ p.staten then some v else p.nauwstVerbonden
-    | none => p.nauwstVerbonden
+    | some v => if v ∈ p.staten then some v else p.nauwsteEigen
+    | none => p.nauwsteEigen
 
 /-- **Met een gewone verblijfplaats in één van zijn staten, telt de nauwste band niet.** Het nationale recht is dan het recht van die verblijfsstaat, wat de
 invoer over de nauwste band ook zegt. -/
@@ -274,47 +295,71 @@ theorem art10_11_lid1_verblijfWint (p : Nationaliteiten) (v : Staat) (x : Option
     simp [Nationaliteiten.nationaalRecht]
   · simp [Nationaliteiten.nationaalRecht, hin]
 
+/-- **Zonder verblijf in een eigen staat telt de nauwste band, maar alleen met een staat waarvan hij de nationaliteit heeft.** -/
+theorem art10_11_lid1_nauwsteEigen :
+    Nationaliteiten.nationaalRecht { staten := ["A", "B"], verblijfplaats := some "C", nauwstVerbonden := some "B" } = some "B" ∧
+    Nationaliteiten.nationaalRecht { staten := ["A", "B"], verblijfplaats := some "C", nauwstVerbonden := some "C" } = none ∧
+    Nationaliteiten.nationaalRecht { staten := ["A", "B"], nauwstVerbonden := some "A" } = some "A" ∧
+    Nationaliteiten.nationaalRecht { staten := ["A"], verblijfplaats := some "C", nauwstVerbonden := some "C" } = some "A" := by decide
+
 /-- Art. 10:11 lid 2: voor een meerzijdige rechtshandeling buiten Rome I is art. 13 van die verordening van overeenkomstige toepassing op het beroep van een
-natuurlijke persoon op zijn handelingsonbekwaamheid of handelingsonbevoegdheid. `meerzijdigBuitenRomeI` en `natuurlijkPersoon`: invoer, de feiten die de
+natuurlijke persoon "die partij is bij die rechtshandeling" op zijn handelingsonbekwaamheid of handelingsonbevoegdheid. `meerzijdig`, `binnenRomeI`,
+`natuurlijkPersoon` en `partij`: invoer, de feiten die de
 reikwijdte van lid 2 bepalen. `toegelaten`: invoer, `true` als het beroep volgens art. 13 Rome I is toegelaten. De voorwaarden staan in art. 13 van die
 verordening zelf, niet hier; deze regel rekent er niet mee (zie het `vereist` hieronder). Buiten de reikwijdte zegt lid 2 niets (`none`). -/
 @[artikel "10:11" 2]
-def art10_11_lid2_beroep (meerzijdigBuitenRomeI natuurlijkPersoon toegelaten : Bool) : Option Bool :=
-  if meerzijdigBuitenRomeI && natuurlijkPersoon then some toegelaten else none
+def art10_11_lid2_beroep (meerzijdig binnenRomeI natuurlijkPersoon partij toegelaten : Bool) : Option Bool :=
+  if meerzijdig && !binnenRomeI && natuurlijkPersoon && partij then some toegelaten else none
 
 vereist VerordeningRomeI art "13" voor art10_11_lid2_beroep omdat "art. 10:11 lid 2 verwijst naar art. 13 van Rome I voor het beroep op handelingsonbekwaamheid buiten die verordening"
 
-/-- **Is de handeling niet meerzijdig of valt zij binnen Rome I, dan zegt lid 2 niets over het beroep.** -/
-theorem art10_11_lid2_buitenMeerzijdig (natuurlijk toegelaten : Bool) : art10_11_lid2_beroep false natuurlijk toegelaten = none := by
-  simp [art10_11_lid2_beroep]
+/-- **Lid 2 geldt alleen voor een meerzijdige handeling buiten Rome I, en voor een natuurlijke persoon die er partij bij is. Dan beslist art. 13 Rome I, zowel
+voor als tegen hem.** -/
+theorem art10_11_lid2_reikwijdte (t : Bool) : art10_11_lid2_beroep true false true true t = some t ∧ art10_11_lid2_beroep false false true true t = none ∧
+    art10_11_lid2_beroep true true true true t = none ∧ art10_11_lid2_beroep true false false true t = none ∧
+    art10_11_lid2_beroep true false true false t = none := by cases t <;> decide
 
-/-- **Gaat het om een partij die geen natuurlijke persoon is, dan zegt lid 2 niets over het beroep.** -/
-theorem art10_11_lid2_nietNatuurlijk (buiten toegelaten : Bool) : art10_11_lid2_beroep buiten false toegelaten = none := by
-  simp [art10_11_lid2_beroep]
+/-- Hoe iemand aan het recht van de staat is gekomen (art. 10:15). -/
+inductive Persoonsaanknoping where
+  /-- Zijn nationale recht is van toepassing (lid 1). -/
+  | nationaliteit
+  /-- Het recht van zijn gewone verblijfplaats is van toepassing (lid 2). -/
+  | gewoneVerblijfplaats
+  deriving DecidableEq, Repr
 
-/-- **Binnen de reikwijdte volgt het beroep de uitkomst van art. 13 Rome I, en niets anders.** -/
-theorem art10_11_lid2_volgtRomeI (toegelaten : Bool) : art10_11_lid2_beroep true true toegelaten = some toegelaten := by
-  simp [art10_11_lid2_beroep]
+/-- Waarvoor de rechtsstelsels van een staat met meer stelsels verschillen (art. 10:15). -/
+inductive Stelselverschil where
+  /-- Voor "verschillende categorieën personen". -/
+  | personen
+  /-- "in verschillende gebiedsdelen". -/
+  | gebiedsdelen
+  deriving DecidableEq, Repr
 
-/-- Art. 10:15 lid 1 en 2: heeft de staat wier recht geldt (het nationale recht, of het recht van de gewone verblijfplaats) meer rechtsstelsels voor
-verschillende categorieën personen of gebieden, dan bepalen de regels van díe staat welk stelsel geldt. `meerdere` is invoer over het bestaan van die
-stelsels; `regels` is het stelsel dat die regels aanwijzen. Wijzen zij niets aan, dan geldt het stelsel waarmee de persoon het nauwst is verbonden
-(lid 3, `nauwst`). Bij één stelsel is er niets te kiezen (`none`). -/
+/-- Art. 10:15 lid 1 en 2: bij het nationale recht gaat het om beide verschillen, bij het recht van de gewone verblijfplaats noemt lid 2 alleen verschillende
+categorieën personen. -/
+@[artikel "10:15" 1, artikel "10:15" 2]
+def art10_15_geldt : Persoonsaanknoping → Stelselverschil → Bool
+  | .nationaliteit, _ => true
+  | .gewoneVerblijfplaats, v => v == .personen
+
+/-- Art. 10:15: heeft de staat twee of meer rechtsstelsels, dan bepalen de regels van díe staat welk stelsel geldt. `verschil`: waarin zij verschillen; `none`: er
+is maar één stelsel. `regels`: het stelsel dat de regels van die staat aanwijzen. Ontbreken zij of leiden zij niet tot een stelsel, dan geldt het stelsel waarmee
+de persoon het nauwst is verbonden (lid 3, `nauwst`). `none`: het artikel zegt niets. -/
 @[artikel "10:15" 1, artikel "10:15" 2, artikel "10:15" 3]
-def art10_15_stelsel (meerdere : Bool) (regels : Option Stelsel) (nauwst : Stelsel) : Option Stelsel :=
-  if meerdere then some (regels.getD nauwst) else none
+def art10_15_stelsel (aanknoping : Persoonsaanknoping) (verschil : Option Stelselverschil) (regels : Option Stelsel) (nauwst : Stelsel) : Option Stelsel :=
+  if verschil.any (art10_15_geldt aanknoping) then some (regels.getD nauwst) else none
 
-/-- **Wijzen de regels van de staat een stelsel aan, dan gaat dat voor op de nauwste band.** -/
-theorem art10_15_regelsGaanVoor (r n : Stelsel) : art10_15_stelsel true (some r) n = some r := by
-  simp [art10_15_stelsel]
+/-- **De regels van de staat zelf gaan voor op de nauwste band; die telt pas als zij geen stelsel aanwijzen.** -/
+theorem art10_15_regelsGaanVoor (r n : Stelsel) (v : Stelselverschil) : art10_15_stelsel .nationaliteit (some v) (some r) n = some r ∧
+    art10_15_stelsel .nationaliteit (some v) none n = some n := by
+  simp [art10_15_stelsel, art10_15_geldt]
 
-/-- **Wijzen de regels niets aan, dan geldt het stelsel waarmee de persoon het nauwst is verbonden.** -/
-theorem art10_15_vangnet (n : Stelsel) : art10_15_stelsel true none n = some n := by
-  simp [art10_15_stelsel]
-
-/-- **Heeft de staat maar één stelsel, dan speelt art. 10:15 geen rol.** -/
-theorem art10_15_eenStelsel (r : Option Stelsel) (n : Stelsel) : art10_15_stelsel false r n = none := by
-  simp [art10_15_stelsel]
+/-- **Bij de gewone verblijfplaats geldt het artikel niet voor stelsels per gebied: de verblijfplaats wijst het gebied zelf al aan.** Bij één stelsel speelt het
+nooit een rol. -/
+theorem art10_15_lid2_alleenPersonen (a : Persoonsaanknoping) (r : Option Stelsel) (n : Stelsel) :
+    art10_15_stelsel .gewoneVerblijfplaats (some .gebiedsdelen) r n = none ∧
+    art10_15_stelsel .gewoneVerblijfplaats (some .personen) r n = some (r.getD n) ∧ art10_15_stelsel a none r n = none := by
+  simp [art10_15_stelsel, art10_15_geldt]
 
 /-- Art. 10:16 lid 1: is iemand staatloos, of kan zijn nationaliteit niet worden vastgesteld (`nietVastgesteld`, invoer), dan geldt als zijn nationale recht
 het recht van de staat waar hij zijn gewone verblijfplaats heeft. -/
@@ -327,6 +372,10 @@ theorem art10_16_staatloosVerblijf (p : Nationaliteiten) (n : Bool) (h : p.state
     art10_16_nationaalRecht p n = p.verblijfplaats := by
   simp [art10_16_nationaalRecht, h]
 
+/-- **Ook als zijn nationaliteit niet kan worden vastgesteld, telt de gewone verblijfplaats, wat er ook over zijn nationaliteiten wordt beweerd.** -/
+theorem art10_16_nietVastgesteld (p : Nationaliteiten) : art10_16_nationaalRecht p true = p.verblijfplaats := by
+  simp [art10_16_nationaalRecht]
+
 /-- **Heeft iemand een vastgestelde nationaliteit, dan geldt art. 10:11 en niet art. 10:16.** -/
 theorem art10_16_nationaliteitBlijftGelden (p : Nationaliteiten) (h : p.staten ≠ []) :
     art10_16_nationaalRecht p false = p.nationaalRecht := by
@@ -334,24 +383,49 @@ theorem art10_16_nationaliteitBlijftGelden (p : Nationaliteiten) (h : p.staten �
 
 /-! ## Eerder verkregen rechten (art. 10:16 lid 2 en 10:17 lid 2) -/
 
-/-- Een recht dat uit de persoonlijke staat voortvloeit. `verkregen`: de persoon heeft het verkregen voordat hij onder de huidige aanknoping viel.
-`nieuwRecht`: het recht dat nu geldt, kent het toe. -/
+/-- Een recht waarop iemand zich beroept. -/
 structure PersoonlijkRecht where
-  verkregen : Bool
-  nieuwRecht : Bool
+  /-- Hij heeft het "vroeger" verkregen: voordat de aanknoping van lid 1 voor hem gold. -/
+  vroegerVerkregen : Bool
+  /-- Het vloeit voort uit de persoonlijke staat, bijvoorbeeld uit het huwelijk. -/
+  uitPersoonlijkeStaat : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 10:16 lid 2 en art. 10:17 lid 2: de rechten welke iemand vroeger heeft verkregen en welke uit de persoonlijke staat voortvloeien, in het bijzonder
-de rechten voortvloeiende uit het huwelijk, worden geëerbiedigd. -/
+/-- Art. 10:16 lid 2 en art. 10:17 lid 2: de rechten die "deze persoon" of "deze vreemdeling" vroeger heeft verkregen én die uit de persoonlijke staat
+voortvloeien, worden geëerbiedigd. `valtOnderLid1`: hij is de persoon van lid 1 (staatloos of zonder vast te stellen nationaliteit, of een vreemdeling met
+zo'n status). Over andere rechten zegt dit lid niets. -/
 @[artikel "10:16" 2, artikel "10:17" 2]
-def PersoonlijkRecht.eerbiedigd (r : PersoonlijkRecht) : Bool := r.verkregen || r.nieuwRecht
+def PersoonlijkRecht.eerbiedigd (valtOnderLid1 : Bool) (r : PersoonlijkRecht) : Bool :=
+  valtOnderLid1 && r.vroegerVerkregen && r.uitPersoonlijkeStaat
 
-/-- **Een eerder verkregen recht blijft, ook als het recht dat nu geldt het niet kent.** -/
-theorem persoonlijkRecht_blijft (r : PersoonlijkRecht) (h : r.verkregen = true) (n : r.nieuwRecht = false) :
-    r.eerbiedigd = true := by
-  simp [PersoonlijkRecht.eerbiedigd, h, n]
+/-- **Alleen een vroeger verkregen recht uit de persoonlijke staat wordt geëerbiedigd, en alleen voor wie onder lid 1 valt.** -/
+theorem persoonlijkRecht_grenzen : PersoonlijkRecht.eerbiedigd true ⟨true, true⟩ = true ∧ PersoonlijkRecht.eerbiedigd true ⟨false, true⟩ = false ∧
+    PersoonlijkRecht.eerbiedigd true ⟨true, false⟩ = false ∧ PersoonlijkRecht.eerbiedigd false ⟨true, true⟩ = false := by decide
 
 /-! ## Vorm van een rechtshandeling (art. 10:12) -/
+
+/-- Iemand die een rechtshandeling verricht, zelf of door een vertegenwoordiger. Alles op het tijdstip van de handeling. -/
+structure Handelende where
+  /-- De staat waar hij zich bevindt. -/
+  bevindtZich : Staat
+  /-- De staat van zijn gewone verblijfplaats. -/
+  gewoon : Staat
+  /-- Zijn vertegenwoordiger: waar die zich bevindt, en waar die zijn gewone verblijfplaats heeft. -/
+  vertegenwoordiger : Option (Staat × Staat) := none
+  deriving DecidableEq, Repr
+
+/-- Art. 10:12 lid 3: handelt een vertegenwoordiger, dan telt voor lid 1 en 2 niet de staat van de vertegenwoordigde, maar "de staat waar de
+vertegenwoordiger zich ten tijde van het verrichten van de rechtshandeling bevindt, of waar deze op dat tijdstip zijn gewone verblijfplaats heeft". Uitkomst: de
+staten die voor hem tellen; `verblijf`: ook de gewone verblijfplaats van wie zelf handelt telt mee (lid 2). -/
+@[artikel "10:12" 2, artikel "10:12" 3]
+def Handelende.staten (h : Handelende) (verblijf : Bool) : List Staat :=
+  match h.vertegenwoordiger with
+  | some (ter, gewoon) => [ter, gewoon]
+  | none => if verblijf then [h.bevindtZich, h.gewoon] else [h.bevindtZich]
+
+/-- Waar degene die feitelijk handelt zich bevindt: de vertegenwoordiger (lid 3), of anders hijzelf. -/
+@[artikel "10:12" 3]
+def Handelende.plaats (h : Handelende) : Staat := (h.vertegenwoordiger.map (·.1)).getD h.bevindtZich
 
 /-- De feiten waarmee de vorm van een rechtshandeling wordt getoetst. `voldoetAan r`: de handeling voldoet aan de vormvereisten van het recht van staat `r`.
 Dat is invoer: het recht van die staat staat niet in Lean. -/
@@ -359,70 +433,53 @@ structure Vormfeiten where
   voldoetAan : Staat → Bool
   /-- Het recht dat op de rechtshandeling zelf van toepassing is. -/
   rechtshandeling : Staat
-  /-- De staten waar de handeling is verricht; bij een vertegenwoordiger ook de staat van zijn gewone verblijfplaats (lid 3). -/
-  verricht : List Staat
-  /-- De staten waar de personen zich bevinden, bij een handeling tussen personen in verschillende staten (lid 2). -/
-  partijStaten : List Staat
-  /-- De staten waar een van de personen gewoon verblijft (lid 2). -/
-  verblijfStaten : List Staat
+  /-- De staat waar de handeling is verricht. -/
+  verricht : Staat
+  /-- Wie haar verrichten: één persoon bij een eenzijdige handeling, anders de partijen. -/
+  handelenden : List Handelende
 
-/-- Art. 10:12 lid 1: een rechtshandeling is wat de vorm betreft geldig, indien zij voldoet aan de vormvereisten van het recht dat op de rechtshandeling zelf
-van toepassing is, of van het recht van de staat waar zij is verricht. -/
-@[artikel "10:12" 1]
+/-- Art. 10:12 lid 1, met lid 3: een rechtshandeling is in vorm geldig als zij voldoet aan het recht dat op de handeling zelf van toepassing is, of aan het
+recht van de staat waar zij is verricht. Handelt een vertegenwoordiger, dan zijn dat de staten van lid 3. -/
+@[artikel "10:12" 1, artikel "10:12" 3]
 def art10_12_lid1 (f : Vormfeiten) : Bool :=
-  f.voldoetAan f.rechtshandeling || f.verricht.any f.voldoetAan
+  let vertegenwoordigers := f.handelenden.filter (·.vertegenwoordiger.isSome)
+  f.voldoetAan f.rechtshandeling ||
+    (if vertegenwoordigers.isEmpty then f.voldoetAan f.verricht else vertegenwoordigers.any fun h => (h.staten false).any f.voldoetAan)
 
-/-- Bevinden de personen zich in verschillende staten? Dat volgt uit de staten waar zij zich bevinden (`partijStaten`): twee daarvan verschillen. Dat is een
-feit uit de lijst, geen invoer. -/
+/-- Of de handeling is verricht tussen personen die zich in verschillende staten bevinden. Bij een vertegenwoordiger telt waar die is. -/
+@[artikel "10:12" 2, artikel "10:12" 3]
 def Vormfeiten.verschillendeStaten (f : Vormfeiten) : Bool :=
-  f.partijStaten.any fun a => f.partijStaten.any fun b => a != b
+  f.handelenden.any fun a => f.handelenden.any fun b => a.plaats != b.plaats
 
-/-- Art. 10:12 lid 2: een rechtshandeling tussen personen die zich in verschillende staten bevinden, is wat de vorm betreft geldig, indien zij voldoet aan het
-recht dat op de rechtshandeling zelf van toepassing is, of aan het recht van een van die staten, of aan het recht van de staat waar een van die personen
-zijn gewone verblijfplaats heeft. Bevinden de personen zich in dezelfde staat, dan geeft lid 2 geen geldigheid (`false`); lid 1 blijft dan gelden. -/
-@[artikel "10:12" 2]
+/-- Art. 10:12 lid 2, met lid 3: een rechtshandeling tussen personen in verschillende staten is in vorm geldig als zij voldoet aan het recht dat op de handeling
+zelf van toepassing is, of aan het recht van een van die staten, of aan dat van de staat waar een van hen zijn gewone verblijfplaats heeft. Zijn zij in dezelfde
+staat, dan geeft lid 2 niets (`false`) en geldt alleen lid 1. -/
+@[artikel "10:12" 2, artikel "10:12" 3]
 def art10_12_lid2 (f : Vormfeiten) : Bool :=
-  f.verschillendeStaten && (f.voldoetAan f.rechtshandeling || f.partijStaten.any f.voldoetAan || f.verblijfStaten.any f.voldoetAan)
+  f.verschillendeStaten && (f.voldoetAan f.rechtshandeling || f.handelenden.any fun h => (h.staten true).any f.voldoetAan)
 
-/-- Art. 10:12 lid 3: is de rechtshandeling verricht door een vertegenwoordiger, dan is de staat als bedoeld in lid 1 en 2 de staat waar hij zich ten tijde van
-het verrichten bevindt, of waar hij op dat tijdstip zijn gewone verblijfplaats heeft. -/
-@[artikel "10:12" 3]
-def art10_12_lid3_staten (ter gewoon : Staat) : List Staat := [ter, gewoon]
+/-- Art. 10:12: in vorm geldig volgens lid 1 of lid 2. Lid 2 komt naast lid 1; het zegt niet dat lid 1 dan niet geldt. -/
+@[artikel "10:12" 1, artikel "10:12" 2]
+def art10_12_vormGeldig (f : Vormfeiten) : Bool := art10_12_lid1 f || art10_12_lid2 f
 
-/-- **Lid 2 maakt een handeling geldig die lid 1 niet geldig maakt: aan het recht van een partijstaat voldaan, en niet aan dat van de staat van verricht.** -/
-theorem art10_12_lid2_verruimt (f : Vormfeiten) (hverschil : f.verschillendeStaten = true) (hr : f.voldoetAan f.rechtshandeling = false)
-    (hv : f.verricht.any f.voldoetAan = false) (hp : f.partijStaten.any f.voldoetAan = true) :
-    art10_12_lid1 f = false ∧ art10_12_lid2 f = true := by
-  simp [art10_12_lid1, art10_12_lid2, hverschil, hr, hv, hp]
+/-- **Zijn de partijen in verschillende staten, dan is ook hun verblijfsstaat of de staat van de ander genoeg; zijn zij in dezelfde staat, dan niet.** De handeling
+is hier in A verricht, en A en het recht van de handeling zelf worden niet gehaald. -/
+theorem art10_12_lid2_verruimt :
+    let vorm := fun (r : Staat) (hs : List Handelende) =>
+      art10_12_vormGeldig { voldoetAan := (· == r), rechtshandeling := "Z", verricht := "A", handelenden := hs }
+    vorm "B" [⟨"A", "C", none⟩, ⟨"B", "D", none⟩] = true ∧ vorm "D" [⟨"A", "C", none⟩, ⟨"B", "D", none⟩] = true ∧
+    vorm "D" [⟨"A", "C", none⟩, ⟨"A", "D", none⟩] = false ∧ vorm "E" [⟨"A", "C", none⟩, ⟨"B", "D", none⟩] = false ∧
+    vorm "A" [⟨"A", "C", none⟩, ⟨"A", "D", none⟩] = true ∧ vorm "Z" [⟨"A", "C", none⟩] = true ∧ vorm "C" [⟨"A", "C", none⟩] = false := by decide
 
-/-- **Voldoet de handeling aan het recht van een van de staten van gewoon verblijf, en niet aan dat van de rechtshandeling of van een partijstaat, dan is zij
-toch geldig volgens lid 2, mits de personen in verschillende staten zijn.** -/
-theorem art10_12_lid2_verblijfTelt (f : Vormfeiten) (x : Staat) (hverschil : f.verschillendeStaten = true) (hx : x ∈ f.verblijfStaten)
-    (hv : f.voldoetAan x = true) (hr : f.voldoetAan f.rechtshandeling = false) (hp : f.partijStaten.any f.voldoetAan = false) :
-    art10_12_lid2 f = true := by
-  have hany : f.verblijfStaten.any f.voldoetAan = true := List.any_eq_true.mpr ⟨x, hx, hv⟩
-  simp [art10_12_lid2, hverschil, hr, hp, hany]
-
-/-- **Bevinden de personen zich in dezelfde staat, dan geeft lid 2 geen geldigheid, ook niet als de handeling aan het recht van die staat voldoet.** -/
-theorem art10_12_lid2_zelfdeStaat (f : Vormfeiten) (s : Staat) (hs : ∀ x ∈ f.partijStaten, x = s) : art10_12_lid2 f = false := by
-  have hfalse : f.verschillendeStaten = false := by
-    unfold Vormfeiten.verschillendeStaten
-    apply Bool.eq_false_iff.mpr
-    intro htrue
-    obtain ⟨a, ha, h1⟩ := List.any_eq_true.mp htrue
-    obtain ⟨b, hb, h2⟩ := List.any_eq_true.mp h1
-    have ha' := hs a ha
-    have hb' := hs b hb
-    subst ha' hb'
-    simp at h2
-  simp [art10_12_lid2, hfalse]
-
-/-- **Voor een vertegenwoordiger telt ook de staat van zijn gewone verblijfplaats.** Voldoet de handeling daaraan, dan is zij in vorm geldig, ook als hij
-op dat moment elders was. -/
-theorem art10_12_lid3_gewoonTelt (f : Vormfeiten) (ter gewoon : Staat)
-    (hv : f.verricht = art10_12_lid3_staten ter gewoon) (h : f.voldoetAan gewoon = true) :
-    art10_12_lid1 f = true := by
-  simp [art10_12_lid1, hv, art10_12_lid3_staten, h]
+/-- **Bij een vertegenwoordiger tellen zijn verblijfplaats en de plaats waar hij is, niet die van de vertegenwoordigde.** Dat geldt voor lid 1 en voor lid 2: is
+de vertegenwoordiger in dezelfde staat als de ander, dan is er geen handeling tussen verschillende staten. -/
+theorem art10_12_lid3_vertegenwoordiger :
+    let vorm := fun (r : Staat) (hs : List Handelende) =>
+      art10_12_vormGeldig { voldoetAan := (· == r), rechtshandeling := "Z", verricht := "A", handelenden := hs }
+    vorm "V" [⟨"B", "C", some ("A", "V")⟩] = true ∧ vorm "A" [⟨"B", "C", some ("A", "V")⟩] = true ∧ vorm "B" [⟨"B", "C", some ("A", "V")⟩] = false ∧
+    vorm "C" [⟨"B", "C", some ("A", "V")⟩] = false ∧ vorm "D" [⟨"B", "C", some ("A", "V")⟩, ⟨"A", "D", none⟩] = false ∧
+    vorm "D" [⟨"B", "C", some ("E", "V")⟩, ⟨"A", "D", none⟩] = true ∧ vorm "V" [⟨"B", "C", some ("E", "V")⟩, ⟨"A", "D", none⟩] = true ∧
+    vorm "B" [⟨"B", "C", some ("E", "V")⟩, ⟨"A", "D", none⟩] = false := by decide
 
 /-! ## Bewijs, vermoedens en verjaring (art. 10:13 en 10:14) -/
 
@@ -457,7 +514,9 @@ theorem art10_14_zelfdeAanknoping (s : Staat) : art10_13_bewijs s true = some (a
 /-! ## Vreemdelingen met een verblijfsstatus (art. 10:17) -/
 
 /-- De vergunningen waaraan art. 10:17 lid 1 vasthaakt, in de Vreemdelingenwet 2000: de verblijfsvergunning asiel (art. 28), de asielvergunning voor onbepaalde
-tijd van art. 33 (oud, vervallen; zie `Verwijzingen.lean`), en de EU-vergunning met de aantekening van art. 45c lid 1 op het document. -/
+tijd van art. 33 (oud, vervallen; zie `Verwijzingen.lean`), en de EU-vergunning met een aantekening van art. 45c op het document. De wet noemt geen lid: ook de
+aantekening dat een andere lidstaat de bescherming gaf (lid 2) of overnam (lid 3) telt. -/
+@[artikel "10:17" 1]
 def art10_17_beschermd (g : Wetgeving.Vreemdelingenwet2000.Vergunning) : Bool :=
   match g.soort with
   | .asiel | .asielOnbepaald | .euLangdurigIngezetene true => true
@@ -468,10 +527,10 @@ theorem art10_17_beschermd_asiel (g : Wetgeving.Vreemdelingenwet2000.Vergunning)
     art10_17_beschermd g = true := by
   simp [art10_17_beschermd, h]
 
-/-- **Een gewone verblijfsvergunning telt niet mee.** -/
-theorem art10_17_beschermd_regulier (g : Wetgeving.Vreemdelingenwet2000.Vergunning) (h : g.soort = .regulierOnbepaald) :
-    art10_17_beschermd g = false := by
-  simp [art10_17_beschermd, h]
+/-- **Een reguliere verblijfsvergunning telt niet mee, voor bepaalde of onbepaalde tijd.** -/
+theorem art10_17_beschermd_regulier (g : Wetgeving.Vreemdelingenwet2000.Vergunning)
+    (h : g.soort = .regulierOnbepaald ∨ ∃ b, g.soort = .regulierBepaald b) : art10_17_beschermd g = false := by
+  rcases h with h | ⟨b, h⟩ <;> simp [art10_17_beschermd, h]
 
 /-- **De EU-vergunning telt mee met de aantekening van art. 45c op het document, en zonder die aantekening niet.** -/
 theorem art10_17_beschermd_euAantekening (g : Wetgeving.Vreemdelingenwet2000.Vergunning) :
@@ -483,31 +542,43 @@ theorem art10_17_beschermd_euAantekening (g : Wetgeving.Vreemdelingenwet2000.Ver
   · intro h
     simp [art10_17_beschermd, h]
 
-/-- Art. 10:17 lid 1: de persoonlijke staat van een vreemdeling aan wie een verblijfsvergunning als bedoeld in art. 28 of art. 33 van de Vreemdelingenwet 2000
-is verleend, van wie een verblijfsdocument is afgegeven met de aantekening van art. 45c, en van wie een overeenkomstige verblijfsstatus in het buitenland
-heeft, wordt beheerst door het recht van zijn woonplaats, of, als hij die niet heeft, van zijn verblijfplaats. `buitenland` is die overeenkomstige status
-(invoer). `woonplaats` en `verblijfplaats` zijn de staten waar hij woont en verblijft (invoer); de woonplaats van art. 1:10 BW telt hier niet als staat. -/
+/-- Art. 10:17 lid 1: de groep: een vreemdeling (art. 1 Vw 2000) aan wie een vergunning van art. 28 of 33 Vw 2000 is verleend, aan wie een document met de
+aantekening van art. 45c is afgegeven, of die in het buitenland een overeenkomstige verblijfsstatus heeft verkregen (`buitenland`, invoer). Lezing: de status moet
+gelden op `op`, de dag waarvoor de persoonlijke staat wordt beoordeeld. Andere lezing: "is verleend" telt ook na intrekking. -/
 @[artikel "10:17" 1]
-def art10_17_lid1 (v : Wetgeving.Vreemdelingenwet2000.Verblijf) (buitenland : Bool)
+def art10_17_groep (v : Wetgeving.Vreemdelingenwet2000.Verblijf) (buitenland : Bool) (op : Dag) : Bool :=
+  Wetgeving.Vreemdelingenwet2000.art1_vreemdeling v.status &&
+    (buitenland || v.vergunningen.any fun g => art10_17_beschermd g && g.bestaanbaar && g.geldtOp op)
+
+/-- Art. 10:17 lid 1: de persoonlijke staat van wie tot die groep hoort, wordt beheerst door het recht van zijn woonplaats, of, als hij die niet heeft, van zijn
+verblijfplaats. `woonplaats` en `verblijfplaats` zijn de staten waar hij woont en verblijft (invoer). `none`: dit lid geldt niet, en zijn nationale recht (art.
+10:11 en 10:16) blijft in beeld. -/
+@[artikel "10:17" 1]
+def art10_17_lid1 (v : Wetgeving.Vreemdelingenwet2000.Verblijf) (buitenland : Bool) (op : Dag)
     (woonplaats verblijfplaats : Option Staat) : Option Staat :=
-  if buitenland || v.vergunningen.any art10_17_beschermd then woonplaats <|> verblijfplaats else none
+  if art10_17_groep v buitenland op then woonplaats <|> verblijfplaats else none
 
-/-- **Zonder een beschermde vergunning en zonder buitenlandse status valt iemand buiten lid 1: dan geldt er geen staat uit deze regel.** -/
-theorem art10_17_buitenGroep (v : Wetgeving.Vreemdelingenwet2000.Verblijf) (w vp : Staat)
-    (hg : v.vergunningen.any art10_17_beschermd = false) :
-    art10_17_lid1 v false (some w) vp = none := by
-  simp [art10_17_lid1, hg]
+/-- **Voor de groep gaat de woonplaats voor de verblijfplaats, en die telt pas zonder woonplaats; buiten de groep geeft lid 1 niets.** -/
+theorem art10_17_volgorde (v : Wetgeving.Vreemdelingenwet2000.Verblijf) (b : Bool) (op : Dag) (w vp : Option Staat) (s : Staat) :
+    (art10_17_groep v b op = true → art10_17_lid1 v b op (some s) vp = some s ∧ art10_17_lid1 v b op none vp = vp) ∧
+    (art10_17_groep v b op = false → art10_17_lid1 v b op w vp = none) := by
+  constructor <;> intro h <;> simp [art10_17_lid1, h]
 
-/-- **Met een beschermde vergunning gaat de woonplaats voor de verblijfplaats.** -/
-theorem art10_17_woonplaatsGaatVoor (v : Wetgeving.Vreemdelingenwet2000.Verblijf) (w vp : Staat)
-    (hg : v.vergunningen.any art10_17_beschermd = true) :
-    art10_17_lid1 v false (some w) vp = some w := by
-  simp [art10_17_lid1, hg]
+/-- **Een Nederlander valt er nooit onder, ook niet met een oude asielvergunning of een buitenlandse status.** -/
+theorem art10_17_nederlander (gs : List Wetgeving.Vreemdelingenwet2000.Vergunning) (b : Bool) (op : Dag) :
+    art10_17_groep { status := .nederlander, vergunningen := gs } b op = false := by
+  simp [art10_17_groep, Wetgeving.Vreemdelingenwet2000.art1_vreemdeling]
 
-/-- **Wie de asielvergunning van art. 28 heeft, valt onder het recht van zijn woonplaats.** Vergunning en verblijfsstatus komen uit de Vreemdelingenwet
-(`Asielvergunning.lean`). -/
-theorem art10_17_asielvergunning (d : Dag) (w vp : Staat) :
-    art10_17_lid1 { status := .andere, vergunningen := [Wetgeving.Vreemdelingenwet2000.asielvergunning d] } false (some w) vp = some w := by
-  simp [art10_17_lid1, art10_17_beschermd, Wetgeving.Vreemdelingenwet2000.asielvergunning]
+/-- **De asielvergunning telt vanaf de dag dat zij geldt en niet meer na intrekking. Een vergunning van art. 33 van na 12 juni 2026 bestaat niet. Een
+buitenlandse status is ook genoeg.** -/
+theorem art10_17_moment : let d := Datum.nr ⟨2026, 9, 1⟩
+    let groep := fun gs b op => art10_17_groep { status := .andere, vergunningen := gs } b op
+    groep [Wetgeving.Vreemdelingenwet2000.asielvergunning d] false (Wetgeving.Vreemdelingenwet2000.asielvergunning d).vanaf = true ∧
+    groep [Wetgeving.Vreemdelingenwet2000.asielvergunning d] false ((Wetgeving.Vreemdelingenwet2000.asielvergunning d).vanaf - 1) = false ∧
+    groep [{ soort := .asiel, vanaf := d, tot := some (d + 10) }] false (d + 9) = true ∧
+    groep [{ soort := .asiel, vanaf := d, tot := some (d + 10) }] false (d + 10) = false ∧
+    groep [{ soort := .asielOnbepaald, vanaf := d }] false d = false ∧
+    groep [{ soort := .asielOnbepaald, vanaf := Datum.nr ⟨2020, 1, 1⟩ }] false d = true ∧
+    groep [{ soort := .euLangdurigIngezetene true, vanaf := d }] false d = true ∧ groep [] true d = true ∧ groep [] false d = false := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

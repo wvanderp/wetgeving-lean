@@ -30,11 +30,15 @@ Gekozen lezingen, één plek. De andere lezing staat erbij.
 - Art. 2:359c lid 1, tweede zin, en 2:359d lid 1, tweede zin: groepsmaatschappijen zitten met elkaar in één groep (art. 2:24b). Bij 2:359d moet een van hen de
   bieder zijn; bij 2:359c staat dat er niet, alleen dat de overdracht aan de bieder is.
 - Art. 2:359c lid 2 en 2:359d lid 2: bij verschillende soorten geldt de drempel ook per soort. In 2:359d lid 2 ontbreekt het woord "slechts"; wij lezen het erbij.
-- Art. 2:359c lid 3 en 2:359d lid 3: de drie maanden beginnen op de dag na afloop, en verschuiven volgens art. 1 lid 1 van de Algemene termijnenwet.
+- Art. 2:359c lid 3 en 2:359d lid 3: de dag van afloop zelf telt niet mee; de laatste dag heeft drie maanden later hetzelfde nummer (of is de laatste
+  van die maand), en verschuift volgens art. 1 lid 1 van de Algemene termijnenwet.
 - Art. 2:359c lid 6, vierde zin: deskundigen kunnen "in afwijking van de tweede of derde zin". Stelt de rechter de prijs zonder die vermoedens vast, dan laat de
   eerste zin hem vrij; ook dan kan hij deskundigen bevelen.
-- Art. 2:359c lid 6, zevende zin: een uitkering strekt tot betaling "van de prijs": zij verlaagt het bedrag waarover daarna rente loopt, en de al gelopen rente
-  blijft staan. Andere lezing, die `art2_92a_prijs` (2:92a lid 5) volgt: eerst gaat de gelopen rente eraf, en over wat overblijft loopt weer rente.
+- Art. 2:359c lid 6, zevende zin: elke uitkering gaat af van wat op die dag openstaat, de prijs met de gelopen rente, en over wat overblijft loopt de rente verder.
+  Zo rekent ook `art2_92a_prijs` (2:92a lid 5, dezelfde woorden). Andere lezing: zij verlaagt alleen de prijs, en de gelopen rente blijft apart staan. Is een
+  uitkering kleiner dan de gelopen rente, dan telt de rest daarvan eerder als hoofdsom dan art. 6:119 lid 2 (na een jaar) zegt.
+- Art. 2:359c lid 6, zevende zin: "in dit tijdvak" is vanaf de dag die de rechter bepaalde tot de dag van overdracht; die laatste dag telt niet mee.
+- Art. 2:359c lid 6, eerste zin, noemt alleen lid 1 en 2. Een vordering die volgens lid 3 te laat is, komt ook niet aan een prijs toe.
 - Art. 2:359d lid 7 noemt lid 8 van 2:359c niet, maar lid 9, laatste zin, wel: alleen het consigneren wordt zo ook in een dagblad bekendgemaakt.
 
 Open: wat "op korte termijn" is (2:359b lid 2) en hoe hoog een billijke vergoeding (2:359b lid 3) of prijs (2:359c lid 6) is, zijn open normen: invoer. "De prijs luidt
@@ -48,7 +52,7 @@ namespace Wetgeving.BurgerlijkWetboek
 
 /-- Art. 2:359a lid 1: deze afdeling geldt voor de vennootschap waarvan aandelen zijn toegelaten tot de handel op een gereglementeerde markt
 (`Notering.beurs`; een multilaterale handelsfaciliteit of een vergelijkbaar systeem telt niet mee), tenzij het een beleggingsmaatschappij of een
-maatschappij voor collectieve belegging is waarvan de rechten van deelneming op verzoek direct of indirect ten laste van de activa worden ingekocht of
+maatschappij voor collectieve belegging in effecten is waarvan de rechten van deelneming op verzoek direct of indirect ten laste van de activa worden ingekocht of
 terugbetaald (`openEindeFonds`). -/
 @[artikel "2:359a" 1]
 def art2_359a_lid1_van (n : Notering) (openEindeFonds : Bool) : Bool := n.beurs && !openEindeFonds
@@ -74,7 +78,7 @@ inductive Maatregel359b where
   deriving DecidableEq, Repr
 
 /-- Art. 2:359b lid 3: de aandeelhouder heeft recht op een billijke vergoeding van de schade die hij lijdt door de toepassing van lid 1 onder c, d of e, of
-lid 2. Onderdelen a en b staan er niet bij. `schadeGeleden`: de aandeelhouder lijdt schade. De hoogte van de vergoeding is niet gemodelleerd. -/
+lid 2. Onderdelen a en b staan er niet bij. `schadeGeleden`: hij lijdt schade door die toepassing. De hoogte van de vergoeding is niet gemodelleerd. -/
 @[artikel "2:359b" 3]
 def art2_359b_lid3_vergoeding (m : Maatregel359b) (schadeGeleden : Bool) : Bool :=
   match m with
@@ -122,8 +126,8 @@ algemene vergadering die besluit over handelingen als bedoeld onder a of b. `ove
 @[artikel "2:359b" 1]
 def art2_359b_lid1_d_geldt (actief beperking overAOrB : Bool) : Bool := beperking && !(actief && overAOrB)
 
-/-- Art. 2:359b lid 1 onder e: in de algemene vergadering over handelingen of besluiten als bedoeld onder a of b geeft elk aandeel één stem.
-`stemmenPerAandeel`: het stemtal dat het aandeel anders zou hebben (bijvoorbeeld een meervoudig stemrecht). -/
+/-- Art. 2:359b lid 1 onder e: in de algemene vergadering over handelingen of besluiten als bedoeld onder a of b geeft elk aandeel "in verband met"
+dat besluit één stem. `overAOrB`: het besluit waarover wordt gestemd, is zo'n besluit; bij andere besluiten verandert er niets. `stemmenPerAandeel`: het stemtal dat het aandeel anders zou hebben (bijvoorbeeld een meervoudig stemrecht). -/
 @[artikel "2:359b" 1]
 def art2_359b_lid1_e_stemtal (actief overAOrB : Bool) (stemmenPerAandeel : Nat) : Nat :=
   if actief && overAOrB then 1 else stemmenPerAandeel
@@ -163,7 +167,8 @@ def art2_359b_lid4_terugMaanden (d : Dag) (n : Nat) : Dag :=
 
 /-- Art. 2:359b lid 4: wordt een openbaar bod aangekondigd op een vennootschap die lid 1 of lid 2 toepast, door een rechtspersoon die niet dezelfde of een
 vergelijkbare bepaling toepast, of door een dochtermaatschappij van zo'n rechtspersoon, dan kan de doelvennootschap besluiten dat lid 1 of lid 2 niet geldt. Dat besluit vraagt
-goedkeuring van de algemene vergadering, die niet eerder mag zijn verleend dan 18 maanden voor de aankondiging. Geeft of het besluit geldig is.
+goedkeuring van de algemene vergadering, die niet eerder mag zijn verleend dan 18 maanden voor de aankondiging. Geeft of het besluit geldig is. Het
+besluit kan over lid 1 gaan, over lid 2, of over allebei.
 `toepast`: de vennootschap past lid 1 of lid 2 toe; `anderBod`: de bieder, of de rechtspersoon waarvan hij dochter is, past niet zo'n bepaling toe (invoer);
 `goedgekeurd`: de algemene vergadering heeft goedgekeurd; `verleend`, `aankondiging`: de dag van goedkeuring en de dag van aankondiging. -/
 @[artikel "2:359b" 4]
@@ -175,7 +180,7 @@ def art2_359b_lid4_besluitGeldig (toepast anderBod goedgekeurd : Bool) (verleend
 def art2_359b_lid5_meldAFM (toegepast : Bool) : Bool := toegepast
 
 /-- Art. 2:359b lid 5, tweede zin: melding ook aan de toezichthouder van een andere lidstaat van de Europese Unie waar de aandelen zijn toegelaten of toelating is aangevraagd.
-`andereLidstaatEU`: de aandelen zijn toegelaten in een andere lidstaat van de Europese Unie, of toelating is daar aangevraagd (invoer; een land buiten de EU telt niet mee). -/
+`andereLidstaatEU`: de aandelen zijn toegelaten tot de handel op een gereglementeerde markt in een andere lidstaat van de Europese Unie, of toelating is daar aangevraagd (invoer; een land buiten de EU telt niet mee). -/
 @[artikel "2:359b" 5]
 def art2_359b_lid5_meldAndereLidstaat (toegepast andereLidstaatEU : Bool) : Bool := toegepast && andereLidstaatEU
 
@@ -315,20 +320,17 @@ attribute [artikel "2:359c" 6] uitkoopdeskundigenGeregeld art2_350_lid3_verhogen
   art2_351_lid1_inlichtingsplicht art2_351_lid2_machtiging art2_351_lid2_inlichtingen art2_351_lid3_toegestaan art2_351_lid4_hoor art2_351_lid4_geheim
   art2_351_lid5_uitsluitingVervalt art2_352_lid1_bevelen art2_352_lid2_last art2_352_lid2_binnentreden
 
-/-- Art. 2:359c lid 6, zevende zin: de prijs met de uitkeringen verwerkt, van `van` tot `overdracht`. `rente`: de rente die al is gelopen. De uitkeringen staan
-op volgorde van dag. -/
-def prijsMetUitkeringen (voet : Dag → Nat) (overdracht : Dag) (prijs rente : Nat) (van : Dag) : List (Dag × Nat) → Nat
-  | [] => prijs + rente + art6_119_rente voet prijs van overdracht
-  | (d, b) :: rest =>
-    let gelopen := rente + art6_119_rente voet prijs van d
-    prijsMetUitkeringen voet overdracht (prijs - b) (gelopen - (b - prijs)) d rest
+/-- Art. 2:359c lid 6, zevende zin: wat op `overdracht` openstaat van `bedrag`, dat vanaf `van` rente draagt, na de uitkeringen (op volgorde van dag). -/
+def prijsMetUitkeringen (voet : Dag → Nat) (overdracht : Dag) (bedrag : Nat) (van : Dag) : List (Dag × Nat) → Nat
+  | [] => bedrag + art6_119_rente voet bedrag van overdracht
+  | (d, b) :: rest => prijsMetUitkeringen voet overdracht (bedrag + art6_119_rente voet bedrag van d - b) d rest
 
 /-- Art. 2:359c lid 6, zevende zin: wat er per aandeel moet worden betaald: de prijs, met de wettelijke rente vanaf de dag die de rechter bepaalde (`peildag`)
 tot de overdracht. Uitkeringen die "in dit tijdvak" betaalbaar worden gesteld, strekken op die dag tot betaling van de prijs; eerdere en latere niet.
 `uitkeringen`: op volgorde van dag. Zie de kop voor de lezing. -/
 @[artikel "2:359c" 6]
 def art2_359c_lid6_rente (voet : Dag → Nat) (prijs : Nat) (peildag overdracht : Dag) (uitkeringen : List (Dag × Nat)) : Nat :=
-  prijsMetUitkeringen voet overdracht prijs 0 peildag (uitkeringen.filter fun u => decide (peildag ≤ u.1) && decide (u.1 ≤ overdracht))
+  prijsMetUitkeringen voet overdracht prijs peildag (uitkeringen.filter fun u => decide (peildag ≤ u.1) && decide (u.1 < overdracht))
 
 /-- Art. 2:359c lid 7, eerste zin: wijst de rechter de vordering toe, dan veroordeelt hij de overnemer de prijs met rente te betalen "tegen levering van het
 onbezwaarde recht op de aandelen". Uitkomst: wat de overnemer nu aan deze houder moet betalen. -/
@@ -412,7 +414,9 @@ def art2_359d_lid6_mededeling (gewijsde : Bool) (houders : Nat) : Option Overnam
 -- Art. 2:359d lid 7: art. 2:359c leden 6, 7 en 9 zijn van overeenkomstige toepassing; lid 8 niet.
 attribute [artikel "2:359d" 7] art2_359c_lid6_prijsNodig art2_359c_lid6_prijsbepaling art2_359c_lid6_aantalDeskundigen art2_359c_lid6_rente
   art2_359c_lid7_veroordeling art2_359c_lid7_kosten art2_359c_lid9_bevrijd art2_359c_lid9_bekendmaking art2_359c_lid9_overgang art2_359c_lid9_beslag
-  art2_359c_lid9_bewijsRecht uitkoopdeskundigenGeregeld
+  art2_359c_lid9_bewijsRecht uitkoopdeskundigenGeregeld art2_350_lid3_verhogen art2_350_lid3_vergoeding art2_351_lid1_inzage
+  art2_351_lid1_inlichtingsplicht art2_351_lid2_machtiging art2_351_lid2_inlichtingen art2_351_lid3_toegestaan art2_351_lid4_hoor art2_351_lid4_geheim
+  art2_351_lid5_uitsluitingVervalt art2_352_lid1_bevelen art2_352_lid2_last art2_352_lid2_binnentreden
 
 /-! ## Stellingen -/
 
@@ -494,7 +498,7 @@ theorem enquete_359b_lid4_termijn :
     art2_359b_lid4_besluitGeldig true true true (Datum.nr ⟨2025, 2, 27⟩) (Datum.nr ⟨2026, 8, 31⟩) = false := by
   decide +kernel
 
-/-- **Een geldig besluit van lid 4 zet zowel lid 1 als lid 2 buiten werking; met een te oude goedkeuring blijven zij gelden.** -/
+/-- **Een geldig besluit van lid 4 kan zowel lid 1 als lid 2 buiten werking zetten; met een te oude goedkeuring blijven zij gelden.** -/
 @[artikel "2:359b" 4]
 theorem enquete_359b_lid4_buitenWerking : let besluit := fun d => art2_359b_lid4_besluitGeldig true true true (Datum.nr d) (Datum.nr ⟨2026, 7, 1⟩)
     art2_359b_lid1_actief true true true (besluit ⟨2025, 1, 1⟩) = false ∧ art2_359b_lid1_actief true true true (besluit ⟨2024, 12, 31⟩) = true ∧
@@ -583,21 +587,22 @@ theorem enquete_359c_lid6_prijs :
     art2_359c_lid6_aantalDeskundigen 1 = true ∧ art2_359c_lid6_aantalDeskundigen 2 = false ∧ art2_359c_lid6_aantalDeskundigen 3 = true := by
   decide
 
-/-- **De rente loopt vanaf de dag die de rechter bepaalt. Uitkeringen in die tijd gaan van de prijs af, allemaal, maar een uitkering van ervoor of erna niet.** Een
-uitkering halverwege verlaagt de rente daarna, zonder dat er rente over rente loopt. -/
+/-- **De rente loopt vanaf de dag die de rechter bepaalt. Uitkeringen in die tijd gaan van de prijs af, allemaal, maar een uitkering van ervoor, van de dag van
+overdracht of van erna niet.** -/
 @[artikel "2:359c" 6]
 theorem enquete_359c_lid6_rente : let p := Datum.nr ⟨2025, 1, 1⟩
     let o := Datum.nr ⟨2026, 1, 1⟩
     let na := fun u => art2_359c_lid6_rente (fun _ => 600) 10000 p o u
     na [] = 10600 ∧ na [(p, 1000)] = 9540 ∧ na [(p, 1000), (p, 1000)] = 8480 ∧ na [(p - 1, 1000)] = 10600 ∧ na [(o + 1, 1000)] = 10600 ∧
-    na [(o, 1000)] = 9600 := by
+    na [(o, 1000)] = 10600 := by
   decide +kernel
 
-/-- **Zonder uitkeringen geeft 2:359c lid 6 altijd hetzelfde als 2:92a lid 5.** De twee leden gebruiken dezelfde woorden. -/
+/-- **Zonder uitkering, en met één uitkering in het tijdvak, geeft 2:359c lid 6 hetzelfde als 2:92a lid 5.** De twee leden gebruiken dezelfde woorden. -/
 @[artikel "2:359c" 6, artikel "2:92a" 5]
-theorem enquete_359c_lid6_als_92a (voet : Dag → Nat) (prijs : Nat) (p o : Dag) :
-    art2_359c_lid6_rente voet prijs p o [] = art2_92a_prijs voet prijs p o none := by
-  simp [art2_359c_lid6_rente, prijsMetUitkeringen, art2_92a_prijs]
+theorem enquete_359c_lid6_als_92a (voet : Dag → Nat) (prijs b : Nat) (p d o : Dag) (h1 : p ≤ d) (h2 : d < o) :
+    art2_359c_lid6_rente voet prijs p o [] = art2_92a_prijs voet prijs p o none ∧
+    art2_359c_lid6_rente voet prijs p o [(d, b)] = art2_92a_prijs voet prijs p o (some (d, b)) := by
+  simp [art2_359c_lid6_rente, prijsMetUitkeringen, art2_92a_prijs, h1, h2]
 
 /-- **Betaald wordt alleen tegen onbezwaarde levering, en in de kosten kan alleen wie verweer voerde.** -/
 @[artikel "2:359c" 7]
