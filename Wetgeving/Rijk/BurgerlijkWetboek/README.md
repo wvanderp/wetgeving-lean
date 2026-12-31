@@ -739,6 +739,34 @@ Breekproef op de hele titel: 103 veranderingen. In de eerste ronde werden er 95 
 
 Niet gecontroleerd: de rechtspraak over titel 14; de ATW-regel over het tellen van jaren (7:861 lid 1 onder b); de rekenkern van 6:119 (alleen de interface); en of de Boek 3-regels (3:51, 3:320) van dezelfde toestand zijn als Boek 7 (Boek 3 is toestand 1 juli 2025, zoals de README van het BW zegt).
 
+## Boek 7, titel 15: vaststellingsovereenkomst
+
+Toestand 9 december 2026 van BWBR0005290. Alle 11 artikelen van titel 15 (7:900–7:910) staan in `Boek7/Vaststelling.lean`. Vanaf de moduledoc staan de gekozen lezingen en de open punten.
+
+Gekoppeld: de geldigheid en de gebreken van een rechtshandeling (Boek 3, 3:40 en 3:44 voor 7:902 en 7:908, 3:319 voor de verjaring van 7:907), het besluit van Boek 2 (2:15, `Besluitgebreken`, voor 7:906 lid 3), de ontbinding (Boek 6, 6:267, voor 7:905), de hoofdelijkheid en het bijdrageverhaal (6:6, 6:14, voor 7:910), en de dwaling (6:228). Verwijzing naar art. 1017 Rv lid 3 (de aankondiging voor 7:908 lid 2) is `vereist`: de regeling staat in de repo, maar dat lid is niet nagelezen.
+
+Verkeerde verwijzing in de wet: 7:908 lid 2 en 3 verwijzen naar de persoon "onder f" van 7:907 lid 2. Die staat onder g; onder f gaat over de wijze van vaststelling. De stellingen dragen een `verkeerdeVerwijzing`; zie `BEVINDINGEN.md`.
+
+Gekozen lezingen (in de moduledoc, met de andere lezing erbij), o.a.:
+- **7:903**: "inmiddels" is vóór de dag van vaststelling; op die dag telt het niet.
+- **7:907 lid 5 onder b**: een termijn zonder mededeling begint niets.
+- **7:907 lid 6**: de dag erna is de eerste dag, zoals in Boek 3; een aanspraak op de bekendheidsdag zelf telt mee.
+- **7:907 lid 8**: "in behandeling" telt de dag van het verzoek mee.
+- **7:908 lid 2**: de mededeling telt van de dag ná de aankondiging tot en met de laatste dag van de termijn.
+- **7:908 lid 3**: de zes maanden lopen vanaf de dag van stellen, niet vanaf de bekendheid.
+- **7:909 lid 5**: opschorten vraagt een overschrijding, ook als die uit de tweede zin volgt; bij gelijke bedragen is er niets te verminderen.
+- **7:910 lid 2**: de eerste grond van afwijzing geldt voor een verzoek om het gehele restant, de tweede voor een deel.
+
+Open punten (niet uitgewerkt): de gevolgen van de vaststelling voor partijen en gerechtigden; de inhoud van een aanvulling door de rechter (907 lid 4), de deskundigen (910 lid 2) en de afwijkende vermindering (909 lid 5, tweede zin); de opzegprocedure van 908 lid 4 en de dag van bereiking van de mededeling (invoer). De bedreiging in 908 lid 5 blijft open.
+
+### Nagekeken
+
+Op 31 december 2026 is de titel één keer langs de officiële tekst gelegd, door een agent die de regels niet schreef. Die vond één zekere fout (7:902: strijd met de goede zeden of openbare orde moest nietig zijn, maar het gevolg kwam niet altijd uit), één waarschijnlijke (7:908 lid 4: de tijdigheid van de opzegbevoegdheid hoort bij de uitzondering), en drie punten van twijfel of model (7:907 lid 6 en 8, 7:908 lid 2–3, 7:909 lid 5), plus een moduledoc-omissie. Alle zijn hersteld of als leeskeuze vastgelegd, met stellingen voor de feitelijke fouten. Na het herstel is de tegenlezing niet nog een keer gedraaid.
+
+Breekproef op de hele titel: 121 veranderingen. In de eerste ronde werden er 115 gevangen en 6 gemist. De zes zijn met een stelling gevangen; de volledige breekproef daarna: 121 van 121 gevangen.
+
+Niet gecontroleerd: de officiële tekst van art. 1017 Rv lid 3 en art. 2:15 BW (alleen de Lean-definitie is gelezen); art. 3:110 BW (alleen de Lean-conventie); de rekenkern van `evenredig` (Boek 3).
+
 ## Boek 7, titel 2A tot en met 2D en titel 3: krediet, geldlening, pandbelening en schenking
 
 Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`.
