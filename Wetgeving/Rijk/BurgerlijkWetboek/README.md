@@ -1289,6 +1289,85 @@ Gaten: onder c geldt de koppeling aan zin 2 voor de namen; zin 1 en zin 4 geven 
 **Breekproef na de tegenlezing** (31-12-2026, `python3 -I tools/breek.py Wetgeving/Rijk/BurgerlijkWetboek/Boek10/Naam.lean --alles`): 58 veranderingen, 58 gevangen, 0 gemist. De fout in 10:25 onder b (de meerderjarigverklaring) is ook met de hand gecontroleerd: in een kopie die die verklaring negeert, falen `art10_25_lid1_b_voorwaarden`, `art10_25_lid1_b_meerderjarigVerklaard` en `art10_25_lid1_b_kind`. `breek.py` verandert geen `=` en geen `if`; die blijven onbeproefd. De stellingen `art10_23_lid2_bekendNietVerbeterbaar` en `art10_22_lid2_kindKiestOptie` zijn niet met de hand gemuteerd.
 
 **Nog open**: `vereist RijkswetNederlanderschap` (art. 6 lid 6) bij 10:22 lid 2, en `vereist WetOpDeRechtsbijstand` bij 10:23 lid 2 (zonder artikel). Het Verdrag van München is niet gekoppeld (zie hierboven).
+## Boek 7, titel 9: bewaarneming (art. 7:600 tot en met 7:609)
+
+Toestand 9 december 2026 van BWBR0005290. Het bestand is `Boek7/Bewaarneming.lean`. Het bereik bevat geen letterartikelen. Het steunt op `Overeenkomsten.lean` (`Contract`, `Prestatie`, `Tegenprestatie`, `art7_610_arbeidsovereenkomst`), op Boek 3 (`Object`, `art3_2a_zaakbepalingenGelden`, `Goed.registergoed`, `Retentie` uit titel 10) en op Boek 6 (`Oorzaak`, `Tekortkoming.schadeplichtig`, `art6_6_verdeling`, `art6_162_lid1_schadevergoeding`). Bedragen zijn in centen, tijd in dagen.
+
+| Artikel | Regel |
+|---|---|
+| 7:600 | `art7_600_bewaarneming` (met 7:400 lid 1, 3:2a lid 2 en 7:610) |
+| 7:601 lid 1 | `art7_601_lid1_loon` |
+| 7:601 lid 2 | `art7_601_lid2_hoogte` |
+| 7:601 lid 3 | `art7_601_lid3_vergoeding` |
+| 7:602 | `art7_602_oorzaak` (zorg als invoer; schuld in de zin van 6:75) |
+| 7:603 lid 1 | `art7_603_lid1_gebruik` |
+| 7:603 lid 2 | `art7_603_lid2_onderbewaring` |
+| 7:603 lid 3 | `art7_603_lid3_aansprakelijk` (met 7:601 lid 1) |
+| 7:604 | `art7_604_afdracht` |
+| 7:605 lid 1 | `art7_605_lid1_terugteven` |
+| 7:605 lid 2 | `art7_605_lid2_tijdstip` |
+| 7:605 lid 3 | `art7_605_lid3_plaats` |
+| 7:605 lid 4 | `art7_605_lid4_nagekomen` (met 6:74 in `art7_605_lid4_zonderSchuld`) |
+| 7:606 | `art7_606_verdeling` (met `art6_6_verdeling`) |
+| 7:607 lid 1 | `art7_607_lid1_leveringZaken` |
+| 7:607 lid 2 | `art7_607_lid2_registergoed` |
+| 7:608 lid 1 | `art7_608_lid1_bewaargever` (met `art7_608_grens`) |
+| 7:608 lid 2 | `art7_608_lid2_derde` |
+| 7:608 lid 3 | `art7_608_lid3_onderbewaarnemer` |
+| 7:608 lid 4 | `art7_608_lid4_inroepbaar` |
+| 7:609 lid 1 | `art7_609_lid1_zaak`, `art7_609_lid1_aansprakelijk` |
+| 7:609 lid 2 | `art7_609_lid2_uitgesloten` |
+| 7:609 lid 3 | `art7_609_lid3_retentie` (een `Retentie`, als wettelijk geval) |
+
+Elk lid met een norm heeft een regel.
+
+### Open normen en invoer
+
+- 7:601 lid 2: het redelijke loon (`redelijk`). Het gebruikelijke loon is een feit (`gebruikelijk`, `Option`).
+- 7:601 lid 1: het beroep of bedrijf waarin de overeenkomst is aangegaan.
+- 7:602: of de zorg van een goed bewaarder is genomen.
+- 7:603 lid 1: "nodig om de zaak in goede staat te houden of te brengen" (`nodigVoorBehoud`) en de toestemming. Lid 2: "in het belang van de bewaargever noodzakelijk". Lid 3: de omstandigheden die niet aan de bewaarnemer zijn toe te rekenen.
+- 7:604: de vruchten met dag en bedrag.
+- 7:605 lid 2: "gewichtige redenen", het verzoek, de gerechtelijke bewaring en het tijdstip van de kantonrechter. Lid 4: of de zaak in de ontvangen staat is teruggegeven.
+- 7:608: de vordering buiten overeenkomst (art. 6:162 met de gedraging, de schuld, de toerekening en de schade), en of de wederpartij wist of had moeten weten dat zij niet bevoegd was (lid 4).
+- 7:609: de gast met intrek, de meegebrachte zaken, de beschadiging of het verlies, de gedragingen van wie de gast meebracht of uitnodigde, de schade door de zaken van de gast, en de openstaande posten.
+
+### Wat niet is gemodelleerd
+
+- 7:605 lid 1, tweede deel: het recht van de bewaarnemer op "onverwijlde terugneming". Het tijdstip van lid 2 is er wel, maar niet dit recht.
+- De bevoegde rechter (de kantonrechter van het arrondissement waar de zaak is) en de procedure. "Gerechtelijke bewaring" in 7:605 lid 2 is invoer; de tekst geeft geen artikelnummer, en `WetboekVanBurgerlijkeRechtsvordering` is niet nagegaan.
+- Gedeeltelijke bedragen, "voor zover": 7:601 lid 3 rekent met een getal, 7:603 lid 1 met een Bool. Een deel dat over de grens valt, is niet uitgewerkt.
+- 7:607: een ceel of ander stuk aan toonder of order is een Bool, geen eigen soort.
+- 7:608: de aansprakelijkheid als wederpartij is alleen ja of nee (`Tekortkoming.schadeplichtig`), niet het bedrag.
+- 7:609 lid 1: "als een bewaarnemer aansprakelijk" is de schadeplicht van de hotelhouder uit de tekortkoming die de aanroeper meegeeft.
+- 3:291 (werking tegen derden) en 3:292 (verdeling van de opbrengst) van het retentierecht zijn niet gekoppeld. Het retentierecht van 7:609 lid 3 gebruikt geen zorgkosten (3:293), want die zijn in 7:609 niet genoemd.
+
+### Gekozen lezingen
+
+- **7:600 en dieren**: een dier is een zaak in de zin van 7:600 via 3:2a lid 2. Andere lezing: alleen zaken in de zin van 3:2. De stelling `art7_600_dier` laat het verschil zien.
+- **7:600 en 7:610**: bewaren in dienst tegen loon voor zekere tijd is een arbeidsovereenkomst en geen bewaarneming. Andere lezing: ook de in-dienst-bewaring is een bewaarneming.
+- **7:601 lid 1, bedongen prijs**: loon is verschuldigd bij beroep, en ook bij een bedongen prijs in geld (`Tegenprestatie.geld`). Die tweede bron staat niet in lid 1 maar in de overeenkomst. Andere lezing: lid 1 is het enige geval, en een afgesproken prijs is geen loon in de zin van lid 2.
+- **7:601 lid 2**: het gebruikelijke loon gaat voor het redelijke loon, en is geen gebruikelijk loon, dan geldt het redelijke. Andere lezing: de rechter bepaalt beide.
+- **7:602**: het niet in acht nemen van de zorg is schuld in de zin van 6:75 (`art7_602_oorzaak`). Andere lezing: schuld is een afzonderlijk oordeel over verwijtbaarheid, en het niet nemen van de zorg is daarvan één feit.
+- **7:603 lid 3**: de uitzondering geldt alleen voor een gratis bewaring waarin de bewaarnemer door niet-toerekenbare omstandigheden moest onderbewaren. Lezing: "genoodzaakt" en "door niet toe te rekenen omstandigheden" zijn één voorwaarde (één vlag), want de tekst koppelt ze met "ten gevolge van".
+- **7:604**: de dag van ontvangst en de dag van teruggave tellen mee. Andere lezing: de dag van teruggave telt niet mee, want de zaak is dan al weg.
+- **7:605 lid 1 en 2**: een tijdstip in de overeenkomst geldt voor lid 1 (de vordering), en lid 2 gaat daar van uit. Andere lezing: lid 1 is een recht dat geen tijdstip van de overeenkomst opheft.
+- **7:605 lid 2**: het tijdstip van de kantonrechter gaat voor de overeenkomst, alleen met gewichtige redenen, op verzoek, en niet in gerechtelijke bewaring. De stelling `art7_605_lid2_alleenMet` toont de voorwaarden.
+- **7:605 lid 4**: elke afwijkende staat bij teruggave is niet nagekomen. Andere lezing: een verbetering met gebruik dat 7:603 lid 1 toestaat, valt daar buiten. De tekst van lid 4 zegt dat niet.
+- **7:606**: "tenzij" geldt voor de teruggave én de schadevergoeding. Zonder toerekenbare tekortkoming is de verdeling van 6:6 de uitkomst, dus gelijke delen. Andere lezing: de teruggave is altijd hoofdelijk, en alleen de schade hangt van de toerekening af.
+- **7:608 lid 1 tot en met 3**: de grens is de schadeplicht van de bewaarnemer als wederpartij (`schadeplichtig`, 6:74). Lid 3 neemt dezelfde tekortkoming als lid 2 voor de onderbewaarnemer. Andere lezing: de onderbewaarnemer heeft een eigen overeenkomst met de bewaarnemer.
+- **7:608 lid 4**: "wist of had behoren te weten" is een feit. Is dat waar, dan vervalt de grens, en de vordering buiten overeenkomst geldt onverkort (`art7_608_niet_inroepbaar`).
+- **7:609 lid 1**: de hotelhouder is als bewaarnemer aansprakelijk als zijn tekortkoming schadeplichtig is (6:74). Andere lezing: de aansprakelijkheid volgt rechtstreeks uit de bewaring, zonder tekortkoming.
+- **7:609 lid 3**: het retentierecht is een wettelijk geval (3:290) voor de zaken van lid 1, en het openstaande bedrag is de som van de vier posten.
+
+### Verwijzingen en ontbrekende regelingen
+
+- Gebruikt Boek 6 (6:162, 6:6, 6:74, 6:75) en Boek 3 (3:2a, 3:10, 3:290, 3:293). Alles staat al in Lean; er is geen `vereist`.
+- Geen verwijzing naar een regeling die ontbreekt. Rv (gerechtelijke bewaring) niet gezocht.
+
+### Breekproef
+
+Op 31 december 2026 is met `breek.sh --alles` (`tools/breek.py --alles`) elke verandering in `Bewaarneming.lean` gemaakt: 40 veranderingen. In de eerste ronde zijn 35 gevangen en 5 gemist. Twee daarvan waren echte gaten: de grens van 7:608 binnen de termijn (`art7_608_pas_na_verzuim`, een stelling op de dag van verzuim) en de onderbewaarnemer (`art7_608_lid3_voorbeeld`, toegevoegd). Na de nieuwe stelling zijn 36 gevangen en 4 gemist. De vier gemiste veranderen geen uitkomst van een regel: twee zijn een vlag van de voorbeeldbewaring `bewaringVoorbeeldOmNiet` (de arbeidsovereenkomst vereist beide vlaggen), één is `opeisbaar` van de voorbeeldtekortkoming (de termijngrond gebruikt die niet), en één is `bijRechtsopvolging` in 7:606 (beide opties zijn `none`, dus de uitkomst blijft `gelijk`).
 
 ## Interpretatiekeuzes
 
