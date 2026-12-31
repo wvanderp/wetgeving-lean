@@ -50,6 +50,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Weesvoertuigen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Artikellijst
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Besluiten
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Gedragsnormen
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Samenhang
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Slotbepalingen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Strafbepaling
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Onderzoek.Hoofdstuk3

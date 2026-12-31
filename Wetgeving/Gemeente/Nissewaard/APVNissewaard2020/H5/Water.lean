@@ -147,6 +147,12 @@ structure Art5_24_Melding where
 def art5_24_lid3_volledig (m : Art5_24_Melding) : Bool :=
   m.naam.isSome && m.adres.isSome && m.contactgegevens.isSome && m.beschrijving.isSome
 
+/-- **Elk gegeven moet in de melding staan**: zonder naam, adres, contactgegevens of beschrijving is zij niet volledig. -/
+theorem art5_24_lid3_elkGegeven (m : Art5_24_Melding) :
+    art5_24_lid3_volledig { m with naam := none } = false ∧ art5_24_lid3_volledig { m with adres := none } = false ∧
+    art5_24_lid3_volledig { m with contactgegevens := none } = false ∧ art5_24_lid3_volledig { m with beschrijving := none } = false := by
+  simp [art5_24_lid3_volledig]
+
 /-- APV 5:24 lid 2: een steiger, meerpaal of ander voorwerp met een permanent karakter wordt
 "uiterlijk twee weken tevoren" gemeld. **Interpretatie:** `meldingsdag + 14 ≤ plaatsingsdag`. De
 Algemene termijnenwet verlengt een teruggerekende termijn niet (art. 1 lid 2). -/

@@ -150,6 +150,15 @@ def art2_10_lid4_uitgezonderd (s : Art2_10_Situatie) : Bool :=
   | .overig v => s.aanwijzingen.any fun b => b.looptijd.geldtOp s.datum && b.voorwerpen.contains v
   | _ => false
 
+/-- **Een voorwerp dat niet in lid 4 staat, is pas vrij als het college het heeft aangewezen**, en niet als het college niets deed
+(onderdeel g). -/
+theorem art2_10_lid4g_pasNaAanwijzing (s : Art2_10_Situatie) (v : String) (hg : s.gebruik = .overig v) :
+    art2_10_lid4_uitgezonderd { s with aanwijzingen := [] } = false ∧
+    art2_10_lid4_uitgezonderd { s with nadereRegels := [], aanwijzingen := [⟨⟨s.datum, none⟩, [v]⟩] } = true := by
+  constructor
+  · simp [art2_10_lid4_uitgezonderd, hg]
+  · simp [art2_10_lid4_uitgezonderd, art2_10_lid4_regelsNageleefd, hg, Wetgeving.Looptijd.geldtOp, Art2_10_Situatie.datum]
+
 /-- APV 2:10 lid 1 met de uitzonderingen van lid 3, 4 en 6: overtreding. -/
 @[artikel "2:10" 1]
 def art2_10_verboden (s : Art2_10_Situatie) : Prop :=

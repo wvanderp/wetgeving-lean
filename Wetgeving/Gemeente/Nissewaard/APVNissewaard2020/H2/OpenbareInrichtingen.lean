@@ -161,6 +161,10 @@ def Art2_28a_Persoon.c (p : Art2_28a_Persoon) (dag : Dag) : Bool :=
 def Art2_28a_Persoon.h (p : Art2_28a_Persoon) (dag : Dag) : Bool :=
   p.vog.any (Wetgeving.WetJustitieleEnStrafvorderlijkeGegevens.vogOpgesteldBinnen 3 · dag)
 
+/-- **Zonder VOG is de aanvraag niet volledig**, wie de persoon ook is. -/
+theorem Art2_28a_Persoon.h_zonderVog (p : Art2_28a_Persoon) (dag : Dag) (g : p.vog = none) : p.h dag = false := by
+  simp [Art2_28a_Persoon.h, g]
+
 /-- APV 2:28a lid 2: de gegevens in de aanvraag. Adressen zijn tekst. -/
 @[artikel "2:28a" 2]
 structure Art2_28a_Aanvraag where

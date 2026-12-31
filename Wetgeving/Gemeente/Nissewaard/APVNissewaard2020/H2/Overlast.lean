@@ -207,6 +207,14 @@ example :
     art2_42_verboden { voorbeeldPoster with zaak := BurgerlijkWetboek.voorbeeldKraam } = false := by
   decide
 
+/-- **Een muurschildering mag met een briefje van de huurder, en anders niet** (lid 2 onder b). Bekladden valt onder lid 1, niet onder lid 2. -/
+theorem art2_42_lid2_muurschildering :
+    let verf := { voorbeeldPoster with handeling := .verfAanbrengen }
+    art2_42_lid2_verboden verf = true ∧ art2_42_lid2_verboden { verf with toestemmingen := [⟨some .huur, true⟩] } = false ∧
+    art2_42_lid2_verboden { verf with wettelijkVoorschrift := true } = false ∧
+    art2_42_lid2_verboden { voorbeeldPoster with handeling := .bekladden } = false := by
+  decide
+
 /-- Toestemming helpt niet tegen lid 1: naar de letter mag ook de eigenaar zijn eigen gevel niet
 bekladden. -/
 theorem art2_42_lid1_ookMetToestemming (s : Art2_42_Situatie) (ts : List Plaktoestemming) :
@@ -332,6 +340,11 @@ def art2_43_overtreding (s : Art2_43_Situatie) : Bool :=
 /-- **Bevinding.** Wie met verf op weg is om te kladden, maar nog niets deed, valt door het woord "of"
 buiten het verbod. -/
 theorem art2_43_nogNietGebruikt (s : Art2_43_Situatie) (h : s.gebruiktVoor = none) :
+    art2_43_overtreding s = false := by
+  simp [art2_43_overtreding, art2_43_lid2_uitgezonderd, h]
+
+/-- **Andersom net zo**: wie al heeft geplakt maar met de rest niets meer van plan is, valt door "of" ook buiten het verbod. -/
+theorem art2_43_nietsMeerVanPlan (s : Art2_43_Situatie) (h : s.bestemdVoor = none) :
     art2_43_overtreding s = false := by
   simp [art2_43_overtreding, art2_43_lid2_uitgezonderd, h]
 
@@ -892,6 +905,14 @@ example :
       = false ∧
     art2_50_overtreding { ruimte := .andere false, verontreinigen := true } = false := by decide
 
+/-- **Een redelijk doel helpt alleen de hanger**, niet wie een portaal vervuilt of ergens anders voor gebruikt: die twee zijn elk op zichzelf
+verboden (APV 2:50). -/
+theorem art2_50_redelijkDoelAlleenVoorOphouden (r : PubliekeRuimte) (h : r.toegankelijk = true) (doel : Bool) :
+    art2_50_overtreding { ruimte := r, verontreinigen := true, redelijkDoel := doel } = true ∧
+    art2_50_overtreding { ruimte := r, anderDoelDanBestemming := true, redelijkDoel := doel } = true ∧
+    art2_50_overtreding { ruimte := r, hinderlijkOphouden := true, redelijkDoel := doel } = !doel := by
+  simp [art2_50_overtreding, h]
+
 /-! ## 2:50a Messen en andere voorwerpen als wapen -/
 
 /-- De feiten bij 2:50a. -/
@@ -1059,6 +1080,11 @@ structure Art2_53_Situatie where
 def art2_53_overtreding (s : Art2_53_Situatie) : Bool :=
   ((s.nabijPersoon || (s.nabijVerblijf && s.verblijf.genoemd)) && s.kennelijkeBedoeling) ||
     (s.bespiedtMetInstrument && s.verblijf.genoemd)
+
+/-- **Naast iemand staan is geen bespieden**: zonder de kennelijke bedoeling en zonder verrekijker is er geen overtreding, hoe dichtbij ook. -/
+theorem art2_53_zonderBedoeling (s : Art2_53_Situatie) (hb : s.kennelijkeBedoeling = false) (hi : s.bespiedtMetInstrument = false) :
+    art2_53_overtreding s = false := by
+  simp [art2_53_overtreding, hb, hi]
 
 /-- Met een verrekijker in een huis kijken is ook op afstand verboden; iemand op het strand bekijken
 valt buiten lid 2. -/

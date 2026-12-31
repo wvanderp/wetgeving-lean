@@ -445,6 +445,15 @@ instance (c : Art2_24_Categorie) (o b : Dag) (g : Bool) :
     Decidable (art2_25_lid3_kanVerbieden c o b g) := by
   unfold art2_25_lid3_kanVerbieden; infer_instance
 
+/-- **Na een melding op maandag kan het verbod vallen van die maandag tot en met maandag erop**: vijf dagen eindigen op zaterdag, en dan
+loopt de termijn door. Zonder vermoeden van gevaar kan het nooit. -/
+theorem art2_25_lid3_vijfDagen :
+    let ma := (⟨2024, 2, 5⟩ : Datum).nr
+    ¬ art2_25_lid3_kanVerbieden .nul ma (ma - 1) true ∧ art2_25_lid3_kanVerbieden .nul ma ma true ∧
+    art2_25_lid3_kanVerbieden .nul ma (ma + 7) true ∧ ¬ art2_25_lid3_kanVerbieden .nul ma (ma + 8) true ∧
+    ¬ art2_25_lid3_kanVerbieden .nul ma ma false := by
+  decide +kernel
+
 /-- Een besluit van de burgemeester om een Categorie 0-evenement te verbieden (lid 3). -/
 @[artikel "2:25"]
 structure Art2_25_Verbodsbesluit where

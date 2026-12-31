@@ -65,6 +65,18 @@ def art1_2_tijdigBesluit (a : Aanvraag) (v : Verdaging) (bevoegd beslisser : Bes
   beslisser = bevoegd ∧ a.ontvangen ≤ beslisdatum ∧
     ∃ uiterste, art1_2_uitersteBeslisdatum a v = some uiterste ∧ beslisdatum ≤ uiterste
 
+/-- **Beslissen kan vanaf de dag van ontvangst tot en met de laatste dag van de termijn, en alleen door het bevoegde orgaan.** Op een aanvraag van
+maandag 8 januari 2024 is dat tot en met maandag 4 maart. -/
+theorem art1_2_tijdig_vanEersteTotLaatsteDag :
+    let a : Aanvraag := { soort := .vergunning, grondslag := ⟨2, 25, .geen⟩, ontvangen := (⟨2024, 1, 8⟩ : Datum).nr }
+    let op (o : Bestuursorgaan) (d : Datum) := art1_2_tijdigBesluit a geenVerdaging .burgemeester o d.nr
+    op .burgemeester ⟨2024, 1, 8⟩ ∧ op .burgemeester ⟨2024, 3, 4⟩ ∧ ¬ op .burgemeester ⟨2024, 3, 5⟩ ∧
+    ¬ op .burgemeester ⟨2024, 1, 7⟩ ∧ ¬ op .college ⟨2024, 1, 8⟩ := by
+  have h : ∀ (o : Option Dag) (d : Dag), (∃ u, o = some u ∧ d ≤ u) ↔ o.any (fun u => decide (d ≤ u)) = true := by
+    intro o d; cases o <;> simp
+  simp only [art1_2_tijdigBesluit, h]
+  decide +kernel
+
 /-- APV 1:2 en Awb 4:15: de uiterste beslisdatum, voor zover die op de peildag
 is bereikt. De opschorting verlengt de termijn; daarna volgt de Algemene termijnenwet. -/
 @[artikel "1:2"]

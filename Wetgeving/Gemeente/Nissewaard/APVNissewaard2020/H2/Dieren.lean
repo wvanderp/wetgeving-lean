@@ -479,6 +479,9 @@ structure Duivenmededeling where
 def art2_63_meegedeeld (ms : List Duivenmededeling) (d : Dag) : Bool :=
   ms.any fun m => m.orgaan == .college && m.schriftelijk && m.hinderlijkGeacht && decide (m.dag ≤ d)
 
+/-- **Zonder mededeling van het college geldt het duivenverbod voor niemand.** -/
+theorem art2_63_zonderMededeling (d : Dag) : art2_63_meegedeeld [] d = false := rfl
+
 /-- APV 2:63: de rechthebbende laat de duiven uitvliegen op dag `d`. -/
 @[artikel "2:63"]
 def art2_63_overtreding (recht : Option BurgerlijkWetboek.Recht) (ms : List Duivenmededeling)

@@ -152,6 +152,14 @@ def art5_36_lid1_verbodenPlaats (p : Art5_36_Plaats) : Bool :=
   (p.verhard && decide (H1.art1_1_openbarePlaats p.plaats)) ||
     p.gemeentelijkeBegraafplaats || p.crematoriumterrein || p.speelplek
 
+/-- **Elke genoemde plek is op zichzelf verboden**: een begraafplaats, een crematoriumterrein, een speelplek of een verhard deel van een
+openbare plaats. Verharding op eigen terrein niet. -/
+theorem art5_36_lid1_elkePlek (p : H1.Plaats) :
+    art5_36_lid1_verbodenPlaats ⟨p, false, true, false, false⟩ = true ∧ art5_36_lid1_verbodenPlaats ⟨p, false, false, true, false⟩ = true ∧
+    art5_36_lid1_verbodenPlaats ⟨p, false, false, false, true⟩ = true ∧ art5_36_lid1_verbodenPlaats ⟨p, false, false, false, false⟩ = false ∧
+    (art5_36_lid1_verbodenPlaats ⟨p, true, false, false, false⟩ = true ↔ H1.art1_1_openbarePlaats p) := by
+  simp [art5_36_lid1_verbodenPlaats]
+
 /-- APV 5:36 lid 2: een geldig tijdelijk verbod. Het college wijst de plaats aan voor een bepaalde
 termijn, dus met een einddatum. Zo'n besluit is niet gevonden; de besluiten zijn invoer. -/
 @[artikel "5:36" 2]

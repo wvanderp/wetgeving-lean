@@ -90,6 +90,13 @@ def art5_2_lid3_relevanteActiviteit (a : Art5_2_Activiteit) : Bool :=
   | .stallen | .herstellen | .slopen | .verhandelen => true
   | a => art5_2_lid1_geldtAlsVerhuren a
 
+/-- **Een rijschool en een taxibedrijf vallen onder het verbod, een bakker niet**: alleen wie iets met voertuigen zelf doet, en lesgeven en
+betaald vervoer tellen als verhuren. -/
+theorem art5_2_lid1_rijschoolEnTaxi (a : Art5_2_Activiteit) :
+    (art5_2_lid1_geldtAlsVerhuren a = true ↔ a = .verhuren ∨ a = .lesgeven ∨ a = .betaaldPersonenvervoer) ∧
+    (art5_2_lid3_relevanteActiviteit a = false ↔ a = .overig) := by
+  cases a <;> decide
+
 /-- APV 5:2 lid 3, aanhef: de normadressaat, "degene die er zijn bedrijf, nevenbedrijf dan wel
 een gewoonte van maakt voertuigen te stallen, te herstellen, te slopen, te verhuren of te
 verhandelen". -/
@@ -755,6 +762,12 @@ def art5_10_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art5_10_Situa
 theorem art5_10_rijbaan (b : List Aanwijzingsbesluit) (s : Art5_10_Situatie)
     (h : Wetgeving.RVV1990.art1_rijbaan s.weggedeelte = true) :
     art5_10_overtreding b s = false := by simp [art5_10_overtreding, art5_10_nietRijbaan, h]
+
+/-- **Wie in opdracht van de overheid werkt, mag op een aangewezen stoep of fietspad staan**; ieder ander niet (lid 2). -/
+theorem art5_10_lid2_overheidswerk (b : List Aanwijzingsbesluit) (s : Art5_10_Situatie) (hv : H1.art1_1_voertuig s.voertuig)
+    (hs : s.staatStil = true) (hw : art5_10_nietRijbaan s.weggedeelte = true) (ha : aangewezenOp b s.locatie s.dag = true) :
+    art5_10_overtreding b s = !s.overheidsopdracht := by
+  simp [art5_10_overtreding, hv, hs, hw, ha]
 
 /-- Een fietspad (en een trottoir, dat niet voor rijdende voertuigen bestemd is) kan het college
 onder 5:10 aanwijzen; een rijbaan niet. -/

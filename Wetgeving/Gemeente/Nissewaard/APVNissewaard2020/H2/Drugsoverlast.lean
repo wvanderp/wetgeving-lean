@@ -232,6 +232,13 @@ def art2_74c_lid2_bevelMag (besluiten : List Aanwijzingsbesluit) (s : Art2_74c_S
 def art2_74c_lid3_overtreding (b : Art2_74c_Bevel) (vertrokken : Bool) (inGebied : List Dag) : Bool :=
   !vertrokken || inGebied.any fun d => decide (b.dag < d) && decide (d < b.tot)
 
+/-- **Op de dag van het bevel zelf is hij niet meteen in overtreding, de volgende dag wel**, als het bevel dan nog loopt; wie niet weggaat, is
+het altijd. -/
+theorem art2_74c_lid3_dagErna (b : Art2_74c_Bevel) (h : b.dag + 1 < b.tot) (ds : List Dag) :
+    art2_74c_lid3_overtreding b true [b.dag] = false ∧ art2_74c_lid3_overtreding b true [b.dag + 1] = true ∧
+    art2_74c_lid3_overtreding b false ds = true := by
+  simp [art2_74c_lid3_overtreding, h]
+
 /-- Zonder aangewezen gebied kan de burgemeester geen verblijfsverbod van 2:74c geven. -/
 theorem art2_74c_zonderBesluit (s : Art2_74c_Situatie) (e : Art2_74c_Bevel) (t : Dag) :
     art2_74c_lid1_bevelMag [] s t = false ∧ art2_74c_lid2_bevelMag [] s e t = false := by

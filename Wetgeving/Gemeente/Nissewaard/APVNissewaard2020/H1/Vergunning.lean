@@ -188,6 +188,10 @@ sinds 19 december 2026 niet meer. -/
 theorem art1_5_grondslagen_geldend : art1_5_grondslagen.all (fun a =>
     H6.artikelen.any fun i => i.id == a && i.status == .geldend) = true := by decide +kernel
 
+/-- Per hoofdstuk zoveel als de tekst kent: zestien in hoofdstuk 2, één in hoofdstuk 3, vier in hoofdstuk 4 en dertien in hoofdstuk 5. -/
+theorem art1_5_grondslagen_perHoofdstuk :
+    [1, 2, 3, 4, 5, 6].map (fun h => (art1_5_grondslagen.filter (·.hoofdstuk == h)).length) = [0, 16, 1, 4, 13, 0] := by decide
+
 /-- APV 1:5 lid 1, "tenzij bij of krachtens deze verordening anders is bepaald": het grondslagartikel, of
 een besluit daarop, staat deze overdracht toe. Alleen art. 8 van de Nadere regels standplaatsen doet
 dat. `overdracht`: het verzoek met de feiten van dat artikel, als dat er is. -/
@@ -201,6 +205,15 @@ def art1_5_andersBepaald (grondslag : H6.ArtId)
 theorem art1_5_alleen_standplaats (g : H6.ArtId) (hg : g ≠ ⟨5, 18, .geen⟩) (o) :
     art1_5_andersBepaald g o = false := by
   simp [art1_5_andersBepaald, hg]
+
+/-- **Van alle vergunningen en ontheffingen in de APV kan er één op een ander overgaan: de standplaats.** Geen grondslag staat dubbel in de lijst. -/
+theorem art1_5_enigeOverdraagbare (o : Wetgeving.NadereRegelsStandplaatsenNissewaard.Art8_Overdracht)
+    (h : Wetgeving.NadereRegelsStandplaatsenNissewaard.art8_overdraagbaar o = true) :
+    art1_5_grondslagen.filter (art1_5_andersBepaald · (some o)) = [⟨5, 18, .geen⟩] ∧ art1_5_grondslagen.eraseDups = art1_5_grondslagen := by
+  refine ⟨?_, by decide +kernel⟩
+  have : (fun g => art1_5_andersBepaald g (some o)) = (· == (⟨5, 18, .geen⟩ : H6.ArtId)) := by
+    funext g; simp [art1_5_andersBepaald, h]
+  rw [this]; decide +kernel
 
 /-- APV 1:5 geldt niet voor een omgevingsvergunning (lid 2) en niet in hoofdstuk 3 (APV 3:1; daar geldt
 3:3 lid 7). -/
@@ -302,6 +315,13 @@ instance (v : Vergunning P B) (f : Art1_6_Feiten B) (nu : Dag) :
     Decidable (art1_6_geenTijdigGebruik v f nu) := by
   unfold art1_6_geenTijdigGebruik
   cases f.eersteGebruik <;> infer_instance
+
+/-- **Noemt de vergunning geen termijn, dan geldt een redelijke**: wie daarna nog nooit gebruik maakte, kan haar kwijtraken. Noemt zij alleen
+een periode waarin zij gebruikt moet worden, dan geldt die redelijke termijn niet. -/
+theorem art1_6_d_redelijkeTermijn (v : Vergunning P B) (f : Art1_6_Feiten B) (nu : Dag) (hg : v.gebruikstermijn = none)
+    (he : f.eersteGebruik = none) (hn : v.verleend + f.redelijkeTermijn < nu) :
+    art1_6_geenTijdigGebruik v f nu ↔ v.gebruikGedurende = none := by
+  simp [art1_6_geenTijdigGebruik, art1_6_gebruikstermijn, hg, he, hn]
 
 /-- APV 1:6 lid 1 onder d: gedurende de gestelde periode is vereist gebruik uitgebleven.
 De periode omvat beide grensdagen; alleen op voltooide dagen kan een ontbrekend gebruik

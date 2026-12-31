@@ -37,9 +37,6 @@ open Wetgeving.APVNissewaard2020
 `Basis.Kalender` (een maandag). Zomertijd is buiten scope. -/
 abbrev Tijdstip := Nat
 
-/-- Het aantal minuten in een etmaal. -/
-def minutenPerEtmaal : Nat := 1440
-
 /-- **[Basis?]** De kalenderdag (dagnummer) waarin een tijdstip valt. -/
 def kalenderdag (t : Nat) : Nat := t / 1440
 
