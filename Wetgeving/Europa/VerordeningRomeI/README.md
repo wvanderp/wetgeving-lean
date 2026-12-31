@@ -4,6 +4,6 @@ Bron: PB L 177 van 4.7.2008, blz. 6, Nederlandse tekst, via publications.europa.
 
 Nog niet in Lean uitgewerkt. Wat er nu van nodig is:
 
-- Boek 10, art. 10:11 lid 2 (`Boek10/Algemeen.lean`, `art10_11_lid2_beroep`): art. 13 van toepassing op het beroep op handelingsonbekwaamheid bij een meerzijdige rechtshandeling buiten deze verordening. Dat is `vereist`; de voorwaarden van art. 13 staan in de regel zelf, tot de verordening er is.
+- Boek 10, art. 10:11 lid 2 (`Boek10/Algemeen.lean`, `art10_11_lid2_beroep`): art. 13 van toepassing op het beroep op handelingsonbekwaamheid bij een meerzijdige rechtshandeling buiten deze verordening. Dat is `vereist`; of het beroep volgens art. 13 is toegelaten, is in die regel invoer.
 
 Wat ontbreekt: de regels zelf. Zodra een andere regel met een artikel rekent, komt dat hier, en `vereist` wordt een koppeling.

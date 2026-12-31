@@ -1,6 +1,7 @@
 import Basis.Verwijzing
 import Basis.Kalender
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.HuwelijkVereisten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Verwantschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek10.Algemeen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek10.Naam
 
@@ -18,10 +19,15 @@ onverminderd in art. 10:34 lid 2. Het Verdrag gaat volgens art. 10:1 voor op dez
 
 Gekozen lezingen, met de andere erbij:
 - Art. 10:31 lid 3: "mede begrepen de regels van internationaal privaatrecht" betekent dat telt wat de andere staat zelf, met zijn IPR, van het huwelijk vindt. Dat
-  oordeel is invoer (`Geldigheidsoordeel.metIPR`); het eigen materiële recht van die staat alleen beslist niet.
+  oordeel is invoer (`Geldigheidsoordeel.metIPR`); het eigen materiële recht van die staat alleen beslist niet. Andere lezing:
+  beide volstaan; dan zou een huwelijk dat die staat zelf ongeldig vindt, hier toch gelden.
+- Art. 10:31 lid 4 zegt "een huwelijk", niet "een buiten Nederland gesloten huwelijk". Wij lezen dat laatste, want de afdeling gaat verder alleen over de erkenning daarvan
+  (art. 10:27). Andere lezing: het vermoeden geldt ook voor een huwelijk dat in Nederland is gesloten.
 - Art. 10:32 onder a: de band met Nederland ("met een persoon die de Nederlandse nationaliteit bezat of zelf ...") hoort bij het geregistreerd partnerschap. Een
   eerder huwelijk is dus altijd een grond. Andere lezing: de band is ook bij het eerdere huwelijk nodig. De zin laat beide toe; zie BEVINDINGEN.md.
 - Art. 10:34 lid 2: de nationaliteit is die op de dag van de voltrekking. De tekst ("bezit") noemt geen moment.
+- Art. 10:34 lid 2 noemt ook geen plaats. Het lid staat op zichzelf: is het vervuld, dan geldt het huwelijk, ook als art. 10:31 lid 2 het niet erkent. Andere lezing: het gaat
+  alleen om huwelijken die in Nederland bij een consul zijn gesloten, net als lid 3 met art. 10:30.
 
 Wat een ander oordeelt of wat in een vreemd recht staat, is invoer (ADR 0003 en 0005): de kennelijke onverenigbaarheid met de
 openbare orde, of een huwelijk naar het recht van een andere staat rechtsgeldig is, en of een vermoeden is weerlegd.
@@ -258,11 +264,11 @@ structure Echtgenoot where
 structure Erkenningsfeiten where
   een : Echtgenoot := {}
   ander : Echtgenoot := {}
-  /-- Onder b: zij waren bij de sluiting in rechte lijn verwant of broer of zuster van elkaar, door bloedverwantschap of adoptie. -/
-  verwant : Bool := false
+  /-- Onder b: hoe zij bij de sluiting aan elkaar verwant waren, door bloedverwantschap of adoptie (art. 1:3). -/
+  verwant : Option Verwantschap := none
   /-- Onder b: die betrekking is later verbroken, en waarom. -/
   verbroken : Option Verbreking := none
-  /-- De dag waarop het huwelijk is gesloten. -/
+  /-- De dag waarop het huwelijk is gesloten (`art10_33_erkend` neemt die uit het huwelijk zelf). -/
   gesloten : Datum := ⟨2010, 5, 1⟩
   /-- De dag waarop erkenning wordt gevraagd. -/
   gevraagd : Datum := ⟨2026, 9, 1⟩
@@ -285,7 +291,7 @@ def Erkenningsfeiten.onderA (f : Erkenningsfeiten) : Bool := f.een_der fun e => 
 biologische verwantschap of herroeping van de adoptie". Een andere reden helpt niet. -/
 @[artikel "10:32"]
 def Erkenningsfeiten.onderB (f : Erkenningsfeiten) : Bool :=
-  f.verwant && !f.verbroken.any (· != .andereReden)
+  f.verwant.any (fun v => v.rechteLijn || v.broerOfZus) && !f.verbroken.any (· != .andereReden)
 
 /-- Art. 10:32 onder c: een der echtgenoten was bij de sluiting nog geen achttien, "tenzij de echtgenoten op het moment dat erkenning van het huwelijk gevraagd wordt
 beiden de leeftijd van achttien jaar hebben bereikt". -/
@@ -314,7 +320,8 @@ vereist HuwelijksVerdrag1978 art "14" voor art10_32_onthouden omdat "art. 14 van
 
 vereist HuwelijksVerdrag1978 art "11" voor art10_32_onthouden omdat "art. 11 onder 1 t/m 5 noemt de gronden voor weigering: reeds gehuwd, verwant, te jong zonder ontheffing, geestelijk niet in staat, niet vrijelijk toegestemd. Het geregistreerd partnerschap van onder a staat daar niet in"
 
-/-- **Een kennelijke onverenigbaarheid met de openbare orde is genoeg, ook zonder een van de gronden; zonder grond en zonder die onverenigbaarheid niets.** -/
+/-- **Een kennelijke onverenigbaarheid met de openbare orde is genoeg, ook zonder een van de gronden; zonder feiten die onder een grond vallen en zonder
+die onverenigbaarheid wordt niets onthouden.** -/
 theorem art10_32_openbareOrde (f : Erkenningsfeiten) : art10_32_onthouden true f = true ∧ art10_32_onthouden false {} = false := by
   constructor
   · simp [art10_32_onthouden]
@@ -330,13 +337,16 @@ theorem art10_32_onderA_grenzen : let o := fun bs => art10_32_onthouden false { 
     o [{ ontbondenOfNietig := true }, { partnerschap := true, zelfNederlander := true }] = true ∧
     art10_32_onthouden false { een := { eerdere := [{ ontbondenOfNietig := true }] }, ander := { eerdere := [{}] } } = true := by decide
 
-/-- **Onder b helpt een latere verbreking alleen om de twee redenen die de wet noemt.** -/
-theorem art10_32_onderB_grenzen : art10_32_onthouden false { verwant := true } = true ∧
-    art10_32_onthouden false { verwant := true, verbroken := some .geenBiologischeVerwantschap } = false ∧
-    art10_32_onthouden false { verwant := true, verbroken := some .adoptieHerroepen } = false ∧
-    art10_32_onthouden false { verwant := true, verbroken := some .andereReden } = true := by decide
+/-- **Onder b gaat het om de rechte lijn en om broer of zuster, niet om oom en nicht of neef en nicht. Een latere verbreking helpt alleen om de twee redenen die de wet
+noemt.** -/
+theorem art10_32_onderB_grenzen : art10_32_onthouden false { verwant := some ⟨1, 1⟩ } = true ∧
+    art10_32_onthouden false { verwant := some ⟨2, 0⟩ } = true ∧ art10_32_onthouden false { verwant := some ⟨2, 1⟩ } = false ∧
+    art10_32_onthouden false { verwant := some ⟨2, 2⟩ } = false ∧
+    art10_32_onthouden false { verwant := some ⟨1, 1⟩, verbroken := some .geenBiologischeVerwantschap } = false ∧
+    art10_32_onthouden false { verwant := some ⟨1, 1⟩, verbroken := some .adoptieHerroepen } = false ∧
+    art10_32_onthouden false { verwant := some ⟨1, 1⟩, verbroken := some .andereReden } = true := by decide
 
-/-- **Onder c telt de leeftijd bij de sluiting, en daarna die van beiden op de dag dat erkenning wordt gevraagd, niet op de dag van de beslissing.** -/
+/-- **Onder c telt de leeftijd bij de sluiting, en daarna die van beiden op de dag dat erkenning wordt gevraagd.** -/
 theorem art10_32_onderC_grenzen : let f : Erkenningsfeiten := { een := { geboren := ⟨2000, 6, 1⟩ }, gesloten := ⟨2017, 1, 1⟩, gevraagd := ⟨2018, 6, 1⟩ }
     art10_32_onthouden false f = false ∧ art10_32_onthouden false { f with gevraagd := ⟨2018, 5, 31⟩ } = true ∧
     art10_32_onthouden false { f with ander := { geboren := ⟨2001, 1, 1⟩ } } = true ∧
@@ -373,7 +383,7 @@ de afdeling niet van toepassing (art. 10:34 lid 1, `art10_34_lid1_vanToepassing`
 voorvraag bij een vraag onder het recht van een niet-verdragsluitende staat; de wet maakt daar geen gebruik van. -/
 @[artikel "10:33", artikel "10:31" 1, artikel "10:32", artikel "10:34" 1]
 def art10_33_erkend (_v : Vraagwijze) (h : BuitenlandsHuwelijk) (openbareOrdeKennelijk : Bool) (f : Erkenningsfeiten) : Option Bool :=
-  if art10_34_lid1_vanToepassing h.voltrokken then some (art10_31_rechtsgeldig h && !art10_32_onthouden openbareOrdeKennelijk f) else none
+  if art10_34_lid1_vanToepassing h.voltrokken then some (art10_31_rechtsgeldig h && !art10_32_onthouden openbareOrdeKennelijk { f with gesloten := h.voltrokken }) else none
 
 vereist HuwelijksVerdrag1978 art "12" voor art10_33_erkend omdat "art. 12 eerste zin van het Verdrag: de regels gelden ook als de erkenning een voorvraag is; de uitzondering in de tweede zin staat niet in art. 10:33"
 
@@ -415,9 +425,9 @@ De ambtenaar is van een buitenlandse staat, dus
 Nederlandse nationaliteit hebben en de andere die van de staat. Welke partij welke rol heeft, maakt niet uit. Heeft één partij beide en de
 andere geen van beide, dan is de voorwaarde niet vervuld (`art10_34_lid2_beideBijEen`). -/
 @[artikel "10:34" 2]
-def art10_34_lid2_geldig (voltrokken : Datum) (diplomatiekNaarRecht : Bool) (partijA partijB : Partijnationaliteit)
+def art10_34_lid2_geldig (voltrokken : Datum) (voltrekker : Voltrekker) (naarRechtVanDieStaat : Bool) (partijA partijB : Partijnationaliteit)
     (vertegenwoordigdeStaat : Staat) (kennelijkOnverenigbaar : Bool) : Bool :=
-  art10_34_lid2_periode voltrokken && vertegenwoordigdeStaat != nederland && diplomatiekNaarRecht &&
+  art10_34_lid2_periode voltrokken && vertegenwoordigdeStaat != nederland && voltrekker == .diplomatiekOfConsulair && naarRechtVanDieStaat &&
     ((partijA.nederlandseNationaliteit && partijB.nationaliteitVertegenwoordigdeStaat) ||
       (partijB.nederlandseNationaliteit && partijA.nationaliteitVertegenwoordigdeStaat)) &&
     (art10_6_openbareOrde vertegenwoordigdeStaat kennelijkOnverenigbaar).isSome
@@ -442,7 +452,7 @@ def art10_34_lid3_toegelaten (voltrokken : Datum) (voltrekker : Voltrekker) (een
 /-- **Hetzelfde huwelijk van een Nederlander en een Fransman bij de Franse consul is geldig in 1998 en niet toegelaten in 2000.** Lid 2 vraagt juist een Nederlandse
 partij, art. 10:30 sluit haar uit. -/
 theorem art10_34_lid2_naastLid3 :
-    art10_34_lid2_geldig ⟨1998, 6, 1⟩ true { nederlandseNationaliteit := true } { nationaliteitVertegenwoordigdeStaat := true } "Frankrijk" false = true ∧
+    art10_34_lid2_geldig ⟨1998, 6, 1⟩ .diplomatiekOfConsulair true { nederlandseNationaliteit := true } { nationaliteitVertegenwoordigdeStaat := true } "Frankrijk" false = true ∧
     art10_34_lid3_toegelaten ⟨1998, 6, 1⟩ .diplomatiekOfConsulair true true = none ∧
     art10_34_lid3_toegelaten ⟨2000, 6, 1⟩ .diplomatiekOfConsulair true true = some false ∧
     art10_34_lid3_toegelaten ⟨2000, 6, 1⟩ .diplomatiekOfConsulair false true = some true ∧
@@ -493,25 +503,26 @@ theorem art10_34_lid2_dagErna : art10_34_lid2_periode ⟨1990, 1, 2⟩ = true :=
 
 /-- **Elke voorwaarde van lid 2 van art. 10:34 telt, en de openbare orde van art. 10:6 gaat voor.** -/
 theorem art10_34_lid2_voorwaarden :
-    art10_34_lid2_geldig ⟨1985, 6, 1⟩ true { nederlandseNationaliteit := true }
+    art10_34_lid2_geldig ⟨1985, 6, 1⟩ .diplomatiekOfConsulair true { nederlandseNationaliteit := true }
       { nationaliteitVertegenwoordigdeStaat := true } "Frankrijk" false = false ∧
-    art10_34_lid2_geldig ⟨1992, 1, 1⟩ false { nederlandseNationaliteit := true }
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ .diplomatiekOfConsulair false { nederlandseNationaliteit := true }
       { nationaliteitVertegenwoordigdeStaat := true } "Frankrijk" false = false ∧
-    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true {} { nationaliteitVertegenwoordigdeStaat := true } "Frankrijk" false = false ∧
-    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true { nederlandseNationaliteit := true } {} "Frankrijk" false = false ∧
-    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true { nederlandseNationaliteit := true }
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ .diplomatiekOfConsulair true {} { nationaliteitVertegenwoordigdeStaat := true } "Frankrijk" false = false ∧
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ .diplomatiekOfConsulair true { nederlandseNationaliteit := true } {} "Frankrijk" false = false ∧
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ .diplomatiekOfConsulair true { nederlandseNationaliteit := true }
       { nationaliteitVertegenwoordigdeStaat := true } "Frankrijk" true = false ∧
-    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true { nederlandseNationaliteit := true }
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ .diplomatiekOfConsulair true { nederlandseNationaliteit := true }
       { nationaliteitVertegenwoordigdeStaat := true } "Frankrijk" false = true ∧
-    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true { nationaliteitVertegenwoordigdeStaat := true }
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ .diplomatiekOfConsulair true { nationaliteitVertegenwoordigdeStaat := true }
       { nederlandseNationaliteit := true } "Frankrijk" false = true ∧
-    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true { nederlandseNationaliteit := true } { nationaliteitVertegenwoordigdeStaat := true } nederland false = false := by
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ .diplomatiekOfConsulair true { nederlandseNationaliteit := true } { nationaliteitVertegenwoordigdeStaat := true } nederland false = false ∧
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ .ander true { nederlandseNationaliteit := true } { nationaliteitVertegenwoordigdeStaat := true } "Frankrijk" false = false := by
   decide +kernel
 
 /-- **Heeft één partij beide nationaliteiten en de andere geen van beide, dan geldt lid 2 niet.** Losse feiten over de partijen samen lieten
 dit geval door: de Nederlandse nationaliteit en die van de vertegenwoordigde staat zaten dan bij dezelfde partij. -/
 theorem art10_34_lid2_beideBijEen :
-    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ .diplomatiekOfConsulair true
       { nederlandseNationaliteit := true, nationaliteitVertegenwoordigdeStaat := true } {} "Frankrijk" false = false := by
   decide +kernel
 

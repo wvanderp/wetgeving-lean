@@ -333,13 +333,10 @@ Verwijzingen binnen het BW naar artikelen die nog geen regel hebben, te koppelen
 
 | Bepaling | Nodig voor |
 |---|---|
-| 2:71 lid 3 (verwijst naar 2:351 en 2:352, die nu zijn uitgewerkt) | – |
-| 2:239a | 2:346 lid 2 |
 | 2:383c–2:383e | 2:135, 2:135b |
 | 2:398 lid 5 | 2:297a |
 | 2:403, 2:415, 2:427 | 2:53a, 2:58, 2:101, 2:210, 2:245, 2:300 |
 | 7:631 | 2:304 |
-| 7:904 | 2:343c |
 | 7:671b, 7:671c | 2:131, 2:241 |
 
 De Wet giraal effectenverkeer (2:82) staat niet in Lean, evenmin als de richtlijnen 2006/43/EG en 2013/34/EU (2:94a), de verordeningen
@@ -348,74 +345,86 @@ verslaggevingsstandaarden (2:167).
 
 ### Geschillenregeling (titel 8, afdeling 1)
 
-[`Geschillenregeling.lean`](Boek2/Geschillenregeling.lean) werkt 2:336–2:343c uit; 2:342a is vervallen en heeft geen regel. Elk geldend lid met een norm heeft een regel. De artikelen van het Wetboek van Burgerlijke Rechtsvordering (71 lid 4, 186–191, 190 lid 4, 202 lid 1, 223, 271, 279, 282 lid 1) staan als `vereist`. Binnen het BW zelf, 2:351, 2:352 en 7:904 lid 1 en 2, hebben nog geen regel; ze staan in de tabel hierboven en in een opmerking in het bestand, niet als `vereist` (dat mag niet naar de eigen regeling).
+[`Geschillenregeling.lean`](Boek2/Geschillenregeling.lean) werkt 2:336–2:343c uit; 2:342a is vervallen. De artikelen van het Wetboek van Burgerlijke Rechtsvordering staan als `vereist`.
+2:351 en 2:352 (deskundigen) zijn gekoppeld in `Enquete.lean`, 7:904 (vernietiging van het deskundigenbericht) in 2:343c lid 4.
 
-Gekozen lezingen:
+De lezingen staan in de kop van het bestand, met de andere lezing erbij. De belangrijkste:
 
-- **2:338 lid 1**: het verbod eindigt op de dag van onherroepelijkheid. De andere lezing: tot en met die dag.
+- **2:336a lid 1 en 2:342 lid 1**: art. 2:24d telt statutair stemloze bv-aandelen mee voor de uitstoting, maar niet voor het stemrecht (`art2_336a_342_stemloos`).
 - **2:339 lid 3**: "alsmede" geeft twee alternatieve gronden. De andere lezing: beide moeten gelden.
-- **2:340 lid 1**: tegen een prijsbeschikking staat hoger beroep open. De tekst zwijgt daarover; 2:341a lid 1 gaat ervan uit.
-- **2:341 lid 1**: een betekening telt op de dag zelf mee, terwijl de tekst "nadat" zegt; de kop van het bestand legt dat vast.
+- **2:340 lid 1**: tegen de prijsbeschikking staat een hogere voorziening open; 2:341a lid 1 gaat daarvan uit.
+- **2:341 lid 3 en 2:343a lid 3**: vallen aandelen terug onder lid 1, dan lopen de twee weken vanaf de dag dat dit vaststaat. De wet noemt geen begin.
+- **2:343 lid 1, "voorzover"**: de vennootschap neemt het grootste aantal aandelen over dat 2:98 of 2:207 toelaat.
 
-Open:
+Open: 2:337 lid 1 en 2:340 lid 3 ("voorzover"): een afwijking of waardebeding telt geheel of niet, want de wet geeft geen maat voor een deel ervan.
 
-- **2:337 lid 1 en 2:340 lid 3**: "voorzover" laat een gedeeltelijke afwijking of een gedeeltelijk onredelijke prijs toe. Het model kent geen onderdelen van een afwijking, dus dat blijft open (staat in de kop).
-- **2:343 lid 1, bv-tak**: de toets van 2:207 en de uitkeringstoets zijn niet gemodelleerd; de gedeeltelijkheid van de prijs ook niet.
-- **2:343 lid 3 en 2:341 lid 5–6**: de bedragen van de billijke verhoging en de kostenverdeling zijn niet berekend, alleen of ze mogen.
+Nagekeken op 31 december 2026: elk lid van 2:336–2:343c, door een lezer die de regels niet schreef, en de herstelde regels daarna door een tweede. 25 fouten hersteld, elk met een stelling:
 
-Nagekeken: 31 december 2026, door een tegenlezer die de regels niet schreef, met de officiële tekst naast elk lid van 2:336–2:343c. Elf bevindingen: negen hersteld, één stelling herschreven (2:337, arbitrage; geen fout in de tekst), en 2:343c lid 1 bleek geen fout. De drie open punten staan hierboven. Breekproef: 113 veranderingen, 111 gevangen; de twee overige zijn gelijkwaardig.
+- 2:336a: stemloze aandelen (lid 1), de beheerder mocht het voor al zijn aandelen vragen en lid 2 telde niet mee voor het derde deel (lid 1 en 2), de oproeping van art. 271 Rv is een brief en geen
+  dagvaarding (lid 3), het nadeel van lid 5 gold ook voor 2:343 lid 5.
+- 2:338 lid 2: na toewijzing hield het verbod van lid 1 ook de levering volgens de wet tegen.
+- 2:340 lid 1 en 4: de prijs komt pas na het bericht; de veroordeling gold ook zonder toewijzing.
+- 2:341 en 2:343a: leveren moest ook als de betekening niet werkte, als lid 2 voorging of zonder betaling (lid 1); elke belanghebbende telde als gelijkgestelde aandeelhouder (lid 1); het aanbod ging altijd
+  volgens 2:195 (lid 2); schriftelijk aanvaarden ontbrak (lid 2); lid 3 gaf alles of niets terug; de verdeling over certificaathouders ontbrak (lid 6); de termijn van de overnemer (2:343a lid 1) en zijn
+  gegevensplicht (2:343a lid 6) ontbraken.
+- 2:342: de bv-pandhouder en de erfrechtelijke vruchtgebruiker (lid 1 en 3), het verbod om het beperkte recht over te dragen en de kortere voorlopige voorziening (lid 2).
+- 2:343: van wie de gedragingen zijn (lid 1), "voorzover" (lid 1), de statutaire machtiging en reserve (lid 1), de uittreder die niets terugbetaalt (lid 1).
+- 2:343b en 2:343c: 2:341a lid 2 gold niet mee; zwijgen telde als "geen verzet" (lid 1); de ondernemingskamer als vervanger van het bericht (lid 4) ontbrak.
+
+Breekproef: 177 veranderingen, 170 gevangen, 2 ongeldig. De overige 5 veranderen de betekenis niet.
 
 ### Recht van enquête (titel 8, afdeling 2)
 
-[`Enquete.lean`](Boek2/Enquete.lean) werkt 2:344–2:359 uit; 2:359b staat in het openbaar bod, zie hieronder. Geen artikel is vervallen. Elk geldend lid met een norm heeft een regel, behalve de discretionaire bevoegdheden van 2:349a lid 1 (ambtshalve horen) en 2:357 lid 1 en 2.
+[`Enquete.lean`](Boek2/Enquete.lean) werkt 2:344–2:359 uit. Geen artikel is vervallen.
 
 Gekoppeld:
 
-- de tijdelijke aanstelling door de ondernemingskamer (2:349a lid 2, 2:356 onder c) aan de toezichtflags van 2:132a, 2:138, 2:142a, 2:142b en 2:248;
-- de deskundigen (2:350 lid 3, 2:351, 2:352) aan 2:92a lid 5 en 2:201a lid 5;
-- het verweerschrift en de verschijning (2:349a lid 1, 2:355 lid 3 en 5) aan 2:114b lid 4 en 2:336a lid 4 en 5, met de lezing dat de tekst "behandeling" zegt en niet "mondelinge behandeling";
-- de termijn van 2:355 lid 2 aan het Atw-model, met de verlenging bij weekend en feestdag;
-- 2:344 onderdeel b aan de WOR (`Onderneming.wettelijkVerplicht`, art. 2 lid 1 WOR), met de stelling `art2_344_wor`.
+- 2:344 onder b aan de WOR (`art2_344_wor`);
+- de tijdelijke aanstelling (2:349a lid 2, 2:356 onder c) aan 2:132a, 2:138, 2:142a, 2:142b en 2:248;
+- de bevoegdheden van de onderzoekers (2:351, 2:352) aan de deskundigen van 2:71, 2:92a, 2:201a, 2:339, 2:343, 2:343c, 2:359c en 2:359d, en de eerste drie zinnen van 2:350 lid 3 aan die van de uitkoop;
+- het verweerschrift en de verschijning (2:349a lid 1) aan 2:114b lid 4 en 2:355 lid 3;
+- de termijn van 2:355 lid 2 aan de Algemene termijnenwet.
 
-Gekozen lezingen:
+De lezingen staan in de kop van het bestand. De belangrijkste:
 
-- **2:346 lid 1 onder b**: "tot een nominale waarde van € 225 000" leest als ondergrens. De tekst zegt "tot", wat op een plafond wijst; dat staat in de kop met de redenering.
-- **2:346 lid 1 onder d**: op de beurs telt de honderdste of de slotkoers van € 20 miljoen, ook onder € 22,5 miljoen.
-- **2:349a lid 2**: een onmiddellijke voorziening is niet de ontbinding; de motivering loopt via 2:358 lid 1.
-- **2:350 lid 4**: de zienswijze van de rechtspersoon is vereist alleen als hij in de procedure is verschenen.
-- **2:355 lid 2**: de termijn van twee maanden. De premisse dat de dag van nederlegging niet meetelt, is een lezing zonder bron in de Atw-tekst; de maandklem op de laatste dag van de maand is een modelkeuze.
+- **2:346 lid 1 onder b**: "een bedrag van aandelen ... tot een nominale waarde van € 225 000" is een bedrag ter grootte van € 225 000, dus een ondergrens. Dat is de gewone betekenis van de hele zin: "of zoveel
+  minder als de statuten bepalen" verlaagt de drempel, en als plafond zou ieder met één aandeel bevoegd zijn (`art2_346_ondergrens`).
+- **2:346 lid 1 onder d**: op de beurs telt alleen de honderdste of de slotkoers van € 20 miljoen, ook bij een klein kapitaal.
+- **2:349 lid 1**: de raad hoort het voornemen; het bestuur en de ondernemingsraad horen het indienen.
+- **2:349a lid 2**: wat definitief is (vernietiging, ontslag, ontbinding), kan niet als onmiddellijke voorziening.
+- **2:351 lid 2**: de inlichtingenplicht bij een nauw verbonden rechtspersoon geldt pas na machtiging.
 
-Open:
+Zonder regel, omdat de zin de rechter alleen ruimte of tempo geeft: 2:349a lid 1 (spoed, ambtshalve horen), 2:349a lid 3 (redelijke termijn), 2:350 lid 4 (anderen horen), 2:352 lid 2 (bijstand van de openbare
+macht) en 2:357 lid 2 (gevolgen regelen). Verordening (EU) 1024/2013 (toezicht van de ECB, 2:348) staat niet in Lean.
 
-- de omvang van het onderzoek (2:345, 2:346);
-- de hoogte van het maximum voor de kosten van het onderzoek (2:350 lid 3);
-- de inlichtingsplicht voor de nauw verbonden rechtspersoon (2:351 lid 2), met de lezing dat die niet van de machtiging afhangt;
-- de tweede zin van 2:352a (vragen bij getuigen);
-- de publicatie in de Staatscourant (2:353 lid 4);
-- het verweer van de ECB (2:348; verordening 1024/2013, niet in Lean).
+Nagekeken op 31 december 2026: elk lid van 2:344–2:359, door een lezer die de regels niet schreef, en de herstelde regels daarna door een tweede. 16 foute regels hersteld, elk met een stelling: 2:345 lid 1
+(schriftelijk, en de losse invoer voor bevoegd en ontvankelijk), 2:346 lid 1 (elk onderdeel gold voor elke rechtsvorm; de statutaire drempel was geen getal) en lid 2 (de niet uitvoerende bestuurders, alleen bij nv
+en bv), 2:348 (meer dan één toezichthouder), 2:349 lid 1 (kennisgeving) en lid 2 (geen ondernemingsraad), 2:349a lid 2 (de afweging en de definitieve voorzieningen), 2:351 lid 1 (wat de onderzoekers zelf nodig
+achten; bezittingen) en lid 2, 2:352 lid 1 (op verzoek), 2:353 lid 2 (de advocaten), 2:355 lid 2 (de dag van nederlegging) en lid 4 (gelegenheid is genoeg), 2:356 (een schorsing wiste een eerdere aanstelling) en
+2:359 lid 1 (wie is verschenen, kon niet in cassatie). Daarnaast hebben 15 zinnen die open stonden nu een regel: 2:345 lid 1 (cv en vof) en lid 2 (inlichtingen), 2:349 lid 2 (mededeling), 2:350 lid 2 (woonplaats),
+lid 3 (vergoeding, kosten, geschil, zekerheid) en lid 4 (benoeming), 2:352 lid 2 (last), 2:352a (bij het verhoor), 2:353 lid 1, 2 en 4, en 2:357 lid 1.
 
-Nagekeken: door twee subagents die de regels niet schreven, op 31 december 2026. De eerste ronde vond zes fouten en de tweede acht punten. De schrijver heeft de laatste ronde hersteld; een nieuwe tegenlezer heeft die herstellingen niet meer nagelopen. Breekproef: 105 veranderingen, 104 gevangen; de overige is gelijkwaardig.
+Breekproef: 198 veranderingen, alle gevangen.
 
 ### Het openbaar bod (titel 8, afdeling 3)
 
-[`OpenbaarBod.lean`](Boek2/OpenbaarBod.lean) werkt 2:359a–2:359d uit. Elk geldend lid heeft een regel, behalve de punten die de kop als open noemt: "op korte termijn" (2:359b lid 2), de hoogte van de vergoeding (2:359b lid 3), de bijzondere rechten in de vergadering en de inhoud daarvan (2:359b lid 2), en de bevoegdheden van de deskundigen (2:350 lid 3, 2:351, 2:352, via 2:359c lid 6). De richtlijn 2004/25/EG (2:359b lid 4) staat niet in Lean.
+[`OpenbaarBod.lean`](Boek2/OpenbaarBod.lean) werkt 2:359a–2:359d uit. Gekoppeld: de bedenktijd (2:114b), de groep (2:24b), de uitkoop (2:92a), de deskundigen (2:350–2:352) en de Algemene termijnenwet. De lezingen
+staan in de kop van het bestand. De belangrijkste:
 
-Gekoppeld:
+- **2:114b lid 1**: de uitzondering voor wie gebruik maakt van 2:359b lid 1 onder a geldt voor de vennootschap, dus bij elke notering.
+- **2:359b lid 1 en 2**: de oproep van 42 dagen is een voorwaarde voor de goedkeuring.
+- **2:359c lid 6**: een uitkering gaat af van de prijs met de gelopen rente, zoals `art2_92a_prijs` bij 2:92a lid 5.
 
-- de statutaire bepaling van 2:359b lid 1 onder a aan de bedenktijd van 2:114b (stelling `enquete_359b_lid1_a_bedenktijd`; zwakker dan de statuten-variant, zoals de docstring zegt);
-- de rente, het aantal deskundigen en de rechterlijke volgorde van 2:359c en 2:359d aan 2:92a;
-- de groepsmaatschappij aan 2:24b;
-- de termijn van 2:359b lid 4 (achttien maanden terug, geklemd op de laatste dag van de maand) en de drie maanden van 2:359c lid 3 aan het Atw-model, voor zover de Atw-tekst dat regelt; het niet-meetellen van de dag en de maandklem zijn modelkeuzes en staan in de kop.
+Open: "op korte termijn" (2:359b lid 2) en de hoogte van de vergoeding of prijs (2:359b lid 3, 2:359c lid 6) zijn open normen. Geen regel van 2:359b–2:359d vraagt zelf of de vennootschap onder 2:359a valt.
+Richtlijn 2004/25/EG (2:359b lid 4) staat niet in Lean.
 
-Gekozen lezingen:
+Nagekeken op 31 december 2026: elk lid van 2:359a–2:359d, door een lezer die de regels niet schreef, en de herstelde regels daarna door een tweede. 8 foute regels hersteld, elk met een stelling: 2:359b lid 2 (één stem
+gold bij elk besluit; het einde van de aanvaarding ontbrak), 2:359b lid 4 (het besluit had geen gevolg voor lid 1 en 2), 2:359c lid 1 en 2:359d lid 1 (een buitenstaander en maatschappijen uit verschillende groepen
+telden mee; "voor eigen rekening", "tegen de gezamenlijke andere aandeelhouders" en "aan de bieder" ontbraken), 2:359c lid 2 (de drempel was een Bool), 2:359c lid 6 (uitkeringen buiten het tijdvak gingen ook van de
+prijs af, en er was er maar één), 2:359c lid 8 (alleen houders met een bekend adres), 2:359c lid 9 (de melding van bekende lasten) en 2:359d lid 7 (het grootste deel van 2:359c gold niet mee). Nieuw zijn de regels
+voor 2:359c lid 6, eerste en vijfde zin, en lid 9, laatste zin.
 
-- 2:114b lid 1: de uitzondering voor "die geen gebruik maakt van 359b lid 1 onderdeel a" geldt voor de vennootschap, dus voor alle noteringen;
-- de tijdige oproep van 42 dagen is voorwaarde voor de goedkeuring van de algemene vergadering;
-- 2:359c lid 6: de rechter kan altijd deskundigen bevelen.
-
-Open (staat in de kop): de samenhang van 2:359b–2:359d met een invoer van 2:359a is niet bewezen; "van wie hij het adres kent" (2:359c lid 8) is niet gemodelleerd; het bod op aandelen van de vennootschap zelf (2:359b lid 1, aanhef) is niet als voorwaarde ingevoerd; de uitkeringen in het meervoud (2:359c lid 6) houdt `art2_92a_prijs` als één uitkering bij.
-
-Nagekeken: door een subagent die de regels niet schreef, op 31 december 2026; de vergelijkingen met de tekst leverden tien bevindingen op, waarvan de duidelijke fouten zijn hersteld. De breekproef is niet opnieuw gedraaid na de herstelling; de vier getalgrenzen van de eerste ronde zijn afzonderlijk gevangen.
+Breekproef: de laatste ronde na de tweede lezing loopt nog.
 
 ### Nagekeken: breekproef op titel 1 tot en met 4
 
@@ -1177,56 +1186,31 @@ Bron: BWBR0030068, toestand 1 juli 2026 (opgehaald op 30 december 2026). Titel 1
 
 ### Titel 1: algemene bepalingen
 
-Alle zeventien geldende artikelen (10:1 t/m 10:17) hebben een regel per lid, in `Boek10/Algemeen.lean`. Geen artikel staat open. De titel levert de begrippen voor de rest van het boek: `Staat` (het recht van een staat is zijn naam), `Rechtskeuze`, `Nationaliteiten`, `PersoonlijkRecht`, `BijzonderDwingend` en `Vormfeiten`, en de regels voor openbare orde en voorrang.
-
-| Artikel | Regel |
-|---|---|
-| 10:1 | `art10_1_voorrang` |
-| 10:2 | `art10_2_ambtshalve` |
-| 10:3 | `art10_3_procesrecht` |
-| 10:4 | `art10_4_voorvraag` |
-| 10:5 | `art10_5_toepassing` |
-| 10:6 | `art10_6_openbareOrde` |
-| 10:7 lid 1, 2, 3 | `BijzonderDwingend`, `art10_7_lid2_verwezenAchterwege`, `art10_7_lid3_vreemdGevolg` |
-| 10:8 lid 1, 2 | `art10_8_lid1_ontsnapt`, `art10_8_lid2_ontsnapt` |
-| 10:9 | `art10_9_gevolg` |
-| 10:10 | `Rechtskeuze.vormGoed` |
-| 10:11 lid 1, 2 | `Nationaliteiten.nationaalRecht`, `art10_11_lid2_beroep` |
-| 10:12 lid 1, 2, 3 | `art10_12_lid1`, `art10_12_lid2`, `art10_12_lid3_staten` |
-| 10:13 | `art10_13_bewijs` |
-| 10:14 | `art10_14_verjaring` |
-| 10:15 lid 1, 2, 3 | `art10_15_stelsel` |
-| 10:16 lid 1, 2 | `art10_16_nationaalRecht`, `PersoonlijkRecht.eerbiedigd` |
-| 10:17 lid 1, 2 | `art10_17_lid1`, `PersoonlijkRecht.eerbiedigd` |
-
-Zonder regel: geen. Alle zeventien artikelen bevatten een norm.
+[`Algemeen.lean`](Boek10/Algemeen.lean) werkt 10:1–10:17 uit; elk lid heeft een regel. De titel levert de begrippen voor de rest van het boek: `Staat` (het recht van een staat is zijn naam), `Rechtskeuze`,
+`Nationaliteiten`, `PersoonlijkRecht`, `BijzonderDwingend` en `Vormfeiten`.
 
 **Verdragen en verordeningen**
 
-- **Rome I** (Verordening (EG) nr. 593/2008), nieuw: `Europa/VerordeningRomeI`. Bron: PB L 177 van 4.7.2008, blz. 6, Nederlandse tekst via publications.europa.eu, opgehaald op 31 december 2026. EUR-Lex gaf geen tekst. Art. 13 staat in `bron/artikelen.txt`. **Vereist: ja**, bij 10:11 lid 2 (`art10_11_lid2_beroep`).
-- **Vreemdelingenwet 2000** (bestaand, geen verdrag). Art. 28 en 45c worden gebruikt via `Vreemdelingenwet2000/H03`: `Verblijf`, `Vergunningsoort` en `asielvergunning`. Geen `vereist`, want die staan in Lean. Art. 33 is vervallen; de verwijzing staat in `Verwijzingen.lean` (bedoeld onbekend).
-- Art. 10:1 noemt geen bepaald verdrag, alleen "voor Nederland bindende internationale en communautaire regelingen". Geen `vereist`.
+- **Rome I** (Verordening (EG) nr. 593/2008, `Europa/VerordeningRomeI`): `vereist` bij 10:11 lid 2. Of het beroep volgens art. 13 is toegelaten, is invoer tot Rome I regels heeft (ADR 0005).
+- **Vreemdelingenwet 2000**: art. 1, 28 en 45c via `Verblijf`, `Vergunningsoort` en `asielvergunning`. Art. 33 is vervallen; zie `Verwijzingen.lean`.
 
 **Gekozen lezingen**
 
-- **10:2**: een verzoek van een partij verandert de aanwijzing niet. Een rechtskeuze loopt via 10:10, niet via een verzoek (`art10_2_verzoekVerandertNiets`).
-- **10:4**: de voorvraag is alleen zelfstandig als de andere vraag aan vreemd recht is onderworpen. Volgt die Nederlands recht, dan geeft het artikel geen eigen aanknoping (`none`); welk recht dan geldt, zegt het artikel niet (`art10_4_nederlands`).
-- **10:6**: de wet zegt niet welk recht geldt als het vreemde recht wegvalt. De regel zet `none`.
-- **10:7 lid 2**: "voor zover" is hier voor de hele zaak: het verwezen recht blijft achterwege.
-- **10:11 lid 1**: bij meer nationaliteiten zonder verblijf in één van die staten telt de nauwste band. Is die niet ingevuld, dan is het resultaat `none`.
-- **10:11 lid 2**: de reikwijdte (meerzijdig, buiten Rome I, een natuurlijke persoon) is invoer en staat in de regel; buiten die reikwijdte geeft zij `none`. De uitkomst van art. 13 Rome I is invoer (`toegelaten`); de regel rekent er niet mee, en de voorwaarden staan in die verordening. De `vereist` blijft: Rome I heeft in Lean geen regels om mee te koppelen, en de nabouw is verwijderd (ADR 0005). Zodra Rome I er is, moet de koppel een stelling zijn die beide noemt, en de invoer eruit.
-- **10:12 lid 2**: de staat van verricht telt niet mee; alleen de staten van de personen en van hun gewone verblijf. Lid 2 geldt alleen als de personen in verschillende staten zijn; dat volgt uit `partijStaten` (`art10_12_lid2_zelfdeStaat`). Lid 2 voegt zo iets toe aan lid 1 (`art10_12_lid2_verruimt`).
-- **10:13**: de vermoedens en de bewijslastregels volgen het recht van de rechtsverhouding. Voor de rest van het bewijs zegt art. 10:13 niets (`none`). Dat het dan het procesrecht van art. 10:3 volgt, is een lezing: de tekst zegt het niet.
-- **10:15**: de regels van de staat zelf gaan voor. De nauwste band is het vangnet van lid 3, als die regels niets aanwijzen.
-- **10:17 lid 1**: woonplaats en verblijfplaats zijn hier staten, en invoer. De woonplaats van art. 1:10 BW telt niet. De oude vergunning van art. 33 telt mee als `asielOnbepaald`, omdat de tekst haar nog noemt.
+- **10:4**: de voorvraag is alleen zelfstandig als de andere vraag aan vreemd recht is onderworpen (`art10_4_nederlands`).
+- **10:6 en 10:7 lid 2**: "voor zover" gaat per bepaling of per punt; de rest van het aangewezen recht blijft gelden. Wat er bij 10:6 voor in de plaats komt, zegt de wet niet (`none`).
+- **10:11 lid 1**: de nauwste band telt alleen met een staat waarvan hij de nationaliteit heeft.
+- **10:12**: lid 2 komt naast lid 1. Bij een vertegenwoordiger telt alleen waar hij is of woont, voor beide leden.
+- **10:13**: voor de rest van het bewijs zegt het artikel niets.
+- **10:15 lid 2**: bij de gewone verblijfplaats noemt de wet alleen stelsels per categorie personen, niet per gebied.
+- **10:17 lid 1**: de status moet gelden op de dag waarvoor de persoonlijke staat wordt beoordeeld. Andere lezing: "is verleend" telt ook na intrekking.
 
-**Invoer (open normen en besluiten die niet in Lean staan)**: "kennelijk onverenigbaar" (10:6), "zo veel belang" en "aard en strekking" (10:7), "kennelijk ... zeer geringe mate" en "veel nauwere band" (10:8), "onaanvaardbare schending" (10:9), "voldoende duidelijk" (10:10), "toegelaten volgens art. 13 Rome I" en de reikwijdte van lid 2 (10:11 lid 2), een vermoeden of bewijslastregel van het beheerste recht (10:13), de vormvereisten van vreemd recht (10:12), en de staten van woonplaats en verblijf (10:17).
+**Nagekeken** op 31 december 2026: elk lid van 10:1–10:17, door een lezer die de regels niet schreef, en de herstelde regels daarna door een tweede. 11 fouten hersteld, elk met een stelling: 10:6 (ook Nederlands recht
+viel weg), 10:7 lid 2 (alles viel weg in plaats van "voor zover"), 10:7 lid 3 (waar de rechter rekening mee houdt), 10:8 lid 1 (ook een regel die niet op een nauwe band berust), 10:9 (de betrokken staat en de twee
+schendingen), 10:11 lid 1 (een staat buiten zijn nationaliteiten), 10:11 lid 2 (partij bij de handeling), 10:12 lid 3 (gold niet voor lid 2), 10:15 lid 2 (ook stelsels per gebied), 10:16 en 10:17 lid 2 (elk recht werd
+geëerbiedigd), en 10:17 lid 1 (Nederlanders, ingetrokken en onbestaanbare vergunningen telden mee).
 
-**Breekproef** (31-12-2026, `breek.sh Boek10/Algemeen.lean --alles`): 31 veranderingen, 31 gevangen, 0 gemist. Eerdere ronde: 29 veranderingen, 22 gevangen, 7 gemist (`&&` en `||` in `BijzonderDwingend.geldt`, `Rechtskeuze.vormGoed` en `art10_8_lid1_ontsnapt`, `!=` naar `==` in 10:7 lid 3, `any` naar `all` in 10:12 lid 2, en twee vergunningsoorten in `art10_17_beschermd`); daarop zijn negen stellingen toegevoegd. `breek.py` verandert geen `=` en geen `if`: de vangst van 10:4 en 10:13 is daarom met de oude regel apart nagegaan, en de stellingen `art10_4_nederlands` en `art10_13_zonderVermoeden` vangen die.
+Breekproef: de laatste ronde na de tweede lezing loopt nog.
 
-**Nagekeken** op 31 december 2026, door een tegenlezer die de regels niet schreef: alle 17 geldende artikelen (10:1 t/m 10:17), elk lid naast de officiële tekst. Fouten: 3, hersteld. 10:4: de voorwaarde op de hoofdvraag ontbrak (`art10_4_nederlands`). 10:12 lid 2: de voorwaarde "in verschillende staten" ontbrak (`art10_12_lid2_zelfdeStaat`). 10:13: de regel gold voor het hele bewijs, niet alleen voor vermoedens en bewijslast (`art10_13_zonderVermoeden`). Bij het 10:11-punt: 0 tekstfouten en één lacune. De nabouw van art. 13 Rome I klopte met de tekst, maar is op grond van ADR 0005 weggehaald. De reikwijdte van lid 2 (meerzijdig, buiten Rome I, een natuurlijke persoon) ontbrak; die staat nu in de regel, met stellingen (`art10_11_lid2_buitenMeerzijdig`, `art10_11_lid2_nietNatuurlijk`, `art10_11_lid2_volgtRomeI`). Totaal: 3 fouten (10:4, 10:12 lid 2, 10:13) en 0 bij 10:11, plus één lacune bij 10:11.
-
-**Nog open**: `vereist VerordeningRomeI art "13"` bij 10:11 lid 2, tot Rome I in Lean staat.
 ## Boek 7, titel 7, afdeling 3 en 4: bemiddeling en agentuur
 
 Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`: `Bemiddeling.lean` (7:425 tot en met 7:427) en `Agentuur.lean` (7:428 tot en met 7:445). De opdracht, 7:400 lid 1, staat in `Overeenkomsten.lean` en is hergebruikt, evenals 7:610 lid 1 en de regels 7:417 en 7:418 uit `Lastgeving.lean`. Het einde door overlijden (7:438 lid 2) gebruikt de wettelijke verdeling van Boek 4 (`art4_13_vanToepassing`); de verjaring (7:444) gebruikt de termijn van Boek 3. Bedragen zijn in centen; data zijn dagnummers.
@@ -1366,73 +1350,26 @@ Verworpen als bevinding: 7:432 lid 1 verwijst niet verkeerd naar 7:426. De agent
 
 ### Titel 2: de naam
 
-Alle negen geldende artikelen (10:18 t/m 10:26) staan in `Boek10/Naam.lean`. Art. 10:18 heeft geen norm: het zegt alleen dat de titel mede uitvoering geeft aan het Verdrag van München (zie hieronder). Het telt daarom niet mee, en staat hier met die reden. De overige acht hebben een regel per lid. Geen artikel staat open, behalve de twee `vereist`-punten hieronder.
+[`Naam.lean`](Boek10/Naam.lean) werkt 10:18–10:26 uit. 10:18 heeft geen norm: het zegt alleen dat de titel mede uitvoering geeft aan het Verdrag van München. De lezingen staan in de kop van het bestand, met de andere
+erbij.
 
-| Artikel | Regel |
-|---|---|
-| 10:18 | geen regel: geen norm, alleen de uitvoering van het Verdrag van München |
-| 10:19 lid 1 | `art10_19_lid1`, `art10_19_lid1_omstandigheden`, `art10_19_renvoi` |
-| 10:19 lid 2 | `art10_19_lid2`, `Nationaliteiten.vreemdMeer`, `art10_19_renvoi` |
-| 10:20 | `art10_20_naamrecht` |
-| 10:21 | `art10_21_vermelding` |
-| 10:22 lid 1 | `art10_22_lid1` |
-| 10:22 lid 2 | `art10_22_lid2_wijzigt` |
-| 10:23 lid 1 | `art10_23_lid1_toegepast`, `art10_23_lid1_mededeling` |
-| 10:23 lid 2 | `art10_23_lid2_verbeterbaar` |
-| 10:24 lid 1 | `art10_24_lid1_erkend` |
-| 10:24 lid 2 | `art10_24_lid2_naam` |
-| 10:25 lid 1 onder a, b, c, d, e, f | `art10_25_lid1_a` t/m `art10_25_lid1_f`, met `Keuzemaker` (wie verklaart) |
-| 10:25 lid 2 | `art10_25_lid2_ambtenaar` |
-| 10:25 lid 3 | `art10_25_lid3_vreemdeNaam`, en `art10_25_naamMag` voor de naam per onderdeel |
-| 10:26 | `art10_26_wijzigt`, `art10_26_naam` |
+**Andere regelingen**
 
-Lid 1 onder g van 10:25 (de andere nationaliteit is onverschillig) heeft geen eigen regel: de functies onder a t/m f nemen die nationaliteit niet als invoer, en dat is de stelling zelf.
+- **Verdrag van München** (5 september 1980, Trb. 1981, 72): niet in Lean. `naamrecht` laat een bindende regeling wel voorgaan (10:1), met haar uitkomst als invoer.
+- **Rijkswet op het Nederlanderschap**: art. 6 lid 6 en 12, gekoppeld aan 10:22 lid 2.
+- **Wet op de rechtsbijstand**: `vereist` bij de kosteloze behandeling van 10:23 lid 2. De wet noemt geen artikel, en die wet heeft in Lean nog geen regels.
+- **Boek 1**: 1:5 (`Naamgeval.keuzeToegestaan`), 1:24 lid 1 en 1:233.
 
-**Verdragen en verordeningen**
+**Open**: 1:5 lid 8 (alleen voor het eerste kind) heeft nog geen regel in Boek 1, en 10:25 zegt niet of het ook daar geldt.
 
-- **Verdrag van München** (5 september 1980, Trb. 1981, 72), genoemd in 10:18 als dat waaraan de titel uitvoering geeft. Nieuw: nee, niet gekoppeld. Er is geen map (geen `Internationaal/`-map voor dit verdrag), de tekst staat niet in de officiële XML, en het BWBV-nummer kon niet worden opgehaald (geen netwerk tijdens het werk). Geen `vereist`: 10:18 heeft geen norm, en 10:19 rekent met de regel uit de wet, niet met een artikel van het verdrag. Wie de tekst ophaalt, kan een map `Internationaal/VerdragMunchen` maken en 10:19 lid 1 koppelen.
-- **Rijkswet op het Nederlanderschap** (BWBR0003738, bestaand): art. 12 lid 2 gekoppeld aan `art10_22_lid2_wijzigt` via `art12_lid2_naamswijziging`. Art. 6 lid 6: `vereist RijkswetNederlanderschap art "6" lid 6` bij 10:22 lid 2, **open**; de bepaling staat nog niet in Lean.
-- **Wet op de rechtsbijstand** (BWBR0006368, bestaand, zonder regels in Lean): `vereist WetOpDeRechtsbijstand` bij 10:23 lid 2 voor "van rechtswege kosteloos", **open**. Het artikelnummer is niet vastgesteld: de XML van die wet is niet in de cache.
-- **Boek 1** (bestaand, gekoppeld): 1:5 lid 2, 3 en 4 (`Naamgeval.keuzeToegestaan`, voor 10:25); 1:24 lid 1 (`Registerfout.onvolledigOfMisslag.rechtbankNodig`, voor 10:23 lid 2); 1:233 (`art1_233_minderjarig`, voor 10:25 onder b).
-- **Titel 1** (gekoppeld): 10:5 (renvoi, stelling `art10_19_renvoiAnders`), 10:10 (`Rechtskeuze.geldig`, voor 10:19 lid 2), 10:11 lid 1 (`Nationaliteiten.nationaalRecht`, voor 10:19 lid 2 en 10:22).
-- Rome I, of een andere EU-verordening: niet genoemd in 10:18 tot 10:26, dus niet gebruikt.
+**Nagekeken** op 31 december 2026: elk lid van 10:18–10:26, ook het eerder herstelde 10:25, door een lezer die de regels niet schreef, en de herstelde regels daarna door een tweede. 16 fouten hersteld, elk met een
+stelling: 10:19 lid 1 (staatlozen), 10:21 (de naam die hij voert), 10:22 lid 1 (een nieuwe Nederlander kon onder vreemd recht vallen), 10:22 lid 2 (art. 12 RWN was maar half verwerkt; mogen kiezen telde als
+gekozen), 10:23 lid 1 (welke officier van justitie), 10:23 lid 2 (ook als het recht al Nederlands was; de kosteloze behandeling), 10:24 lid 1 (de voorwaarden aan de akte waren één Bool), 10:25 lid 1 (een verklaring
+van vóór de gebeurtenis telde als "binnen twee jaar na"; onder a de betrekking tot de erkenner; onder b de verkrijging door optie en "ter gelegenheid van"; onder d "voor de geboorte"), 10:25 lid 3 ("zal
+verkrijgen") en 10:26 (de voornamen; de latere vermelding verving de akte).
 
-**Gekozen lezingen**
+Breekproef: de laatste ronde na de tweede lezing loopt nog.
 
-- **10:19 lid 1**: een vreemdeling is wie de Nederlandse nationaliteit niet heeft. Een Nederlander met een andere nationaliteit valt onder 10:20 en niet onder lid 2 (`art10_19_lid2_nederlander`).
-- **10:19 lid 1, zin over het IPR**: het naamrecht volgt de terugverwijzing van het IPR van de staat, in één stap (`art10_19_renvoi`). Dat wijkt af van 10:5, en de stelling `art10_19_renvoiAnders` laat dat zien. Een keten van terugverwijzingen wordt niet verder gevolgd; de tekst zegt niets over een tweede stap. Dezelfde zin geldt voor lid 2 en 10:22 lid 1: de titel spreekt overal van "recht".
-- **10:19 lid 1, zin over de omstandigheden**: de omstandigheden worden alleen voor de naam naar het naamrecht beoordeeld; voor elke andere vraag blijft het eigen recht (`art10_19_lid1_omstandigheden`).
-- **10:19 lid 2**: de rechtskeuze voor een nationaliteit van de persoon is toegelaten door lid 2 zelf; alleen de vorm van 10:10 telt (`Rechtskeuze.geldig`). Een keuze voor een staat die geen nationaliteit van hem is, telt niet.
-- **10:20, tweede zin**: het familierecht telt niet; het Nederlandse recht blijft het naamrecht van een Nederlander.
-- **10:21**: een latere vermelding kan alleen als er meer dan één nationaliteit is, en niet voor het toegepaste recht.
-- **10:22 lid 1**: verlies van een nationaliteit zonder nieuwe valt niet onder lid 1 (`none` laat `voor` gelden). De tekst spreekt van "de nieuwe nationaliteit". De terugverwijzing van het IPR volgt uit de lezing van "recht" in 10:19 lid 1, tweede zin; 10:22 zegt dat niet.
-- **10:22 lid 2**: de naam verandert door de keuze onder 10:25 onder b (feit), art. 6 lid 6 van de Rijkswet (invoer, open), of art. 12 lid 2 van de Rijkswet (Lean).
-- **10:23 lid 2**: de akte die is opgemaakt zonder de inhoud van het andere recht, is een misslag. De verbetering gaat daarom via de rechtbank (1:24 lid 1), zoals `art10_23_lid2_rechtbank` laat zien. `opgemaakt` is niet vrij: het is `!inhoudBekend`, met dezelfde invoer als lid 1. Bij bekende inhoud is de akte op deze grond niet verbeterbaar (`art10_23_lid2_bekendNietVerbeterbaar`).
-- **10:24 lid 1**: de enige uitsluiting is een onverenigbaarheid met de openbare orde die ook op iets anders berust dan dat een ander recht is toegepast (`andereGrond`). Alleen het andere recht is geen grond om te weigeren (`art10_24_lid1_enkeleGrond`).
-- **10:24 lid 2**: een naamskeuze van 10:25 gaat voor de erkende naam (`art10_24_lid2_keuzeGaatVoor`).
-- **10:25 onder b**: de tekst noemt geen lid van 1:5 voor de naam; de namen zijn die van de geboorte met twee ouders (`geboorteTweeOuders`). Er is geen termijn van twee jaar; is het kind bij de optie zestien, dan verklaart het zelf, in plaats van de ouders (`art10_25_lid1_b_ouders`). Of het kind bij de erkenning minderjarig was, volgt uit 1:233. Een meerderjarigverklaring vóór de erkenning (1:253ha; invoer `meerderjarigVerklaard`) maakt dat het niet was: dan valt het niet onder b (`art10_25_lid1_b_meerderjarigVerklaard`).
-- **10:25 onder a, c en f**: het kind dat zestien was, verklaart binnen dezelfde termijn van twee jaar als de ouders. De tekst zegt daar dat het "kan" verklaren; wij laten de keuze van de ouders ernaast bestaan. Andere lezing: ook hier alleen het kind.
-- **10:25 onder e**: het kind zelf kan niet verklaren (`art10_25_lid1_e_geenKind`).
-- **10:25 onder c**: de namen zijn die van lid 3 zin 2 (`adoptieOverig`). Zin 1 en zin 4 geven dezelfde namen (`art10_25_lid1_c_zinnen`); zin 3 (één adoptant) past niet bij "hun beider" in c. Dat is een lezing: de tekst zegt niet uitdrukkelijk dat c twee adoptanten veronderstelt.
-- **10:25 onder d**: het bezit van het Nederlanderschap per ouder is invoer; dat ten minste één van hen het bezit, is de regel (`art10_25_lid1_d_eenVolstaat`).
-- **10:25 lid 1 onder g**: de andere nationaliteit telt voor a tot en met f niet mee; zij telt alleen mee via lid 3 (`art10_25_lid1_g_lid1Naam`, `art10_25_lid1_g_onverschillig`).
-- **10:25 lid 3**: een nationaliteit die het kind na registratie krijgt, wordt door de aanroeper in de nationaliteiten opgenomen (lezing).
-- **10:26**: "vóór 1 januari 1990 in de registers opgenomen" is de datum van opneming in de akte.
-
-**Invoer (open normen en besluiten die niet in Lean staan)**: de terugverwijzing van het IPR van andere staten (10:19 lid 1 en 2, `terug`); de rechtskeuze van partijen (10:19 lid 2); of de inhoud van het andere recht kan worden vastgesteld (10:23 lid 1); of de verzoeker belanghebbende is en of het OM vordert (10:23 lid 2); de onverenigbaarheid met de openbare orde en de andere grond (10:24 lid 1); of de naam alleen uit het andere recht volgt (10:25 lid 3); het stuk van de autoriteit van de nationaliteit (10:26); de feiten over erkenning, adoptie, optie en ouderschap (10:25), of het kind vóór de erkenning meerderjarig is verklaard (10:25 onder b), en per ouder of die het Nederlanderschap bezit (10:25 onder d).
-
-**Nagekeken** op 31 december 2026: een tegenlezer heeft de regels naast de officiële tekst gelegd (BWBR0030068, toestand 1 juli 2026). Getrokken: alle negen artikelen, 10:18 t/m 10:26, 14 leden met een norm (10:18 heeft er geen). Fouten: 2, hersteld door de schrijver. 10:25 lid 1 onder b: de meerderjarigverklaring van 1:253ha ontbrak; een kind dat vóór de erkenning meerderjarig was, viel ten onrechte onder b (`art10_25_lid1_b_meerderjarigVerklaard`). 10:23 lid 2: `opgemaakt` was een vrije Bool; nu afgeleid van `inhoudBekend` (`art10_23_lid2_bekendNietVerbeterbaar`). Daarnaast twee docstrings, hersteld: 10:22 lid 1 (de terugverwijzing volgt uit de lezing van 10:19 lid 1, tweede zin, niet uit 10:22 zelf) en 10:22 lid 2 (`keuzeOptie` omvat ook de naamskeuze van het kind zelf vanaf zestien; `art10_22_lid2_kindKiestOptie`). De docstring van 10:19 lid 1 over de omstandigheden noemde de derde zin "tweede zin"; hersteld (`art10_19_lid1_omstandigheden_naamAnders`). De regel `art10_26_naam` kreeg een stelling (`art10_26_naam_voor1990`), zodat hij in een stelling voorkomt.
-
-Gaten: onder c geldt de koppeling aan zin 2 voor de namen; zin 1 en zin 4 geven dezelfde namen (`art10_25_lid1_c_zinnen`), en de docstring zegt dat nu. Onder g: `art10_25_lid1_g_lid1Naam` en `art10_25_lid1_g_onverschillig`. Onder d: "ten minste een van de ouders" staat nu in Lean; het bezit per ouder is invoer (`art10_25_lid1_d_eenVolstaat`).
-
-**Steekproef van de coördinator**, 31 december 2026: vier getrokken artikelen uit 10:1–10:34 (10:9, 10:23, 10:25, 10:33), één fout, hersteld met een
-stelling: bij 10:25 lid 1 onder b mochten de ouders ook nog kiezen als het kind al zestien was.
-
-**Breekproef** (31-12-2026, `breek.sh Boek10/Naam.lean --alles`): eerste ronde 56 veranderingen, 34 gevangen, 22 gemist. De gemiste grenzen (`<=` naar `<`, `2` naar `3`, `16` naar `17`) en de voorwaarden van 10:25 onder a t/m f, 10:22 lid 2, 10:23 lid 1 en 2 en 10:26 zijn daarop met stellingen gevangen (`binnenTweeJaar_grens`, `zestienOp_grens`, `art10_25_lid1_*_voorwaarden`, `art10_25_lid1_*_kind`, `art10_19_lid2_tweeNationaliteiten`, `art10_22_lid2_rwn6Alleen`, `art10_23_lid1_bekendGeenMededeling`, `art10_23_lid2_omAlleen`, `art10_26_stukOfNl`). Een tweede verandering maakte `Rechtskeuze.vormGoed` tot `Rechtskeuze.geldig`, zodat de toelating meetelt; `vormGoed` leest het veld `toegelaten` niet. Tweede ronde: 56 van 56 gevangen, 0 gemist.
-
-**Breekproef na de tegenlezing** (31-12-2026, `python3 -I tools/breek.py Wetgeving/Rijk/BurgerlijkWetboek/Boek10/Naam.lean --alles`): 58 veranderingen, 58 gevangen, 0 gemist. De fout in 10:25 onder b (de meerderjarigverklaring) is ook met de hand gecontroleerd: in een kopie die die verklaring negeert, falen `art10_25_lid1_b_voorwaarden`, `art10_25_lid1_b_meerderjarigVerklaard` en `art10_25_lid1_b_kind`. `breek.py` verandert geen `=` en geen `if`; die blijven onbeproefd. De stellingen `art10_23_lid2_bekendNietVerbeterbaar` en `art10_22_lid2_kindKiestOptie` zijn niet met de hand gemuteerd.
-
-**Nog open**: `vereist RijkswetNederlanderschap` (art. 6 lid 6) bij 10:22 lid 2, en `vereist WetOpDeRechtsbijstand` bij 10:23 lid 2 (zonder artikel). Het Verdrag van München is niet gekoppeld (zie hierboven).
 ## Boek 7, titel 9: bewaarneming (art. 7:600 tot en met 7:609)
 
 Toestand 9 december 2026 van BWBR0005290. Het bestand is `Boek7/Bewaarneming.lean`. Het bereik bevat geen letterartikelen. Het steunt op `Overeenkomsten.lean` (`Contract`, `Prestatie`, `Tegenprestatie`, `art7_610_arbeidsovereenkomst`), op Boek 3 (`Object`, `art3_2a_zaakbepalingenGelden`, `Goed.registergoed`, `Retentie` uit titel 10) en op Boek 6 (`Oorzaak`, `Tekortkoming.schadeplichtig`, `art6_6_verdeling`, `art6_162_lid1_schadevergoeding`). Bedragen zijn in centen, tijd in dagen.
@@ -1529,53 +1466,18 @@ Op 31 december 2026 nagekeken, 7:600 tot en met 7:609, elk lid, door een agent d
 
 ### Titel 3, afdeling 1: voltrekking en erkenning van het huwelijk
 
-De artikelen 10:27 t/m 10:34 staan in `Boek10/HuwelijkVoltrekking.lean`. Art. 10:29 is vervallen en telt niet mee. Art. 10:34a hoort bij afdeling 2 en is hier niet uitgewerkt. Geen geldend artikel staat open.
+[`HuwelijkVoltrekking.lean`](Boek10/HuwelijkVoltrekking.lean) werkt 10:27–10:34 uit; 10:29 is vervallen, 10:34a hoort bij afdeling 2. `art10_33_erkend` geeft de uitkomst van 10:31, 10:32 en 10:34 lid 1 samen. De
+lezingen staan in de kop van het bestand, met de andere erbij.
 
-| Artikel | Regel |
-|---|---|
-| 10:27 | `art10_27_vanToepassing` (met `Huwelijkskwestie`) |
-| 10:28 | `art10_28_voltrekbaar`, met `Huwelijksvoornemen.magTrouwen` uit Boek 1 |
-| 10:29 | vervallen, geen regel |
-| 10:30 | `art10_30_toegelaten` (met `Voltrekker`) |
-| 10:31 lid 1 | `art10_31_lid1` |
-| 10:31 lid 2 | `art10_31_lid2` |
-| 10:31 lid 3 | `art10_31_lid3_recht`, met `art10_19_renvoi` uit titel 2 |
-| 10:31 lid 4 | `art10_31_lid4` |
-| 10:32 | `art10_32_onthouden`, met `Erkenningsfeiten.onderA` t/m `onderE` (onder a t/m e) |
-| 10:33 | `art10_33_erkend` |
-| 10:34 lid 1 | `art10_34_lid1_vanToepassing` |
-| 10:34 lid 2 | `art10_34_lid2_periode`, `art10_34_lid2_geldig` (met `Partijnationaliteit` en `art10_6_openbareOrde` uit titel 1) |
-| 10:34 lid 3 | `art10_34_lid3_periode` |
+**Verdrag**: het Haags Huwelijksverdrag 1978 (`Internationaal/HuwelijksVerdrag1978`, BWBV0002012) heeft nog geen regels. Het staat als `vereist` bij 10:27, 10:28, 10:30, 10:31, 10:32, 10:33 en 10:34. Volgens 10:1
+gaat het voor. Niet nagegaan: of Nederland het voorbehoud van art. 15 maakte, waarop 10:34 lid 1 lijkt te steunen.
 
-**Verdragen en verordeningen**
+**Nagekeken** op 31 december 2026: elk lid van 10:27–10:34, door een lezer die de regels niet schreef, en de herstelde regels daarna door een tweede. 10 fouten hersteld, elk met een stelling: 10:30 (ieder ander dan de
+ambtenaar of een diplomaat), 10:31 lid 1 en 2 ("buiten Nederland"; later geldig naar het recht van welke staat), 10:31 lid 3 (het recht waarnaar werd verwezen verving het recht van de staat), 10:32 onder a (één Bool
+voor vier feiten, en niet per band), 10:32 onder b (elke verbreking hielp), 10:32 onder c (geen data), 10:32 onder d en e (de instemming van de ene echtgenoot hief ook de grond van de andere op), 10:33 (nam de uitkomst
+van 10:31 en 10:32 als invoer), 10:34 lid 2 (de diplomaat van een buitenlandse staat) en 10:34 lid 3 (rekende niet met 10:30).
 
-- **Haags Huwelijksverdrag 1978** (Verdrag inzake de voltrekking en de erkenning van de geldigheid van huwelijken, 's-Gravenhage 14 maart 1978, Trb. 1987, 137; BWBV0002012). Nieuw: `Internationaal/HuwelijksVerdrag1978`, met de artikelnummers 1 t/m 31 in `bron/artikelen.txt`. Bron: de XML van het Basiswettenbestand, toestand 1 mei 1991 (verdragenbank 000878). **Vereist: ja**, bij: 10:27 (art. 1 en 7), 10:28 (art. 3), 10:30 (art. 2), 10:31 lid 1 en 2 (art. 9), 10:31 lid 4 (art. 10), 10:32 (art. 11 en 14), 10:33 (art. 12), 10:34 lid 1 (art. 15) en 10:34 lid 2 (art. 9).
-- Boek 1 (`HuwelijkVereisten`) en titel 1 en 2 (`Algemeen` en `Naam`) bestaan en staan in Lean: die worden gebruikt, geen `vereist`.
-- Vreemd recht en de regelingen van andere staten: invoer, want die staan niet in Lean.
-
-**Gekozen lezingen**
-
-- **10:27**: of een keuze van recht nodig is, volgt uit de nationaliteit en de woonplaats. De tekst geeft geen formule; dat oordeel is invoer (`keuzeVanRecht`). De uitsluitingen van art. 8 van het Verdrag (militaire huwelijken, scheeps- en luchtvaarthuwelijken, huwelijken bij volmacht, postume en vormloze huwelijken) staan niet in de BW-tekst en zijn hier niet verwerkt.
-- **10:28**: "indien" is een voorwaarde die volstaat. Lezing: de tekst zegt niet dat alleen het Nederlandse recht een huwelijk kan voltrekken (art. 3 onder 2 van het Verdrag laat ook het recht van de verwijzingsregels toe). Een beletsel uit Boek 1 maakt het onmogelijk (`art10_28_beletselTelt`). "Ieder der echtgenoten" is hier het hele voornemen, want de verwantschap van art. 1:41 raakt beiden.
-- **10:30**: de ambtenaar moet het Nederlandse recht in acht nemen; een diplomaat of consul volgt de voorschriften van het recht van zijn staat, zolang geen partij de Nederlandse nationaliteit heeft. Alleen voor voltrekking in Nederland.
-- **10:31 lid 3**: het recht van een staat omvat zijn IPR, één stap ver, zoals 10:19 lid 1, en dat geldt voor lid 1 (`art10_31_renvoiTelt`) en lid 2 (`art10_31_lid2_renvoiTelt`). Andere lezing: alleen het materiële recht van die staat telt; dan wordt niet teruggewezen.
-- **10:31 lid 4**: een vermoeden is weerlegbaar, ook al staat dat niet in de tekst. Art. 10 van het Verdrag zegt het uitdrukkelijk.
-- **10:32 onder a**: de Nederlandse band van het partnerschap geldt niet voor het eerdere huwelijk. De uitzondering voor een ontbonden band geldt per band: een ontbonden huwelijk heft het partnerschap met een Nederlandse band niet op (`art10_32_huwelijkOpgeheven_partnerschapBlijft`), en een ontbonden partnerschap het huwelijk niet (`art10_32_partnerschapOpgeheven_huwelijkBlijft`). Andere lezing: de band geldt ook voor het huwelijk. Het partnerschap met een Nederlandse band staat niet in art. 11 van het Verdrag (zie BEVINDINGEN.md).
-- **10:32 onder d en e**: uitdrukkelijke instemming met de erkenning maakt de grond ongedaan. Onder d ook de bekwaamheid nu, beide samen.
-- **10:33**: de uitzondering van art. 12, tweede zin, van het Verdrag (andere vraag onder recht van een niet-verdragsluitende staat) staat niet in de BW. De BW past altijd toe.
-- **10:34 lid 1 en 2**: "na 1 januari 1990" is strikt: lid 2 begint de dag erna (`art10_34_lid2_dagZelfNiet`). De dag zelf valt onder lid 1, dat geldt voor huwelijken vanaf die dag (`art10_34_lid1_lid2`). "Onverminderd artikel 6" is `art10_6_openbareOrde`: de openbare orde gaat voor.
-- **10:34 lid 2, de partijen**: de nationaliteiten worden per partij gecontroleerd. Welke partij de Nederlandse nationaliteit heeft en welke die van de staat, maakt niet uit. Heeft één partij beide en de andere geen van beide, dan geldt lid 2 niet (`art10_34_lid2_beideBijEen`).
-- **10:34 lid 3**: art. 10:30 geldt na 15 januari 1999, en alleen voor de buitenlandse diplomatieke of consulaire ambtenaar; voor de ambtenaar van de burgerlijke stand verandert lid 3 niets (`art10_34_lid3_ambtenaarBuiten`). Op 15 januari 1999 zelf geldt geen van de leden; zie BEVINDINGEN.md (`art10_34_gat15Januari1999`). Dat is een gat in de tekst; het is niet gerepareerd.
-
-**Invoer (open normen en feiten die niet in Lean staan)**: "kennelijk onverenigbaar" (10:32, en via 10:6 in 10:34 lid 2), de keuze van recht (10:27), de nationaliteiten van de partijen en de Nederlandse band (10:30, 10:32, 10:34), de rechtsgeldigheid naar het recht van een staat (10:31 lid 1), "toegestaan" en "voldoet aan het recht van de vertegenwoordigde staat" (10:31 lid 2), en "overeenkomstig het recht van de vertegenwoordigde staat" (10:34 lid 2), de huwelijksverklaring en het weerleggen van het vermoeden (10:31 lid 4) en de bekwaamheid en vrije toestemming (10:32 onder d en e).
-
-**Nagekeken** op 31 december 2026: een tegenlezer heeft de regels naast de officiële tekst gelegd (BWBR0030068, toestand 1 juli 2026). Getrokken: 10:27 t/m 10:34, 17 normen (de leden en onderdelen, met de aanhef van 10:32). Fouten: 6, alle hersteld door de schrijver, elk met een stelling die de fout vangt: 10:30 (het recht van de vertegenwoordigde staat ontbrak, `art10_30_diplomaatZonderVoorschriften`); 10:31 lid 2 (de terugverwijzing van lid 3 gold niet voor lid 2, `art10_31_lid2_renvoiTelt`); 10:32 onder a (één vlag voor beide banden, `art10_32_huwelijkOpgeheven_partnerschapBlijft`); 10:34 lid 2 (1 januari 1990 telde mee, `art10_34_lid2_dagZelfNiet`); 10:34 lid 2 (de nationaliteiten werden niet per partij gecontroleerd, `art10_34_lid2_beideBijEen`); 10:34 lid 3 (de datum gold ook voor de ambtenaar van de burgerlijke stand, `art10_34_lid3_ambtenaarBuiten`).
-
-**Breekproef** (31-12-2026, `breek.sh Boek10/HuwelijkVoltrekking.lean --alles`): eerste ronde 48 veranderingen, 36 gevangen, 12 gemist: de voorwaarden van 10:32 onder b, d en e, de "of" tussen de gronden van 10:32, de voorwaarden van 10:33 en de voorwaarden van 10:34 lid 2. Daarop zijn tien stellingen toegevoegd (`art10_32_onderBVerbroken`, `art10_32_onderDOpgeheven`, `art10_32_onderDZonderInstemming`, `art10_32_alleenB` t/m `alleenE`, `art10_33_nietRechtsgeldig`, `art10_33_onthoudenWint`, `art10_34_lid2_voorwaarden`). Tweede ronde: 48 van 48 gevangen, 0 gemist. `breek.py` verandert geen `match` en geen `=`; de keuze in 10:30 en de renvoi in 10:31 lid 3 zijn daarom niet met de breekproef getest, alleen met de stellingen.
-
-**Breekproef na de tegenlezing** (31-12-2026, `python3 -I tools/breek.py Wetgeving/Rijk/BurgerlijkWetboek/Boek10/HuwelijkVoltrekking.lean --alles`): 54 veranderingen, 54 gevangen, 0 gemist. Na het toevoegen van `art10_31_lid2_nietDiplomatiek` opnieuw 54 van 54; `breek.py` raakt de stellingen dus niet aan, en de nieuwe stelling kwam er niet bij als verandering. Met de hand gemuteerd, buiten de repo, omdat `breek.py` een identifier, een `=` en een `match`-arm niet beproeft: het `diplomatiek` in 10:31 lid 2 (faalt op `art10_31_lid2_nietDiplomatiek`), de voorwaarde over de ambtenaar in 10:34 lid 3 (faalt op `art10_34_lid3_ambtenaarBuiten`) en de ambtenaar-tak van 10:30 (faalt op `art10_30_ambtenaarZonderNlRecht`). Elk van de drie faalt op de genoemde stelling.
-
-**Niet gecontroleerd**: `lake exe wetgeving kwaliteit --bijwerk` en `controleer` heb ik niet gedraaid; `lake build` over het geheel ook niet. Ook niet nagegaan: welke voorbehouden Nederland bij het Verdrag heeft gemaakt (art. 6 en 15), zie de README van `HuwelijksVerdrag1978`.
+Breekproef: de laatste ronde na de tweede lezing loopt nog.
 
 ## Interpretatiekeuzes
 

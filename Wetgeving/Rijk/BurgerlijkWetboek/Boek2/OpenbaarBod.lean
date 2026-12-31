@@ -545,6 +545,7 @@ theorem enquete_359c_eiser_drempel : let kan := fun l => art2_359c_lid1_kan l 10
     kan [{ bieder with bieder := false }] = false ∧ kan [g, g] = true ∧ kan [g, { g with groep := some 2 }] = false ∧
     kan [g, { g with groep := none }] = false ∧ kan [{ g with groep := none }, { g with groep := none }] = false ∧
     kan [g, g, { kapitaalEigenRekening := 50, stemrechten := 50 }] = false ∧ kan [] = false ∧
+    zijnGroepsmaatschappijen [] = false ∧ zijnGroepsmaatschappijen [g] = false ∧
     art2_359c_lid1_kan [bieder] 1000 1000 false true = false ∧ art2_359c_lid1_kan [g, g] 1000 1000 true false = false := by
   decide
 

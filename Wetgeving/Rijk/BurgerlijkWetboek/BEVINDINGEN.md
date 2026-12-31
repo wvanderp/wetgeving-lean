@@ -130,6 +130,13 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Een stichting met een belaste onderneming krijgt bij een publicatieverzuim het vermoeden van 2:138 lid 2, een andere niet** (2:300a lid 2, `art2_300a_penningmeester`).
 - Redactie: 2:63g lid 3 schrijft "De leden van 10 en 11". 2:37 lid 1 heeft een komma waar een punt hoort ("Het bestuur wordt uit de leden benoemd, De statuten"). 2:276 lid 2 schrijft "ende raad van commissarissen" en "uitéén persoon", lid 4 "Sociaal economische Raad"; 2:178a noemt net als 2:67a "artikel 109L" van het EU-verdrag.
 
+### Geschillenregeling en enquête (titel 8)
+
+- **2:341 lid 1 en 2:341a lid 1 vergeten de beschikking zonder deskundigen.** Zij noemen alleen de "beschikking als bedoeld in artikel 340 lid 1", die na een deskundigenbericht. Zijn er geen deskundigen, dan staat de prijs in de
+  beschikking van 2:340 lid 2 (`art2_340_prijsmoment`), en begint naar de letter geen termijn om te leveren. 2:343a lid 1 zegt het wel ruim: de beschikking "waarbij de prijs van de aandelen is bepaald".
+- **2:341 lid 3 en 2:343a lid 3 noemen geen begin van de termijn.** Aandelen die niemand heeft aanvaard, vallen terug onder lid 1, met zijn twee weken na de betekening. Die zijn dan al voorbij, want het aanbod staat een maand open.
+- Redactie: 2:352 lid 1 "geeft de de raadsheer-commissaris".
+
 ## Boek 3
 
 ### Goederen, registers en rechtshandelingen
@@ -420,7 +427,10 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 ### Huwelijk: voltrekking en erkenning (titel 3, afdeling 1)
 
-- **15 januari 1999 valt onder geen van de leden 2 en 3 van art. 10:34.** Lid 2 geldt voor huwelijken "voor 15 januari 1999", lid 3 voor huwelijken "na 15 januari 1999". De dag zelf valt in geen van beide, zodat het diplomatieke overgangsrecht daarvoor niet is geregeld (`art10_34_gat15Januari1999`).
-- **Het partnerschap met een Nederlandse band is een weigeringsgrond die art. 11 van het Verdrag niet kent.** Art. 10:32 onder a noemt ook een geregistreerd partnerschap met een persoon die de Nederlandse nationaliteit heeft, of zelf die heeft, of in Nederland woont. Art. 11 van het Verdrag staat weigering alleen toe "indien ... een der echtgenoten reeds gehuwd was", en art. 13 laat alleen gunstiger regels toe. Of de BW-grond daarom met het Verdrag strookt, is niet beslist; de regel volgt de BW-tekst (`art10_32_partnerschapNlBand`).
-- **De leeftijdsgrond van 10:32 onder c kent geen ontheffing.** Art. 11, onder 3, van het Verdrag laat weigering alleen toe als de minimumleeftijd niet is bereikt "en niet de noodzakelijke ontheffing" is verkregen. Of het Nederlandse recht een ontheffing kent, is niet nagegaan.
-- **Het vermoeden van art. 10:31 lid 4 mist de woorden "tot het tegendeel is bewezen"** van art. 10 van het Verdrag. Een vermoeden is ook zonder die woorden weerlegbaar; het is een redactionele afwijking, geen inhoudelijke.
+- **15 januari 1999 valt onder geen van de leden 2 en 3 van art. 10:34.** Lid 2 geldt voor huwelijken "voor 15 januari 1999", lid 3 voor huwelijken "na 15 januari 1999" (`art10_34_gat15Januari1999`). Bij 1 januari 1990 is
+  er net zo'n gat: lid 1 sluit huwelijken "voor" die dag uit en lid 2 begint "na" die dag (`art10_34_lid2_dagZelfNiet`).
+- **Bij welke band hoort de Nederlandse nationaliteit in art. 10:32 onder a?** Er staat "reeds gehuwd was of een geregistreerd partnerschap had gesloten met een persoon die de Nederlandse nationaliteit bezat of zelf de
+  Nederlandse nationaliteit bezat of in Nederland zijn gewone verblijfplaats had". De zin laat open of dat ook voor het eerdere huwelijk geldt. Dat maakt uit voor een tweede huwelijk zonder band met Nederland. Wij lezen het
+  alleen bij het partnerschap (`art10_32_onderA_grenzen`).
+- **Art. 11 van het Verdrag noemt het geregistreerd partnerschap niet als grond om erkenning te weigeren**, en art. 10:32 onder a wel. Of dat met het Verdrag strookt, is niet beslist; art. 14 laat weigering ook toe bij
+  kennelijke strijd met de openbare orde.

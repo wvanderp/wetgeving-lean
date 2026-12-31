@@ -36,7 +36,7 @@ van het Wetboek van Strafrecht toen acht jaar gevangenisstraf kreeg (`art14_lid2
 
 ## Niet uitgewerkt
 
-- Art. 13 en 21 (alleen opdrachten voor lagere regels), art. 2 lid 2, art. 6 lid 6 en 12 lid 1 (vaststellen van de naam), art. 9 lid 5 en de adviezen van de Ministers in de andere landen.
+- Art. 13 en 21 (alleen opdrachten voor lagere regels), art. 2 lid 2, art. 9 lid 5 en de adviezen van de Ministers in de andere landen.
 - Het recht van voor 1985 en de oudere versies van deze wet. Daardoor volgt hier niet of iemand in 1985 al Nederlander was (art. 25), en ontbreekt de periode van tien jaar die tot 1 april 2022 gold.
 - Het Haags Adoptieverdrag en de Toescheidingsovereenkomst met Suriname: of daaraan is voldaan, is invoer.
 - De evenredigheidstoets van het Unierecht bij verlies. Art. 6 lid 1 onder p is wel uitgewerkt.
