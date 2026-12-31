@@ -76,6 +76,9 @@ theorem art1_410_verschil (n l b : Nat) : [345, 346, 349, 350, 351].all (art1_41
     art1_410_vanToepassing n l true = false ∧ art1_410_beloning (b + 1) b = b ∧ art1_410_volgendeRekening (Datum.nr ⟨2023, 2, 9⟩) = Datum.nr ⟨2024, 2, 9⟩ := by
   refine ⟨by decide, by decide, by decide, rfl, Nat.min_eq_right (Nat.le_succ b), by decide +kernel⟩
 
+/-- **De voogdijregels gelden van de boedelbeschrijving (338) tot en met de zekerheid (363), zonder art. 1:341 en art. 1:358 lid 2 en 3.** Wat ervoor en erna staat, geldt niet. -/
+theorem art1_410_grenzen : [338, 339, 340, 342, 357, 358, 359, 363].all (art1_410_vanToepassing ·) = true ∧ [337, 341, 364].any (art1_410_vanToepassing ·) = false ∧ [2, 3].any (art1_410_vanToepassing 358 ·) = false := by decide
+
 /-- Art. 1:410 lid 3: ook over een goedgekeurde rekening kan de rechthebbende "na het einde van het bewind over dezelfde tijdruimte" opnieuw rekening vragen, "voor zover dit niet onredelijk is". `einde`: de dag waarop het bewind eindigde. -/
 @[artikel "1:410" 3]
 def art1_410_opnieuwRekening (einde : Option Dag) (op : Dag) (onredelijk : Bool) : Bool := einde.any (fun d => decide (d ≤ op)) && !onredelijk
@@ -170,6 +173,11 @@ theorem art1_414_oproepLanger :
     (o none ⟨2024, 2, 5⟩).geldig = true ∧ (o (some (.maanden 3)) ⟨2024, 2, 5⟩).geldig = false ∧ (o (some (.maanden 3)) ⟨2024, 4, 1⟩).geldig = true ∧ (o (some (.weken 6)) ⟨2024, 2, 11⟩).geldig = false ∧ (o (some (.weken 6)) ⟨2024, 2, 12⟩).geldig = true ∧
       (o (some (.weken 2)) ⟨2024, 1, 31⟩).geldig = false ∧ (o none ⟨2024, 1, 31⟩).geldig = false ∧
       { o none ⟨2024, 2, 5⟩ with volgensRv := false }.geldig = false := by decide +kernel
+
+/-- **Een maand na de oproep kan de zitting zijn, een dag eerder niet.** Dat geldt ook als de rechtbank die maand zelf beval. Oproep op 31 januari 2024. -/
+theorem art1_414_oproepMaand :
+    let o (m : Option AlgemeneTermijnenwet.Termijnduur) (z : Datum) : Vermistenoproep := { oproep := Datum.nr ⟨2024, 1, 31⟩, zitting := z.nr, bevolen := m }
+    (o none ⟨2024, 2, 29⟩).geldig = true ∧ (o none ⟨2024, 2, 28⟩).geldig = false ∧ (o (some (.maanden 1)) ⟨2024, 2, 29⟩).geldig = true := by decide +kernel
 
 /-- Art. 1:414 lid 2: de rechtbank stelt de vermissing vast als aan art. 1:413 is voldaan, de vermiste na het verzoek geldig is opgeroepen (zij gelast de oproep op dat verzoek, art. 1:413 lid 1), hij "niet verschijnt" en ook niemand voor hem opkomt die behoorlijk laat blijken dat
 hij leeft. Wat zij eerst nog kan doen, staat in `Vermissingsonderzoek.mag`. -/
@@ -494,6 +502,11 @@ theorem art1_423_tweeKeerTrouw :
     art1_423_teruggave a (na 7) (na 7) 100000 40000 true = ⟨true, 40000, true⟩ ∧ art1_423_teruggave a (na 3) (na 3) 100000 40000 true = ⟨true, 90000, true⟩ ∧ art1_423_teruggave a (na 12) (na 12) 100000 40000 true = ⟨true, 0, false⟩ ∧
       art1_423_teruggave a (na 12) (na 12) 100000 0 false = ⟨true, 0, true⟩ := by decide +kernel
 
+/-- **De trap van art. 1:423 verspringt pas na de laatste dag van elke termijn**: op de dag af vijf jaar na de akte gaat de helft van de vruchten nog terug, de dag erna niets; op de dag af tien jaar is er nog vergoeding verschuldigd, de dag erna niet. -/
+theorem art1_423_grensdagen :
+    let a := Datum.nr ⟨2000, 1, 1⟩; let t (d : Datum) := art1_423_teruggave a d.nr d.nr 100000 0 true
+    t ⟨2005, 1, 1⟩ = ⟨true, 50000, true⟩ ∧ t ⟨2005, 1, 2⟩ = ⟨true, 0, true⟩ ∧ t ⟨2010, 1, 1⟩ = ⟨true, 0, true⟩ ∧ t ⟨2010, 1, 2⟩ = ⟨true, 0, false⟩ := by decide +kernel
+
 /-- Iemand die een goed van de vermiste kreeg van een erfgenaam. -/
 @[artikel "1:422" 2]
 structure Vermistenderde where
@@ -535,6 +548,9 @@ def Uitkeringsstand.andereRechten (u : Uitkeringsstand) : Bool := !u.begunstigde
 /-- **De levensverzekering keert één keer uit**: de begunstigde houdt zijn geld, of de verzekering loopt nog. -/
 theorem art1_422_lid3_eenKeer (u : Uitkeringsstand) : u.begunstigdeHoudt = true ↔ u.andereRechten = false := by cases u <;> decide
 
+/-- **Is er bij de terugkeer uitbetaald, of had dat al gemoeten, dan houdt de begunstigde zijn geld; moest de uitkering nog opeisbaar worden, dan krijgt hij niets** en loopt de verzekering door. -/
+theorem art1_422_lid3_welke : [Uitkeringsstand.uitbetaald, .opeisbaarVerschuldigd, .nietOpeisbaar].map (fun u => (u.begunstigdeHoudt, u.andereRechten)) = [(true, false), (true, false), (false, true)] := by decide
+
 /-- Art. 1:430 lid 2: keert iemand terug die met toepassing van art. 1:426 overleden is verklaard, of blijkt de dag in de akte van art. 1:429 onjuist, dan gelden art. 1:422, 1:423 en 1:425. De plichten van erfgenamen (art. 1:418–1:421) worden niet
 genoemd: zij hoeven geen zekerheid te stellen. -/
 @[artikel "1:430" 2]
@@ -569,6 +585,9 @@ inductive Machtigingsvoorziening where
 /-- Art. 1:412 lid 2: de rechtbank "kan zo nodig" openbare oproepingen bevelen en behoedmiddelen voor de belanghebbenden voorschrijven. Mag zij dit alles opleggen? Alleen wat nodig is. -/
 @[artikel "1:412" 2]
 def art1_412_lid2_mag (opgelegd nodig : List Machtigingsvoorziening) : Bool := opgelegd.all nodig.contains
+
+/-- **Elke maatregel die de rechtbank oplegt moet nodig zijn**: is alleen een oproeping nodig, dan mag zij er geen behoedmiddelen bij voorschrijven. Niets opleggen mag altijd. -/
+theorem art1_412_lid2_allesNodig (nodig : List Machtigingsvoorziening) : art1_412_lid2_mag [] nodig = true ∧ art1_412_lid2_mag [.openbareOproeping, .behoedmiddelen] [.openbareOproeping] = false := ⟨rfl, by decide⟩
 
 /-- Art. 1:412 lid 3: leefde hij op de dag waarop de nalatenschap openviel, dan kunnen de goederen en de vruchten worden teruggevorderd "op de voet en onder de beperkingen" die bij vermissing gelden: art. 1:423, en voor derden te goeder trouw en verzekeringen art. 1:422 lid 2 en 3 (`Vermistenderde`, `Uitkeringsstand`). `none`: hij leefde toen niet meer, dus er is niets terug te
 geven. Een akte van overlijden is er hier niet; gelezen is dat de termijnen lopen vanaf de dag van de machtiging. Andere lezing: vanaf de dag waarop de goederen in bezit zijn genomen. -/
