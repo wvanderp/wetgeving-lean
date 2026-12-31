@@ -399,7 +399,8 @@ def Aangeversituatie.burgemeesterDoetHet (s : Aangeversituatie) : Bool :=
   !([.barendeMoeder, .andereOuder, .aanwezigeBijGeboorte, .bewonerOfHoofd] : List Geboorteaangever).any fun a => (a == .barendeMoeder || s.verplicht a) && s.beschikbaar a
 
 /-- Art. 1:19e lid 6: van welke gemeente de burgemeester de aangifte doet: die "alwaar de geboorteakte moet worden opgemaakt". `none`: hij hoeft het niet te doen, of er is geen aangifte omdat de akte
-op het afschrift van de gezagvoerder steunt (art. 1:19a lid 2, gekozen lezing als bij `art1_19h_aangever`). -/
+op het afschrift van de gezagvoerder steunt (art. 1:19a lid 2, gekozen lezing als bij `art1_19h_aangever`). Is het kind overleden voordat de geboorte is aangegeven, dan geldt art. 1:19e niet; zie
+`Pasgeborene.burgemeesterVanGeboorteakte`. -/
 @[artikel "1:19e" 6, artikel "1:19a" 2]
 def Aangeversituatie.burgemeesterVan (s : Aangeversituatie) (p : Geboorteplaats) : Option String :=
   if s.burgemeesterDoetHet && p != .zeeOfInternationaleVlucht then some p.gemeenteVanAkte else none
@@ -558,8 +559,8 @@ def art1_19h_aangever (s : Sterfgeval) (kennerDoetTijdigAangifte : Bool) (machti
 
 vereist WetOpDeLijkbezorging art "16" voor art1_19h_aangever omdat "art. 1:19h lid 2 en 5: de termijn voor begraving of crematie"
 
-/-- **Staat de dag van overlijden niet vast, dan doet de hulpofficier van justitie de aangifte, ook al weet de familie waar het gebeurde** (lid 6). Na een overlijden op zee doet niemand aangifte (gekozen
-lezing): Den Haag werkt met het journaal van het schip. -/
+/-- **Staat de dag van overlijden niet vast, dan doet de hulpofficier van justitie de aangifte, ook al weet de familie waar het gebeurde** (lid 6). Na een overlijden op een zeereis doet niemand aangifte: van een schip dat in Nederland is geregistreerd krijgt Den Haag een afschrift uit het journaal (gekozen lezing), en voor een ander
+schip wijst de wet geen gemeente aan die een akte opmaakt (art. 1:19g lid 2). -/
 theorem art1_19h_lid6 (n : String) (k nl : Bool) (m : Option Lijkmachtiging) :
     art1_19h_aangever { plaats := .gemeente n, dagBekend := false, lijkIn := some n } k m = some .hulpofficierVanJustitie ∧
       art1_19h_aangever { plaats := .installatieOpZee, lijkIn := some n } k m = some .hulpofficierVanJustitie ∧
@@ -704,6 +705,29 @@ theorem art1_19i_lid3 (p : Pasgeborene) (h : p.overledenVoorAangifte = true) (s 
       p.magAangeven s (some .uitEigenWetenschap) .geboorte (.overlijden .uitEigenWetenschap) = true := by
   have hl : p.levend = true := by simp [Pasgeborene.overledenVoorAangifte] at h; exact h.1.1
   simp [Pasgeborene.magAangeven, Pasgeborene.aangifteVolgens, Pasgeborene.akten, art1_19i_akten, hl, h]
+
+/-- Art. 1:19i lid 3, met art. 1:19e lid 6 en 1:19h lid 5: van welke gemeente de burgemeester de geboorte van dit kind aangeeft: altijd die waar de geboorteakte moet worden opgemaakt. In het geval van
+lid 2 geldt art. 1:19h overeenkomstig: hij doet het als niemand die ervan weet tijdig aangifte doet, zelf of door een gemachtigde. `none`: hij hoeft het niet te doen, of er is geen aangifte. -/
+@[artikel "1:19i" 3, artikel "1:19e" 6, artikel "1:19h" 5]
+def Pasgeborene.burgemeesterVanGeboorteakte (p : Pasgeborene) (geborenIn : Geboorteplaats) (s : Aangeversituatie) (kennerDoetTijdigAangifte : Bool) (machtiging : Option Lijkmachtiging) :
+    Option String :=
+  match p.aangifteVolgens .geboorte with
+  | some .art1_19e => s.burgemeesterVan geborenIn
+  | some .art1_19h =>
+    if kennerDoetTijdigAangifte || machtiging.any (·.geldig) || geborenIn == .zeeOfInternationaleVlucht then none else some geborenIn.gemeenteVanAkte
+  | none => none
+
+/-- **Een kind wordt in Utrecht geboren en sterft de volgende dag in Amersfoort, en niemand doet aangifte: dan geeft de burgemeester van Utrecht de geboorte aan en die van Amersfoort het overlijden.** Dat
+de moeder de geboorte had kunnen aangeven, doet er dan niet meer toe. Leeft het kind nog, dan wel. -/
+theorem art1_19i_lid3_tweeGemeenten (s : Aangeversituatie) (h : s.barendeMoeder = .beschikbaar) :
+    let p : Pasgeborene := { bevalling := Datum.nr ⟨2024, 2, 5⟩, overleden := some (Datum.nr ⟨2024, 2, 6⟩) }
+    p.burgemeesterVanGeboorteakte (.gemeente "Utrecht") s false none = some "Utrecht" ∧ ({ plaats := .gemeente "Amersfoort" } : Sterfgeval).burgemeesterVan false none = some "Amersfoort" ∧
+      p.burgemeesterVanGeboorteakte (.gemeente "Utrecht") s true none = none ∧ { p with overleden := none }.burgemeesterVanGeboorteakte (.gemeente "Utrecht") s false none = none ∧
+      p.burgemeesterVanGeboorteakte .zeeOfInternationaleVlucht s false none = none := by
+  have a : ({ bevalling := Datum.nr ⟨2024, 2, 5⟩, overleden := some (Datum.nr ⟨2024, 2, 6⟩) } : Pasgeborene).aangifteVolgens .geboorte = some .art1_19h := by decide +kernel
+  have b : ({ bevalling := Datum.nr ⟨2024, 2, 5⟩, overleden := none } : Pasgeborene).aangifteVolgens .geboorte = some .art1_19e := by decide +kernel
+  have c : s.burgemeesterDoetHet = false := by simp [Aangeversituatie.burgemeesterDoetHet, Aangeversituatie.beschikbaar, h]
+  refine ⟨?_, by decide, ?_, ?_, ?_⟩ <;> simp [Pasgeborene.burgemeesterVanGeboorteakte, a, b, c, Aangeversituatie.burgemeesterVan, Geboorteplaats.gemeenteVanAkte]
 
 /-- **Sterft het kind op dag twee, dan geldt lid 2; sterft het op dag tien zonder dat de geboorte is aangegeven, dan niet, maar er komen evengoed twee akten.** Dan blijft art. 1:19e voor de geboorte gelden. -/
 theorem art1_19i_dagTien :

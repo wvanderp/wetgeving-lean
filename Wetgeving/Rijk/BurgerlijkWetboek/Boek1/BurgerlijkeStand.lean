@@ -175,7 +175,8 @@ theorem art1_16_lid3_samenwerking (a : StandAmbtenaar) (h : a.maaktOnderscheid =
 /-- Een taak bij de burgerlijke stand. -/
 @[artikel "1:16a" 1, artikel "1:16a" 2]
 inductive Standtaak where
-  /-- Lid 1: in het algemeen akten opnemen in de registers. Een akte die een bepaling opdraagt, zoals de huwelijksakte van art. 1:67 lid 2, valt onder `omschrevenIn`. -/
+  /-- Lid 1: in het algemeen akten opnemen in de registers. Een akte die een bepaling opdraagt, zoals die van een huwelijk (art. 1:67 lid 2), van een partnerschap (art. 1:80a lid 3) of van een omzetting
+  (art. 1:80g), valt onder `omschrevenIn`. -/
   | aktenOpnemen
   /-- Lid 1: latere vermeldingen toevoegen. -/
   | latereVermeldingen
@@ -203,13 +204,13 @@ def art1_16a_magTaak (buitengewoon : Bool) (belastMet : List Vindplaats) : Stand
   | .omschrevenIn v => !buitengewoon || (art1_16a_lid2_bepalingen.any (art1_16a_omvat · v) && belastMet.any (art1_16a_omvat · v))
   | _ => !buitengewoon
 
-/-- **Een buitengewoon ambtenaar registreert een partnerschap, maar beslist niet over de beletselen ervan** (art. 1:80a lid 3 en 4). Hij maakt de huwelijksakte op (art. 1:67 lid 2), maar neemt
-verder geen akten op in de registers. Hij doet alleen waarmee hij is belast; meer dan de bepalingen van lid 2 kan dat niet zijn. -/
+/-- **Een buitengewoon ambtenaar registreert een partnerschap, maar beslist niet over de beletselen ervan** (art. 1:80a lid 3 en 4). Hij maakt de akten van een huwelijk (art. 1:67 lid 2), een
+partnerschap (art. 1:80a lid 3) en een omzetting (art. 1:80g) op, maar geen andere. Hij doet alleen waarmee hij is belast; meer dan de bepalingen van lid 2 kan dat niet zijn. -/
 theorem art1_16a_buitengewoon :
-    let alles : List Vindplaats := [⟨"1:63", none⟩, ⟨"1:67", none⟩, ⟨"1:80a", none⟩, ⟨"1:80c", none⟩]
+    let alles : List Vindplaats := [⟨"1:63", none⟩, ⟨"1:67", none⟩, ⟨"1:80a", none⟩, ⟨"1:80c", none⟩, ⟨"1:80g", none⟩]
     let mag := art1_16a_magTaak true alles
     mag (.omschrevenIn ⟨"1:63", some 1⟩) = true ∧ mag (.omschrevenIn ⟨"1:80a", some 3⟩) = true ∧ mag (.omschrevenIn ⟨"1:80a", some 4⟩) = false ∧
-      mag (.omschrevenIn ⟨"1:67", some 2⟩) = true ∧
+      mag (.omschrevenIn ⟨"1:67", some 2⟩) = true ∧ mag (.omschrevenIn ⟨"1:80g", some 1⟩) = true ∧
       mag (.omschrevenIn ⟨"1:80c", some 1⟩) = false ∧ mag .aktenOpnemen = false ∧ art1_16a_magTaak true [⟨"1:63", none⟩] (.omschrevenIn ⟨"1:80a", some 3⟩) = false ∧
       art1_16a_magTaak false [] .aktenOpnemen = true := by decide
 
@@ -233,7 +234,7 @@ theorem art1_16b_alleenAmbt (b : Bool) : art1_16b_zonderAdvocaat false b = false
 def art1_16c_aparteRegeling (dag : Dag) (aangewezenDag : Bool) : Bool :=
   (Kalender.weekdag dag).isWeekend || AlgemeneTermijnenwet.isFeestdag dag || aangewezenDag
 
-/-- Art. 1:16c: de uren die burgemeester en wethouders voor een bureau bepalen, als tijdvakken in uren van de dag. -/
+/-- Art. 1:16c: de uren die burgemeester en wethouders voor een bureau bepalen, als tijdvakken in minuten na middernacht (kwart over twaalf is 735). -/
 @[artikel "1:16c"]
 structure Openingsregeling where
   bureau : String
@@ -249,7 +250,7 @@ def Openingsregeling.uren (r : Openingsregeling) (dag : Dag) (aangewezenDag : Bo
 
 /-- Een tijdvak waarin het bureau echt open is: het duurt enige tijd en valt binnen de dag. -/
 @[artikel "1:16c"]
-def art1_16c_openTijdvak (t : Nat × Nat) : Bool := decide (t.1 < t.2) && decide (t.2 ≤ 24)
+def art1_16c_openTijdvak (t : Nat × Nat) : Bool := decide (t.1 < t.2) && decide (t.2 ≤ 24 * 60)
 
 /-- Art. 1:16c, eerste zin: voor "elk bureau" zijn uren bepaald waarop het "dagelijks" open is. -/
 @[artikel "1:16c"]
@@ -257,10 +258,13 @@ def art1_16c_elkBureau (bureaus : List String) (rs : List Openingsregeling) : Bo
 
 /-- **Elk bureau is op elke gewone dag enige tijd open**; "van negen tot negen" is geen openingstijd. -/
 theorem art1_16c_open (bs : List String) (rs : List Openingsregeling) (b : String) (hb : b ∈ bs) (h : art1_16c_elkBureau bs rs = true) (dag : Dag)
-    (hd : art1_16c_aparteRegeling dag false = false) : ∃ r ∈ rs, r.bureau = b ∧ ∃ t ∈ r.uren dag, t.1 < t.2 ∧ t.2 ≤ 24 := by
+    (hd : art1_16c_aparteRegeling dag false = false) : ∃ r ∈ rs, r.bureau = b ∧ ∃ t ∈ r.uren dag, t.1 < t.2 ∧ t.2 ≤ 24 * 60 := by
   simp only [art1_16c_elkBureau, List.all_eq_true, List.any_eq_true, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨r, hr, hb', hg⟩ := h b hb
   exact ⟨r, hr, hb', by simpa [Openingsregeling.uren, hd, art1_16c_openTijdvak] using hg⟩
+
+/-- **Een bureau dat alleen van kwart over twaalf tot kwart voor een open is, is open**; een dat om twaalf uur opent en meteen sluit, of pas na middernacht sluit, niet. -/
+theorem art1_16c_halfUur : [(735, 765), (0, 1440), (720, 720), (1380, 1441)].map art1_16c_openTijdvak = [true, true, false, false] := by decide
 
 /-- **In het weekend, op Koningsdag en op een aangewezen dag geldt de afzonderlijke regeling.** Koningsdag 2026 is een maandag. -/
 theorem art1_16c_dagen :
@@ -894,10 +898,11 @@ theorem art1_23b_zonderAfstamming (gs : List Stukgegeven) (a : Registerakte) (g 
     (g ∈ (Aktestuk.uittreksel a).inhoud gs ↔ g ∈ gs ∧ g.toontAfstamming = false) ∧ (g ∈ (Aktestuk.afschrift a).inhoud gs ↔ g ∈ gs) := by
   simp [Aktestuk.inhoud]
 
-/-- Lid 1 en 2: berust de akte onder deze ambtenaar? Dat is de ambtenaar van de gemeente van het register (`akteIn`), of na de overbrenging de beheerder van haar archiefbewaarplaats (art. 1:17b). -/
-@[artikel "1:23b" 1, artikel "1:23b" 2, artikel "1:17b"]
-def art1_23b_berust (balieIn akteIn : String) (balie : Registerbewaarder) (overgebracht : Option Dag) (op : Dag) : Bool :=
-  balieIn == akteIn && art1_17b_bewaarder overgebracht op == balie
+/-- Lid 1 en 2: berust de akte onder deze ambtenaar? Dat is de ambtenaar van de gemeente van het register (`akteIn`), of na de overbrenging de beheerder van haar archiefbewaarplaats (art. 1:17b). Is die
+gemeente opgeheven, dan berusten haar registers in de archieven van een andere gemeente (`archiefBij`, art. 1:24 lid 2). -/
+@[artikel "1:23b" 1, artikel "1:23b" 2, artikel "1:17b", artikel "1:24" 2]
+def art1_23b_berust (balieIn akteIn : String) (balie : Registerbewaarder) (overgebracht : Option Dag) (op : Dag) (archiefBij : Option String := none) : Bool :=
+  balieIn == archiefBij.getD akteIn && art1_17b_bewaarder overgebracht op == balie
 
 /-- Waarom het stuk niet wordt afgegeven. -/
 @[artikel "1:23b" 1, artikel "1:23b" 2, artikel "1:23b" 3]
@@ -1099,5 +1104,14 @@ theorem art1_24_lid2_opgeheven :
     art1_24_lid2_afschriftNaar b (Datum.nr ⟨2026, 4, 14⟩) "Rozenburg" (some "Rotterdam") = none ∧
       art1_24_lid2_afschriftNaar b (Datum.nr ⟨2026, 4, 15⟩) "Rozenburg" (some "Rotterdam") = some "Rotterdam" ∧
       art1_24_lid2_afschriftNaar b (Datum.nr ⟨2026, 4, 15⟩) "Rotterdam" = some "Rotterdam" := by decide +kernel
+
+/-- **Wie in het opgeheven Rozenburg is geboren, haalt zijn uittreksel in Rotterdam**: aan de balie waar ook de griffier zijn afschrift naartoe stuurt, en nergens anders. -/
+theorem art1_23b_opgeheven (gemeente balie : String) (archiefBij : Option String) (b op : Dag) (h : art1_24_lid2_verzendenVanaf b ≤ op) :
+    (art1_23b_berust balie gemeente .ambtenaar none op archiefBij = true ↔ art1_24_lid2_afschriftNaar b op gemeente archiefBij = some balie) ∧
+      art1_23b_berust "Rotterdam" "Rozenburg" .ambtenaar none op (some "Rotterdam") = true ∧ art1_23b_berust "Rozenburg" "Rozenburg" .ambtenaar none op (some "Rotterdam") = false := by
+  refine ⟨?_, by simp [art1_23b_berust, art1_17b_bewaarder], by simp [art1_23b_berust]⟩
+  simp only [art1_23b_berust, art1_17b_bewaarder, art1_24_lid2_afschriftNaar, h, Option.any_none, Bool.false_eq_true, ite_true, ite_false, beq_self_eq_true, Bool.and_true, beq_iff_eq,
+    Option.some.injEq]
+  exact eq_comm
 
 end Wetgeving.BurgerlijkWetboek
