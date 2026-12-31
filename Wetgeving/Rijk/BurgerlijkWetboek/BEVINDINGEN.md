@@ -154,9 +154,6 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 - **Een schuldeiser kan op grond van 3:15j pas bij faillissement of schuldsanering openlegging van de administratie vorderen** (`art3_15j_schuldeiser`).
 - **3:21 lid 2 regelt niet wie voorgaat** bij onverenigbare rechten uit stukken die tegelijk zijn aangeboden, op dezelfde dag zijn opgemaakt en niet allebei notarieel zijn (`art3_21_gat`).
-- **3:52 kent geen uiterste termijn** voor wie het bedrog niet ontdekt (`art3_52_geenUiterste`). De termijn kan wel aflopen terwijl de beschermde nog minderjarig is (`art3_52_ouderWistHet`).
-- **3:74 noemt faillissement niet** bij de volmacht die niet eindigt (`art3_74_faillissement`), en 3:78 noemt 3:61 lid 2 niet: bij andere vertegenwoordigers regelt Boek 3 de schijn van bevoegdheid dus niet (`art3_78_geenSchijn`).
-- De vijf schakelbepalingen verschillen: 3:15 en 3:326 kijken alleen naar de rechtsbetrekking, 3:15c, 3:59 en 3:79 ook naar de rechtshandeling.
 
 ### Overdracht, bezit en verjaring
 
@@ -309,7 +306,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Gerichte misleiding tussen bedrijven valt alleen onder 6:194 als er iets essentieels ontbreekt of is verborgen** (`art6_194_spookfactuur`): lid 1 vraagt een openbare mededeling, lid 2 en 3 over omissies ook een gerichte.
 - **De "tijdelijke" verhaalsuitsluiting van 6:197 behandelt vergelijkbare risico's verschillend**: een vallende dakpan (6:174) staat op de lijst, een bijtende hond (6:179) niet (`art6_197_lijst`, `art6_197_trap`).
 - **6:194 lid 1 onder b spreekt van "de wijze op het tijdstip van vervaardigen"**; bedoeld is waarschijnlijk "de wijze of het tijdstip".
-- **6:202 zegt niet wat er gebeurt als de termijn voor goedkeuring voorbijgaat**, anders dan 3:55 lid 2 en 3:69 lid 4.
+- **6:202 zegt niet wat er gebeurt als de termijn voor goedkeuring voorbijgaat**, anders dan 3:55 lid 2.
 
 ### Consumentenovereenkomsten
 

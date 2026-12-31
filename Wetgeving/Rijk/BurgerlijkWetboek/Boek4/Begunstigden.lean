@@ -239,7 +239,7 @@ structure Afwending where
 /-- Art. 4:62 lid 4: kan de vernietiging worden voorkomen als de legataris iets terug moest doen? Net als bij misbruik van omstandigheden: door op tijd het nadeel op te heffen, of doordat de rechter op verlangen van een partij de gevolgen wijzigt (art. 3:54). -/
 @[artikel "4:62" 4]
 def art4_62_lid4_afwenden (heeftTegenprestatie : Bool) (a : Afwending) : Bool :=
-  heeftTegenprestatie && ((a.heftNadeelOp && a.tijdig) || (a.rechterWijzigt && Vernietigingsgevolg.gewijzigd.mogelijk true a.wijzigingVerlangd false))
+  heeftTegenprestatie && ((a.heftNadeelOp && a.tijdig) || (a.rechterWijzigt && Vernietigingsgevolg.gewijzigd.mogelijk { misbruikVanOmstandigheden := true, wijzigingVerlangd := a.wijzigingVerlangd }))
 
 /-- **Alleen wie iets terugdoet, kan zijn legaat redden**; een gewoon legaat aan een uitgesloten persoon niet. Een voorstel dat te laat komt helpt niet, en de rechter wijzigt niet uit zichzelf. -/
 theorem art4_62_lid4_tegenprestatie (a : Afwending) : art4_62_lid4_afwenden false a = false ∧ art4_62_lid4_afwenden true { heftNadeelOp := true } = true ∧ art4_62_lid4_afwenden true {} = false ∧

@@ -407,7 +407,7 @@ theorem art4_54_onwetend (d g : Option Dag) (w : Vernietigingsweg) (op : Dag) : 
   cases d <;> cases g <;> simp [Testamentkennis.opTijd, Testamentkennis.laatsteDag, Testamentkennis.verjaring, Testamentkennis.verval, laatste, eerste]
 
 /-- **Wie wordt aangesproken op een testament dat door bedrog tot stand kwam, kan zich ook na tien jaar nog verweren**, maar zelf naar de rechter gaan kan dan niet meer. -/
-theorem art4_54_verweer (k : Testamentkennis) (op d : Dag) (h : k.laatsteDag = some d) (hd : d < op) : k.opTijd .verweer op = true ∧ k.opTijd (.vordering true) op = false ∧ k.opTijd (.verklaring true) op = false := by
+theorem art4_54_verweer (k : Testamentkennis) (op d : Dag) (h : k.laatsteDag = some d) (hd : d < op) : k.opTijd .verweer op = true ∧ k.opTijd (.vordering { partijen := true }) op = false ∧ k.opTijd (.verklaring { partijen := true }) op = false := by
   simp [Testamentkennis.opTijd, h, Nat.not_le.2 hd]
 
 /-- **Komt het bedrog pas na vier jaar uit, dan is het voor een testament te laat; bij een koop niet** (art. 3:52). -/

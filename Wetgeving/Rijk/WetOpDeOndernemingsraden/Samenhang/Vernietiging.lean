@@ -22,11 +22,11 @@ theorem nietigheid_alsVernietigbaar (b : Regelingsbesluit) (t : Instemmingstraje
 gewone grond kreeg om te vernietigen, kan dat op 1 juni met een brief nog tot in 2029. -/
 theorem maandTegenDrieJaar : let besluit := Datum.nr ⟨2026, 3, 2⟩; let juni := Datum.nr ⟨2026, 6, 1⟩
     (Nietigheidsberoep.mk juni true (some besluit) none).tijdig = false ∧
-    Vernietigingspoging.slaagt { weg := .verklaring true, grond := .andere (some besluit), op := juni } = true := by decide +kernel
+    Vernietigingspoging.slaagt { weg := .verklaring { partijen := true }, grond := .andere (some besluit), op := juni } = true := by decide +kernel
 
 /-- **Een beroep moet op papier**, en ook dat wijkt af: vernietigen volgens art. 3:50 BW kan met elke verklaring aan alle partijen. -/
 theorem beroep_schriftelijk (d e : Dag) : (Nietigheidsberoep.mk d false none (some e)).tijdig = false ∧
-    Vernietigingspoging.slaagt { weg := .verklaring true, grond := .andere (some d), op := d } = Vernietigingspoging.slaagt { weg := .vordering true, grond := .andere (some d), op := d } := by
+    Vernietigingspoging.slaagt { weg := .verklaring { partijen := true }, grond := .andere (some d), op := d } = Vernietigingspoging.slaagt { weg := .vordering { partijen := true }, grond := .andere (some d), op := d } := by
   simp [Nietigheidsberoep.tijdig, Vernietigingspoging.slaagt]; rfl
 
 end Wetgeving.WetOpDeOndernemingsraden

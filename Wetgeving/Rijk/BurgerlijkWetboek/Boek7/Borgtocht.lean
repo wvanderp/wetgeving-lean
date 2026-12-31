@@ -169,11 +169,10 @@ theorem art7_852_lid2_verjaard (g : Vernietigingsgrond) (e van tot op : Dag) (h 
 
 /-- **Na verjaring blijft alleen het verweer over (art. 3:51 lid 3): de borg schort dan niet meer op, maar de hoofdschuldenaar kan zich nog ter afwering beroepen.** Dat past bij de leeskeuze: lid 2 gaat over het zwaard, dat de termijn krijgt om uit te oefenen. -/
 @[artikel "7:852" 2, artikel "3:51" 3]
-theorem art7_852_lid2_verweerBlijft (g : Vernietigingsgrond) (e van tot op : Dag) (h : g.laatsteDag = some e) (hop : e < op)
-    (ha : ∀ d, g ≠ .bedreigingOfMisbruik d) :
+theorem art7_852_lid2_verweerBlijft (g : Vernietigingsgrond) (e van tot op : Dag) (h : g.laatsteDag = some e) (hop : e < op) :
     art7_852_lid2_schorten (some g) true true van tot op = false ∧
       Vernietigingspoging.slaagt { weg := .verweer, grond := g, op := op } = true :=
-  ⟨art7_852_lid2_verjaard g e van tot op h hop, (art3_51_schild g op e h hop ha).2.2⟩
+  ⟨art7_852_lid2_verjaard g e van tot op h hop, (art3_51_schild g op e h hop).2.2⟩
 
 /-- Art. 7:852 lid 3: "Zolang de hoofdschuldenaar bevoegdelijk de nakoming van zijn verbintenis jegens de schuldeiser opschort, is ook de borg bevoegd de nakoming van zijn verbintenis op te schorten." Dat is dezelfde grond en hetzelfde beletsel als bij de hoofdschuldenaar (art. 6:52, 6:262–6:263, `Opschortingsgrond.magOpschorten`). `hoofdSchortOp`: hij schort ook werkelijk op; dat hij het zou mogen, is niet genoeg. -/
 @[artikel "7:852" 3]

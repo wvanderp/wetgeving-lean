@@ -1,6 +1,7 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Curatele
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtshandelingen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Volmacht
 
 /-!
 # Burgerlijk Wetboek Boek 3, art. 3:32: wie bekwaam is
@@ -52,5 +53,12 @@ theorem art3_32_bijbaan : let kind : Handelende := .minderjarig .geen false []; 
 /-- **Wie meerderjarig is, is bekwaam, en een andere wet kan dat ook wegnemen**: een bijzondere bepaling gaat in beide richtingen voor Boek 1. -/
 theorem art3_32_wetAnders (h : Handelende) (s : Handelingssoort) (b : Bool) : Handelende.meerderjarig.bekwaam s = true ∧ h.bekwaam s (some b) = b ∧ (Handelende.onderCuratele .toestand .gewoon .geen).bekwaam s = false :=
   ⟨rfl, rfl, by cases s <;> decide⟩
+
+/-- **Een volmacht maakt van een kind geen volwassene, en neemt ook geen toestemming weg** (art. 3:63 lid 2): wat de gevolmachtigde doet, is even geldig als wanneer het kind het zelf had gedaan. Met toestemming van de ouders is de koop dus geldig, zonder is hij vernietigbaar, hoe volwassen de gevolmachtigde ook is. -/
+theorem art3_63_alsofZelf (h : Handelende) (s : Handelingssoort) (b : Bool) (z : Zijdigheid) : art3_63_geldigheid (h.bekwaam s) b z = Rechtshandeling.geldigheid { zijdigheid := z, gebreken := h.gebreken s } ∧
+    art3_63_geldigheid ((Handelende.minderjarig .bepaald false []).bekwaam .overig) b .meerzijdig = .geldig ∧ art3_63_geldigheid ((Handelende.minderjarig .geen false []).bekwaam .overig) b .meerzijdig = .vernietigbaar := by
+  refine ⟨?_, by decide +revert, by decide +revert⟩
+  simp only [art3_63_geldigheid, Handelende.gebreken]
+  cases h.bekwaam s <;> cases z <;> rfl
 
 end Wetgeving.BurgerlijkWetboek

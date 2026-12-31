@@ -473,9 +473,9 @@ theorem art6_193j_alsArt6_162 (h : Handelspraktijk) (s g r : Bool) : h.aansprake
 
 /-- **Wie door een valse opheffingsuitverkoop een bank kocht, heeft drie jaar om de koop te vernietigen**, vanaf de dag waarop hij dat kon (art. 3:52 lid 1 onder d). -/
 theorem art6_193j_bank (h : Handelspraktijk) (d op : Dag) (hg : h.grond.oneerlijk = true) (ho : op ≤ Kalender.jarenLater d 3) : h.overeenkomst true = .vernietigbaar ∧ h.overeenkomst false = .geldig ∧
-    Vernietigingspoging.slaagt { weg := .verklaring true, grond := .andere (some d), op := op } = true := by
+    Vernietigingspoging.slaagt { weg := .verklaring { partijen := true }, grond := .andere (some d), op := op } = true := by
   refine ⟨by simp [Handelspraktijk.overeenkomst, hg], by simp [Handelspraktijk.overeenkomst], ?_⟩
-  simp [Vernietigingspoging.slaagt, Vernietigingspoging.vervallen, isVerjaard, Vernietigingsgrond.laatsteDag, Vernietigingsgrond.begint, ho]
+  simp [Vernietigingspoging.slaagt, Vernietigingspoging.vervallen, Vernietigingspoging.nadeelOpgeheven, Vernietigingspoging.laatsteDag_gewoon, Partijkring.volledig, Zijdigheid.medePartij, isVerjaard, Vernietigingsgrond.laatsteDag, Vernietigingsgrond.begint, ho]
 
 /-- **Tegen misleiding kan het hof een rectificatie bevelen, tegen agressie niet** (art. 3:305d lid 1 onder c). Het staken van de overtreding kan bij allebei. -/
 theorem art3_305d_rectificatie (g : Oneerlijkheidsgrond) (h : g.agressief = true) : Hofmaatregel.rectificatie.mogelijk true true g.oneerlijk false g.misleidend = false ∧ Hofmaatregel.staken.mogelijk true true g.oneerlijk false g.misleidend = true ∧

@@ -240,16 +240,16 @@ def Lastgevingseinde.doodOfCurateleLastgever : Lastgevingseinde → Bool
   | _ => false
 
 /-- Art. 7:422 lid 1 en 2: beëindigt dit de lastgeving? Lid 1 noemt de opzegging naast de andere gronden ("behalve door" is hier "naast"). `beding`: het beding van lid 2 dat de lastgever niet kan opzeggen
-(`onherroepelijk`) of dat dood en curatele de lastgeving niet beëindigen, met art. 3:74 lid 1, tweede zin, 2 en 4. Het werkt als de volmacht van Boek 3; opzeggen door de lastgever staat daar voor
-herroepen. `wederpartijMagAannemen`: art. 3:74 lid 2. -/
+(`onherroepelijk`) of dat dood en curatele de lastgeving niet beëindigen, met art. 3:74 lid 1, tweede zin, 2 en 4 (na een beslissing van de rechtbank: `Bedingverzoek.uitkomst`). Het werkt als de volmacht van Boek 3; opzeggen door de lastgever staat daar voor
+herroepen. `tegenover`: tegenover de wederpartij telt het vereiste belang als aanwezig, tenzij het tegendeel haar duidelijk kenbaar is (art. 3:74 lid 2). -/
 @[artikel "7:422" 1, artikel "7:422" 2]
-def Lastgevingseinde.eindigt (e : Lastgevingseinde) (beding : Option Onherroepelijkheid := none) (wederpartijMagAannemen : Bool := false) : Bool :=
+def Lastgevingseinde.eindigt (e : Lastgevingseinde) (beding : Option Onherroepelijkheid := none) (tegenover : Bedinggezichtspunt := .onderling) : Bool :=
   match e with
-  | .opzegging o => o.toegestaan && (!o.doorOpdrachtgever || Volmachteinde.herroeping.beeindigt beding wederpartijMagAannemen)
-  | .doodLastgever => Volmachteinde.doodVolmachtgever.beeindigt beding wederpartijMagAannemen
-  | .curateleLastgever => Volmachteinde.curateleVolmachtgever.beeindigt beding wederpartijMagAannemen
-  | .insolventieLastgever => Volmachteinde.insolventieVolmachtgever.beeindigt beding wederpartijMagAannemen
-  | .doodLasthebber andersBepaald | .curateleOfInsolventieLasthebber andersBepaald => (Volmachteinde.doodCurateleOfInsolventieGevolmachtigde andersBepaald).beeindigt beding wederpartijMagAannemen
+  | .opzegging o => o.toegestaan && (!o.doorOpdrachtgever || Volmachteinde.herroeping.beeindigt beding tegenover)
+  | .doodLastgever => Volmachteinde.doodVolmachtgever.beeindigt beding tegenover
+  | .curateleLastgever => Volmachteinde.curateleVolmachtgever.beeindigt beding tegenover
+  | .insolventieLastgever => Volmachteinde.insolventieVolmachtgever.beeindigt beding tegenover
+  | .doodLasthebber andersBepaald | .curateleOfInsolventieLasthebber andersBepaald => (Volmachteinde.doodCurateleOfInsolventieGevolmachtigde andersBepaald).beeindigt beding tegenover
 
 /-- Art. 7:422 lid 1 onder a, slot: de dag waarop de lastgeving eindigt. Dood of ondercuratelestelling van de lastgever werkt pas op het tijdstip waarop de lasthebber
 daarvan kennis krijgt (`none`: hij weet het nog niet, of het beding houdt de lastgeving in stand). Anders telt de dag van het feit, bij opzegging de dag waartegen is opgezegd. -/
@@ -323,12 +323,13 @@ theorem art7_422_lid2_belang : let beding := Lastgevingsbeding.nietOpzegbaar.wer
     Lastgevingsbeding.nietOpzegbaar.geldigheid false = .nietig ∧ Lastgevingsbeding.overleeftInsolventie.geldigheid true = .nietig ∧
     Lastgevingseinde.doodLastgever.eindigt (Lastgevingsbeding.overleeftDoodOfCuratele.werking false) = true := by decide
 
-/-- **De wederpartij mag erop vertrouwen dat het beding klopt** (art. 3:74 lid 2): ontbreekt het belang en kon zij dat niet weten, dan loopt de lastgeving voor haar door. -/
+/-- **De wederpartij mag erop vertrouwen dat het beding klopt** (art. 3:74 lid 2): ontbreekt het belang en was dat haar niet duidelijk kenbaar, dan loopt de lastgeving voor haar door. -/
 theorem art7_422_lid2_vertrouwen : let dood := Lastgevingsbeding.overleeftDoodOfCuratele.werking false; let vast := Lastgevingsbeding.nietOpzegbaar.werking false
-    Lastgevingseinde.doodLastgever.eindigt dood = true ∧ Lastgevingseinde.doodLastgever.eindigt dood true = false ∧
-    Lastgevingseinde.curateleLastgever.eindigt dood true = false ∧ Lastgevingseinde.insolventieLastgever.eindigt (Lastgevingsbeding.overleeftInsolventie.werking true) true = true ∧
+    Lastgevingseinde.doodLastgever.eindigt dood = true ∧ Lastgevingseinde.doodLastgever.eindigt dood (.wederpartij false) = false ∧
+    Lastgevingseinde.curateleLastgever.eindigt dood (.wederpartij false) = false ∧ Lastgevingseinde.insolventieLastgever.eindigt (Lastgevingsbeding.overleeftInsolventie.werking true) (.wederpartij false) = true ∧
     (Lastgevingseinde.opzegging { Opzegging.beroepsmatig with doorOpdrachtgever := true }).eindigt vast = true ∧
-    (Lastgevingseinde.opzegging { Opzegging.beroepsmatig with doorOpdrachtgever := true }).eindigt vast true = false := by decide
+    (Lastgevingseinde.opzegging { Opzegging.beroepsmatig with doorOpdrachtgever := true }).eindigt vast (.wederpartij false) = false ∧
+    Lastgevingseinde.doodLastgever.eindigt dood (.wederpartij true) = true := by decide
 
 /-- **De dood van de lastgever doet de lastgeving pas eindigen als de lasthebber het weet, zijn faillissement meteen.** -/
 theorem art7_422_lid1a_kennis : Lastgevingseinde.doodLastgever.vanaf none none 100 = none ∧ Lastgevingseinde.doodLastgever.vanaf none (some 120) 100 = some 120 ∧

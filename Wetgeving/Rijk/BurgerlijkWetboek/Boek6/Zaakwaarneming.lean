@@ -67,9 +67,9 @@ theorem art6_200_dierenarts (s l p : Nat) : ({} : Belangenbehartiging).vergoedin
 /-- **De afdracht van winst geldt hier niet**: de zaakwaarnemer vraagt schade op grond van art. 6:200, niet wegens een onrechtmatige daad of tekortkoming (art. 6:104). -/
 theorem art6_200_geenWinst (g : Bool) (w d : Nat) : art6_104_winst .anders g w d = none := by simp [art6_104_winst]
 
-/-- Art. 6:201: bindt een rechtshandeling die hij in naam van de belanghebbende verricht deze laatste? Hij is bevoegd voor zover diens belang daardoor naar behoren wordt behartigd; verder gelden de regels over vertegenwoordiging. -/
+/-- Art. 6:201: bindt een rechtshandeling die hij in naam van de belanghebbende verricht deze laatste? Hij is bevoegd voor zover diens belang daardoor naar behoren wordt behartigd; verder gelden de regels voor vertegenwoordiging uit anderen hoofde dan volmacht (art. 3:78). -/
 @[artikel "6:201"]
-def Belangenbehartiging.bindt (b : Belangenbehartiging) (bekrachtigd : Option Bekrachtiging := none) : Bool := Vertegenwoordiging.gebonden { toereikend := b.zaakwaarneming && b.naarBehoren, bekrachtigd := bekrachtigd }
+def Belangenbehartiging.bindt (b : Belangenbehartiging) (bekrachtigd : Option Bekrachtiging := none) : Bool := Vertegenwoordiging.gebonden { grondslag := .anders [], toereikend := b.zaakwaarneming && b.naarBehoren, bekrachtigd := bekrachtigd }
 
 /-- Art. 6:202: kan de belanghebbende hem nog tegenwerpen dat de redelijke grond ontbrak of dat het belang niet goed is behartigd? Niet na goedkeuring. De ander kan hem een redelijke termijn stellen; wat er gebeurt als die voorbijgaat, zegt het artikel niet:
 hier blijft de bevoegdheid dan bestaan. -/
