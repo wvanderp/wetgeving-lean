@@ -73,6 +73,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvVergadering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvVermogen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.OntbindingEnVereffening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.OntbindingKamer
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.OpenbaarBod
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Openbaarmaking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtspersonen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtsvormen
