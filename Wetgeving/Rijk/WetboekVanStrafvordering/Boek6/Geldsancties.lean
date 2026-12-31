@@ -248,7 +248,7 @@ def art6_4_8_administratiekosten (geldboete : Bool) : Bool := geldboete
 
 /-- Art. 6:4:18: een schikking over ontneming schorst de termijn van art. 511b; voldoening beëindigt de zaak. Terugvragen kan tot drie jaar na betaling. -/
 @[artikel "6:4:18" 1, artikel "6:4:18" 2, artikel "6:4:18" 3]
-def art6_4_18_terugvragenTot (betaald : Dag) : Dag := betaald + 3 * 365
+def art6_4_18_terugvragenTot (betaald : Dag) : Dag := Kalender.jarenLater betaald 3
 
 /-- Art. 6:4:21: de waarborgsom bij een voorwaardelijke straf moet binnen hoogstens drie maanden worden gestort. -/
 @[artikel "6:4:21" 1, artikel "6:4:21" 2, artikel "6:4:21" 3]
@@ -339,7 +339,13 @@ def art6_6_24_bezwaarMogelijk (verzoek : Dag) (beslissingBekend : Option Dag) (n
 /-- Art. 6:6:26 lid 1, 3, 4 en 5: vermindering of kwijtschelding van een ontnemingsbedrag, tot drie jaar na de laatste betaling. Zolang er nog iets openstaat
 loopt die termijn niet. -/
 @[artikel "6:6:26" 1, artikel "6:6:26" 3, artikel "6:6:26" 4, artikel "6:6:26" 5]
-def art6_6_26_verzoekMogelijk (laatsteBetaling : Option Dag) (nu : Dag) : Bool := laatsteBetaling.all fun b => decide (nu ≤ b + 3 * 365)
+def art6_6_26_verzoekMogelijk (laatsteBetaling : Option Dag) (nu : Dag) : Bool := laatsteBetaling.all fun b => decide (nu ≤ Kalender.jarenLater b 3)
+
+/-- **Na een schikking en na een vonnis heeft de veroordeelde even lang om geld terug te vragen**: drie jaar vanaf de laatste betaling (6:4:18 lid 3 en 6:6:26 lid 4), de schrikkeldag
+meegeteld. Zolang nog iets openstaat, begint de termijn niet. -/
+theorem art6_4_18_6_6_26_gelijk (betaald nu : Dag) :
+    art6_6_26_verzoekMogelijk (some betaald) nu = decide (nu ≤ art6_4_18_terugvragenTot betaald) ∧ art6_6_26_verzoekMogelijk none nu = true ∧
+      art6_4_18_terugvragenTot (Datum.nr ⟨2025, 3, 1⟩) = Datum.nr ⟨2028, 3, 1⟩ := ⟨rfl, rfl, by decide +kernel⟩
 
 /-- Art. 6:6:26 lid 2: is te veel ontnomen, dan *moet* de rechter minstens het verschil teruggeven of kwijtschelden. -/
 @[artikel "6:6:26" 2]

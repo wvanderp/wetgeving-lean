@@ -122,7 +122,8 @@ de wetgever wilde deze proef niet verlengen (Kamerstukken 36 784, nr. 3). Opname
 
 ## Gekozen lezingen
 
-- **Maand en jaar.** Een maand telt dertig dagen (art. 136). Een jaar heeft in dit wetboek 365 dagen; bij de duur van een straf of maatregel 360, zoals bij het
+- **Maand en jaar.** Een maand telt dertig dagen (art. 136). Een jaar loopt van datum tot datum als de begindag bekend is
+  (94d, 552a, 6:4:18 en 6:6:26); waar een regel alleen een aantal dagen krijgt, telt een jaar 365 dagen; bij de duur van een straf of maatregel 360, zoals bij het
   [Wetboek van Strafrecht](../WetboekVanStrafrecht/README.md).
 - **Onherroepelijk.** De wet omschrijft dat niet. Hier: er staat geen gewoon rechtsmiddel meer open en er loopt er geen (art. 6:1:16 lid 1, 257e en 257f).
 - **"Ten minste zoveel dagen" vóór de zitting.** Dat zijn volle dagen tussen de betekening en de zitting (art. 265, 370, 398).

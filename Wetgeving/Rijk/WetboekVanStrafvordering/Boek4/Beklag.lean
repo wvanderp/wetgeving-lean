@@ -41,16 +41,18 @@ inductive Beklagstand where
   deriving DecidableEq, Repr
 
 /-- **Art. 552a lid 3 en 4: is het klaagschrift op tijd?** Tot drie maanden na het einde van de zaak, of zonder vervolging tot twee jaar na het beslag.
-Maand als dertig, jaar als 365 dagen. -/
+Een maand is dertig dagen (art. 136); twee jaar lopen van datum tot datum, zonder verlenging als de laatste dag vrij is (art. 4 Algemene termijnenwet). -/
 @[artikel "552a" 3, artikel "552a" 4]
 def Beklagstand.opTijd (ingediend : Dag) : Beklagstand → Bool
   | .vervolgd => true
   | .geeindigd dag => decide (ingediend < dag + art136_maand 3)
-  | .nietVervolgd beslag => tijdig beslag (2 * 365) ingediend
+  | .nietVervolgd beslag => decide (ingediend ≤ Kalender.jarenLater beslag 2)
 
 /-- **Wie twee jaar wacht tot de politie iets doet met zijn beslagen auto, is zijn beklagrecht kwijt**, ook als er dan nog geen vervolging is en het
 beslag voortduurt. -/
-theorem art552a_tweeJaar : (Beklagstand.nietVervolgd 100).opTijd 1000 = false := by decide
+theorem art552a_tweeJaar :
+    (Beklagstand.nietVervolgd (Datum.nr ⟨2026, 3, 2⟩)).opTijd (Datum.nr ⟨2028, 3, 2⟩) = true ∧
+      (Beklagstand.nietVervolgd (Datum.nr ⟨2026, 3, 2⟩)).opTijd (Datum.nr ⟨2028, 3, 3⟩) = false := by decide +kernel
 
 /-- Art. 552a lid 5–7: de beslagene en andere belanghebbenden worden ingelicht en kunnen meedoen; de raadkamer zit in het openbaar. Wie geen verdachte is
 kan elektronisch klagen. -/

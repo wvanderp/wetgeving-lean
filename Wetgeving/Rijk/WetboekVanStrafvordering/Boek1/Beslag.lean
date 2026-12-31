@@ -142,9 +142,14 @@ wetboek (onder i). -/
 def Voorwerp.eenvoudigProcesverbaal (v : Voorwerp) : Bool := v == .roerendeZaak || v == .geld || v == .rechtToonderOfOrder
 
 /-- Art. 94d lid 2: het vermoeden van wetenschap bij een onverplichte rechtshandeling: verricht binnen een jaar vóór het begin van de
-vervolging. Een jaar is hier 365 dagen. -/
+vervolging, van datum tot datum. -/
 @[artikel "94d" 2]
-def art94d_vermoeden (handeling vervolging : Dag) : Bool := decide (handeling ≤ vervolging) && decide (vervolging ≤ handeling + 365)
+def art94d_vermoeden (handeling vervolging : Dag) : Bool := decide (handeling ≤ vervolging) && decide (vervolging ≤ Kalender.jarenLater handeling 1)
+
+/-- **Een jaar loopt van datum tot datum, ook over 29 februari heen.** Een schenking van 1 maart 2027 valt bij een vervolging op 1 maart 2028 nog onder het vermoeden, al liggen er
+366 dagen tussen; een dag later niet meer. -/
+theorem art94d_schrikkeljaar :
+    art94d_vermoeden (Datum.nr ⟨2027, 3, 1⟩) (Datum.nr ⟨2028, 3, 1⟩) = true ∧ art94d_vermoeden (Datum.nr ⟨2027, 3, 1⟩) (Datum.nr ⟨2028, 3, 2⟩) = false := by decide +kernel
 
 /-- Art. 94d lid 1, 3 en 4: de officier kan namens de Staat benadelende rechtshandelingen aantasten en in het faillissement opkomen (zo
 nodig voor een voorwaardelijke vordering). Faillissement neemt de eerste bevoegdheid alleen weg als de curator de voorwerpen
