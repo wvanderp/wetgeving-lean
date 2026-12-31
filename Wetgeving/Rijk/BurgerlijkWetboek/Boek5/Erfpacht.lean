@@ -97,6 +97,21 @@ def Erfpachtopzegging.betekendAanAllen (o : Erfpachtopzegging) : Bool := !o.gron
 @[artikel "5:87" 1, artikel "5:87" 2, artikel "5:87" 3, artikel "5:88" 1]
 def Erfpachtopzegging.geldig (o : Erfpachtopzegging) : Bool := o.grond.bevoegd o.op && o.exploot && o.termijnGehaald && o.betekendAanAllen
 
+/-- Wie met deze grond opzegt. -/
+@[artikel "5:87" 1, artikel "5:87" 2, artikel "5:87" 3]
+def Opzeggingsgrond.door : Opzeggingsgrond → OpzeggerBeperktRecht
+  | .doorErfpachter _ => .beperktGerechtigde
+  | .tekortkoming .. | .volgensAkte .. => .hoofdgerechtigde
+
+/-- Art. 5:87 met 3:81 lid 2 onder d: de opzegging als einde van het recht. De bevoegdheid komt uit de wet of de akte; een ongeldige opzegging heeft niemand die haar kan doen. -/
+@[artikel "5:87" 1, artikel "5:87" 2, artikel "5:87" 3, artikel "3:81" 2]
+def Erfpachtopzegging.alsTenietgaan (o : Erfpachtopzegging) : Tenietgaan := .opzegging o.grond.door (if o.geldig then [o.grond.door] else [])
+
+/-- **De erfpacht eindigt door opzegging alleen als die geldig is** (art. 3:81 lid 2 onder d en 5:87), wie er ook opzegt. -/
+theorem art5_87_als3_81 (o : Erfpachtopzegging) : o.alsTenietgaan.voltooid = o.geldig ∧ (Opzeggingsgrond.doorErfpachter false).door = .beperktGerechtigde ∧ (Opzeggingsgrond.volgensAkte true false).door = .hoofdgerechtigde := by
+  refine ⟨?_, rfl, rfl⟩
+  cases h : o.geldig <;> simp [Erfpachtopzegging.alsTenietgaan, Tenietgaan.voltooid, h]
+
 /-- Art. 5:88 lid 2: de bewaarder weigert de inschrijving als bij tekortschieten de betekeningen niet zijn overgelegd: dan ontbreekt een nodig stuk (art. 3:19 lid 1). De opzegging zelf moet een exploot zijn (lid 1). -/
 @[artikel "5:88" 2]
 def Erfpachtopzegging.aanbieding (o : Erfpachtopzegging) (betekeningenOvergelegd : Bool) (dag : Dag) (minuut : Nat) : Aanbieding :=
@@ -121,8 +136,8 @@ theorem art5_88_inschrijven : let o : Erfpachtopzegging := { grond := .tekortkom
 
 /-- **Waarom de bank het moet weten: met de erfpacht verdwijnt haar hypotheek** (art. 3:81 lid 3). Zegt de erfpachter zelf op, dan verdwijnt die ook, en dan hoeft niemand de bank in te lichten. -/
 theorem art5_87_bankOngeweten (op tegen : Dag) (h : jarenLater op 1 ≤ tegen) : let o : Erfpachtopzegging := { grond := .doorErfpachter false, op, tegen, betekendAanIngeschrevenen := [none] }
-    o.geldig = true ∧ (Tenietgaan.opzegging o.geldig).werktTegenover .rechtOpBeperktRecht = true := by
-  simp [Erfpachtopzegging.geldig, Erfpachtopzegging.termijnGehaald, Erfpachtopzegging.betekendAanAllen, Opzeggingsgrond.bevoegd, Opzeggingsgrond.isTekortkoming, Tenietgaan.werktTegenover, h]
+    o.geldig = true ∧ o.alsTenietgaan.werktTegenover .rechtOpBeperktRecht = true := by
+  simp [Erfpachtopzegging.alsTenietgaan, Tenietgaan.voltooid, Erfpachtopzegging.geldig, Erfpachtopzegging.termijnGehaald, Erfpachtopzegging.betekendAanAllen, Opzeggingsgrond.bevoegd, Opzeggingsgrond.isTekortkoming, Tenietgaan.werktTegenover, h]
 
 /-- **Een beding dat de eigenaar sneller laat opzeggen bij wanbetaling is nietig**, ook als het in de akte staat. Voor een andere reden, zoals een bouwplan, kan de akte het wel toestaan, met een jaar opzegtermijn. -/
 theorem art5_87_beding (op tegen : Dag) (t : Bool) : ({ grond := .volgensAkte t true, op, tegen } : Erfpachtopzegging).geldig = false ∧ (Opzeggingsgrond.volgensAkte true false).bevoegd op = true := by
@@ -293,8 +308,8 @@ def art5_93_vrijUitwinnen (eigenaarStemdeIn : Bool) : Bool := !eigenaarStemdeIn
 
 /-- **Een ondererfpachter krijgt nooit meer dan de erfpachter had, en zonder de handtekening van de eigenaar is zijn recht zo sterk als dat van de erfpachter.** Eindigt de erfpacht door tijdsverloop, dan is hij ook weg; geeft de erfpachter zijn
 recht zelf op, dan niet. -/
-theorem art5_93_onder (t : Bool) (a o : Option Bool) : art5_93_ondererfpachterMag t .andereBestemming a o false true = false ∧ onderrechtVervalt .tijdOfOntbindendeVoorwaarde false = true ∧ onderrechtVervalt .afstand false = false ∧
-    art5_93_vrijUitwinnen true = false ∧ onderrechtVervalt (.opzegging true) true = false := by
+theorem art5_93_onder (t : Bool) (a o : Option Bool) : art5_93_ondererfpachterMag t .andereBestemming a o false true = false ∧ onderrechtVervalt .tijdOfOntbindendeVoorwaarde false = true ∧ onderrechtVervalt (.afstand voorbeeldAfstand) false = false ∧
+    art5_93_vrijUitwinnen true = false ∧ onderrechtVervalt (.opzegging .hoofdgerechtigde [.hoofdgerechtigde]) true = false := by
   refine ⟨by simp [art5_93_ondererfpachterMag, Erfpachtgebruik.mag], rfl, rfl, rfl, rfl⟩
 
 /-- Art. 5:94 lid 2: de soort huur, met de zesde afdeling van titel 4 van Boek 7 voor bedrijfsruimte (art. 7:290). -/

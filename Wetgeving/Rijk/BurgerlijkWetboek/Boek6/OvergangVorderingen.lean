@@ -89,8 +89,8 @@ def Overdracht.volgensArt3_93 (o : Overdracht) : Bool := match o.goed, o.leverin
 def Overdracht.vorigeStaatIn (o : Overdracht) (verplichtingenGaanMee : Bool) : Bool := verplichtingenGaanMee && !o.volgensArt3_93
 
 /-- **Bij een gewone vordering blijft de verkoper aansprakelijk voor de meeverhuizende plichten, bij papier niet.** Ook toonderpapier dat met een akte wordt overgedragen omdat het niet in de macht van de verkoper is, valt onder de gewone regel. -/
-theorem art6_144_papier : (Overdracht.mk (.vordering .opNaam) {} true .akteEnMededeling {}).vorigeStaatIn true = true ∧ (Overdracht.mk (.vordering .aanToonder) {} true .papier {}).vorigeStaatIn true = false ∧
-    (Overdracht.mk (.vordering .aanToonder) {} true .akteEnMededeling { inMachtVervreemder := false }).vorigeStaatIn true = true := by decide
+theorem art6_144_papier : ({ goed := .vordering .opNaam, levering := .akteEnMededeling } : Overdracht).vorigeStaatIn true = true ∧ ({ goed := .vordering .aanToonder, levering := .papier } : Overdracht).vorigeStaatIn true = false ∧
+    ({ goed := .vordering .aanToonder, levering := .akteEnMededeling, omstandigheden := { inMachtVervreemder := false } } : Overdracht).vorigeStaatIn true = true := by decide
 
 /-! ## Verweermiddelen (art. 6:145–6:148) -/
 
@@ -117,8 +117,8 @@ def Verweermiddel.tegenwerpbaar (v : Verweermiddel) (papier : Bool) : Bool := !p
   | .uitVorderingZelf => true
 
 /-- **Wie een schuld per cessie koopt, koopt ook de klachten.** Bij een cheque of wissel niet: alleen wat de koper wist of op het papier kon zien, telt. -/
-theorem art6_145_en_146 (v : Verweermiddel) : v.tegenwerpbaar (Overdracht.mk (.vordering .opNaam) {} true .akteEnMededeling {}).volgensArt3_93 = true ∧
-    (Verweermiddel.uitVerhouding false false).tegenwerpbaar (Overdracht.mk (.vordering .aanOrder) {} true .papierMetEndossement {}).volgensArt3_93 = false ∧ (Verweermiddel.uitVerhouding false true).tegenwerpbaar true = true := by
+theorem art6_145_en_146 (v : Verweermiddel) : v.tegenwerpbaar ({ goed := .vordering .opNaam, levering := .akteEnMededeling } : Overdracht).volgensArt3_93 = true ∧
+    (Verweermiddel.uitVerhouding false false).tegenwerpbaar ({ goed := .vordering .aanOrder, levering := .papierMetEndossement } : Overdracht).volgensArt3_93 = false ∧ (Verweermiddel.uitVerhouding false true).tegenwerpbaar true = true := by
   refine ⟨?_, by decide, by decide⟩
   simp [Verweermiddel.tegenwerpbaar, Overdracht.volgensArt3_93]
 

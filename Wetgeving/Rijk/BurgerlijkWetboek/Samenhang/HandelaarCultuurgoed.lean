@@ -18,12 +18,12 @@ def Handelaarscontrole.overtredingen (c : Handelaarscontrole) : List Art437_Gedr
 /-- **Wie als handelaar zijn register of de identiteit van de verkoper verwaarloost, is strafbaar en verliest ook zijn vergoeding als het cultuurgoed wordt opgeëist.** -/
 theorem art3_87a_strafbaarEnOnzorgvuldig {P : Type} (amvb : Art437_Aanwijzing P) (p : P) (c : Handelaarscontrole) (g : Art437_Gedraging)
     (h : art437_lid1_handelaar amvb p) (hg : g ∈ c.overtredingen) :
-    art437_strafbaar amvb p p False g True ∧ art3_87a_zorgvuldig true true (some c) = false := by
+    art437_strafbaar amvb p p False g True ∧ art3_87a_zorgvuldig { oordeelRechter := true, handelaar := some c } (.unesco true) = false := by
   refine ⟨⟨Or.inl h, trivial⟩, ?_⟩
-  cases hr : c.registerBijgehouden <;> cases hi : c.identiteitVerkoper <;> simp_all [Handelaarscontrole.overtredingen, art3_87a_zorgvuldig]
+  cases hr : c.registerBijgehouden <;> cases hi : c.identiteitVerkoper <;> simp_all [Handelaarscontrole.overtredingen, art3_87a_zorgvuldig, Handelaarscontrole.volledig]
 
 /-- **Andersom niet: een handelaar kan zich aan art. 437 houden en toch onzorgvuldig zijn**, bijvoorbeeld omdat hij de registers van gestolen kunst niet raadpleegde. -/
 theorem art3_87a_strenger : let c : Handelaarscontrole := ⟨true, true, true, false⟩
-    c.overtredingen = [] ∧ art3_87a_zorgvuldig true true (some c) = false := by decide
+    c.overtredingen = [] ∧ art3_87a_zorgvuldig { oordeelRechter := true, handelaar := some c } (.unesco true) = false := by decide
 
 end Wetgeving.BurgerlijkWetboek

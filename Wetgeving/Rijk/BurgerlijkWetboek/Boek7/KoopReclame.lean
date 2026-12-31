@@ -124,7 +124,7 @@ theorem art7_39_leverancier : let r := voorbeeldReclame; let d := Datum.nr ⟨20
 /-- **Wie de spullen cadeau kreeg, of wist dat zij niet waren betaald, moet ze teruggeven.** Hetzelfde geldt zolang de zaak bij de koper bleef staan. Een pandhouder te goeder trouw is beschermd, ook als de zaak alleen is verpand. -/
 theorem art7_42_derde : let door : Doorlevering := { overdracht := { goed := voorbeeldFiets, levering := .bezitsverschaffing } }
     door.reclameVervalt = true ∧ { door with omNiet := true }.reclameVervalt = false ∧ { door with moestReclameVerwachten := true }.reclameVervalt = false ∧ { door with blijftBijKoper := true }.reclameVervalt = false ∧ { door with alleenBeperktRecht := true, overdracht := { door.overdracht with levering := .akte } }.reclameVervalt = true ∧
-    { door with overdracht := { goed := voorbeeldFiets, levering := .machtsverschaffing, omstandigheden := { opschortendeVoorwaarde := true } } }.reclameVervalt = true ∧ { door with overdracht := { goed := voorbeeldFiets, levering := .akte, omstandigheden := { inMachtVervreemder := false } } }.reclameVervalt = false := by decide
+    { door with overdracht := { goed := voorbeeldFiets, levering := .machtsverschaffing, omstandigheden := { voorwaarde := some .opschortend } } }.reclameVervalt = true ∧ { door with overdracht := { goed := voorbeeldFiets, levering := .akte, omstandigheden := { inMachtVervreemder := false } } }.reclameVervalt = false := by decide
 
 /-- **Beide termijnen moeten om zijn**: staat de zaak er al lang maar is de rekening pas later opeisbaar, dan tellen de zes weken. -/
 theorem art7_44_beide : let r := voorbeeldReclame; let later := Datum.nr ⟨2026, 6, 1⟩

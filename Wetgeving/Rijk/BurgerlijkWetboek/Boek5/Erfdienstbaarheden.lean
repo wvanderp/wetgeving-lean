@@ -278,7 +278,7 @@ def Recht.geldtAlsErfeigenaar : Recht → Bool
 /-- Art. 5:84 lid 3 en 5:93 lid 2: vervalt een recht dat een beperkt gerechtigde op de zaak vestigde als zijn eigen recht eindigt? Ja, behalve bij vermenging of afstand, of als de eigenaar bij ingeschreven akte met de vestiging instemde. -/
 @[artikel "5:84" 3, artikel "5:93" 2]
 def onderrechtVervalt (einde : Tenietgaan) (eigenaarStemdeInBijIngeschrevenAkte : Bool) : Bool := match einde with
-  | .vermenging | .afstand => false
+  | .vermenging | .afstand _ => false
   | _ => !eigenaarStemdeInBijIngeschrevenAkte
 
 /-- Art. 5:84 lid 2: een erfdienstbaarheid ten behoeve van de zaak blijft juist bestaan als het beperkte recht eindigt, tenzij de vestigingsakte anders bepaalt. -/
@@ -287,10 +287,10 @@ def art5_84_voordeelVervalt (volgensVestigingsakte : Bool) : Bool := volgensVest
 
 /-- **Wat de erfpachter voor de grond regelt blijft, wat hij ten laste ervan weggeeft verdwijnt met hem.** Geeft hij zijn recht zelf op, dan raakt hij de buren daarmee niet kwijt. Een huurder kan geen van beide. -/
 theorem art5_84_erfpachter : art5_84_voordeelVervalt false = false ∧ onderrechtVervalt .tijdOfOntbindendeVoorwaarde false = true ∧ onderrechtVervalt .tijdOfOntbindendeVoorwaarde true = false ∧
-    onderrechtVervalt .afstand false = false ∧ Recht.erfpacht.geldtAlsErfeigenaar = true ∧ Recht.huur.geldtAlsErfeigenaar = false := by decide
+    onderrechtVervalt (.afstand voorbeeldAfstand) false = false ∧ Recht.erfpacht.geldtAlsErfeigenaar = true ∧ Recht.huur.geldtAlsErfeigenaar = false := by decide
 
-/-- **Afstand mag niemand schaden die er een recht op had**: in art. 5:84 lid 3 precies zoals in art. 3:81 lid 3. Bij opzegging en tijdsverloop verliest de derde in beide regels. -/
-theorem art5_84_als3_81 (t : Tenietgaan) (h : ∀ b, t = .opzegging b → b = true) : onderrechtVervalt t false = t.werktTegenover .rechtOpBeperktRecht := by
+/-- **Afstand mag niemand schaden die er een recht op had**: in art. 5:84 lid 3 precies zoals in art. 3:81 lid 3. Bij opzegging en tijdsverloop verliest de derde in beide regels. Het beperkte recht moet wel echt zijn geëindigd (`h`). -/
+theorem art5_84_als3_81 (t : Tenietgaan) (h : t.voltooid = true) : onderrechtVervalt t false = t.werktTegenover .rechtOpBeperktRecht := by
   cases t <;> simp_all [onderrechtVervalt, Tenietgaan.werktTegenover]
 
 end Wetgeving.BurgerlijkWetboek

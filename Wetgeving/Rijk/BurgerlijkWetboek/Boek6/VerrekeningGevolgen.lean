@@ -54,9 +54,9 @@ theorem art6_130_factoring (op : Dag) (n : Option Dag) : (OudeTegenvordering.mk 
 
 /-- **Bij een cessie telt de dag waarop de vordering overging** (art. 3:94), en die ligt bij een stille cessie voor de mededeling. Een tegenvordering die in de tussentijd opkwam, valt volgens de tekst buiten lid 1. -/
 theorem art6_130_stilleCessie (akte mededeling t : Dag) (h1 : akte ≤ t) (_h2 : t < mededeling) :
-    let c : Cessie := { akteOp := akte, stil := true, meegedeeldOp := some mededeling }
+    let c : Cessie := { akteOp := akte, vorm := .stilAuthentiek, mededelingen := [some { op := mededeling }] }
     c.overgegaanOp.map (fun d => (OudeTegenvordering.mk false (some t)).nogTeVerrekenen (.overgang d)) = some false := by
-  simp [Cessie.overgegaanOp, OudeTegenvordering.nogTeVerrekenen]; exact h1
+  simp [Cessie.overgegaanOp, GecedeerdeVordering.stilMogelijk, GecedeerdeVordering.overVanaf, OudeTegenvordering.nogTeVerrekenen]; exact h1
 
 /-- Hoe het met het afdwingen van de vordering staat waarmee iemand wil verrekenen (art. 6:127 lid 2 en 6:131). -/
 @[artikel "6:131" 1, artikel "6:131" 2]

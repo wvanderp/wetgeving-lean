@@ -8,13 +8,13 @@ import Wetgeving.Rijk.OvergangswetNieuwBurgerlijkWetboek.Titel4.Verpandingsverbo
 Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
 <https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
-`Goed.levering` geeft voor elk goed de vereiste levering, ook voor een beperkt recht of aandeel daarop (art. 3:96 en 3:98). `Overdracht.geldig` telt de drie eisen van art. 3:84 op: titel, beschikkingsbevoegdheid en levering. Wat er gebeurt als de vervreemder
-onbevoegd was, staat in `Derdenbescherming.lean`. Art. 3:92a is vervallen.
+`Goed.levering` geeft voor elk goed de vereiste levering, ook voor een beperkt recht of aandeel daarop (art. 3:96 en 3:98). `Overdracht.geldig` telt de eisen van art. 3:83 en 3:84 op: een overdraagbaar goed, titel, beschikkingsbevoegdheid en levering. Of de verkrijger
+op een bepaalde dag ook rechthebbende is, ook als de vervreemder onbevoegd was, staat in `Derdenbescherming.lean` (`Overdracht.verkrijgt`). Hoe men een goed verliest zonder dat een ander het verkrijgt (art. 3:80 lid 4), staat in `Boek5/RoerendeZaken.lean`. Art. 3:92a is vervallen.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
 
-/-! ## Verkrijgen en verliezen (art. 3:80–3:82) -/
+/-! ## Verkrijgen (art. 3:80 en 3:82) -/
 
 /-- Manieren om een goed te verkrijgen (art. 3:80 lid 2 en 3). -/
 @[artikel "3:80" 1, artikel "3:80" 2, artikel "3:80" 3]
@@ -43,51 +43,26 @@ def Verkrijgingswijze.algemeneTitel : Verkrijgingswijze → Bool
 
 vereist WetOpHetFinancieelToezicht art "3a:1" voor Verkrijgingswijze omdat "art. 3:80 lid 2: de afwikkelingsinstrumenten"
 
-/-- Art. 3:81 lid 1: wie een zelfstandig en overdraagbaar recht heeft, kan er de beperkte rechten op vestigen die de wet kent, of het onder voorbehoud van zo'n recht overdragen als de vormen van overdracht én vestiging zijn gevolgd. -/
-@[artikel "3:81" 1]
-def art3_81_kanVestigen (zelfstandigEnOverdraagbaar inWetGenoemd : Bool) (voorbehoudVormen : Option (Bool × Bool)) : Bool :=
-  zelfstandigEnOverdraagbaar && inWetGenoemd && voorbehoudVormen.all fun (overdracht, vestiging) => overdracht && vestiging
-
-/-- Hoe een beperkt recht tenietgaat (art. 3:81 lid 2). -/
-@[artikel "3:80" 4, artikel "3:81" 2]
-inductive Tenietgaan where
-  /-- a: het moederrecht gaat teniet. -/
-  | moederrecht
-  /-- b -/
-  | tijdOfOntbindendeVoorwaarde
-  /-- c -/
-  | afstand
-  /-- d: opzegging, als de wet of de vestigingsakte dat toelaat. -/
-  | opzegging (toegekend : Bool)
-  /-- e: het moederrecht en het beperkte recht komen in één hand. -/
-  | vermenging
-  deriving DecidableEq, Repr
-
-/-- Wie er last of voordeel van heeft dat een beperkt recht wegvalt. -/
-@[artikel "3:81" 3]
-inductive DerdeBijTenietgaan where
-  /-- Heeft een recht op het tenietgaande recht, zoals een hypotheek op de erfpacht. -/
-  | rechtOpBeperktRecht
-  /-- Heeft een later recht op het bezwaarde goed zelf en moest het tenietgaande recht eerbiedigen. -/
-  | lagerOpBezwaardGoed
-  deriving DecidableEq, Repr
-
-/-- Art. 3:81 lid 2 en 3: is het beperkte recht tegenover deze derde verdwenen? Afstand en vermenging werken niet in het nadeel van wie er zelf een recht op had, en vermenging niet in het voordeel van lagere gerechtigden. -/
-@[artikel "3:81" 2, artikel "3:81" 3]
-def Tenietgaan.werktTegenover (t : Tenietgaan) (d : DerdeBijTenietgaan) : Bool := match t, d with
-  | .opzegging b, _ => b
-  | .afstand, .rechtOpBeperktRecht | .vermenging, _ => false
-  | _, _ => true
-
-/-- **Koopt de erfpachter de grond, dan houdt de bank haar hypotheek op de erfpacht. Zegt de eigenaar de erfpacht op, dan is ook de hypotheek weg.** Art. 3:81 lid 3 noemt opzegging niet. -/
-theorem art3_81_bank : Tenietgaan.vermenging.werktTegenover .rechtOpBeperktRecht = false ∧ (Tenietgaan.opzegging true).werktTegenover .rechtOpBeperktRecht = true := by decide
-
-/-- **Afstand geeft een lagere hypotheekhouder voordeel, vermenging niet.** -/
-theorem art3_81_afstandOfVermenging : Tenietgaan.afstand.werktTegenover .lagerOpBezwaardGoed = true ∧ Tenietgaan.vermenging.werktTegenover .lagerOpBezwaardGoed = false := by decide
-
 /-- Art. 3:82: een afhankelijk recht gaat mee met het recht waar het aan vastzit: wie de vordering krijgt, krijgt het pand- of hypotheekrecht. `afhankelijkVan`: het recht waarvan een opstalrecht afhankelijk is gemaakt (art. 5:101 lid 2). -/
 @[artikel "3:82"]
 def art3_82_gaatMee (r : Recht) (hoofdrechtGaatOver : Bool) (afhankelijkVan : Option Recht := none) : Bool := art3_7_afhankelijk r afhankelijkVan && hoofdrechtGaatOver
+
+/-- Wie er bij een overdracht handelt. -/
+inductive Overdrachtspartij where
+  | vervreemder
+  | verkrijger
+  /-- Iemand die voor geen van beiden optreedt. -/
+  | buitenstaander
+  deriving DecidableEq, Repr
+
+/-- Art. 3:89 lid 1, tweede zin, en 3:94 lid 1 en 3: de vervreemder én de verkrijger kunnen, ieder alleen, de akte laten inschrijven of de cessie meedelen. Een ander niet. -/
+@[artikel "3:89" 1, artikel "3:94" 1, artikel "3:94" 3]
+def Overdrachtspartij.kanVoltooien : Overdrachtspartij → Bool
+  | .vervreemder | .verkrijger => true
+  | .buitenstaander => false
+
+/-- **De koper van een huis hoeft voor de inschrijving niet op de verkoper te wachten**, en omgekeerd ook niet; een buitenstaander kan het niet. -/
+theorem art3_89_inschrijven (p : Overdrachtspartij) : p.kanVoltooien = true ↔ p = .vervreemder ∨ p = .verkrijger := by cases p <;> decide
 
 /-! ## Overdraagbaarheid en titel (art. 3:83–3:85) -/
 
@@ -129,17 +104,33 @@ vereist Invorderingswet1990 art "34" lid 3 voor VerbodToegestaan omdat "art. 3:8
 vereist Invorderingswet1990 art "35" lid 5 voor VerbodToegestaan omdat "art. 3:83 lid 4 onder d: de geblokkeerde rekening"
 vereist Invorderingswet1990 art "35a" lid 4 voor VerbodToegestaan omdat "art. 3:83 lid 4 onder d: de geblokkeerde rekening"
 
-/-- Een afspraak tussen schuldeiser en schuldenaar die overdracht of verpanding uitsluit (art. 3:83 lid 2). -/
+/-- Wat een beding tussen schuldeiser en schuldenaar wil (art. 3:83 lid 2 en 3). -/
+@[artikel "3:83" 2, artikel "3:83" 3]
+inductive Verbodstrekking where
+  /-- Overdracht is uitgesloten, en daarmee ook verpanding (art. 3:228). -/
+  | sluitOverdrachtUit
+  /-- Alleen verpanding is uitgesloten. -/
+  | sluitVerpandingUit
+  /-- Overdracht of verpanding wordt alleen tegengegaan, zoals met een boete. -/
+  | gaatTegen
+  deriving DecidableEq, Repr
+
+/-- Een beding tussen schuldeiser en schuldenaar tegen overdracht of verpanding (art. 3:83 lid 2 en 3). -/
 @[artikel "3:83" 2, artikel "3:83" 3]
 structure Overdrachtsverbod where
   gemaaktOp : Dag
   soort : Vorderingssoort := .gewoon
+  strekking : Verbodstrekking := .sluitOverdrachtUit
   deriving DecidableEq, Repr
 
-/-- Art. 3:83 lid 3 met art. 85a van de Overgangswet: is het verbod op dag `op` nietig? Ook een beding dat overdracht alleen tegengaat, zoals met een boete, is dat. -/
+/-- Art. 3:83 lid 3 met art. 85a van de Overgangswet: is het beding op dag `op` nietig? De strekking maakt niet uit: ook een beding dat overdracht of verpanding alleen tegengaat, is nietig. -/
 @[artikel "3:83" 3, artikel "3:83" 4]
 def Overdrachtsverbod.nietig (b : Overdrachtsverbod) (op : Dag) : Bool :=
   b.soort.lid3Geldt && decide (OvergangswetNieuwBurgerlijkWetboek.art85a_nietigVanaf b.gemaaktOp ≤ op)
+
+/-- Geldt het beding op dag `op`: is het al gemaakt en niet nietig? -/
+@[artikel "3:83" 2, artikel "3:83" 3]
+def Overdrachtsverbod.geldt (b : Overdrachtsverbod) (op : Dag) : Bool := decide (b.gemaaktOp ≤ op) && !b.nietig op
 
 /-- Een recht en wat zich tegen overdracht kan verzetten (art. 3:83). -/
 @[artikel "3:83" 1, artikel "3:83" 2, artikel "3:83" 5]
@@ -152,27 +143,50 @@ inductive Overdraagbaarheid where
   | ander (wetBepaalt : Bool)
   deriving DecidableEq, Repr
 
-/-- Is het recht op dag `op` over te dragen? Lid 3 zet alleen een afspraak opzij; de wet of de aard van het recht (lid 1) kan ook een handelsvordering nog onoverdraagbaar maken. -/
+/-- Is het recht op dag `op` over te dragen? Een beding telt pas vanaf de dag waarop het is gemaakt, en alleen als het overdracht uitsluit: een boete of een verbod op verpanding laat de overdracht geldig (lid 2). Lid 3 zet alleen een afspraak opzij; de wet of de aard van
+het recht (lid 1) kan ook een handelsvordering nog onoverdraagbaar maken. -/
 @[artikel "3:83" 1, artikel "3:83" 2, artikel "3:83" 3, artikel "3:83" 5]
 def Overdraagbaarheid.overdraagbaar (o : Overdraagbaarheid) (op : Dag) : Bool := match o with
   | .eigendomOfBeperktRecht verzet => !verzet
-  | .vordering verzet verbod => !verzet && verbod.all (·.nietig op)
+  | .vordering verzet verbod => !verzet && !verbod.any fun b => b.geldt op && b.strekking == .sluitOverdrachtUit
   | .ander wet => wet
 
-/-- **Een particulier kan zijn vordering bij afspraak onoverdraagbaar maken, een huis niet**: art. 3:83 lid 2 geldt alleen voor vorderingen. Een verbod om het huis door te verkopen bindt alleen de koper zelf. -/
-theorem art3_83_beding (d op : Dag) : (Overdraagbaarheid.vordering false (some { gemaaktOp := d })).overdraagbaar op = false ∧ (Overdraagbaarheid.eigendomOfBeperktRecht false).overdraagbaar op = true := ⟨rfl, rfl⟩
+/-- Is het recht op dag `op` te verpanden (art. 3:228)? Het moet overdraagbaar zijn, en er mag geen geldend beding zijn dat verpanding uitsluit. Leeskeuze: zo'n beding werkt net als een overdrachtsverbod, omdat lid 3 het voor handelsvorderingen "niet mogelijk" noemt en dus
+voor andere wel. Andere lezing: lid 2 noemt alleen de overdraagbaarheid, zodat het beding alleen partijen bindt. -/
+@[artikel "3:83" 2, artikel "3:83" 3]
+def Overdraagbaarheid.verpandbaar (o : Overdraagbaarheid) (op : Dag) : Bool := o.overdraagbaar op && match o with
+  | .vordering _ verbod => !verbod.any fun b => b.geldt op && b.strekking == .sluitVerpandingUit
+  | _ => true
 
-/-- **Sinds 1 oktober 2025 maakt een verpandingsverbod voor een handelsvordering niets meer uit, hoe oud de afspraak ook is.** -/
+/-- **Een particulier kan zijn vordering bij afspraak onoverdraagbaar maken, een huis niet**: art. 3:83 lid 2 geldt alleen voor vorderingen. Een verbod om het huis door te verkopen bindt alleen de koper zelf. De afspraak werkt niet voor de dag waarop zij is gemaakt. -/
+theorem art3_83_beding (d op : Dag) : (Overdraagbaarheid.vordering false (some { gemaaktOp := d })).overdraagbaar op = decide (op < d) ∧ (Overdraagbaarheid.eigendomOfBeperktRecht false).overdraagbaar op = true := by
+  refine ⟨?_, rfl⟩
+  by_cases h : d ≤ op
+  · simp [Overdraagbaarheid.overdraagbaar, Overdrachtsverbod.geldt, Overdrachtsverbod.nietig, Vorderingssoort.lid3Geldt, h, Nat.not_lt.2 h]
+  · simp [Overdraagbaarheid.overdraagbaar, Overdrachtsverbod.geldt, h, Nat.lt_of_not_le h]
+
+/-- **Een verbod op verpanding of een boete op overdracht houdt een cessie niet tegen**; alleen een beding dat de overdracht zelf uitsluit, doet dat. Verpanden kan bij een boete wel en bij de twee andere bedingen niet. -/
+theorem art3_83_strekking (d : Dag) : let v (s : Verbodstrekking) : Overdraagbaarheid := .vordering false (some { gemaaktOp := d, strekking := s })
+    [Verbodstrekking.sluitOverdrachtUit, .sluitVerpandingUit, .gaatTegen].map (fun s => ((v s).overdraagbaar d, (v s).verpandbaar d)) = [(false, false), (true, false), (true, true)] := by
+  simp [Overdraagbaarheid.overdraagbaar, Overdraagbaarheid.verpandbaar, Overdrachtsverbod.geldt, Overdrachtsverbod.nietig, Vorderingssoort.lid3Geldt]
+
+/-- **Staat de wet of de aard van het recht overdracht in de weg, dan helpt niets.** Een ander recht is alleen overdraagbaar als de wet dat zegt (lid 5). -/
+theorem art3_83_verzet (verbod : Option Overdrachtsverbod) (op : Dag) : (Overdraagbaarheid.vordering true verbod).overdraagbaar op = false ∧ (Overdraagbaarheid.vordering false none).overdraagbaar op = true ∧ (Overdraagbaarheid.eigendomOfBeperktRecht true).overdraagbaar op = false ∧
+    (Overdraagbaarheid.ander true).overdraagbaar op = true ∧ (Overdraagbaarheid.ander false).overdraagbaar op = false ∧ (Overdraagbaarheid.ander false).verpandbaar op = false ∧ (Overdraagbaarheid.eigendomOfBeperktRecht false).verpandbaar op = true := by
+  refine ⟨by simp [Overdraagbaarheid.overdraagbaar], rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **Sinds 1 oktober 2025 maakt een verbod op overdracht of verpanding voor een handelsvordering niets meer uit, hoe oud de afspraak ook is en wat zij ook inhoudt.** -/
 theorem art3_83_lid3_zonderGevolg (v : Bool) (b : Overdrachtsverbod) (op : Dag) (h : b.soort.lid3Geldt = true) (hg : b.gemaaktOp ≤ op) (ho : Datum.nr ⟨2025, 10, 1⟩ ≤ op) :
-    (Overdraagbaarheid.vordering v (some b)).overdraagbaar op = (Overdraagbaarheid.vordering v none).overdraagbaar op := by
-  simp [Overdraagbaarheid.overdraagbaar, Overdrachtsverbod.nietig, h, OvergangswetNieuwBurgerlijkWetboek.art85a_uitgewerkt _ _ hg ho]
+    (Overdraagbaarheid.vordering v (some b)).overdraagbaar op = (Overdraagbaarheid.vordering v none).overdraagbaar op ∧ (Overdraagbaarheid.vordering v (some b)).verpandbaar op = (Overdraagbaarheid.vordering v none).verpandbaar op := by
+  simp [Overdraagbaarheid.overdraagbaar, Overdraagbaarheid.verpandbaar, Overdrachtsverbod.geldt, Overdrachtsverbod.nietig, h, OvergangswetNieuwBurgerlijkWetboek.art85a_uitgewerkt _ _ hg ho]
 
 /-- **Een oud verbod hield de overdracht nog tot en met 30 september 2025 tegen.** Een cessie van die dag mislukt dus, een van de dag erna niet. -/
 theorem art3_83_lid3_overgang : let v : Overdraagbaarheid := .vordering false (some { gemaaktOp := Datum.nr ⟨2024, 2, 9⟩, soort := .handel none })
     v.overdraagbaar (Datum.nr ⟨2025, 9, 30⟩) = false ∧ v.overdraagbaar (Datum.nr ⟨2025, 10, 1⟩) = true := by decide +kernel
 
-/-- **Een bank kan nog wel afspreken dat een tegoed op een zakelijke rekening niet mag worden verpand**, en hetzelfde geldt voor de andere uitzonderingen van lid 4. -/
-theorem art3_83_lid4_uitzondering (u : VerbodToegestaan) (d op : Dag) : (Overdraagbaarheid.vordering false (some { gemaaktOp := d, soort := .handel (some u) })).overdraagbaar op = false := rfl
+/-- **Een bank kan nog wel afspreken dat een tegoed op een zakelijke rekening niet mag worden overgedragen**, en hetzelfde geldt voor de andere uitzonderingen van lid 4. -/
+theorem art3_83_lid4_uitzondering (u : VerbodToegestaan) (d op : Dag) (h : d ≤ op) : (Overdraagbaarheid.vordering false (some { gemaaktOp := d, soort := .handel (some u) })).overdraagbaar op = false := by
+  simp [Overdraagbaarheid.overdraagbaar, Overdrachtsverbod.geldt, Overdrachtsverbod.nietig, Vorderingssoort.lid3Geldt, h]
 
 /-- De titel: de rechtsverhouding die tot overdracht verplicht, zoals koop of schenking (art. 3:84 lid 1–3). -/
 @[artikel "3:84" 1, artikel "3:84" 2, artikel "3:84" 3]
@@ -188,6 +202,10 @@ structure Overdrachtstitel where
 @[artikel "3:84" 1, artikel "3:84" 2, artikel "3:84" 3]
 def Overdrachtstitel.geldig (t : Overdrachtstitel) (vernietigd : Bool := false) : Bool :=
   t.geldigheid != .nietig && !(t.geldigheid == .vernietigbaar && vernietigd) && t.voldoendeBepaald && !t.totZekerheidOfZonderVermogensstrekking
+
+/-- **Elk gebrek in de titel is er een te veel**: nietig, vernietigd, onbepaald, of een overdracht tot zekerheid. Een vernietigbare titel houdt stand zolang niemand hem vernietigt. -/
+theorem art3_84_titel (v : Bool) : Overdrachtstitel.geldig {} v = true ∧ Overdrachtstitel.geldig { geldigheid := .nietig } v = false ∧ Overdrachtstitel.geldig { geldigheid := .vernietigbaar } v = !v ∧ Overdrachtstitel.geldig { voldoendeBepaald := false } v = false ∧
+    Overdrachtstitel.geldig { totZekerheidOfZonderVermogensstrekking := true } v = false := by cases v <;> decide
 
 /-- Hoe een verbintenis tot overdracht voor een tijd wordt gelezen (art. 3:85). -/
 @[artikel "3:85" 1, artikel "3:85" 2]
@@ -210,6 +228,18 @@ inductive Omgezet where
 def TijdelijkeOverdracht.gelezenAls : TijdelijkeOverdracht → Omgezet
   | .voorBepaaldeTijd => .vruchtgebruikVerkrijger
   | .vanafLater => .eigendomMetVruchtgebruikVervreemder
+
+/-- Art. 3:85: wie op dag `op` na uitvoering eigenaar is, en wie er vruchtgebruik heeft. `laatsteDag`: de laatste dag van "de gestelde tijd": bij lid 1 de tijd waarvoor is overgedragen, bij lid 2 de tijd voordat de verkrijger de zaak vrij krijgt. -/
+@[artikel "3:85" 1, artikel "3:85" 2]
+def TijdelijkeOverdracht.gerechtigden (t : TijdelijkeOverdracht) (laatsteDag op : Dag) : Overdrachtspartij × Option Overdrachtspartij := match t.gelezenAls with
+  | .vruchtgebruikVerkrijger => (.vervreemder, if op ≤ laatsteDag then some .verkrijger else none)
+  | .eigendomMetVruchtgebruikVervreemder => (.verkrijger, if op ≤ laatsteDag then some .vervreemder else none)
+
+/-- **Wie een huis "voor tien jaar" koopt, wordt nooit eigenaar; wie het "over tien jaar" krijgt, is het meteen.** De eigenaar blijft steeds dezelfde; na de gestelde tijd vervalt alleen het vruchtgebruik van de ander. -/
+theorem art3_85_eigenaar (tot op : Dag) : (TijdelijkeOverdracht.voorBepaaldeTijd.gerechtigden tot op).1 = .vervreemder ∧ (TijdelijkeOverdracht.vanafLater.gerechtigden tot op).1 = .verkrijger ∧
+    TijdelijkeOverdracht.voorBepaaldeTijd.gerechtigden tot tot = (.vervreemder, some .verkrijger) ∧ TijdelijkeOverdracht.vanafLater.gerechtigden tot tot = (.verkrijger, some .vervreemder) ∧
+    TijdelijkeOverdracht.voorBepaaldeTijd.gerechtigden tot (tot + 1) = (.vervreemder, none) ∧ TijdelijkeOverdracht.vanafLater.gerechtigden tot (tot + 1) = (.verkrijger, none) := by
+  simp [TijdelijkeOverdracht.gerechtigden, TijdelijkeOverdracht.gelezenAls]
 
 /-! ## Levering (art. 3:89–3:98) -/
 
@@ -238,8 +268,8 @@ inductive Levering where
 structure Leveringsomstandigheden where
   /-- De zaak of het papier is in de macht van de vervreemder. -/
   inMachtVervreemder : Bool := true
-  /-- Er wordt geleverd om een verbintenis onder opschortende voorwaarde uit te voeren (art. 3:91). -/
-  opschortendeVoorwaarde : Bool := false
+  /-- De voorwaarde van de verbintenis die met de levering wordt uitgevoerd (art. 3:84 lid 4); een opschortende bepaalt ook de vorm (art. 3:91). -/
+  voorwaarde : Option Voorwaarde := none
   /-- Art. 3:94 lid 3: de vordering bestaat al of volgt rechtstreeks uit een bestaande rechtsverhouding. -/
   bestaatOfUitBestaandeVerhouding : Bool := true
   deriving DecidableEq, Repr
@@ -250,7 +280,7 @@ geven art. 3:236 en 3:237 nog eigen vormen. -/
 def Goed.levering (o : Leveringsomstandigheden) : Goed → List Levering
   | .zaak z teboekgesteld =>
     if art3_3_onroerend z || teboekgesteld then [.akteEnInschrijving]
-    else if o.inMachtVervreemder then [if o.opschortendeVoorwaarde then .machtsverschaffing else .bezitsverschaffing] else [.akte]
+    else if o.inMachtVervreemder then [if o.voorwaarde == some .opschortend then .machtsverschaffing else .bezitsverschaffing] else [.akte]
   | .vordering .aanToonder => if o.inMachtVervreemder then [.papier] else .akteEnMededeling :: if o.bestaatOfUitBestaandeVerhouding then [.authentiekeOfGeregistreerdeAkte] else []
   | .vordering .aanOrder => if o.inMachtVervreemder then [.papierMetEndossement] else .akteEnMededeling :: if o.bestaatOfUitBestaandeVerhouding then [.authentiekeOfGeregistreerdeAkte] else []
   | .vordering .opNaam => .akteEnMededeling :: if o.bestaatOfUitBestaandeVerhouding then [.authentiekeOfGeregistreerdeAkte] else []
@@ -266,7 +296,7 @@ theorem art3_89_registergoed (g : Goed) (o : Leveringsomstandigheden) : g.regist
     split
     · simp_all
     · obtain ⟨a, b, c⟩ := o
-      cases a <;> cases b <;> simp_all
+      cases a <;> rcases b with _ | _ | _ <;> simp_all
   | vordering v =>
     obtain ⟨a, b, c⟩ := o
     cases v <;> cases a <;> cases c <;> simp [Goed.registergoed, Goed.levering]
@@ -282,36 +312,104 @@ theorem art3_94_huur (g : Goed) (o : Leveringsomstandigheden) : (Goed.beperktRec
   obtain ⟨a, b, c⟩ := o
   cases c <;> simp [Goed.levering, Recht.soort]
 
+/-- **Bij een roerende zaak beslissen de macht en de voorwaarde over de vorm** (art. 3:90, 3:91 en 3:95): bezit verschaffen, bij een opschortende voorwaarde alleen de macht, en buiten de macht van de vervreemder een akte. Een ontbindende voorwaarde verandert de vorm niet. Papier buiten
+de macht van de vervreemder gaat als een vordering op naam, en een aandeel als het goed zelf (art. 3:94 en 3:96). -/
+theorem art3_90_vorm : voorbeeldFiets.levering {} = [.bezitsverschaffing] ∧ voorbeeldFiets.levering { voorwaarde := some .opschortend } = [.machtsverschaffing] ∧ voorbeeldFiets.levering { voorwaarde := some .ontbindend } = [.bezitsverschaffing] ∧
+    voorbeeldFiets.levering { inMachtVervreemder := false } = [.akte] ∧ (Goed.aandeel voorbeeldFiets).levering {} = [.bezitsverschaffing] ∧ (Goed.anderRecht false).levering {} = [.akte] ∧
+    (Goed.vordering .aanToonder).levering {} = [.papier] ∧ (Goed.vordering .aanOrder).levering {} = [.papierMetEndossement] ∧
+    ∀ (v : Vorderingsvorm) (b : Bool), (Goed.vordering v).levering { inMachtVervreemder := false, bestaatOfUitBestaandeVerhouding := b } = (Goed.vordering .opNaam).levering { bestaatOfUitBestaandeVerhouding := b } := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, ?_⟩
+  intro v b; cases v <;> cases b <;> decide
+
+/-- Is dit een levering "overeenkomstig artikel 90, 91 of 93"? Alleen dan kan art. 3:86 gelden. -/
+@[artikel "3:86" 1, artikel "3:93"]
+def Levering.alsZaakOfPapier : Levering → Bool
+  | .bezitsverschaffing | .machtsverschaffing | .papier | .papierMetEndossement => true
+  | .akteEnInschrijving | .akteEnMededeling | .authentiekeOfGeregistreerdeAkte | .akte => false
+
 /-- Art. 3:89 lid 2 en 3: de leveringsakte vermeldt nauwkeurig de titel en een volmacht; bijkomende bedingen mogen weg. -/
 @[artikel "3:89" 2, artikel "3:89" 3]
 def art3_89_akteVoldoet (titelNauwkeurig gevolmachtigdeTreedtOp volmachtNauwkeurig : Bool) : Bool := titelNauwkeurig && (!gevolmachtigdeTreedtOp || volmachtNauwkeurig)
 
-/-- Art. 3:84 lid 1: de overdracht. `bevoegd`: de vervreemder is bevoegd over het goed te beschikken. -/
-@[artikel "3:84" 1]
+/-- Wat er in de notariële leveringsakte staat (art. 3:89 lid 2 en 3). -/
+@[artikel "3:89" 2, artikel "3:89" 3]
+structure Leveringsakte where
+  /-- Lid 2: de titel is nauwkeurig vermeld. -/
+  titelNauwkeurig : Bool := true
+  /-- Lid 3: trad een gevolmachtigde op, dan of de volmacht nauwkeurig is vermeld; `none`: er trad geen gevolmachtigde op. -/
+  volmachtNauwkeurig : Option Bool := none
+  deriving DecidableEq, Repr
+
+@[artikel "3:89" 2, artikel "3:89" 3]
+def Leveringsakte.voldoet (a : Leveringsakte) : Bool := art3_89_akteVoldoet a.titelNauwkeurig a.volmachtNauwkeurig.isSome (a.volmachtNauwkeurig == some true)
+
+/-- Art. 3:84 lid 1: de overdracht. Via art. 3:98 ook de vestiging, overdracht of afstand van een beperkt recht: `goed` is dan dat recht. -/
+@[artikel "3:84" 1, artikel "3:98"]
 structure Overdracht where
   goed : Goed
   titel : Overdrachtstitel := {}
+  /-- De vervreemder is bevoegd over het goed te beschikken. -/
   bevoegd : Bool := true
   levering : Levering
   omstandigheden : Leveringsomstandigheden := {}
+  /-- Art. 3:89 lid 2 en 3; telt alleen bij levering door een notariële akte met inschrijving. -/
+  akte : Leveringsakte := {}
+  /-- Art. 3:90 lid 2: de zaak of het papier blijft na de levering in handen van de vervreemder. -/
+  blijftBijVervreemder : Bool := false
+  /-- Art. 3:83: wat zich tegen de overdracht kan verzetten, met de dag van de overdracht; `none`: niets bijzonders, dus de hoofdregel (`Goed.overdraagbaarheid`). -/
+  overdraagbaarheid : Option (Overdraagbaarheid × Dag) := none
   deriving DecidableEq, Repr
 
-def Overdracht.geleverd (o : Overdracht) : Bool := (o.goed.levering o.omstandigheden).contains o.levering
+/-- Art. 3:83: de hoofdregel per goed. Eigendom, beperkte rechten en vorderingen zijn overdraagbaar (lid 1), een ander recht niet (lid 5). Een aandeel volgt het goed. -/
+@[artikel "3:83" 1, artikel "3:83" 5]
+def Goed.overdraagbaarheid : Goed → Overdraagbaarheid
+  | .zaak .. | .beperktRecht .. => .eigendomOfBeperktRecht false
+  | .vordering _ => .vordering false none
+  | .aandeel g => g.overdraagbaarheid
+  | .anderRecht _ => .ander false
 
-/-- De drie vereisten samen, bij een bevoegde vervreemder. -/
+/-- Laat art. 3:83 de overdracht toe? -/
+@[artikel "3:83" 1, artikel "3:83" 2, artikel "3:83" 5]
+def Overdracht.overdraagbaar (o : Overdracht) : Bool := match o.overdraagbaarheid with
+  | some (x, op) => x.overdraagbaar op
+  | none => o.goed.overdraagbaarheid.overdraagbaar 0
+
+/-- Is er geleverd op de voorgeschreven manier? Leeskeuze: een notariële akte die de titel of de volmacht niet nauwkeurig vermeldt, is geen levering, omdat art. 3:89 lid 2 en 3 "moet" zeggen. Het gevolg staat niet in de tekst; andere lezing: een ordevoorschrift, zodat de levering toch geldt. -/
+@[artikel "3:84" 1, artikel "3:89" 2, artikel "3:89" 3, artikel "3:89" 4]
+def Overdracht.geleverd (o : Overdracht) : Bool := (o.goed.levering o.omstandigheden).contains o.levering && (o.levering != .akteEnInschrijving || o.akte.voldoet)
+
+/-- Alles wat een overdracht behalve de bevoegdheid nodig heeft: een overdraagbaar goed, een geldige titel en de levering. Derdenbescherming (art. 3:86 en 3:88) herstelt alleen de bevoegdheid. -/
+@[artikel "3:83" 1, artikel "3:84" 1]
+def Overdracht.inOrdeBuitenBevoegdheid (o : Overdracht) (titelVernietigd : Bool := false) : Bool := o.overdraagbaar && o.titel.geldig titelVernietigd && o.geleverd
+
+/-- Is de overdracht geldig, bij een bevoegde vervreemder? Bij een voorwaardelijke verbintenis is wat daardoor wordt verkregen "slechts" een voorwaardelijk recht (lid 4); of de verkrijger al rechthebbende is, zegt `Overdracht.verkrijgt`. -/
 @[artikel "3:84" 1]
-def Overdracht.geldig (o : Overdracht) (titelVernietigd : Bool := false) : Bool := o.titel.geldig titelVernietigd && o.bevoegd && o.geleverd
+def Overdracht.geldig (o : Overdracht) (titelVernietigd : Bool := false) : Bool := o.bevoegd && o.inOrdeBuitenBevoegdheid titelVernietigd
+
+/-- **Met een geldig cessieverbod draagt een cessie niets over**, hoe goed titel en akte ook zijn. Van een dag voor het verbod wel, en bij een handelsvordering ook erna. Een recht dat geen eigendom, beperkt recht of vordering is, gaat alleen over als de wet dat toelaat (art. 3:83 lid 5). -/
+theorem art3_84_overdraagbaar : let verbod (s : Vorderingssoort) (op : Dag) : Overdracht := { goed := .vordering .opNaam, levering := .akteEnMededeling, overdraagbaarheid := some (.vordering false (some { gemaaktOp := Datum.nr ⟨2026, 1, 1⟩, soort := s }), op) }
+    (verbod .gewoon (Datum.nr ⟨2026, 1, 1⟩)).geldig = false ∧ (verbod .gewoon (Datum.nr ⟨2025, 12, 31⟩)).geldig = true ∧ (verbod (.handel none) (Datum.nr ⟨2026, 1, 1⟩)).geldig = true ∧
+    Overdracht.geldig { goed := .anderRecht false, levering := .akte } = false ∧ Overdracht.geldig { goed := .aandeel (.anderRecht false), levering := .akte } = false ∧ Overdracht.geldig { goed := .anderRecht false, levering := .akte, overdraagbaarheid := some (.ander true, 0) } = true ∧
+    Overdracht.geldig { goed := .vordering .opNaam, levering := .akteEnMededeling } = true := by decide +kernel
+
+/-- **Een notariële akte moet de titel en de volmacht nauwkeurig noemen**, in de gekozen lezing op straffe van een mislukte levering, ook bij een schip (art. 3:89 lid 4). Handelde er geen gevolmachtigde, dan hoeft er niets over in. Bij een fiets speelt de akte geen rol. -/
+theorem art3_89_akte (g : Goed) (a : Leveringsakte) (h : g.registergoed = true) : (Overdracht.geleverd { goed := g, levering := .akteEnInschrijving, akte := a } = true ↔ a.titelNauwkeurig = true ∧ a.volmachtNauwkeurig ≠ some false) ∧
+    Overdracht.geleverd { goed := voorbeeldFiets, levering := .bezitsverschaffing, akte := a } = true := by
+  have hl := (art3_89_registergoed g {}).1 h
+  obtain ⟨t, v⟩ := a
+  refine ⟨?_, by cases t <;> rcases v with _ | _ | _ <;> decide⟩
+  cases t <;> rcases v with _ | _ | _ <;> simp [Overdracht.geleverd, hl, Leveringsakte.voldoet, art3_89_akteVoldoet]
 
 /-- **Betalen maakt je geen eigenaar, en de sleutel van een huis krijgen ook niet**: wie een woning onderhands koopt, betaalt en betrekt, heeft nog geen eigendom. -/
 theorem art3_84_sleutel (t : Overdrachtstitel) (o : Leveringsomstandigheden) (l : Levering) (h : l ≠ .akteEnInschrijving) : Overdracht.geldig { goed := voorbeeldGrond, titel := t, levering := l, omstandigheden := o } = false := by
   have : voorbeeldGrond.levering o = [.akteEnInschrijving] := (art3_89_registergoed _ o).1 rfl
-  simp [Overdracht.geldig, Overdracht.geleverd, this, h]
+  simp [Overdracht.geldig, Overdracht.inOrdeBuitenBevoegdheid, Overdracht.geleverd, this, h]
 
 /-- **De vernietiging van de koop neemt ook de eigendom weg.** Nederland kent het causale stelsel: zonder geldige titel geen overdracht, ook niet na een goede levering. -/
-theorem art3_84_causaal (o : Overdracht) (h : o.titel.geldigheid = .vernietigbaar) : o.geldig true = false := by simp [Overdracht.geldig, Overdrachtstitel.geldig, h]
+theorem art3_84_causaal (o : Overdracht) (h : o.titel.geldigheid = .vernietigbaar) : o.geldig true = false := by simp [Overdracht.geldig, Overdracht.inOrdeBuitenBevoegdheid, Overdrachtstitel.geldig, h]
 
 /-- **Een auto overdragen "tot zekerheid" werkt niet**: daarvoor zijn pand en hypotheek. -/
-theorem art3_84_zekerheid (o : Overdracht) (h : o.titel.totZekerheidOfZonderVermogensstrekking = true) (v : Bool) : o.geldig v = false := by simp [Overdracht.geldig, Overdrachtstitel.geldig, h]
+theorem art3_84_zekerheid (o : Overdracht) (h : o.titel.totZekerheidOfZonderVermogensstrekking = true) (v : Bool) : o.geldig v = false := by simp [Overdracht.geldig, Overdracht.inOrdeBuitenBevoegdheid, Overdrachtstitel.geldig, h]
 
 /-- Art. 3:84 lid 4: is geleverd om een voorwaardelijke verbintenis uit te voeren, dan is het verkregen recht aan dezelfde voorwaarde onderworpen. -/
 @[artikel "3:84" 4]
@@ -321,7 +419,130 @@ def art3_84_lid4_isRechthebbende (v : Option Voorwaarde) (vervuld : Option Dag) 
 @[artikel "3:90" 2]
 def art3_90_lid2_werktTegenOudere (inHandenVerkrijger ingestemd : Bool) : Bool := inHandenVerkrijger || ingestemd
 
+/-- Wat er na de levering is gebeurd, gezien op dag `op`. -/
+structure Overdrachtsstand where
+  op : Dag := 0
+  /-- De titel was vernietigbaar en is vernietigd, met terugwerkende kracht (art. 3:53). -/
+  titelVernietigd : Bool := false
+  /-- De dag waarop de voorwaarde van art. 3:84 lid 4 is vervuld. -/
+  voorwaardeVervuldOp : Option Dag := none
+  /-- Art. 3:90 lid 2: de zaak die eerst bij de vervreemder bleef, is in handen van de verkrijger gekomen. -/
+  inHandenVerkrijger : Bool := false
+  /-- Art. 3:90 lid 2: wie het oudere recht heeft, stemde met de vervreemding in. -/
+  oudereStemdeIn : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 3:84 lid 4: laat de voorwaarde van de verbintenis de verkrijger op dag `s.op` rechthebbende zijn? -/
+@[artikel "3:84" 4]
+def Overdracht.voorwaardeLaatToe (o : Overdracht) (s : Overdrachtsstand) : Bool := art3_84_lid4_isRechthebbende o.omstandigheden.voorwaarde s.voorwaardeVervuldOp s.op
+
+/-- Art. 3:90 lid 2, ook voor papier (art. 3:93): werkt de levering op dit moment tegen iemand met een ouder recht op de zaak? -/
+@[artikel "3:90" 2, artikel "3:93"]
+def Overdracht.werktTegenOudere (o : Overdracht) (s : Overdrachtsstand) : Bool := !(o.levering.alsZaakOfPapier && o.blijftBijVervreemder) || art3_90_lid2_werktTegenOudere s.inHandenVerkrijger s.oudereStemdeIn
+
+/-! ## Beperkte rechten vestigen en laten eindigen (art. 3:81 en 3:98) -/
+
+/-- Art. 3:81 lid 1, tweede zin: overdracht onder voorbehoud van een beperkt recht op hetzelfde goed. De voorschriften van beide moeten zijn gevolgd: die voor de overdracht van het goed en die voor de vestiging van het recht (art. 3:98). Voor pand gelden andere vormen (`Pandvestiging.geldig`). -/
+@[artikel "3:81" 1, artikel "3:98"]
+def art3_81_voorbehoud (overdracht vestiging : Overdracht) : Bool := (match vestiging.goed with
+  | .beperktRecht r g => art3_8_beperkt r && g == overdracht.goed
+  | _ => false) && overdracht.geleverd && vestiging.geleverd
+
+/-- Blijft het nieuwe recht binnen de tijd van het eigen recht? `none`: zonder einddag. -/
+@[artikel "3:81" 1]
+def art3_81_binnenEigenTijd (eigenTot nieuwTot : Option Dag) : Bool := eigenTot.all fun e => nieuwTot.any (· ≤ e)
+
+/-- Art. 3:81 lid 1: wie een zelfstandig en overdraagbaar recht heeft, kan er de beperkte rechten op vestigen die de wet noemt, "binnen de grenzen van dat recht": niet voor langer dan het zelf duurt, en ook niet met meer bevoegdheden (`andereGrenzen`). Gaat het nieuwe recht verder, dan kan het
+zo niet worden gevestigd. `voorbehoud`: hij draagt zijn recht over en houdt het beperkte recht zelf. -/
+@[artikel "3:81" 1]
+def art3_81_kanVestigen (zelfstandig overdraagbaar : Bool) (nieuw : Recht) (eigenTot nieuwTot : Option Dag := none) (andereGrenzen : Bool := true) (voorbehoud : Option (Overdracht × Overdracht) := none) : Bool :=
+  zelfstandig && overdraagbaar && art3_8_beperkt nieuw && art3_81_binnenEigenTijd eigenTot nieuwTot && andereGrenzen && voorbehoud.all fun (o, v) => art3_81_voorbehoud o v
+
+/-- **Een erfpachter kan niet meer weggeven dan hij heeft**: loopt zijn recht tot een dag, dan kan een vruchtgebruik tot en met die dag, maar niet langer en niet voor onbepaalde tijd. Het eigen recht moet zelfstandig en overdraagbaar zijn, en het nieuwe een beperkt recht uit de wet. -/
+theorem art3_81_grenzen (e n : Dag) (z o g : Bool) (r : Recht) : art3_81_kanVestigen z o r (some e) (some n) g = (z && o && art3_8_beperkt r && decide (n ≤ e) && g) ∧ art3_81_kanVestigen z o r (some e) none g = false ∧ art3_81_kanVestigen z o r none (some n) g = (z && o && art3_8_beperkt r && g) ∧
+    art3_81_kanVestigen true true .vruchtgebruik = true := by
+  refine ⟨?_, ?_, ?_, by decide⟩ <;> simp [art3_81_kanVestigen, art3_81_binnenEigenTijd]
+
+/-- **Wie zijn huis verkoopt en het vruchtgebruik houdt, moet voor beide langs de notaris**, en het vruchtgebruik moet op datzelfde huis rusten. -/
+theorem art3_81_voorbehoudHuis : let kan (huis recht : Levering) (op : Goed) (r : Recht) := art3_81_kanVestigen true true .vruchtgebruik (voorbehoud := some ({ goed := voorbeeldGrond, levering := huis }, { goed := .beperktRecht r op, levering := recht }))
+    kan .akteEnInschrijving .akteEnInschrijving voorbeeldGrond .vruchtgebruik = true ∧ kan .akte .akteEnInschrijving voorbeeldGrond .vruchtgebruik = false ∧ kan .akteEnInschrijving .akte voorbeeldGrond .vruchtgebruik = false ∧
+    kan .akteEnInschrijving .bezitsverschaffing voorbeeldFiets .vruchtgebruik = false ∧ kan .akteEnInschrijving .akteEnMededeling voorbeeldGrond .huur = false ∧ art3_81_voorbehoud { goed := voorbeeldGrond, levering := .akteEnInschrijving } { goed := voorbeeldGrond, levering := .akteEnInschrijving } = false := by decide
+
+/-- Wie een beperkt recht opzegt (art. 3:81 lid 2 onder d). -/
+@[artikel "3:81" 2]
+inductive OpzeggerBeperktRecht where
+  | hoofdgerechtigde
+  | beperktGerechtigde
+  deriving DecidableEq, Repr
+
+/-- Hoe een beperkt recht tenietgaat (art. 3:81 lid 2). -/
+@[artikel "3:81" 2, artikel "3:98"]
+inductive Tenietgaan where
+  /-- a: het moederrecht gaat teniet. -/
+  | moederrecht
+  /-- b -/
+  | tijdOfOntbindendeVoorwaarde
+  /-- c: afstand, met de vereisten van een overdracht (art. 3:98). -/
+  | afstand (o : Overdracht)
+  /-- d: opzegging; `toegekendAan`: aan wie de wet of de vestiging die bevoegdheid geeft. -/
+  | opzegging (door : OpzeggerBeperktRecht) (toegekendAan : List OpzeggerBeperktRecht)
+  /-- e: het moederrecht en het beperkte recht komen in één hand. -/
+  | vermenging
+  /-- Een andere wijze die de wet voor een soort noemt, zoals verjaring (art. 3:106). -/
+  | overig
+  deriving DecidableEq, Repr
+
+/-- Gaat het recht hierdoor teniet? Opzeggen kan alleen wie die bevoegdheid heeft, en afstand van een beperkt recht moet een geldige titel, bevoegdheid en de juiste levering hebben. -/
+@[artikel "3:81" 2, artikel "3:98"]
+def Tenietgaan.voltooid : Tenietgaan → Bool
+  | .afstand o => (match o.goed with | .beperktRecht r _ => art3_8_beperkt r | _ => false) && o.geldig
+  | .opzegging door toegekendAan => toegekendAan.contains door
+  | .moederrecht | .tijdOfOntbindendeVoorwaarde | .vermenging | .overig => true
+
+/-- Wie er last of voordeel van heeft dat een beperkt recht wegvalt. -/
+@[artikel "3:81" 3]
+inductive DerdeBijTenietgaan where
+  /-- Heeft een recht op het tenietgaande recht, zoals een hypotheek op de erfpacht. -/
+  | rechtOpBeperktRecht
+  /-- Heeft een later recht op het bezwaarde goed zelf en moest het tenietgaande recht eerbiedigen. -/
+  | lagerOpBezwaardGoed
+  deriving DecidableEq, Repr
+
+/-- Art. 3:81 lid 2 en 3: is het beperkte recht tegenover deze derde verdwenen? Afstand en vermenging werken niet in het nadeel van wie er zelf een recht op had, en vermenging niet in het voordeel van lagere gerechtigden. -/
+@[artikel "3:81" 2, artikel "3:81" 3]
+def Tenietgaan.werktTegenover (t : Tenietgaan) (d : DerdeBijTenietgaan) : Bool := t.voltooid && match t, d with
+  | .afstand _, .rechtOpBeperktRecht | .vermenging, _ => false
+  | _, _ => true
+
+/-- **Koopt de erfpachter de grond, dan houdt de bank haar hypotheek op de erfpacht. Zegt de eigenaar de erfpacht op, dan is ook de hypotheek weg.** Art. 3:81 lid 3 noemt opzegging niet, en ook tijdsverloop, het einde van het moederrecht en verjaring niet. -/
+theorem art3_81_bank : Tenietgaan.vermenging.werktTegenover .rechtOpBeperktRecht = false ∧ (Tenietgaan.opzegging .hoofdgerechtigde [.hoofdgerechtigde]).werktTegenover .rechtOpBeperktRecht = true ∧
+    [Tenietgaan.moederrecht, .tijdOfOntbindendeVoorwaarde, .overig].all (·.werktTegenover .rechtOpBeperktRecht) = true := by decide
+
+/-- **Mag alleen de eigenaar opzeggen, dan doet de opzegging van de erfpachter niets**, en omgekeerd. Is de bevoegdheid aan beiden gegeven, dan kan ieder het. -/
+theorem art3_81_wieOpzegt (d : OpzeggerBeperktRecht) : (Tenietgaan.opzegging .beperktGerechtigde [.hoofdgerechtigde]).voltooid = false ∧ (Tenietgaan.opzegging .hoofdgerechtigde [.beperktGerechtigde]).voltooid = false ∧ (Tenietgaan.opzegging d [.hoofdgerechtigde, .beperktGerechtigde]).voltooid = true ∧
+    (Tenietgaan.opzegging d []).werktTegenover .lagerOpBezwaardGoed = false := by cases d <;> decide
+
+/-- Een geldige afstand van erfpacht op grond. -/
+def voorbeeldAfstand : Overdracht := { goed := .beperktRecht .erfpacht voorbeeldGrond, levering := .akteEnInschrijving }
+
+/-- **Met een briefje komt niemand van zijn erfpacht af**: afstand vraagt dezelfde weg als overdracht, dus notaris en register (art. 3:98). Afstand van het vruchtgebruik van een fiets kan door haar terug te geven. Afstand door wie niet bevoegd is of van iets dat geen beperkt recht is, doet niets. -/
+theorem art3_98_afstand : (Tenietgaan.afstand voorbeeldAfstand).voltooid = true ∧ (Tenietgaan.afstand { voorbeeldAfstand with levering := .akte }).voltooid = false ∧ (Tenietgaan.afstand { voorbeeldAfstand with bevoegd := false }).voltooid = false ∧
+    (Tenietgaan.afstand { goed := .beperktRecht .vruchtgebruik voorbeeldFiets, levering := .bezitsverschaffing }).voltooid = true ∧ (Tenietgaan.afstand { goed := .beperktRecht .huur voorbeeldGrond, levering := .akteEnMededeling }).voltooid = false ∧
+    (Tenietgaan.afstand { goed := voorbeeldGrond, levering := .akteEnInschrijving }).voltooid = false := by decide
+
+/-- **Afstand geeft een lagere hypotheekhouder voordeel, vermenging niet.** Wie een recht op de erfpacht zelf had, heeft van geen van beide last. -/
+theorem art3_81_afstandOfVermenging : (Tenietgaan.afstand voorbeeldAfstand).werktTegenover .lagerOpBezwaardGoed = true ∧ Tenietgaan.vermenging.werktTegenover .lagerOpBezwaardGoed = false ∧ ∀ o, (Tenietgaan.afstand o).werktTegenover .rechtOpBeperktRecht = false :=
+  ⟨by decide, by decide, fun _ => by simp [Tenietgaan.werktTegenover]⟩
+
 /-! ## Eigendomsvoorbehoud (art. 3:92) -/
+
+/-- Art. 3:92 lid 1: de voorwaarde waaronder is geleverd. Heeft de overeenkomst de strekking dat de een de eigendom voorbehoudt tot de ander heeft gepresteerd, en komt de zaak in de macht van die ander, dan "wordt hij vermoed" onder opschortende voorwaarde te leveren. `tegenbewijs`: partijen
+bedoelden iets anders. `none`: het artikel geeft geen voorwaarde. -/
+@[artikel "3:92" 1]
+def art3_92_vermoedeVoorwaarde (strekkingVoorbehoud inMachtVanAnder tegenbewijs : Bool) : Option Voorwaarde := if strekkingVoorbehoud && inMachtVanAnder && !tegenbewijs then some .opschortend else none
+
+/-- **Elk van de drie is nodig**: de strekking, de macht bij de ander, en geen tegenbewijs. -/
+theorem art3_92_vermoeden (s m t : Bool) : art3_92_vermoedeVoorwaarde s m t = some .opschortend ↔ s = true ∧ m = true ∧ t = false := by cases s <;> cases m <;> cases t <;> decide
 
 /-- Waarvoor een eigendomsvoorbehoud wordt bedongen (art. 3:92 lid 2). -/
 @[artikel "3:92" 2]
@@ -339,9 +560,6 @@ inductive Voorbehoudvordering where
 /-- Art. 3:92 lid 2: het voorbehoud geldt alleen voor deze vorderingen; voor de rest wordt het voor ongeschreven gehouden. -/
 @[artikel "3:92" 2]
 def Voorbehoudvordering.geldig (v : Voorbehoudvordering) : Bool := v != .anders
-
-/-- Een leverancier mag zijn voorbehoud laten doorlopen voor alle onbetaalde leveringen, maar niet voor een lening. De geldige delen blijven staan. -/
-theorem art3_92_lening : [Voorbehoudvordering.geleverdeZaken, .anders].filter (·.geldig) = [.geleverdeZaken] := by decide
 
 /-- Hoe de voorwaarde van een eigendomsvoorbehoud is afgelopen (art. 3:92 lid 1 en 3). -/
 @[artikel "3:92" 1, artikel "3:92" 3]
@@ -365,56 +583,176 @@ def Voorbehoudafloop.eigendomOver : Voorbehoudafloop → Bool
   | .betaald | .andersBevredigd | .bevrijd | .vorderingVerjaard => true
   | .afstand beding => !beding
 
-/-- **Een verkoper die zijn rekening laat verjaren, verliest ook de spullen waarvan hij de eigendom had voorbehouden.** -/
-theorem art3_92_verjaard : Voorbehoudafloop.vorderingVerjaard.eigendomOver = true := rfl
+/-- **Een verkoper die zijn rekening laat verjaren, verliest ook de spullen waarvan hij de eigendom had voorbehouden.** Hetzelfde geldt als hij anders is bevredigd, de koper is bevrijd, of hij afstand doet van de prijs en niets anders heeft bedongen. -/
+theorem art3_92_verjaard : [Voorbehoudafloop.vorderingVerjaard, .andersBevredigd, .bevrijd, .betaald, .afstand false].all (·.eigendomOver) = true ∧ [Voorbehoudafloop.openstaand, .afstand true].any (·.eigendomOver) = false := by decide
+
+/-- Art. 3:92 lid 2 en 3: gaat de eigendom over bij een voorbehoud voor meer vorderingen? Elke vordering waarvoor het geldig kon worden bedongen, moet zijn afgelopen. Een voorwaarde voor iets anders is "voor ongeschreven gehouden" en houdt niets tegen. -/
+@[artikel "3:92" 1, artikel "3:92" 2, artikel "3:92" 3]
+def art3_92_eigendomOver (vorderingen : List (Voorbehoudvordering × Voorbehoudafloop)) : Bool := vorderingen.all fun (v, a) => !v.geldig || a.eigendomOver
+
+/-- **Zijn de zaken betaald, dan is de koper eigenaar, ook al staat er nog een lening open** waarvoor de leverancier zich de eigendom had voorbehouden. Voor een andere levering, bijbehorend werk of schade door wanbetaling kan het voorbehoud wel doorlopen. -/
+theorem art3_92_lening (a : Voorbehoudafloop) : art3_92_eigendomOver [(.geleverdeZaken, .betaald), (.anders, a)] = true ∧ art3_92_eigendomOver [(.geleverdeZaken, .openstaand), (.anders, .betaald)] = false ∧
+    [Voorbehoudvordering.geleverdeZaken, .bijbehorendeWerkzaamheden, .tekortkoming].all (fun v => !art3_92_eigendomOver [(.geleverdeZaken, .betaald), (v, .openstaand)]) = true := by
+  refine ⟨by simp [art3_92_eigendomOver, Voorbehoudvordering.geldig, Voorbehoudafloop.eigendomOver], by decide, by decide⟩
 
 /-! ## Vorderingen en toekomstige goederen (art. 3:94 en 3:97) -/
+
+/-- De akte van cessie (art. 3:94 lid 1 en 3). -/
+@[artikel "3:94" 1, artikel "3:94" 3]
+inductive Cessievorm where
+  /-- Lid 1: een gewone akte; de levering is pas af met de mededeling. -/
+  | openbaar
+  /-- Lid 3: een authentieke akte, zonder mededeling. -/
+  | stilAuthentiek
+  /-- Lid 3: een onderhandse akte, zonder mededeling, met de dag waarop zij is geregistreerd. -/
+  | stilGeregistreerd (op : Dag)
+  deriving DecidableEq, Repr
+
+/-- Was de vordering al van de vervreemder toen de akte werd opgemaakt? -/
+@[artikel "3:94" 2, artikel "3:94" 3]
+inductive GecedeerdeVordering where
+  | vanVervreemder
+  /-- Nog niet. `vanaf`: de dag waarop zij van hem wordt (`none`: nog niet gebeurd). `bestaatOfUitBestaandeVerhouding`: zij bestond bij de levering al, of volgt rechtstreeks uit een rechtsverhouding die toen al bestond (lid 3). -/
+  | toekomstig (vanaf : Option Dag) (bestaatOfUitBestaandeVerhouding : Bool)
+  deriving DecidableEq, Repr
+
+/-- Een mededeling van de cessie aan een schuldenaar (art. 3:94 lid 1, 3 en 5). -/
+@[artikel "3:94" 1, artikel "3:94" 3, artikel "3:94" 5]
+structure Cessiemededeling where
+  op : Dag
+  door : Overdrachtspartij := .vervreemder
+  schriftelijk : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Telt de mededeling: door vervreemder of verkrijger gedaan, en bij een handelsvordering op schrift (lid 5)? -/
+@[artikel "3:94" 1, artikel "3:94" 3, artikel "3:94" 5]
+def Cessiemededeling.telt (m : Cessiemededeling) (s : Vorderingssoort) : Bool := m.door.kanVoltooien && s.mededelingTelt m.schriftelijk
 
 /-- Een cessie: de levering van een vordering op naam (art. 3:94). -/
 @[artikel "3:94" 1, artikel "3:94" 2, artikel "3:94" 3]
 structure Cessie where
   akteOp : Dag
-  /-- Authentiek of geregistreerd (lid 3); anders een gewone akte (lid 1). -/
-  stil : Bool := false
-  /-- De dag waarop aan de schuldenaar is meegedeeld. -/
-  meegedeeldOp : Option Dag := none
-  /-- Lid 2: de schuldenaar was op de dag van de akte onbekend, en is met bekwame spoed ingelicht nadat hij bekend werd. -/
-  schuldenaarOnbekendEnSpoedigMeegedeeld : Bool := false
+  vorm : Cessievorm := .openbaar
+  vordering : GecedeerdeVordering := .vanVervreemder
+  /-- Voor elke schuldenaar de mededeling aan hem; `none`: hem is niets meegedeeld. -/
+  mededelingen : List (Option Cessiemededeling) := [none]
+  /-- Lid 2: wie de schuldenaar was, was op de dag van de akte onbekend. -/
+  schuldenaarOnbekend : Bool := false
+  /-- Lid 2: de mededeling is "met bekwame spoed" gedaan nadat hij bekend werd. -/
+  metBekwameSpoed : Bool := false
   soort : Vorderingssoort := .gewoon
-  /-- De mededeling is op schrift gedaan (lid 5). -/
-  schriftelijk : Bool := true
   deriving DecidableEq, Repr
 
-/-- De dag van een mededeling die telt (lid 5). -/
-@[artikel "3:94" 5]
-def Cessie.mededeling (c : Cessie) : Option Dag := if c.soort.mededelingTelt c.schriftelijk then c.meegedeeldOp else none
+/-- De dag waarop schuldenaar nummer `i` (vanaf 0) een mededeling kreeg die telt. -/
+@[artikel "3:94" 3, artikel "3:94" 5]
+def Cessie.meegedeeldAan (c : Cessie) (i : Nat) : Option Dag := c.mededelingen[i]?.join.bind fun m => if m.telt c.soort then some m.op else none
 
-/-- Vanaf welke dag de verkrijger rechthebbende is. -/
-@[artikel "3:94" 1, artikel "3:94" 2, artikel "3:94" 3]
-def Cessie.overgegaanOp (c : Cessie) : Option Dag :=
-  if c.stil then some c.akteOp else if c.schuldenaarOnbekendEnSpoedigMeegedeeld then c.mededeling.map fun _ => c.akteOp else c.mededeling.map (max c.akteOp)
+/-- Lid 1: "mededeling daarvan aan die personen": de dag waarop de laatste schuldenaar is ingelicht. `none`: nog niet alle. -/
+@[artikel "3:94" 1]
+def Cessie.mededeling (c : Cessie) : Option Dag :=
+  let dagen := (List.range c.mededelingen.length).filterMap c.meegedeeldAan
+  if dagen.length == c.mededelingen.length then dagen.max? else none
 
-/-- Art. 3:94 lid 3: tegen de schuldenaar werkt ook een stille cessie pas na mededeling. -/
+/-- De vordering behoorde op dag `d` aan de vervreemder toe. -/
+@[artikel "3:94" 2]
+def GecedeerdeVordering.vanVervreemderOp (v : GecedeerdeVordering) (d : Dag) : Bool := match v with
+  | .vanVervreemder => true
+  | .toekomstig vanaf _ => vanaf.any (· ≤ d)
+
+/-- Vanaf welke dag de verkrijger rechthebbende is als op dag `geleverd` is geleverd: bij een vordering die de vervreemder pas later krijgt, niet eerder dan die dag (levering bij voorbaat, art. 3:97). -/
+@[artikel "3:94" 1, artikel "3:97" 1]
+def GecedeerdeVordering.overVanaf (v : GecedeerdeVordering) (geleverd : Dag) : Option Dag := match v with
+  | .vanVervreemder => some geleverd
+  | .toekomstig vanaf _ => vanaf.map (max geleverd)
+
+/-- Lid 3: is stille cessie mogelijk? -/
 @[artikel "3:94" 3]
-def Cessie.schuldenaarMoetAanVerkrijgerBetalen (c : Cessie) (op : Dag) : Bool := c.mededeling.any (· ≤ op) && c.overgegaanOp.any (· ≤ op)
+def GecedeerdeVordering.stilMogelijk : GecedeerdeVordering → Bool
+  | .vanVervreemder => true
+  | .toekomstig _ bestaat => bestaat
 
-/-- **Bij een stille cessie is de nieuwe schuldeiser meteen rechthebbende, maar wie niets hoorde betaalt bevrijdend aan de oude.** -/
-theorem art3_94_stil (d op : Dag) : Cessie.overgegaanOp { akteOp := d, stil := true } = some d ∧ Cessie.schuldenaarMoetAanVerkrijgerBetalen { akteOp := d, stil := true } op = false := ⟨rfl, rfl⟩
+/-- Vanaf welke dag de verkrijger rechthebbende is. Openbaar (lid 1): als akte en mededeling er allebei zijn, met terugwerking tot de akte als de schuldenaar toen onbekend was, de vordering toen al van de vervreemder was en met bekwame spoed is meegedeeld (lid 2). Stil (lid 3): met de authentieke
+akte, of als de onderhandse akte is geregistreerd. -/
+@[artikel "3:94" 1, artikel "3:94" 2, artikel "3:94" 3]
+def Cessie.overgegaanOp (c : Cessie) : Option Dag := match c.vorm with
+  | .openbaar => c.mededeling.bind fun m =>
+    if c.schuldenaarOnbekend && c.metBekwameSpoed && c.vordering.vanVervreemderOp c.akteOp then some c.akteOp else c.vordering.overVanaf (max c.akteOp m)
+  | .stilAuthentiek => if c.vordering.stilMogelijk then c.vordering.overVanaf c.akteOp else none
+  | .stilGeregistreerd r => if c.vordering.stilMogelijk then c.vordering.overVanaf (max c.akteOp r) else none
 
-/-- **Een telefoontje aan de klant is niet genoeg om een factuur over te dragen.** Bij een openbare cessie van een handelsvordering gaat er dan niets over; bij een stille cessie wel, maar de klant betaalt nog bevrijdend aan de oude schuldeiser. -/
-theorem art3_94_lid5_mondeling (c : Cessie) (h : c.soort.lid3Geldt = true) (hs : c.schriftelijk = false) (op : Dag) :
-    c.schuldenaarMoetAanVerkrijgerBetalen op = false ∧ c.overgegaanOp = if c.stil then some c.akteOp else none := by
-  simp [Cessie.schuldenaarMoetAanVerkrijgerBetalen, Cessie.overgegaanOp, Cessie.mededeling, Vorderingssoort.mededelingTelt, h, hs]
+/-- Art. 3:94 lid 3: tegen een schuldenaar werkt ook een stille cessie pas na mededeling aan hem. Moet schuldenaar `i` op dag `op` aan de verkrijger betalen? -/
+@[artikel "3:94" 3]
+def Cessie.schuldenaarMoetAanVerkrijgerBetalen (c : Cessie) (op : Dag) (i : Nat := 0) : Bool := (c.meegedeeldAan i).any (· ≤ op) && c.overgegaanOp.any (· ≤ op)
 
-/-- Art. 3:94 lid 4: de schuldenaar kan een gewaarmerkt uittreksel van de akte en de titel vragen; wat hem niet aangaat, mag eruit. Is er geen akte van de titel, dan krijgt hij de inhoud op schrift. -/
+/-- De levering waar deze cessie onder valt. -/
+@[artikel "3:94" 1, artikel "3:94" 3]
+def Cessievorm.levering : Cessievorm → Levering
+  | .openbaar => .akteEnMededeling
+  | .stilAuthentiek | .stilGeregistreerd _ => .authentiekeOfGeregistreerdeAkte
+
+/-- **Wat als cessie werkt, is ook een levering volgens `Goed.levering`**: de twee beschrijvingen van art. 3:94 spreken elkaar niet tegen. -/
+theorem art3_94_alsLevering (c : Cessie) (h : c.overgegaanOp.isSome = true) : ((Goed.vordering .opNaam).levering { bestaatOfUitBestaandeVerhouding := c.vordering.stilMogelijk }).contains c.vorm.levering = true := by
+  obtain ⟨a, vorm, v, m, o, b, s⟩ := c
+  cases vorm <;> cases hs : v.stilMogelijk <;> simp_all [Cessie.overgegaanOp, Goed.levering, Cessievorm.levering]
+
+/-- **Bij een stille cessie is de nieuwe schuldeiser meteen rechthebbende, maar wie niets hoorde betaalt bevrijdend aan de oude.** Een onderhandse akte werkt pas als zij is geregistreerd. -/
+theorem art3_94_stil (d op n : Dag) : Cessie.overgegaanOp { akteOp := d, vorm := .stilAuthentiek } = some d ∧ Cessie.overgegaanOp { akteOp := d, vorm := .stilGeregistreerd (d + n) } = some (d + n) ∧ Cessie.schuldenaarMoetAanVerkrijgerBetalen { akteOp := d, vorm := .stilAuthentiek } op = false ∧
+    Cessie.schuldenaarMoetAanVerkrijgerBetalen { akteOp := d, vorm := .stilAuthentiek, mededelingen := [some { op := d + n }] } op = decide (d + n ≤ op) := by
+  refine ⟨rfl, ?_, rfl, ?_⟩
+  · simp [Cessie.overgegaanOp, GecedeerdeVordering.stilMogelijk, GecedeerdeVordering.overVanaf]
+  · show (decide (d + n ≤ op) && decide (d ≤ op)) = decide (d + n ≤ op)
+    by_cases h : d + n ≤ op
+    · simp [h, Nat.le_trans (Nat.le_add_right d n) h]
+    · simp [h]
+
+/-- **Facturen aan klanten die er nog niet zijn, kan men niet stil overdragen** (lid 3, "mits"). Volgt de vordering uit een lopend contract, dan gaat zij over zodra zij ontstaat, en eerder niet. Openbaar kan het in beide gevallen. -/
+theorem art3_94_toekomstig : let c (vorm : Cessievorm) (vanaf : Option Dag) (b : Bool) : Cessie := { akteOp := 10, vorm := vorm, vordering := .toekomstig vanaf b, mededelingen := [some { op := 12 }] }
+    (c .stilAuthentiek (some 30) false).overgegaanOp = none ∧ (c (.stilGeregistreerd 11) (some 30) false).overgegaanOp = none ∧ (c .stilAuthentiek (some 30) true).overgegaanOp = some 30 ∧ (c (.stilGeregistreerd 11) (some 5) true).overgegaanOp = some 11 ∧
+    (c .stilAuthentiek none true).overgegaanOp = none ∧ (c .openbaar (some 30) false).overgegaanOp = some 30 ∧ (c .openbaar none true).overgegaanOp = none := by decide
+
+/-- **Terugwerken tot de akte vraagt drie dingen tegelijk** (lid 2): de schuldenaar was toen onbekend, hij is daarna snel ingelicht, en de vordering was op die dag al van de vervreemder. Kreeg de vervreemder haar pas later, dan telt de mededeling. -/
+theorem art3_94_lid2 (onbekend spoed : Bool) : let c (v : GecedeerdeVordering) : Cessie := { akteOp := 10, vordering := v, mededelingen := [some { op := 90 }], schuldenaarOnbekend := onbekend, metBekwameSpoed := spoed }
+    (c .vanVervreemder).overgegaanOp = some (if onbekend && spoed then 10 else 90) ∧ (c (.toekomstig (some 10) true)).overgegaanOp = some (if onbekend && spoed then 10 else 90) ∧ (c (.toekomstig (some 11) true)).overgegaanOp = some 90 := by
+  cases onbekend <;> cases spoed <;> decide
+
+/-- **Een openbare cessie is pas rond als elke schuldenaar het van de vervreemder of de verkrijger heeft gehoord.** Een roddel van een buitenstaander telt niet, en met een van de twee schuldenaren is het nog niet klaar. Bij een stille cessie betaalt wie het hoorde al aan de nieuwe. -/
+theorem art3_94_alleSchuldenaren : let c (vorm : Cessievorm) (l : List (Option Cessiemededeling)) : Cessie := { akteOp := 10, vorm := vorm, mededelingen := l }
+    (c .openbaar [some { op := 12 }]).overgegaanOp = some 12 ∧ (c .openbaar [some { op := 8 }]).overgegaanOp = some 10 ∧ (c .openbaar [some { op := 12, door := .verkrijger }]).overgegaanOp = some 12 ∧ (c .openbaar [some { op := 12, door := .buitenstaander }]).overgegaanOp = none ∧
+    (c .openbaar [some { op := 12 }, none]).overgegaanOp = none ∧ (c .openbaar [some { op := 12 }, some { op := 15 }]).overgegaanOp = some 15 ∧ (c .openbaar [some { op := 15 }, some { op := 12 }]).overgegaanOp = some 15 ∧
+    (c .openbaar [some { op := 12 }, some { op := 15 }]).schuldenaarMoetAanVerkrijgerBetalen 14 = false ∧ (c .openbaar [some { op := 12 }, some { op := 15 }]).schuldenaarMoetAanVerkrijgerBetalen 15 = true ∧
+    (c .stilAuthentiek [some { op := 12 }, none]).schuldenaarMoetAanVerkrijgerBetalen 12 = true ∧ (c .stilAuthentiek [some { op := 12 }, none]).schuldenaarMoetAanVerkrijgerBetalen 12 1 = false := by decide
+
+/-- **Een telefoontje aan de klant is niet genoeg om een factuur over te dragen.** Bij een openbare cessie van een handelsvordering gaat er dan niets over; bij een stille cessie wel, maar de klant betaalt nog bevrijdend aan de oude schuldeiser. Bij een gewone vordering volstaat het telefoontje. -/
+theorem art3_94_lid5_mondeling (d m op : Dag) (s : Vorderingssoort) (h : s.lid3Geldt = true) : let c (vorm : Cessievorm) (s : Vorderingssoort) : Cessie := { akteOp := d, vorm := vorm, soort := s, mededelingen := [some { op := m, schriftelijk := false }] }
+    (c .openbaar s).overgegaanOp = none ∧ (c .stilAuthentiek s).overgegaanOp = some d ∧ (c .stilAuthentiek s).schuldenaarMoetAanVerkrijgerBetalen op = false ∧ (c .openbaar .gewoon).overgegaanOp = some (max d m) := by
+  have hs : s = .handel none := by
+    rcases s with _ | (_ | u)
+    · simp [Vorderingssoort.lid3Geldt] at h
+    · rfl
+    · simp [Vorderingssoort.lid3Geldt] at h
+  subst hs
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+/-- **De uitzonderingen van art. 3:83 lid 4 gelden ook hier**: een zakelijk banktegoed gaat met een mondelinge mededeling over, een gewone factuur niet (art. 3:94 lid 5). -/
+theorem art3_94_lid5_uitzondering (u : VerbodToegestaan) (b : Bool) : (Vorderingssoort.handel (some u)).mededelingTelt b = true ∧ (Vorderingssoort.handel none).mededelingTelt b = b ∧ Vorderingssoort.gewoon.mededelingTelt b = true := by cases b <;> simp [Vorderingssoort.mededelingTelt, Vorderingssoort.lid3Geldt]
+
+/-- Een stuk dat de schuldenaar kan verlangen (art. 3:94 lid 4). Bedingen die voor hem niet van belang zijn, mogen eruit. -/
 @[artikel "3:94" 4]
 inductive BewijsVoorSchuldenaar where
-  | gewaarmerktUittreksel
-  | schriftelijkeMededeling
+  /-- Een door de vervreemder gewaarmerkt uittreksel van de akte van cessie. -/
+  | uittrekselCessieakte
+  /-- Een door de vervreemder gewaarmerkt uittreksel van de titel. -/
+  | uittrekselTitel
+  /-- De inhoud van de titel op schrift, voor zover voor hem van belang. -/
+  | inhoudTitelOpSchrift
   deriving DecidableEq, Repr
 
+/-- Art. 3:94 lid 4: de stukken die de schuldenaar kan verlangen: altijd een uittreksel van de cessieakte, en van de titel een uittreksel of, als daarvan geen akte is, de inhoud op schrift. -/
 @[artikel "3:94" 4]
-def art3_94_bewijs (titelOpAkte : Bool) : BewijsVoorSchuldenaar := if titelOpAkte then .gewaarmerktUittreksel else .schriftelijkeMededeling
+def art3_94_bewijs (titelOpAkte : Bool) : List BewijsVoorSchuldenaar := [.uittrekselCessieakte, if titelOpAkte then .uittrekselTitel else .inhoudTitelOpSchrift]
+
+/-- **Ook na een mondelinge koop krijgt de schuldenaar een uittreksel van de cessieakte te zien**; alleen voor de titel komt een brief in de plaats. -/
+theorem art3_94_lid4_mondelingeKoop (b : Bool) : .uittrekselCessieakte ∈ art3_94_bewijs b ∧ (.uittrekselTitel ∈ art3_94_bewijs b ↔ b = true) ∧ (.inhoudTitelOpSchrift ∈ art3_94_bewijs b ↔ b = false) := by cases b <;> decide
 
 /-- Art. 3:97 lid 1: toekomstige goederen zijn bij voorbaat te leveren, behalve registergoederen en wat niet het onderwerp van een overeenkomst mag zijn. -/
 @[artikel "3:97" 1]
@@ -426,5 +764,8 @@ theorem art3_97_huis (b : Bool) : art3_97_bijVoorbaat voorbeeldGrond b = false :
 /-- Art. 3:97 lid 2: van twee leveringen bij voorbaat gaat de eerste voor. Bij een roerende zaak werkt de tweede tegen de eerste verkrijger zodra de zaak in handen van de tweede is. -/
 @[artikel "3:97" 2]
 def art3_97_tweedeWerktTegenEerste (roerendeZaak inHandenVanTweede : Bool) : Bool := roerendeZaak && inHandenVanTweede
+
+/-- **Van een vordering die twee keer bij voorbaat is overgedragen, wint altijd de eerste verkrijger; een machine is van wie haar het eerst in handen krijgt.** -/
+theorem art3_97_tweeKeer (b : Bool) : art3_97_tweedeWerktTegenEerste false b = false ∧ art3_97_tweedeWerktTegenEerste true b = b ∧ art3_97_bijVoorbaat voorbeeldFiets b = !b := by cases b <;> decide
 
 end Wetgeving.BurgerlijkWetboek

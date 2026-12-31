@@ -197,8 +197,8 @@ def Vermenging.rechtVanDerdeBlijft (_ : Vermenging) (hadRechtOpVordering : Bool)
 theorem art6_161_pandhouder (v : Vermenging) : ({} : Vermenging).gaatTeniet = true ∧ v.rechtVanDerdeBlijft true = !Tenietgaan.vermenging.werktTegenover .rechtOpBeperktRecht := ⟨rfl, rfl⟩
 
 /-- **Wie zijn eigen wissel terugkoopt, kan hem opnieuw in omloop brengen**: dan is er geen vermenging. Bij een gewone vordering wel. -/
-theorem art6_161_eigenWissel : (Vermenging.mk false (Overdracht.mk (.vordering .aanOrder) {} true .papierMetEndossement {}).volgensArt3_93 false).gaatTeniet = false ∧
-    (Vermenging.mk false (Overdracht.mk (.vordering .opNaam) {} true .akteEnMededeling {}).volgensArt3_93 false).gaatTeniet = true := by decide
+theorem art6_161_eigenWissel : (Vermenging.mk false ({ goed := .vordering .aanOrder, levering := .papierMetEndossement } : Overdracht).volgensArt3_93 false).gaatTeniet = false ∧
+    (Vermenging.mk false ({ goed := .vordering .opNaam, levering := .akteEnMededeling } : Overdracht).volgensArt3_93 false).gaatTeniet = true := by decide
 
 /-- **Gescheiden vermogens houden vordering en schuld uit elkaar**, zowel bij vermenging als bij verrekening (art. 6:127 lid 3). -/
 theorem art6_161_gescheiden (v : Vermenging) (t : Tegenvordering) (h : v.gescheidenVermogens = true) (ht : t.gescheidenVermogens = true) : v.gaatTeniet = false ∧ t.magVerrekenen = false := by

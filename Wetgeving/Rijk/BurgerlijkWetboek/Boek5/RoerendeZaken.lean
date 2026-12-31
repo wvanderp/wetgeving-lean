@@ -51,6 +51,31 @@ theorem art5_19_zwerm : let schep := Bezitsverkrijging.inbezitneming true false 
     art5_4_verkrijgt dier (OntsnaptDier.ander true false).eigendomVerloren schep = false ∧ art5_4_verkrijgt dier (OntsnaptDier.ander true true).eigendomVerloren schep = true ∧
     art5_4_verkrijgt dier (OntsnaptDier.tam false).eigendomVerloren schep = false := by decide
 
+/-- Hoe men een goed verliest zonder dat een ander het verkrijgt (art. 3:80 lid 4). Verkrijgt een ander het, zoals door overdracht of verjaring, dan verliest de vorige het daardoor (`Verkrijgingswijze`). -/
+@[artikel "3:80" 4]
+inductive Verlieswijze where
+  /-- Art. 5:18: het bezit prijsgeven, met of zonder het oogmerk zich van de eigendom te ontdoen. -/
+  | prijsgeven (b : Bezitsverlies) (oogmerk : Bool)
+  /-- Art. 5:19. -/
+  | ontsnapt (d : OntsnaptDier)
+  /-- Art. 3:81 lid 2: een beperkt recht gaat teniet. -/
+  | teniet (t : Tenietgaan)
+  deriving DecidableEq, Repr
+
+/-- Art. 3:80 lid 4: verliest men dit goed zo? Alleen "op de voor iedere soort in de wet aangegeven wijzen": prijsgeven bij roerende zaken, ontsnappen bij dieren en tenietgaan bij beperkte rechten. -/
+@[artikel "3:80" 4]
+def Verlieswijze.verliest (w : Verlieswijze) (g : Goed) : Bool := match w, g with
+  | .prijsgeven b oogmerk, .zaak o _ => art5_18_verliest o b oogmerk
+  | .ontsnapt d, .zaak o _ => o.dier && d.eigendomVerloren
+  | .teniet t, .beperktRecht r _ => art3_8_beperkt r && t.voltooid
+  | _, _ => false
+
+/-- **Een huis kan men niet weggooien, een fiets wel**, en een beperkt recht eindigt door afstand volgens de vorm, niet door het te laten liggen (art. 3:80 lid 4). Een ontsnapte vos is verloren als niemand haar achterna gaat, een weggereden fiets niet. -/
+theorem art3_80_lid4_perSoort : let weg := Verlieswijze.prijsgeven .kennelijkPrijsgegeven true; let vos := Verlieswijze.ontsnapt (.ander false false); let afstand := Verlieswijze.teniet (.afstand voorbeeldAfstand); let erfpacht := Goed.beperktRecht .erfpacht voorbeeldGrond
+    weg.verliest voorbeeldFiets = true ∧ weg.verliest voorbeeldGrond = false ∧ weg.verliest erfpacht = false ∧ (Verlieswijze.prijsgeven .kennelijkPrijsgegeven false).verliest voorbeeldFiets = false ∧ afstand.verliest erfpacht = true ∧ afstand.verliest voorbeeldGrond = false ∧
+    (Verlieswijze.teniet (.afstand { voorbeeldAfstand with levering := .akte })).verliest erfpacht = false ∧ (Verlieswijze.teniet .overig).verliest (.beperktRecht .huur voorbeeldGrond) = false ∧ vos.verliest (.zaak { dier := true } false) = true ∧ vos.verliest voorbeeldFiets = false ∧
+    (Verlieswijze.ontsnapt (.tam false)).verliest (.zaak { dier := true } false) = false := by decide
+
 /-! ## Natrekking, vermenging en zaaksvorming (art. 5:14–5:16) -/
 
 /-- Een van twee roerende zaken die samenkomen. -/

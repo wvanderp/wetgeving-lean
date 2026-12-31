@@ -157,12 +157,10 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 ### Overdracht, bezit en verjaring
 
-- **Bij vermenging houdt de bank haar hypotheek op de erfpacht, bij opzegging niet** (3:81 lid 3, `art3_81_bank`).
-- **Een verbod op verpanding is bij een handelsvordering waardeloos, maar bij een particuliere vordering niet** (3:83 lid 3, `art3_83_lid3_zonderGevolg`, `art3_83_beding`). 3:94 lid 5 en 3:239 lid 5 zeggen niet wat er gebeurt als de mededeling mondeling is (`art3_94_lid5_mondeling`).
-- **3:86 beschermt wie iets krijgt niet, 3:88 wel** (`art3_86_geleendeFiets`, `art3_88_huis`). "Anders dan om niet" staat alleen in 3:86.
-- **Een brief stuit de termijn van 3:86 lid 3 niet**: lid 4 noemt 3:317 niet (`art3_86_lid4_brief`).
-- **Een andere EER-staat betaalt een zorgvuldige koper van een gestolen cultuurgoed, een Nederlandse eigenaar niet** (3:86a lid 3, `art3_86a_verschil`).
-- **De vaste zorgvuldigheidseisen voor een handelaar gelden alleen bij 3:86b** (3:87a lid 2, `art3_87a_lid2_alleen86b`).
+- **3:83 lid 2 laat een beding alleen de overdraagbaarheid uitsluiten, lid 3 gaat ervan uit dat ook de verpandbaarheid kan worden uitgesloten.** Of een verbod op alleen verpanding van een particuliere vordering tegen de pandhouder werkt, zegt de tekst niet. Hier wel (`art3_83_strekking`, `art3_228_beding`).
+- **3:89 lid 2 en 3 zeggen niet wat er gebeurt als de leveringsakte de titel of de volmacht niet nauwkeurig vermeldt.** Hier is er dan niet geleverd (`art3_89_akte`).
+- **3:94 lid 5 en 3:239 lid 5 zeggen niet wat er gebeurt als de mededeling mondeling is** (`art3_94_lid5_mondeling`).
+- **3:94 lid 3 zegt niet of de koper bij een stille cessie ook al bij de levering te goeder trouw moet zijn.** Hier telt alleen het tijdstip van de mededeling (`art3_94_lid3_goedeTrouw`).
 - **Een erfgenaam te goeder trouw erft de kwade trouw** en begint geen eigen verjaring (3:102, `art3_102_erfgenaam`).
 - **De eigenaar die zijn fiets heimelijk terughaalt, verliest de bezitsactie van de dief** (3:125 lid 2, `art3_125_eigenrichting`).
 
@@ -242,9 +240,8 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **De verkrijger is bij erfpacht vijf jaar, bij een erfdienstbaarheid twee jaar aansprakelijk voor oude schulden** (5:77 en 5:92, `art5_92_oudeCanon`).
 - **Een ongebruikte erfdienstbaarheid verdwijnt niet vanzelf en de rechter kan haar onder 5:79 alleen opheffen, niet wijzigen** (`art5_79_ongebruikt`).
 - **Wat een erfpachter voor de grond bedingt blijft na zijn recht bestaan, wat hij ten laste ervan verleent niet** (5:84 lid 2 en 3, `art5_84_erfpachter`).
-- **Zegt de eigenaar op, dan moet de bank dat binnen acht dagen horen; zegt de erfpachter op, dan hoeft niemand haar iets te vertellen**, terwijl haar hypotheek in beide gevallen vervalt (5:87 en 3:81, `art5_87_bankOngeweten`).
+- **Zegt de eigenaar op wegens tekortschieten, dan moet de bank dat binnen acht dagen horen; zegt de erfpachter op, dan hoeft niemand haar iets te vertellen**, terwijl haar hypotheek in beide gevallen vervalt (5:87 en 3:81, `art5_87_bankOngeweten`).
 - **Een erfpachter wacht vijfentwintig jaar op wijziging wegens onvoorziene omstandigheden, de eigenaar van een dienend erf niets** (5:97 en 5:78, `art5_97_wachten`).
-- **Een erfpacht kan bij akte onoverdraagbaar worden zonder toestemming, eigendom niet** (5:91 en 3:83, `art5_91_beding`).
 - **Buitengewone herstellingen hoeft niemand te doen** (5:96, `art5_96_fundering`), net als bij vruchtgebruik.
 - **5:104 lid 2 noemt 5:89, 5:90 en 5:96 niet**: voor opstal regelt de wet vruchten, bestemming en lasten niet, ook niet als het recht zelfstandig is. 5:99 en 5:100 gelden via 5:105 lid 3 bij elk opstalrecht.
 - **Een bruiklener kan geen opstalrecht krijgen dat van de bruikleen afhangt** (5:101 lid 2, `art5_101_huurderschuur`).
@@ -334,7 +331,6 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **7:19a lid 1 noemt niet dat de aanmaning schriftelijk moet zijn; 7:21 lid 6 en 6:82 doen dat wel.**
 - **De koper van een huis op een veiling heeft geen bedenktijd, maar mag de koop wel laten inschrijven en hoeft niet vooruit te betalen**: 7:3 lid 1 en 7:26 lid 4 missen de uitzonderingen van 7:2 lid 5 (`art7_26_lid6_verschil`, `art7_3_lid1_inschrijfverbod`).
 - **7:6a lid 5 zegt alleen van de verkoper dat een gebrekkig garantiebewijs de garantie niet aantast.** Van de producent zwijgt het, terwijl art. 17 lid 3 van de richtlijn over elke garant gaat.
-- **De verjaring van twee jaar neemt een winkel ook zijn eigendomsvoorbehoud af** (7:28 met 3:92 lid 3, `art7_28_vergeten`).
 
 ### Digitale inhoud en digitale diensten
 

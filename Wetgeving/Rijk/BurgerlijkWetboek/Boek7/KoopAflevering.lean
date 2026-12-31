@@ -23,8 +23,8 @@ namespace Wetgeving.BurgerlijkWetboek
 def art7_9_aflevering (eigendomsvoorbehoud : Bool) : Levering := if eigendomsvoorbehoud then .machtsverschaffing else .bezitsverschaffing
 
 /-- **Wie een roerende zaak aflevert, levert haar ook goederenrechtelijk**: de aflevering van art. 7:9 is precies de levering van art. 3:90 en 3:91. Bij een huis niet: de sleutel is aflevering, de akte is levering. -/
-theorem art7_9_alsLevering (o : Object) (v : Bool) (h : art3_3_onroerend o = false) : (Goed.zaak o false).levering { opschortendeVoorwaarde := v } = [art7_9_aflevering v] ∧ (voorbeeldGrond.levering {}).contains (art7_9_aflevering v) = false := by
-  exact ⟨by cases v <;> simp [Goed.levering, art7_9_aflevering, h], by cases v <;> decide⟩
+theorem art7_9_alsLevering (o : Object) (v : Bool) (h : art3_3_onroerend o = false) : (Goed.zaak o false).levering { voorwaarde := art3_92_vermoedeVoorwaarde v true false } = [art7_9_aflevering v] ∧ (voorbeeldGrond.levering {}).contains (art7_9_aflevering v) = false := by
+  exact ⟨by cases v <;> simp [Goed.levering, art7_9_aflevering, art3_92_vermoedeVoorwaarde, h], by cases v <;> decide⟩
 
 /-- Wat de verkoper heeft gedaan (art. 7:9 lid 1). -/
 @[artikel "7:9" 1]

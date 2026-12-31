@@ -94,12 +94,12 @@ theorem art3_238_lid2_twijfel (g : Goed) (w : Wetenschap) (h : w.redenTotTwijfel
 
 /-- Art. 3:238 lid 3: een gestolen zaak kan drie jaar worden opgeëist, ook bij de pandhouder. Alleen de uitzondering voor geld en toonderpapier geldt; die voor de consument in de winkel (art. 3:86 lid 3 onder a) is niet overgenomen. -/
 @[artikel "3:238" 3]
-def art3_238_diefstalOpeisbaar (d : Diefstal) (op : Dag) : Bool := { d with doorConsument := false, vanWinkelier := false }.opeisbaar op
+def art3_238_diefstalOpeisbaar (d : Diefstal) (op : Dag) : Bool := { d with winkelkoop := none }.opeisbaar op
 
 /-- **Voor de pandhouder is geen zaak veilig omdat hij uit een winkel kwam.** -/
-theorem art3_238_winkel (d op : Dag) (h : op ≤ termijnEinde d 3) : let g : Diefstal := { gestolenOp := d, doorConsument := true, vanWinkelier := true }
+theorem art3_238_winkel (d op : Dag) (h : op ≤ termijnEinde d 3) : let g : Diefstal := { gestolenOp := d, winkelkoop := some {} }
     g.opeisbaar op = false ∧ art3_238_diefstalOpeisbaar g op = true := by
-  simp [art3_238_diefstalOpeisbaar, Diefstal.opeisbaar, Diefstal.geldigeStuitingen, isVerjaard, verjaringMet, verlengMet, Nat.not_lt.2 h]
+  simp [art3_238_diefstalOpeisbaar, Diefstal.opeisbaar, Winkelkoop.veilig, Diefstal.geldigeStuitingen, isVerjaard, verjaringMet, verlengMet, Nat.not_lt.2 h]
 
 /-- Wie zich van de bescherming van art. 3:238 niets hoeft aan te trekken (lid 4): de eisers van cultuurgoederen en de minister van art. 6.15 Erfgoedwet. -/
 @[artikel "3:238" 4]
@@ -110,6 +110,12 @@ vereist Erfgoedwet art "6.15" voor art3_238_lid4_nietTegenwerpbaar omdat "art. 3
 /-- Art. 3:239 lid 4: bij stil pand op een vordering beschermt art. 3:88 alleen wie bij de mededeling nog te goeder trouw is. -/
 @[artikel "3:239" 4]
 def art3_239_lid4_beschermd (bijMededeling : Option Wetenschap) (oorzaak : OorzaakOnbevoegdheid) : Bool := bijMededeling.any (·.teGoederTrouw) && oorzaak == .gebrekInVroegereTitelOfLevering
+
+/-- **Wie een vordering stil koopt, is op hetzelfde moment en onder dezelfde voorwaarden beschermd als wie haar stil in pand neemt**: art. 3:94 lid 3 en 3:239 lid 4 vragen allebei goede trouw bij de mededeling. -/
+theorem art3_239_lid4_alsCessie (v : Verkrijgerspositie) : Overdracht.verkrijgt { goed := .vordering .opNaam, bevoegd := false, levering := .authentiekeOfGeregistreerdeAkte } v = art3_239_lid4_beschermd v.bijMededeling v.oorzaak := by
+  have h1 : Overdracht.valtOnderArt86 { goed := .vordering .opNaam, bevoegd := false, levering := .authentiekeOfGeregistreerdeAkte } = false := by decide
+  have h2 : Overdracht.inOrdeBuitenBevoegdheid { goed := .vordering .opNaam, bevoegd := false, levering := .authentiekeOfGeregistreerdeAkte } false = true := by decide
+  simp [Overdracht.verkrijgt, Overdracht.geldig, Overdracht.beschermd86, Overdracht.beschermd88, Overdracht.voorwaardeLaatToe, art3_84_lid4_isRechthebbende, art3_94_goedeTrouwBeslissend, art3_239_lid4_beschermd, Goed.pandVolgensArt3_238, h1, h2]
 
 /-- Art. 3:239 lid 3 en 5: is het stille pand meegedeeld aan de schuldenaar? Bij een handelsvordering alleen als dat op schrift is gebeurd. -/
 @[artikel "3:239" 3, artikel "3:239" 5]

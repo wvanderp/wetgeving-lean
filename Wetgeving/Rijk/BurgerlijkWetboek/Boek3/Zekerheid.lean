@@ -26,16 +26,18 @@ theorem art3_227_afhankelijk (g : Goed) : art3_8_beperkt (zekerheidsrecht g) = t
 @[artikel "3:227" 2]
 def art3_227_omvat (v : Zaakverband) : Bool := art3_4_bestanddeel v
 
-/-- Art. 3:228: alleen op goederen die overdraagbaar zijn. -/
+/-- Art. 3:228: alleen op goederen die overdraagbaar zijn. Een geldend beding dat alleen verpanding uitsluit, houdt het ook tegen (`Overdraagbaarheid.verpandbaar`, met de leeskeuze). -/
 @[artikel "3:228"]
-def art3_228_mogelijk (o : Overdraagbaarheid) (op : Dag) : Bool := o.overdraagbaar op
+def art3_228_mogelijk (o : Overdraagbaarheid) (op : Dag) : Bool := o.verpandbaar op
 
-/-- **Wie afspreekt dat zijn vordering niet mag worden overgedragen, kan haar ook niet verpanden**, als het geen handelsvordering is. -/
-theorem art3_228_beding (d op : Dag) : art3_228_mogelijk (.vordering false (some { gemaaktOp := d })) op = false := rfl
+/-- **Wie afspreekt dat zijn vordering niet mag worden overgedragen, kan haar ook niet verpanden**, als het geen handelsvordering is. Sluit de afspraak alleen verpanding uit, dan kan hij haar nog wel overdragen. -/
+theorem art3_228_beding (d op : Dag) (h : d ≤ op) : let alleenPand : Overdraagbaarheid := .vordering false (some { gemaaktOp := d, strekking := .sluitVerpandingUit })
+    art3_228_mogelijk (.vordering false (some { gemaaktOp := d })) op = false ∧ art3_228_mogelijk alleenPand op = false ∧ alleenPand.overdraagbaar op = true := by
+  simp [art3_228_mogelijk, Overdraagbaarheid.verpandbaar, Overdraagbaarheid.overdraagbaar, Overdrachtsverbod.geldt, Overdrachtsverbod.nietig, Vorderingssoort.lid3Geldt, h]
 
 /-- **Een ondernemer kan zijn openstaande facturen aan de bank verpanden, wat zijn klanten ook in hun inkoopvoorwaarden zetten** (sinds 1 oktober 2025 ook bij oude voorwaarden, art. 3:83 lid 3). -/
-theorem art3_228_facturen (d op : Dag) (hd : d ≤ op) (ho : Datum.nr ⟨2025, 10, 1⟩ ≤ op) : art3_228_mogelijk (.vordering false (some { gemaaktOp := d, soort := .handel none })) op = true := by
-  rw [art3_228_mogelijk, art3_83_lid3_zonderGevolg false _ op rfl hd ho]; rfl
+theorem art3_228_facturen (d op : Dag) (w : Verbodstrekking) (hd : d ≤ op) (ho : Datum.nr ⟨2025, 10, 1⟩ ≤ op) : art3_228_mogelijk (.vordering false (some { gemaaktOp := d, soort := .handel none, strekking := w })) op = true := by
+  rw [art3_228_mogelijk, (art3_83_lid3_zonderGevolg false _ op rfl hd ho).2]; rfl
 
 /-- Art. 3:229: het zekerheidsrecht geeft vanzelf pand op de vergoeding die in de plaats van het goed komt, boven elk ander pandrecht daarop. `anderPand`: wat andere pandhouders op die vergoeding te vorderen hebben. Uitkomst: wat de houder en de anderen van de uitkering krijgen. -/
 @[artikel "3:229" 1, artikel "3:229" 2]
