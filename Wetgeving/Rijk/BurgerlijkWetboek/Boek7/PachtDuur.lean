@@ -10,7 +10,7 @@ art. 7:325 en 7:326. <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
 Dit bestand bevat: de wettelijke duur van twaalf jaar voor een hoeve en zes jaar voor los land (7:325 lid 1), de langere en
 de kortere duur (lid 2 en 3), de eisen aan een goedkeuring van een kortere duur (lid 4), de verlenging van rechtswege (lid 5),
 de verlenging door de rechter na een kortere goedgekeurde termijn (lid 6 en 7), de herziening aan het eind van een termijn
-(7:326), en de ingang van de duur na goedkeuring (7:322 lid 1 en 2, aangehaald in 7:325 lid 1).
+(7:326), en de ingang bij goedkeuring (7:322 lid 1 en 2, aangehaald in 7:325 lid 1).
 
 Gebruikt: 7:313 (hoeve en los land, `PachtAlgemeen.lean`), 7:322 (`PachtGoedkeuring.lean`), 6:258 (`Boek6/GevolgenOvereenkomst.lean`)
 en de datumhulp `maandenLater` (`Basis/Kalender.lean`).
@@ -18,19 +18,19 @@ en de datumhulp `maandenLater` (`Basis/Kalender.lean`).
 **Rekenwijze.** Duren zijn in maanden, twaalf per jaar. Een einddatum is de eerste dag ná de termijn: de volgende termijn begint
 op die dag (lezing 1).
 
-**Lezingen.** Elke keuze die de tekst open laat, staat hier met de andere lezing erbij. Nummers 7, 9 en 12 zijn twijfelgevallen.
+**Lezingen.** Elke keuze die de tekst open laat, staat hier met de andere lezing erbij. Nummers 4, 7, 8, 9 en 12 zijn twijfelgevallen.
 
 1. *Einddatum (7:325 lid 1, 7:326 lid 1 en lid 3).* De tekst zegt niet of de einddatum de laatste dag van de termijn is of de dag
    erna. Wij nemen de dag erna. Dan begint de volgende termijn op die dag, en een verzoek is tijdig op een dag vóór die dag
    (7:326 lid 1, "voor het verstrijken"). Andere lezing: de laatste dag zelf; dan schuift elke einddatum één dag op.
 2. *Ingang van de duur (7:325 lid 1).* De tekst zegt niet vanaf wanneer de duur loopt. Dat is invoer, behalve bij goedkeuring
    volgens 7:322 lid 1: dan gaat de duur in bij de aanvang van het pachtjaar dat volgt op het pachtjaar waarin is ingezonden
-   (`art7_325_lid1_ingangNaGoedkeuring`). Volgens 7:322 lid 2 kan de grondkamer een eerder tijdstip bepalen; dat is ook invoer.
+   (`art7_322_lid1_ingangDuur`). Volgens 7:322 lid 2 kan de grondkamer een eerder tijdstip bepalen; dat is ook invoer.
    De duur kan dus al vóór de goedkeuring zijn ingegaan.
 3. *Pachtjaar.* Het begrip "pachtjaar" is in `boek7.xml` niet gedefinieerd. Het komt voor in 7:322 lid 1 en elders in Boek 7
    (o.a. 7:330 t/m 7:332). Wij nemen de aanvang van elk pachtjaar als invoer (`aanvang : Nat → Dag`, per jaar) en het nummer van
    het pachtjaar waarin is ingezonden. De voorbeelden zetten elk pachtjaar op 1 oktober; dat is een voorbeeld, geen wettekst.
-4. *Hoeve en los land (7:325 lid 1).* Een hoeve is 7:313 lid 1: gebouwen, land en landbouw. Los land definieert de tekst niet
+4. *Hoeve en los land (7:325 lid 1). Twijfelgeval.* Een hoeve is 7:313 lid 1: gebouwen, land en landbouw. Los land definieert de tekst niet
    (7:313 lid 3 gebruikt het); wij nemen `Pachtgoed.losLand`, en gebouwen voor de landbouw, omdat 7:313 lid 2 de regels voor
    los land mede op die gebouwen laat gelden. Een schuur voor de landbouw telt dus als los land (zes jaar). Andere lezing: los
    land is alleen land zonder gebouwen; dan heeft een schuur geen wettelijke duur (`none`). Een pacht zonder land én zonder
@@ -46,8 +46,10 @@ op die dag (lezing 1).
    einddatum. Dan blijft 28 februari staan na een verlenging vanaf 29 februari, in een jaar zonder die dag, en de volgende
    verlenging ook. Andere lezing: telkens vanaf de ingang van de oorspronkelijke termijn; dan is de uitkomst weer 29 februari
    waar die dag bestaat.
-8. *Door de rechter verlengde overeenkomst (7:325 lid 6, laatste zin).* Lid 5 geldt daarop uitdrukkelijk. Wij passen het toe
-   zonder de duurtoets, ook als de verlengde termijn onder de wettelijke duur blijft.
+8. *Door de rechter verlengde overeenkomst (7:325 lid 6, laatste zin). Twijfelgeval.* Lid 5 geldt daarop uitdrukkelijk. Wij passen
+   het toe zonder de duurtoets, ook als de verlengde termijn onder de wettelijke duur blijft. Andere lezing: de duurtoets van lid 5
+   ("ten minste de wettelijke duur") gaat wel mee; dan krijgt de door de rechter verlengde overeenkomst alleen verlenging van
+   rechtswege als zij ten minste de wettelijke duur heeft.
 9. *Een jaar of korter (7:325 lid 7). Twijfelgeval.* Lid 7 zegt "geen verlenging plaats" zonder onderscheid. Wij lezen dat ook als
    geen verlenging door de rechter (lid 6). Andere lezing: lid 7 sluit alleen de verlenging van rechtswege uit.
 10. *Rechter (7:325 lid 6).* De periode die de rechter vaststelt, de termijn waarbinnen de pachter vordert, en of de bijzondere
@@ -89,11 +91,11 @@ wettelijke duur is. -/
 def art7_325_lid1_eersteDagNa (p : Pachtgoed) (ingang : Dag) : Option Dag :=
   (art7_325_lid1_minimumMaanden p).map (maandenLater ingang)
 
-/-- Art. 7:322 lid 1, tweede zin, aangehaald in 7:325 lid 1: wordt de goedkeuring verleend, dan gaat de in artikel 325 bedoelde
-duur in bij de aanvang van het pachtjaar volgend op dat waarin de overeenkomst is ingezonden. `aanvang j` is de aanvang van
-pachtjaar `j`, en `inzendingPachtjaar` is het nummer van het pachtjaar van de inzending (lezing 3: invoer). -/
-@[artikel "7:325" 1]
-def art7_325_lid1_ingangNaGoedkeuring (aanvang : Nat → Dag) (inzendingPachtjaar : Nat) : Dag :=
+/-- Art. 7:322 lid 1, tweede zin: wordt de goedkeuring verleend, dan gaat de in artikel 325 bedoelde duur in bij de aanvang van
+het pachtjaar volgend op dat waarin de overeenkomst is ingezonden. Dat kan vóór de goedkeuring liggen. `aanvang j` is de aanvang
+van pachtjaar `j`, en `inzendingPachtjaar` is het nummer van het pachtjaar van de inzending (lezing 3: invoer). -/
+@[artikel "7:322" 1]
+def art7_322_lid1_ingangDuur (aanvang : Nat → Dag) (inzendingPachtjaar : Nat) : Dag :=
   aanvang (inzendingPachtjaar + 1)
 
 /-! ## Langere en kortere duur (art. 7:325 lid 2 en 3) -/
@@ -136,7 +138,7 @@ def art7_325_lid4_verleendGeldig (k : Korteduur) (schaadt redenVermeld verleend 
 
 /-- Art. 7:325 lid 5: de pachtovereenkomst voor ten minste de wettelijke duur wordt telkens van rechtswege met zes jaren verlengd.
 Dat geldt niet na een kortere termijn die de grondkamer heeft goedgekeurd (lid 6, eerste zin). Op een door de rechter verlengde
-overeenkomst past lid 5 wel toe (lid 6, laatste zin): `verlengdDoorRechter`. -/
+overeenkomst past lid 5 wel toe (lid 6, laatste zin; lezing 8): `verlengdDoorRechter`. -/
 @[artikel "7:325" 5]
 def art7_325_lid5_vanRechtswege (minimum maanden : Nat) (kortGoedgekeurd verlengdDoorRechter : Bool) : Bool :=
   verlengdDoorRechter || ((decide (minimum ≤ maanden)) && !kortGoedgekeurd)
@@ -247,7 +249,7 @@ theorem art7_325_lid5_schrikkeldag :
   decide +kernel
 
 /-- **Na een kortere termijn van meer dan een jaar die de grondkamer heeft goedgekeurd, is er geen verlenging van rechtswege, wel
-een verlenging door de rechter. Die verlengde overeenkomst krijgt daarna lid 5, ook als zij onder de wettelijke duur blijft.** -/
+een verlenging door de rechter. Die verlengde overeenkomst krijgt daarna lid 5, ook als zij onder de wettelijke duur blijft (lezing 8, twijfel).** -/
 theorem art7_325_lid5_6_verlenging :
     art7_325_lid5_vanRechtswege 144 60 true false = false ∧
     art7_325_lid6_verlengdDoorRechter 60 true true true true true (Datum.nr ⟨2039, 10, 1⟩) 36 =
@@ -304,13 +306,14 @@ theorem art7_326_lid4_art258 :
 /-! ## Samenhang met 7:322 en de duur (art. 7:322 lid 1 en 2, met 7:325) -/
 
 /-- **Wordt de pacht goedgekeurd, dan vervalt het gevolg van 7:322 lid 1, en de duur van 7:325 loopt twaalf jaar vanaf de aanvang
-van het volgende pachtjaar. Een eerder tijdstip (7:322 lid 2) eindigt de duur eerder.** Het voorbeeld zet elk pachtjaar op 1
-oktober; dat is geen wettekst (lezing 3). -/
+van het volgende pachtjaar.** De toelating van een eerder tijdstip (7:322 lid 2, op verzoek in bijzondere gevallen) is hier
+getoetst; welk tijdstip de grondkamer kiest, is invoer. Het voorbeeld rekent de einddatum uit een gekozen ingang van 1 oktober
+2026 (lezing 3; geen wettekst). -/
 theorem art7_322_325_koppel :
     let aanvang : Nat → Dag := fun j => Datum.nr ⟨j, 10, 1⟩
     let hoeve : Pachtgoed := { gebouwen := true, land := true, landbouw := true }
     art7_322_lid1_gevolg .aangaan (Datum.nr ⟨2026, 3, 1⟩) none true = none ∧
-    art7_325_lid1_eersteDagNa hoeve (art7_325_lid1_ingangNaGoedkeuring aanvang 2026) = some (Datum.nr ⟨2039, 10, 1⟩) ∧
+    art7_325_lid1_eersteDagNa hoeve (art7_322_lid1_ingangDuur aanvang 2026) = some (Datum.nr ⟨2039, 10, 1⟩) ∧
     art7_322_lid2_eerder true true = true ∧
     art7_325_lid1_eersteDagNa hoeve (Datum.nr ⟨2026, 10, 1⟩) = some (Datum.nr ⟨2038, 10, 1⟩) := by
   decide +kernel
