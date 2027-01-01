@@ -20,7 +20,7 @@ Wie begunstigde of pandhouder is, volgt uit `Sommenpolis` in `Sommenverzekering.
 3. *Niet langer waarde (7:977 lid 1, tweede zin).* "niet langer premievrije waarde of afkoopwaarde heeft": beide ontbreken. Andere lezing: het is genoeg dat een van de twee ontbreekt.
 4. *Na het aangaan (7:977 lid 2).* Medewerking van de dag van het sluiten zelf telt niet: op hele dagen is niet te zien wat eerst kwam.
 5. *Afkopen in delen (7:978 lid 1).* De polis bestaat uit delen die elk wel of niet stellig in een uitkering voorzien. Het recht ziet op de stellige delen; wat niet is afgekocht, loopt door. Kent de polis zelf een recht op afkoop, dan geldt dat voor alle delen. Een beperking, zoals "hoogstens de helft" of "pas na tien jaar", beperkt
-   het wettelijke recht; waar dat er niet is (7:976), geeft zij er ook geen. Ook bij 7:983 telt alleen wat op die dag kon worden afgekocht. Andere lezing: wie een deel kan afkopen, krijgt bij 7:983 de hele afkoopwaarde.
+   het wettelijke recht; waar dat er niet is (7:976), geeft zij er ook geen. Bij 7:983 is kunnen afkopen alleen een voorwaarde: wie op die dag een deel kon afkopen, krijgt "de afkoopwaarde" van de stellige delen helemaal. Andere lezing: ook daar telt alleen wat toen kon worden afgekocht.
 6. *Waarschuwen (7:980 lid 1).* Ieder die moet worden gewaarschuwd, krijgt ten minste een maand, en het gevolg komt pas na de laatste termijn. Wie dat zijn, wordt per brief aan de verzekeringnemer bepaald, op de dag waarop die hem bereikt: pas als ook ieder ander van die dag een goede brief heeft, is de reeks compleet. Een pandrecht of beslag van later telt
    voor die reeks niet mee. Een latere brief kan een gegeven termijn verlengen zolang het gevolg er nog niet is, maar nooit verkorten. Eindigt de minimale maand in een weekend of op een feestdag, dan loopt zij door tot de eerstvolgende
    werkdag (Algemene termijnenwet art. 1). Dit lid gaat als bijzondere regel voor 7:934, ook als de schuldenaar al liet weten dat hij niet betaalt. Andere lezing: dan is waarschuwen ook hier niet nodig.
@@ -38,6 +38,7 @@ Wie begunstigde of pandhouder is, volgt uit `Sommenpolis` in `Sommenverzekering.
 15. *In verband met een beroep (7:986 lid 3).* "anders dan in verband met de uitoefening van een beroep of bedrijf" sluit meer uit dan "anders dan in de uitoefening van" (7:943 lid 3): ook de ondernemer die privé een polis sluit als zekerheid voor een bedrijfskrediet. Of er zo'n verband is, is invoer. Andere lezing: beide woorden betekenen hetzelfde.
 16. *Van 7:986 zelf afwijken.* Een beding dat 7:986 opzijzet, heeft hetzelfde gevolg als een beding tegen de bepalingen die het lid beschermt. Lid 4 beschermt schuldeisers, die geen partij zijn; zo'n beding is daarom nietig. Andere lezing: 7:986 noemt zichzelf niet, en het beding is op zichzelf geldig maar zonder effect.
 17. *Belenen voor de pandhouder (7:984 lid 2).* De verzekeringnemer heeft daarvoor de toestemming van de pandhouder (7:972) niet nodig: die moet hem juist op die mogelijkheid wijzen. De toestemming van een vaste begunstigde blijft nodig. Voor een andere belening moet ook de pandhouder tekenen.
+   "voor zover mogelijk": hij moet de hele schuld lenen, of alles wat nog te belenen is als dat minder is. Een kleinere lening houdt de afkoop niet tegen. Andere lezing: elke belening voor de pandhouder is genoeg.
 
 **Invoer.** Open normen zoals "gebruikelijke voorwaarden", en wat de verzekeraar had gedaan. Bedragen in centen; personen zijn genummerd.
 -/
@@ -233,6 +234,14 @@ def Levenspolis.afTeKopen (p : Levenspolis) (a : Afkoopafspraak) (op : Dag) (d :
 @[artikel "7:978" 1]
 def Levenspolis.afkoopwaarde (p : Levenspolis) (a : Afkoopafspraak) (delen : List Polisdeel) (op : Dag) : Nat := (delen.map (p.afTeKopen a op)).sum
 
+/-- Art. 7:983 lid 1 en 2: de afkoopwaarde als de verzekering eindigt terwijl de verzekeringnemer haar op dag `op` kon doen afkopen. Dat hij maar een deel kon afkopen, maakt haar niet lager; kon hij niets afkopen, dan is er geen (lezing 5). -/
+@[artikel "7:983" 1, artikel "7:983" 2, artikel "7:978" 1]
+def Levenspolis.afkoopwaardeBijEinde (p : Levenspolis) (a : Afkoopafspraak) (delen : List Polisdeel) (op : Dag) : Nat :=
+  let kon := p.afkoopwaarde a delen op
+  if kon = 0 then 0 else match a with
+    | .beperkt .. => p.afkoopwaarde .volgensWet delen op
+    | _ => kon
+
 /-- Art. 7:978 lid 1 met 7:972: kan de verzekeringnemer op dag `op` de verzekering doen afkopen? Er is iets af te kopen, en ieder wiens toestemming nodig is, gaf haar schriftelijk. -/
 @[artikel "7:978" 1, artikel "7:972" 1]
 def Levenspolis.kanAfkopen (p : Levenspolis) (a : Afkoopafspraak) (delen : List Polisdeel) (betrokkenen : List Polistoestemming) (op : Dag) : Bool := p.afkoopwaarde a delen op != 0 && art7_972_mag betrokkenen op
@@ -330,10 +339,14 @@ structure Beleningsverzoek where
   uitgesloten : Bool := false
   deriving DecidableEq, Repr
 
+/-- Art. 7:979 lid 1: wat nog te belenen is: de afkoopwaarde van de stellige delen, min wat al is geleend. -/
+@[artikel "7:979" 1]
+def nogTeBelenen (delen : List Polisdeel) (alGeleend : Nat) : Nat := ((delen.filter (·.stellig)).map (·.waarde)).sum - alGeleend
+
 /-- Art. 7:979 lid 1 met 7:972: kan de verzekeringnemer de polis voor dit bedrag belenen? "tot het bedrag van de afkoopwaarde" van de delen die stellig in een uitkering voorzien. Dat geldt ook bij een uitvaartverzekering (lezing 1). -/
 @[artikel "7:979" 1, artikel "7:972" 1]
 def Levenspolis.kanBelenen (p : Levenspolis) (delen : List Polisdeel) (b : Beleningsverzoek) (betrokkenen : List Polistoestemming) (op : Dag) : Bool :=
-  p.geldt { artikel := 979, lid := 1 } && !b.uitgesloten && b.gebruikelijkeVoorwaarden && decide (b.alGeleend + b.bedrag ≤ ((delen.filter (·.stellig)).map (·.waarde)).sum) && art7_972_mag betrokkenen op
+  p.geldt { artikel := 979, lid := 1 } && !b.uitgesloten && b.gebruikelijkeVoorwaarden && decide (b.bedrag ≤ nogTeBelenen delen b.alGeleend) && art7_972_mag betrokkenen op
 
 /-- **Belenen kan tot en met de afkoopwaarde van het spaardeel, samen met wat al is geleend, en op de gewone voorwaarden van de verzekeraar.** Belenen kan ook waar afkopen niet kan, bij een uitvaartverzekering, maar niet als de polis het uitsluit of als een pandhouder niet toestemt. -/
 theorem art7_979_lid1_grens : let delen : List Polisdeel := [{ waarde := 500 }, { nummer := 1, stellig := false, waarde := 40 }]; let kan (p : Levenspolis) (b : Beleningsverzoek) := p.kanBelenen delen b [] 5; let uitvaart : Levenspolis := { lijkbezorging := true }
@@ -726,7 +739,7 @@ theorem art7_982_leeftijd : let o : Persoonsopgave := { leeftijdOnjuist := true 
 /-- Art. 7:983 lid 1: waarop de verzekeringnemer recht heeft als de verzekering overeenkomstig 7:929 wordt opgezegd en op dag `eindigtOp` eindigt: de afkoopwaarde "van de dag vóór haar beëindiging", als hij haar krachtens wet of overeenkomst kon doen afkopen. `delen`: de delen met hun waarde op elke dag. `eindigtOp` volgt uit 7:929 met de aanvraag van
 `Levenspolis.aanvraagZonder`. -/
 @[artikel "7:983" 1, artikel "7:929" 2, artikel "7:929" 3, artikel "7:978" 1]
-def art7_983_lid1 (p : Levenspolis) (a : Afkoopafspraak) (delen : Dag → List Polisdeel) (eindigtOp : Option Dag) : Nat := if p.geldt { artikel := 983, lid := 1 } then eindigtOp.elim 0 fun d => p.afkoopwaarde a (delen (d - 1)) (d - 1) else 0
+def art7_983_lid1 (p : Levenspolis) (a : Afkoopafspraak) (delen : Dag → List Polisdeel) (eindigtOp : Option Dag) : Nat := if p.geldt { artikel := 983, lid := 1 } then eindigtOp.elim 0 fun d => p.afkoopwaardeBijEinde a (delen (d - 1)) (d - 1) else 0
 
 /-- **Ook wie liegt om een polis te krijgen, houdt bij opzegging de afkoopwaarde.** Het is de waarde van de dag vóór het einde. Kan de polis niet worden afgekocht of eindigt zij niet volgens 7:929, dan geeft dit lid niets. -/
 theorem art7_983_lid1_opzet : let o := Datum.nr ⟨2026, 7, 1⟩; let delen (d : Dag) : List Polisdeel := [{ waarde := if d = o - 1 then 700 else 1 }]; let eindigt (f : Verzekeringsfeit) := art7_929_lid2_eindigt (voorbeeldaanvraag f) {} .opzetNemer o (.brief o)
@@ -739,7 +752,7 @@ een onjuist geslacht telt niet mee (7:982 lid 1); `bedongen` is dan de aangepast
 def art7_983_lid2 (p : Levenspolis) (afspraak : Afkoopafspraak) (delen : Dag → List Polisdeel) (einde : Dag) (a : Verzekeringsaanvraag) (w : WareStand) (inroepbaar : Verzekeringsfeit → Bool) (voor : Uitkeringsontvanger) (bedongen : Nat) (o : Persoonsopgave := {}) (overPersoon : Verzekeringsfeit → Bool := fun _ => false) : Nat :=
   let aanvraag := p.aanvraagZonder o overPersoon a
   let volgens930 := aanvraag.uitkering w inroepbaar voor bedongen
-  if p.geldt { artikel := 983, lid := 2 } && aanvraag.verzwegen.any inroepbaar then max (p.afkoopwaarde afspraak (delen (einde - 1)) (einde - 1)) volgens930 else volgens930
+  if p.geldt { artikel := 983, lid := 2 } && aanvraag.verzwegen.any inroepbaar then max (p.afkoopwaardeBijEinde afspraak (delen (einde - 1)) (einde - 1)) volgens930 else volgens930
 
 /-- **Na verzwijging krijgt Anna het hoogste van twee: de afkoopwaarde of wat 7:930 nog geeft.** Had de verzekeraar nooit verzekerd, dan blijft de afkoopwaarde van € 700; was alleen de premie de helft te laag, dan de halve uitkering als die hoger is. Had het feit niets met de dood te maken (7:930 lid 2), dan krijgt zij alles. Wees de verzekeraar er
 te laat op, dan ook. -/
@@ -754,6 +767,11 @@ theorem art7_983_lid2_hoogste : let delen (d : Dag) : List Polisdeel := [{ waard
 theorem art7_983_lid2_eenFeit : let roken : Verzekeringsfeit := {}; let hart : Verzekeringsfeit := { opzetDerde := true }; let a : Verzekeringsaanvraag := { voorbeeldaanvraag roken with feiten := [roken, hart] }
     let u (i : Verzekeringsfeit → Bool) := art7_983_lid2 {} .volgensWet (fun _ => [{ waarde := 700 }]) 50 a { zouSluiten := false } i .ander 10000
     u (· == hart) = 700 ∧ u (fun _ => true) = 700 ∧ u (fun _ => false) = 10000 := by decide +kernel
+
+/-- **Kon de verzekeringnemer volgens de polis hoogstens de helft afkopen, dan krijgt hij, of Anna, bij het einde na verzwijging toch de hele afkoopwaarde van € 500.** Bij gewone afkoop is dat € 250. Zolang hij nog niets kon afkopen, of als afkoop was uitgesloten, geeft 7:983 geen afkoopwaarde. Een los risicodeel telt alleen mee als de polis ook dat laat afkopen. -/
+theorem art7_983_beperkteAfkoop : let p : Levenspolis := {}; let delen (_ : Dag) : List Polisdeel := [{ waarde := 500 }, { nummer := 1, stellig := false, waarde := 40 }]; let nemer (a : Afkoopafspraak) := art7_983_lid1 p a delen (some 50); let anna (a : Afkoopafspraak) := art7_983_lid2 p a delen 50 (voorbeeldaanvraag {}) { zouSluiten := false } (fun _ => true) .ander 10000
+    let alle : List Afkoopafspraak := [.beperkt 50 0, .beperkt 50 49, .beperkt 50 50, .beperkt 0 0, .uitgesloten, .volgensWet, .bedongen]
+    alle.map nemer = [500, 500, 0, 0, 0, 500, 540] ∧ alle.map anna = alle.map nemer ∧ p.afkoopwaarde (.beperkt 50 0) (delen 49) 49 = 250 ∧ art7_983_lid1 p (.beperkt 50 0) (fun _ => [{ waarde := 2 }]) (some 50) = 2 := by decide +kernel
 
 /-- Art. 7:983 lid 3: wie de verzekeraar op dag `op` in kennis moet stellen als hij de verzekeringnemer onder voorbehoud van zijn rechten op de niet-nakoming wijst, of de gevolgen ervan inroept: de begunstigde die heeft aanvaard, de pandhouder, en de beslaglegger als de verklaring van art. 476a lid 1 Rv is gedaan. `feiten`: waarop hij wijst. Gaat het
 alleen om de leeftijd of het geslacht en past 7:982 de uitkering aan, dan geldt dit lid niet (lezing 9). -/
@@ -812,6 +830,8 @@ structure Pandafkoop where
   anderen : List Polistoestemming := []
   /-- De schuld waarvoor het pandrecht is gevestigd. -/
   schuld : Tekortkoming
+  /-- Lid 2: "hetgeen aan de pandhouder verschuldigd is". -/
+  verschuldigd : Nat
   vorm : Voornemensvorm := .aangetekendeBrief
   /-- De mededeling van het voornemen aan de verzekeringnemer. -/
   voornemen : Bezorging
@@ -831,10 +851,10 @@ namespace Pandafkoop
 @[artikel "7:984" 1, artikel "7:984" 2, artikel "7:971" 1]
 def medegedeeldOp (x : Pandafkoop) : Option Dag := if x.vorm.telt && (x.beleningUitgesloten || x.beleenkansVermeld) then x.voornemen.werktOp.filter fun m => (art7_971_lid1_gevestigdOp x.vestiging x.levering).any (· ≤ m) else none
 
-/-- Art. 7:984 lid 2 met 7:979: kan de verzekeringnemer op dag `b` belenen om de pandhouder te betalen? Binnen vier weken na de mededeling, en verder als elke belening. De toestemming van de pandhouder zelf is niet nodig, die van de anderen wel (lezing 17). -/
+/-- Art. 7:984 lid 2 met 7:979: kan de verzekeringnemer op dag `b` belenen om de pandhouder te betalen? Binnen vier weken na de mededeling, en verder als elke belening. De lening moet de schuld voldoen "voor zover mogelijk": ten minste het kleinste van de schuld en wat nog te belenen is, en niet niets. De toestemming van de pandhouder zelf is niet nodig, die van de anderen wel (lezing 17). -/
 @[artikel "7:984" 2, artikel "7:979" 1, artikel "7:972" 1]
 def kanBelenenVoorPand (x : Pandafkoop) (p : Levenspolis) (v : Beleningsverzoek) (b : Dag) : Bool :=
-  p.geldt { artikel := 984, lid := 2 } && p.kanBelenen x.delen { v with uitgesloten := v.uitgesloten || x.beleningUitgesloten } x.anderen b && x.medegedeeldOp.any fun m => decide (m ≤ b) && decide (b ≤ m + 7 * 4)
+  p.geldt { artikel := 984, lid := 2 } && decide (0 < v.bedrag) && decide (min x.verschuldigd (nogTeBelenen x.delen v.alGeleend) ≤ v.bedrag) && p.kanBelenen x.delen { v with uitgesloten := v.uitgesloten || x.beleningUitgesloten } x.anderen b && x.medegedeeldOp.any fun m => decide (m ≤ b) && decide (b ≤ m + 7 * 4)
 
 /-- Art. 7:984 lid 2 en 3: heeft de verzekeringnemer uiterlijk op dag `op` overeenkomstig lid 2 beleend? -/
 @[artikel "7:984" 2, artikel "7:984" 3]
@@ -856,7 +876,7 @@ def naarBehoren (x : Pandafkoop) (p : Levenspolis) (op : Dag) : Bool := x.kan p 
 end Pandafkoop
 
 /-- Een pandhouder wiens schuldenaar op dag 101 in verzuim raakt, en die op dag 110 zijn voornemen aangetekend meedeelt. -/
-def voorbeeldpandafkoop : Pandafkoop := { schuld := { opeisbaar := 100, oorzaak := { schuld := true }, gronden := [.termijn 100] }, voornemen := { bereikt := some 110, zouBereikt := 110 } }
+def voorbeeldpandafkoop : Pandafkoop := { schuld := { opeisbaar := 100, oorzaak := { schuld := true }, gronden := [.termijn 100] }, verschuldigd := 30000, voornemen := { bereikt := some 110, zouBereikt := 110 } }
 
 /-- **De bank kan een verpande polis pas laten afkopen vier weken nadat zij dat per aangetekende brief of exploot heeft gezegd, en alleen als de schuldenaar toen al in verzuim was.** In die brief moet staan dat de klant nog kan belenen, tenzij dat volgens de polis niet kan. Betaalt of beleent de klant op tijd, dan gaat de afkoop niet door. -/
 theorem art7_984_lid1_2_vierWeken : let x := voorbeeldpandafkoop; let k (x : Pandafkoop) := x.kan {} 138; let b (d : Dag) : Bezorging := { bereikt := some d, zouBereikt := d }
@@ -868,6 +888,11 @@ theorem art7_984_lid1_2_vierWeken : let x := voorbeeldpandafkoop; let k (x : Pan
 theorem art7_984_lid2_en_979 : let x := voorbeeldpandafkoop; let v : Beleningsverzoek := { bedrag := 50000 }; let teVeel : Beleningsverzoek := { bedrag := 50001 }; let anna := { x with anderen := [{ rol := .begunstigde true }] }
     x.kanBelenenVoorPand {} v 120 = true ∧ ({} : Levenspolis).kanBelenen x.delen v ({ rol := .beperktGerechtigde } :: x.anderen) 120 = false ∧ anna.kanBelenenVoorPand {} v 120 = false ∧ x.kanBelenenVoorPand {} teVeel 120 = false ∧ [109, 110, 138, 139].map (x.kanBelenenVoorPand {} v) = [false, true, true, false] ∧
     { x with beleend := some (120, teVeel) }.kan {} 138 = true ∧ { x with beleend := some (120, v) }.kan {} 138 = false ∧ { x with beleend := some (120, v) }.isBeleend { grond := .ongeval } 130 = false ∧ x.kanBelenenVoorPand {} { v with uitgesloten := true } 120 = false ∧ { x with beleningUitgesloten := true }.kanBelenenVoorPand {} v 120 = false := by decide +kernel
+
+/-- **Een cent belenen houdt de bank niet tegen.** Bij een schuld van € 300 moet de klant ten minste € 300 lenen; is de polis minder waard of al deels beleend, dan alles wat nog kan. Anders gaat de afkoop door. Is er niets meer te belenen, dan kan deze weg niet. -/
+theorem art7_984_lid2_voorZoverMogelijk : let x := voorbeeldpandafkoop; let na (schuld geleend bedrag : Nat) : Pandafkoop := { x with verschuldigd := schuld, beleend := some (120, { bedrag := bedrag, alGeleend := geleend }) }; let b (s g l : Nat) := (na s g l).isBeleend {} 130
+    [0, 1, 29999, 30000, 30001].map (b 30000 0) = [false, false, false, true, true] ∧ [49999, 50000, 50001].map (b 80000 0) = [false, true, false] ∧ [9999, 10000].map (b 30000 40000) = [false, true] ∧ b 30000 50000 0 = false ∧ b 1 0 1 = true ∧ b 0 0 0 = false ∧
+    (na 30000 0 1).kan {} 138 = true ∧ (na 30000 0 30000).kan {} 138 = false := by decide +kernel
 
 /-- **De pandhouder kan niet meer dan de verzekeringnemer zelf.** Is afkoop uitgesloten, is het een uitvaartverzekering of weigert een vaste begunstigde, dan kan ook de bank niet afkopen. Een stil pandrecht is er geen (7:971 lid 1). -/
 theorem art7_984_lid1_bevoegdheid : let x := voorbeeldpandafkoop; let k (x : Pandafkoop) (p : Levenspolis) := x.kan p 138
@@ -902,9 +927,9 @@ inductive Pandvoorwerp where
 def art7_984_lid3_rustOp (x : Pandafkoop) (p : Levenspolis) (afgekochtOp : Option Dag) (op : Dag) : Pandvoorwerp :=
   if x.isBeleend p op then .vorderingUitBelening else if afgekochtOp.any fun d => decide (d ≤ op) && x.kan p d then .vorderingUitAfkoop else .rechtenVanNemer
 
-/-- **Na afkoop of belening heeft de bank alleen nog pand op het geld dat daaruit komt, niet meer op de polis.** Een afkoop die te vroeg kwam, telt niet. -/
+/-- **Na afkoop of belening heeft de bank alleen nog pand op het geld dat daaruit komt, niet meer op de polis.** Een afkoop die te vroeg kwam of een veel te kleine belening telt niet. -/
 theorem art7_984_lid3_geld : let x := voorbeeldpandafkoop; let r (x : Pandafkoop) (a : Option Dag) (op : Dag) := art7_984_lid3_rustOp x {} a op
-    r x none 150 = .rechtenVanNemer ∧ r x (some 140) 139 = .rechtenVanNemer ∧ r x (some 140) 140 = .vorderingUitAfkoop ∧ r x (some 137) 150 = .rechtenVanNemer ∧ r { x with beleend := some (120, { bedrag := 50000 }) } none 120 = .vorderingUitBelening ∧ r { x with beleend := some (120, { bedrag := 50000 }) } (some 140) 150 = .vorderingUitBelening := by decide +kernel
+    r x none 150 = .rechtenVanNemer ∧ r x (some 140) 139 = .rechtenVanNemer ∧ r x (some 140) 140 = .vorderingUitAfkoop ∧ r x (some 137) 150 = .rechtenVanNemer ∧ r { x with beleend := some (120, { bedrag := 50000 }) } none 120 = .vorderingUitBelening ∧ r { x with beleend := some (120, { bedrag := 1 }) } none 120 = .rechtenVanNemer ∧ r { x with beleend := some (120, { bedrag := 1 }) } (some 140) 140 = .vorderingUitAfkoop ∧ r { x with beleend := some (120, { bedrag := 50000 }) } (some 140) 150 = .vorderingUitBelening := by decide +kernel
 
 /-- **Zonder goede mededeling van de bank is een belening geen belening volgens 7:984 lid 2**, en blijft het pandrecht op de polis rusten. -/
 theorem art7_984_lid3_zonderMededeling : let x := { voorbeeldpandafkoop with beleend := some (120, { bedrag := 50000 }) }
