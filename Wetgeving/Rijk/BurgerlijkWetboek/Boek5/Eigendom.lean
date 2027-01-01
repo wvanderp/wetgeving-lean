@@ -130,6 +130,11 @@ theorem art3_295_tweedeGarage (e : Dag) (he : e ≤ 9) (sinds : Option Dag) : le
   have h9 : ¬ (9 : Dag) < e := Nat.not_lt.2 he
   simp [Retentie.kanOpeisen, art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, Retentiegrondslag.tegenOuderRecht, h9]
 
+/-- **Het recht van de garage is zo oud als de jongste van haar twee eisen: een rekening en de auto.** Zij had al sinds dag 5 een rekening maar kreeg de auto pas op dag 9, of andersom. Een ander van wie het retentierecht van dag 7 is, gaat dan voor, ook als de eigenaar de auto daar wel kan opeisen (hij is eigenaar sinds dag 2). Had zij op dag 5 allebei, dan kan zij de auto daar wel opeisen. -/
+theorem art3_295_beideNodig : let eerste (vordering macht : Dag) : Retentie := { openstaand := 100, vorderingOntstaan := vordering, inMachtSinds := macht }
+    let bijAnder : Houdtitel := .retentierecht { openstaand := 100, vorderingOntstaan := 7, inMachtSinds := 7 } (.rechthebbende 2)
+    art5_2_kanOpeisen true bijAnder = true ∧ (eerste 5 9).kanOpeisen (.bijDerde false) bijAnder = false ∧ (eerste 9 5).kanOpeisen (.bijDerde false) bijAnder = false ∧ (eerste 5 5).kanOpeisen (.bijDerde false) bijAnder = true := by decide
+
 /-- **Wordt de auto uit de garage gestolen, dan kan ook de garage hem bij de dief opeisen**, niet alleen de eigenaar. Niet als de rekening al was betaald, als zij de auto zelf aan de klant meegaf, of als zij hem al terug heeft; en net als een eigenaar niet van wie hem met recht heeft, tenzij het retentierecht tegen dat gebruiksrecht werkt (`art3_295_huurder`). Voor een ander met een retentierecht, zie `art3_295_tweedeGarage`. -/
 theorem art3_295_dief (r : Retentie) (t : Houdtitel) (h : r.magOpschorten = true) (d : Option Dag) : ((∀ a e, t ≠ .retentierecht a e) → r.kanOpeisen (.bijDerde false) t = art5_2_kanOpeisen true t) ∧ r.kanOpeisen (.bijDerde false) .geen = true ∧ r.kanOpeisen (.bijDerde false) (.gebruiksrecht .huur true) = false ∧
     r.kanOpeisen (.bijSchuldenaarOfRechthebbende d) t = false ∧ r.kanOpeisen (.bijDerde true) t = false ∧ Retentie.kanOpeisen { r with wettelijkGeval := false } (.bijDerde false) t = false := by

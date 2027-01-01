@@ -32,6 +32,9 @@ theorem art5_18_grofvuil (o : Object) (h : o.roerendOfDier = true) (los : Bool) 
     art5_4_verkrijgt o (art5_18_verliest o .anders true) (.inbezitneming true false los) = false := by
   simp [art5_4_verkrijgt, art5_18_verliest, h, Bezitsverkrijging.geslaagd]
 
+/-- **Een zaak van niemand krijg je alleen door haar zelf in bezit te nemen** (art. 5:4). Wie haar van een ander geleverd krijgt of haar als erfgenaam aantreft, wordt niet door dit artikel eigenaar. -/
+theorem art5_4_zelfNemen (o : Object) (n b : Bool) (w : Bezitsoverdracht) (p : Bezitspositie) : art5_4_verkrijgt o n (.overdracht b w) = false ∧ art5_4_verkrijgt o n (.algemeneTitel p) = false := by simp [art5_4_verkrijgt]
+
 /-- Een dier dat ontsnapt is (art. 5:19). -/
 @[artikel "5:19" 1, artikel "5:19" 2]
 inductive OntsnaptDier where

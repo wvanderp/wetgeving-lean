@@ -255,6 +255,9 @@ theorem art5_49_heg : let stad := art5_49_kanEisen (.scheidsmuur true false)
     stad (.muur false) (some 200) none none = true ∧ stad .heg none none none = false ∧ stad (.muur false) (some 250) none none = false ∧ stad (.muur false) (some 150) none (some 150) = true ∧ stad (.muur false) (some 200) none (some 150) = false ∧
     art5_49_kanEisen (.scheidsmuur false false) (.muur false) (some 200) none none = false ∧ art5_49_kanEisen (.scheidsmuur true true) (.muur false) (some 200) none none = false := by decide
 
+/-- **Wie alleen mag laten afpalen, kan geen muur of heg eisen**, wat de gemeente ook voorschrijft: art. 5:46 geeft recht op afpalingstekens, en alleen art. 5:49 op een afscheiding. -/
+theorem art5_46_geenMuur (a n : Bool) (w : Afscheiding) (h hr : Option Nat) (wr : Option Afscheiding) : art5_49_kanEisen (.afpaling a n) w h wr hr = false ∧ (Grensvordering.afpaling false n).mogelijk = true := ⟨rfl, rfl⟩
+
 /-- **Staan er al goede grenspalen, dan hoeft de buurman niet mee te betalen aan nieuwe.** Zijn zij vergaan of staan er geen, dan betaalt ieder de helft. -/
 theorem art5_46_zoNodig (k : Nat) (b : Bool) : (Grensvordering.afpaling true false).mogelijk = false ∧ (Grensvordering.afpaling true false).bijdragen k = [] ∧ (Grensvordering.afpaling true true).bijdragen k = gelijkeHelften k ∧
     (Grensvordering.afpaling false b).bijdragen k = gelijkeHelften k := ⟨rfl, rfl, rfl, rfl⟩

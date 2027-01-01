@@ -178,9 +178,10 @@ def Erfpachtopzegging.aanbieding (o : Erfpachtopzegging) (betekeningenOvergelegd
 /-- Een canontermijn die op 1 januari van het jaar betaald had moeten zijn en niet is betaald. -/
 def onbetaaldeCanon (jaar : Nat) : Canontermijn := { jaar, betaling := { opeisbaar := Datum.nr ⟨jaar, 1, 1⟩, oorzaak := { schuld := true }, gronden := [.termijn (Datum.nr ⟨jaar, 1, 1⟩)] } }
 
-/-- **Een jaar niet betalen kost de erfpacht niet, en twee losse jaren ook niet.** Alleen verzuim over twee jaren achter elkaar telt. -/
+/-- **Een jaar niet betalen kost de erfpacht niet, en twee losse jaren ook niet.** Alleen verzuim over twee jaren achter elkaar telt. De canon van 2026 moet op 1 januari zijn betaald: op die dag is er nog geen verzuim, een dag later zijn de twee jaren vol. -/
 theorem art5_87_tweeJaar : let op := Datum.nr ⟨2026, 3, 2⟩
-    verzuimTweeJaren [onbetaaldeCanon 2026] op = false ∧ verzuimTweeJaren [onbetaaldeCanon 2023, onbetaaldeCanon 2026] op = false ∧ verzuimTweeJaren [onbetaaldeCanon 2025, onbetaaldeCanon 2026] op = true := by decide +kernel
+    verzuimTweeJaren [onbetaaldeCanon 2026] op = false ∧ verzuimTweeJaren [onbetaaldeCanon 2023, onbetaaldeCanon 2026] op = false ∧ verzuimTweeJaren [onbetaaldeCanon 2025, onbetaaldeCanon 2026] op = true ∧
+    [1, 2].map (fun dag => verzuimTweeJaren [onbetaaldeCanon 2025, onbetaaldeCanon 2026] (Datum.nr ⟨2026, 1, dag⟩)) = [false, true] := by decide +kernel
 
 /-- **Vergeet de eigenaar de bank, dan is de opzegging nietig.** Opgezegd op 2 maart 2026 wegens twee jaar achterstand tegen 2 april: de betekening aan de hypotheekhouder moet er uiterlijk 10 maart zijn. De bewaarder let daarop. -/
 theorem art5_87_bank : let o : Erfpachtopzegging := { grond := .tekortkoming [onbetaaldeCanon 2025, onbetaaldeCanon 2026] false, op := Datum.nr ⟨2026, 3, 2⟩, tegen := Datum.nr ⟨2026, 4, 2⟩ }

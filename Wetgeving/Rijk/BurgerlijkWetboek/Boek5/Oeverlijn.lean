@@ -26,9 +26,9 @@ structure Waterstand where
 @[artikel "5:34"]
 def Waterstand.landzijde (w : Waterstand) (hoogte : Int) (landplanten : Bool) : Bool := landplanten || decide (w.normaalHoog.getD w.normaal < hoogte)
 
-/-- **Een kwelder die bij vloed onderloopt is toch land, een kaal wad op dezelfde hoogte niet.** -/
+/-- **Een kwelder die bij vloed onderloopt is toch land, een kaal wad op dezelfde hoogte niet.** Kale grond ligt pas aan de landzijde als zij boven de normale hoogwaterstand uitkomt; precies op die hoogte nog niet. -/
 theorem art5_34_kwelder : let getij : Waterstand := { normaal := 0, normaalHoog := some 100 }
-    getij.landzijde 80 true = true ∧ getij.landzijde 80 false = false ∧ Waterstand.landzijde { normaal := 0 } 80 false = true := by decide
+    getij.landzijde 80 true = true ∧ getij.landzijde 80 false = false ∧ Waterstand.landzijde { normaal := 0 } 80 false = true ∧ getij.landzijde 100 false = false ∧ getij.landzijde 101 false = true := by decide
 
 /-! ## De vastlegging (art. 5:30–5:32) -/
 
@@ -246,10 +246,10 @@ theorem art5_33_tijdensGeding (v op i : Dag) (h1 : v ≤ op) (h2 : op < i) : let
     (LatereVerschuiving.vanHetErfAf .eigenaarAanliggendErf true).gevolg g op = .erfdienstbaarheidVorderen ∧ g.vanaf = some i ∧ grensVerplaatst (some g) .natuurlijk op = true := by
   simp [LatereVerschuiving.gevolg, Grensvastlegging.gevolgenVanaf, Grensvastlegging.vanaf, art3_27_inschrijfbaar, grensVerplaatst, Oeververschuiving.verplaatstOp, h1, Nat.not_le.2 h2]
 
-/-- **Komt het erf na de vastlegging onder een openbaar water te staan, dan moet de eigenaar het varen dulden, maar alleen voor zover dat past bij de functies van dat water.** Bij een particuliere plas hoeft hij niets te dulden, en zolang de grens niet vastligt geldt het artikel niet. Akte van 2 maart 2026, ingeschreven op 11 maart. -/
+/-- **Komt het erf na de vastlegging onder een openbaar water te staan, dan moet de eigenaar het varen dulden, maar alleen voor zover dat past bij de functies van dat water.** Bij een particuliere plas hoeft hij niets te dulden, en zolang de grens niet vastligt geldt het artikel niet. Akte van 2 maart 2026, ingeschreven op 11 maart. Werd zij pas op 17 maart ingeschreven, dan is dat te laat (art. 5:31 lid 1), ligt er niets vast en hoeft hij ook dan niets te dulden. -/
 theorem art5_33_overspoeld (b : Bool) : let g := Grensvastlegging.akte (Datum.nr ⟨2026, 3, 2⟩) (Datum.nr ⟨2026, 3, 11⟩); let na := Datum.nr ⟨2026, 4, 1⟩
     (LatereVerschuiving.landinwaarts true true).gevolg g na = .gebruikDulden ∧ (LatereVerschuiving.landinwaarts true false).gevolg g na = .geen ∧ (LatereVerschuiving.landinwaarts false b).gevolg g na = .geen ∧
-    (LatereVerschuiving.landinwaarts true true).gevolg g (Datum.nr ⟨2026, 3, 10⟩) = .geen := by cases b <;> decide +kernel
+    (LatereVerschuiving.landinwaarts true true).gevolg g (Datum.nr ⟨2026, 3, 10⟩) = .geen ∧ (LatereVerschuiving.landinwaarts true true).gevolg (.akte (Datum.nr ⟨2026, 3, 2⟩) (Datum.nr ⟨2026, 3, 17⟩)) na = .geen := by cases b <;> decide +kernel
 
 /-- **De huurder van het oevererf kan geen erfdienstbaarheid vorderen als het water zich terugtrekt, de eigenaar wel**, en ook wie al een erfdienstbaarheid had om bij het water te komen (art. 5:33 lid 2 en 3). Wie het water niet mocht gebruiken, krijgt niets. -/
 theorem art5_33_huurder (w : Watergebruiker) (m : Bool) : let g := Grensvastlegging.akte (Datum.nr ⟨2026, 3, 2⟩) (Datum.nr ⟨2026, 3, 11⟩); let na := Datum.nr ⟨2026, 4, 1⟩

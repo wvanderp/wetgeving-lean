@@ -29,6 +29,9 @@ def Opstalrecht.mogelijk (o : Opstalrecht) : Bool := Recht.opstal.mogelijkOp o.o
 theorem art5_101_huurderschuur : Opstalrecht.mogelijk ⟨voorbeeldPerceel, some .huur, true⟩ = true ∧ Opstalrecht.mogelijk ⟨voorbeeldPerceel, some .bruikleen, true⟩ = false ∧ Opstalrecht.mogelijk ⟨voorbeeldPerceel, none, true⟩ = true ∧
     Opstalrecht.mogelijk ⟨voorbeeldKraam, none, true⟩ = false := by decide
 
+/-- **Ook een erfpachter, vruchtgebruiker, appartementseigenaar of pachter kan een opstalrecht krijgen dat aan zijn eigen recht vastzit** (art. 5:101 lid 2: "een ander zakelijk recht of … een recht van huur of pacht"), niet alleen een huurder. -/
+theorem art5_101_lid2_anderRecht : ([.erfpacht, .vruchtgebruik, .appartementsrecht, .pacht].all fun r => Opstalrecht.mogelijk ⟨voorbeeldPerceel, some r, true⟩) = true := by decide
+
 /-- **Draagt de huurder zijn huur over, dan gaat het opstalrecht op zijn schuur mee; een los verleend opstalrecht blijft bij hem** (art. 3:7 en 3:82). -/
 theorem art5_101_lid2_volgtHuur : let schuur : Opstalrecht := ⟨voorbeeldPerceel, some .huur, true⟩; let los : Opstalrecht := ⟨voorbeeldPerceel, none, true⟩
     schuur.mogelijk = true ∧ art3_82_gaatMee .opstal true schuur.afhankelijkVan = true ∧ art3_82_gaatMee .opstal false schuur.afhankelijkVan = false ∧ art3_82_gaatMee .opstal true los.afhankelijkVan = false := by decide

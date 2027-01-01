@@ -179,8 +179,8 @@ def art5_73_verplaatsen (verminderingVanGenot : Bool) (noodzakelijkeKosten : Nat
 @[artikel "5:74"]
 def art5_74_toegestaan (last : Nat) (alternatieven : List Nat) : Bool := alternatieven.all (last ≤ ·)
 
-/-- **De buurman mag het pad verleggen op zijn kosten, en wie erover loopt moet de minst lastige route nemen**: een zwaardere route mag niet zodra er een lichtere is. -/
-theorem art5_74_lichtere (last ander : Nat) (rest : List Nat) (k : Nat) (h : ander < last) : art5_74_toegestaan last (ander :: rest) = false ∧ art5_73_verplaatsen false k = (true, k) ∧ (art5_73_verplaatsen true k).1 = false := by
+/-- **De buurman mag het pad verleggen op zijn kosten, en wie erover loopt moet de minst lastige route nemen**: een zwaardere route mag niet zodra er een lichtere is. Gaat de ander er door het verleggen op achteruit, dan mag het niet en zijn er ook geen kosten. -/
+theorem art5_74_lichtere (last ander : Nat) (rest : List Nat) (k : Nat) (h : ander < last) : art5_74_toegestaan last (ander :: rest) = false ∧ art5_73_verplaatsen false k = (true, k) ∧ art5_73_verplaatsen true k = (false, 0) := by
   refine ⟨by simp [art5_74_toegestaan, Nat.not_le.2 h], rfl, rfl⟩
 
 /-- Wat er op het dienende erf gebeurt of moet gebeuren (art. 5:75). -/
@@ -294,6 +294,11 @@ def aansprakelijkNaOverdracht (jaren : Nat) (akteJaren : Option Nat) (opeisbaar 
 theorem art5_92_oudeCanon : let schuld := Datum.nr ⟨2022, 6, 1⟩; let koop := Datum.nr ⟨2026, 6, 1⟩
     aansprakelijkNaOverdracht 5 none schuld koop = true ∧ aansprakelijkNaOverdracht 2 none schuld koop = false ∧ aansprakelijkNaOverdracht 2 (some 10) schuld koop = false ∧ aansprakelijkNaOverdracht 5 (some 0) schuld koop = false := by decide +kernel
 
+/-- **Canon van precies vijf jaar voor de koop telt nog mee, een dag ouder niet** (art. 5:92 lid 2); bij een erfdienstbaarheid is dat twee jaar (art. 5:77 lid 2). Wat op de dag van de overdracht zelf opeisbaar wordt, telt ook mee, wat een dag later opeisbaar wordt niet: dat is geen schuld van voor de overgang. -/
+theorem art5_92_grensdagen : let koop := Datum.nr ⟨2026, 6, 1⟩; let canon := aansprakelijkNaOverdracht 5 none; let last := aansprakelijkNaOverdracht 2 none
+    canon (Datum.nr ⟨2021, 6, 1⟩) koop = true ∧ canon (Datum.nr ⟨2021, 5, 31⟩) koop = false ∧ last (Datum.nr ⟨2024, 6, 1⟩) koop = true ∧ last (Datum.nr ⟨2024, 5, 31⟩) koop = false ∧
+    canon koop koop = true ∧ canon (koop + 1) koop = false := by decide +kernel
+
 /-- **Wie in 2026 mede-erfpachter wordt, is de canon van 2015 niet schuldig**: hoofdelijk verbonden is men alleen voor wat tijdens het eigen recht opeisbaar wordt (lid 1), en de aansprakelijkheid na een overdracht gaat maar vijf jaar terug (lid 2). Voor de canon van 2027 staat hij wel in, tenzij zijn recht dan al is geëindigd. -/
 theorem art5_92_tijdensRecht : let dag (j : Nat) := Datum.nr ⟨j, 1, 1⟩; let b : Medegerechtigde := { naam := "B", verkregen := dag 2026 }; let canon (j : Nat) : Medeschuld := { bedrag := 100000, opeisbaar := dag j }
     b.verbondenVoor (canon 2015) = 0 ∧ aansprakelijkNaOverdracht 5 none (dag 2015) b.verkregen = false ∧ aansprakelijkNaOverdracht 5 none (dag 2024) b.verkregen = true ∧ b.verbondenVoor (canon 2026) = 100000 ∧ b.verbondenVoor (canon 2027) = 100000 ∧
@@ -396,6 +401,11 @@ theorem art5_81_voorwaarde (vs : List (String × Bool)) (t : Bool) : let kan := 
     (Wijzigingsbeslissing.toegewezen true vs).mogelijk true kan = true ∧ (Wijzigingsbeslissing.toegewezen false vs).mogelijk true kan = false ∧ (Wijzigingsbeslissing.toegewezen t vs).mogelijk false kan = false ∧ Wijzigingsbeslissing.afgewezen.mogelijk t kan = true ∧
     (Wijzigingsbeslissing.toegewezen true [("vergoeding betaald", false)]).werkt = false ∧ (Wijzigingsbeslissing.toegewezen true [("vergoeding betaald", true)]).werkt = true ∧ (Wijzigingsbeslissing.toegewezen true [("a", true), ("b", false)]).werkt = false ∧ (Wijzigingsbeslissing.toegewezen t).werkt = true ∧ Wijzigingsbeslissing.afgewezen.werkt = false :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **Is een erfdienstbaarheid niet meer te vergen of in strijd met het algemeen belang, dan kan de rechter kiezen: wijzigen of opheffen** (art. 5:78: "wijzigen of opheffen"). Vraagt de eigenaar van het heersende erf om herstel (art. 5:80), dan kan hij alleen wijzigen. -/
+theorem art5_78_rechterKiest (n s m h t : Bool) (d : Dag) (vs : List (String × Bool)) : let kan (w : Wijzigingsgrond) (opheffing : Bool) := (Wijzigingsbeslissing.toegewezen opheffing vs).mogelijk true w.wijzigenEnOpheffen
+    (∀ opheffing, kan (.onvoorzienDienend n) opheffing = true ∧ kan (.algemeenBelang d s) opheffing = true) ∧ kan (.onvoorzienHeersend m h t) false = true ∧ kan (.onvoorzienHeersend m h t) true = false :=
+  ⟨fun o => by cases o <;> exact ⟨rfl, rfl⟩, rfl, rfl⟩
 
 /-- **Kan het pad door een nieuwe weg niet meer worden gebruikt, dan kan de rechter het verleggen, maar alleen naar een plek waar het weer bruikbaar is** (art. 5:80: "zodanig wijzigen dat … wordt hersteld") en als dat van de buurman te vergen is. -/
 theorem art5_80_herstelt (op : Dag) (b : Bool) : (Wijzigingsgrond.onvoorzienHeersend true true true).toewijsbaar .heersend op = true ∧ (Wijzigingsgrond.onvoorzienHeersend true false b).toewijsbaar .heersend op = false ∧ (Wijzigingsgrond.onvoorzienHeersend true b false).toewijsbaar .heersend op = false ∧

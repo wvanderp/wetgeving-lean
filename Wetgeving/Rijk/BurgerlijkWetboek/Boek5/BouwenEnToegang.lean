@@ -47,6 +47,11 @@ theorem art5_50_balkon : Uitzicht.nabuurKanVerzetten { muurTotGrens := 250 } = f
     (∀ m, Uitzicht.nabuurKanVerzetten { muurTotGrens := m, vastEnOndoorzichtig := true } = false) := by
   refine ⟨by decide, by decide, fun m => by simp [Uitzicht.nabuurKanVerzetten, Uitzicht.ongeoorloofd]⟩
 
+/-- **Een raam op precies twee meter mag, een centimeter dichterbij niet** (art. 5:50 lid 1: "binnen twee meter"). Dat geldt ook voor de rand van een balkon. Voor de muur die het uitzicht afsluit, is het net zo: staat die op precies twee meter van het raam, dan helpt zij niet meer (lid 2). -/
+theorem art5_50_tweeMeter : let verzet (u : Uitzicht) := u.nabuurKanVerzetten
+    verzet { muurTotGrens := 200 } = false ∧ verzet { muurTotGrens := 199 } = true ∧ verzet { muurTotGrens := 280, uitstekend := 80 } = false ∧ verzet { muurTotGrens := 279, uitstekend := 80 } = true ∧
+    verzet { muurTotGrens := 100, totMuur := some 199 } = false ∧ verzet { muurTotGrens := 100, totMuur := some 200 } = true := by decide
+
 /-- **Breekt de buurman zijn muur af, dan mag het raam blijven.** Wie het raam daarna pas maakt, is te laat. -/
 theorem art5_50_muurGesloopt (m : Nat) : Uitzicht.nabuurKanVerzetten { muurTotGrens := m, totMuur := some 150 } = false ∧ Uitzicht.nabuurKanVerzetten { muurTotGrens := m, vroegerGeoorloofd := true } = false ∧
     Uitzicht.nabuurKanVerzetten { muurTotGrens := 100 } = true := by
@@ -221,5 +226,9 @@ theorem art5_57_nietOmlaag (v s : Nat) (a b c d : Bool) : v ≤ (noodwegAanpassi
   simp only [noodwegAanpassing]; split
   · exact Nat.le_max_left _ _
   · exact Nat.le_refl _
+
+/-- **Een noodweg wordt niet verlegd omdat iemand dat prettiger vindt** (art. 5:57 lid 4): de omgeving moet zijn veranderd, dat moet het verleggen wenselijk maken, en een onmiddellijk belanghebbende eigenaar moet het vorderen. Ontbreekt een van de drie, dan blijft de weg liggen. -/
+theorem art5_57_verleggen (v s : Nat) (o : Bool) : let verlegd (gewijzigd wenselijk eigenaar : Bool) := (noodwegAanpassing v s o gewijzigd wenselijk eigenaar).2
+    verlegd true true true = true ∧ verlegd false true true = false ∧ verlegd true false true = false ∧ verlegd true true false = false := ⟨rfl, rfl, rfl, rfl⟩
 
 end Wetgeving.BurgerlijkWetboek

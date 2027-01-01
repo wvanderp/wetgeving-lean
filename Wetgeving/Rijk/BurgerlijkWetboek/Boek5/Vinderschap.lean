@@ -192,11 +192,15 @@ theorem art5_5_verkeerdeGemeente (d : Dag) (b : Bool) : let v : Vondst := { aang
 def Vondst.burgemeesterMag (v : Vondst) (op : Dag) (nogTerugTeGeven : Bool) : Bool :=
   v.burgemeesterVanaf.any fun e => decide (e ≤ op) && !v.eigenaarGemeldOp.any fun m => decide (m < e) || (decide (m ≤ op) && nogTerugTeGeven)
 
-/-- **Meldt de eigenaar zich voor het einde van de termijn, dan is de burgemeester zijn bevoegdheid kwijt; meldt hij zich later, dan alleen als de zaak er nog is.** Iets niet-kostbaars, ingeleverd op 12 januari 2026: de termijn eindigt op 12 april. -/
+/-- **Meldt de eigenaar zich voor het einde van de termijn, dan is de burgemeester zijn bevoegdheid kwijt; meldt hij zich later, dan alleen als de zaak er nog is**, ook als dat op de dag zelf is waarop de burgemeester wil verkopen. Iets niet-kostbaars, ingeleverd op 12 januari 2026: de termijn eindigt op 12 april. -/
 theorem art5_6_eigenaarGemeld : let v : Vondst := { nietKostbaar := true, inBewaring := some { op := Datum.nr ⟨2026, 1, 12⟩ } }; let op := Datum.nr ⟨2026, 5, 1⟩
     v.burgemeesterMag (Datum.nr ⟨2026, 4, 11⟩) false = false ∧ v.burgemeesterMag (Datum.nr ⟨2026, 4, 12⟩) false = true ∧ Vondst.burgemeesterMag { v with eigenaarGemeldOp := some (Datum.nr ⟨2026, 4, 11⟩) } op false = false ∧
     Vondst.burgemeesterMag { v with eigenaarGemeldOp := some (Datum.nr ⟨2026, 4, 12⟩) } op false = true ∧ Vondst.burgemeesterMag { v with eigenaarGemeldOp := some (Datum.nr ⟨2026, 4, 12⟩) } op true = false ∧
-    Vondst.burgemeesterMag { v with eigenaarGemeldOp := some (op + 1) } op true = true := by decide +kernel
+    Vondst.burgemeesterMag { v with eigenaarGemeldOp := some op } op true = false ∧ Vondst.burgemeesterMag { v with eigenaarGemeldOp := some (op + 1) } op true = true := by decide +kernel
+
+/-- **Deed de vinder alles goed, dan mag de burgemeester de fiets nooit volgens art. 5:6 verkopen**, hoe lang hij er ook staat: dan geldt lid 1 en wordt de vinder eigenaar. Zonder aangifte mag het na een jaar wel (lid 3). Is er niets in bewaring gegeven, dan valt er voor hem niets te verkopen. -/
+theorem art5_6_nietVanDeBurgemeester : let v : Vondst := { aangifte := some ⟨Datum.nr ⟨2025, 1, 10⟩, .aangewezenAmbtenaar, true⟩, gevorderd := true, inBewaring := some ⟨Datum.nr ⟨2025, 1, 12⟩, true⟩ }; let op := Datum.nr ⟨2030, 1, 1⟩
+    v.burgemeesterMag op false = false ∧ Vondst.burgemeesterMag { v with aangifte := none } op false = true ∧ Vondst.burgemeesterMag { v with aangifte := none, inBewaring := none } op false = false := by decide +kernel
 
 /-- **Na precies een jaar is de fiets van de vinder.** Aangifte op 10 januari 2025: meldt de eigenaar zich op 9 januari 2026, dan houdt hij zijn fiets; op 10 januari is hij te laat. -/
 theorem art5_6_fiets : let v : Vondst := { aangifte := some ⟨Datum.nr ⟨2025, 1, 10⟩, .aangewezenAmbtenaar, true⟩ }
@@ -314,6 +318,9 @@ theorem art5_8_hond (b op : Dag) (k g v : Bool) : art5_8_dier b op k g v true �
   constructor
   · unfold art5_8_dier; split <;> (try split) <;> simp
   · intro h; simp [art5_8_dier, Nat.not_le.2 h]
+
+/-- **Is een hond te duur om te houden, of moet hij om geneeskundige redenen worden afgemaakt, dan hoeft de burgemeester geen twee weken te wachten** (art. 5:8 lid 3, laatste zin). Elk van de twee redenen is op zichzelf genoeg. Zonder zo'n reden kan het vanaf de veertiende dag na de inbewaringneming. -/
+theorem art5_8_lid3_eerder (b : Dag) (o : Bool) : art5_8_dier b (b + 1) true false true o = .verkopen ∧ art5_8_dier b (b + 1) false true false false = .afmaken ∧ art5_8_dier b (b + 13) false false true o = .bewaren ∧ art5_8_dier b (b + 14) false false true o = .verkopen := by simp [art5_8_dier]
 
 /-- Taart en een lekkend vat: de een wordt verkocht, de ander vernietigd; een ring blijft gewoon liggen. -/
 theorem art5_8_taart : art5_8_zaak true false true = .verkopen ∧ art5_8_zaak false true false = .omNietOverdragenOfVernietigen ∧ art5_8_zaak false false true = .bewaren := by decide

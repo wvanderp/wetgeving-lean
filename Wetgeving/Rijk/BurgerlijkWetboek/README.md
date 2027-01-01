@@ -1192,16 +1192,32 @@ De volgende lezingen vonden nog fouten, waarvan een deel door het herstel zelf. 
 
 ### Breekproef op Boek 5
 
-Na de laatste wijzigingen is de proef nog niet geheel herhaald. Voor 5:1 tot en met 5:59 is er na het herstel nog geen gedaan.
+Op 1 januari 2027, na het herstel, met `tools/breek.py --alles` op elk bestand, behalve `Rechten.lean`. Wat de betekenis raakte, heeft daarna een stelling gekregen en is opnieuw geprobeerd.
 
-| Bestand | Geprobeerd | Gemist na nieuwe stellingen | Ongeldig |
-|---|---|---|---|
-| `Appartementsrechten.lean` | 142 | 2 | 10 |
-| `VerenigingVanEigenaars.lean` | 175 | 4 | 4 |
-| `WijzigingEnOpheffing.lean` | 110 | 3 | 0 |
+| Bestand | Geprobeerd | Eerst gemist | Na nieuwe stellingen | Ongeldig |
+|---|---|---|---|---|
+| `Eigendom.lean` | 23 | 2 | 1 | 0 |
+| `RoerendeZaken.lean` | 20 | 2 | 1 | 0 |
+| `Vinderschap.lean` | 97 | 6 | 2 | 0 |
+| `OnroerendeZaken.lean` | 27 | 0 | 0 | 0 |
+| `Oeverlijn.lean` | 49 | 3 | 1 | 0 |
+| `Burenrecht.lean` | 58 | 1 | 0 | 0 |
+| `BouwenEnToegang.lean` | 44 | 6 | 0 | 0 |
+| `Mandeligheid.lean` | 62 | 1 | 1 | 0 |
+| `Erfdienstbaarheden.lean` | 86 | 6 | 1 | 0 |
+| `Erfpacht.lean` | 137 | 5 | 2 | 0 |
+| `Opstal.lean` | 20 | 3 | 1 | 0 |
+| `Appartementsrechten.lean` | 148 | 2 | 2 | 10 |
+| `VerenigingVanEigenaars.lean` | 177 | 4 | 4 | 4 |
+| `WijzigingEnOpheffing.lean` | 111 | 3 | 3 | 0 |
+| **Samen** | **1059** | **44** | **19** | **14** |
 
-- De negen die hier overblijven, veranderen de betekenis niet. Na een volgende ronde zijn de toen gewijzigde regels opnieuw geprobeerd: 50 veranderingen, 1 gemist, een van diezelfde negen.
-- Bij 5:60 tot en met 5:105 zijn alleen de gewijzigde definities geprobeerd, met de stellingen in hetzelfde bestand: 211 veranderingen, 7 gemist. Vier daarvan zijn daarna afgedekt; de andere drie veranderen de uitkomst niet. Na de tweede lezing volgden nog 22 veranderingen, met 1 gemist, een van diezelfde drie.
+Wat overblijft, verandert de uitkomst niet. Dat is een oordeel, geen bewijs:
+
+- Een einddag die er altijd is, of een lijst die nooit leeg is: 5:10 lid 1, 5:11, 5:31 lid 1, 5:87 lid 2, 5:116 lid 4, 5:121 lid 2 en 5:130 lid 2. Ook bij 5:65 en 5:140b lid 2 komt de waarde voor "ontbreekt" nooit in de uitkomst.
+- Een waarde waar de gebruikte regel niet naar kijkt: of een natuurlijke vrucht opeisbaar is (5:17), het aantal schuldenaren bij hoofdelijkheid (5:77 en 5:92) en één van twee voorwaarden uit 2:23b die allebei nodig zijn (5:147 lid 3, twee keer).
+- Een grens die een andere voorwaarde al trekt: gelijke waarde bij 5:14 lid 3, de bovengrens van titel 2 en lid 3 van 2:42 bij 5:124 lid 3, en 5:87 en 5:88 bij opstal, die altijd samen gelden (5:104 lid 2).
+- De dag waarop de canon in het voorbeeld `onbetaaldeCanon` opeisbaar wordt, 1 of 2 januari: de betaaltermijn loopt tot en met 1 januari, dus het verzuim begint hoe dan ook op 2 januari.
 
 ## Boek 6: verbintenissenrecht
 
