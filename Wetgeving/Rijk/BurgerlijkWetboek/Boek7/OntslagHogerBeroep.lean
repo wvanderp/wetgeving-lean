@@ -9,7 +9,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 Wat de rechter in hoger beroep kan doen als de kantonrechter ten onrechte ontbond, vernietigde of tot herstel veroordeelde, of dat ten onrechte weigerde. De regels voor herstel en de bestuurder staan in `OntslagVernietiging.lean`, die voor ontbinding in `ArbeidOntbinding.lean`.
 
 **Lezingen.**
-1. *Het tijdstip van het einde (lid 5 en 6).* Niet voor de dag van de beslissing in beroep, want tot die dag liep de overeenkomst. Bij lid 5 is de rechter niet aan de opzegtermijn van art. 7:671b lid 9 gebonden; alleen "ten aanzien van de toekenning van een vergoeding" gelden die artikelen. Andere lezing: ook een eerdere dag kan.
+1. *Het tijdstip van het einde (lid 5 en 6).* Niet voor de dag van de beslissing in beroep, want tot die dag liep de overeenkomst, en niet na een einde dat al vaststaat, zoals de laatste dag van een tijdelijk contract. Is zij dan al geëindigd, dan valt er niets te bepalen. Bij lid 5 is de rechter niet aan de opzegtermijn van art. 7:671b lid 9 gebonden; alleen "ten aanzien van de toekenning van een vergoeding" gelden die artikelen. Andere lezing: ook een eerdere dag kan.
 2. *Naar welke dag (lid 5).* Of het verzoek "ten onrechte is afgewezen", dus ook of er een redelijke grond was en of een opzegverbod gold, wordt beoordeeld naar de dag van de afwijzing. Ziekte die pas daarna begon, telt niet. Of er nog een overeenkomst is, tot wanneer zij loopt en hoeveel loon er resteert, wordt beoordeeld naar de dag van de beslissing in beroep.
    Andere lezing: het hof beoordeelt alles naar de dag van zijn eigen beslissing.
 3. *De bestuurder (lid 3).* Herstel is uitgesloten waar Boek 2 dat zegt; de billijke vergoeding blijft.
@@ -105,13 +105,13 @@ structure Beroepsuitspraak where
   eindigt : Option Dag := none
   deriving DecidableEq, Repr
 
-/-- **Art. 7:683 lid 3 tot en met 6**: kan de rechter dit bepalen? Lid 3: herstel of een billijke vergoeding, niet allebei; herstel zoals in art. 7:682 lid 6 (lid 4), en niet voor een bestuurder voor wie Boek 2 het verbiedt. Lid 5 en 6: hij "bepaalt" een einde. `geeindigd`: de dag waarop de overeenkomst na de eerdere beslissing eindigde. -/
+/-- **Art. 7:683 lid 3 tot en met 6**: kan de rechter dit bepalen? Lid 3: herstel of een billijke vergoeding, niet allebei; herstel zoals in art. 7:682 lid 6 (lid 4), en niet voor een bestuurder voor wie Boek 2 het verbiedt. Lid 5 en 6: hij "bepaalt" een einde, niet later dan een einde dat al vaststaat; is de overeenkomst op de dag van de beslissing al geëindigd, dan valt er niets te bepalen. `overeenkomst`: zoals zij op die dag is. `geeindigd`: de dag waarop de overeenkomst na de eerdere beslissing eindigde. -/
 @[artikel "7:683" 3, artikel "7:683" 4, artikel "7:683" 5, artikel "7:683" 6]
-def Beroepsuitspraak.mogelijk (u : Beroepsuitspraak) (i : Ontslaginstantie) (o : Beroepsoordeel) (geeindigd : Dag) (bestuurder : Bestuurdersfunctie := .geen) : Bool := (i == .hogerBeroep || i == .naVerwijzing) && match o.lid with
+def Beroepsuitspraak.mogelijk (u : Beroepsuitspraak) (i : Ontslaginstantie) (o : Beroepsoordeel) (geeindigd : Dag) (overeenkomst : Eindegeval) (bestuurder : Bestuurdersfunctie := .geen) : Bool := (i == .hogerBeroep || i == .naVerwijzing) && match o.lid with
   | some 3 => u.eindigt.isNone && match u.herstel with
     | some h => !bestuurder.herstelVerboden && h.voldoet 1 geeindigd && u.billijk == 0
     | none => true
-  | some _ => u.herstel.isNone && u.billijk == 0 && u.eindigt.any (u.beslist ≤ ·)
+  | some _ => u.herstel.isNone && u.billijk == 0 && u.eindigt.any fun d => decide (u.beslist ≤ d) && overeenkomst.vaststaandEinde.all (d ≤ ·)
   | none => u.herstel.isNone && u.billijk == 0 && u.eindigt.isNone
 
 /-- **Elke vergissing van de kantonrechter heeft haar eigen herstel.** Ten onrechte ontslagen: terug in dienst of geld. Ten onrechte in dienst gebleven: alsnog een einde. -/
@@ -119,26 +119,43 @@ theorem art7_683_welkLid (p : Arbeidspartij) : Beroepsoordeel.lid (.ontbinding .
     Beroepsoordeel.lid (.vernietiging true) = some 6 ∧ Beroepsoordeel.lid (.herstel true) = some 6 ∧ Beroepsoordeel.lid (.ontbinding .werknemer true) = none ∧ Beroepsoordeel.juist.lid = none := by cases p <;> decide
 
 /-- **Werd de werknemer ten onrechte ontslagen, dan kan de rechter in hoger beroep de werkgever tot herstel veroordelen of geld toekennen, maar niet allebei.** Zit er tijd tussen het einde en het herstel, dan regelt hij de onderbreking. Een einde bepaalt hij dan niet. Een bestuurder kan alleen geld krijgen. -/
-theorem art7_683_lid3_lid4 (o : Beroepsoordeel) (ho : o.lid = some 3) (e d : Dag) (n : Nat) : let m (h : Option Herstelveroordeling) (b : Nat) (t : Option Dag) (w : Bestuurdersfunctie) := ({ beslist := d, herstel := h, billijk := b, eindigt := t } : Beroepsuitspraak).mogelijk .hogerBeroep o e w
+theorem art7_683_lid3_lid4 (o : Beroepsoordeel) (ho : o.lid = some 3) (e d : Dag) (n : Nat) (g : Eindegeval) : let m (h : Option Herstelveroordeling) (b : Nat) (t : Option Dag) (w : Bestuurdersfunctie) := ({ beslist := d, herstel := h, billijk := b, eindigt := t } : Beroepsuitspraak).mogelijk .hogerBeroep o e g w
     m (some { vanaf := e + 2, voorzieningen := true }) 0 none .geen = true ∧ m (some { vanaf := e + 2 }) 0 none .geen = false ∧ m none n none .geen = true ∧ m (some { vanaf := e + 1 }) 0 none .geen = true ∧ m (some { vanaf := e + 1 }) (n + 1) none .geen = false ∧ m none n (some d) .geen = false ∧
     m (some { vanaf := e + 1 }) 0 none (.vanRechtspersoon .beslotenVennootschap) = false ∧ m none n none (.vanRechtspersoon .beslotenVennootschap) = true := by
   have a : ¬ e + 2 ≤ e + 1 := Nat.not_succ_le_self (e + 1)
   have c : e ≤ e + 2 := Nat.le_add_right e 2
-  have g : Bestuurdersfunctie.geen.herstelVerboden = false := rfl
+  have q : Bestuurdersfunctie.geen.herstelVerboden = false := rfl
   have b : (Bestuurdersfunctie.vanRechtspersoon .beslotenVennootschap).herstelVerboden = true := rfl
-  simp [Beroepsuitspraak.mogelijk, ho, Herstelveroordeling.voldoet, a, c, g, b]
+  simp [Beroepsuitspraak.mogelijk, ho, Herstelveroordeling.voldoet, a, c, q, b]
 
 /-- **De kantonrechter en de Hoge Raad zelf kunnen niets van dit alles; de rechter in hoger beroep en die na verwijzing kunnen hetzelfde.** -/
-theorem art7_683_welkeRechter (u : Beroepsuitspraak) (o : Beroepsoordeel) (e : Dag) (w : Bestuurdersfunctie) : u.mogelijk .eersteAanleg o e w = false ∧ u.mogelijk .cassatie o e w = false ∧ u.mogelijk .naVerwijzing o e w = u.mogelijk .hogerBeroep o e w := ⟨rfl, rfl, rfl⟩
+theorem art7_683_welkeRechter (u : Beroepsuitspraak) (o : Beroepsoordeel) (e : Dag) (g : Eindegeval) (w : Bestuurdersfunctie) : u.mogelijk .eersteAanleg o e g w = false ∧ u.mogelijk .cassatie o e g w = false ∧ u.mogelijk .naVerwijzing o e g w = u.mogelijk .hogerBeroep o e g w := ⟨rfl, rfl, rfl⟩
 
-/-- **Had de werknemer niet terug gemogen of had de rechter moeten ontbinden, dan eindigt de overeenkomst alsnog, maar niet met terugwerkende kracht.** De rechter moet een dag noemen. -/
-theorem art7_683_lid5_lid6 (o : Beroepsoordeel) (ho : o.lid = some 5 ∨ o.lid = some 6) (i : Ontslaginstantie) (e d : Dag) (h : Herstelveroordeling) (n : Nat) : let m (i : Ontslaginstantie) (u : Beroepsuitspraak) := u.mogelijk i o e
+/-- **Had de werknemer niet terug gemogen of had de rechter moeten ontbinden, dan eindigt de overeenkomst alsnog, maar niet met terugwerkende kracht.** De rechter moet een dag noemen. Loopt de overeenkomst niet vanzelf af, dan kan dat elke latere dag zijn. -/
+theorem art7_683_lid5_lid6 (o : Beroepsoordeel) (ho : o.lid = some 5 ∨ o.lid = some 6) (i : Ontslaginstantie) (e d : Dag) (h : Herstelveroordeling) (n : Nat) (g : Eindegeval) (hg : g.vaststaandEinde = none) : let m (i : Ontslaginstantie) (u : Beroepsuitspraak) := u.mogelijk i o e g
     m .hogerBeroep { beslist := d, eindigt := some (d + n) } = true ∧ m .naVerwijzing { beslist := d, eindigt := some d } = true ∧ m .hogerBeroep { beslist := d + 1, eindigt := some d } = false ∧ m .hogerBeroep { beslist := d } = false ∧
     m .hogerBeroep { beslist := d, eindigt := some d, herstel := some h } = false ∧ m .hogerBeroep { beslist := d, eindigt := some d, billijk := n + 1 } = false ∧ (m i { beslist := d, eindigt := some d } = true ↔ i = .hogerBeroep ∨ i = .naVerwijzing) := by
-  rcases ho with ho | ho <;> cases i <;> simp [Beroepsuitspraak.mogelijk, ho]
+  rcases ho with ho | ho <;> cases i <;> simp [Beroepsuitspraak.mogelijk, ho, hg]
+
+/-- **Is de overeenkomst op de dag van het hof al afgelopen, dan valt er niets meer te beëindigen**, ook niet als de werknemer ten onrechte terug mocht komen. Loopt zij nog tot een vaste dag, dan kan het hof die dag of een eerdere kiezen, maar geen latere. -/
+theorem art7_683_lid5_lid6_afgelopen (o : Beroepsoordeel) (ho : o.lid = some 5 ∨ o.lid = some 6) (e d : Dag) (g : Eindegeval) (x : Dag) (hg : g.vaststaandEinde = some x) (u : Beroepsuitspraak) : (x < u.beslist → u.mogelijk .hogerBeroep o e g = false) ∧
+    (d ≤ x → ({ beslist := d, eindigt := some x } : Beroepsuitspraak).mogelijk .hogerBeroep o e g = true ∧ ({ beslist := d, eindigt := some (x + 1) } : Beroepsuitspraak).mogelijk .hogerBeroep o e g = false) := by
+  have k : ¬ x + 1 ≤ x := Nat.not_succ_le_self x
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · cases hu : u.eindigt with
+    | none => rcases ho with ho | ho <;> simp [Beroepsuitspraak.mogelijk, ho, hu]
+    | some y =>
+      have q : ¬ (u.beslist ≤ y ∧ y ≤ x) := fun ⟨a, b⟩ => Nat.lt_irrefl _ (Nat.lt_of_lt_of_le h (Nat.le_trans a b))
+      have q' : (decide (u.beslist ≤ y) && decide (y ≤ x)) = false := by rw [← Bool.decide_and]; exact decide_eq_false q
+      rcases ho with ho | ho <;> simp only [Beroepsuitspraak.mogelijk, ho, hu, hg, Option.any_some, Option.all_some, q', Bool.and_false]
+  · rcases ho with ho | ho <;> simp [Beroepsuitspraak.mogelijk, ho, hg, h, k]
+
+/-- **Een voorbeeld: de werknemer kwam terug in een jaarcontract over 2026 en het hof vindt dat ten onrechte.** Beslist het hof op 1 december 2026, dan kan het tot en met 31 december een dag kiezen; beslist het op 1 januari 2027, dan is het contract al voorbij. -/
+theorem art7_683_lid6_jaarcontract : let m (beslist eindigt : Datum) := ({ beslist := beslist.nr, eindigt := some eindigt.nr } : Beroepsuitspraak).mogelijk .hogerBeroep (.herstel true) 0 voorbeeldJaarcontract
+    m ⟨2026, 12, 1⟩ ⟨2026, 12, 31⟩ = true ∧ m ⟨2026, 12, 1⟩ ⟨2027, 1, 1⟩ = false ∧ m ⟨2027, 1, 1⟩ ⟨2027, 1, 1⟩ = false := by decide +kernel
 
 /-- **Klopte de beslissing van de kantonrechter, dan verandert er in beroep niets**: geen herstel, geen vergoeding en geen ander einde. Ook op een ontbinding die de werknemer zelf vroeg, komt de rechter zo niet terug (lid 2). -/
-theorem art7_683_geenLid (o : Beroepsoordeel) (ho : o.lid = none) (e d : Dag) (h : Herstelveroordeling) (n : Nat) : let m (u : Beroepsuitspraak) := u.mogelijk .hogerBeroep o e
+theorem art7_683_geenLid (o : Beroepsoordeel) (ho : o.lid = none) (e d : Dag) (h : Herstelveroordeling) (n : Nat) (g : Eindegeval) : let m (u : Beroepsuitspraak) := u.mogelijk .hogerBeroep o e g
     m { beslist := d } = true ∧ m { beslist := d, herstel := some h } = false ∧ m { beslist := d, billijk := n + 1 } = false ∧ m { beslist := d, eindigt := some d } = false := by simp [Beroepsuitspraak.mogelijk, ho]
 
 /-- Art. 7:671b lid 8, 9 onder c en 10: zijn de vergoedingen van deze uitspraak toegestaan, los van de dag van het einde? -/
@@ -165,21 +182,23 @@ def Ontbindingszaak.opDagBeroep (z : Ontbindingszaak) (beslist : Dag) : Ontbindi
 /-- Art. 7:683 lid 5: kan de rechter in beroep op dag `beslist` zo ontbinden, als de kantonrechter het verzoek van de werkgever ten onrechte afwees? Of dat zo is, wordt beoordeeld naar de dag van de eerdere beslissing (lezing 2). De dag van het einde kiest hij zelf, maar er moet dan nog een overeenkomst zijn (`Ontbindingszaak.looptNog`) en niet na een einde van rechtswege. -/
 @[artikel "7:683" 5]
 def Werkgeversontbinding.inBeroep (v : Werkgeversontbinding) (beslist : Dag) (u : Ontbindingsuitspraak) : Bool :=
-  v.inwilligbaar && ({ beslist := beslist, eindigt := some u.eindigt } : Beroepsuitspraak).mogelijk .hogerBeroep (.ontbinding .werkgever false) beslist &&
+  v.inwilligbaar && ({ beslist := beslist, eindigt := some u.eindigt } : Beroepsuitspraak).mogelijk .hogerBeroep (.ontbinding .werkgever false) beslist (v.zaak.opzegging.duur.geval beslist) &&
     (v.zaak.opDagBeroep beslist).eindeMogelijk u.eindigt && { v with zaak := v.zaak.opDagBeroep beslist }.vergoedingenMogelijk u
 
 /-- Art. 7:683 lid 5: hetzelfde bij een verzoek van de werknemer. -/
 @[artikel "7:683" 5]
 def Werknemersontbinding.inBeroep (v : Werknemersontbinding) (beslist : Dag) (u : Ontbindingsuitspraak) : Bool :=
-  v.moetSnelEindigen && ({ beslist := beslist, eindigt := some u.eindigt } : Beroepsuitspraak).mogelijk .hogerBeroep (.ontbinding .werknemer false) beslist &&
+  v.moetSnelEindigen && ({ beslist := beslist, eindigt := some u.eindigt } : Beroepsuitspraak).mogelijk .hogerBeroep (.ontbinding .werknemer false) beslist (v.zaak.opzegging.duur.geval beslist) &&
     (v.zaak.opDagBeroep beslist).eindeMogelijk u.eindigt && { v with zaak := v.zaak.opDagBeroep beslist }.vergoedingenMogelijk u
 
 /-- **Het hof hoeft geen opzegtermijn te rekenen**: loopt het contract nog en loopt het niet vanzelf af, dan kan het hof de dag van zijn beslissing kiezen of elke latere dag, en nooit een eerdere. Dat geldt voor beide verzoeken. -/
 theorem art7_683_lid5_elkeDag (v : Werkgeversontbinding) (w : Werknemersontbinding) (b n : Nat) (u : Ontbindingsuitspraak) (hv : v.inwilligbaar = true) (hw : w.moetSnelEindigen = true) (lv : (v.zaak.opDagBeroep b).looptNog = true) (lw : (w.zaak.opDagBeroep b).looptNog = true)
     (ev : (v.zaak.opDagBeroep b).uiterlijkEinde = none) (ew : (w.zaak.opDagBeroep b).uiterlijkEinde = none) : v.inBeroep b { eindigt := b + n } = true ∧ w.inBeroep b { eindigt := b + n } = true ∧ (u.eindigt < b → v.inBeroep b u = false ∧ w.inBeroep b u = false) := by
+  have gv : (v.zaak.opzegging.duur.geval b).vaststaandEinde = none := ev
+  have gw : (w.zaak.opzegging.duur.geval b).vaststaandEinde = none := ew
   refine ⟨?_, ?_, fun h => ?_⟩
-  · simp [Werkgeversontbinding.inBeroep, Werkgeversontbinding.vergoedingenMogelijk, Beroepsuitspraak.mogelijk, Beroepsoordeel.lid, Ontbindingszaak.eindeMogelijk, Ontbindingszaak.billijkMogelijk, art7_671b_lid8_mogelijk, hv, lv, ev, show (v.zaak.opDagBeroep b).dagtekening = b from rfl]
-  · simp [Werknemersontbinding.inBeroep, Werknemersontbinding.vergoedingenMogelijk, Beroepsuitspraak.mogelijk, Beroepsoordeel.lid, Ontbindingszaak.eindeMogelijk, Ontbindingszaak.billijkMogelijk, hw, lw, ew, show (w.zaak.opDagBeroep b).dagtekening = b from rfl]
+  · simp [Werkgeversontbinding.inBeroep, Werkgeversontbinding.vergoedingenMogelijk, Beroepsuitspraak.mogelijk, Beroepsoordeel.lid, Ontbindingszaak.eindeMogelijk, Ontbindingszaak.billijkMogelijk, art7_671b_lid8_mogelijk, hv, lv, ev, gv, show (v.zaak.opDagBeroep b).dagtekening = b from rfl]
+  · simp [Werknemersontbinding.inBeroep, Werknemersontbinding.vergoedingenMogelijk, Beroepsuitspraak.mogelijk, Beroepsoordeel.lid, Ontbindingszaak.eindeMogelijk, Ontbindingszaak.billijkMogelijk, hw, lw, ew, gw, show (w.zaak.opDagBeroep b).dagtekening = b from rfl]
   · have k : ¬ b ≤ u.eindigt := Nat.not_le.2 h
     simp [Werkgeversontbinding.inBeroep, Werknemersontbinding.inBeroep, Beroepsuitspraak.mogelijk, Beroepsoordeel.lid, k]
 

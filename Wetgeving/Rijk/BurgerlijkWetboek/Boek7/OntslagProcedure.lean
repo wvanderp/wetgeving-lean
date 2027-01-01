@@ -20,14 +20,16 @@ Art. 7:685 is vervallen.
 2. *Algemene termijnenwet (lid 4).* Zij geldt: het zijn termijnen in een wet van ten hoogste drie maanden. Eindigt de termijn op een zaterdag, zondag of feestdag, dan loopt hij door tot de volgende werkdag.
 3. *Ten laatste (lid 4 onder c).* De 26 weken verstrijken op hun laatste dag. Daarna komen nog twee maanden; ook die verlengt de Algemene termijnenwet.
 4. *De dag van weigering (lid 4 onder d)* is de dagtekening van de beslissing.
-5. *Rente (lid 1).* De dag waarop de overeenkomst is geëindigd, is haar laatste dag. "een maand na" die dag is de eerste dag na een hele maand, zoals bij art. 7:668 lid 3. Over de billijke vergoeding zegt lid 1 niets; daarvoor geldt art. 6:119 zelf.
+5. *Rente (lid 1).* De dag waarop de overeenkomst is geëindigd, is haar laatste dag. "een maand na" die dag is de eerste dag na een hele maand, zoals bij art. 7:668 lid 3: na een einde op 15 juni 2026 loopt de rente vanaf 16 juli. Andere lezing: vanaf dezelfde datum een maand later, dus vanaf 15 juli. Over de billijke vergoeding zegt lid 1 niets; daarvoor geldt art. 6:119 zelf.
    Betaalt de werkgever in termijnen (art. 7:673c lid 2), dan loopt de rente toch over het hele bedrag dat nog niet is betaald, met de verhoging: lid 1 noemt art. 7:673c uitdrukkelijk en kent één begindag voor "het bedrag van de transitievergoeding". Andere lezing: alleen over de termijnen waarvan de dag is gekomen (`Transitieschuld.openstaand`), want wat nog niet hoeft te worden betaald, is niet te laat.
 6. *De vierde week (lid 5).* Een week loopt van maandag tot en met zondag. De Algemene termijnenwet verlengt dit niet, want de wet noemt een week en geen termijn. Andere lezing: de maandag erna is nog op tijd.
 7. *Een vergoeding (lid 6 en 7).* Alleen de vergoedingen van art. 7:671b en 7:671c. De transitievergoeding volgt uit de wet en wordt niet aan de ontbinding "verbonden". Hoeft de rechter niets mee te delen, dan kan de verzoeker zijn verzoek nog intrekken tot de beschikking (art. 283 Rv). Moet hij dat wel, dan kan het tot het einde van de gestelde termijn. Andere lezing: ook daarna nog, tot de beschikking.
 8. *Art. 3:55 (lid 8).* Bevestigen en een termijn om te kiezen hebben bij art. 7:677 en 7:681 geen gevolg. De werknemer verliest zijn recht dus niet door te laten blijken dat hij in het ontslag berust; alleen de tijd telt.
-9. *De bestuurder van een nv of bv (lid 9).* Art. 2:131 en 2:241 gaan als bijzondere regel voor: zijn zaak hoort bij de rechtbank van de woonplaats van de vennootschap, en bij geen andere. Lid 9 zegt dat niet. De vervaltermijnen van lid 4 gelden ook voor hem, al noemt dat lid alleen de kantonrechter.
+9. *De bestuurder van een nv of bv (lid 9).* Art. 2:131 en 2:241 gaan als bijzondere regel voor: zijn zaak hoort bij de rechtbank van de woonplaats van de vennootschap, en bij geen andere. Lid 9 zegt dat niet. Boek 2 noemt "alle rechtsvorderingen betreffende de overeenkomst" en apart de verzoeken van art. 7:671b en 7:671c. Een verzoek van de bestuurder op grond van art. 7:681 of 7:682 rekenen wij tot die rechtsvorderingen; anders zou de rechtbank over zijn ontbinding gaan en de kantonrechter over zijn opzegging. Vraagt hij alleen geld, dan telt het bedrag; vernietiging en herstel hebben geen bepaald bedrag.
+   Andere lezing: omdat Boek 2 van de verzoeken er maar twee noemt, blijft voor de andere de kantonrechter van lid 9 bevoegd. De vervaltermijnen van lid 4 gelden ook voor hem, al noemt dat lid alleen de kantonrechter.
 
 10. *De uitspraak (`Ontslagzaak`).* Een uitspraak die de wet niet kent, zoals vernietiging én een billijke vergoeding, telt niet mee. De opzegging kan op grond van art. 7:681 en van art. 7:677 lid 4 worden vernietigd; voor beide geldt lid 4 onder a.
+11. *Splitsen (lid 10).* De tekst spreekt van "het verzoek" en "de … vorderingen": afsplitsen kan alleen een vordering van lid 3, en het verzoek komt in één zaak. Andere lezing: twee verzoeken op grond van deze afdeling kunnen ook van elkaar worden gesplitst.
 
 **Invoer.** Of de eis met de ontslagzaak verband houdt, en wat de rechter van splitsen vindt. Welk artikel van het Wetboek van Burgerlijke Rechtsvordering de rechter aanwijst, en het bijkomende griffierecht: die artikelen staan nog niet in Lean.
 -/
@@ -61,11 +63,36 @@ def Transitieschuld.rentedragend (s : Transitieschuld) (op : Dag) : Bedragbreuk 
 
 /-- **Wie te vroeg of onterecht opzegt, betaalt vanaf de laatste dag rente; bij de transitievergoeding heeft de werkgever een maand de tijd.** Bij een verzonnen voet van 4% kost een jaar wachten met € 35.700 (art. 7:677 lid 4) € 1.428, en met € 12.000 transitievergoeding € 480, maar dat jaar begint pas op 1 augustus. -/
 theorem art7_686a_lid1 : let juni := Datum.nr ⟨2026, 6, 30⟩; let v := Ontslagrente.vanaf; let r (s : Ontslagrente) := s.rente (fun _ => 400)
-    v .opzegvergoeding juni = juni ∧ v .transitievergoeding juni = Datum.nr ⟨2026, 8, 1⟩ ∧ v .transitievergoeding (Datum.nr ⟨2026, 1, 31⟩) = Datum.nr ⟨2026, 3, 1⟩ ∧ v .transitievergoeding (Datum.nr ⟨2026, 6, 15⟩) = Datum.nr ⟨2026, 7, 16⟩ ∧
+    v .opzegvergoeding juni = juni ∧ v .transitievergoeding juni = Datum.nr ⟨2026, 8, 1⟩ ∧ v .transitievergoeding (Datum.nr ⟨2026, 1, 31⟩) = Datum.nr ⟨2026, 3, 1⟩ ∧ v .transitievergoeding (Datum.nr ⟨2026, 6, 15⟩) = Datum.nr ⟨2026, 7, 16⟩ ∧ Kalender.maandenLater (Datum.nr ⟨2026, 6, 15⟩) 1 = Datum.nr ⟨2026, 7, 15⟩ ∧
     r .opzegvergoeding (((voorbeeldStaandeVoet .werkgever (voorbeeldTijdcontract ⟨2026, 12, 31⟩ []) false).vergoedingLid4 none).getD 0 / loonnoemer) (Datum.nr ⟨2026, 1, 15⟩) (Datum.nr ⟨2027, 1, 15⟩) = 142800 ∧
     r .transitievergoeding 1200000 juni (Datum.nr ⟨2027, 8, 1⟩) = 48000 ∧ r .transitievergoeding 1200000 juni (Datum.nr ⟨2026, 8, 1⟩) = 0 ∧ 0 < r .transitievergoeding 1200000 juni (Datum.nr ⟨2026, 8, 2⟩) := by decide +kernel
 
-/-- **Betaalt de werkgever de transitievergoeding binnen een maand, dan is er nooit rente.** Na een deelbetaling loopt zij over de rest, en na een faillissement over niets. -/
+/-- Wat tot en met een latere dag is betaald, is nooit minder. -/
+theorem betaaldTotEnMet_stijgt (l : List (Dag × Nat)) (a b : Dag) (h : a ≤ b) : ((l.filter (·.1 ≤ a)).map (·.2)).sum ≤ ((l.filter (·.1 ≤ b)).map (·.2)).sum := by
+  induction l with
+  | nil => exact Nat.le_refl _
+  | cons x l ih =>
+    by_cases ha : x.1 ≤ a
+    · have hb : x.1 ≤ b := Nat.le_trans ha h
+      simpa [List.filter_cons, ha, hb] using ih
+    · by_cases hb : x.1 ≤ b
+      · simp only [List.filter_cons, ha, hb, decide_true, decide_false, ite_true, Bool.false_eq_true, ite_false, List.map_cons, List.sum_cons]
+        exact Nat.le_trans ih (Nat.le_add_left ..)
+      · simpa [List.filter_cons, ha, hb] using ih
+
+/-- **Betaalt de werkgever de hele transitievergoeding binnen een maand, dan is er nooit rente**, op geen enkele dag en bij geen enkel bedrag. Betalen kan tot en met de dag voordat de rente gaat lopen. -/
+theorem art7_686a_lid1_opTijdBetaald (s : Transitieschuld) (laatste op : Dag) (hl : laatste + 1 = Ontslagrente.transitievergoeding.vanaf s.einde) (h : s.totaal.1 ≤ ((s.betalingen.filter (·.1 ≤ laatste)).map (·.2)).sum * s.totaal.2) : (s.rentedragend op).1 = 0 := by
+  unfold Transitieschuld.rentedragend
+  split
+  · rfl
+  · rename_i k
+    have n : ¬ op < Ontslagrente.transitievergoeding.vanaf s.einde := fun q => k (by simp [q])
+    have o : laatste ≤ op := by rw [← hl] at n; exact Nat.le_trans (Nat.le_succ _) (Nat.not_lt.1 n)
+    have m := Nat.mul_le_mul_right s.totaal.2 (betaaldTotEnMet_stijgt s.betalingen laatste op o)
+    have z := Nat.sub_eq_zero_of_le (Nat.le_trans h m)
+    simp only [Bedragbreuk.zonder, Bedragbreuk.vereenvoudigd, Nat.mul_one, z, Nat.zero_div]
+
+/-- **Over de transitievergoeding loopt rente vanaf een maand na het einde, over wat dan nog niet is betaald.** Een voorbeeld met € 12.000: wie op 31 juli alles betaalt, betaalt geen rente. Na een deelbetaling loopt zij over de rest, en na een faillissement over niets. -/
 theorem art7_686a_lid1_transitie : let s := voorbeeldTransitieschuld; let b (s : Transitieschuld) (d : Datum) := s.rentedragend d.nr; let juli := Datum.nr ⟨2026, 7, 31⟩
     b s ⟨2026, 7, 31⟩ = (0, 1) ∧ b s ⟨2026, 8, 1⟩ = (1200000, 1) ∧ b { s with betalingen := [(juli, 1200000)] } ⟨2026, 8, 1⟩ = (0, 1) ∧ b { s with betalingen := [(juli, 500000)] } ⟨2026, 8, 1⟩ = (700000, 1) ∧
     b { s with insolventie := [{ soort := .faillissement, van := juli }] } ⟨2026, 8, 1⟩ = (0, 1) := by decide +kernel
@@ -121,19 +148,20 @@ structure Ontslagsplitsing where
 
 vereist WetGriffierechtenBurgerlijkeZaken art "8" voor Ontslagsplitsing omdat "art. 7:686a lid 10: het bijkomende griffierecht als een zaak naar een andere kamer gaat"
 
-/-- Art. 7:686a lid 10: kan de rechter zo splitsen, en staat in zijn beslissing wat erin moet? "in twee of meer zaken", en alleen als er naast het verzoek vorderingen als bedoeld in lid 3 zijn ingediend. Een vordering die met de ontslagzaak geen verband houdt, hoort niet in het verzoekschrift en dus ook niet in een splitsing. -/
+/-- Art. 7:686a lid 10: kan de rechter zo splitsen, en staat in zijn beslissing wat erin moet? "in twee of meer zaken": elke zaak heeft een eis. "het verzoek" op grond van deze afdeling blijft bij elkaar in één zaak; de andere zaken bestaan uit vorderingen als bedoeld in lid 3. Een vordering die met de ontslagzaak geen verband houdt, hoort niet in het verzoekschrift en dus ook niet in een splitsing. -/
 @[artikel "7:686a" 10]
 def Ontslagsplitsing.juist (s : Ontslagsplitsing) : Bool :=
-  s.nietSamen && decide (2 ≤ (s.zaken.filter (!·.isEmpty)).length) && s.zaken.flatten.contains .opAfdeling9 && s.zaken.flatten.contains .verbandHoudend && !s.zaken.flatten.contains .los && s.bijkomend.all fun b => s.vermeld.any (·.1 == b)
+  s.nietSamen && s.zaken.all (!·.isEmpty) && decide (2 ≤ s.zaken.length) && (s.zaken.filter (·.contains .opAfdeling9)).length == 1 && !s.zaken.flatten.contains .los && s.bijkomend.all fun b => s.vermeld.any (·.1 == b)
 
 /-- Art. 7:686a lid 10, laatste zin: elke nieuwe zaak gaat verder "in de stand waarin zij zich bevinden op het moment van de splitsing". -/
 @[artikel "7:686a" 10]
 def Ontslagsplitsing.voortgezet {α : Type} (s : Ontslagsplitsing) (stand : α) : List (List Ontslageis × α) := s.zaken.map (·, stand)
 
-/-- **De rechter kan een loonvordering van de ontslagzaak afsplitsen, maar hij moet zeggen wat dat kost.** Is er alleen een verzoek op grond van deze afdeling, of vindt hij dat alles samen kan, dan kan hij niet splitsen. Niemand hoeft opnieuw te beginnen. -/
+/-- **De rechter kan een loonvordering van de ontslagzaak afsplitsen, maar hij moet zeggen wat dat kost.** Is er alleen een verzoek op grond van deze afdeling, of vindt hij dat alles samen kan, dan kan hij niet splitsen. Het verzoek zelf kan niet in twee zaken terechtkomen, maar een van de vorderingen mag er wel bij blijven. Niemand hoeft opnieuw te beginnen. -/
 theorem art7_686a_lid10 {α : Type} (x : α) (d : Dag) : let s : Ontslagsplitsing := { zaken := [[.opAfdeling9], [.verbandHoudend]] }
     s.juist = true ∧ { s with nietSamen := false }.juist = false ∧ { s with zaken := [[.opAfdeling9, .verbandHoudend]] }.juist = false ∧ { s with zaken := [[.opAfdeling9, .verbandHoudend], []] }.juist = false ∧ { s with zaken := [[.opAfdeling9], [.opAfdeling9]] }.juist = false ∧ { s with zaken := [[.verbandHoudend], [.verbandHoudend]] }.juist = false ∧ { s with zaken := [[.opAfdeling9], [.verbandHoudend], [.los]] }.juist = false ∧
-    { s with bijkomend := some 9000 }.juist = false ∧ { s with bijkomend := some 9000, vermeld := some (9000, d) }.juist = true ∧ { s with bijkomend := some 9000, vermeld := some (100, d) }.juist = false ∧ (s.voortgezet x).map (·.2) = [x, x] := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    { s with zaken := [[.opAfdeling9, .verbandHoudend], [.opAfdeling9]] }.juist = false ∧ { s with zaken := [[.opAfdeling9], [.verbandHoudend], []] }.juist = false ∧ { s with zaken := [[.opAfdeling9, .verbandHoudend], [.verbandHoudend]] }.juist = true ∧
+    { s with bijkomend := some 9000 }.juist = false ∧ { s with bijkomend := some 9000, vermeld := some (9000, d) }.juist = true ∧ { s with bijkomend := some 9000, vermeld := some (100, d) }.juist = false ∧ (s.voortgezet x).map (·.2) = [x, x] := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ## Tot wanneer (art. 7:686a lid 4) -/
 
@@ -263,15 +291,20 @@ structure Arbeidstekortkoming where
   tekort : Tekortkoming
   /-- Zij is zwaar genoeg voor ontbinding (art. 6:265 lid 1, oordeel). -/
   gerechtvaardigd : Bool := true
+  /-- De schade die de ander lijdt. Schoot de werkgever tekort, dan telt alleen `volgensGewoneRegels`; de rest is voor art. 7:661. -/
+  schade : Werknemersschade := { volgensGewoneRegels := 0 }
   deriving DecidableEq, Repr
 
 /-- Art. 7:686, eerste zin, met 6:265: kan deze partij op dag `d` ontbinding wegens de tekortkoming vragen? Afdeling 9 sluit dat "voor geen van beide partijen" uit: redelijke gronden, opzegverboden en toestemming spelen geen rol. -/
 @[artikel "7:686", artikel "6:265" 1]
 def Arbeidstekortkoming.ontbindingMogelijk (z : Arbeidstekortkoming) (door : Arbeidspartij) (d : Dag) : Bool := door == z.van.wederpartij && z.tekort.magOntbinden d z.gerechtvaardigd
 
-/-- Art. 7:686, eerste zin, met 6:74: heeft deze partij op dag `d` recht op schadevergoeding wegens de tekortkoming? Ook dat sluit afdeling 9 niet uit. -/
-@[artikel "7:686", artikel "6:74" 1]
-def Arbeidstekortkoming.schadevergoedingMogelijk (z : Arbeidstekortkoming) (door : Arbeidspartij) (d : Dag) : Bool := door == z.van.wederpartij && z.tekort.heeftSchadevordering d
+/-- Art. 7:686, eerste zin, met 6:74 en 7:661: hoeveel schadevergoeding, in centen, kan deze partij op dag `d` wegens de tekortkoming vragen? Afdeling 9 sluit die niet uit, maar art. 7:661 beschermt de werknemer: bij de uitvoering van het werk betaalt hij alleen bij opzet of bewuste roekeloosheid, tenzij uit de omstandigheden iets anders volgt. -/
+@[artikel "7:686", artikel "6:74" 1, artikel "7:661" 1]
+def Arbeidstekortkoming.schadevergoeding (z : Arbeidstekortkoming) (door : Arbeidspartij) (d : Dag) : Nat :=
+  if door == z.van.wederpartij && z.tekort.heeftSchadevordering d then (match z.van with
+    | .werknemer => z.schade.teVergoeden
+    | .werkgever => z.schade.volgensGewoneRegels) else 0
 
 /-- Art. 7:686, tweede zin: de dag waarop deze partij de arbeidsovereenkomst op deze wijze heeft ontbonden wegens een tekortkoming; `none`: zij is niet ontbonden. "slechts door de rechter", dus anders dan in art. 6:267 werkt een verklaring niet. -/
 @[artikel "7:686", artikel "6:267" 1]
@@ -279,14 +312,18 @@ def Arbeidstekortkoming.ontbondenOp (z : Arbeidstekortkoming) (door : Arbeidspar
   | .uitspraak d => if z.ontbindingMogelijk door d then (Ontbindingswijze.uitspraak d).op else none
   | .verklaring .. | .elektronisch .. => none
 
-/-- **Wie de arbeidsovereenkomst niet nakomt, loopt het risico van ontbinding en schadevergoeding, of hij nu werkgever of werknemer is.** De ander kan die vragen, hij zelf niet. Schadevergoeding vraagt schuld of een andere reden voor toerekening, ontbinding niet. Het ontslagrecht staat er niet aan in de weg: ook als de werkgever geen redelijke grond heeft voor ontbinding op grond van art. 7:671b, blijft deze weg open, en art. 7:686a lid 4 noemt er geen termijn voor. -/
-theorem art7_686_beidePartijen (p : Arbeidspartij) (d : Nat) (v : Vervaldagen) : let z (schuld : Bool) : Arbeidstekortkoming := { van := p, tekort := { opeisbaar := d, onmogelijk := some { sinds := d, oorzaak := { schuld := schuld } } } }
-    (z true).ontbindingMogelijk p.wederpartij d = true ∧ (z true).schadevergoedingMogelijk p.wederpartij d = true ∧ (z true).ontbindingMogelijk p d = false ∧ (z true).schadevergoedingMogelijk p d = false ∧ (z false).ontbindingMogelijk p.wederpartij d = true ∧ (z false).schadevergoedingMogelijk p.wederpartij d = false ∧
+/-- **Wie de arbeidsovereenkomst niet nakomt, loopt het risico van ontbinding en schadevergoeding, of hij nu werkgever of werknemer is.** De ander kan die vragen, hij zelf niet. Schadevergoeding vraagt schuld of een andere reden voor toerekening, ontbinding niet. De werkgever betaalt dan de hele schade, de werknemer alleen bij opzet of bewuste roekeloosheid (art. 7:661), of wat uit de omstandigheden volgt; schade buiten het werk betaalt hij gewoon. Het ontslagrecht staat er niet aan in de weg: ook als de werkgever geen redelijke grond heeft voor ontbinding op grond van art. 7:671b, blijft deze weg open, en art. 7:686a lid 4 noemt er geen termijn voor. -/
+theorem art7_686_beidePartijen (p : Arbeidspartij) (d n a : Nat) (ha : a ≤ n) (v : Vervaldagen) : let s : Werknemersschade := { volgensGewoneRegels := n }; let z (schuld : Bool) : Arbeidstekortkoming := { van := p, schade := s, tekort := { opeisbaar := d, onmogelijk := some { sinds := d, oorzaak := { schuld := schuld } } } }
+    (z true).ontbindingMogelijk p.wederpartij d = true ∧ (z true).schadevergoeding p.wederpartij d = (if p = .werkgever then n else 0) ∧ (z true).ontbindingMogelijk p d = false ∧ (z true).schadevergoeding p d = 0 ∧ (z false).ontbindingMogelijk p.wederpartij d = true ∧ (z false).schadevergoeding p.wederpartij d = 0 ∧
+    { z true with schade := { s with fout := .opzet } }.schadevergoeding p.wederpartij d = n ∧ { z true with schade := { s with fout := .bewustRoekeloos } }.schadevergoeding p.wederpartij d = n ∧ { z true with schade := { s with bijUitvoering := false } }.schadevergoeding p.wederpartij d = n ∧
+    { z true with schade := { s with andersUitOmstandigheden := some a } }.schadevergoeding p.wederpartij d = (if p = .werkgever then n else a) ∧
     { z true with gerechtvaardigd := false }.ontbindingMogelijk p.wederpartij d = false ∧ (voorbeeldOntbinding (.verwijtbaar true false)).inwilligbaar = false ∧ Ontslaggrondslag.art686.opTijd v d = true := by
-  have w : (p.wederpartij == p.wederpartij) = true ∧ (p == p.wederpartij) = false := by cases p <;> decide
   have h : (voorbeeldOntbinding (.verwijtbaar true false)).inwilligbaar = false := by decide +kernel
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, h, rfl⟩ <;>
-    simp [Arbeidstekortkoming.ontbindingMogelijk, Arbeidstekortkoming.schadevergoedingMogelijk, w, Tekortkoming.magOntbinden, Tekortkoming.openstaand, Option.filter, Tekortkoming.heeftSchadevordering, Tekortkoming.schadeplichtig, Tekortkoming.onmogelijkheidToegerekend, Oorzaak.toerekenbaar, Tekortkoming.verzuimLoopt, Tekortkoming.zonderLevering, Tekortkoming.vertragingsdagen, Tekortkoming.inVerzuim, Tekortkoming.isOnmogelijk]
+  have m : min n a = a := Nat.min_eq_right ha
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, h, rfl⟩ <;> cases p <;>
+    simp [Arbeidspartij.wederpartij, Arbeidstekortkoming.ontbindingMogelijk, Arbeidstekortkoming.schadevergoeding, Tekortkoming.magOntbinden, Tekortkoming.openstaand, Option.filter, Tekortkoming.heeftSchadevordering, Tekortkoming.schadeplichtig, Tekortkoming.onmogelijkheidToegerekend, Oorzaak.toerekenbaar, Tekortkoming.verzuimLoopt, Tekortkoming.zonderLevering, Tekortkoming.vertragingsdagen, Tekortkoming.inVerzuim, Tekortkoming.isOnmogelijk,
+      Werknemersschade.teVergoeden, Werknemersschade.onderLid1, Werknemersschade.beidenAansprakelijk, Werknemersfout.bevrijdt, art6_170_lid3_deelOndergeschikte, m,
+      show (Arbeidspartij.werkgever == .werknemer) = false from rfl, show (Arbeidspartij.werknemer == .werkgever) = false from rfl]
 
 /-- **Een arbeidsovereenkomst ontbind je niet met een brief.** Bij elke andere overeenkomst kan dat wel (art. 6:267). De rechter kan haar ontbinden als de tekortkoming zwaar genoeg is. -/
 theorem art7_686_alleenRechter (p : Arbeidspartij) (d : Dag) : let z : Arbeidstekortkoming := { van := p, tekort := { opeisbaar := d, onmogelijk := some { sinds := d } } }; let brief : Ontbindingswijze := .verklaring .schriftelijk ⟨some d, d, false, none⟩; let w := p.wederpartij
@@ -404,17 +441,40 @@ structure Ontslagrechter where
   volgens : Nat
   deriving DecidableEq, Repr
 
+/-- Een zaak tussen een nv of bv en haar bestuurder over zijn arbeidsovereenkomst. -/
+@[artikel "7:686a" 9, artikel "2:131", artikel "2:241"]
+inductive Bestuurdersontslagzaak where
+  /-- Een verzoek op grond van art. 7:671b of 7:671c. -/
+  | ontbinding
+  /-- Een verzoek op grond van art. 7:681 of 7:682; `bedrag`: de gevraagde billijke vergoeding, in centen. -/
+  | naOpzegging (verzoek : Ontslagverzoek) (bedrag : Nat)
+  /-- Een andere vordering; `none`: het bedrag is onbepaald. -/
+  | vordering (bedrag : Option Nat)
+  deriving DecidableEq, Repr
+
+/-- Art. 2:131 en 2:241: als wat voor zaak dit telt (lezing 9). Alleen wie enkel een billijke vergoeding vraagt, heeft een bepaald bedrag. -/
+@[artikel "7:686a" 9, artikel "2:131", artikel "2:241"]
+def Bestuurdersontslagzaak.zaak : Bestuurdersontslagzaak → Bestuurderszaak
+  | .ontbinding => .ontbindingsverzoek
+  | .naOpzegging verzoek bedrag => .vordering (if verzoek.vraagt.all (· == .billijkeVergoeding) then some bedrag else none)
+  | .vordering bedrag => .vordering bedrag
+
 /-- Art. 7:686a lid 9: is deze rechter bevoegd voor een verzoek op grond van deze afdeling? `bestuurder`: de zaak is er een tussen een nv of bv en haar bestuurder, met het nummer van de rechtbank van haar woonplaats. Zo'n zaak gaat alleen naar die rechtbank, en niet naar de kantonrechter (art. 2:131 en 2:241, lezing 9). -/
 @[artikel "7:686a" 9, artikel "2:131", artikel "2:241"]
-def Ontslagrechter.bevoegd (r : Ontslagrechter) (bestuurder : Option (Bestuurderszaak × Nat) := none) : Bool := match bestuurder.filter (·.1.bijRechtbank) with
-  | some (z, woonplaats) => z.bevoegdeRechter r.rechtbank woonplaats r.kantonrechter
+def Ontslagrechter.bevoegd (r : Ontslagrechter) (bestuurder : Option (Bestuurdersontslagzaak × Nat) := none) : Bool := match bestuurder.filter (·.1.zaak.bijRechtbank) with
+  | some (z, woonplaats) => z.zaak.bevoegdeRechter r.rechtbank woonplaats r.kantonrechter
   | none => r.kantonrechter && art7_686a_lid9_artikelen.contains r.volgens
 
 /-- **Ontslagzaken horen bij de kantonrechter, maar die van een statutair bestuurder bij de rechtbank waar de vennootschap zit.** Lid 9 zegt het eerste zonder uitzondering; het tweede staat alleen in Boek 2. Een andere rechtbank is niet bevoegd. Gaat het om een vordering van € 25.000 of minder, dan is het toch de kantonrechter. De bijzondere regels voor bijvoorbeeld huur (art. 103) en rechtspersonen (art. 106) tellen hier niet. -/
-theorem art7_686a_lid9 : let k (n : Nat) : Ontslagrechter := { volgens := n }; let rb (n : Nat) : Ontslagrechter := { kantonrechter := false, rechtbank := n, volgens := 100 }; let klein := some (Bestuurderszaak.vordering (some 2500000), 3)
+theorem art7_686a_lid9 : let k (n : Nat) : Ontslagrechter := { volgens := n }; let rb (n : Nat) : Ontslagrechter := { kantonrechter := false, rechtbank := n, volgens := 100 }; let klein := some (Bestuurdersontslagzaak.vordering (some 2500000), 3)
     [99, 100, 107, 108, 109].map (fun n => (k n).bevoegd) = List.replicate 5 true ∧ [98, 101, 102, 103, 104, 105, 106, 110].map (fun n => (k n).bevoegd) = List.replicate 8 false ∧ (rb 3).bevoegd = false ∧
-    { k 100 with rechtbank := 3 }.bevoegd (some (.ontbindingsverzoek, 3)) = false ∧ (rb 3).bevoegd (some (.ontbindingsverzoek, 3)) = true ∧ (rb 4).bevoegd (some (.ontbindingsverzoek, 3)) = false ∧ (k 100).bevoegd klein = true ∧ (rb 3).bevoegd klein = false ∧
+    { k 100 with rechtbank := 3 }.bevoegd (some (.ontbinding, 3)) = false ∧ (rb 3).bevoegd (some (.ontbinding, 3)) = true ∧ (rb 4).bevoegd (some (.ontbinding, 3)) = false ∧ (k 100).bevoegd klein = true ∧ (rb 3).bevoegd klein = false ∧
     (rb 3).bevoegd (some (.vordering (some 2500001), 3)) = true := by decide
+
+/-- **Ook als een bestuurder zijn opzegging wil laten vernietigen of herstel vraagt, gaat hij naar de rechtbank**, ook als hij daarnaast een klein bedrag vraagt. Vraagt hij alleen een billijke vergoeding, dan gaat dat tot en met € 25.000 naar de kantonrechter en daarboven naar de rechtbank. In de andere lezing is het steeds de kantonrechter. -/
+theorem art7_686a_lid9_bestuurderNaOpzegging (b : Nat) : let k : Ontslagrechter := { volgens := 100 }; let rb : Ontslagrechter := { kantonrechter := false, rechtbank := 3, volgens := 100 }; let z (v : List Ontslaggevolg) (b : Nat) := some (Bestuurdersontslagzaak.naOpzegging { vraagt := v } b, 3)
+    [Ontslaggevolg.vernietiging, .herstel].map (fun g => (rb.bevoegd (z [g] b), k.bevoegd (z [g] b), rb.bevoegd (z [.billijkeVergoeding, g] b))) = [(true, false, true), (true, false, true)] ∧
+    rb.bevoegd (z [.billijkeVergoeding] 2500000) = false ∧ k.bevoegd (z [.billijkeVergoeding] 2500000) = true ∧ rb.bevoegd (z [.billijkeVergoeding] 2500001) = true ∧ k.bevoegd (z [.billijkeVergoeding] 2500001) = false := ⟨rfl, by decide, by decide, by decide, by decide⟩
 
 /-! ## Hoe alles samenhangt -/
 
@@ -439,9 +499,13 @@ def Ontslagzaak.onderdelenOpTijd (z : Ontslagzaak) : List Vernietigingsonderdeel
   | none => []
   | some d => z.geval.onderdelen.filter fun o => (Ontslaggrondslag.art681 o).opTijd { geeindigd := some z.geeindigd, bekend := z.bekend, begin26 := some z.geval.op } d
 
+/-- Het geval met de dag waartegen echt is opgezegd: voor art. 7:677 lid 4 is dat de laatste dag van de overeenkomst volgens de opzegging (`geeindigd`), wat er ook in `voortijdig` als dag staat. -/
+@[artikel "7:677" 4]
+def Ontslagzaak.gevalTegenEinde (z : Ontslagzaak) : Vernietigingsgeval := { z.geval with voortijdig := z.geval.voortijdig.map fun v => { v with handeling := { v.handeling with tegen := z.geeindigd } } }
+
 /-- Art. 7:677 lid 4 met 7:686a lid 4 onder a: kan het verzoek nog steunen op de voortijdige opzegging van een contract voor bepaalde tijd? -/
 @[artikel "7:677" 4, artikel "7:686a" 4]
-def Ontslagzaak.lid4OpTijd (z : Ontslagzaak) : Bool := z.geval.vernietigbaarLid4 && z.ingediend.any (Ontslaggrondslag.art677.opTijd { geeindigd := some z.geeindigd })
+def Ontslagzaak.lid4OpTijd (z : Ontslagzaak) : Bool := z.gevalTegenEinde.vernietigbaarLid4 && z.ingediend.any (Ontslaggrondslag.art677.opTijd { geeindigd := some z.geeindigd })
 
 /-- Wat de rechter op dit verzoek kan doen: wat art. 7:681 kent als een onderdeel daarvan op tijd is ingeroepen, en anders alleen vernietigen als art. 7:677 lid 4 dat toelaat. -/
 @[artikel "7:681" 1, artikel "7:677" 4, artikel "7:686a" 4]
@@ -483,9 +547,10 @@ theorem Ontslagzaak.verloop : let z : Ontslagzaak := { geval := voorbeeldVerniet
     stil.eindeDienst = some z.geeindigd ∧ { stil with geval := { z.geval with opzegging := { z.geval.opzegging with instemming := some voorbeeldHerroepen } } }.eindeDienst = none ∧
     { stil with geval := { z.geval with feiten := { elders := [.wms3lid13 true] } } }.eindeDienst = none ∧ { stil with geval := { z.geval with feiten := { elders := [.wms3lid12 true] } } }.eindeDienst = some z.geeindigd := by decide +kernel
 
-/-- **Had de werkgever toestemming maar mocht het tijdelijke contract niet tussentijds worden opgezegd, dan kan de werknemer toch zijn baan houden** (art. 7:677 lid 4), als hij binnen twee maanden naar de rechter gaat. Een billijke vergoeding kan hij langs deze weg niet krijgen. -/
+/-- **Had de werkgever toestemming maar mocht het tijdelijke contract niet tussentijds worden opgezegd, dan kan de werknemer toch zijn baan houden** (art. 7:677 lid 4), als hij binnen twee maanden naar de rechter gaat. Een billijke vergoeding kan hij langs deze weg niet krijgen. Is opgezegd tegen de laatste dag van het contract, 31 december 2027, dan is er niet te vroeg opgezegd. -/
 theorem Ontslagzaak.voortijdig : let z : Ontslagzaak := { geval := voorbeeldVoortijdig, geeindigd := Datum.nr ⟨2026, 10, 31⟩, ingediend := some (Datum.nr ⟨2026, 12, 31⟩) }
-    z.onderdelenOpTijd = [] ∧ z.mogelijk = [.vernietiging] ∧ z.eindeDienst = none ∧ { z with ingediend := some (Datum.nr ⟨2027, 1, 1⟩) }.eindeDienst = some z.geeindigd ∧ { z with ingediend := none }.eindeDienst = some z.geeindigd ∧ { z with geval := { z.geval with voortijdig := none } }.eindeDienst = some z.geeindigd := by decide +kernel
+    z.onderdelenOpTijd = [] ∧ z.mogelijk = [.vernietiging] ∧ z.eindeDienst = none ∧ { z with ingediend := some (Datum.nr ⟨2027, 1, 1⟩) }.eindeDienst = some z.geeindigd ∧ { z with ingediend := none }.eindeDienst = some z.geeindigd ∧ { z with geval := { z.geval with voortijdig := none } }.eindeDienst = some z.geeindigd ∧
+    (let op := { z with geeindigd := Datum.nr ⟨2027, 12, 31⟩ }; op.geval.vernietigbaarLid4 = true ∧ op.gevalTegenEinde.vernietigbaarLid4 = false ∧ op.eindeDienst = some op.geeindigd ∧ { op with geeindigd := op.geeindigd - 1 }.eindeDienst = none) := by decide +kernel
 
 /-- **Is de termijn voor het ontslag zelf voorbij, dan kan een nieuwe collega op de oude plek hem nog een kans geven.** Het ontslag was per 31 oktober 2026 met toestemming om een reorganisatie, en in februari 2027 neemt de werkgever een ander aan. De termijn loopt dan vanaf de dag waarop de werknemer het hoort. -/
 theorem Ontslagzaak.laterOntdekt : let feb := Datum.nr ⟨2027, 2, 1⟩; let z : Ontslagzaak := { geval := { opzegging := voorbeeldOpgezegdMetToestemming (.vervallen (.maatregelen true true true 26)), herbezetting := some { op := feb } }, geeindigd := Datum.nr ⟨2026, 10, 31⟩, bekend := some feb, ingediend := some (feb + 59) }
