@@ -17,13 +17,14 @@ Bron: BWBR0005290, toestand 9 december 2026.
 2. *Akte bij de overdracht (7:506 lid 1).* Het artikel maakt de medewerking van de organisator overbodig, niet de akte van art. 6:159 lid 1. Andere lezing: ook de akte is niet nodig.
 3. *Te hoge overdrachtskosten (7:506 lid 2).* Wat boven de werkelijke of de redelijke kosten uitkomt, is niet verschuldigd. De tekst zegt alleen dat de kosten niet hoger "mogen" zijn.
 4. *Deels toegestane prijsverhoging (7:507 lid 2).* Alleen het deel dat uit a, b of c volgt, telt, ook voor de 8%. Andere lezing: de hele verhoging vervalt.
-   Verhoogt de organisator de prijs meer dan eens, dan telt voor de 8% het saldo van alle wijzigingen, ook van verlagingen tussendoor (lid 5), tot de reiziger een hogere prijs heeft aanvaard (7:508 lid 2 onder a). Anders is de grens te omzeilen door te knippen. Andere lezing: elke
-   verhoging staat op zichzelf, en na een verlaging telt alleen de nieuwe verhoging.
+   Verhoogt de organisator de prijs meer dan eens, dan heeft hij een keuze te bieden als de nieuwe verhoging zelf boven de 8% komt, of als het saldo van alle wijzigingen dat doet, met verlagingen tussendoor (lid 5),
+   tot de reiziger een hogere prijs heeft aanvaard (7:508 lid 2 onder a). Het eerste volgt uit de tekst; zonder het tweede is de grens te omzeilen door te knippen. De 8% is steeds van de prijs waarmee de reiziger het laatst instemde. Andere lezing:
+   alleen de nieuwe verhoging telt.
 5. *Daling (7:507 lid 5).* Het recht op verlaging ontstaat zodra de overeenkomst verhogingen mogelijk maakt, ook als het beding niet aan lid 1 voldoet. Bij onderdeel a telt ook een gedaalde brandstofprijs, al spreekt lid 2 van een "toegenomen"
    kostprijs. De administratieve kosten van lid 6 gaan alleen van deze verlaging af, niet van een verlaging op grond van 7:508, 7:510 of 7:511.
 6. *Geen antwoord (7:508 lid 2 en 3).* De organisator moet zeggen wat het gevolg is als de reiziger niet op tijd antwoordt, maar de wet bepaalt dat gevolg niet. De uitkomst is dan `none`. Is de gestelde termijn niet redelijk, dan bindt
    zij de reiziger niet en is een later antwoord nog goed, tot het begin van de reis. Hetzelfde geldt als de organisator de termijn
-   niet heeft meegedeeld (lid 3 onder b). Een antwoord van vóór de mededeling telt niet.
+   niet heeft meegedeeld zoals lid 3 eist: duidelijk, begrijpelijk, in het oog springend en op een duurzame gegevensdrager (lid 3 onder b). Andere lezing: wie de termijn toch kende, is eraan gebonden. Een antwoord van vóór de mededeling telt niet.
 7. *Geen geldige standaardvergoeding (7:509 lid 2).* Is het vaste bedrag niet redelijk of niet op de drie gronden gebaseerd, dan geldt de som van de tweede zin.
    Is het vaste bedrag niet hoger dan die som, dan is het beding niet in het nadeel van de reiziger (7:513d lid 1) en kan hij de organisator eraan houden. Andere lezing: de som van de tweede zin geldt dan altijd, ook als zij hoger is.
 8. *Duur van de reis (7:509 lid 5 onder a).* In etmalen van 24 uur, zoals in art. 7:501. "van twee tot zes dagen" is met zes dagen erbij, omdat 1° pas geldt bij "meer dan zes dagen". Andere lezing: kalenderdagen.
@@ -183,10 +184,10 @@ def Overdrachtskosten.perPersoon (k : Overdrachtskosten) : Nat × Nat := (art6_6
 @[artikel "7:506" 2, artikel "7:506" 3]
 def Overdrachtspost.nihil (p : Overdrachtspost) : Bool := p.gevraagd == 0 && p.werkelijk == 0
 
-/-- Art. 7:506 lid 2, tweede zin, en lid 3: gaf de organisator de werkelijke kosten op, met een bewijsstuk van elke post? Van een post zonder kosten hoeft geen bewijsstuk; zijn er helemaal geen kosten, dan is er ook niets op te geven. -/
+/-- Art. 7:506 lid 2, tweede zin, en lid 3: gaf de organisator de werkelijke kosten op, met een bewijsstuk van elke post? Van een post zonder kosten hoeft geen bewijsstuk; zijn er helemaal geen kosten, dan hoeft hij niets op te geven, maar een opgave die hij toch doet, moet kloppen. -/
 @[artikel "7:506" 2, artikel "7:506" 3]
 def Overdrachtskosten.organisatorVoldoet (k : Overdrachtskosten) : Bool :=
-  (k.posten.all (·.nihil) || k.werkelijkGemeld == some k.werkelijk) && k.posten.all fun p => p.nihil || p.bewijsstuk
+  ((k.werkelijkGemeld.isNone && k.posten.all (·.nihil)) || k.werkelijkGemeld == some k.werkelijk) && k.posten.all fun p => p.nihil || p.bewijsstuk
 
 /-- **Wie zijn reis overdraagt, blijft zelf voor het hele bedrag aansprakelijk, net als de nieuwe reiziger.** De organisator mag de overdracht niet duurder maken dan zij hem kost, en moet de kosten opgeven en bewijzen. -/
 theorem art7_506_lid2en3_kosten :
@@ -205,6 +206,11 @@ theorem art7_506_lid2en3_zonderKosten (r : Nat) :
 theorem art7_506_lid3_nulpost :
     let k (b : Bool) (m : Option Nat) : Overdrachtskosten := { restant := 0, posten := [⟨2500, 2500, b⟩, ⟨0, 0, false⟩], werkelijkGemeld := m }
     (k true (some 2500)).organisatorVoldoet = true ∧ (k false (some 2500)).organisatorVoldoet = false ∧ (k true none).organisatorVoldoet = false ∧ (k true (some 2400)).organisatorVoldoet = false := by decide
+
+/-- **Wie 50 euro kosten opgeeft terwijl er geen zijn, geeft niet de werkelijke kosten op.** Niets opgeven of nul opgeven mag dan wel. -/
+theorem art7_506_lid2_verzonnenKosten :
+    let k (m : Option Nat) : Overdrachtskosten := { restant := 0, posten := [⟨0, 0, false⟩], werkelijkGemeld := m }
+    (k (some 5000)).organisatorVoldoet = false ∧ (k none).organisatorVoldoet = true ∧ (k (some 0)).organisatorVoldoet = true ∧ ({ restant := 0, werkelijkGemeld := some 5000 } : Overdrachtskosten).organisatorVoldoet = false := by decide
 
 /-! ## De prijs wijzigen (art. 7:507) -/
 
@@ -288,9 +294,9 @@ def Prijsverhoging.bedrag (v : Prijsverhoging) : Nat := ((v.posten.filter fun p 
 @[artikel "7:507" 1, artikel "7:507" 2, artikel "7:507" 4]
 def Prijsverhoging.mogelijk (v : Prijsverhoging) : Bool := v.clausule.voldoet && decide (0 < v.bedrag) && v.melding.any (·.voldoet v.begin)
 
-/-- Art. 7:507 lid 3: is de verhoging "meer dan 8% van de prijs"? Het saldo van eerdere wijzigingen telt mee (lezing 4). -/
+/-- Art. 7:507 lid 3: is de verhoging "meer dan 8% van de prijs"? Het is genoeg dat deze verhoging zelf daarboven komt, of het saldo met de eerdere wijzigingen (lezing 4). -/
 @[artikel "7:507" 3]
-def Prijsverhoging.bovenAcht (v : Prijsverhoging) : Bool := decide ((8 * v.prijs : Int) < 100 * (v.eerder + v.bedrag))
+def Prijsverhoging.bovenAcht (v : Prijsverhoging) : Bool := decide (8 * v.prijs < 100 * v.bedrag) || decide ((8 * v.prijs : Int) < 100 * (v.eerder + v.bedrag))
 
 /-- De prijs na deze verhoging. -/
 @[artikel "7:507" 1]
@@ -355,6 +361,11 @@ def art7_507_lid5_verlaging (c : Prijsclausule) (gesloten begin : Reistijdstip) 
 theorem art7_507_lid3en5_saldo :
     let lager : Nat := art7_507_lid5_verlaging {} 10 50 [⟨.vervoer true, 5000, 20⟩]; let v (eerder : Int) : Prijsgevolg := ({ voorbeeldVerhoging with eerder := eerder, posten := [⟨.vervoer true, 5000, true⟩] } : Prijsverhoging).gevolg
     v (5000 - lager) = .wordt 105000 ∧ v 5000 = .keuze 110000 ∧ v (0 - lager) = .wordt 100000 := by decide
+
+/-- **Een verhoging van 13% geeft altijd een keuze, ook na een verlaging.** Op een reis van 1000 euro is eerst 50 euro afgegaan. Dan is 130 euro erbij meer dan 8%, al is het saldo precies 8%. Bij 80 euro erbij is de verhoging zelf niet te hoog en het saldo ook niet. -/
+theorem art7_507_lid3_naVerlaging :
+    let v (bedrag : Nat) : Prijsgevolg := ({ voorbeeldVerhoging with eerder := -5000, posten := [⟨.vervoer true, bedrag, true⟩] } : Prijsverhoging).gevolg
+    v 13000 = .keuze 108000 ∧ v 8001 = .keuze 103001 ∧ v 8000 = .wordt 103000 := by decide
 
 /-- Art. 7:507 lid 6: wat krijgt de reiziger terug na een verlaging? Wat hij boven de nieuwe prijs betaalde, min de werkelijk gemaakte administratieve kosten. `bewezen`: het bedrag dat de organisator bewees nadat de reiziger daarom vroeg; `none`: hij vroeg er niet om. -/
 @[artikel "7:507" 6]
@@ -465,9 +476,9 @@ inductive Wijzigingskeuze where
   | beeindigen
   deriving DecidableEq, Repr
 
-/-- Bindt de termijn de reiziger? Alleen als zij redelijk is (lid 2) en de organisator haar heeft meegedeeld (lid 3 onder b, lezing 6). -/
+/-- Bindt de termijn de reiziger? Alleen als zij redelijk is (lid 2) en de organisator haar heeft meegedeeld zoals lid 3 eist (onder b, lezing 6). -/
 @[artikel "7:508" 2, artikel "7:508" 3]
-def Wijzigingsvoorstel.termijnBindt (v : Wijzigingsvoorstel) : Bool := v.termijnRedelijk && v.vermeld.contains .termijn
+def Wijzigingsvoorstel.termijnBindt (v : Wijzigingsvoorstel) : Bool := v.termijnRedelijk && v.vermeld.contains .termijn && v.melding.opvallendEnDuurzaam
 
 /-- Art. 7:508 lid 2: wat gebeurt er na het antwoord van de reiziger? Het antwoord komt na de melding, binnen de termijn als die hem bindt, en in elk geval vóór het begin van de reis. `none`: er is geen (tijdig) antwoord, of het is geen geval van lid 2 (lezing 6). -/
 @[artikel "7:508" 2]
@@ -506,6 +517,11 @@ theorem art7_508_lid2_antwoordGrenzen (k : Wijzigingskeuze) :
 theorem art7_508_lid3_verzwegenTermijn (k : Wijzigingskeuze) :
     let u (l : List Voorstelpunt) : Option Wijzigingskeuze := ({ voorbeeldVoorstel with vermeld := l } : Wijzigingsvoorstel).uitkomst (some (k, reistijdstip 61))
     u [.wijzigingen, .gevolgStilte] = some k ∧ u [.termijn] = none ∧ u Voorstelpunt.alle = none := by cases k <;> decide
+
+/-- **Een termijn in de kleine lettertjes of op een webpagina die kan veranderen, bindt de reiziger niet.** -/
+theorem art7_508_lid3_verstopteTermijn (k : Wijzigingskeuze) :
+    let u (w : Reisinfowijze) (g : Reisgegevensdrager) : Option Wijzigingskeuze := ({ voorbeeldVoorstel with melding := { op := reistijdstip 50, wijze := w, drager := g } } : Wijzigingsvoorstel).uitkomst (some (k, reistijdstip 61))
+    u {} {} = none ∧ u {} { ongewijzigd := false } = some k ∧ (∀ w ∈ [({ duidelijk := false } : Reisinfowijze), { begrijpelijk := false }, { inHetOogSpringend := false }], u w {} = some k) := by cases k <;> decide
 
 /-- **De organisator vertelt ook wat er gebeurt als de reiziger zwijgt.** Het effect op de prijs en een vervangende reis noemt hij alleen als die er zijn. -/
 theorem art7_508_lid3_inhoud :

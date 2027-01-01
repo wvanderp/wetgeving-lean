@@ -46,6 +46,8 @@ Bron: BWBR0005290, toestand 9 december 2026.
     omvang er bij elke groepsreis bij.
 23. *Gewicht per groep diensten (7:500 onder b en e, slot).* Of een toeristische dienst bijzaak is, hangt af van de combinatie waarin hij zit: die van één overeenkomst, die van onderdeel b, ii of het hele gekoppelde arrangement. Andere lezing: één
     oordeel over alles wat voor de reis is afgenomen.
+24. *Gekoppeld naast een pakketreis (7:500 onder e).* "die geen pakketreis vormen": vormen diensten voor een reis samen een pakketreis, dan is er voor diezelfde reis niet ook een gekoppeld reisarrangement, ook niet met een dienst die buiten het
+    pakket valt. Andere lezing: de woorden slaan alleen op de gekoppelde diensten zelf, zodat zo'n dienst met een dienst uit het pakket wel een gekoppeld arrangement kan vormen.
 
 **Invoer.** Open normen zoals "wezenlijk deel", "aanzienlijk deel", "essentieel kenmerk", "duidelijk", "onverwijld" en "tijdig", en wat andere regelingen beslissen: wat een motorvoertuig is (Verordening (EU) 2018/858) en voor welke
 motor rijbewijs A nodig is (Richtlijn 2006/126/EG).
@@ -396,7 +398,7 @@ def Reiscombinatie.viaDoorklik (r : Reiscombinatie) : Bool :=
 def Reiscombinatie.losGeboekt (r : Reiscombinatie) : Bool :=
   r.diensten.any fun a => r.diensten.any fun b => a.soort.isSome && b.soort.isSome && a.soort != b.soort && a.contract != b.contract && a.verlener != b.verlener
 
-/-- Art. 7:500 onder e: een gekoppeld reisarrangement. Hier helpt het niet dat een toeristische dienst pas na het begin is gekozen; alleen een bijkomstige dienst telt niet mee. Wat los is geboekt, blijft buiten beschouwing. -/
+/-- Art. 7:500 onder e: een gekoppeld reisarrangement. Hier helpt het niet dat een toeristische dienst pas na het begin is gekozen; alleen een bijkomstige dienst telt niet mee. Wat los is geboekt, blijft buiten beschouwing. Naast een pakketreis is er nooit een gekoppeld reisarrangement (lezing 24). -/
 @[artikel "7:500"]
 def Reiscombinatie.isGekoppeld (r : Reiscombinatie) : Bool :=
   let a := r.groep .arrangement
@@ -495,6 +497,11 @@ theorem art7_500_e_terPlaatse :
 
 /-- **Een reis is nooit pakketreis en gekoppeld reisarrangement tegelijk.** De pakketreis gaat voor. -/
 theorem art7_500_nietBeide (r : Reiscombinatie) (h : r.isPakketreis = true) : r.isGekoppeld = false := by simp [Reiscombinatie.isGekoppeld, h]
+
+/-- **Een huurauto die aan een pakketreis wordt gekoppeld, maakt er geen gekoppeld reisarrangement bij.** Met dezelfde koppeling, maar zonder pakketreis, zou dat er wel zijn (lezing 24). -/
+theorem art7_500_e_naastPakket :
+    let r : Reiscombinatie := { voorbeeldExcursie with diensten := voorbeeldExcursie.diensten ++ [{ inhoud := .verhuur .auto, verlener := 2, contract := 2 }], koppelingen := [.gericht true true 0 (some 5)] }
+    r.isPakketreis = true ∧ r.isGekoppeld = false ∧ ({ r with gronden := [] } : Reiscombinatie).isGekoppeld = true := by decide
 
 /-! ## Overeenkomst en begin (art. 7:500 onder c en d) -/
 

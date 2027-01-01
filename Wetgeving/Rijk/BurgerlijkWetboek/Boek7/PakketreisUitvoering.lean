@@ -22,8 +22,8 @@ Bron: BWBR0005290, toestand 9 december 2026.
 7. *Verdragsgrenzen (7:511 lid 4).* Bij beide soorten verdragen gelden zowel de voorwaarden als het maximum. Andere lezing: bij een verdrag waarbij alleen Nederland partij is, alleen het maximum, omdat de tweede zin de voorwaarden niet noemt.
 8. *Ongeldige beperking (7:511 lid 5 en 6).* Een beding dat te ver gaat, valt helemaal weg als de reiziger zich daarop beroept; het wordt niet teruggebracht tot driemaal de reissom. Het is vernietigbaar (art. 3:40 lid 2 met 7:513d).
 9. *Begin van de twee jaar (7:511 lid 7).* De tekst zegt niet wanneer de verjaring begint. Lid 7 verkort alleen de termijn die bij bekendheid begint; het begin en de lange termijn blijven die van art. 3:310. Dat is
-   de twintig jaar van lid 1, maar bij letsel geldt lid 5: geen lange termijn, en voor een minderjarige begint de termijn pas als hij meerderjarig is. Andere lezingen: de twee jaar lopen vanaf het einde van de reis, of lid 7 komt geheel in de
-   plaats van art. 3:310, zodat ook bij letsel geen ruimer begin geldt.
+   de twintig jaar van lid 1, maar bij letsel en overlijden geldt lid 5: geen lange termijn, en voor een minderjarige begint de termijn pas als hij meerderjarig is. Andere lezingen: de twee jaar lopen vanaf het einde van de reis, of lid 7 komt geheel in de
+   plaats van art. 3:310, zodat ook bij letsel en overlijden geen ruimer begin geldt.
 10. *Buiten de Europese Economische Ruimte gevestigd (7:512 lid 3).* Zonder vestiging daarbinnen. De doorverkoper moet bewijzen dat de organisator aan alle genoemde artikelen voldoet. Andere lezing: per artikel.
 11. *Overneming of terugbetaling (7:513a lid 1).* De organisator kiest. De repatriëring van lid 3 volgt uit "de in lid 1 bedoelde maatregelen" en geldt dus als de reis personenvervoer omvat. Andere lezing: altijd.
 12. *Evenredig deel (7:513a lid 1 en 7:513b lid 1).* 7:513b gaat over "de reissom die hij ontvangt van de reiziger", dus over een evenredig deel van het ontvangen bedrag. Bij 7:513a nemen wij hetzelfde: lid 2 onder b laat de maatregelen de
@@ -422,10 +422,10 @@ theorem art7_508_lid5_schade :
 
 /-! ### Verjaring en verrekening (art. 7:511 lid 7 tot en met 9) -/
 
-/-- Art. 7:511 lid 7: de laatste dag voor de vordering tot schadevergoeding: twee jaar. Het begin en de lange termijn zijn die van art. 3:310 lid 1, en bij `letsel` die van lid 5 (lezing 9). `meerderjarigOp`: bij letsel van iemand die minderjarig was toen hij ervan wist. -/
+/-- Art. 7:511 lid 7: de laatste dag voor de vordering tot schadevergoeding: twee jaar. Het begin en de lange termijn zijn die van art. 3:310 lid 1, en bij schade door letsel of overlijden die van lid 5 (lezing 9). `meerderjarigOp`: in dat geval, bij een benadeelde die minderjarig was toen hij ervan wist. -/
 @[artikel "7:511" 7, artikel "3:310" 1, artikel "3:310" 5]
-def art7_511_lid7_laatsteDag (bekend : Option Dag) (gebeurtenis : Dag) (letsel : Bool := false) (meerderjarigOp : Option Dag := none) : Option Dag :=
-  let v : Vordering := if letsel then .letselschade bekend meerderjarigOp else .schade bekend gebeurtenis
+def art7_511_lid7_laatsteDag (bekend : Option Dag) (gebeurtenis : Dag) (letselOfOverlijden : Bool := false) (meerderjarigOp : Option Dag := none) : Option Dag :=
+  let v : Vordering := if letselOfOverlijden then .letselschade bekend meerderjarigOp else .schade bekend gebeurtenis
   eersteTermijn (v.korteTermijn.map ({ · with jaren := 2 })) v.langeTermijn
 
 /-- **Na twee jaar is de schadevergoeding verjaard, terwijl elke andere schadevordering vijf jaar heeft.** Voor prijsverlaging noemt lid 7 geen termijn. -/
@@ -434,12 +434,12 @@ theorem art7_511_lid7_verjaring :
     art7_511_lid7_laatsteDag (some d) d = some (Datum.nr ⟨2028, 7, 14⟩) ∧ (Vordering.schade (some d) d).laatsteDag = some (Datum.nr ⟨2031, 7, 14⟩) ∧ art7_511_lid7_laatsteDag none d = some (Datum.nr ⟨2046, 7, 14⟩) ∧
     art7_511_lid7_laatsteDag (some (Datum.nr ⟨2026, 2, 28⟩)) d = some (Datum.nr ⟨2028, 2, 29⟩) := by decide +kernel
 
-/-- **Wie pas na dertig jaar merkt dat hij op reis letsel opliep, is nog op tijd.** Bij andere schade is het na twintig jaar voorbij. Een kind dat gewond raakt, heeft twee jaar vanaf zijn achttiende verjaardag; weet hij het pas later, dan vanaf dat moment. -/
+/-- **Wie pas na dertig jaar merkt dat hij op reis letsel opliep, is nog op tijd.** Dat geldt ook voor schade door een overlijden, want het is de regel van art. 3:310 lid 5, met twee jaar in plaats van vijf. Bij andere schade is het na twintig jaar voorbij. Een kind dat gewond raakt, heeft twee jaar vanaf zijn achttiende verjaardag; weet hij het pas later, dan vanaf dat moment. -/
 theorem art7_511_lid7_letsel :
     let d := Datum.nr ⟨2026, 7, 14⟩; let laat := Datum.nr ⟨2056, 7, 14⟩; let achttien := Datum.nr ⟨2030, 3, 1⟩
     art7_511_lid7_laatsteDag (some laat) d true = some (Datum.nr ⟨2058, 7, 14⟩) ∧ art7_511_lid7_laatsteDag (some laat) d = some (Datum.nr ⟨2046, 7, 14⟩) ∧ art7_511_lid7_laatsteDag none d true = none ∧
     art7_511_lid7_laatsteDag (some d) d true = some (Datum.nr ⟨2028, 7, 14⟩) ∧ art7_511_lid7_laatsteDag (some d) d true (some achttien) = some (Datum.nr ⟨2032, 3, 1⟩) ∧
-    art7_511_lid7_laatsteDag (some laat) d true (some achttien) = some (Datum.nr ⟨2058, 7, 14⟩) := by decide +kernel
+    art7_511_lid7_laatsteDag (some laat) d true (some achttien) = some (Datum.nr ⟨2058, 7, 14⟩) ∧ (Vordering.letselschade (some laat) none).laatsteDag = some (Datum.nr ⟨2061, 7, 14⟩) := by decide +kernel
 
 /-- De regelingen die naast deze titel blijven gelden (art. 7:511 lid 8). -/
 @[artikel "7:511" 8]
@@ -639,11 +639,6 @@ theorem art7_513a_lid1en2_maatregelen :
     ({ m with repatriering := false } : Insolventiemaatregelen).voldoet vlucht = false ∧ ({ m with repatriering := false } : Insolventiemaatregelen).voldoet voorbeeldExcursie = true ∧
     (∀ p ∈ [Insolventiepost.voorzienbaar, .betaald, .repatriering], ({ m with gedekt := fun q => if q = p then 9 else 10 } : Insolventiemaatregelen).voldoet vlucht = false) := by decide
 
-/-- **Zonder pakketreis hoeft er geen garantie te zijn.** Voor een losse vlucht met hotel, een dagtocht en een gekoppeld reisarrangement eist art. 7:513a lid 1 niets, ook als er niets is geregeld. Bij een gekoppeld reisarrangement eist art. 7:513b lid 1 het wel. -/
-theorem art7_513a_lid1_reikwijdte :
-    let niets : Insolventiemaatregelen := { terugbetaling := false, repatriering := false, nodig := fun _ => 1 }
-    (∀ r ∈ [voorbeeldReis, voorbeeldKoppeling, { voorbeeldExcursie with overnachting := false }], niets.voldoet r = true) ∧ niets.voldoet voorbeeldExcursie = false := by decide
-
 /-- **Van een aanbetaling komt hetzelfde deel terug als van de hele reissom.** Na vier van de tien dagen is dat zes tiende van het ontvangen bedrag: 300 euro van 500 euro, en niet het bedrag dat overblijft na aftrek van de volle prijs van vier dagen. Zonder genoten dagen komt
 alles terug, na de hele reis niets. -/
 theorem art7_513a_513b_evenredig (ontvangen : Nat) : insolventieTerug 50000 10 4 = 30000 ∧ insolventieTerug 100000 10 4 = 60000 ∧ insolventieTerug 20000 10 4 = 12000 ∧ insolventieTerug ontvangen 10 0 = ontvangen ∧ insolventieTerug 50000 10 10 = 0 := by
@@ -756,6 +751,13 @@ structure Koppelaar where
 /-- Art. 7:513b lid 1, met 7:513a lid 2: zijn zijn maatregelen goed? Alleen terugbetaling, want overneming door een ander noemt dit lid niet; en repatriëring als hij voor het vervoer verantwoordelijk is. -/
 @[artikel "7:513b" 1, artikel "7:513a" 2]
 def Koppelaar.verzekerd (k : Koppelaar) : Bool := k.maatregelen.terugbetaling && (!k.verantwoordelijkVervoer || k.maatregelen.repatriering) && k.maatregelen.dekt
+
+/-- **Zonder pakketreis eist art. 7:513a lid 1 geen garantie, maar wie boekingen koppelt, moet haar wel hebben.** Voor een losse vlucht met hotel, een dagtocht en een gekoppeld reisarrangement stelt 7:513a lid 1 geen eis. Voor de handelaar die een arrangement faciliteert, doet
+art. 7:513b lid 1 dat: met dezelfde lege maatregelen is hij niet verzekerd. -/
+theorem art7_513a_lid1_reikwijdte :
+    let niets : Insolventiemaatregelen := { terugbetaling := false, repatriering := false, nodig := fun _ => 1 }
+    (∀ r ∈ [voorbeeldReis, voorbeeldKoppeling, { voorbeeldExcursie with overnachting := false }], niets.voldoet r = true) ∧ niets.voldoet voorbeeldExcursie = false ∧
+    ({ maatregelen := niets, ingelichtOp := some 5, gebonden := 6 } : Koppelaar).verzekerd = false ∧ ({ ingelichtOp := some 5, gebonden := 6 } : Koppelaar).verzekerd = true := by decide
 
 /-- Art. 7:513b lid 2 en 3: is de reiziger ingelicht voordat hij is gebonden, volledig, opvallend en met het juiste formulier? -/
 @[artikel "7:513b" 2, artikel "7:513b" 3]
