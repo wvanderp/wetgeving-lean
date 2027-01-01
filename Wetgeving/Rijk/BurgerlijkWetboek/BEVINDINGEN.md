@@ -463,6 +463,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **7:686a lid 9 stuurt elk verzoek naar de kantonrechter, 2:131 en 2:241 houden dat over een bestuurder juist bij hem weg** (`art7_686a_lid9`). Lid 9 maakt geen voorbehoud.
 - **Na een lange onderbreking begint de telling van 26 weken opnieuw voor de keten, maar niet voor het loon** (`art7_691_lid4_lid7_verschil`): 7:691 lid 4 en 5 noemen de termijn van lid 7 niet, lid 8 wel.
 - **Bij payrolling blijft 7:628 lid 7 gelden zonder dat het iets kan doen** (`art7_692a_lid1_628`): het verlengt de periode van lid 5, dat 7:692a lid 1 uitsluit. 7:691 lid 7 sluit alle drie uit.
+- **Een payrollkracht zonder loongarantie is geen oproepkracht** (`art7_628a_lid9_payroll`): 7:628a lid 9 onder b noemt 7:628 lid 5 en 7 en 7:691 lid 7, maar niet 7:692a lid 2.
 - **7:693 geldt "ongeacht het … toepasselijke recht", maar alleen voor een schip van 7:695 lid 1** (`art7_693_ongeachtRecht`). Een schip onder andere vlag valt daar alleen onder als Nederlands recht geldt.
 - Redactie: 7:665a "Wet op de ondernemingraden"; 7:659 lid 2 "gijzeling" waar art. 585 Rv "lijfsdwang" zegt; 7:672 lid 12 "het lid 11"; in 7:681 lid 1 onder b ontbreekt "of" voor "een naar aard en strekking vergelijkbaar opzegverbod".
 

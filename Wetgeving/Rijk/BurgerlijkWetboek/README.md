@@ -2709,9 +2709,9 @@ Niet gemodelleerd: bij 7:655 zegt het model niet naar welke cao of regeling een 
 | 9 Toestemming, ontbinding, termijn | 7:671a–7:672 | `Ontslagtoestemming.lean` (7:671a), `ArbeidOntbinding.lean` (7:671b, 7:671c), `Opzegtermijnen.lean` (7:672) |
 | 9 Transitievergoeding | 7:673–7:673e | `Transitievergoeding.lean` (7:673), `TransitievergoedingCompensatie.lean` (7:673b, 7:673c, 7:673e) |
 | 9 Overlijden, proeftijd, staande voet | 7:674–7:680a | `EindeDoorOverlijden.lean` (7:674, 7:675), `DringendeReden.lean` (7:677 lid 1, 7:678, 7:679), `OntslagStaandeVoet.lean` (7:676, 7:677, 7:680a) |
-| 9 Rechter en termijnen | 7:681–7:686a | `OntslagVernietiging.lean` (7:681–7:684), `OntslagProcedure.lean` (7:686, 7:686a) |
+| 9 Rechter en termijnen | 7:681–7:686a | `OntslagVernietiging.lean` (7:680a–7:682a, 7:684), `OntslagHogerBeroep.lean` (7:683), `OntslagProcedure.lean` (7:686, 7:686a) |
 | 10 Handelsvertegenwoordigers | 7:687–7:689 | `Handelsvertegenwoordiging.lean` |
-| 11 Uitzenden en payroll | 7:690–7:693 | `Overeenkomsten.lean` (7:690), `Uitzendovereenkomst.lean` |
+| 11 Uitzenden en payroll | 7:690–7:693 | `Overeenkomsten.lean` (7:690), `Uitzendovereenkomst.lean` (7:691, 7:692a lid 1, 7:693), `Payrollovereenkomst.lean` (7:692, 7:692a lid 2–6) |
 
 Alle geldende artikelen hebben een regel. Vervallen zijn 7:673a, 7:673d, 7:680 en 7:685. 7:673e lid 1 onder b, 2° is nog niet in werking; de regel geeft daar altijd niets. Leden die regeling aan een minister of een maatregel van bestuur overlaten, zeggen alleen wie wat mag of moet regelen.
 De gekozen lezingen staan, met de andere lezing erbij, in de kop van elk bestand.
@@ -2721,7 +2721,7 @@ De gekozen lezingen staan, met de andere lezing erbij, in de kop van elk bestand
 - `Arbeidscontract` en `Opvolgmaat`: looptijd, bepaalde of onbepaalde tijd, tussentijds opzegbaar, en welke contracten elkaar opvolgen. Dit is een ander type dan `Dienstverband` bij 7:628, dat alleen dagen en werkgever kent.
 - `Opzegfeiten.verboden` en `Opzeggeval.resterend`: welke opzegverboden gelden op een dag, en wat 7:670a ervan overlaat. `Opzegverbod.gedurendeLid` scheidt "gedurende" van "wegens"; `Eldersverbod` bevat de verboden in andere wetten.
 - `Werkgeversopzegging.wegen`: langs welke weg van 7:671 lid 1 kan de werkgever opzeggen? `Opzegtermijngeval.regelmatigEinde`: de laatste dag bij regelmatige opzegging. `geldloonOver`: het in geld vastgestelde loon over een tijdvak.
-- `Transitiegeval.verschuldigd` en `hoogstensHelftTransitie`; `Dringendheid.aanwezig`; `Ontslaggrondslag.opTijd`: is het verzoek binnen de vervaltermijn van 7:686a lid 4 gedaan?
+- `Transitiegeval.verschuldigd` en `Transitiegeval.hoogstensHelftTransitie`; `Dringendheid.aanwezig`; `Ontslaggrondslag.opTijd`: is het verzoek binnen de vervaltermijn van 7:686a lid 4 gedaan?
 
 ### Gekozen lezingen in het ontslagrecht
 
@@ -2729,9 +2729,13 @@ De gekozen lezingen staan, met de andere lezing erbij, in de kop van elk bestand
 - **7:668 lid 4 onder a**: te laat maar voor het einde informeren is niet "niet nagekomen", omdat lid 3 die twee onderscheidt. Andere lezing: te laat telt hier ook.
 - **7:668a lid 13 en 14**: de verkorte tussenpoos is hoogstens drie maanden. Andere lezing: niet korter dan drie maanden.
 - **7:670a**: de verboden van WOR 21 en vergelijkbare bepalingen zijn "wegens"-verboden en vervallen dus niet.
+- **7:668 lid 5**: een contract waarvan de tijd om is en dat niet tijdig is opgezegd, is voortgezet. De regels over opzegtermijn, ontbinding en vergoeding passen dat zelf toe. Een voortzetting volgens lid 4 moet met `Eindegeval.naVoortzetting` worden ingevoerd.
+- **7:670 lid 1**: perioden van ziekte die worden samengeteld, zijn een ongeschiktheid, ook rond de AOW-leeftijd en ook bij een andere oorzaak. 7:629 lid 2 is per oorzaak gelezen; daar kan het loon eerder stoppen.
 - **7:672 lid 6 en 7:671b lid 9**: eerst de termijn in maanden, dan de proceduretijd eraf, met een maand over, en dan pas het einde van de maand.
 - **7:673 lid 4**: tussenpozen tellen niet mee voor de duur. **7:673 lid 2**: het bedrag in de tekst geldt alleen voor 2026; voor een ander jaar is het maximum invoer, en zonder invoer onbekend.
 - **7:674 lid 2**: wie op 30 april overlijdt, laat een uitkering na tot en met 30 mei.
+- **7:681 lid 1 onder c met 7:649**: opzeggen omdat iemand tijdelijk werkt, valt onder 7:649, anders had de verwijzing geen betekenis. `ArbeidGelijkeBehandeling.lean` leest 7:649 voor andere gevallen smaller.
+- **7:691 lid 1, 3 en 4**: op de ingangsdag van een overeenkomst staat vast of eerder werk meetelt: de laatste werkdag is dan hoogstens zes maanden terug. Een vast contract of een krachteloos beding slaat daarna niet terug.
 - **7:686a lid 4**: de vervaltermijnen tellen als die van Boek 3, en de Algemene termijnenwet verlengt ze.
 
 ### Invoer en ontbrekende regelingen bij ontslag
@@ -2742,17 +2746,24 @@ Van afdeling 12 (zeevarenden) staat alleen in Lean wat 7:693 uit 7:695 lid 1 nod
 
 ### Nagekeken bij ontslag
 
-Elk lid is gelezen door een agent die de regels niet schreef, en de herstelde regels daarna door een andere. Stand op 1 januari 2027:
+Elk lid is gelezen door een agent die de regels niet schreef, en elk herstel daarna door een andere, tot en met 2 januari 2027. De telling hieronder is die van fouten in een uitkomst of in wat een stelling zegt te bewijzen; twijfels zijn hersteld of als lezing vastgelegd.
 
-- **7:659–7:666a**: een echte fout (7:663: de werknemer kon een recht van de werkgever vorderen, `art7_663_alleenVerplichtingen`), en bij de tweede lezing een stelling bij 7:665a die te ver ging.
-- **7:667–7:668a**: vijf echte fouten: voortzetting voordat de tijd was verstreken (`art7_668_lid4_eerderGeeindigd`), een schuldsanering die eeuwig doorwerkte (`art7_668_lid3_beeindigd`), een verkeerde uitleg van de dag waarop de vergoeding verschuldigd wordt (`art7_668_lid3_vanaf`), een cao die de ruimere grens voor AOW'ers verlaagde (`art7_668a_lid12_bodem`) en een tussencontract dat de bescherming van 7:667 lid 4 wegnam zonder dat het ertussen zat (`art7_667_lid4_nietErtussen`).
-- **7:669–7:671**: vijf echte fouten, onder meer herroepen of ontbinden voordat er iets te herroepen was (`art7_671_lid2_nietVooraf`, `art7_670b_lid2_nietVooraf`) en ziekte na het zwangerschapsverlof die nooit meetelde (`art7_670_lid1_zwangerNaVerlof`).
-- **7:671a–7:672**: zes echte fouten, onder meer een oud verzoek bij het UWV voor een andere grond dat het opzegverbod wegnam (`art7_671b_lid2_anderVerzoek`) en een opzegtermijn die na voortzetting of omzetting te kort werd (`art7_672_lid2_naVoortzetting`, `art7_672_lid2_beschermdEnKeten`).
-- **7:673–7:673e**: drie echte fouten, onder meer een aftrek van vergoedingen die nooit verschuldigd waren omdat het contract gewoon doorliep (`art7_673_lid5_a_voortgezet`).
-- **7:674–7:680a**: een echte fout (`art7_675_opSterfdag`) en een in de Wiv 2017, waar ook het aangaan zonder koninklijk besluit mocht (`secretariaat_aangaan`).
-- **7:681–7:686a**: drie echte fouten bij de eerste lezing.
+| Artikelen | Lezingen | Echte fouten | Voorbeelden, met de stelling die ze nu vangt |
+|---|---:|---:|---|
+| 7:659–7:666a | 4 | 3 | de werknemer kon een recht van de werkgever vorderen (`art7_663_alleenVerplichtingen`) |
+| 7:667–7:668a | 8 | 10 | voortgezet voordat de tijd om was (`art7_668_lid4_eerderGeeindigd`); een cao die de grens voor AOW'ers verlaagde (`art7_668a_lid12_bodem`); verlengd contract van een AOW'er te vroeg vast (`Opzegduur.metKeten_aow`) |
+| 7:669–7:671 | 7 | 11 | herroepen voordat er iets te herroepen was (`art7_671_lid2_nietVooraf`); ziekte na het verlof die nooit meetelde (`art7_670_lid1_zwangerNaVerlof`) |
+| 7:671a–7:672 | 7 | 8 | een oud verzoek bij het UWV nam het opzegverbod weg (`art7_671b_lid2_anderVerzoek`); ontbinden na een einde dat al vaststond (`art7_671b_en_7_671c_alOpgezegd`) |
+| 7:673–7:673e | 4 | 7 | aftrek van vergoedingen die nooit verschuldigd waren (`art7_673_lid5_a_voortgezet`) |
+| 7:674–7:680a | 7 | 13 | vergoeding na opzegging van een contract dat al voorbij was (`art7_677_alGeeindigd`); in de Wiv 2017 het aangaan zonder koninklijk besluit (`secretariaat_aangaan`) |
+| 7:681–7:686a | 4 | 9 | herstel voor een bestuurder (`art7_682_en_2_134`); achterstallig loon dat kon worden gematigd (`art7_680a_en_7_681`) |
+| 7:687–7:693 | 4 | 9 | de zes maanden bij payrolling (`art7_692a_lid3_totaal`); de verkeerde werkgever bij uitzenden (`art7_691_werkgever`) |
 
-<!-- stand-ontslag -->
+De eerste lezingen vonden ontbrekende voorwaarden en verkeerde grensdagen; de latere bijna alleen samenlopen: een contract dat al was opgezegd, voortgezet of afgelopen, twee zwangerschappen kort na elkaar, of een onbekend maximum.
+
+### Breekproef bij ontslag
+
+`tools/breek.py --alles` op elk bestand, na de laatste wijziging of op de gewijzigde regels. Van ongeveer 2.100 geldige veranderingen bleven er rond de 60 ongevangen. Volgens de schrijvers geven zij dezelfde uitkomst: de grens ligt elders al vast, of het geval kan niet voorkomen. Alles is gevangen in `DringendeReden`, `EindeDoorOverlijden`, `OntslagStaandeVoet`, `Ontslaggronden`, `OntslagBegrippen` en `OntslagVernietiging`; de meeste missers zitten in `Transitievergoeding`. Ongeveer 25 veranderingen waren voor Lean ongeldig en zijn niet apart bekeken.
 
 ## Interpretatiekeuzes
 
