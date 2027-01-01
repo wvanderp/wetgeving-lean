@@ -10,16 +10,20 @@ Bron: BWBR0005290, toestand 9 december 2026.
 Art. 7:627 is vervallen. Bedragen in centen.
 
 **Lezingen.**
-1. *Week, maand, kwartaal (7:623).* Een tijdvak loopt van zijn eerste tot en met zijn laatste dag. Een maand loopt tot dezelfde dag in de volgende maand, een kwartaal is drie maanden.
+1. *Week, maand, kwartaal (7:623).* Een tijdvak loopt van zijn eerste tot en met zijn laatste dag. Een maand loopt tot dezelfde dag in de volgende maand en bestaat die niet, dan tot en met de laatste dag van die maand (`termijnEindeMaanden`). Een kwartaal is drie maanden.
 2. *Na afloop (7:623 lid 1).* De betaaldag is de dag na de laatste dag van het tijdvak. Andere lezing: de laatste dag zelf.
 3. *Tijdvak tussen een week en een maand (7:623 lid 2).* Voor bijvoorbeeld loon per vier weken noemt lid 2 geen grens aan de verlenging. Wij houden de maand van lid 1 aan; zie `BEVINDINGEN.md`. Andere lezing: er is geen grens.
-4. *Gemiddelde over drie maanden (7:624 lid 2).* Het gemiddelde van de betalingstermijnen met een betaaldag in de drie maanden voor deze betaaldag. Is er geen enkele, dan is het gemiddelde niet mogelijk. Andere lezing: wie nog geen drie maanden werkt, valt altijd
-   onder het gebruikelijke loon.
+   Valt zo'n tijdvak precies samen met een februari van 28 dagen, dan is het ook een maand lang en kan het tot een kwartaal worden verlengd. Andere lezing: loon per vier weken is nooit loon over een maand.
+4. *Gemiddelde over drie maanden (7:624 lid 2).* Het gemiddelde van de betalingstermijnen met een betaaldag in de drie maanden voor deze betaaldag. Is er geen enkele, dan is het gemiddelde niet mogelijk. Andere lezingen: wie nog geen drie maanden werkt, valt altijd
+   onder het gebruikelijke loon; of het gaat om loon dat over die drie maanden is verdiend, ook als het later is betaald.
 5. *Werkdag (7:625).* Maandag tot en met vrijdag, zonder feestdagen en daarmee gelijkgestelde dagen, zoals in de Algemene termijnenwet (`teltMee`). De titel omschrijft het woord niet. Andere lezing: ook de zaterdag, of de dagen waarop in dit bedrijf wordt gewerkt.
 6. *De dag van betaling (7:625).* Die telt mee: wie op de vierde werkdag betaalt, is vijf procent verschuldigd.
 7. *"Voor zover" (7:625 lid 1).* Wie later in delen betaalt, is over elk deel de verhoging verschuldigd tot de dag waarop hij dat deel betaalde. De grens van de helft geldt zo ook voor het geheel.
 8. *Art. 7:624 lid 2 en 4 (7:625 lid 1).* Lid 1 noemt alleen 7:623 en 7:624 lid 1. Een voorschot moet op de betaaldag van 7:624 lid 1 worden betaald en valt er daarom onder; loon dat van de administratie afhangt (lid 4) niet.
 9. *Verrekening (7:625 lid 1).* De wet verwijst naar art. 628, bedoeld is art. 632 (`art7_625_verrekening`).
+
+10. *Andere termijnen (7:624 lid 1).* "Met inachtneming van artikel 623": ook een kortere termijn dan bij vergelijkbare arbeid mag, in elke vorm, als zij niet korter is dan een week. Langer mag alleen zoals 7:623 lid 2 zegt, dus schriftelijk.
+11. *Elektronische opgave zonder plicht (7:626 lid 3 en 4).* Die eisen gelden voor elke elektronische opgave, ook als er niets was gewijzigd. Andere lezing: alleen voor de opgave die lid 1 verplicht.
 
 **Invoer.** Of de late betaling aan de werkgever is toe te rekenen, wat billijk is, en wat mag worden verrekend (art. 7:632) of aan derden toekomt (art. 7:633). Of er een oproepovereenkomst is, zegt art. 7:628a lid 9 en 10; dat artikel staat nog niet in Lean.
 -/
@@ -41,9 +45,9 @@ structure Loontijdvak where
 @[artikel "7:623" 1]
 def weekVanaf (van : Dag) : Dag := van + 6
 
-/-- De laatste dag van een tijdvak van `n` maanden dat op dag `van` begint. -/
+/-- De laatste dag van een tijdvak van `n` maanden dat op dag `van` begint, geteld zoals een termijn die loopt vanaf de dag na `van - 1`. -/
 @[artikel "7:623" 1, artikel "7:623" 2]
-def maandenVanaf (van : Dag) (n : Nat) : Dag := maandenLater van n - 1
+def maandenVanaf (van : Dag) (n : Nat) : Dag := termijnEindeMaanden (van - 1) n
 
 /-- Art. 7:623 lid 1: de laatste dag van het tijdvak voor voldoening: het tijdvak waarover het loon wordt berekend, maar "niet korter … dan één week en niet langer … dan één maand". -/
 @[artikel "7:623" 1]
@@ -68,11 +72,16 @@ def Loontijdvak.betaaldag (t : Loontijdvak) (beding : Option (Dag × Afspraakbro
   | none => t.einde
   | some (einde, bron) => if t.beding einde bron == .vernietigbaar && vernietigd then t.einde else einde
 
-/-- **Dagloon wordt per week betaald, kwartaalloon per maand.** Loon over een week, vier weken of een maand volgt zijn eigen tijdvak. Een maand vanaf 31 januari 2027 eindigt op 27 februari. -/
+/-- **Dagloon wordt per week betaald, kwartaalloon per maand.** Loon over een week, vier weken of een maand volgt zijn eigen tijdvak. Een maand vanaf 31 januari 2027 eindigt op 28 februari. -/
 theorem art7_623_lid1_grenzen : let e (van tot : Datum) := Kalender.datumVan (Loontijdvak.einde ⟨van.nr, tot.nr⟩)
     e ⟨2026, 6, 1⟩ ⟨2026, 6, 1⟩ = ⟨2026, 6, 7⟩ ∧ e ⟨2026, 6, 1⟩ ⟨2026, 6, 7⟩ = ⟨2026, 6, 7⟩ ∧ e ⟨2026, 6, 1⟩ ⟨2026, 6, 8⟩ = ⟨2026, 6, 8⟩ ∧ e ⟨2026, 6, 1⟩ ⟨2026, 6, 28⟩ = ⟨2026, 6, 28⟩ ∧
-    e ⟨2026, 6, 1⟩ ⟨2026, 6, 30⟩ = ⟨2026, 6, 30⟩ ∧ e ⟨2026, 6, 1⟩ ⟨2026, 7, 1⟩ = ⟨2026, 6, 30⟩ ∧ e ⟨2026, 4, 1⟩ ⟨2026, 6, 30⟩ = ⟨2026, 4, 30⟩ ∧ e ⟨2027, 1, 31⟩ ⟨2027, 3, 30⟩ = ⟨2027, 2, 27⟩ ∧
+    e ⟨2026, 6, 1⟩ ⟨2026, 6, 30⟩ = ⟨2026, 6, 30⟩ ∧ e ⟨2026, 6, 1⟩ ⟨2026, 7, 1⟩ = ⟨2026, 6, 30⟩ ∧ e ⟨2026, 4, 1⟩ ⟨2026, 6, 30⟩ = ⟨2026, 4, 30⟩ ∧ e ⟨2027, 1, 31⟩ ⟨2027, 3, 30⟩ = ⟨2027, 2, 28⟩ ∧
     Kalender.datumVan ((Loontijdvak.mk (Datum.nr ⟨2026, 6, 1⟩) (Datum.nr ⟨2026, 6, 30⟩)).betaaldag none false) = ⟨2026, 7, 1⟩ := by decide +kernel
+
+/-- **Een maand of kwartaal dat eindigt in een kortere maand, loopt tot en met de laatste dag daarvan.** Drie maanden vanaf 30 november 2026 eindigen op 28 februari 2027. Wie op 29 februari begint, is op 28 maart een maand verder, en wie op 1 maart begint op 31 maart. -/
+theorem art7_623_maandeinde : let e (van : Datum) (n : Nat) := Kalender.datumVan (maandenVanaf van.nr n)
+    e ⟨2027, 1, 31⟩ 1 = ⟨2027, 2, 28⟩ ∧ e ⟨2028, 1, 31⟩ 1 = ⟨2028, 2, 29⟩ ∧ e ⟨2026, 11, 30⟩ 3 = ⟨2027, 2, 28⟩ ∧ e ⟨2028, 2, 29⟩ 1 = ⟨2028, 3, 28⟩ ∧ e ⟨2027, 3, 1⟩ 1 = ⟨2027, 3, 31⟩ ∧ e ⟨2027, 2, 1⟩ 1 = ⟨2027, 2, 28⟩ ∧
+    (Loontijdvak.mk (Datum.nr ⟨2027, 2, 1⟩) (Datum.nr ⟨2027, 2, 28⟩)).beding (Datum.nr ⟨2027, 4, 30⟩) .schriftelijk = .geldig := by decide +kernel
 
 /-- **Weekloon kan schriftelijk tot een maand worden uitgesteld, maandloon tot een kwartaal, een dag langer niet.** Mondeling of in een cao kan het niet. Bij loon per vier weken blijft het bij een maand. -/
 theorem art7_623_lid2_verlengen : let b (tot einde : Datum) (bron : Afspraakbron) := (Loontijdvak.mk (Datum.nr ⟨2026, 4, 1⟩) tot.nr).beding einde.nr bron
@@ -86,9 +95,16 @@ theorem art7_623_lid3_naVernietiging : let april : Loontijdvak := ⟨Datum.nr �
 
 /-! ## Loon naar resultaat en het voorschot (art. 7:624) -/
 
-/-- Art. 7:624 lid 1: de betaaldag van loon dat van de uitkomsten van de arbeid afhangt: die van het tijdloon voor vergelijkbare arbeid, tenzij met inachtneming van art. 7:623 iets anders is overeengekomen. Een afspraak in strijd met art. 7:623 is vernietigbaar (lid 5). -/
+/-- Art. 7:624 lid 1 en 5: hoe staat een andere betalingstermijn voor dit loon ervoor? "met inachtneming van artikel 623": niet korter dan een week, en langer dan bij vergelijkbare arbeid alleen zoals art. 7:623 lid 2 toelaat. -/
+@[artikel "7:624" 1, artikel "7:624" 5, artikel "7:623" 1, artikel "7:623" 2]
+def art7_624_lid1_beding (vergelijkbaar : Loontijdvak) (einde : Dag) (bron : Afspraakbron) : Geldigheid :=
+  if weekVanaf vergelijkbaar.van ≤ einde && decide (einde ≤ vergelijkbaar.einde) then .geldig else vergelijkbaar.beding einde bron
+
+/-- Art. 7:624 lid 1: de betaaldag van loon dat van de uitkomsten van de arbeid afhangt: die van het tijdloon voor vergelijkbare arbeid, tenzij met inachtneming van art. 7:623 iets anders is overeengekomen. Een andere afspraak geldt tot de werknemer haar vernietigt (lid 5). -/
 @[artikel "7:624" 1, artikel "7:624" 5]
-def art7_624_lid1_betaaldag (vergelijkbaar : Loontijdvak) (afspraak : Option (Dag × Afspraakbron)) (vernietigd : Bool) : Dag := vergelijkbaar.betaaldag afspraak vernietigd
+def art7_624_lid1_betaaldag (vergelijkbaar : Loontijdvak) (afspraak : Option (Dag × Afspraakbron)) (vernietigd : Bool) : Dag := betaaldagNa <| match afspraak with
+  | none => vergelijkbaar.einde
+  | some (einde, bron) => if art7_624_lid1_beding vergelijkbaar einde bron == .vernietigbaar && vernietigd then vergelijkbaar.einde else einde
 
 /-- Art. 7:624 lid 2: de grondslag van het voorschot als breuk (teller, noemer): het gemiddelde per betalingstermijn over de drie maanden voor de betaaldag, en als dat niet kan, het gebruikelijke loon voor vergelijkbare arbeid. `termijnen`: elke eerdere betaaldag met het loon. -/
 @[artikel "7:624" 2]
@@ -124,6 +140,12 @@ theorem art7_624_lid3_driekwart : let g : Nat × Nat := (600000, 3)
 theorem art7_624_lid1_stukloon : let week : Loontijdvak := ⟨Datum.nr ⟨2026, 4, 1⟩, Datum.nr ⟨2026, 4, 7⟩⟩; let dag (a : Option Datum) := Kalender.datumVan (art7_624_lid1_betaaldag week (a.map fun e => (e.nr, .schriftelijk)) true)
     dag none = ⟨2026, 4, 8⟩ ∧ dag (some ⟨2026, 4, 30⟩) = ⟨2026, 5, 1⟩ ∧ dag (some ⟨2026, 6, 30⟩) = ⟨2026, 4, 8⟩ := by decide +kernel
 
+/-- **Stukloon mag per week worden betaald, ook als vergelijkbaar werk per maand wordt betaald.** Korter dan een week mag niet, en langer dan een maand alleen op papier en tot een kwartaal. Voor tijdloon zelf zou een kortere termijn van art. 7:623 lid 1 afwijken. -/
+theorem art7_624_lid1_korter : let april : Loontijdvak := ⟨Datum.nr ⟨2026, 4, 1⟩, Datum.nr ⟨2026, 4, 30⟩⟩; let b (einde : Datum) (bron : Afspraakbron) := art7_624_lid1_beding april einde.nr bron
+    b ⟨2026, 4, 7⟩ .mondeling = .geldig ∧ b ⟨2026, 4, 6⟩ .schriftelijk = .vernietigbaar ∧ b ⟨2026, 4, 30⟩ .mondeling = .geldig ∧ b ⟨2026, 5, 1⟩ .mondeling = .vernietigbaar ∧ b ⟨2026, 6, 30⟩ .schriftelijk = .geldig ∧ b ⟨2026, 7, 1⟩ .schriftelijk = .vernietigbaar ∧
+    art7_624_lid1_betaaldag april (some (Datum.nr ⟨2026, 4, 7⟩, .mondeling)) true = Datum.nr ⟨2026, 4, 8⟩ ∧ art7_624_lid1_betaaldag april (some (Datum.nr ⟨2026, 4, 6⟩, .schriftelijk)) true = Datum.nr ⟨2026, 5, 1⟩ ∧
+    art7_624_lid1_betaaldag april (some (Datum.nr ⟨2026, 7, 1⟩, .schriftelijk)) false = Datum.nr ⟨2026, 7, 2⟩ ∧ april.beding (Datum.nr ⟨2026, 4, 7⟩) .mondeling = .vernietigbaar := by decide +kernel
+
 /-- Art. 7:624 lid 4: de dag waarop loon dat van de administratie afhangt, uiterlijk moet worden voldaan: zodra het te bepalen is (`teBepalenOp`), en "ten minste eenmaal per jaar" na de vorige voldoening. `none`: het is geen loon van deze soort. -/
 @[artikel "7:624" 4]
 def art7_624_lid4_uiterlijk (l : Gegevensloon) (teBepalenOp : Option Dag) (vorige : Dag) : Option Dag := if l.valtEronder then some (teBepalenOp.elim (jarenLater vorige 1) (min (jarenLater vorige 1))) else none
@@ -131,6 +153,22 @@ def art7_624_lid4_uiterlijk (l : Gegevensloon) (teBepalenOp : Option Dag) (vorig
 /-- **Een winstdeling wacht op de jaarcijfers, maar nooit langer dan een jaar.** Staan de cijfers er in maart, dan moet in maart worden betaald. -/
 theorem art7_624_lid4_jaar : let u (b : Option Datum) := (art7_624_lid4_uiterlijk {} (b.map Datum.nr) (Datum.nr ⟨2026, 5, 1⟩)).map Kalender.datumVan
     u (some ⟨2027, 3, 10⟩) = some ⟨2027, 3, 10⟩ ∧ u (some ⟨2027, 5, 2⟩) = some ⟨2027, 5, 1⟩ ∧ u none = some ⟨2027, 5, 1⟩ ∧ art7_624_lid4_uiterlijk { uitAdministratie := false } (some 5) 1 = none := by decide +kernel
+
+/-- Art. 7:624 lid 4 en 5: hoe staat een beding ervoor dat loon dat van de administratie afhangt, op dag `afgesproken` laat betalen? Later dan lid 4 toelaat is een afwijking; eerder betalen is dat niet. -/
+@[artikel "7:624" 4, artikel "7:624" 5]
+def art7_624_lid4_beding (l : Gegevensloon) (teBepalenOp : Option Dag) (vorige afgesproken : Dag) (bron : Afspraakbron) : Geldigheid :=
+  if (art7_624_lid4_uiterlijk l teBepalenOp vorige).any (· < afgesproken) then Arbeidsdwang.werknemerVernietigt.beding bron true else .geldig
+
+/-- De dag waarop dit loon met het beding moet worden betaald: de afgesproken dag, maar na vernietiging de dag van lid 4. -/
+@[artikel "7:624" 4, artikel "7:624" 5]
+def art7_624_lid4_betaaldag (l : Gegevensloon) (teBepalenOp : Option Dag) (vorige afgesproken : Dag) (bron : Afspraakbron) (vernietigd : Bool) : Dag :=
+  if art7_624_lid4_beding l teBepalenOp vorige afgesproken bron == .vernietigbaar && vernietigd then (art7_624_lid4_uiterlijk l teBepalenOp vorige).getD afgesproken else afgesproken
+
+/-- **Een winstdeling eens in de twee jaar kan de werknemer vernietigen, ook als zij in de cao staat**; dan is zij na een jaar verschuldigd, of eerder als het bedrag al vaststaat. Precies na een jaar mag wel. -/
+theorem art7_624_lid5_tweeJaar (bron : Afspraakbron) : let v := Datum.nr ⟨2026, 5, 1⟩; let b (bekend : Option Datum) (dag : Datum) := art7_624_lid4_beding {} (bekend.map Datum.nr) v dag.nr bron
+    let dag (bekend : Option Datum) (vernietigd : Bool) := Kalender.datumVan (art7_624_lid4_betaaldag {} (bekend.map Datum.nr) v (Datum.nr ⟨2028, 5, 1⟩) bron vernietigd)
+    b none ⟨2028, 5, 1⟩ = .vernietigbaar ∧ b none ⟨2027, 5, 2⟩ = .vernietigbaar ∧ b none ⟨2027, 5, 1⟩ = .geldig ∧ b (some ⟨2027, 3, 10⟩) ⟨2027, 5, 1⟩ = .vernietigbaar ∧ b (some ⟨2027, 3, 10⟩) ⟨2027, 3, 1⟩ = .geldig ∧
+    dag none false = ⟨2028, 5, 1⟩ ∧ dag none true = ⟨2027, 5, 1⟩ ∧ dag (some ⟨2027, 3, 10⟩) true = ⟨2027, 3, 10⟩ ∧ art7_624_lid4_beding { afhankelijk := false } none v (Datum.nr ⟨2028, 5, 1⟩) bron = .geldig := by cases bron <;> decide +kernel
 
 /-! ## De wettelijke verhoging (art. 7:625) -/
 
@@ -303,12 +341,15 @@ inductive Opgavevorm where
   | elektronisch (opTeSlaan laterToegankelijk ingestemd : Bool)
   deriving DecidableEq, Repr
 
-/-- Art. 7:626 lid 1, 3 en 4: is de vorm goed? -/
-@[artikel "7:626" 1, artikel "7:626" 3, artikel "7:626" 4]
-def Opgavevorm.voldoet : Opgavevorm → Bool
-  | .mondeling => false
-  | .schriftelijk => true
+/-- Art. 7:626 lid 3 en 4: voldoet een elektronische opgave aan haar eigen eisen? Voor een andere vorm gelden die niet. -/
+@[artikel "7:626" 3, artikel "7:626" 4]
+def Opgavevorm.elektronischGoed : Opgavevorm → Bool
+  | .mondeling | .schriftelijk => true
   | .elektronisch opTeSlaan laterToegankelijk ingestemd => opTeSlaan && laterToegankelijk && ingestemd
+
+/-- Art. 7:626 lid 1, 3 en 4: is de vorm goed voor een verplichte opgave? Schriftelijk of elektronisch. -/
+@[artikel "7:626" 1, artikel "7:626" 3, artikel "7:626" 4]
+def Opgavevorm.voldoet (v : Opgavevorm) : Bool := v != .mondeling && v.elektronischGoed
 
 /-- Staat dit deel goed op de strook? `vermeld`: het staat erop. -/
 @[artikel "7:626" 1, artikel "7:626" 2]
@@ -329,10 +370,11 @@ def Loonstrook.klopt (strook feit : Loonstrook) (vermeld : Loonstrookdeel → Bo
 def Loonstrookdeel.alle : List Loonstrookdeel :=
   [.loonbedrag, .samenstelling, .inhoudingen, .minimumuurloon, .naamWerkgever, .naamWerknemer, .termijn, .arbeidsduur, .onbepaaldeTijdSchriftelijk, .oproepovereenkomst]
 
-/-- Art. 7:626 lid 1 tot en met 4: heeft de werkgever bij deze voldoening aan zijn plicht voldaan? `gegeven := none`: hij gaf geen opgave. -/
+/-- Art. 7:626 lid 1 tot en met 4: heeft de werkgever bij deze voldoening aan zijn plicht voldaan? `gegeven := none`: hij gaf geen opgave. Een elektronische opgave moet ook aan lid 3 en 4 voldoen als zij niet verplicht was. -/
 @[artikel "7:626" 1, artikel "7:626" 2, artikel "7:626" 3, artikel "7:626" 4]
 def art7_626_voldaan (vorige : Option Loonbedragen) (feit : Loonstrook) (gegeven : Option (Loonstrook × (Loonstrookdeel → Bool) × Opgavevorm)) : Bool :=
-  !art7_626_lid1_verplicht vorige feit.bedragen || gegeven.any fun (strook, vermeld, vorm) => vorm.voldoet && Loonstrookdeel.alle.all (strook.klopt feit vermeld)
+  (!art7_626_lid1_verplicht vorige feit.bedragen || gegeven.any fun (strook, vermeld, vorm) => vorm.voldoet && Loonstrookdeel.alle.all (strook.klopt feit vermeld)) &&
+    gegeven.all fun (_, _, vorm) => vorm.elektronischGoed
 
 /-- De feiten bij een voorbeeldstrook. -/
 def voorbeeldstrook : Loonstrook :=
@@ -359,13 +401,19 @@ theorem art7_626_lid2_klopt : let f := voorbeeldstrook
       { f with bedragen := { f.bedragen with minimumuurloon := 1 } }], art7_626_voldaan none f (some (s, fun _ => true, .schriftelijk)) = false) := by decide
 
 /-- **Een digitale loonstrook mag alleen als de werknemer ja zei, hem kan opslaan en er later nog bij kan.** Op papier is geen instemming nodig; alleen vertellen is niet genoeg. -/
-theorem art7_626_lid3_lid4 (o t i : Bool) : (Opgavevorm.elektronisch o t i).voldoet = (o && t && i) ∧ Opgavevorm.schriftelijk.voldoet = true ∧ Opgavevorm.mondeling.voldoet = false := ⟨rfl, rfl, rfl⟩
+theorem art7_626_lid3_lid4 (o t i : Bool) : (Opgavevorm.elektronisch o t i).voldoet = (o && t && i) ∧ Opgavevorm.schriftelijk.voldoet = true ∧ Opgavevorm.mondeling.voldoet = false := by cases o <;> cases t <;> cases i <;> decide
+
+/-- **Ook een strook die niet had gehoeven, mag niet digitaal zonder instemming.** Is er niets gewijzigd, dan is niets sturen goed en papier ook, maar een digitale strook moet aan lid 3 en 4 voldoen. -/
+theorem art7_626_lid3_onverplicht (o t i : Bool) : let v (g : Option Opgavevorm) := art7_626_voldaan (some voorbeeldstrook.bedragen) voorbeeldstrook (g.map fun x => (voorbeeldstrook, fun _ => true, x))
+    v none = true ∧ v (some .schriftelijk) = true ∧ v (some (.elektronisch o t i)) = (o && t && i) := by cases o <;> cases t <;> cases i <;> decide
 
 /-- Art. 7:626 lid 5: "Van dit artikel kan niet ten nadele van de werknemer worden afgeweken". -/
 @[artikel "7:626" 5]
 def art7_626_dwang : Arbeidsdwang := .nooitTenNadele
 
-/-- **Afspreken dat er geen loonstrook komt, kan niet**, en de werknemer kan zo'n beding vernietigen zolang de werkgever er geen beroep op deed. Elke maand een strook afspreken mag wel. -/
-theorem art7_626_lid5_beding (b : Afspraakbron) : art7_626_dwang.beding b true = .vernietigbaar ∧ art7_626_dwang.beding b false = .geldig ∧ (art7_614_grond art7_626_dwang b true none).map (·.laatsteDag) = some none := by cases b <;> exact ⟨by decide, by decide, rfl⟩
+/-- **Afspreken dat er geen loonstrook komt, kan niet.** De werknemer kan zo'n beding vernietigen. Zolang de werkgever er geen beroep op deed, loopt er geen termijn; daarna heeft hij nog drie jaar, en als verweer kan het altijd. Elke maand een strook afspreken mag wel. -/
+theorem art7_626_lid5_beding (b : Afspraakbron) : art7_626_dwang.beding b true = .vernietigbaar ∧ art7_626_dwang.beding b false = .geldig ∧ (art7_614_grond art7_626_dwang b true none).map (·.laatsteDag) = some none ∧
+    let slaagt (w : Vernietigingsweg) (op : Datum) := (art7_614_grond art7_626_dwang b true (some (Datum.nr ⟨2026, 3, 1⟩))).map fun g => Vernietigingspoging.slaagt { weg := w, grond := g, op := op.nr }
+    slaagt (.verklaring { partijen := true }) ⟨2029, 3, 1⟩ = some true ∧ slaagt (.verklaring { partijen := true }) ⟨2029, 3, 2⟩ = some false ∧ slaagt .verweer ⟨2035, 1, 1⟩ = some true := by cases b <;> decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

@@ -17,7 +17,8 @@ Bron: BWBR0005290, toestand 9 december 2026.
 1. *"de werkgever of diens opdrachtgever" (7:616b lid 2).* Een hogere partij komt pas in beeld als het bij de werkgever én bij zijn opdrachtgever is mislukt. Zij zijn ieder voor het geheel aansprakelijk, dus zolang een van beiden kan betalen, is de vordering
    niet mislukt. Andere lezing: een van de twee is genoeg ("of").
 2. *Woonplaats en register (7:616b lid 2 onder a en b).* Onder a geldt als woonplaats én werkelijk verblijf onbekend zijn. Onder b geldt als iemand in geen van beide registers staat.
-3. *Niet kunnen instellen (7:616b lid 2).* Een vordering is ook niet geslaagd als zij door onderdeel a niet kon worden ingesteld (zie lid 4 onder b). Bij de andere onderdelen moet zij zijn ingesteld.
+3. *Niet geslaagd doordat (7:616b lid 2).* Dat de vordering niet slaagde, is een feit naast de omstandigheid: een vordering die nog loopt, is niet mislukt. Zij is ook niet geslaagd als zij door onderdeel a niet kon worden ingesteld (zie lid 4 onder b). Slaagde zij niet en is er
+   een omstandigheid van lid 2, dan nemen wij aan dat het daardoor komt. Is de partij niet aansprakelijk, dan is dat de oorzaak (onderdeel e), ook als zij bijvoorbeeld ook niet is ingeschreven; voor verhaal (7:616d) telt zij dus niet.
 4. *"telkens" (7:616b lid 4 onder c).* De werknemer moet elke partij hebben aangesproken voor wie de weg van lid 2 openstond, niet ook de partijen daarboven. Andere lezing: alle partijen onder de hoogste.
 5. *Zes maanden na de dag (7:616b lid 5).* Geteld zoals het jaar van lid 4: vanaf de dag na de mededeling, en aanspreken kan als de zes maanden om zijn. Andere lezing: een dag eerder.
 6. *Drie maanden (7:616b lid 5).* In elk van de drie maanden is een van de twee grenzen onderschreden; dat hoeft niet steeds dezelfde te zijn. Andere lezing: drie maanden lang dezelfde.
@@ -25,6 +26,11 @@ Bron: BWBR0005290, toestand 9 december 2026.
    valt buiten artikel 7:616b.
 8. *Twee weken (7:616e lid 2).* Een wettelijke termijn: eindigt zij in een weekend of op een feestdag, dan loopt zij door (Algemene termijnenwet). Gegevens die later komen, nemen de bevoegdheid niet weg.
 9. *Aanneming van werk (7:616a en 7:616b).* De overeenkomst van art. 7:750 lid 1, dus tegen een prijs in geld.
+10. *Gemengde keten (7:616b lid 1).* Elke schakel heeft haar eigen overeenkomst; die beslist welke zin van lid 1 voor de hogere partij geldt. Zit er een andere overeenkomst tussen, zoals koop, dan eindigt de keten daar. Andere lezing: alle overeenkomsten moeten van dezelfde soort zijn.
+11. *Na een sprong (7:616b lid 2 en 7:616e lid 2).* Wie volgens 7:616e lid 2 buiten de volgorde om is aangesproken, is daarna "de naast lagere". Mislukt de vordering tegen hem, dan is de partij boven hem aan de beurt, ook als onder hem niets is mislukt.
+12. *Consument bovenaan (7:616b lid 4 en 6).* Een particuliere opdrachtgever is zelf degene "die niet handelt in opdracht van een andere opdrachtgever". Hij is niet aansprakelijk, dus lid 4 helpt dan niet. Andere lezing: de keten eindigt bij de hoofdaannemer onder hem, omdat artikel 7:616b op
+    de consument "niet van toepassing" is; dan is die hoofdaannemer de top.
+13. *Elk beding in strijd met (7:616f).* Elk beding dat van deze artikelen afwijkt, ook in het voordeel van de werknemer, want de wet noemt geen nadeel. Andere lezing: een beding dat de werknemer meer geeft, is niet "in strijd met" die artikelen.
 
 **Invoer.** Of het loon iemand te verwijten is, of arbeid "ter uitvoering van" de overeenkomst is verricht, en of uit de boedel nog kan worden betaald. De vervoerovereenkomsten staan in Boek 8 (art. 8:20, 8:60 en 8:1090), dat nog niet in Lean staat.
 -/
@@ -77,15 +83,26 @@ inductive Ketenrol where
   | ander
   deriving DecidableEq, Repr
 
-/-- Art. 7:616b lid 1: noemt de wet deze rol bij dit soort keten? -/
+/-- Art. 7:616b lid 1: valt deze rol bij dit soort overeenkomst onder de aansprakelijke partijen? Bij wegvervoer noemt de wet vier rollen; dat de hoofdvervoerder ook meetelt, is lezing 7. -/
 @[artikel "7:616b" 1]
 def Ketenrol.genoemd (r : Ketenrol) : Ketensoort → Bool
   | .werk => r == .opdrachtgever
   | .wegvervoer => [.afzender, .opdrachtgeverVanExpediteur, .expediteur, .ondervervoerder, .hoofdvervoerder].contains r
 
+/-- Hoe het met de vordering van de werknemer tegen een partij staat. -/
+@[artikel "7:616b" 2, artikel "7:616b" 4]
+inductive Vorderingsverloop where
+  | nietIngesteld
+  | loopt
+  /-- "niet is geslaagd" -/
+  | nietGeslaagd
+  deriving DecidableEq, Repr
+
 /-- Een partij in de keten: de werkgever zelf, of een opdrachtgever of wederpartij. -/
 @[artikel "7:616a" 2, artikel "7:616a" 3, artikel "7:616b" 2, artikel "7:616b" 3, artikel "7:616b" 6]
 structure Ketenpartij where
+  /-- De overeenkomst waarmee zij het werk aan de naast lagere gaf. Bij de werkgever zelf zonder betekenis. -/
+  contract : Ketencontract := { contract := ⟨.werk .dienst false .bepaald, .geld⟩ }
   rol : Ketenrol := .opdrachtgever
   natuurlijkPersoon : Bool := false
   /-- Hij handelt in de uitoefening van een beroep of bedrijf. -/
@@ -102,8 +119,7 @@ structure Ketenpartij where
   /-- Bij onherroepelijke uitspraak veroordeeld tot voldoening van dit loon. -/
   onherroepelijkVeroordeeld : Bool := false
   tenUitvoerTeLeggen : Bool := true
-  /-- De werknemer heeft tegen hem een vordering ingesteld. -/
-  ingesteld : Bool := true
+  verloop : Vorderingsverloop := .loopt
   deriving DecidableEq, Repr
 
 /-- Art. 7:616a lid 3 en 7:616b lid 6: "een natuurlijke persoon die niet handelt in de uitoefening van een beroep of bedrijf". -/
@@ -114,12 +130,47 @@ def Ketenpartij.particulier (p : Ketenpartij) : Bool := p.natuurlijkPersoon && !
 @[artikel "7:616a" 2, artikel "7:616a" 3, artikel "7:616b" 3, artikel "7:616b" 6]
 def Ketenpartij.ontkomt (p : Ketenpartij) : Bool := p.particulier || p.nietVerwijtbaar == some true
 
+/-! ## Welk recht geldt (art. 7:616c) -/
+
+/-- De artikelen over de keten. -/
+@[artikel "7:616c" 1]
+inductive Ketenartikel where
+  | a616a | a616b | a616c | a616d | a616e | a616f
+  deriving DecidableEq, Repr
+
+/-- Art. 7:616c lid 1: "de artikelen 616a, 616b en 616d tot en met 616f". Art. 7:616c noemt zichzelf niet. -/
+@[artikel "7:616c" 1]
+def Ketenartikel.ongeachtRecht (a : Ketenartikel) : Bool := [.a616a, .a616b, .a616d, .a616e, .a616f].contains a
+
+/-- Waar de arbeid en het vervoer plaatsvinden, en welk recht geldt. -/
+@[artikel "7:616c" 1, artikel "7:616c" 2]
+structure Ketenligging where
+  arbeidInNederland : Bool := true
+  /-- Nederlands recht is al volgens de gewone regels van toepassing op de vordering. Dit is één feit voor de hele keten: 7:616c noemt de arbeidsovereenkomst en elk van de andere overeenkomsten, maar zegt niet het recht van welke overeenkomst beslist als lid 1 niet geldt. Is het per schakel anders, dan zegt dit model dat niet. -/
+  nederlandsRecht : Bool := false
+  /-- Bij goederenvervoer over de weg: of de laadplaats en de losplaats in Nederland liggen. -/
+  vervoer : Option (Bool × Bool) := none
+  deriving DecidableEq, Repr
+
+/-- Art. 7:616c: geldt dit artikel? Bij arbeid in Nederland ongeacht het toepasselijke recht, behalve bij vervoer met laad- én losplaats buiten Nederland. Anders alleen als Nederlands recht al geldt. Art. 7:616c zelf is de regel die dat bepaalt en geldt dus altijd. -/
+@[artikel "7:616c" 1, artikel "7:616c" 2]
+def Ketenligging.geldt (l : Ketenligging) (a : Ketenartikel) : Bool :=
+  a == .a616c || l.nederlandsRecht || (a.ongeachtRecht && l.arbeidInNederland && !l.vervoer.any fun (laad, los) => !laad && !los)
+
+/-- **Een buitenlandse rechtskeuze helpt een opdrachtgever niet als hier wordt gewerkt.** Een rit van Keulen naar Antwerpen over Nederlandse wegen valt erbuiten, een rit van Keulen naar Rotterdam of andersom niet. -/
+theorem art7_616c_rechtskeuze : let g (l : Ketenligging) := [Ketenartikel.a616a, .a616b, .a616d, .a616e, .a616f].map l.geldt
+    g {} = List.replicate 5 true ∧ g { vervoer := some (false, false) } = List.replicate 5 false ∧ g { vervoer := some (false, false), nederlandsRecht := true } = List.replicate 5 true ∧
+    [(false, true), (true, false), (true, true)].map (fun v => ({ vervoer := some v } : Ketenligging).geldt .a616a) = [true, true, true] ∧
+    g { arbeidInNederland := false } = List.replicate 5 false ∧ g { arbeidInNederland := false, nederlandsRecht := true } = List.replicate 5 true ∧ Ketenartikel.a616c.ongeachtRecht = false ∧ ({ arbeidInNederland := false } : Ketenligging).geldt .a616c = true := by decide
+
+/-! ## De keten -/
+
 /-- De keten boven een werkgever wiens loon niet is betaald. -/
 @[artikel "7:616a" 1, artikel "7:616b" 1]
 structure Keten where
-  contract : Ketencontract := { contract := ⟨.werk .dienst false .bepaald, .geld⟩ }
   /-- De arbeid is verricht in dienst van de werkgever "ter uitvoering van" de overeenkomst of overeenkomsten. -/
   terUitvoering : Bool := true
+  ligging : Ketenligging := {}
   werkgever : Ketenpartij := {}
   /-- Partij 1, partij 2, enzovoort; de laatste handelt niet in opdracht van een ander. -/
   hogere : List Ketenpartij
@@ -133,23 +184,41 @@ def Keten.partij (k : Keten) (n : Nat) : Option Ketenpartij := (k.werkgever :: k
 @[artikel "7:616b" 4, artikel "7:616e" 1]
 def Keten.hoogste (k : Keten) : Nat := k.hogere.length
 
-/-- Art. 7:616a en 7:616b lid 1, 3 en 6: is partij `n` aansprakelijk voor het loon? De volgorde waarin dat kan worden ingeroepen, staat in `Ketengeschil.gronden`. De werkgever is het altijd al (art. 7:616). -/
-@[artikel "7:616a" 1, artikel "7:616a" 2, artikel "7:616a" 3, artikel "7:616b" 1, artikel "7:616b" 3, artikel "7:616b" 6]
+/-- Het soort overeenkomst tussen partij `n` en de naast lagere; `none`: geen overeenkomst waarover dit gaat. -/
+@[artikel "7:616a" 1, artikel "7:616b" 1]
+def Keten.soort (k : Keten) (n : Nat) : Option Ketensoort := if n = 0 then none else (k.partij n).bind (·.contract.soort)
+
+/-- Art. 7:616a en 7:616b lid 1, 3 en 6: is partij `n` aansprakelijk voor het loon, als art. 7:616c dat artikel laat gelden? Alle overeenkomsten tot aan deze partij moeten van een van de twee soorten zijn. De volgorde waarin dat kan worden ingeroepen, staat in `Ketengeschil.gronden`. De werkgever is het altijd al (art. 7:616). -/
+@[artikel "7:616a" 1, artikel "7:616a" 2, artikel "7:616a" 3, artikel "7:616b" 1, artikel "7:616b" 3, artikel "7:616b" 6, artikel "7:616c" 1]
 def Keten.aansprakelijk (k : Keten) (n : Nat) : Bool := match n with
   | 0 => true
-  | n + 1 => k.terUitvoering && k.contract.soort.any fun s => k.hogere[n]?.any fun p => !p.ontkomt && (n == 0 || p.rol.genoemd s)
+  | n + 1 => k.ligging.geldt (if n = 0 then .a616a else .a616b) && k.terUitvoering && (List.range (n + 1)).all (fun i => (k.soort (i + 1)).isSome) &&
+    k.hogere[n]?.any fun p => !p.ontkomt && (n == 0 || p.contract.soort.any p.rol.genoemd)
 
 /-- **De opdrachtgever moet zelf aannemelijk maken dat hem niets valt te verwijten; blijft dat in het midden, dan betaalt hij.** Wie thuis een klusbedrijf inhuurt, is nooit aansprakelijk; een tandarts die zijn praktijk laat verbouwen, een stichting of een bv wel. -/
 theorem art7_616a_lid2_lid3 : let k (p : Ketenpartij) : Keten := { hogere := [{}, p] }; let d (p : Ketenpartij) : Keten := { hogere := [p] }
     [({} : Ketenpartij), { nietVerwijtbaar := some false }, { nietVerwijtbaar := some true }, { natuurlijkPersoon := true, beroepOfBedrijf := false }, { natuurlijkPersoon := true }, { beroepOfBedrijf := false }].map (fun p => ((d p).aansprakelijk 1, (k p).aansprakelijk 2)) =
       [(true, true), (true, true), (false, false), (false, false), (true, true), (true, true)] ∧
-    ({ hogere := [{}], terUitvoering := false } : Keten).aansprakelijk 1 = false ∧ ({ hogere := [{}], contract := { contract := ⟨.zaakGeven, .geld⟩ } } : Keten).aansprakelijk 1 = false ∧
+    ({ hogere := [{}], terUitvoering := false } : Keten).aansprakelijk 1 = false ∧ ({ hogere := [{ contract := { contract := ⟨.zaakGeven, .geld⟩ } }] } : Keten).aansprakelijk 1 = false ∧
     ({ hogere := [{}] } : Keten).aansprakelijk 2 = false := by decide
 
-/-- **In een vervoersketen noemt de wet vijf rollen, en een opdrachtgever die daar niet bij hoort, is niet aansprakelijk.** In een gewone keten telt alleen wie opdrachtgever is. -/
-theorem art7_616b_lid1_rollen : let weg (r : Ketenrol) : Keten := { contract := { contract := ⟨.werk .vervoer false .geen, .geld⟩, goederenOverDeWeg := true }, hogere := [{ rol := .ander }, { rol := r }] }
-    [Ketenrol.afzender, .opdrachtgeverVanExpediteur, .expediteur, .ondervervoerder, .hoofdvervoerder, .opdrachtgever, .ander].map (fun r => (weg r).aansprakelijk 2) = [true, true, true, true, true, false, false] ∧
+/-- Goederenvervoer over de weg. -/
+def wegcontract : Ketencontract := { contract := ⟨.werk .vervoer false .geen, .geld⟩, goederenOverDeWeg := true }
+
+/-- **In een vervoersketen zijn de vier rollen aansprakelijk die de wet noemt, en in onze lezing ook de hoofdvervoerder.** Een opdrachtgever die daar niet bij hoort, is het niet. In een gewone keten telt alleen wie opdrachtgever is. -/
+theorem art7_616b_lid1_rollen : let weg (r : Ketenrol) : Keten := { hogere := [{ rol := .ander, contract := wegcontract }, { rol := r, contract := wegcontract }] }
+    [Ketenrol.afzender, .opdrachtgeverVanExpediteur, .expediteur, .ondervervoerder].map (fun r => (weg r).aansprakelijk 2) = [true, true, true, true] ∧ (weg .hoofdvervoerder).aansprakelijk 2 = true ∧
+    [Ketenrol.opdrachtgever, .ander].map (fun r => (weg r).aansprakelijk 2) = [false, false] ∧
     (weg .ander).aansprakelijk 1 = true ∧ [Ketenrol.opdrachtgever, .afzender, .expediteur, .ander].map (fun r => ({ hogere := [{}, { rol := r }] } : Keten).aansprakelijk 2) = [true, false, false, false] := by decide
+
+/-- **Een keten kan gemengd zijn: een vervoerder rijdt voor een aannemer, en die werkt voor een opdrachtgever.** Dan is ieder aansprakelijk volgens zijn eigen overeenkomst. Wie zand koopt van een handelaar die het laat brengen, staat buiten de keten, en wie boven die koper staat ook. -/
+theorem art7_616b_lid1_gemengd : let vervoer : Ketenpartij := { rol := .afzender, contract := wegcontract }; let koper : Ketenpartij := { contract := { contract := ⟨.zaakGeven, .geld⟩ } }
+    let a (h : List Ketenpartij) := [1, 2, 3].map ({ hogere := h } : Keten).aansprakelijk
+    a [vervoer, {}, {}] = [true, true, true] ∧ a [{}, vervoer, {}] = [true, true, true] ∧ a [vervoer, koper, {}] = [true, false, false] ∧ a [koper, {}, {}] = [false, false, false] := by decide
+
+/-- **Geldt Nederlands recht niet, dan is alleen de werkgever aansprakelijk**: bij een rit met laad- en losplaats buiten Nederland of werk in het buitenland. -/
+theorem art7_616c_keten : let a (l : Ketenligging) := [0, 1, 2].map ({ ligging := l, hogere := [{}, {}] } : Keten).aansprakelijk
+    a {} = [true, true, true] ∧ a { vervoer := some (false, false) } = [true, false, false] ∧ a { arbeidInNederland := false } = [true, false, false] ∧ a { arbeidInNederland := false, nederlandsRecht := true } = [true, true, true] := by decide
 
 /-! ## Hoofdelijk (art. 7:616a lid 1) -/
 
@@ -195,14 +264,21 @@ def Keten.redenen (k : Keten) (n : Nat) : List Mislukreden := (k.partij n).elim 
 vereist Handelsregisterwet2007 art "2" voor Keten.redenen omdat "art. 7:616b lid 2 onder b: inschrijving in het handelsregister"
 vereist Faillissementswet art "1" voor Keten.redenen omdat "art. 7:616b lid 2 onder c: in staat van faillissement verklaard"
 
-/-- Art. 7:616b lid 2: is de vordering tegen partij `n` niet geslaagd door een van die omstandigheden? Zij moet zijn ingesteld, of door onderdeel a niet kunnen worden ingesteld. -/
+/-- Is tegen deze partij een vordering ingesteld? -/
+@[artikel "7:616b" 4]
+def Ketenpartij.ingesteld (p : Ketenpartij) : Bool := p.verloop != .nietIngesteld
+
+/-- Art. 7:616b lid 2: is de vordering tegen partij `n` niet geslaagd door een van die omstandigheden? Zij is ingesteld en niet geslaagd, of kon door onderdeel a niet worden ingesteld. -/
 @[artikel "7:616b" 2]
 def Keten.mislukt (k : Keten) (n : Nat) : Bool := let r := k.redenen n
-  !r.isEmpty && (r.contains .onvindbaar || (k.partij n).any (·.ingesteld))
+  (k.partij n).any fun p => (p.verloop == .nietGeslaagd && !r.isEmpty) || (p.verloop == .nietIngesteld && r.contains .onvindbaar)
 
-/-- Art. 7:616b lid 2: staat de weg naar partij `n` open volgens de volgorde? Alleen "de naast hogere", als het bij iedereen daaronder is mislukt. Partij 1 valt onder art. 7:616a. -/
-@[artikel "7:616b" 2]
-def Keten.volgordeOpen (k : Keten) (n : Nat) : Bool := decide (2 ≤ n) && (k.partij n).isSome && (List.range n).all k.mislukt
+/-- Art. 7:616b lid 2: staat de weg naar partij `n` open volgens de volgorde? Alleen "de naast hogere": partij 2 als de vordering van art. 7:616a mislukte, een hogere als het mislukte bij de naast lagere, die zelf aan de beurt was. Dat kan ook buiten de volgorde om zijn geweest (`zweeg`, art. 7:616e lid 2). Partij 1 valt onder art. 7:616a. -/
+@[artikel "7:616b" 2, artikel "7:616e" 2]
+def Keten.volgordeOpen (k : Keten) (zweeg : Nat → Bool) : Nat → Bool
+  | 0 | 1 => false
+  | 2 => (k.partij 2).isSome && k.mislukt 0 && k.mislukt 1
+  | n + 3 => (k.partij (n + 3)).isSome && k.mislukt (n + 2) && (k.volgordeOpen zweeg (n + 2) || zweeg (n + 2))
 
 /-- **Elk onderdeel heeft eigen eisen.** Een bekend verblijf of een buitenlands register is genoeg om vindbaar te zijn; een faillissement waarin het loon nog kan worden betaald, telt niet, en een vonnis dat nog kan worden uitgevoerd of nog niet onherroepelijk is, ook niet. -/
 theorem art7_616b_lid2_onderdelen : let r (p : Ketenpartij) := ({ hogere := [p, {}] } : Keten).redenen 1
@@ -214,22 +290,25 @@ theorem art7_616b_lid2_onderdelen : let r (p : Ketenpartij) := ({ hogere := [p, 
 
 /-- **De werkgever zelf kan nooit "niet aansprakelijk" zijn**: onderdeel e geldt alleen voor een opdrachtgever of wederpartij. -/
 theorem art7_616b_lid2_e_nietWerkgever (k : Keten) : (k.redenen 0).contains .nietAansprakelijk = false := by
-  obtain ⟨c, t, p, h⟩ := k
+  obtain ⟨t, l, p, h⟩ := k
   simp only [Keten.redenen, Keten.partij, Keten.aansprakelijk, List.getElem?_cons_zero, Option.elim_some]
   repeat' split
   all_goals simp_all
 
-/-- Een partij die failliet is, en bij wie uit de boedel niets meer te halen is. -/
-def faillietePartij : Ketenpartij := { failliet := true }
+/-- Een partij die failliet is, bij wie uit de boedel niets meer te halen is en tegen wie de vordering daardoor niet slaagde. -/
+def faillietePartij : Ketenpartij := { failliet := true, verloop := .nietGeslaagd }
 
-/-- **De werknemer klimt tree voor tree.** Is alleen de werkgever failliet, dan blijft hij bij diens opdrachtgever. Pas als het ook daar mislukt, is de volgende aan de beurt, en nooit meteen de top. Zonder ingestelde vordering telt een faillissement niet, maar wie spoorloos is, hoeft niet te worden gedagvaard. -/
-theorem art7_616b_lid2_volgorde : let open_ (k : Keten) := [1, 2, 3, 4].map k.volgordeOpen
-    open_ { werkgever := faillietePartij, hogere := [{}, {}, {}] } = [false, false, false, false] ∧
-    open_ { werkgever := faillietePartij, hogere := [faillietePartij, {}, {}] } = [false, true, false, false] ∧
-    open_ { werkgever := faillietePartij, hogere := [faillietePartij, { nietVerwijtbaar := some true }, {}] } = [false, true, true, false] ∧
-    open_ { hogere := [faillietePartij, {}, {}] } = [false, false, false, false] ∧
-    open_ { werkgever := faillietePartij, hogere := [{ failliet := true, ingesteld := false }, {}, {}] } = [false, false, false, false] ∧
-    open_ { werkgever := faillietePartij, hogere := [{ bekendeWoonplaats := false, bekendWerkelijkVerblijf := false, ingesteld := false }, {}, {}] } = [false, true, false, false] := by decide
+/-- **Zolang de vordering loopt, is zij niet mislukt, en een vordering die om een andere reden niet slaagt, opent de weg omhoog niet.** Wie spoorloos is, hoeft niet te worden gedagvaard; wie failliet is wel. -/
+theorem art7_616b_lid2_doordat : let m (p : Ketenpartij) := ({ hogere := [p] } : Keten).mislukt 1
+    m faillietePartij = true ∧ m { faillietePartij with verloop := .loopt } = false ∧ m { faillietePartij with verloop := .nietIngesteld } = false ∧ m { verloop := .nietGeslaagd } = false ∧ m {} = false ∧
+    m { bekendeWoonplaats := false, bekendWerkelijkVerblijf := false, verloop := .nietIngesteld } = true := by decide
+
+/-- **De werknemer klimt tree voor tree.** Is alleen de werkgever failliet, dan blijft hij bij diens opdrachtgever. Pas als het ook daar mislukt, is de volgende aan de beurt, en nooit meteen de top. Tegen een werkgever die gewoon kan betalen, is de vordering niet mislukt. -/
+theorem art7_616b_lid2_volgorde : let open_ (k : Keten) := [1, 2, 3, 4].map (k.volgordeOpen fun _ => false); let p := faillietePartij
+    open_ { werkgever := p, hogere := [{}, {}, {}] } = [false, false, false, false] ∧ open_ { werkgever := p, hogere := [p, {}, {}] } = [false, true, false, false] ∧
+    open_ { werkgever := p, hogere := [p, { nietVerwijtbaar := some true, verloop := .nietGeslaagd }, {}] } = [false, true, true, false] ∧ open_ { hogere := [p, {}, {}] } = [false, false, false, false] ∧
+    open_ { hogere := [p, p, {}] } = [false, false, false, false] ∧ open_ { werkgever := p, hogere := [p, p, p, {}] } = [false, true, true, true] ∧
+    open_ { werkgever := p, hogere := [{ p with verloop := .nietIngesteld }, {}, {}] } = [false, false, false, false] := by decide
 
 /-! ## Rechtstreeks naar de top (art. 7:616b lid 4 en 5) -/
 
@@ -301,10 +380,10 @@ structure Gegevensverzoek where
   gegevens : List Partijgegevens := []
   deriving DecidableEq, Repr
 
-/-- Art. 7:616e lid 1: over wie moet partij `n` gegevens geven? Onder a over degenen met wie zij zelf een overeenkomst sloot (bij vervoer: iedere wederpartij), onder b over de hoogste partij. -/
+/-- Art. 7:616e lid 1: over wie moet partij `n` gegevens geven? Onder a over degenen met wie zij zelf een overeenkomst sloot (bij vervoer: iedere wederpartij), onder b over de hoogste partij. `[]` ook als het artikel niet geldt (art. 7:616c). -/
 @[artikel "7:616e" 1]
 def Keten.moetNoemen (k : Keten) (n : Nat) : List Nat :=
-  (List.range (k.hoogste + 1)).filter fun j => decide (n ≤ k.hoogste) && j != n && (j == k.hoogste || j + 1 == n || j == n + 1 || (k.contract.soort == some .wegvervoer && decide (1 ≤ j)))
+  (List.range (k.hoogste + 1)).filter fun j => k.ligging.geldt .a616e && decide (n ≤ k.hoogste) && j != n && (j == k.hoogste || j + 1 == n || j == n + 1 || k.soort j == some .wegvervoer)
 
 /-- Art. 7:616e lid 1 en 2: heeft de partij uiterlijk op dag `uiterlijk` alles schriftelijk of elektronisch verstrekt? -/
 @[artikel "7:616e" 1]
@@ -318,13 +397,13 @@ def Gegevensverzoek.laatsteDag (v : Gegevensverzoek) : Dag := (AlgemeneTermijnen
 
 /-- Art. 7:616e lid 2: kan de werknemer partij `v.aan` op dag `op` buiten de volgorde om aanspreken omdat zij niet op tijd antwoordde? Niet "de werkgever". -/
 @[artikel "7:616e" 2]
-def Gegevensverzoek.zwijgtTeLang (v : Gegevensverzoek) (k : Keten) (op : Dag) : Bool := v.voorVordering && v.aan != 0 && decide (v.laatsteDag < op) && !v.beantwoord k v.laatsteDag
+def Gegevensverzoek.zwijgtTeLang (v : Gegevensverzoek) (k : Keten) (op : Dag) : Bool := k.ligging.geldt .a616e && v.voorVordering && v.aan != 0 && decide (v.laatsteDag < op) && !v.beantwoord k v.laatsteDag
 
 /-- **Wie in het midden van de keten zit, noemt zijn beide buren en de top.** In een vervoersketen noemt hij elke wederpartij. De werkgever noemt zijn opdrachtgever en de top, de top alleen wie onder hem zit. -/
 theorem art7_616e_lid1_wie : let k : Keten := { hogere := [{}, {}, {}, {}] }
     [0, 1, 2, 4, 5].map k.moetNoemen = [[1, 4], [0, 2, 4], [1, 3, 4], [3], []] ∧
-    ({ k with contract := { contract := ⟨.werk .vervoer false .geen, .geld⟩, goederenOverDeWeg := true } } : Keten).moetNoemen 3 = [1, 2, 4] ∧
-    ({ k with contract := { contract := ⟨.werk .vervoer false .geen, .geld⟩, goederenOverDeWeg := true } } : Keten).moetNoemen 0 = [1, 2, 3, 4] := by decide
+    [3, 0].map ({ hogere := List.replicate 4 { contract := wegcontract } } : Keten).moetNoemen = [[1, 2, 4], [1, 2, 3, 4]] ∧ ({ hogere := [{}, { contract := wegcontract }, {}, {}, {}] } : Keten).moetNoemen 0 = [1, 2, 5] ∧
+    ({ k with ligging := { arbeidInNederland := false } } : Keten).moetNoemen 1 = [] := by decide
 
 /-- **Gegevens over de verkeerde partijen zijn geen antwoord, en zwijgen is het ook niet.** -/
 theorem art7_616e_lid1_antwoord : let k : Keten := { hogere := [{}, {}, {}] }; let v (op : Option Dag) (over : List Nat) : Gegevensverzoek := { aan := 2, gevraagdOp := 1, antwoordOp := op, gegevens := over.map fun n => { over := n } }
@@ -345,6 +424,10 @@ structure Ketengeschil where
   verzoeken : List Gegevensverzoek := []
   deriving DecidableEq, Repr
 
+/-- Art. 7:616e lid 2: zweeg partij `n` te lang over de keten? -/
+@[artikel "7:616e" 2]
+def Ketengeschil.zweeg (g : Ketengeschil) (n : Nat) : Bool := g.verzoeken.any fun v => v.aan == n && v.zwijgtTeLang g.keten g.op
+
 /-- Art. 7:616b lid 4 onder a, b en c: is aan deze drie eisen voldaan? -/
 @[artikel "7:616b" 4]
 def Ketengeschil.topVoorbereid (g : Ketengeschil) (m : Ketenmededeling) : Bool := let k := g.keten
@@ -353,7 +436,7 @@ def Ketengeschil.topVoorbereid (g : Ketengeschil) (m : Ketenmededeling) : Bool :
     | .ingesteld => [0, 1].any fun n => (k.partij n).any (·.ingesteld)
     | .nietKunnenInstellen => [0, 1].any fun n => (k.redenen n).contains .onvindbaar
     | .ietsAnders => false) &&
-  (List.range k.hoogste).all fun n => !k.volgordeOpen n || (k.partij n).any (·.ingesteld) || (k.redenen n).contains .onvindbaar
+  (List.range k.hoogste).all fun n => !k.volgordeOpen g.zweeg n || (k.partij n).any (·.ingesteld) || (k.redenen n).contains .onvindbaar
 
 /-- Art. 7:616b lid 4 onder d en lid 5: is er genoeg tijd verstreken na de mededeling? Een jaar, of zes maanden bij een ernstig tekort in drie opeenvolgende maanden. -/
 @[artikel "7:616b" 4, artikel "7:616b" 5]
@@ -376,9 +459,9 @@ inductive Ketengrond where
 /-- Op welke gronden kan de werknemer partij `n` nu aanspreken? Leeg als zij niet aansprakelijk is, als het loon is voldaan of als zij nog niet aan de beurt is. -/
 @[artikel "7:616a" 1, artikel "7:616b" 2, artikel "7:616b" 4, artikel "7:616b" 5, artikel "7:616e" 2]
 def Ketengeschil.gronden (g : Ketengeschil) (n : Nat) : List Ketengrond := if g.voldaan || !g.keten.aansprakelijk n then [] else
-  (if n ≤ 1 then [.direct] else []) ++ (if g.keten.volgordeOpen n then [.volgorde] else []) ++
+  (if n ≤ 1 then [.direct] else []) ++ (if g.keten.volgordeOpen g.zweeg n then [.volgorde] else []) ++
   (if 2 ≤ n && n == g.keten.hoogste && g.mededeling.any (fun m => g.topVoorbereid m && g.wachttijdOm m) then [.rechtstreeksNaarTop] else []) ++
-  (if 2 ≤ n && g.verzoeken.any (fun v => v.aan == n && v.zwijgtTeLang g.keten g.op) then [.zweegOverKeten] else [])
+  (if 2 ≤ n && g.zweeg n then [.zweegOverKeten] else [])
 
 /-- Een keten van vier: de werkgever en zijn opdrachtgever zijn failliet, partij 2 is aangesproken maar betaalt niet, en partij 3 is de top. -/
 def voorbeeldketen : Keten := { werkgever := faillietePartij, hogere := [faillietePartij, {}, {}] }
@@ -396,16 +479,17 @@ theorem art7_616b_lid4_maandeinde : let m (d : Datum) : Ketenmededeling := { op 
     om ⟨2027, 2, 28⟩ ⟨2028, 2, 29⟩ [] = false ∧ om ⟨2027, 2, 28⟩ ⟨2028, 3, 1⟩ [] = true ∧ om ⟨2026, 8, 31⟩ ⟨2027, 2, 28⟩ [tekort, tekort, tekort] = false ∧ om ⟨2026, 8, 31⟩ ⟨2027, 3, 1⟩ [tekort, tekort, tekort] = true ∧
     om ⟨2028, 2, 29⟩ ⟨2029, 2, 28⟩ [] = false ∧ om ⟨2028, 2, 29⟩ ⟨2029, 3, 1⟩ [] = true := by decide +kernel
 
-/-- **Alle vier de eisen van lid 4 zijn nodig.** Is de eerste vordering niet mislukt, is de top mondeling of over iets anders ingelicht, is een ander ingelicht, of is partij 2 overgeslagen hoewel zij aan de beurt was, dan helpt het jaar wachten niet. -/
+/-- **Alle vier de eisen van lid 4 zijn nodig.** Is de eerste vordering niet mislukt, is de top mondeling of over iets anders ingelicht, is een ander ingelicht, of is partij 2 overgeslagen hoewel zij aan de beurt was, dan helpt het jaar wachten niet. En is aan de rest voldaan, dan moet het jaar nog om zijn. -/
 theorem art7_616b_lid4_cumulatief : let g (k : Keten) (m : Ketenmededeling) : List Ketengrond := ({ keten := k, op := 5000, mededeling := some m } : Ketengeschil).gronden 3
     g voorbeeldketen { op := 1000 } = [.rechtstreeksNaarTop] ∧ g { voorbeeldketen with werkgever := {} } { op := 1000 } = [] ∧ g { voorbeeldketen with hogere := [{}, {}, {}] } { op := 1000 } = [] ∧
     g voorbeeldketen { op := 1000, schriftelijkOfElektronisch := false } = [] ∧ g voorbeeldketen { op := 1000, aanHoogste := false } = [] ∧ g voorbeeldketen { op := 1000, inhoud := .ietsAnders } = [] ∧
     g voorbeeldketen { op := 1000, inhoud := .nietKunnenInstellen } = [] ∧ g { voorbeeldketen with hogere := [{ faillietePartij with bekendeWoonplaats := false, bekendWerkelijkVerblijf := false }, {}, {}] } { op := 1000, inhoud := .nietKunnenInstellen } = [.rechtstreeksNaarTop] ∧
-    g { voorbeeldketen with hogere := [faillietePartij, { ingesteld := false }, {}] } { op := 1000 } = [] := by decide +kernel
+    g { voorbeeldketen with hogere := [faillietePartij, { verloop := .nietIngesteld }, {}] } { op := 1000 } = [] ∧
+    [1366, 1367].map (fun op => ({ keten := voorbeeldketen, op := op, mededeling := some { op := 1000 } } : Ketengeschil).gronden 3) = [[], [.rechtstreeksNaarTop]] := by decide +kernel
 
 /-- **De werkgever en zijn opdrachtgever kunnen meteen worden aangesproken, de top pas na een mededeling.** Bij een van de eerste twee de vordering hebben ingesteld is genoeg als de ander spoorloos is, en ook een spoorloze werkgever alleen is reden om mee te delen dat instellen niet kon. In een
 keten met maar een partij boven de opdrachtgever is die de top. -/
-theorem art7_616b_lid4_wieIngesteld : let weg : Ketenpartij := { bekendeWoonplaats := false, bekendWerkelijkVerblijf := false, ingesteld := false }
+theorem art7_616b_lid4_wieIngesteld : let weg : Ketenpartij := { bekendeWoonplaats := false, bekendWerkelijkVerblijf := false, verloop := .nietIngesteld }
     let g (w d : Ketenpartij) (rest : List Ketenpartij) (m : Option Ketenmededeling) : Ketengeschil := { keten := { werkgever := w, hogere := d :: rest }, op := 5000, mededeling := m }
     let p := faillietePartij
     [0, 1, 2, 3].map (g {} {} [{}, {}] none).gronden = [[.direct], [.direct], [], []] ∧ (g p p [{}, {}] none).gronden 3 = [] ∧
@@ -414,9 +498,7 @@ theorem art7_616b_lid4_wieIngesteld : let weg : Ketenpartij := { bekendeWoonplaa
 
 /-- **Ook na een jaar betaalt een top niet die particulier is of aannemelijk maakt dat hem niets valt te verwijten**: lid 3 en 6 gelden ook bij lid 4. -/
 theorem art7_616b_lid3_bijLid4 (p : Ketenpartij) (h : p.ontkomt = true) (g : Ketengeschil) (hk : g.keten.hogere = [faillietePartij, {}, p]) : g.gronden 3 = [] := by
-  have : g.keten.aansprakelijk 3 = false := by
-    simp only [Keten.aansprakelijk, hk]
-    cases g.keten.terUitvoering <;> cases g.keten.contract.soort <;> simp [h]
+  have : g.keten.aansprakelijk 3 = false := by simp [Keten.aansprakelijk, hk, h]
   simp [Ketengeschil.gronden, this]
 
 /-- **Wie binnen twee weken niet zegt hoe de keten in elkaar zit, kan meteen zelf worden aangesproken**, ook als lager in de keten nog niemand is aangesproken. Gevraagd op maandag 2 maart 2026: antwoorden kan tot en met 16 maart. Gevraagd op zaterdag 7 maart: tot en met maandag 23 maart. Een onvolledig of mondeling antwoord is
@@ -430,50 +512,33 @@ theorem art7_616e_lid2_zwijgen : let vraag : Gegevensverzoek := { aan := 2, gevr
     Gegevensverzoek.laatsteDag { vraag with gevraagdOp := Datum.nr ⟨2026, 3, 7⟩ } = Datum.nr ⟨2026, 3, 23⟩ ∧ g { vraag with voorVordering := false } ⟨2026, 3, 17⟩ = [] ∧
     Gegevensverzoek.zwijgtTeLang { vraag with aan := 0 } { hogere := [{}, {}, {}] } (Datum.nr ⟨2026, 3, 30⟩) = false := by decide +kernel
 
-/-! ## Welk recht geldt (art. 7:616c) -/
+/-- **Wie zweeg, aangesproken werd en failliet blijkt, maakt de weg vrij naar de partij boven hem**, ook al kunnen de werkgever en zijn opdrachtgever gewoon betalen. Antwoordde hij op tijd, dan niet. -/
+theorem art7_616e_lid2_daarnaHoger : let g (v : List Gegevensverzoek) (p : Ketenpartij) : Ketengeschil := { keten := { hogere := [{}, p, {}, {}] }, op := 5000, verzoeken := v }
+    let vraag : Gegevensverzoek := { aan := 2, gevraagdOp := 1000 }
+    [3, 4].map (g [vraag] faillietePartij).gronden = [[.volgorde], []] ∧ (g [vraag] {}).gronden 3 = [] ∧ (g [] faillietePartij).gronden 3 = [] ∧
+    (g [{ vraag with antwoordOp := some 1001, gegevens := [{ over := 1 }, { over := 3 }, { over := 4 }] }] faillietePartij).gronden 3 = [] := by decide +kernel
 
-/-- De artikelen over de keten. -/
-@[artikel "7:616c" 1]
-inductive Ketenartikel where
-  | a616a | a616b | a616c | a616d | a616e | a616f
-  deriving DecidableEq, Repr
-
-/-- Art. 7:616c lid 1: "de artikelen 616a, 616b en 616d tot en met 616f". -/
-@[artikel "7:616c" 1]
-def Ketenartikel.ongeachtRecht (a : Ketenartikel) : Bool := [.a616a, .a616b, .a616d, .a616e, .a616f].contains a
-
-/-- Waar de arbeid en het vervoer plaatsvinden, en welk recht de overeenkomsten beheerst. -/
-@[artikel "7:616c" 1, artikel "7:616c" 2]
-structure Ketenligging where
-  arbeidInNederland : Bool := true
-  /-- Het recht dat op de overeenkomsten van toepassing is, is Nederlands recht. -/
-  nederlandsRecht : Bool := false
-  /-- Bij goederenvervoer over de weg: of de laadplaats en de losplaats in Nederland liggen. -/
-  vervoer : Option (Bool × Bool) := none
-  deriving DecidableEq, Repr
-
-/-- Art. 7:616c: geldt dit artikel? Bij arbeid in Nederland ongeacht het toepasselijke recht, behalve bij vervoer met laad- én losplaats buiten Nederland. Daarbuiten alleen als Nederlands recht de overeenkomsten beheerst. -/
-@[artikel "7:616c" 1, artikel "7:616c" 2]
-def Ketenligging.geldt (l : Ketenligging) (a : Ketenartikel) : Bool :=
-  l.nederlandsRecht || (a.ongeachtRecht && l.arbeidInNederland && !l.vervoer.any fun (laad, los) => !laad && !los)
-
-/-- **Een buitenlandse rechtskeuze helpt een opdrachtgever niet als hier wordt gewerkt.** Een rit van Keulen naar Antwerpen over Nederlandse wegen valt erbuiten, een rit van Keulen naar Rotterdam of andersom niet. -/
-theorem art7_616c_rechtskeuze : let g (l : Ketenligging) := [Ketenartikel.a616a, .a616b, .a616c, .a616d, .a616e, .a616f].map l.geldt
-    g {} = [true, true, false, true, true, true] ∧ g { vervoer := some (false, false) } = List.replicate 6 false ∧
-    [(false, true), (true, false), (true, true)].map (fun v => ({ vervoer := some v } : Ketenligging).geldt .a616a) = [true, true, true] ∧
-    g { arbeidInNederland := false } = List.replicate 6 false ∧ g { arbeidInNederland := false, nederlandsRecht := true } = List.replicate 6 true := by decide
+/-- **Buiten het bereik van art. 7:616c heeft de werknemer tegen niemand boven de werkgever een vordering op grond van deze artikelen**, ook niet na een jaar of na zwijgen. -/
+theorem art7_616c_gronden : let g (l : Ketenligging) : Ketengeschil := { keten := { voorbeeldketen with ligging := l }, op := 5000, mededeling := some { op := 1000 }, verzoeken := [{ aan := 3, gevraagdOp := 1000 }] }
+    [0, 1, 2, 3].map (g {}).gronden = [[.direct], [.direct], [.volgorde], [.rechtstreeksNaarTop, .zweegOverKeten]] ∧ [0, 1, 2, 3].map (g { vervoer := some (false, false) }).gronden = [[.direct], [], [], []] := by decide +kernel
 
 /-! ## Verhaal (art. 7:616d) -/
 
-/-- Art. 7:616d: op wie kan partij `n`, die een vordering op grond van art. 7:616b voldeed, verhaal nemen? Op de werkgever, en op elke andere opdrachtgever of wederpartij bij wie de vordering niet slaagde door onderdeel a, b of d. -/
+/-- Art. 7:616d: op wie kan partij `n`, die een vordering op grond van art. 7:616b voldeed, verhaal nemen? Op de werkgever, en op elke andere opdrachtgever of wederpartij tegen wie de vordering niet slaagde "vanwege" onderdeel a, b of d. Wie niet aansprakelijk is, valt daar niet onder: dan is onderdeel e de oorzaak. -/
 @[artikel "7:616d"]
-def Keten.verhaalOp (k : Keten) (n : Nat) : List Nat := if n < 2 || k.hoogste < n then [] else
-  (List.range (k.hoogste + 1)).filter fun j => j == 0 || (j != n && k.mislukt j && (k.redenen j).any fun r => [.onvindbaar, .nietIngeschreven, .nietUitvoerbaar].contains r)
+def Keten.verhaalOp (k : Keten) (n : Nat) : List Nat := if n < 2 || k.hoogste < n || !k.ligging.geldt .a616d then [] else
+  (List.range (k.hoogste + 1)).filter fun j => j == 0 || (j != n && k.aansprakelijk j && k.mislukt j && (k.redenen j).any fun r => [.onvindbaar, .nietIngeschreven, .nietUitvoerbaar].contains r)
 
 /-- **Op een failliete tussenschakel of een die niets te verwijten viel, is geen verhaal**: onderdeel c en e staan niet in 7:616d. Op de werkgever is altijd verhaal, ook als hij failliet is. -/
-theorem art7_616d_nietCenE : let v (p : Ketenpartij) := ({ werkgever := faillietePartij, hogere := [p, {}] } : Keten).verhaalOp 2
+theorem art7_616d_nietCenE : let v (p : Ketenpartij) := ({ werkgever := faillietePartij, hogere := [{ p with verloop := .nietGeslaagd }, {}] } : Keten).verhaalOp 2
     v { bekendeWoonplaats := false, bekendWerkelijkVerblijf := false } = [0, 1] ∧ v { inHandelsregister := false } = [0, 1] ∧ v { onherroepelijkVeroordeeld := true, tenUitvoerTeLeggen := false } = [0, 1] ∧
-    v faillietePartij = [0] ∧ v { nietVerwijtbaar := some true } = [0] ∧ v { faillietePartij with inHandelsregister := false } = [0, 1] ∧ ({ werkgever := faillietePartij, hogere := [faillietePartij, {}] } : Keten).verhaalOp 1 = [] := by decide
+    v faillietePartij = [0] ∧ v { nietVerwijtbaar := some true } = [0] ∧ v { faillietePartij with inHandelsregister := false } = [0, 1] ∧ ({ werkgever := faillietePartij, hogere := [faillietePartij, {}] } : Keten).verhaalOp 1 = [] ∧
+    ({ ligging := { arbeidInNederland := false }, werkgever := faillietePartij, hogere := [faillietePartij, {}] } : Keten).verhaalOp 2 = [] := by decide
+
+/-- **Een consument bovenaan die niet in het handelsregister staat, hoeft niets te vergoeden**, en wie nooit aansprakelijk was ook niet: niet de inschrijving, maar het ontbreken van aansprakelijkheid hield de vordering tegen. Ook tegen wie geen vordering mislukte, is er geen verhaal. Is hij wel aansprakelijk en mislukte zij, dan wel. -/
+theorem art7_616d_vanwege : let v (p : Ketenpartij) := ({ werkgever := faillietePartij, hogere := [faillietePartij, {}, { p with inHandelsregister := false }] } : Keten).verhaalOp 2
+    v { natuurlijkPersoon := true, beroepOfBedrijf := false, verloop := .nietGeslaagd } = [0] ∧ v { nietVerwijtbaar := some true, verloop := .nietGeslaagd } = [0] ∧ v { verloop := .nietIngesteld } = [0] ∧ v { verloop := .loopt } = [0] ∧
+    v { verloop := .nietGeslaagd } = [0, 3] := by decide
 
 /-- **Het verhaal gaat over alle goederen van de werkgever, terwijl die van een failliete tussenschakel buiten bereik blijven.** Zonder wet of overeenkomst kan een schuldeiser alleen bij de goederen van zijn eigen schuldenaar (art. 3:276), en 7:616d wijst aan wie dat zijn. -/
 theorem art7_616d_goederen : let bereikbaar (j : Nat) := art3_276_verhaalbaar ((voorbeeldketen.verhaalOp 2).contains j) false
@@ -488,7 +553,12 @@ theorem art7_616d_directe (k : Keten) (loon : Nat) : k.verhaalOp 1 = [] ∧ (art
 @[artikel "7:616f"]
 def art7_616f_dwang : Arbeidsdwang := .dwingend (some .nietig)
 
-/-- **Afspreken dat de opdrachtgever niet aansprakelijk is, kan nergens, ook niet in een cao, en een beding in het voordeel van de werknemer is net zo goed nietig.** Bij een gewone beschermende bepaling van titel 10 zou dat laatste wel gelden. -/
-theorem art7_616f_elkBeding (b : Afspraakbron) (nadeel : Bool) : art7_616f_dwang.beding b nadeel = .nietig ∧ Arbeidsdwang.nooitTenNadele.beding b false = .geldig := by cases b <;> cases nadeel <;> exact ⟨rfl, by decide⟩
+/-- Hoe staat een beding over de ketenaansprakelijkheid ervoor? `none`: art. 7:616f geldt niet (art. 7:616c), en het recht dat wel geldt, beslist. -/
+@[artikel "7:616f", artikel "7:616c" 1]
+def art7_616f_beding (l : Ketenligging) (bron : Afspraakbron) (tenNadele : Bool) : Option Geldigheid := if l.geldt .a616f then some (art7_616f_dwang.beding bron tenNadele) else none
+
+/-- **Afspreken dat de opdrachtgever niet aansprakelijk is, kan nergens, ook niet in een cao, en een afwijking in het voordeel van de werknemer is in onze lezing net zo goed nietig.** Bij een gewone beschermende bepaling van titel 10 zou dat laatste wel gelden. Een buitenlandse rechtskeuze verandert daar niets aan als hier wordt gewerkt. -/
+theorem art7_616f_elkBeding (b : Afspraakbron) (nadeel : Bool) : art7_616f_beding {} b nadeel = some .nietig ∧ art7_616f_beding { arbeidInNederland := false } b nadeel = none ∧ Arbeidsdwang.nooitTenNadele.beding b false = .geldig := by
+  cases b <;> cases nadeel <;> exact ⟨rfl, rfl, by decide⟩
 
 end Wetgeving.BurgerlijkWetboek

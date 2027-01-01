@@ -418,8 +418,8 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 ### Arbeidsovereenkomst: loon (titel 10, afdeling 2)
 
-- **7:625 lid 1 verwijst naar art. 628 voor wat de werkgever "mag" verrekenen; bedoeld is art. 632.** Er staat "hetgeen door de werkgever overeenkomstig artikel 628 mag worden verrekend". Art. 7:628 gaat over loon als er niet is gewerkt en noemt
-  geen verrekening; art. 7:632 regelt haar (`art7_625_verrekening`, met `verkeerdeVerwijzing`).
+- **7:625 lid 1 verwijst naar art. 628 voor wat de werkgever "mag" verrekenen; bedoeld is art. 632.** Er staat "hetgeen door de werkgever overeenkomstig artikel 628 mag worden verrekend". Art. 7:628 gaat over loon als er niet is gewerkt. Lid 2 en 4
+  verminderen het loon wel, met een uitkering en met bespaarde onkosten, maar dat is geen verrekening: het loon zelf is dan lager. Art. 7:632 regelt de verrekening (`art7_625_verrekening`, met `verkeerdeVerwijzing`).
 - **7:623 lid 2 noemt geen grens voor loon dat over meer dan een week en minder dan een maand wordt berekend**, zoals loon per vier weken. De grens van een maand geldt bij "een week of korter", die van een kwartaal bij "een maand of langer". Wij houden de
   maand van lid 1 aan (`art7_623_lid2_verlengen`).
 

@@ -15,7 +15,8 @@ Wanneer het loon moet worden betaald (art. 7:623 en 7:624), de verhoging (7:625)
 3. *Tweede komende betaaldag (7:620 lid 2).* De tweede betaaldag na de dag waarop de werknemer het verlangt; een betaaldag op die dag zelf telt niet mee.
 4. *Girale betaling van het minimumloon (7:620 lid 1).* Art. 7a van de Wet minimumloon en minimumvakantiebijslag eist die "in afwijking van artikel 620". Contant betalen geldt dan als betalen "anders dan bij artikel 620 is bepaald" (7:621). Andere lezing: dan is
    alleen die wet overtreden en bevrijdt de betaling wel.
-5. *Plaats (7:622).* Betalen op een verkeerde plaats valt niet onder 7:621, want dat noemt alleen 7:617 en 7:620.
+5. *Plaats (7:622).* Betalen op een verkeerde plaats valt niet onder 7:621, want dat noemt alleen 7:617 en 7:620. De drie plaatsen zijn een gesloten lijst, zodat de werknemer geen andere plaats kan aanwijzen (art. 6:116 lid 2). Een andere plaats die is overeengekomen, blijft gelden, want de
+   wet verbiedt afwijken van 7:622 niet. Andere lezing: ook dat kan niet.
 6. *Grens voor de rechter (7:621 lid 2).* De rechter gaat niet onder de schade van de werknemer, en ook niet boven de vordering.
 7. *Vernietigbaar (7:619 lid 3).* Een beding dat de boekhouder van de werkgever aanwijst, geldt tot de werknemer het vernietigt, hoewel lid 2 zegt dat hij niet "kan" worden aangewezen. Andere lezing: de aanwijzing heeft geen gevolg, ook zonder vernietiging.
 
@@ -79,7 +80,7 @@ def Loonvorm.waardeToegestaan (v : Loonvorm) (toegekend werkelijk : Nat) : Bool 
 theorem art7_617_lid1_zaken : (Loonvorm.zaken false true true false false).toegestaan = true ∧ (Loonvorm.zaken true false true false false).toegestaan = true ∧ (Loonvorm.zaken false false true false false).toegestaan = false ∧
     (Loonvorm.zaken true true false false false).toegestaan = false ∧ (Loonvorm.zaken true true true true false).toegestaan = false ∧ (Loonvorm.zaken true true true false true).toegestaan = false := by decide
 
-/-- **Kost en inwoning mogen loon zijn, maar alleen op kosten van de werkgever.** Een bon of een aandeel mag ook, een vorm die niet in de lijst staat niet, en de stroom van een andere woning evenmin. -/
+/-- **Kost en inwoning mogen loon zijn, als zij door of voor rekening van de werkgever worden verstrekt.** Een bon of een aandeel mag ook, een vorm die niet in de lijst staat niet, en de stroom van een andere woning evenmin. -/
 theorem art7_617_lid1_lijst (d : Loondienst) (p : Loonpapier) : (Loonvorm.diensten d true).toegestaan = true ∧ (Loonvorm.diensten d false).toegestaan = false ∧ (Loonvorm.papier p).toegestaan = true ∧ Loonvorm.ander.toegestaan = false ∧
     Loonvorm.woning.toegestaan = true ∧ (Loonvorm.verlichtingOfVerwarming true).toegestaan = true ∧ (Loonvorm.verlichtingOfVerwarming false).toegestaan = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
@@ -286,7 +287,7 @@ theorem art7_621_lid2_bodem (v s b : Nat) : art7_621_lid2_toewijzing 200000 (som
     art7_621_lid2_toewijzing v (some b) s ≤ v ∧ (s ≤ v → s ≤ art7_621_lid2_toewijzing v (some b) s) := by
   refine ⟨by decide, by decide, rfl, Nat.min_le_left _ _, fun h => Nat.le_min.2 ⟨h, Nat.le_max_right _ _⟩⟩
 
-/-- **De werknemer heeft zes maanden.** Voldoening op 31 augustus 2026: tot en met 28 februari 2027. Voldoening op 29 februari 2028: tot en met 31 augustus 2028, want de termijn begint op 1 maart. Stuiten kan, met een nieuwe termijn van zes maanden, zoals bij elke korte verjaring. -/
+/-- **De werknemer heeft zes maanden.** Voldoening op 31 augustus 2026: tot en met 28 februari 2027. Voldoening op 29 februari 2028: tot en met 31 augustus 2028, want de termijn begint op 1 maart. -/
 theorem art7_621_lid3_grensdagen : let verjaard (v op : Datum) := isVerjaard (some (art7_621_lid3_laatsteDag v.nr)) op.nr
     verjaard ⟨2026, 8, 31⟩ ⟨2027, 2, 28⟩ = false ∧ verjaard ⟨2026, 8, 31⟩ ⟨2027, 3, 1⟩ = true ∧ verjaard ⟨2028, 2, 29⟩ ⟨2028, 8, 31⟩ = false ∧ verjaard ⟨2028, 2, 29⟩ ⟨2028, 9, 1⟩ = true ∧
     verjaard ⟨2026, 1, 15⟩ ⟨2026, 7, 15⟩ = false ∧ verjaard ⟨2026, 1, 15⟩ ⟨2026, 7, 16⟩ = true := by decide +kernel
@@ -311,15 +312,30 @@ def art7_622_keuze (giraal : Bool) (gemeenteKantoor : String) (woongemeenten : L
 theorem art7_622_meerderheid : art7_622_keuze false "Breda" ["Breda", "Breda", "Tilburg"] = [.werkplek, .kantoorWerkgever, .woningWerknemer] ∧ art7_622_keuze false "Breda" ["Breda", "Tilburg"] = [.werkplek, .woningWerknemer] ∧
     art7_622_keuze true "Breda" ["Breda"] = [] := by decide
 
-/-- De plaats van betaling volgens Boek 6, met de keuze van art. 7:622 als andere plaatsen waar "mag" worden betaald (art. 6:115). `waar`: waar elke plaats ligt. -/
+/-- De plaats van betaling volgens Boek 6, met art. 7:622. De wet wijst zo zelf de plaatsen aan waar moet worden betaald (art. 6:115), en dan geldt de plaats van art. 6:116 niet, ook niet als de werknemer haar aanwees. De werkgever kiest: hij kan op elke plaats van `keuze` betalen. Wat al anders was overeengekomen
+(`andersBepaald`, `ookToegestaan`), blijft staan. `waar`: waar elke plaats ligt. Bij girale betaling is `keuze` leeg en verandert er niets. -/
 @[artikel "7:622", artikel "6:115"]
-def art7_622_geldschuldplaats (b : Geldschuldplaats) (keuze : List Loonplaats) (waar : Loonplaats → Betaalplek) : Geldschuldplaats := { b with ookToegestaan := keuze.map waar }
+def art7_622_geldschuldplaats (b : Geldschuldplaats) (keuze : List Loonplaats) (waar : Loonplaats → Betaalplek) : Geldschuldplaats :=
+  if b.andersBepaald.isSome then b else { b with andersBepaald := keuze.head?.map waar, ookToegestaan := b.ookToegestaan ++ keuze.map waar }
+
+/-- Waar de werkplek, het kantoor en de woning in de voorbeelden liggen. -/
+def voorbeeldplaats : Loonplaats → Betaalplek
+  | .werkplek => ⟨"NL", "Tilburg, fabriek"⟩
+  | .kantoorWerkgever => ⟨"NL", "Breda, kantoor"⟩
+  | .woningWerknemer => ⟨"NL", "Tilburg, thuis"⟩
 
 /-- **Zonder 7:622 zou de werkgever contant loon bij de werknemer thuis moeten brengen** (art. 6:116). Nu kan hij het ook op het werk uitbetalen, maar niet op een kantoor in een andere gemeente. -/
-theorem art7_622_ophalen : let tilburg : Betaalplek := ⟨"NL", "Tilburg, thuis"⟩; let b : Geldschuldplaats := { woonplaatsBijOntstaan := tilburg, woonplaatsNu := tilburg }
-    let waar (p : Loonplaats) : Betaalplek := match p with | .werkplek => ⟨"NL", "Tilburg, fabriek"⟩ | .kantoorWerkgever => ⟨"NL", "Breda, kantoor"⟩ | .woningWerknemer => tilburg
-    let met := art7_622_geldschuldplaats b (art7_622_keuze false "Breda" ["Tilburg", "Tilburg", "Breda"]) waar
-    [Loonplaats.werkplek, .kantoorWerkgever, .woningWerknemer].map (fun p => (b.magBetalenOp (waar p), met.magBetalenOp (waar p))) = [(false, true), (false, false), (true, true)] := by decide
+theorem art7_622_ophalen : let thuis := voorbeeldplaats .woningWerknemer; let b : Geldschuldplaats := { woonplaatsBijOntstaan := thuis, woonplaatsNu := thuis }
+    let met := art7_622_geldschuldplaats b (art7_622_keuze false "Breda" ["Tilburg", "Tilburg", "Breda"]) voorbeeldplaats
+    [Loonplaats.werkplek, .kantoorWerkgever, .woningWerknemer].map (fun p => (b.magBetalenOp (voorbeeldplaats p), met.magBetalenOp (voorbeeldplaats p))) = [(false, true), (false, false), (true, true)] := by decide
+
+/-- **De werknemer kan niet eisen dat zijn loon contant in een café wordt betaald.** Volgens art. 6:116 lid 2 zou hij dat kunnen aanwijzen, maar 7:622 laat alleen de werkgever kiezen, en alleen uit de lijst. Is het café samen afgesproken, dan kan het wel, en bij girale betaling verandert 7:622 niets. -/
+theorem art7_622_geslotenLijst : let cafe : Betaalplek := ⟨"NL", "Tilburg, café"⟩; let thuis := voorbeeldplaats .woningWerknemer
+    let b : Geldschuldplaats := { woonplaatsBijOntstaan := thuis, woonplaatsNu := thuis, aangewezen := some cafe }
+    let keuze (giraal : Bool) := art7_622_keuze giraal "Breda" ["Breda"]; let met (b : Geldschuldplaats) := art7_622_geldschuldplaats b (keuze false) voorbeeldplaats
+    b.magBetalenOp cafe = true ∧ (met b).magBetalenOp cafe = false ∧ [Loonplaats.werkplek, .kantoorWerkgever, .woningWerknemer].map (fun p => (met b).magBetalenOp (voorbeeldplaats p)) = [true, true, true] ∧
+    (met { b with ookToegestaan := [cafe] }).magBetalenOp cafe = true ∧ (met { b with andersBepaald := some cafe }).plaats = cafe ∧ (met { b with andersBepaald := some cafe }).magBetalenOp thuis = false ∧
+    art7_622_geldschuldplaats b (keuze true) voorbeeldplaats = b := by decide
 
 /-! ## Op tijd (art. 7:616) -/
 
