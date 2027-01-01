@@ -35,8 +35,9 @@ loon over een deel van een maand in delen van een cent (`loonnoemer`).
    Andere lezing: met de laatste dag is bij overeenkomst "een andere dag" aangewezen, en dan eindigt het op 15 december als de termijn voor die dag om is.
 11. *Loon over een termijn (lid 11 en 12).* Een hele kalendermaand is een maandloon; een deel van een maand gaat naar kalenderdagen.
 12. *Matigen (lid 12).* De rechter kan verlagen, niet verhogen: was de vergoeding al lager dan de grens, dan blijft zij zoals zij is. "de opzegtermijn, bedoeld in lid 2" is ook bij een opzegging door de werknemer de termijn van de werkgever, en ook na de AOW-leeftijd die van lid 2.
-13. *Wanneer lid 11 niet geldt.* Niet bij een terechte opzegging om een dringende reden (art. 7:677 lid 1) en niet tijdens de proeftijd (art. 7:676 lid 1). Bij een contract dat niet tussentijds kan worden opgezegd, geldt art. 7:677 lid 4.
-   Is er op de dag van de opzegging geen overeenkomst meer, dan valt er niets op te zeggen: er is geen termijn en geen vergoeding. Was zij al beëindigd tegen een andere dag, dan telt het loon hoogstens tot die dag, want langer had zij niet behoren te duren. Andere lezing: het loon telt door tot de dag van regelmatige opzegging, omdat de tekst alleen daarnaar verwijst.
+13. *Wanneer lid 11 niet geldt.* Niet bij een terechte opzegging om een dringende reden (art. 7:677 lid 1) en niet bij een opzegging in de proeftijd tegen een dag die ook nog in de proeftijd ligt (art. 7:676 lid 1: "met onmiddellijke ingang"). Wie in de proeftijd opzegt tegen een dag erna, volgt de gewone regels; zie lezing 1 van `OntslagStaandeVoet.lean`. Bij een contract dat niet tussentijds kan worden opgezegd, geldt art. 7:677 lid 4.
+   Is er op de dag van de opzegging geen overeenkomst meer, dan valt er niets op te zeggen: er is geen termijn en geen vergoeding. Was zij al beëindigd tegen een andere dag, dan telt het loon hoogstens tot die dag, want langer had zij niet behoren te duren. Een einde op precies de dag waartegen is opgezegd, geldt als dat van deze opzegging zelf. Dat een contract los daarvan al tegen diezelfde dag was beëindigd, kan hier niet worden ingevoerd; dan is er geen schade en geen vergoeding.
+   Andere lezing: het loon telt door tot de dag van regelmatige opzegging, omdat de tekst alleen daarnaar verwijst.
 
 **Invoer.** Het maandloon. Afspraken over de termijn in maanden; een cao met een termijn in weken past hier niet in. De dag waarop de werknemer de AOW-leeftijd bereikt.
 In een faillissement geeft art. 40 van de Faillissementswet eigen regels; die staan hier niet.
@@ -423,9 +424,9 @@ structure Opzeghandeling where
 @[artikel "7:672" 11, artikel "7:667" 1]
 def Opzeghandeling.zonderOvereenkomst (h : Opzeghandeling) : Bool := ((h.geval.duur.geval h.geval.op).geeindigdVoor h.geval.op).isSome
 
-/-- Hoeft de opzegger geen termijn in acht te nemen? Om een dringende reden "onverwijld", in de proeftijd "met onmiddellijke ingang", en ook niet als er geen overeenkomst meer is om op te zeggen. -/
+/-- Hoeft de opzegger geen termijn in acht te nemen? Om een dringende reden "onverwijld", in de proeftijd "met onmiddellijke ingang" (ook de dag waartegen hij opzegt, ligt dan in de proeftijd), en ook niet als er geen overeenkomst meer is om op te zeggen. -/
 @[artikel "7:677" 1, artikel "7:676" 1, artikel "7:672" 11]
-def Opzeghandeling.zonderTermijn (h : Opzeghandeling) : Bool := h.staandeVoet.any (·.terecht) || tijdensProeftijd h.proeftijdTot h.geval.op || h.zonderOvereenkomst
+def Opzeghandeling.zonderTermijn (h : Opzeghandeling) : Bool := h.staandeVoet.any (·.terecht) || (tijdensProeftijd h.proeftijdTot h.geval.op && tijdensProeftijd h.proeftijdTot h.tegen) || h.zonderOvereenkomst
 
 /-- Art. 7:672 lid 11: tot en met welke dag had de overeenkomst nog "behoren voort te duren"? Niet langer dan tot een dag waartegen zij al was beëindigd. `none`: er is niet te vroeg opgezegd, of lid 11 geldt niet. -/
 @[artikel "7:672" 11]
@@ -451,12 +452,12 @@ def Opzeghandeling.bodem (h : Opzeghandeling) (maandloon : Nat) : Nat := maandlo
 @[artikel "7:672" 11, artikel "7:672" 12]
 def Opzeghandeling.teBetalen (h : Opzeghandeling) (maandloon : Nat) (billijk : Option Nat) : Nat := (billijk.map (gematigdTot (h.vergoeding maandloon) (h.bodem maandloon))).getD (h.vergoeding maandloon)
 
-/-- **Wie te vroeg vertrekt of ontslaat, betaalt het loon tot de juiste dag.** De werkgever had tot en met 30 april moeten wachten en zegt op tegen 28 februari: twee maanden loon. Een werknemer die per direct weggaat, betaalt ook. Wie op tijd opzegt, een geldige dringende reden heeft of nog in de proeftijd zit, betaalt niets.
+/-- **Wie te vroeg vertrekt of ontslaat, betaalt het loon tot de juiste dag.** De werkgever had tot en met 30 april moeten wachten en zegt op tegen 28 februari: twee maanden loon. Een werknemer die per direct weggaat, betaalt ook. Wie op tijd opzegt, een geldige dringende reden heeft of in de proeftijd opzegt tegen een dag in de proeftijd, betaalt niets; tegen een dag erna wel.
 Kan een tijdelijk contract niet tussentijds worden opgezegd, dan geldt niet dit lid maar art. 7:677 lid 4. -/
 theorem art7_672_lid11 : let g (p : Arbeidspartij) := voorbeeldOpzegging p ⟨2016, 1, 1⟩ ⟨2026, 1, 15⟩; let v (h : Opzeghandeling) := h.vergoeding 300000; let feb := Datum.nr ⟨2026, 2, 28⟩; let apr := Datum.nr ⟨2026, 4, 30⟩
     v { geval := g .werkgever, tegen := feb } = 600000 * loonnoemer ∧ v { geval := g .werkgever, tegen := apr } = 0 ∧ ({ geval := g .werkgever, tegen := apr } : Opzeghandeling).teVroegVoor = none ∧ v { geval := g .werkgever, tegen := apr + 1 } = 0 ∧ v { geval := g .werkgever, tegen := apr - 1 } = 10000 * loonnoemer ∧
     v { geval := g .werknemer, tegen := feb } = 0 ∧ v { geval := g .werknemer, tegen := Datum.nr ⟨2026, 1, 31⟩ } = 300000 * loonnoemer ∧ v { geval := g .werkgever, tegen := feb, staandeVoet := some ⟨true, true, true⟩ } = 0 ∧
-    v { geval := g .werkgever, tegen := feb, staandeVoet := some ⟨false, true, true⟩ } = 600000 * loonnoemer ∧ v { geval := g .werkgever, tegen := feb, proeftijdTot := some (Datum.nr ⟨2026, 1, 15⟩) } = 0 ∧ v { geval := g .werkgever, tegen := feb, proeftijdTot := some (Datum.nr ⟨2026, 1, 14⟩) } = 600000 * loonnoemer ∧
+    v { geval := g .werkgever, tegen := feb, staandeVoet := some ⟨false, true, true⟩ } = 600000 * loonnoemer ∧ v { geval := g .werkgever, tegen := Datum.nr ⟨2026, 1, 15⟩, proeftijdTot := some (Datum.nr ⟨2026, 1, 15⟩) } = 0 ∧ v { geval := g .werkgever, tegen := feb, proeftijdTot := some feb } = 0 ∧ v { geval := g .werkgever, tegen := feb, proeftijdTot := some (feb - 1) } = 600000 * loonnoemer ∧ v { geval := g .werkgever, tegen := feb, proeftijdTot := some (Datum.nr ⟨2026, 1, 14⟩) } = 600000 * loonnoemer ∧
     v { geval := { g .werkgever with duur := { einde := { dienst := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet apr } } } }, tegen := feb } = 0 := by decide +kernel
 
 /-- **Is het contract al voorbij, dan kost een opzegging niets.** Eindigde het op 14 januari, dan is er op 15 januari niets meer op te zeggen. Op de laatste dag zelf kan het nog. Een verstreken jaarcontract dat nog moest worden opgezegd, loopt door, en dan telt de termijn wel. -/

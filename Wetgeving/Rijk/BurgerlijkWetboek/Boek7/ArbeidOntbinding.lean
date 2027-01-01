@@ -17,7 +17,7 @@ Bedragen in centen.
 3. *Toch ontbinden (7:671b lid 6).* Of er verband is met de omstandigheden van een opzegverbod, wordt per verbod bekeken. Het lid geldt niet bij grond a, en niet voor een verbod wegens vakbondswerk, verlof, een overgang of een ander recht.
 4. *De toestemming is geweigerd (7:671b lid 1 onder b).* Door wie erover ging, voor dezelfde grond, en voordat de rechter beslist. Een verzoek bij de verkeerde instantie telt niet.
 5. *Van overeenkomstige toepassing (7:671b lid 3).* Art. 7:671a lid 5 gaat over een overeenkomst voor onbepaalde tijd. Bij een contract voor bepaalde tijd hoeft de werkgever dus ook hier niet eerst van anderen afscheid te nemen. Andere lezing: wel.
-6. *De deskundige (7:671b lid 4 en 5).* Lid 4 geldt alleen bij grond c zelf en lid 5 alleen bij grond e zelf, niet bij een combinatie waarin c of e meetelt. Lid 5 geldt ook alleen als de werknemer een plicht uit art. 7:660a echt had en zonder deugdelijke grond niet nakwam. Of hij die plicht had, hangt af van de dag van de weigering: wie daarna de AOW-leeftijd bereikt, heeft haar toch geschonden. Bij het opzegverbod (art. 7:670a lid 1) telt de dag van de beslissing, omdat dat lid vraagt of hij nu weigert. "tenzij" in lid 5 hoort bij onderdeel b: zonder aanmaning of loonstop wordt het verzoek altijd afgewezen.
+6. *De deskundige (7:671b lid 4 en 5).* Lid 4 geldt alleen bij grond c zelf en lid 5 alleen bij grond e zelf, niet bij een combinatie waarin c of e meetelt. Lid 5 geldt ook alleen als de werknemer een plicht uit art. 7:660a echt had en zonder deugdelijke grond niet nakwam. Of hij die plicht had, hangt af van de dag van de weigering: wie daarna de AOW-leeftijd bereikt, heeft haar toch geschonden. Bij het opzegverbod (art. 7:670a lid 1) telt de dag van de beslissing, omdat dat lid vraagt of hij nu weigert. "tenzij" in lid 5 hoort bij onderdeel b: zonder aanmaning of loonstop wordt het verzoek altijd afgewezen. De loonstop moet gaan over de geweigerde plicht en de dag van de weigering (`Herstelweigering.metLoonstop`).
    De verklaring moet gaan over de verhindering (lid 4) of over de nakoming van art. 7:660a (lid 5), en komen van een deskundige zoals art. 7:629a die aanwijst. Anders dan bij een looneis helpt het niet dat de werknemer niets betwist.
 7. *Bij regelmatige opzegging (7:671b lid 9 onder a).* Alsof de werkgever op de dag van de ontbindingsbeslissing opzegde. De volgorde van termijn, aftrek en einde van de maand is die van art. 7:672 lid 6 (`Opzegtermijnen.lean`).
    Andere lezing: de duur gaat af van "het tijdstip waarop de arbeidsovereenkomst bij regelmatige opzegging zou zijn geëindigd", dus van de dag na het schuiven naar het einde van de maand, en de uitkomst schuift niet opnieuw. Vier maanden vanaf 1 september 2026 geven 31 januari 2027; min 49 dagen is dat 13 december 2026. De regel hier geeft 30 november (`art7_671b_lid9_andereLezing`).
@@ -206,15 +206,11 @@ def Herstelweigering.schendt660a (w : Herstelweigering) : Bool := art7_660a_verp
 def art7_671b_lid5_voldaan (grond : RedelijkeOntslaggrond) (w : Option Herstelweigering) (d : Deskundigenstuk) : Bool :=
   grond != .e || w.all fun w => !w.schendt660a || (w.schriftelijkGemaand || (w.loonGestaakt && w.loonstopGemeld)) && d.voldoende .nakomingWerknemer
 
-/-- Art. 7:629 lid 3: gaat deze grond om het loon te stoppen over een plicht uit art. 7:660a? Passende arbeid, voorschriften en het plan van aanpak (onder c, d en e). -/
-@[artikel "7:629" 3, artikel "7:660a" 1, artikel "7:671b" 5]
-def Loonverliesgrond.om660a : Loonverliesgrond → Bool
-  | .passendeArbeid .. | .voorschriften .. | .planVanAanpak _ => true
-  | _ => false
-
-/-- De weigering, met wat de werkgever met het loon deed: gestaakt "om die reden", en met of zonder de kennisgeving van art. 7:629 lid 7. -/
-@[artikel "7:671b" 5, artikel "7:670a" 1, artikel "7:629" 7]
-def Herstelweigering.metLoonstop (w : Herstelweigering) (l : Loonverlies) : Herstelweigering := { w with loonGestaakt := l.grond.om660a, loonstopGemeld := l.onverwijldGemeld }
+/-- De weigering van dag `dag` nadat de werkgever het loon stopte op grond `l` van art. 7:629 lid 3. Dat telt alleen als hij het "om die reden" deed: om juist wat de werknemer weigerde (`Herstelvraag.loonverlies`), en voor een tijd waarin die dag valt. Bij `belemmertGenezing` telt ook een loonstop omdat de werknemer met de weigering zijn genezing vertraagt. Verder geldt wat bij art. 7:670a lid 1 geldt (`Herstelweigering.naLoonstop`). -/
+@[artikel "7:671b" 5, artikel "7:629" 3, artikel "7:629" 7]
+def Herstelweigering.metLoonstop (w : Herstelweigering) (dag : Dag) (l : Loonverlies) (geenPlan : Bool) (belemmertGenezing : Bool := false) : Herstelweigering :=
+  let n := w.naLoonstop l geenPlan belemmertGenezing
+  { n with loonGestaakt := n.loonGestaakt && (l.grond == w.vraag.loonverlies true true w.deugdelijkeGrond || l.grond == .genezing true) && decide (l.van ≤ dag) && decide (dag ≤ l.totEnMet) }
 
 /-- **Art. 7:671b lid 1 tot en met 7**: kan de kantonrechter het verzoek inwilligen? Alleen als er op de dag van de beslissing nog een overeenkomst is. -/
 @[artikel "7:671b" 1, artikel "7:671b" 2, artikel "7:671b" 3, artikel "7:671b" 4, artikel "7:671b" 5, artikel "7:671b" 6]
@@ -306,14 +302,16 @@ theorem art7_671b_lid5_alleen660a : let w := voorbeeldWeigeraar; let plan := { w
     (v plan none).inwilligbaar = false ∧ (v plan (some (Datum.nr ⟨2026, 9, 1⟩))).inwilligbaar = false ∧ (v plan (some (aug + 1))).inwilligbaar = false ∧ (v plan (some aug)).inwilligbaar = true ∧
     { v { plan with schriftelijkGemaand := true } (some (Datum.nr ⟨2026, 9, 1⟩)) with deskundige := { verklaring := some (.uwv, [.nakomingWerknemer]) } }.inwilligbaar = true := by decide +kernel
 
-/-- **Wie het loon volgens art. 7:629 lid 3 mocht stoppen omdat de werknemer niet meewerkte, hoeft hem niet ook nog te manen.** De kennisgeving van lid 7 van dat artikel is dan al gedaan. Meldde hij de loonstop niet, of stopte hij het loon om een te late uitkeringsaanvraag, dan telt de loonstop hier niet. -/
-theorem art7_671b_lid5_en_7_629 (w : Herstelweigering) (l : Loonverlies) (geenPlan : Bool) (op : Dag) (d : Deskundigenstuk) (hl : l.treft geenPlan op = true) (hg : l.grond.om660a = true) (hd : d.voldoende .nakomingWerknemer = true) :
-    art7_671b_lid5_voldaan .e (some (w.metLoonstop l)) d = true ∧
-    (let v (l : Loonverlies) := art7_671b_lid5_voldaan .e (some (voorbeeldWeigeraar.metLoonstop l)) { nietTeVergen := true }; let grond := Loonverliesgrond.passendeArbeid true true false true false
-      v { grond := grond } = true ∧ v { grond := grond, onverwijldGemeld := false } = false ∧ v { grond := .lateAanvraag false } = false ∧ v { grond := .voorschriften true true false } = true ∧ v { grond := .planVanAanpak false } = true ∧ v { grond := .genezing true } = false) := by
+/-- **Wie het loon volgens art. 7:629 lid 3 mocht stoppen omdat de werknemer niet meewerkte, hoeft hem niet ook nog te manen.** De kennisgeving van lid 7 van dat artikel is dan al gedaan. Meldde hij de loonstop niet, stopte hij het loon om een andere plicht dan de geweigerde, of gaat de loonstop over een andere tijd, dan telt zij hier niet. -/
+theorem art7_671b_lid5_en_7_629 (w : Herstelweigering) (l : Loonverlies) (geenPlan : Bool) (dag : Dag) (d : Deskundigenstuk) (hl : l.treft geenPlan dag = true) (hg : l.grond = w.vraag.loonverlies true true w.deugdelijkeGrond) (hd : d.voldoende .nakomingWerknemer = true) :
+    art7_671b_lid5_voldaan .e (some (w.metLoonstop dag l geenPlan)) d = true ∧
+    (let v (dag : Dag) (l : Loonverlies) := art7_671b_lid5_voldaan .e (some (voorbeeldWeigeraar.metLoonstop dag l false)) { nietTeVergen := true }; let l : Loonverlies := { grond := .passendeArbeid true true false true false, van := 10, totEnMet := 12 }
+      [9, 10, 12, 13].map (v · l) = [false, true, true, false] ∧ v 10 { l with onverwijldGemeld := false } = false ∧ [Loonverliesgrond.lateAanvraag false, .voorschriften true true false, .planVanAanpak false, .genezing true, .passendeArbeid true true false false false].map (fun g => v 10 { l with grond := g }) = List.replicate 5 false ∧
+      (let rust : Herstelweigering := { voorbeeldWeigeraar with vraag := .voorschrift .aangewezenDeskundige true }; [false, true].map (fun b => (rust.metLoonstop 10 { l with grond := .genezing true } false b).loonGestaakt) = [false, true])) := by
   refine ⟨?_, by decide⟩
-  simp only [Loonverlies.treft, Bool.and_eq_true] at hl
-  simp [art7_671b_lid5_voldaan, Herstelweigering.metLoonstop, hg, hd, hl.1.1.1.1]
+  have z : w.vraag.zelfdePlicht false l.grond = true := by rw [hg]; cases w.vraag <;> rfl
+  simp only [Loonverlies.treft, Bool.and_eq_true, decide_eq_true_eq] at hl
+  simp [art7_671b_lid5_voldaan, Herstelweigering.metLoonstop, Herstelweigering.naLoonstop, z, ← hg, hd, hl.1.1.1.1, hl.1.1.1.2, hl.1.2, hl.2]
 
 /-- **Weigert een zieke werknemer mee te werken, dan vervalt zijn bescherming ook als het ontslag om iets anders gaat.** De werkgever moet hem wel schriftelijk hebben gemaand. Steunt het verzoek op een andere weigering die niet genoeg is, dan telt die uit de feiten nog steeds. -/
 theorem art7_671b_lid2_weigeringInFeiten : let gemaand := { voorbeeldWeigeraar with schriftelijkGemaand := true }
