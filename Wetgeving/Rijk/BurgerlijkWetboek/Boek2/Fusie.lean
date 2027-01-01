@@ -306,6 +306,11 @@ def Fusie.vervaltDoor325 (f : Fusie) (b : Fusiebelang) : Bool :=
   let vennootschappen := (f.partijen.filter (·.vennootschap)).map (·.nummer)
   vennootschappen.contains b.inRechtspersoon && titel7AandeelVervalt (vennootschappen ++ b.uitkomst.groepsmaatschappij333a.toList) b.houder b.houding
 
+/-- Art. 2:325 lid 4: hetzelfde voor een `Belang` in een van de partijen (`Fusie.vervaltDoor325`). -/
+@[artikel "2:325" 4, artikel "2:333a" 3]
+def Fusie.belangVervaltDoor325 (f : Fusie) (t : Fusietoekenning) (b : Belang) : Bool :=
+  f.vervaltDoor325 { inRechtspersoon := b.van, houder := b.houder, houding := b.houding, uitkomst := { groepsmaatschappij333a := (f.groep t).map (·.nummer) } }
+
 /-- Art. 2:311 lid 2: leden of aandeelhouders van de verdwijnende rechtspersonen "worden door de fusie lid of aandeelhouder van de verkrijgende", behalve in de gevallen
 van art. 2:310 lid 4 en van afdeling 3 en 3A, "of wanneer krachtens de ruilverhouding … zelfs geen recht bestaat op een enkel aandeel". Wie lid of aandeelhouder is, zeggen alleen de `houders` van die partij. -/
 @[artikel "2:311" 2]

@@ -12,15 +12,30 @@ verpand, dan zegt `Belang.houding` dat en rekenen de regels de rechten toe volge
 
 namespace Wetgeving.BurgerlijkWetboek
 
+/-- Wat een pandhouder over de stem op verpande aandelen te zeggen heeft (art. 2:24a lid 4, 2:89 lid 2 en 3 en 2:198 lid 2 en 3). -/
+@[artikel "2:24a" 4]
+inductive Pandzeggenschap where
+  /-- Niets: "De aandeelhouder heeft het stemrecht op de verpande aandelen." -/
+  | geen
+  /-- De aandeelhouder heeft het stemrecht, maar de pandhouder mag door een afspraak bepalen hoe die het gebruikt. -/
+  | afspraak
+  /-- Het stemrecht zelf komt toe aan de pandhouder (`art2_89_pandhouderStemt` en `art2_198_pandhouderStemt`). -/
+  | stemrecht
+  deriving DecidableEq, Repr
+
+/-- Art. 2:24a lid 4: de pandhouder "mag bepalen hoe de rechten worden uitgeoefend": door een afspraak, of omdat hij zelf het stemrecht heeft. -/
+@[artikel "2:24a" 4]
+def Pandzeggenschap.bepaalt (z : Pandzeggenschap) : Bool := z != .geen
+
 /-- Hoe iemand zijn aandelen houdt (art. 2:24a lid 3 en 4). -/
 @[artikel "2:24a" 3, artikel "2:24a" 4]
 inductive Aandeelhouding where
   | eigenRekening
   /-- Lid 3: voor rekening van een ander. `anderBepaalt`: die mag bepalen hoe de rechten worden gebruikt, of kan de aandelen naar zich toe halen. -/
   | voorRekeningVan (ander : Nat) (anderBepaalt : Bool)
-  /-- Lid 4: verpand. `bepaalt`: de pandhouder mag bepalen hoe de rechten worden gebruikt; `gewoneLening`: het pand dekt een lening uit zijn gewone
+  /-- Lid 4: verpand. `zeggenschap`: of de pandhouder mag bepalen hoe de rechten worden gebruikt, en of hij zelf het stemrecht heeft; `gewoneLening`: het pand dekt een lening uit zijn gewone
   bedrijf; `eigenBelang`: hij heeft de rechten in eigen belang gebruikt. -/
-  | verpand (pandhouder : Nat) (bepaalt gewoneLening eigenBelang : Bool)
+  | verpand (pandhouder : Nat) (zeggenschap : Pandzeggenschap) (gewoneLening eigenBelang : Bool)
   deriving DecidableEq, Repr
 
 /-- Art. 2:24a lid 3 en 4: bij wie de rechten tellen. `none`: bij niemand. -/
@@ -28,7 +43,7 @@ inductive Aandeelhouding where
 def Aandeelhouding.stemmenBij (houder : Nat) : Aandeelhouding → Option Nat
   | .eigenRekening => some houder
   | .voorRekeningVan ander b => if b then some ander else none
-  | .verpand p b l e => if b && (!l || e) then some p else some houder
+  | .verpand p z l e => if z.bepaalt && (!l || e) then some p else some houder
 
 /-- Art. 2:24a lid 3: bij wie de andere rechten aan de aandelen tellen, zoals een eigen recht om bestuurders te benoemen.
 Lid 4 rekent bij pand alleen de stemrechten toe aan de pandhouder; wat uit die stemmen volgt, gaat mee (`stemmenBij`). -/
@@ -44,9 +59,12 @@ def Aandeelhouding.kapitaalBij (houder : Nat) : Aandeelhouding → Nat
   | .voorRekeningVan ander _ => ander
   | _ => houder
 
-/-- **Een bank die geld uitleent tegen verpande aandelen, krijgt er niet vanzelf een dochter bij**: pas als zij de stemmen in haar eigen belang gebruikt. -/
-theorem art2_24a_lid4_bank (houder bank : Nat) : (Aandeelhouding.verpand bank true true false).stemmenBij houder = some houder ∧
-    (Aandeelhouding.verpand bank true true true).stemmenBij houder = some bank := ⟨rfl, rfl⟩
+/-- **Een bank die geld uitleent tegen verpande aandelen, krijgt er niet vanzelf een dochter bij**: pas als zij de stemmen in haar eigen belang gebruikt. Of zij zelf stemt of de aandeelhouder
+door een afspraak laat stemmen, maakt hier niet uit. Heeft zij niets te zeggen, dan tellen de stemmen nooit bij haar. -/
+theorem art2_24a_lid4_bank (houder bank : Nat) (l e : Bool) :
+    (Aandeelhouding.verpand bank .stemrecht true false).stemmenBij houder = some houder ∧ (Aandeelhouding.verpand bank .stemrecht true true).stemmenBij houder = some bank ∧
+    (Aandeelhouding.verpand bank .afspraak l e).stemmenBij houder = (Aandeelhouding.verpand bank .stemrecht l e).stemmenBij houder ∧
+    (Aandeelhouding.verpand bank .geen l e).stemmenBij houder = some houder := ⟨rfl, rfl, rfl, rfl⟩
 
 /-- Art. 2:24d: een lidmaatschap of aandeel is stemgerechtigd, wettelijk
 stemloos of stemloos door een statutaire regeling voor een bv (art. 2:228 lid 5). -/
@@ -190,7 +208,7 @@ theorem art2_24a_toerekening : let c (h : Aandeelhouding) (stemmen bestuurders e
         belangen := [{ houder := 1, van := 2, lidOfAandeelhouder := true, houding := h, stemmen, bestuurders,
                        bestuurdersEigenRecht := eigen }] }
     let stroman := Aandeelhouding.voorRekeningVan 9 true
-    let pand := Aandeelhouding.verpand 9 true false false
+    let pand := Aandeelhouding.verpand 9 .afspraak false false
     (c stroman 60 5 0).dochters 1 = [] ∧ (c stroman 60 0 0).dochters 9 = [2] ∧ (c stroman 0 0 3).dochters 9 = [2] ∧
     (c stroman 0 0 3).dochters 1 = [] ∧
     (c (.voorRekeningVan 9 false) 60 5 3).dochters 1 = [] ∧ (c (.voorRekeningVan 9 false) 60 5 3).dochters 9 = [] ∧
@@ -204,13 +222,13 @@ aandeel, dan is dat genoeg, ook al benoemt de bank met haar eigen stemmen; is 3 
 benoemingsrecht van de moeder. -/
 theorem art2_24a_pandhouder : let c (eigen : List Belang) : Concern :=
       { vennootschappen := [⟨2, 100, 5, 0, 0⟩]
-        belangen := { houder := 1, van := 2, lidOfAandeelhouder := true, houding := .verpand 9 true false false, stemmen := 40,
+        belangen := { houder := 1, van := 2, lidOfAandeelhouder := true, houding := .verpand 9 .afspraak false false, stemmen := 40,
                       bestuurders := 5 } :: eigen }
     let metDrie (stemmenIn3 : Nat) (belang : Belang) : Concern :=
       { vennootschappen := [⟨2, 100, 5, 0, 0⟩, ⟨3, 100, 0, 0, 0⟩]
         belangen := [belang, { houder := 9, van := 3, stemmen := stemmenIn3 },
                      { houder := 3, van := 2, lidOfAandeelhouder := true, stemmen := 1 }] }
-    let via (n : Nat) := metDrie n { houder := 1, van := 2, lidOfAandeelhouder := true, houding := .verpand 9 true false false,
+    let via (n : Nat) := metDrie n { houder := 1, van := 2, lidOfAandeelhouder := true, houding := .verpand 9 .afspraak false false,
                                      stemmen := 40, bestuurders := 5 }
     let recht (n : Nat) := metDrie n { houder := 9, van := 2, bestuurdersEigenRecht := 3 }
     (c []).dochters 9 = [] ∧ (c []).dochters 1 = [] ∧

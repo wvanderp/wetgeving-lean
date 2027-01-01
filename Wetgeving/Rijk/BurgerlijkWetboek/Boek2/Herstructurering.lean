@@ -30,7 +30,7 @@ Gekozen lezingen, één plek. De andere lezing staat erbij.
 - Art. 2:314 lid 3 met 2:316 lid 2 en 2:317 lid 2: de maand loopt na de aankondiging van "de nederlegging of openbaarmaking van het voorstel tot fusie". Nodig zijn dus het voorstel bij het register en een goede
   aankondiging. Ontbreekt er een ander stuk, zoals een jaarverslag, dan loopt de termijn toch, maar kan de akte niet zolang het er niet is (art. 2:318 lid 2). Andere lezing: de aankondiging telt pas als alle stukken er liggen.
 - Art. 2:314 lid 1 en 2: een vergeten stuk mag later worden aangevuld (`Titel7Aanvulling`), zonder nieuwe aankondiging en zonder nieuwe maand, want het voorstel zelf verandert niet (lid 5). Het moet er uiterlijk op de dag van de akte
-  liggen. De wet zegt niet dat het er voor het besluit moet zijn. Andere lezing: "Tegelijkertijd" in lid 2 maakt te laat neerleggen onherstelbaar, en dan moet de hele nederlegging met aankondiging opnieuw.
+  liggen. De wet zegt niet dat het er voor het besluit moet zijn. Dit geldt ook voor de stukken van de accountants (art. 2:328 lid 5) en het bericht van de deskundigen (art. 2:330a lid 2), want daarvoor geldt art. 2:314 ook. Andere lezing: "Tegelijkertijd" in lid 2 maakt te laat neerleggen onherstelbaar, en dan moet de hele nederlegging met aankondiging opnieuw.
 - Art. 2:314 lid 4: "onmiddellijk na ontvangst" is dezelfde dag.
 - Art. 2:314 lid 5 met 2:316 lid 2: verzet dat is gedaan voordat het voorstel werd gewijzigd, telt ook voor het gewijzigde voorstel en houdt de akte tegen. Andere lezing: het was gericht tegen
   een voorstel dat er niet meer is, en de schuldeiser moet opnieuw in verzet komen.
@@ -345,6 +345,19 @@ structure Titel7Boekjaar where
   verslagMoet : Bool
   deriving DecidableEq, Repr
 
+/-- Een soort aandelen in een bv (art. 2:216 lid 7 en 2:228 lid 5). -/
+@[artikel "2:326", artikel "2:330a" 1]
+inductive Titel7Aandeelsoort where
+  | gewoon | winstrechtloos | stemrechtloos
+  deriving DecidableEq, Repr
+
+/-- Een stuk van de accountant van een partij over de ruilverhouding. -/
+@[artikel "2:328" 5]
+inductive Titel7Accountantsstuk where
+  | verklaring (partij : Nat)
+  | verslag (partij : Nat)
+  deriving DecidableEq, Repr
+
 /-- Een stuk bij het voorstel; een partij is een nummer. -/
 @[artikel "2:314" 1, artikel "2:314" 2]
 inductive Titel7Stuk where
@@ -359,6 +372,10 @@ inductive Titel7Stuk where
   | tussentijds (partij : Nat)
   /-- Lid 2: de toelichting van het bestuur. -/
   | toelichting (partij : Nat)
+  /-- Art. 2:328 lid 5: de verklaring en het verslag van een accountant. -/
+  | accountant (stuk : Titel7Accountantsstuk)
+  /-- Art. 2:330a lid 2: het bericht van de deskundigen over de waarde van deze aandelen in een verdwijnende vennootschap. -/
+  | deskundigenbericht (vennootschap : Nat) (soort : Titel7Aandeelsoort) (aanduiding : String)
   deriving DecidableEq, Repr
 
 /-- De cijfers van één partij. -/
@@ -484,6 +501,10 @@ def Titel7Neerlegging.registerdag (n : Titel7Neerlegging) (s : Titel7Stuk) : Opt
 @[artikel "2:314" 2]
 def Titel7Neerlegging.kantoordag (n : Titel7Neerlegging) (s : Titel7Stuk) : Option Dag :=
   ((if n.opKantoor.contains s then n.kantoorOp.toList else []) ++ (n.aanvullingen.filter (·.opKantoor.contains s)).map (·.op)).min?
+
+/-- Art. 2:314 lid 2, eerste zin: dit stuk ligt op dag `op` op kantoor, op de goede plaats. Kwam het later dan het voorstel, dan telt het vanaf de dag dat het er ligt. -/
+@[artikel "2:314" 2]
+def Titel7Neerlegging.ligtOpKantoor (n : Titel7Neerlegging) (s : Titel7Stuk) (op : Dag) : Bool := n.plaats.goed n.heeftKantoor && (n.kantoordag s).any (· ≤ op)
 
 /-- Art. 2:314 lid 1, 2 en 6: de partij met deze rechtsvorm heeft op dag `op` alles neergelegd. Dat hoort op kantoor "Tegelijkertijd" met het register te gebeuren; wat te laat kwam, telt vanaf de dag dat het er ligt. Lid 2 geldt niet voor
 een stichting. `toelichtingen`: de partijen waarvan er een toelichting bij hoort (`titel7KantoorStukken`). -/
