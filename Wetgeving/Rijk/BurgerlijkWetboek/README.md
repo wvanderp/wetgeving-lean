@@ -2651,7 +2651,7 @@ Elk lid is gelezen door een agent die de regels niet schreef, en de herstelde re
   `art7_624_lid1_korter`); en de eisen aan een elektronische loonstrook die niet verplicht was (7:626 lid 3 en 4, `art7_626_lid3_onverplicht`). De tweede lezing vond er drie in het herstel van de keten: een koper boven de top telde mee bij 7:616b lid 4 en bij
   7:616e (`art7_616b_lid4_koperErboven`), en er was verhaal op een hogere partij die nooit was aangesproken (7:616d, `art7_616d_nooitAangesproken`).
   Een slotlezing vond er nog een: een latere dagvaarding nam de werknemer de weg van 7:616b lid 4 af (`art7_616b_lid4_cumulatief`).
-  Breekproef, voor het laatste herstel: 300 van 318 geldige veranderingen gevangen. De gemiste veranderen geen uitkomst: meestal zit het geval er al door een andere voorwaarde in, of is de grens aan beide kanten gelijk.
+  Breekproef: 307 van 326 geldige veranderingen gevangen. De gemiste veranderen geen uitkomst: meestal zit het geval er al door een andere voorwaarde in, of is de grens aan beide kanten gelijk.
 
 Wat ontbreekt: de vervoerovereenkomst van Boek 8 (7:616a en 7:616b) staat niet in Lean; of het om goederenvervoer over de weg gaat, is invoer. Het minimumloon komt uit de Wet minimumloon en minimumvakantiebijslag, die nog geen regels heeft.
 
