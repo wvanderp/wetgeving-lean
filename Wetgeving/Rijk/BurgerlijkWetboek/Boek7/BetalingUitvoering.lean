@@ -13,19 +13,23 @@ Bron: BWBR0005290, toestand 9 december 2026.
 1. *Begin en einde van een dag.* Een werkdag eindigt om middernacht, en een opdracht die "geacht [wordt] op de eerstvolgende werkdag te zijn ontvangen" is ontvangen bij het begin daarvan. Andere lezing: bij het sluiten en het opengaan van de betaaldienstverlener.
 2. *Uiterste tijdstip (7:532 lid 1).* Een opdracht op dat tijdstip zelf is nog op tijd ("na welk tijdstip"). Een tijdstip dat niet "aan het einde van een werkdag" ligt, werkt niet. Andere lezing: dan geldt het op zijn vroegst vanaf het einde van de dag.
 3. *Afgesproken dag (7:532 lid 2).* Die fictie geldt alleen "voor de toepassing van artikel 537". Voor herroepen heeft 7:534 lid 4 een eigen regel.
-4. *Weigering melden (7:533 lid 1).* "indien mogelijk" slaat op de redenen en op de procedure, niet op de weigering zelf. Een verbod raakt alleen het gegeven dat niet mag worden gemeld. Andere lezing: dan vervalt de hele kennisgeving.
+   Ligt de afgesproken dag vóór de ontvangst volgens lid 1, zoals wanneer het geld er al stond, dan telt die ontvangst. Andere lezing: de afgesproken dag telt ook dan, zodat de termijn al liep voordat de opdracht er was.
+4. *Weigering melden (7:533 lid 1).* "indien mogelijk" slaat op de redenen en op de procedure, niet op de weigering zelf. Een verbod op het melden van de redenen of de procedure raakt alleen dat
+   gegeven; mag de weigering zelf niet worden gemeld, dan vervalt alles. Andere lezing: elk verbod laat de hele kennisgeving vervallen.
 5. *Termijn voor de kennisgeving (7:533 lid 2 en 5).* Lid 5 zegt dat een geweigerde opdracht voor 7:537 niet is ontvangen. De termijn van lid 2 zou dan nooit beginnen. Wij rekenen haar daarom alsof de opdracht wel was ontvangen, met de termijn van 7:537 zelf en niet met een
-   langere die volgens 7:536 lid 2 is afgesproken.
+   langere die volgens 7:536 lid 2 is afgesproken. Het zijn de werkdagen van wie weigert. Een betaalinitiatiedienst rekent alsof hij de opdracht als betaaldienstverlener van de betaler had ontvangen.
 6. *Herroepen via een betaalinitiatiedienst op een afgesproken dag (7:534 lid 2 en 4).* Lid 4 gaat voor. Andere lezing: lid 2 blijft gelden, omdat alleen lid 3 het woord "evenwel" heeft.
 7. *Wie herroept bij een opdracht via de begunstigde (7:534).* Voor de betaler gelden lid 2 en 3. Lid 1 en 4 spreken van de betaaldienstgebruiker, dus de begunstigde kan zijn eigen opdracht volgens die leden herroepen. Een dag die hij met zijn eigen betaaldienstverlener
-   afsprak, geeft de betaler geen extra tijd.
+   afsprak, geeft de betaler geen extra tijd. Een opdracht van de betaler zelf kan de begunstigde nooit herroepen, ook niet volgens lid 5. Is de instemming van lid 2 niet geldig gegeven, dan blijft lid 1 gelden: herroepen kan tot de ontvangst.
 8. *Instemming van de begunstigde (7:534 lid 5).* Nodig in elk geval dat lid 2 of 3 beschrijft, ook als lid 4 de termijn bepaalt.
-9. *Aanvullen (7:535 lid 3).* De begunstigde krijgt het volledige bedrag zonder wat hij zelf met zijn betaaldienstverlener afsprak. Andere lezing: ook die afgesproken kosten worden aangevuld.
+9. *Aanvullen (7:535 lid 3).* De begunstigde krijgt het volledige bedrag zonder wat hij zelf met zijn betaaldienstverlener afsprak. Andere lezing: ook die afgesproken kosten worden aangevuld. Wat zijn betaaldienstverlener boven
+   "zijn kosten" inhoudt, zijn "andere kosten".
 10. *De drie gevallen van 7:536 lid 1.* Elk van de drie is genoeg, al staat er alleen na a "en". Onderdeel a en b gaan over betalingen zonder valutawissel; anders deden de eisen van c niets. Andere lezing: elke overmaking in euro valt onder a.
-11. *Langer dan vier werkdagen (7:536 lid 2).* Binnen de Unie wordt een te lange termijn ingekort tot vier werkdagen. Wie 7:537 lid 1 helemaal uitsluit, houdt daar ook vier werkdagen. Andere lezing: de afspraak is ongeldig, zodat de termijn van 7:537 geldt.
+11. *Langer dan vier werkdagen (7:536 lid 2).* Binnen de Unie wordt een te lange termijn ingekort tot vier werkdagen. Wie 7:537 lid 1 of 7:538 helemaal uitsluit, houdt daar ook vier werkdagen. Andere lezing: de afspraak is ongeldig, zodat de termijn van 7:537 geldt.
    Een langere termijn bij een betaling van lid 1 werkt niet; een kortere altijd wel, want die is niet in het nadeel van de gebruiker.
 12. *Papier (7:537 lid 1).* De extra werkdag komt er alleen als de termijn ook is verlengd ("kan … worden verlengd"). De tekst zegt niet door wie.
 13. *Geen betaalrekening (7:538).* Dezelfde termijn als in 7:537 lid 1, dus vanaf de ontvangst van de opdracht, met de werkdagen van de betaaldienstverlener die het geld voor de begunstigde ontvangt. Andere lezing: een werkdag na de ontvangst van het geld.
+   Alleen wat de begunstigde zelf met die betaaldienstverlener afsprak, verandert de termijn (7:536 lid 2: "tussen de betaaldienstgebruiker en zijn betaaldienstverlener").
 14. *Storten door een ander dan een consument (7:539 lid 2).* "het bedrag" is het bedrag van lid 1: chartaal geld in de valuta van de rekening.
 15. *Valutadatum (7:541 lid 1).* Komt het geld bij de betaaldienstverlener binnen op een dag die voor hem geen werkdag is, dan is de eerstvolgende werkdag de uiterste valutadatum. Binnen één betaaldienstverlener telt de dag van afschrijven. De derde zin noemt daar alleen
    het beschikbaar stellen; andere lezing: voor de valutadatum geldt dan niets.
@@ -105,12 +109,12 @@ def Opdrachtontvangst.tijdstip (o : Opdrachtontvangst) (v : Betaaldienstverlener
 @[artikel "7:533" 5]
 def art7_533_lid5_nietOntvangenVoor (b : Betaalbepaling) : Bool := b.vanArtikel 537 || b.vanArtikel 543 || b.vanArtikel 544 || b.vanArtikel 545
 
-/-- Art. 7:532 en 7:533 lid 5: de dag van ontvangst voor de toepassing van bepaling `b`; `none`: de opdracht geldt daarvoor niet als ontvangen. Voor 7:537 telt een overeengekomen dag, of de eerstvolgende werkdag als dat geen werkdag is (7:532 lid 2, lezing 3). -/
+/-- Art. 7:532 en 7:533 lid 5: de dag van ontvangst voor de toepassing van bepaling `b`; `none`: de opdracht geldt daarvoor niet als ontvangen. Voor 7:537 telt een overeengekomen dag, of de eerstvolgende werkdag als dat geen werkdag is, maar nooit een dag vóór de ontvangst van lid 1 (7:532 lid 2, lezing 3). -/
 @[artikel "7:532" 1, artikel "7:532" 2, artikel "7:533" 5]
 def Opdrachtontvangst.dagVoor (o : Opdrachtontvangst) (v : Betaaldienstverlener) (b : Betaalbepaling) : Option Dag :=
   if o.beslissing == .weigertUitvoering && art7_533_lid5_nietOntvangenVoor b then none
   else match (if b.vanArtikel 537 then o.afspraak else none) with
-    | some a => a.dag.bind v.opWerkdag
+    | some a => a.dag.bind fun d => (o.tijdstip v).bind fun t => v.opWerkdag (max d (betaaldag t))
     | none => (o.tijdstip v).map betaaldag
 
 /-- **Een opdracht van vrijdagmiddag om vijf uur telt nog als vrijdag, een minuut later als maandag.** Zonder uiterste tijdstip telt vrijdag tot middernacht, en een opdracht van zaterdag is altijd maandag ontvangen. Een uiterste tijdstip midden op de dag werkt niet. -/
@@ -144,6 +148,31 @@ theorem art7_532_lid2_afgesprokenDag :
     let dag (a : Uitvoeringsafspraak) (art : Nat) := (o a).dagVoor voorbeeldbank { artikel := art, lid := 1 }
     dag (.datum (d + 3)) 537 = some (d + 3) ∧ dag (.datum (d + 6)) 537 = some (d + 7) ∧ dag (.datum (d + 3)) 543 = some d ∧ dag (.naTermijn d 4) 537 = some (d + 4) ∧ dag (.naTermijn (d + 1) 4) 537 = some (d + 7) ∧
     dag (.geldBeschikbaar (some (d + 2))) 537 = some (d + 2) ∧ dag (.geldBeschikbaar none) 537 = none := by decide +kernel
+
+/-- **Stond het geld er al, dan begint de termijn bij de opdracht en niet eerder.** Dat geldt voor elke afspraak: de dag van ontvangst ligt nooit vóór de dag waarop de opdracht echt binnenkwam. -/
+theorem art7_532_lid2_nooitEerder (o : Opdrachtontvangst) (v : Betaaldienstverlener) (b : Betaalbepaling) (e : Dag) (h : o.dagVoor v b = some e) : betaaldag o.op ≤ e := by
+  have mono (t : Nat) (ht : o.tijdstip v = some t) : betaaldag o.op ≤ betaaldag t := Nat.div_le_div_right (art7_532_lid1_nooitEerder o v t ht)
+  unfold Opdrachtontvangst.dagVoor at h
+  split at h
+  · simp at h
+  · split at h
+    · simp only [Option.bind_eq_some_iff] at h
+      obtain ⟨d, _, t, ht, hw⟩ := h
+      have hm := Nat.le_trans (mono t ht) (Nat.le_max_right d (betaaldag t))
+      unfold Betaaldienstverlener.opWerkdag at hw
+      split at hw
+      · exact Option.some.inj hw ▸ hm
+      · obtain ⟨k, rfl, _⟩ := werkdagenNa_juist v 1 _ e hw
+        exact Nat.le_trans hm (Nat.le_add_right ..)
+    · simp only [Option.map_eq_some_iff] at h
+      obtain ⟨t, ht, rfl⟩ := h
+      exact mono t ht
+
+/-- **Geld van maandag en een opdracht van woensdag: de termijn loopt vanaf woensdag.** Komt die opdracht na het uiterste tijdstip, dan vanaf donderdag. -/
+theorem art7_532_lid2_geldStondEr :
+    let wo := Datum.nr ⟨2026, 6, 3⟩
+    let dag (uur : Nat) (a : Uitvoeringsafspraak) := ({ op := betaaltijd wo uur, uiterste := some { minuut := 17 * 60 }, afspraak := some a } : Opdrachtontvangst).dagVoor voorbeeldbank { artikel := 537, lid := 1 }
+    dag 10 (.geldBeschikbaar (some (wo - 2))) = some wo ∧ dag 18 (.geldBeschikbaar (some (wo - 2))) = some (wo + 1) ∧ dag 10 (.geldBeschikbaar (some (wo + 1))) = some (wo + 1) ∧ dag 10 (.datum (wo - 2)) = some wo := by decide +kernel
 
 /-- **Een geweigerde opdracht telt niet als ontvangen voor de uitvoeringstermijn en de aansprakelijkheid, maar wel voor herroepen.** Art. 7:545a noemt het lid niet. Een geweigerde initiatie valt er ook buiten: daarover spreekt lid 5 niet. -/
 theorem art7_533_lid5_geweigerd :
@@ -195,6 +224,9 @@ structure Uitvoeringsopdracht where
   verlengd : Bool := false
   /-- De afspraak van de betaler met zijn betaaldienstverlener over de termijn. -/
   afspraak : Termijnafspraak := .geen
+  /-- De afspraak van de begunstigde met zijn eigen betaaldienstverlener over de termijn van art. 7:538. -/
+  afspraakBegunstigde : Termijnafspraak := .geen
+  /-- Het instrument voor kleine bedragen waarmee de betaler betaalt, met wat hij daarover met zijn betaaldienstverlener afsprak. -/
   klein : Option Kleinbedragregeling := none
   /-- De uitvoeringstermijn in werkdagen uit een maatregel van bestuur voor nationale betalingen (art. 7:540). Invoer. -/
   maatregel : Option Nat := none
@@ -208,14 +240,21 @@ def Uitvoeringsopdracht.valtOnderLid1 (u : Uitvoeringsopdracht) : Bool := match 
   | [w] => w.euroEnLidstaat && w.inStaatZonderEuro && (!u.grensoverschrijdend || u.verkeer.valuta == .euro)
   | _ => false
 
-/-- Art. 7:536 lid 2 met art. 7:515: geldt deze bepaling van de paragraaf voor de betaaldienstverlener aan deze kant? Buiten lid 1 kan zijn gebruiker met hem iets anders afspreken, maar nooit over art. 7:541. -/
-@[artikel "7:536" 1, artikel "7:536" 2, artikel "7:515" 1, artikel "7:515" 2, artikel "7:515" 3]
-def Uitvoeringsopdracht.geldt (u : Uitvoeringsopdracht) (z : Betaalzijde) (b : Betaalbepaling) : Bool :=
-  b.tussen 536 541 && u.verkeer.geldt z b && (u.valtOnderLid1 || b.vanArtikel 541 || !(u.afgeweken z).contains b)
-
 /-- Art. 7:536 lid 2, tweede zin: een betaling "binnen de Europese Unie". De Europese Economische Ruimte staat er niet bij. -/
 @[artikel "7:536" 2]
 def Uitvoeringsopdracht.binnenUnie (u : Uitvoeringsopdracht) : Bool := (u.verkeer.verlener .betaler).plaats == .unie && (u.verkeer.verlener .begunstigde).plaats == .unie
+
+/-- De bepaling met de uitvoeringstermijn aan deze kant: 7:537 lid 1 voor de betaler, 7:538 voor een begunstigde zonder betaalrekening. -/
+@[artikel "7:537" 1, artikel "7:538"]
+def Betaalzijde.termijnbepaling : Betaalzijde → Betaalbepaling
+  | .betaler => { artikel := 537, lid := 1 }
+  | .begunstigde => { artikel := 538 }
+
+/-- Art. 7:536 lid 2 met art. 7:515: geldt deze bepaling van de paragraaf voor de betaaldienstverlener aan deze kant? Buiten lid 1 kan zijn gebruiker met hem iets anders afspreken, maar nooit over art. 7:541. De bepaling met de uitvoeringstermijn kan binnen de Unie niet
+verdwijnen: daar blijft een grens van vier werkdagen (`termijnVan`). -/
+@[artikel "7:536" 1, artikel "7:536" 2, artikel "7:515" 1, artikel "7:515" 2, artikel "7:515" 3]
+def Uitvoeringsopdracht.geldt (u : Uitvoeringsopdracht) (z : Betaalzijde) (b : Betaalbepaling) : Bool :=
+  b.tussen 536 541 && u.verkeer.geldt z b && (u.valtOnderLid1 || b.vanArtikel 541 || !(u.afgeweken z).contains b || (b == z.termijnbepaling && u.binnenUnie))
 
 /-- Art. 7:540: de termijn in werkdagen als een maatregel van bestuur "voor nationale betalingstransacties" iets regelt. Die kan de termijn alleen korter maken. -/
 @[artikel "7:540"]
@@ -225,16 +264,28 @@ def art7_540_termijn (nationaal : Bool) (maatregel : Option Nat) (termijn : Nat)
 @[artikel "7:537" 1]
 def Uitvoeringsopdracht.termijn537 (u : Uitvoeringsopdracht) : Nat := if u.opPapier && u.verlengd then 2 else 1
 
-/-- Art. 7:536 lid 2, 7:537 lid 1, 7:540 en 7:521 lid 1 onder e: de uitvoeringstermijn in werkdagen na de ontvangst; `none`: er is geen termijn. Langer dan de wet kan alleen buiten 7:536 lid 1, en binnen de Unie tot vier werkdagen (lezing 11). Bij een instrument voor
-kleine bedragen zijn partijen vrij. -/
-@[artikel "7:536" 2, artikel "7:537" 1, artikel "7:540", artikel "7:521" 1]
-def Uitvoeringsopdracht.termijn (u : Uitvoeringsopdracht) : Option Nat :=
+/-- Art. 7:536 lid 2: wat de gebruiker aan kant `z` met zijn eigen betaaldienstverlener over de termijn afsprak. Wie de bepaling opzijzet zonder een termijn te noemen, heeft haar uitgesloten. -/
+@[artikel "7:536" 2]
+def Uitvoeringsopdracht.termijnafspraak (u : Uitvoeringsopdracht) (z : Betaalzijde) : Termijnafspraak :=
+  let a := match z with
+    | .betaler => u.afspraak
+    | .begunstigde => u.afspraakBegunstigde
+  if a == .geen && (u.afgeweken z).contains z.termijnbepaling then .uitgesloten else a
+
+/-- Art. 7:536 lid 2, 7:537 lid 1, 7:538, 7:540 en 7:521 lid 1 onder e: de uitvoeringstermijn in werkdagen na de ontvangst, aan kant `z`; `none`: er is geen termijn. Langer dan de wet kan alleen buiten 7:536 lid 1, en binnen de Unie tot vier werkdagen (lezing 11). Bij een
+instrument voor kleine bedragen zijn de betaler en zijn betaaldienstverlener vrij. -/
+@[artikel "7:536" 2, artikel "7:537" 1, artikel "7:538", artikel "7:540", artikel "7:521" 1]
+def Uitvoeringsopdracht.termijnVan (u : Uitvoeringsopdracht) (z : Betaalzijde) : Option Nat :=
   let wet := art7_540_termijn (!u.grensoverschrijdend) u.maatregel u.termijn537
-  let vrij := u.klein.any (·.opzij { artikel := 537, lid := 1 })
-  match u.afspraak with
+  let vrij := z == .betaler && u.klein.any (·.opzij { artikel := 537, lid := 1 })
+  match u.termijnafspraak z with
   | .geen => some wet
   | .werkdagen n => some (if vrij || decide (n ≤ wet) then n else if u.valtOnderLid1 then wet else if u.binnenUnie then min n 4 else n)
   | .uitgesloten => if vrij then none else if u.valtOnderLid1 then some wet else if u.binnenUnie then some 4 else none
+
+/-- Art. 7:537 lid 1 met 7:536 lid 2: de termijn voor de betaaldienstverlener van de betaler. -/
+@[artikel "7:536" 2, artikel "7:537" 1]
+def Uitvoeringsopdracht.termijn (u : Uitvoeringsopdracht) : Option Nat := u.termijnVan .betaler
 
 /-- Een betaling in een van de gevallen van 7:536, tussen twee banken in de Unie, ontvangen op vrijdag 5 juni 2026 om tien uur. Alleen voor voorbeelden. -/
 def voorbeeldopdracht : Uitvoeringsopdracht := { verkeer := { vanBetaler := voorbeeldbank, vanBegunstigde := some voorbeeldbank }, transactie := { bedrag := 10000 }, ontvangst := { op := betaaltijd (Datum.nr ⟨2026, 6, 5⟩) 10 } }
@@ -271,8 +322,8 @@ theorem art7_536_lid2_vierWerkdagen :
     [Termijnafspraak.geen, .werkdagen 5, .uitgesloten].map (u .eerStaat noors) = [some 1, some 5, none] ∧
     Uitvoeringsopdracht.termijn { voorbeeldopdracht with verkeer := { vanBetaler := noors, vanBegunstigde := some voorbeeldbank, valuta := .eerStaat }, afspraak := .werkdagen 5 } = some 5 := by decide
 
-/-- **Bij een andere betaling binnen de Unie is de termijn nooit langer dan vier werkdagen, wat er ook is afgesproken.** Alleen een instrument voor kleine bedragen kan daarbuiten vallen. -/
-theorem art7_536_lid2_hoogstensVier (u : Uitvoeringsopdracht) (hu : u.binnenUnie = true) (hk : u.klein = none) : ∃ n, u.termijn = some n ∧ n ≤ 4 := by
+/-- **Bij een andere betaling binnen de Unie is de termijn nooit langer dan vier werkdagen, wat een gebruiker ook met zijn bank afspreekt of uitsluit.** Alleen een instrument voor kleine bedragen van de betaler kan daarbuiten vallen. -/
+theorem art7_536_lid2_hoogstensVier (u : Uitvoeringsopdracht) (z : Betaalzijde) (hu : u.binnenUnie = true) (hk : u.klein = none) : ∃ n, u.termijnVan z = some n ∧ n ≤ 4 := by
   have hw : art7_540_termijn (!u.grensoverschrijdend) u.maatregel u.termijn537 ≤ 2 := by
     have h2 : u.termijn537 ≤ 2 := by unfold Uitvoeringsopdracht.termijn537; split <;> omega
     unfold art7_540_termijn; split
@@ -280,8 +331,8 @@ theorem art7_536_lid2_hoogstensVier (u : Uitvoeringsopdracht) (hu : u.binnenUnie
       | none => exact h2
       | some m => exact Nat.le_trans (Nat.min_le_left ..) h2
     · exact h2
-  unfold Uitvoeringsopdracht.termijn
-  simp only [hk, hu, Option.any_none, Bool.false_or, ite_true]
+  unfold Uitvoeringsopdracht.termijnVan
+  simp only [hk, hu, Option.any_none, Bool.and_false, Bool.false_or, ite_true]
   split
   · exact ⟨_, rfl, by omega⟩
   · refine ⟨_, rfl, ?_⟩
@@ -296,22 +347,26 @@ theorem art7_536_lid2_hoogstensVier (u : Uitvoeringsopdracht) (hu : u.binnenUnie
       · exact ⟨_, rfl, by omega⟩
       · exact ⟨_, rfl, Nat.le_refl _⟩
 
+/-- **Binnen de Unie valt de uitvoeringstermijn nooit weg door haar uit te sluiten.** Geldt de bepaling naar plaats, valuta en dienst, dan blijft zij gelden, en de termijn is dan hoogstens vier werkdagen (`art7_536_lid2_hoogstensVier`). -/
+theorem art7_536_lid2_blijftGelden (u : Uitvoeringsopdracht) (z : Betaalzijde) (hu : u.binnenUnie = true) (h : u.verkeer.geldt z z.termijnbepaling = true) : u.geldt z z.termijnbepaling = true := by
+  cases z <;> simp_all [Uitvoeringsopdracht.geldt, Betaalzijde.termijnbepaling, Betaalbepaling.tussen]
+
 /-- **Alleen een opdracht op papier kan een werkdag extra krijgen, en alleen als de termijn is verlengd.** Een maatregel van bestuur kan de termijn voor binnenlandse betalingen korter maken, maar niet langer, en niet voor betalingen over de grens. -/
 theorem art7_537_lid1_papier :
     let t (p v g : Bool) (m : Option Nat) := Uitvoeringsopdracht.termijn { voorbeeldopdracht with opPapier := p, verlengd := v, grensoverschrijdend := g, maatregel := m }
     t true true false none = some 2 ∧ t true false false none = some 1 ∧ t false true false none = some 1 ∧ t true true false (some 1) = some 1 ∧ t false false false (some 0) = some 0 ∧ t false false false (some 3) = some 1 ∧ t false false true (some 0) = some 1 := by decide
 
-/-- **Bij een instrument voor kleine bedragen geldt de afgesproken termijn, precies zoals art. 7:521 lid 1 onder e het zegt.** -/
-theorem art7_537_lid1_kleinbedrag (k : Kleinbedragregeling) (n : Nat) (h : k.opzij { artikel := 537, lid := 1 } = true) :
-    { voorbeeldopdracht with klein := some k, afspraak := .werkdagen n }.termijn = some (k.uitvoeringstermijn n voorbeeldopdracht.termijn537) ∧ { voorbeeldopdracht with klein := some k, afspraak := .uitgesloten }.termijn = none := by
-  simp [Uitvoeringsopdracht.termijn, Kleinbedragregeling.uitvoeringstermijn, h]
+/-- **Bij een instrument voor kleine bedragen geldt voor elke betaling de afgesproken termijn, precies zoals art. 7:521 lid 1 onder e het zegt**, hoe lang ook. Is de termijn uitgesloten, dan is er geen. -/
+theorem art7_537_lid1_kleinbedrag (u : Uitvoeringsopdracht) (k : Kleinbedragregeling) (n : Nat) (h : k.opzij { artikel := 537, lid := 1 } = true) :
+    { u with klein := some k, afspraak := .werkdagen n }.termijn = some (k.uitvoeringstermijn n u.termijn537) ∧ { u with klein := some k, afspraak := .uitgesloten }.termijn = none := by
+  simp [Uitvoeringsopdracht.termijn, Uitvoeringsopdracht.termijnVan, Uitvoeringsopdracht.termijnafspraak, Kleinbedragregeling.uitvoeringstermijn, h]
 
 /-! ## De uitvoeringstermijn (art. 7:537 en 7:538) -/
 
-/-- De laatste dag van de termijn, met de werkdagen van de betaaldienstverlener aan kant `z`. De ontvangst is die bij de betaaldienstverlener van de betaler. -/
+/-- De laatste dag van de termijn, met de werkdagen van de betaaldienstverlener aan kant `z` en wat zijn eigen gebruiker met hem afsprak. De ontvangst is die bij de betaaldienstverlener van de betaler. -/
 @[artikel "7:537" 1, artikel "7:538"]
 def Uitvoeringsopdracht.termijndag (u : Uitvoeringsopdracht) (z : Betaalzijde) : Option Dag :=
-  (u.ontvangst.dagVoor (u.verkeer.verlener .betaler) { artikel := 537, lid := 1 }).bind fun d => u.termijn.bind fun n => (u.verkeer.verlener z).werkdagenNa n d
+  (u.ontvangst.dagVoor (u.verkeer.verlener .betaler) { artikel := 537, lid := 1 }).bind fun d => (u.termijnVan z).bind fun n => (u.verkeer.verlener z).werkdagenNa n d
 
 /-- Art. 7:537 lid 1: de laatste dag waarop de rekening van de betaaldienstverlener van de begunstigde moet zijn gecrediteerd: "uiterlijk aan het einde van de eerstvolgende werkdag na het tijdstip van ontvangst". `none`: er geldt geen termijn. -/
 @[artikel "7:537" 1]
@@ -320,6 +375,13 @@ def Uitvoeringsopdracht.uiterlijk (u : Uitvoeringsopdracht) : Option Dag := if u
 /-- Art. 7:537 lid 1: heeft de betaaldienstverlener van de betaler ervoor gezorgd dat die rekening op tijd "voor het bedrag van de betalingstransactie" is gecrediteerd? -/
 @[artikel "7:537" 1]
 def Uitvoeringsopdracht.opTijd (u : Uitvoeringsopdracht) (b : Betaalboeking) : Bool := u.uiterlijk.all fun d => b.bij && b.bedrag == u.transactie.bedrag && decide (b.geboektOp ≤ d)
+
+/-- **Wie bij Noorse kronen 7:537 lid 1 uitsluit, heeft het geld binnen de Unie toch uiterlijk na vier werkdagen.** Een opdracht van vrijdag is dan donderdag uitgevoerd. Met een bank in Noorwegen is er dan geen termijn, en bij euro's verandert de uitsluiting niets. -/
+theorem art7_536_lid2_uitgesloten :
+    let vr := Datum.nr ⟨2026, 6, 5⟩
+    let u (v : Betaalvaluta) (q : Verlenersplaats) (a : Termijnafspraak) : Uitvoeringsopdracht :=
+      { voorbeeldopdracht with verkeer := { vanBetaler := voorbeeldbank, vanBegunstigde := some { voorbeeldbank with plaats := q }, valuta := v }, afspraak := a, afgeweken := fun _ => [{ artikel := 537, lid := 1 }] }
+    (u .eerStaat .unie .geen).uiterlijk = some (vr + 6) ∧ (u .eerStaat .unie (.werkdagen 2)).uiterlijk = some (vr + 4) ∧ (u .eerStaat .unie (.werkdagen 9)).uiterlijk = some (vr + 6) ∧ (u .eerStaat .eer .geen).uiterlijk = none ∧ (u .euro .unie .geen).uiterlijk = some (vr + 3) := by decide +kernel
 
 /-- **Wie vrijdag overmaakt, heeft het geld uiterlijk maandag bij de bank van de ander, en wie dat op zaterdag doet uiterlijk dinsdag.** Op papier kan het een dag langer duren. Een geweigerde opdracht heeft geen termijn, en dollars ook niet. -/
 theorem art7_537_lid1_vrijdag :
@@ -363,7 +425,7 @@ def Uitvoeringsopdracht.uiterlijkZonderRekening (u : Uitvoeringsopdracht) (p : B
   if p.isBegunstigde && !p.rekening.any (·.isBetaalrekening) && u.geldt .begunstigde { artikel := 538 } then u.termijndag .begunstigde else none
 
 /-- **Wie geen rekening heeft, kan het geld even snel ophalen als een ander het op zijn rekening krijgt.** De werkdagen zijn die van de bank waar hij het ophaalt: is die op maandag dicht, dan wordt het dinsdag. Met een betaalrekening geldt 7:538 niet. Met een bank van de betaler buiten Europa
-geldt 7:537 lid 1 niet, maar deze regel wel. Bij Noorse kronen kan de begunstigde deze regel met die bank uitsluiten. -/
+geldt 7:537 lid 1 niet, maar deze regel wel. -/
 theorem art7_538_zonderRekening :
     let vr := Datum.nr ⟨2026, 6, 5⟩
     let p : Betaaldeelnemer := { rekening := none, beoogdeOntvanger := true }
@@ -372,8 +434,20 @@ theorem art7_538_zonderRekening :
     let maandagDicht : Betaaldienstverlener := { openOp := fun x => teltMee x && x != vr + 3 }
     u.uiterlijkZonderRekening p = some (vr + 3) ∧ u.uiterlijkZonderRekening p = u.uiterlijk ∧ { u with verkeer := { u.verkeer with vanBegunstigde := some maandagDicht } }.uiterlijkZonderRekening p = some (vr + 4) ∧
     u.uiterlijkZonderRekening { p with rekening := some {} } = none ∧ u.uiterlijkZonderRekening { p with rekening := some { voorTransacties := false } } = some (vr + 3) ∧ u.uiterlijkZonderRekening { p with beoogdeOntvanger := false } = none ∧
-    ver.uiterlijk = none ∧ ver.uiterlijkZonderRekening p = some (vr + 3) ∧ { u with verkeer := { u.verkeer with valuta := .andereStaat } }.uiterlijkZonderRekening p = none ∧
-    { u with verkeer := { u.verkeer with valuta := .eerStaat }, afgeweken := fun _ => [{ artikel := 538 }] }.uiterlijkZonderRekening p = none := by decide +kernel
+    ver.uiterlijk = none ∧ ver.uiterlijkZonderRekening p = some (vr + 3) ∧ { u with verkeer := { u.verkeer with valuta := .andereStaat } }.uiterlijkZonderRekening p = none := by decide +kernel
+
+/-- **Wat de betaler met zijn bank afspreekt, geeft de bank van de begunstigde geen extra tijd.** Ook niet bij een instrument voor kleine bedragen of als de betaler 7:537 uitsluit. -/
+theorem art7_538_nietDoorBetaler (u : Uitvoeringsopdracht) (p : Betaaldeelnemer) (a : Termijnafspraak) (k : Option Kleinbedragregeling) (af : List Betaalbepaling) :
+    { u with afspraak := a, klein := k, afgeweken := fun z => if z = Betaalzijde.betaler then af else u.afgeweken z }.uiterlijkZonderRekening p = u.uiterlijkZonderRekening p := rfl
+
+/-- **Alleen de begunstigde zelf kan bij Noorse kronen een langere termijn met zijn bank afspreken, binnen de Unie tot vier werkdagen.** Zijn afspraak verandert niets voor de bank van de betaler. Met een bank in Noorwegen kan hij 7:538 helemaal uitsluiten, maar wie alleen 7:539 uitsluit, houdt 7:538; bij euro's verandert zijn afspraak niets. -/
+theorem art7_538_eigenAfspraak :
+    let vr := Datum.nr ⟨2026, 6, 5⟩
+    let p : Betaaldeelnemer := { rekening := none, beoogdeOntvanger := true }
+    let u (v : Betaalvaluta) (q : Verlenersplaats) (a : Termijnafspraak) (af : List Betaalbepaling) : Uitvoeringsopdracht :=
+      { voorbeeldopdracht with verkeer := { vanBetaler := voorbeeldbank, vanBegunstigde := some { voorbeeldbank with plaats := q }, valuta := v }, afspraakBegunstigde := a, afgeweken := fun _ => af }
+    [Termijnafspraak.geen, .werkdagen 2, .werkdagen 9, .uitgesloten].map (fun a => (u .eerStaat .unie a []).uiterlijkZonderRekening p) = [some (vr + 3), some (vr + 4), some (vr + 6), some (vr + 6)] ∧ (u .eerStaat .unie (.werkdagen 2) []).uiterlijk = some (vr + 3) ∧
+    (u .eerStaat .unie .geen [{ artikel := 538 }]).uiterlijkZonderRekening p = some (vr + 6) ∧ (u .eerStaat .eer .geen [{ artikel := 538 }]).uiterlijkZonderRekening p = none ∧ (u .eerStaat .eer .geen [{ artikel := 539 }]).uiterlijkZonderRekening p = some (vr + 3) ∧ (u .euro .unie (.werkdagen 2) [{ artikel := 538 }]).uiterlijkZonderRekening p = some (vr + 3) := by decide +kernel
 
 /-- Een opdracht van de begunstigde, zoals een incasso, die zijn betaaldienstverlener moet doorsturen (art. 7:537 lid 3). -/
 @[artikel "7:537" 3]
@@ -429,19 +503,20 @@ structure Weigeringsmelding where
   afgesprokenWijze : Bool := true
   deriving DecidableEq, Repr
 
-/-- Art. 7:533 lid 1: moet dit worden meegedeeld (lezing 4)? Niet als de afspraak van art. 7:521 lid 1 onder c werkt. -/
+/-- Art. 7:533 lid 1: moet dit worden meegedeeld (lezing 4)? Niets als het melden van de weigering zelf verboden is. Niet als de afspraak van art. 7:521 lid 1 onder c werkt. -/
 @[artikel "7:533" 1, artikel "7:521" 1]
 def Weigeringsmelding.nodig (m : Weigeringsmelding) (g : Weigeringsgegeven) : Bool :=
-  m.beslissing != .voertUit && !m.klein.any (·.opzij { artikel := 533, lid := 1 }) && !m.verboden.contains g && match g with
+  m.beslissing != .voertUit && !m.klein.any (·.opzij { artikel := 533, lid := 1 }) && !m.verboden.contains .weigering && !m.verboden.contains g && match g with
     | .weigering => true
     | .redenen => !m.onmogelijk.contains .redenen
     | .procedure => !m.onmogelijk.contains .procedure && m.onjuistheden
 
-/-- Art. 7:533 lid 2: de laatste dag voor de kennisgeving: "in elk geval binnen de in artikel 537 vermelde termijnen" (lezing 5). Weigert de betaaldienstverlener van de begunstigde een opdracht door te sturen, dan is dat de termijn die hij volgens 7:537 lid 3 met de begunstigde afsprak. -/
+/-- Art. 7:533 lid 2: de laatste dag voor de kennisgeving: "in elk geval binnen de in artikel 537 vermelde termijnen" (lezing 5), met de werkdagen van wie weigert (`weigeraar`, ook een betaalinitiatiedienst). Weigert de betaaldienstverlener van de begunstigde een opdracht door te
+sturen, dan is dat de termijn die hij volgens 7:537 lid 3 met de begunstigde afsprak. -/
 @[artikel "7:533" 2, artikel "7:537" 1, artikel "7:537" 3]
-def art7_533_lid2_uiterlijk (u : Uitvoeringsopdracht) (doorzending : Option Doorzending := none) : Option Dag := match doorzending with
+def art7_533_lid2_uiterlijk (u : Uitvoeringsopdracht) (doorzending : Option Doorzending := none) (weigeraar : Betaaldienstverlener := u.verkeer.vanBetaler) : Option Dag := match doorzending with
   | some z => z.uiterlijkAfgesproken
-  | none => ({ u.ontvangst with beslissing := .voertUit }.dagVoor u.verkeer.vanBetaler { artikel := 537, lid := 1 }).bind (u.verkeer.vanBetaler.werkdagenNa u.termijn537)
+  | none => ({ u.ontvangst with beslissing := .voertUit }.dagVoor weigeraar { artikel := 537, lid := 1 }).bind (weigeraar.werkdagenNa u.termijn537)
 
 /-- Art. 7:533 lid 1 en 2: is de weigering goed en op tijd gemeld? `uiterlijk`: de laatste dag van lid 2; `none`: er is alleen de eis "zo spoedig mogelijk". -/
 @[artikel "7:533" 1, artikel "7:533" 2]
@@ -458,6 +533,11 @@ theorem art7_533_lid1_gegevens :
     moet { onjuistheden := true, onmogelijk := [.weigering, .redenen, .procedure] } = [.weigering] ∧ moet { onjuistheden := true, onmogelijk := [.redenen] } = [.weigering, .procedure] ∧ moet { onjuistheden := true, verboden := [.redenen] } = [.weigering, .procedure] ∧
     moet { verboden := [.weigering, .redenen, .procedure] } = [] ∧ moet { klein := some k } = [] ∧ moet { klein := some { k with feiten := {} } } = [.weigering, .redenen] := by decide
 
+/-- **Mag de bank niet zeggen dat zij weigert, dan hoeft zij ook niet te zeggen waarom.** Zij voldoet dan altijd aan haar mededelingsplicht. -/
+theorem art7_533_lid1_weigeringVerboden (m : Weigeringsmelding) (h : m.verboden.contains .weigering = true) (g : Weigeringsgegeven) (d : Option Dag) : m.nodig g = false ∧ m.voldoet d = true := by
+  have hn (g : Weigeringsgegeven) : m.nodig g = false := by simp only [Weigeringsmelding.nodig, h]; simp
+  exact ⟨hn g, by simp [Weigeringsmelding.voldoet, hn]⟩
+
 /-- **Weigert de bank een opdracht van vrijdag, dan moet zij dat uiterlijk maandag melden.** Dat geldt ook al telt de geweigerde opdracht voor 7:537 als niet ontvangen. Op papier met een verlengde termijn is het dinsdag. Een langere termijn die partijen voor de uitvoering afspraken, geldt
 hier niet. Zo spoedig mogelijk, op de afgesproken wijze en volledig zijn eigen eisen. -/
 theorem art7_533_lid2_opTijd :
@@ -469,6 +549,14 @@ theorem art7_533_lid2_opTijd :
     art7_533_lid2_uiterlijk { u with ontvangst := { u.ontvangst with afspraak := some (.datum (vr + 10)) } } = some (vr + 11) ∧ art7_533_lid2_uiterlijk u (some { uiterlijkAfgesproken := some (vr + 1) }) = some (vr + 1) ∧
     m.voldoet e = true ∧ { m with op := some (vr + 4) }.voldoet e = false ∧ { m with op := none }.voldoet e = false ∧ { m with spoedig := false }.voldoet e = false ∧ { m with afgesprokenWijze := false }.voldoet e = false ∧ { m with gegeven := [.weigering] }.voldoet e = false ∧
     { m with op := some (vr + 4) }.voldoet none = true ∧ Weigeringsmelding.voldoet { beslissing := .voertUit } e = true := by decide +kernel
+
+/-- **Weigert een betaalapp, dan telt haar eigen kalender en niet die van de bank.** Werkt zij ook op zaterdag en zondag, dan moet zij een opdracht van vrijdag al zaterdag melden, en een van zaterdag al zondag. Is zij maandag dicht, dan heeft zij tot dinsdag. -/
+theorem art7_533_lid2_weigeraar :
+    let vr := Datum.nr ⟨2026, 6, 5⟩
+    let app (o : Dag → Bool) : Betaaldienstverlener := { punten := [7], openOp := o }
+    let u (d : Dag) : Uitvoeringsopdracht := { voorbeeldopdracht with ontvangst := { op := betaaltijd d 10, beslissing := .weigertInitiatie } }
+    (app fun _ => true).isInitiatiedienst = true ∧ art7_533_lid2_uiterlijk (u vr) (weigeraar := app fun _ => true) = some (vr + 1) ∧ art7_533_lid2_uiterlijk (u (vr + 1)) (weigeraar := app fun _ => true) = some (vr + 2) ∧
+    art7_533_lid2_uiterlijk (u vr) (weigeraar := app fun x => teltMee x && x != vr + 3) = some (vr + 4) ∧ art7_533_lid2_uiterlijk (u vr) = some (vr + 3) := by decide +kernel
 
 /-- Art. 7:533 lid 3 met art. 7:520 lid 1: mag de betaaldienstverlener deze vergoeding voor de kennisgeving vragen? Het staat in de raamovereenkomst, de weigering is objectief gerechtvaardigd, de vergoeding is redelijk, en zij is passend en niet hoger dan de feitelijke kosten. -/
 @[artikel "7:533" 3, artikel "7:520" 1]
@@ -522,16 +610,17 @@ def Herroepingsgeval.viaBegunstigde (g : Herroepingsgeval) : Bool := g.instemmin
 def Betaaldienstverlener.naWerkdagVoor (v : Betaaldienstverlener) (d : Dag) : Option Nat := (v.werkdagVoor d).map fun w => betaaltijd (w + 1)
 
 /-- Art. 7:534 lid 1 tot en met 4: het tijdstip vanaf wanneer gebruiker `z` de opdracht niet meer kan herroepen; `none`: dat is er (nog) niet. De betaler: bij een automatische afschrijving na de werkdag vóór de afgesproken dag (lid 3), via de begunstigde zodra hij instemde (lid 2). Voor beiden:
-is een latere dag afgesproken, na de werkdag daarvóór (lid 4, lezing 6 en 7). De betaler via een betaalinitiatiedienst: zodra hij instemde (lid 2). En anders de ontvangst (lid 1). Bij de afspraak van art. 7:521 lid 1 onder d: de opdracht, of de instemming van de begunstigde als die eerder kwam. -/
+is een latere dag afgesproken, na de werkdag daarvóór (lid 4, lezing 6 en 7). De betaler via een betaalinitiatiedienst: zodra hij instemde (lid 2). En anders, ook als die instemming niet geldig is gegeven, de ontvangst (lid 1). Bij de afspraak van art. 7:521 lid 1 onder d: de opdracht, of de instemming van de begunstigde als die eerder kwam. -/
 @[artikel "7:534" 1, artikel "7:534" 2, artikel "7:534" 3, artikel "7:534" 4, artikel "7:521" 1]
 def Herroepingsgeval.onherroepelijkOp (g : Herroepingsgeval) (z : Betaalzijde) : Option Nat :=
-  let naInstemming := if g.instemming.verleend then some g.instemming.op else none
+  let ontvangen := g.ontvangst.tijdstip g.verkeer.vanBetaler
+  let naInstemming := if g.instemming.verleend then some g.instemming.op else ontvangen
   if g.klein.any (·.opzij { artikel := 534, lid := 1 } z) then some (g.begunstigdeStemdeInOp.elim g.instemming.op (min g.instemming.op))
   else if z == .betaler && g.isAfschrijving then g.afschrijving.bind fun a => g.verkeer.vanBetaler.naWerkdagVoor a.2
   else if z == .betaler && g.instemming.weg == .begunstigde then naInstemming
   else match g.ontvangst.afspraak with
     | some a => a.dag.bind (g.verkeer.verlener z).naWerkdagVoor
-    | none => if z == .betaler && g.instemming.weg == .betaalinitiatiedienst then naInstemming else g.ontvangst.tijdstip g.verkeer.vanBetaler
+    | none => if z == .betaler && g.instemming.weg == .betaalinitiatiedienst then naInstemming else ontvangen
 
 /-- Art. 7:534 lid 1 tot en met 4: kan gebruiker `z` op tijdstip `t` zonder instemming van een ander herroepen? De begunstigde alleen als de betaling via hem loopt. -/
 @[artikel "7:534" 1, artikel "7:534" 2, artikel "7:534" 3, artikel "7:534" 4]
@@ -548,7 +637,7 @@ theorem art7_534_lid1_eigenOpdracht :
     g.onherroepelijkOp .betaler = some (betaaltijd vr 10) ∧ g.kan .betaler (betaaltijd vr 10) = false ∧ g.kan .betaler (betaaltijd vr 9 59) = true ∧
     za.kan .betaler (betaaltijd (vr + 2) 23 59) = true ∧ za.kan .betaler (betaaltijd (vr + 3)) = false ∧ g.kan .begunstigde (betaaltijd vr) = false := by decide +kernel
 
-/-- **Via een betaalapp of een winkel zit de betaler vast zodra hij instemde, ook als zijn bank de opdracht nog niet heeft.** Zonder geldige instemming gebeurt dat niet. De begunstigde kan zijn eigen opdracht herroepen tot de bank van de betaler haar ontvangt. -/
+/-- **Via een betaalapp of een winkel zit de betaler vast zodra hij instemde, ook als zijn bank de opdracht nog niet heeft.** Zonder geldige instemming kan hij nog terug tot zijn bank de opdracht ontvangt. De begunstigde kan zijn eigen opdracht herroepen tot de bank van de betaler haar ontvangt. -/
 theorem art7_534_lid2_viaAnder :
     let vr := Datum.nr ⟨2026, 6, 5⟩
     let g (w : Instemmingsweg) : Herroepingsgeval := { voorbeeldherroeping with instemming := { op := betaaltijd vr 8, weg := w } }
@@ -557,6 +646,13 @@ theorem art7_534_lid2_viaAnder :
     (g .begunstigde).kan .betaler (betaaltijd vr 8) = false ∧ (g .begunstigde).kan .begunstigde t = true ∧ (g .begunstigde).kan .begunstigde (betaaltijd vr 10) = false ∧
     { g .begunstigde with instemming := { op := betaaltijd vr 8, weg := .begunstigde, procedureGevolgd := false } }.kan .betaler t = true ∧
     { g .betaalinitiatiedienst with instemming := { op := betaaltijd vr 8, weg := .betaalinitiatiedienst, procedureGevolgd := false } }.kan .betaler t = true := by decide +kernel
+
+/-- **Is de instemming via een betaalapp of winkel niet geldig gegeven, dan geldt gewoon de hoofdregel: herroepen kan tot de ontvangst.** Een jaar later kan het dus ook dan niet meer. -/
+theorem art7_534_lid2_ongeldigeInstemming (g : Herroepingsgeval) (hi : g.instemming.verleend = false) (hk : g.klein = none) (ha : g.isAfschrijving = false) (hd : g.ontvangst.afspraak = none) :
+    g.onherroepelijkOp .betaler = g.ontvangst.tijdstip g.verkeer.vanBetaler ∧
+    ∀ w ∈ [Instemmingsweg.betaalinitiatiedienst, .begunstigde], let x : Herroepingsgeval := { voorbeeldherroeping with instemming := { op := 0, weg := w, procedureGevolgd := false } }
+      x.instemming.verleend = false ∧ x.kan .betaler (betaaltijd (Datum.nr ⟨2026, 6, 5⟩) 9 59) = true ∧ x.kan .betaler (betaaltijd (Datum.nr ⟨2026, 6, 5⟩) 10) = false ∧ x.kan .betaler (betaaltijd (Datum.nr ⟨2027, 6, 5⟩)) = false :=
+  ⟨by simp [Herroepingsgeval.onherroepelijkOp, hi, hk, ha, hd], by decide +kernel⟩
 
 /-- **Een incasso van maandag is te herroepen tot vrijdag middernacht, ook al stemde de betaler lang geleden in.** Is het geen automatische afschrijving, dan geldt lid 2 en is het al te laat. -/
 theorem art7_534_lid3_incasso :
@@ -628,10 +724,16 @@ structure Herroepingsafspraak where
 @[artikel "7:534" 5]
 def Herroepingsgeval.instemmingBegunstigdeNodig (g : Herroepingsgeval) : Bool := g.viaBegunstigde || g.instemming.weg == .betaalinitiatiedienst
 
-/-- Art. 7:534: wordt de opdracht door gebruiker `z` op tijdstip `t` herroepen? Op tijd kan hij dat alleen; daarna alleen met alle relevante betaaldienstverleners, en in de gevallen van lid 2 en 3 ook met de begunstigde. Herroept die zelf, dan stemt hij in. -/
+/-- Art. 7:534: wordt de opdracht door gebruiker `z` op tijdstip `t` herroepen? De begunstigde kan dat alleen als de betaling via hem loopt. Op tijd kan een gebruiker het alleen; daarna met alle relevante betaaldienstverleners, en in de gevallen van lid 2 en 3 ook met de begunstigde.
+Herroept die zelf, dan stemt hij in. -/
 @[artikel "7:534" 1, artikel "7:534" 5]
 def Herroepingsgeval.herroepen (g : Herroepingsgeval) (z : Betaalzijde) (t : Nat) (a : Option Herroepingsafspraak := none) : Bool :=
-  g.kan z t || a.any fun a => !a.verleners.isEmpty && a.verleners.all id && (!g.instemmingBegunstigdeNodig || a.begunstigdeStemtIn || z == .begunstigde)
+  g.kan z t || ((z == .betaler || g.viaBegunstigde) && a.any fun a => !a.verleners.isEmpty && a.verleners.all id && (!g.instemmingBegunstigdeNodig || a.begunstigdeStemtIn || z == .begunstigde))
+
+/-- **Wie geld krijgt, kan de overschrijving van een ander niet herroepen, ook niet als alle banken meewerken.** Dat geldt ook als de betaler via een betaalapp betaalde. -/
+theorem art7_534_lid5_nietDoorOntvanger (g : Herroepingsgeval) (h : g.viaBegunstigde = false) (t : Nat) (a : Option Herroepingsafspraak) :
+    g.herroepen .begunstigde t a = false ∧ [Instemmingsweg.eigenVerlener, .betaalinitiatiedienst, .begunstigde].map (fun w => { voorbeeldherroeping with instemming := { op := 0, weg := w } }.viaBegunstigde) = [false, false, true] :=
+  ⟨by simp [Herroepingsgeval.herroepen, Herroepingsgeval.kan, h], by decide⟩
 
 /-- **Te laat herroepen kan alleen als elke betrokken bank meewerkt, en bij een betaalapp, winkel of incasso ook de ontvanger.** -/
 theorem art7_534_lid5_metInstemming :
@@ -668,25 +770,30 @@ structure Betaalketen where
   inhoudingen : List (Ketenpartij × Nat) := []
   /-- Lid 2: de begunstigde en zijn betaaldienstverlener spraken af dat die zijn kosten inhoudt voordat hij de rekening crediteert. -/
   afgesproken : Bool := false
+  /-- Lid 2: "zijn kosten": hoeveel die betaaldienstverlener de begunstigde voor deze betaling mag rekenen. -/
+  kosten : Nat := 0
+  /-- Art. 7:515 lid 1 tot en met 3: welk deel van de titel naar plaats en valuta geldt. De diensten en instellingen van art. 7:515 lid 4 en 5 en 7:515a worden hier niet getoetst; dat doet `Betalingsverkeer.geldt`. -/
+  bereik : Titelbereik := .geheel
   /-- Lid 2: het volledige bedrag en de kosten, zoals "afzonderlijk vermeld" in de informatie aan de begunstigde. -/
   vermeld : Option (Nat × Nat) := none
   deriving DecidableEq, Repr
 
-/-- Art. 7:535 lid 2: mag deze partij haar kosten inhouden? Alleen de betaaldienstverlener van de begunstigde, en alleen als het is afgesproken. -/
+/-- Art. 7:535 lid 2: mag deze partij haar kosten inhouden? Alleen de betaaldienstverlener van de begunstigde, en alleen als het is afgesproken. Hoeveel, zegt `afgesprokenKosten`. -/
 @[artikel "7:535" 2]
 def Betaalketen.magInhouden (k : Betaalketen) (p : Ketenpartij) : Bool := p == .verlenerVanBegunstigde && k.afgesproken
 
-/-- Art. 7:535 lid 2: de kosten die volgens afspraak zijn ingehouden. -/
+/-- Art. 7:535 lid 2: de kosten die volgens afspraak zijn ingehouden: wat de betaaldienstverlener van de begunstigde inhield, tot het bedrag van "zijn kosten". -/
 @[artikel "7:535" 2]
-def Betaalketen.afgesprokenKosten (k : Betaalketen) : Nat := ((k.inhoudingen.filter fun x => k.magInhouden x.1).map (·.2)).sum
+def Betaalketen.afgesprokenKosten (k : Betaalketen) : Nat := min ((k.inhoudingen.filter fun x => k.magInhouden x.1).map (·.2)).sum k.kosten
 
-/-- Art. 7:535 lid 3: "andere kosten dan die bedoeld in het tweede lid". -/
+/-- Art. 7:535 lid 3: "andere kosten dan die bedoeld in het tweede lid": al het andere dat is ingehouden. -/
 @[artikel "7:535" 1, artikel "7:535" 3]
-def Betaalketen.andereKosten (k : Betaalketen) : Nat := ((k.inhoudingen.filter fun x => !k.magInhouden x.1).map (·.2)).sum
+def Betaalketen.andereKosten (k : Betaalketen) : Nat := (k.inhoudingen.map (·.2)).sum - k.afgesprokenKosten
 
-/-- Art. 7:535 lid 1 en 2: is het volledige bedrag overgemaakt, op de afgesproken kosten na, en zijn die afzonderlijk vermeld? -/
-@[artikel "7:535" 1, artikel "7:535" 2]
-def Betaalketen.voldoet (k : Betaalketen) : Bool := k.andereKosten == 0 && (k.afgesprokenKosten == 0 || k.vermeld == some (k.transactie.bedrag, k.afgesprokenKosten))
+/-- Art. 7:535 lid 1 en 2: is het volledige bedrag overgemaakt, op de afgesproken kosten na, en zijn die afzonderlijk vermeld? Geldt het artikel niet (art. 7:515 lid 2 en 3), dan stelt het geen eis. -/
+@[artikel "7:535" 1, artikel "7:535" 2, artikel "7:515" 2, artikel "7:515" 3]
+def Betaalketen.voldoet (k : Betaalketen) : Bool :=
+  !k.bereik.geldt { artikel := 535, lid := 1 } || (k.andereKosten == 0 && (k.afgesprokenKosten == 0 || k.vermeld == some (k.transactie.bedrag, k.afgesprokenKosten)))
 
 /-- Art. 7:535 lid 3: wie zorgt ervoor dat de begunstigde het volledige bedrag ontvangt? De betaaldienstverlener van wie de betaling initieerde. Een betaalinitiatiedienst handelt voor rekening van de betaler. -/
 @[artikel "7:535" 3]
@@ -695,9 +802,9 @@ def art7_535_lid3_zorgplicht : Betaalinitiatief → Option Betaalzijde
   | .begunstigde => some .begunstigde
   | .iemandAnders => none
 
-/-- Art. 7:535 lid 3: wat hij moet aanvullen: de andere kosten (lezing 9). -/
-@[artikel "7:535" 3]
-def Betaalketen.aanvulling (k : Betaalketen) : Option (Betaalzijde × Nat) := if k.andereKosten == 0 then none else (art7_535_lid3_zorgplicht k.transactie.initiatief).map (·, k.andereKosten)
+/-- Art. 7:535 lid 3: wat hij moet aanvullen: de andere kosten (lezing 9). Niets als het artikel niet geldt. -/
+@[artikel "7:535" 3, artikel "7:515" 2, artikel "7:515" 3]
+def Betaalketen.aanvulling (k : Betaalketen) : Option (Betaalzijde × Nat) := if k.andereKosten == 0 || !k.bereik.geldt { artikel := 535, lid := 3 } then none else (art7_535_lid3_zorgplicht k.transactie.initiatief).map (·, k.andereKosten)
 
 /-- Wat de begunstigde ontvangt: wat na alle inhoudingen overbleef, en de aanvulling. -/
 @[artikel "7:535" 3]
@@ -707,27 +814,40 @@ def Betaalketen.ontvangt (k : Betaalketen) : Nat := k.transactie.bedrag - (k.inh
 theorem art7_535_inhoudingen :
     let k : Betaalketen := { transactie := { bedrag := 10000 } }
     let tussen : Betaalketen := { k with inhoudingen := [(.intermediair, 500)] }
-    let eigen : Betaalketen := { k with inhoudingen := [(.verlenerVanBegunstigde, 200)], afgesproken := true, vermeld := some (10000, 200) }
+    let eigen : Betaalketen := { k with inhoudingen := [(.verlenerVanBegunstigde, 200)], afgesproken := true, kosten := 200, vermeld := some (10000, 200) }
     k.voldoet = true ∧ k.aanvulling = none ∧ tussen.voldoet = false ∧ tussen.aanvulling = some (.betaler, 500) ∧ tussen.ontvangt = 10000 ∧ { tussen with transactie := { bedrag := 10000, initiatief := .begunstigde } }.aanvulling = some (.begunstigde, 500) ∧
     { tussen with transactie := { bedrag := 10000, initiatief := .voorRekeningVanBetaler } }.aanvulling = some (.betaler, 500) ∧ { tussen with transactie := { bedrag := 10000, initiatief := .iemandAnders } }.aanvulling = none ∧
     eigen.voldoet = true ∧ eigen.ontvangt = 9800 ∧ { eigen with vermeld := none }.voldoet = false ∧ { eigen with vermeld := some (9800, 200) }.voldoet = false ∧ { eigen with afgesproken := false }.voldoet = false ∧ { eigen with afgesproken := false }.ontvangt = 10000 ∧
     { eigen with inhoudingen := [(.verlenerVanBetaler, 200)] }.voldoet = false ∧ { eigen with inhoudingen := [(.verlenerVanBegunstigde, 200), (.intermediair, 500)] }.ontvangt = 9800 := by decide
 
-/-- **De begunstigde krijgt altijd het hele bedrag, op de kosten na die hij zelf met zijn bank afsprak.** Ook als onderweg meer is ingehouden. -/
-theorem art7_535_lid3_volledig (k : Betaalketen) (hi : k.transactie.initiatief ≠ .iemandAnders) (hb : (k.inhoudingen.map (·.2)).sum ≤ k.transactie.bedrag) : k.ontvangt = k.transactie.bedrag - k.afgesprokenKosten := by
-  have hs (l : List (Ketenpartij × Nat)) (p : Ketenpartij × Nat → Bool) : ((l.filter p).map (·.2)).sum + ((l.filter fun x => !p x).map (·.2)).sum = (l.map (·.2)).sum := by
+/-- **Een afspraak over kosten is geen vrijbrief.** Kost de betaling € 2 en houdt de bank van de ontvanger € 5 in, dan is € 3 te veel ingehouden en moet dat worden aangevuld. Minder inhouden mag. -/
+theorem art7_535_lid2_zijnKosten :
+    let k : Betaalketen := { transactie := { bedrag := 10000 }, inhoudingen := [(.verlenerVanBegunstigde, 500)], afgesproken := true, kosten := 200, vermeld := some (10000, 200) }
+    k.afgesprokenKosten = 200 ∧ k.andereKosten = 300 ∧ k.voldoet = false ∧ k.aanvulling = some (.betaler, 300) ∧ k.ontvangt = 9800 ∧
+    { k with inhoudingen := [(.verlenerVanBegunstigde, 150)], vermeld := some (10000, 150) }.voldoet = true ∧ { k with inhoudingen := [(.verlenerVanBegunstigde, 150)] }.voldoet = false := by decide
+
+/-- **Bij dollars, of met een bank buiten Europa, geldt 7:535 niet.** Dan hoeft niemand aan te vullen wat een tussenbank inhoudt. -/
+theorem art7_535_bereik :
+    let k (b : Titelbereik) : Betaalketen := { transactie := { bedrag := 10000 }, inhoudingen := [(.intermediair, 500)], bereik := b }
+    [Titelbereik.geheel, .vreemdeValuta, .eenBinnen, .geen].map (fun b => ((k b).voldoet, (k b).aanvulling, (k b).ontvangt)) = [(false, some (.betaler, 500), 10000), (true, none, 9500), (true, none, 9500), (true, none, 9500)] := by decide
+
+/-- **Geldt 7:535, dan krijgt de begunstigde altijd het hele bedrag, op de kosten na die hij zelf met zijn bank afsprak.** Ook als onderweg meer is ingehouden. -/
+theorem art7_535_lid3_volledig (k : Betaalketen) (hg : k.bereik.geldt { artikel := 535, lid := 3 } = true) (hi : k.transactie.initiatief ≠ .iemandAnders) (hb : (k.inhoudingen.map (·.2)).sum ≤ k.transactie.bedrag) :
+    k.ontvangt = k.transactie.bedrag - k.afgesprokenKosten := by
+  have hs (l : List (Ketenpartij × Nat)) (p : Ketenpartij × Nat → Bool) : ((l.filter p).map (·.2)).sum ≤ (l.map (·.2)).sum := by
     induction l with
-    | nil => rfl
+    | nil => exact Nat.le_refl _
     | cons a l ih => cases h : p a <;> simp [h] <;> omega
-  have h := hs k.inhoudingen fun x => k.magInhouden x.1
+  have h : k.afgesprokenKosten ≤ (k.inhoudingen.map (·.2)).sum := Nat.le_trans (Nat.min_le_left ..) (hs k.inhoudingen fun x => k.magInhouden x.1)
   have ha : k.aanvulling.elim 0 (·.2) = k.andereKosten := by
     unfold Betaalketen.aanvulling
+    simp only [hg, Bool.not_true, Bool.or_false]
     split
     · rename_i h0; simpa using (beq_iff_eq.1 h0).symm
     · cases hk : k.transactie.initiatief <;> simp_all [art7_535_lid3_zorgplicht]
   unfold Betaalketen.ontvangt
   rw [ha]
-  simp only [Betaalketen.afgesprokenKosten, Betaalketen.andereKosten] at *
+  simp only [Betaalketen.andereKosten]
   omega
 
 /-! ## Contant geld storten (art. 7:539) -/
@@ -774,7 +894,7 @@ theorem art7_539_storten :
 
 /-! ## Valutadatum en beschikbaarheid (art. 7:537 lid 2 en 7:541) -/
 
-/-- De bijschrijving van een betaling op de rekening van de begunstigde. -/
+/-- De bijschrijving van een betaling op de rekening van de begunstigde. Of de titel naar plaats, valuta en dienst geldt, wordt hier niet getoetst; dat doet `Betalingsverkeer.geldt`. -/
 @[artikel "7:537" 2, artikel "7:541" 1]
 structure Bijschrijving where
   /-- Wat de begunstigde op zijn rekening ziet. `geboektOp`: de dag waarop hij over het bedrag kan beschikken. -/
@@ -803,7 +923,7 @@ def Bijschrijving.valutaInOrde (x : Bijschrijving) (v : Betaaldienstverlener) : 
 @[artikel "7:541" 1]
 def Bijschrijving.moetMeteen (x : Bijschrijving) : Bool := x.wissel.all fun w => w.euroEnLidstaat || (w.van == .lidstaat && w.naar == .lidstaat)
 
-/-- Art. 7:537 lid 2 en 7:541 lid 1: heeft de betaaldienstverlener van de begunstigde het bedrag op tijd gevaluteerd en, waar dat moet, beschikbaar gesteld zodra het er was? -/
+/-- Art. 7:537 lid 2 en 7:541 lid 1: heeft de betaaldienstverlener van de begunstigde het bedrag op tijd gevaluteerd en, waar dat moet, beschikbaar gesteld zodra het er was? Bij een vreemde valuta geldt 7:537 lid 2 niet (art. 7:515 lid 2), maar 7:541 wel, met dezelfde eisen (`art7_541_bereik`). -/
 @[artikel "7:537" 2, artikel "7:541" 1]
 def Bijschrijving.voldoet (x : Bijschrijving) (v : Betaaldienstverlener) : Bool := x.valutaInOrde v && (!x.moetMeteen || (x.zodra && decide (x.boeking.geboektOp ≤ x.geldBinnen)))
 
@@ -818,6 +938,11 @@ theorem art7_541_lid1_meteen :
     { x with boeking := { x.boeking with bij := false } }.voldoet v = false ∧
     [Valutawissel.mk .euro .lidstaat false, .mk .lidstaat .euro false, .mk .lidstaat .lidstaat false, .mk .andereStaat .euro false, .mk .eerStaat .lidstaat false, .mk .lidstaat .andereStaat false].map (fun w => { laat with wissel := some w }.voldoet v) = [false, false, false, true, true, true] ∧
     { x with bijVerlenerOp := some (ma - 2) }.valutaInOrde v = true ∧ { x with bijVerlenerOp := some (ma - 2) }.voldoet v = false ∧ { x with bijVerlenerOp := none }.valutaInOrde v = false ∧ { x with bijVerlenerOp := none, afgeschrevenOp := ma }.voldoet v = true := by decide +kernel
+
+/-- **Art. 7:541 geldt ook bij dollars en met één bank buiten Europa; 7:535 dan niet, en 7:537 lid 2 niet bij dollars.** Alleen als de hele titel niet geldt, valt ook 7:541 weg. Anders dan bij 7:535 hoeft `Bijschrijving` daarom geen valutagebied te kennen. -/
+theorem art7_541_bereik :
+    [Titelbereik.geheel, .vreemdeValuta, .eenBinnen, .geen].map (fun t => [({ artikel := 541, lid := 1 } : Betaalbepaling), { artikel := 541, lid := 2 }, { artikel := 537, lid := 2 }, { artikel := 535, lid := 1 }].map t.geldt) =
+      [[true, true, true, true], [true, true, false, false], [true, true, true, false], [false, false, false, false]] := by decide
 
 /-- **Vanaf de werkdag waarop het geld bij de bank is, krijgt de begunstigde er rente over.** -/
 theorem art7_541_lid1_rente (x : Bijschrijving) (v : Betaaldienstverlener) (h : x.valutaInOrde v = true) (w d : Dag) (hw : v.opWerkdag x.geldBinnen = some w) (hd : w ≤ d) : rentesaldo [x.boeking] d = x.bedrag := by
@@ -841,12 +966,23 @@ theorem art7_541_lid2_grens : let b : Betaalboeking := { bij := false, bedrag :=
 
 /-! ## Op tijd betalen (art. 6:112 en 6:114) -/
 
-/-- **Houden beide banken zich aan hun termijn, dan heeft de begunstigde het geld uiterlijk op de laatste dag van 7:537 lid 1.** Zo sluiten 7:537 en 7:541 op elkaar aan. -/
-theorem art7_537_en_541_keten (u : Uitvoeringsopdracht) (x : Bijschrijving) (v : Betaaldienstverlener) (b : Betaalboeking) (e : Dag) (he : u.uiterlijk = some e) (ht : u.opTijd b = true) (hx : x.bijVerlenerOp = some b.geboektOp) (hm : x.moetMeteen = true)
-    (h : x.voldoet v = true) : x.boeking.geboektOp ≤ e := by
+/-- **Houden beide banken zich aan hun termijn, dan heeft de begunstigde het geld uiterlijk op de laatste dag van 7:537 lid 1, als het meteen beschikbaar moet zijn.** Dat is zonder valutawissel aan zijn kant, of met een wissel tussen de euro en de valuta van een lidstaat of tussen die van
+twee lidstaten. Bij een andere wissel is alleen zeker dat de valutadatum niet later is dan de werkdag waarop het geld bij zijn bank was; het tweede deel geldt altijd. -/
+theorem art7_537_en_541_keten (u : Uitvoeringsopdracht) (x : Bijschrijving) (v : Betaaldienstverlener) (b : Betaalboeking) (e : Dag) (he : u.uiterlijk = some e) (ht : u.opTijd b = true) (hx : x.bijVerlenerOp = some b.geboektOp) (h : x.voldoet v = true) :
+    (x.moetMeteen = true → x.boeking.geboektOp ≤ e) ∧ ∀ w, v.opWerkdag b.geboektOp = some w → x.boeking.valutadatum ≤ w := by
   simp only [Uitvoeringsopdracht.opTijd, he, Option.all_some, Bool.and_eq_true, decide_eq_true_eq] at ht
-  simp only [Bijschrijving.voldoet, hm, Bijschrijving.geldBinnen, hx, Option.getD_some, Bool.not_true, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at h
-  exact Nat.le_trans h.2.2 ht.2
+  simp only [Bijschrijving.voldoet, Bijschrijving.valutaInOrde, Bijschrijving.geldBinnen, hx, Option.getD_some, Bool.and_eq_true] at h
+  refine ⟨fun hm => ?_, fun w hw => by simpa [hw] using h.1.2⟩
+  have h2 := h.2
+  simp only [hm, Bool.not_true, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at h2
+  exact Nat.le_trans h2.2 ht.2
+
+/-- **Bij een wissel uit dollars kan het geld later komen dan de laatste dag van 7:537 lid 1, terwijl beide banken alles goed doen.** -/
+theorem art7_537_en_541_wissel :
+    let ma := Datum.nr ⟨2026, 6, 8⟩
+    let b : Betaalboeking := { bij := true, bedrag := 10000, geboektOp := ma, valutadatum := ma }
+    let x : Bijschrijving := { boeking := { b with geboektOp := ma + 2 }, bedrag := 10000, bijVerlenerOp := some ma, afgeschrevenOp := ma - 3, wissel := some { van := .andereStaat, naar := .euro } }
+    voorbeeldopdracht.uiterlijk = some ma ∧ voorbeeldopdracht.opTijd b = true ∧ x.voldoet voorbeeldbank = true ∧ x.moetMeteen = false := by decide +kernel
 
 /-- **Wie op de vervaldag zelf overmaakt, kan te laat betalen, ook als de banken alles goed doen.** Een schuld is pas betaald als de rekening van de schuldeiser is gecrediteerd (art. 6:114 lid 2). Een opdracht van donderdag is uiterlijk vrijdag betaald, een van vrijdag soms pas maandag.
 Heeft de schuldeiser die rekening uitgesloten, dan bevrijdt ook een snelle betaling niet. -/
