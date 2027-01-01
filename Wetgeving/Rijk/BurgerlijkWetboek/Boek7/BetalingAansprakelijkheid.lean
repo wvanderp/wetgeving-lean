@@ -25,7 +25,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 6. *"uit hoofde van het eerste lid" (7:544 lid 3, tweede zin).* Letterlijk gaat die zin over een opdracht die te laat is doorgestuurd: komt het geld dan binnen, dan is het onmiddellijk beschikbaar. Wij passen haar ook toe als de betaaldienstverlener op grond van de eerste zin van lid 3
    aansprakelijk is, omdat hij ontvangen geld niet goed bijschreef. Andere lezing: dan geldt alleen 7:541 zelf.
 7. *Een correcte uitvoering (7:543 lid 3 en 5, 7:544 lid 2, 3 en 5).* De uiterste valutadatum is die van een uitvoering op de laatste dag die nog mag, of de echte dag van ontvangst als die eerder was. Is een opdracht van de begunstigde te laat doorgestuurd, dan rekenen wij alsof dat op de
-   laatste goede dag was gebeurd. Andere lezing: de dag waarop het geld bij een gewone uitvoering zou zijn gekomen.
+   laatste goede dag was gebeurd. Geldt er geen uitvoeringstermijn, zoals bij dollars, dan gaan de dagen die het doorsturen te laat was van de echte dag van ontvangst af. Andere lezing: de dag waarop het geld bij een gewone uitvoering zou zijn gekomen.
 8. *Traceren en de valutadatum via een betaalinitiatiedienst (7:543 lid 4 en 5).* Die leden zeggen niet "rechtstreeks", dus zij gelden ook dan.
 9. *Overmacht (7:548).* De vier eisen gelden samen. Het artikel zet alle aansprakelijkheid uit afdeling 2 en 3 opzij, dus ook die van 7:545a en 7:547. De gewone schadevergoeding van 7:546 berust niet op die afdelingen; daarvoor geldt 6:75. Ook een betaler kan zich op de omstandigheden beroepen,
    maar een andere wettelijke verplichting helpt alleen een betaaldienstverlener.
@@ -89,7 +89,15 @@ inductive Titelgrond where
   /-- Art. 7:536 lid 2 en 7:537 lid 1: een andere regeling van de uitvoering, tussen de gebruiker aan kant `z` en zijn eigen betaaldienstverlener. Wat zij over de termijn afspraken, staat in `u`. -/
   | uitvoering (u : Uitvoeringsopdracht) (z : Betaalzijde)
 
-/-- Art. 7:550 lid 1, slot: staat deze afspraak toe dat van bepaling `b` wordt afgeweken? Elke grond heeft de voorwaarden van zijn eigen artikel. Van 7:541 kan volgens 7:536 lid 2 nooit worden afgeweken, en voor de termijn van 7:537 lid 1 (betaler) en 7:538 (begunstigde) geldt de grens die 7:536 lid 2 stelt: binnen de Unie ten hoogste vier werkdagen. Dat een lid hier kan, betekent alleen dat het beding mag dat bij die grond is beschreven. -/
+/-- Art. 7:536 lid 2: "tussen de betaaldienstgebruiker en zijn betaaldienstverlener": over welke bepalingen van 7:537 tot en met 7:540 kan de gebruiker aan deze kant met zijn eigen betaaldienstverlener iets afspreken? 7:537 lid 1 bindt die van de betaler, lid 2 en 3 en 7:538 die van de
+begunstigde. 7:539 (storten) en 7:540 kunnen beide kanten raken. -/
+@[artikel "7:536" 2, artikel "7:537" 1, artikel "7:537" 2, artikel "7:537" 3, artikel "7:538", artikel "7:539" 1, artikel "7:540"]
+def Betaalzijde.eigenUitvoeringsregel (z : Betaalzijde) (b : Betaalbepaling) : Bool :=
+  b.vanArtikel 539 || b.vanArtikel 540 || match z with
+    | .betaler => b.vanLid 537 1
+    | .begunstigde => b.vanLid 537 2 || b.vanLid 537 3 || b.vanArtikel 538
+
+/-- Art. 7:550 lid 1, slot: staat deze afspraak toe dat van bepaling `b` wordt afgeweken? Elke grond heeft de voorwaarden van zijn eigen artikel. Van 7:541 kan volgens 7:536 lid 2 nooit worden afgeweken, en voor de termijn van 7:537 lid 1 (betaler) en 7:538 (begunstigde) geldt de grens die 7:536 lid 2 stelt: binnen de Unie ten hoogste vier werkdagen. Geldt zo'n bepaling naar plaats of valuta niet (7:515), dan is een andere afspraak geen verboden afwijking. Dat een lid hier kan, betekent alleen dat het beding mag dat bij die grond is beschreven. -/
 @[artikel "7:550" 1, artikel "7:517" 2, artikel "7:517" 3, artikel "7:517" 4, artikel "7:518" 1, artikel "7:520" 1, artikel "7:521" 1, artikel "7:521a" 6, artikel "7:530" 5, artikel "7:535" 2, artikel "7:536" 2]
 def Titelgrond.laatToe (b : Betaalbepaling) : Titelgrond → Bool
   | .rentemaatstaf t => b.vanLid 517 1 && t.volgtMaatstaf
@@ -101,10 +109,10 @@ def Titelgrond.laatToe (b : Betaalbepaling) : Titelgrond → Bool
   | .elektronischGeld p => b.vanArtikel 521 (some 'a') && decide (1 ≤ b.lid ∧ b.lid ≤ 5) && !art7_521a_lid6_geldt true p b.lid
   | .geenTerugbetaling u x => b.vanLid 530 1 && u.werkt x
   | .kostenInhouden k => b.vanLid 535 1 && k.magInhouden .verlenerVanBegunstigde && { k with inhoudingen := k.inhoudingen.filter (·.1 == Ketenpartij.verlenerVanBegunstigde) }.andereKosten == 0
-  | .uitvoering u z => if b == z.termijnbepaling then (match u.termijnafspraak z with
+  | .uitvoering u z => z.eigenUitvoeringsregel b && (!u.verkeer.geldt z b || if b.vanLid 537 1 || b.vanArtikel 538 then (match u.termijnafspraak z with
       | .geen => false
       | .werkdagen n => u.termijnVan z == some n
-      | .uitgesloten => u.termijnVan z == none) else b.tussen 537 540 && !(b.vanLid 537 1 || b.vanArtikel 538) && !u.valtOnderLid1
+      | .uitgesloten => u.termijnVan z == none) else !u.valtOnderLid1)
 
 /-- Art. 7:550 lid 2, eerste zin: de bepalingen die partijen "in het geheel of ten dele" kunnen uitsluiten als de gebruiker geen consument is: 7:516 tot en met 7:519, 7:520 lid 1, 7:522 lid 3, 7:527, 7:529 tot en met 7:531, 7:534, 7:543, 7:544 en 7:545. -/
 @[artikel "7:550" 2]
@@ -228,7 +236,7 @@ theorem art7_550_lid1_536 :
     let kronen (q : Verlenersplaats) (a : Termijnafspraak) : Uitvoeringsopdracht := { voorbeeldopdracht with verkeer := { vanBetaler := voorbeeldbank, vanBegunstigde := some { voorbeeldbank with plaats := q }, valuta := .eerStaat }, afspraak := a, afspraakBegunstigde := a }
     let euro (a : Termijnafspraak) (p v : Bool) : Uitvoeringsopdracht := { voorbeeldopdracht with afspraak := a, opPapier := p, verlengd := v }
     let leden (z : Betaalzijde) (u : Uitvoeringsopdracht) := (titel7B.filter fun b => (Titelafwijking.gevolg { bepaling := b, gronden := [.uitvoering u z] }) == .geldig).map fun b => (b.artikel, b.lid)
-    let rest := [(537, 2), (537, 3), (539, 1), (539, 2), (540, 0)]
+    let rest := [(539, 1), (539, 2), (540, 0)]
     leden .betaler (kronen .unie (.werkdagen 4)) = (537, 1) :: rest ∧ leden .betaler (kronen .unie (.werkdagen 5)) = rest ∧ leden .betaler (kronen .unie .geen) = rest ∧ leden .betaler (kronen .unie .uitgesloten) = rest ∧ leden .betaler (kronen .eer .uitgesloten) = (537, 1) :: rest ∧
     leden .betaler (euro (.werkdagen 2) false false) = [] ∧ leden .betaler (euro (.werkdagen 2) true true) = [(537, 1)] ∧ leden .betaler (euro (.werkdagen 2) true false) = [] := by decide +kernel
 
@@ -239,9 +247,24 @@ theorem art7_550_lid1_538 :
     [Termijnafspraak.werkdagen 4, .werkdagen 5, .uitgesloten, .geen].map (fun a => g 538 0 .begunstigde (u .unie a)) = [.geldig, .vernietigbaar, .vernietigbaar, .vernietigbaar] ∧ g 538 0 .begunstigde (u .eer .uitgesloten) = .geldig ∧
     g 538 0 .begunstigde { u .unie .geen with afgeweken := fun _ => [{ artikel := 538 }] } = .vernietigbaar ∧ g 537 1 .begunstigde (u .unie (.werkdagen 4)) = .vernietigbaar ∧ g 538 0 .betaler (u .unie (.werkdagen 4)) = .vernietigbaar := by decide +kernel
 
+/-- **Over de plichten van de bank van de ontvanger kan alleen de ontvanger iets afspreken, over de termijn van de bank van de betaler alleen de betaler.** Bij Noorse kronen kan de betaler dus 7:537 lid 2 en 3 niet opzijzetten en de ontvanger lid 1 niet. -/
+theorem art7_550_lid1_eigenBank :
+    let u : Uitvoeringsopdracht := { voorbeeldopdracht with verkeer := { voorbeeldopdracht.verkeer with valuta := .eerStaat }, afspraak := .werkdagen 4, afspraakBegunstigde := .werkdagen 4 }
+    let leden (z : Betaalzijde) := (titel7B.filter fun b => (Titelafwijking.gevolg { bepaling := b, gronden := [.uitvoering u z] }) == .geldig).map fun b => (b.artikel, b.lid)
+    leden .betaler = [(537, 1), (539, 1), (539, 2), (540, 0)] ∧ leden .begunstigde = [(537, 2), (537, 3), (538, 0), (539, 1), (539, 2), (540, 0)] := by decide +kernel
+
+/-- **Bij dollars mag ook een termijn van tien werkdagen worden afgesproken, met een consument en binnen de Unie.** Art. 7:537 en 7:538 gelden dan niet (7:515 lid 2), dus er is niets om van af te wijken. Bij Noorse kronen is tien te lang, en bij euro's ook. Gaat het geld naar een bank buiten
+Europa, dan geldt 7:537 lid 1 niet, maar 7:537 lid 2 wel. -/
+theorem art7_550_lid1_dollars :
+    let u (v : Betaalvaluta) (q : Verlenersplaats) : Uitvoeringsopdracht := { voorbeeldopdracht with verkeer := { vanBetaler := voorbeeldbank, vanBegunstigde := some { voorbeeldbank with plaats := q }, valuta := v }, afspraak := .werkdagen 10, afspraakBegunstigde := .werkdagen 10 }
+    let g (artikel lid : Nat) (z : Betaalzijde) (u : Uitvoeringsopdracht) := Titelafwijking.gevolg { bepaling := { artikel, lid }, gronden := [.uitvoering u z] }
+    [Betaalvaluta.andereStaat, .eerStaat, .euro].map (fun v => (g 537 1 .betaler (u v .unie), g 538 0 .begunstigde (u v .unie))) = [(.geldig, .geldig), (.vernietigbaar, .vernietigbaar), (.vernietigbaar, .vernietigbaar)] ∧
+    g 537 1 .betaler (u .euro .daarbuiten) = .geldig ∧ g 537 2 .begunstigde { u .euro .unie with verkeer := { vanBetaler := { voorbeeldbank with plaats := .daarbuiten }, vanBegunstigde := some voorbeeldbank } } = .vernietigbaar ∧
+    g 537 2 .betaler (u .andereStaat .unie) = .vernietigbaar ∧ g 541 1 .begunstigde (u .andereStaat .unie) = .vernietigbaar := by decide +kernel
+
 /-- **Van 7:541 kan niemand in het nadeel van de gebruiker afwijken**, ook een bedrijf niet en ook niet bij een andere munt. Dat volgt uit 7:536 lid 2. -/
 theorem art7_550_541 (lid : Nat) (u : Uitvoeringsopdracht) (z : Betaalzijde) (c t : Bool) : (Titelafwijking.gevolg { bepaling := { artikel := 541, lid }, consument := c, alleenTermijn := t, gronden := [.uitvoering u z] }) = .vernietigbaar := by
-  cases c <;> cases t <;> cases z <;> simp [Betaalzijde.termijnbepaling, Titelafwijking.gevolg, Titelafwijking.toegestaan, Titelgrond.laatToe, art7_550_lid2_vrij, Betaalbepaling.tussen, Betaalbepaling.vanLid, Betaalbepaling.vanArtikel, halfdwingend, Wetsstrijd.gevolg]
+  cases c <;> cases t <;> cases z <;> simp [Betaalzijde.eigenUitvoeringsregel, Titelafwijking.gevolg, Titelafwijking.toegestaan, Titelgrond.laatToe, art7_550_lid2_vrij, Betaalbepaling.tussen, Betaalbepaling.vanLid, Betaalbepaling.vanArtikel, halfdwingend, Wetsstrijd.gevolg]
 
 /-! ## De maatregel van bestuur over informatie (art. 7:549 en 7:551) -/
 
@@ -804,12 +827,18 @@ def Uitvoeringsgeval.correcteOpdracht (g : Uitvoeringsgeval) : Uitvoeringsopdrac
   | true, some d => { g.opdracht with ontvangst := { g.opdracht.ontvangst with op := betaaltijd d } }
   | _, _ => g.opdracht
 
-/-- De dag waarop het bedrag bij een correcte uitvoering uiterlijk bij de betaaldienstverlener van de begunstigde zou zijn, of de echte dag als die eerder was. -/
+/-- Hoeveel dagen een opdracht van de begunstigde te laat is doorgestuurd; 0: op tijd, of (nog) niet doorgestuurd. -/
+@[artikel "7:544" 2, artikel "7:537" 3]
+def Uitvoeringsgeval.verzendvertraging (g : Uitvoeringsgeval) : Nat := match g.weg == .begunstigde && !g.doorzending.voldoet, g.doorzending.verzondenOp, g.doorzending.uiterste with
+  | true, some v, some d => v - d
+  | _, _, _ => 0
+
+/-- De dag waarop het bedrag bij een correcte uitvoering uiterlijk bij de betaaldienstverlener van de begunstigde zou zijn, of de echte dag als die eerder was. Is er geen uitvoeringstermijn, dan de echte dag, vervroegd met de vertraging van het doorsturen (lezing 7). -/
 @[artikel "7:543" 3, artikel "7:543" 5, artikel "7:544" 2, artikel "7:544" 3, artikel "7:544" 5]
 def Uitvoeringsgeval.correcteOntvangst (g : Uitvoeringsgeval) : Option Dag := match g.correcteOpdracht.uiterlijk, g.bijVerlener with
   | some e, some b => some (min e b.geboektOp)
   | some e, none => some e
-  | none, b => b.map (·.geboektOp)
+  | none, b => b.map (·.geboektOp - g.verzendvertraging)
 
 /-- Art. 7:543 lid 3 en 5 en 7:544 lid 2, 3 en 5: de uiterste valutadatum voor de begunstigde: "de datum waarop het bedrag bij een correcte uitvoering … zou zijn gevaluteerd overeenkomstig artikel 541". -/
 @[artikel "7:543" 3, artikel "7:543" 5, artikel "7:544" 2, artikel "7:544" 3, artikel "7:544" 5, artikel "7:541" 1]
@@ -897,6 +926,18 @@ theorem art7_544_lid2_zonderAansprakelijkheid :
     let x : Betaalboeking := { bij := true, bedrag := 10000, geboektOp := vr + 6, valutadatum := vr + 3 }
     (∀ h ∈ [{ g with overmacht := fun _ => volleOvermacht }, { g with positie := fun _ => { p with klacht := { p.klacht with gemeldOp := none } } }], h.art7_544_verzending = false ∧ h.art7_544_lid2_voldoet false (some x) = true ∧ h.art7_544_lid2_voldoet true (some { x with valutadatum := vr + 4 }) = false) ∧
     { g with positie := fun _ => { p with consument := false, uitgesloten := [{ artikel := 544, lid := 2 }] } }.art7_544_lid2_voldoet false (some { x with valutadatum := vr + 4 }) = true ∧ { g with weg := .rechtstreeks }.art7_544_lid2_voldoet false none = true := by decide +kernel
+
+/-- **Ook bij dollars, waar geen uitvoeringstermijn geldt, draagt de ontvanger de vertraging van zijn bank niet.** Is een incasso van vrijdag pas dinsdag doorgestuurd en komt het geld vrijdag binnen, dan telt maandag als valutadatum: vier dagen eerder. Was het doorsturen op tijd, of ging
+het om een gewone overboeking, dan telt de echte dag. De vroegste van de twee afgesproken dagen bepaalt hoeveel te laat het was. -/
+theorem art7_544_lid2_dollars :
+    let vr := Datum.nr ⟨2026, 6, 5⟩
+    let g : Uitvoeringsgeval := { voorbeeldincassogeval with
+      doorzending := { verzondenOp := some (vr + 4), uiterlijkAfgesproken := some vr }, bijVerlener := some { bij := true, bedrag := 10000, geboektOp := vr + 7, valutadatum := vr + 7 },
+      opdracht := { voorbeeldopdracht with verkeer := { voorbeeldopdracht.verkeer with valuta := .andereStaat }, ontvangst := { op := betaaltijd (vr + 4) 10 } } }
+    let x : Betaalboeking := { bij := true, bedrag := 10000, geboektOp := vr + 7, valutadatum := vr + 3 }
+    g.correcteOpdracht.uiterlijk = none ∧ g.verzendvertraging = 4 ∧ g.correcteValutadag = some (vr + 3) ∧ g.art7_544_lid2_voldoet true (some x) = true ∧ g.art7_544_lid2_voldoet true (some { x with valutadatum := vr + 4 }) = false ∧
+    { g with doorzending := { verzondenOp := some vr, uiterlijkAfgesproken := some vr } }.correcteValutadag = some (vr + 7) ∧ { g with weg := .rechtstreeks }.correcteValutadag = some (vr + 7) ∧
+    { g with doorzending := { verzondenOp := some (vr + 4), uiterlijkAfgesproken := some (vr + 3), afschrijvingOp := some vr } }.verzendvertraging = 4 ∧ { g with doorzending := { uiterlijkAfgesproken := some vr } }.verzendvertraging = 0 := by decide +kernel
 
 /-- **Geld van een te laat doorgestuurde incasso komt meteen ter beschikking, met de valutadatum alsof alles op tijd was, ook als de bank het bij binnenkomst gewoon bijschreef.** Dat volgt uit "aansprakelijk … uit hoofde van het eerste lid". Stuurde zij de incasso goed door en hield zij
 het geld vast, dan moet zij het ook alsnog bijschrijven. Zonder geld is er niets bij te schrijven. -/
