@@ -239,6 +239,15 @@ structure Titel7Aandeelhoudersoproep where
 def titel7GeenInzage : Wijzigingsvoorstel :=
   { gemeld := false, tegelijkNeergelegd := false, woordelijk := false, inzageTotAfloop := false, inzageAnderen := false, gratisAfschrift := false, gratisAfschriftAnderen := false }
 
+/-- **Wie niets ter inzage legt, mist elk van de zeven eisen van art. 2:123 en 2:233, en elk daarvan is al genoeg voor een fout.** Ontbreken alleen de gratis afschriften (lid 3), dan kan er nog wel worden besloten; ontbreekt er iets anders,
+dan niet. -/
+theorem art2_123_elkeEis (s : Stemming) (h : s.eenstemmigVoltallig = false) : let g := titel7GeenInzage
+    let inzage : List Wijzigingsvoorstel := [{ gemeld := g.gemeld }, { tegelijkNeergelegd := g.tegelijkNeergelegd }, { woordelijk := g.woordelijk }, { inzageTotAfloop := g.inzageTotAfloop }, { inzageAnderen := g.inzageAnderen }]
+    let afschrift : List Wijzigingsvoorstel := [{ gratisAfschrift := g.gratisAfschrift }, { gratisAfschriftAnderen := g.gratisAfschriftAnderen }]
+    (inzage ++ afschrift).all (!·.inOrde) = true ∧ inzage.all (fun v => !art2_123_kanBesluiten v s && !art2_233_kanBesluiten v false false) = true ∧
+    afschrift.all (fun v => art2_123_kanBesluiten v s && art2_233_kanBesluiten v false false) = true := by
+  simp [titel7GeenInzage, Wijzigingsvoorstel.inOrde, Wijzigingsvoorstel.terInzage, art2_123_kanBesluiten, art2_233_kanBesluiten, h]
+
 /-- Een quorum voor een statutenwijziging (art. 2:43 lid 1, 2:120 lid 2 en 3 en 2:230 lid 2 en 3). -/
 @[artikel "2:317" 3]
 structure Titel7Quorum where
@@ -394,6 +403,13 @@ def titel7Ledenbesluit : Titel7Besluit :=
     ledenoproep := { voorstelVermeld := true, metAfdelingenOfAfgevaardigden := some false, afschriftWoordelijk := true, geschiktePlaats := true, inzageTotNaDag := true, dagenOproep := 7, dagenInzageOfKennis := 5 }
     oproep := { dagen := some 15, notering := .geen }, aandeelhoudersoproep := {}, instemmingen := [], goedkeuringen := [], bepalingen := [], eigen := {} }
 
+/-- **De vereniging uit het voorbeeld riep precies op tijd op, en één lid ontbrak.** Een dag korter oproepen of ter inzage leggen is te kort, en voor een nv zou 14 dagen te kort zijn. Zijn de negen leden het eens, dan is de vergadering nog niet voltallig en helpt dat
+niet tegen een te korte oproeping; met het tiende lid erbij wel. Sluiten de statuten wijziging van een bepaling uit, dan zijn de stemmen van alle tien nodig en genoeg. -/
+theorem art2_42_voorbeeldOpDeGrens : let l := titel7Ledenbesluit; let o := l.ledenoproep; let eens (voor er : Nat) : Titel7Besluit := { l with stemming := { l.stemming with voor, uitgebracht := voor, vertegenwoordigd := er } }; let kort (b : Titel7Besluit) : Titel7Besluit := { b with ledenoproep := { o with dagenOproep := o.dagenOproep - 1 } }
+    let nv (dagen : Option Nat) : Titel7Besluit := { l with vorm := .naamlozeVennootschap, oproep := { l.oproep with dagen } }; let uitgesloten (b : Titel7Besluit) : Titel7Besluit := { b with bepalingen := [⟨none, false⟩] }
+    l.genomen = true ∧ (kort l).genomen = false ∧ { l with ledenoproep := { o with dagenInzageOfKennis := o.dagenInzageOfKennis - 1 } }.genomen = false ∧ (nv l.oproep.dagen).genomen = true ∧ (nv (l.oproep.dagen.map (· - 1))).genomen = false ∧
+    (kort (eens 9 l.stemming.vertegenwoordigd)).genomen = false ∧ (kort (eens 10 10)).genomen = true ∧ (uitgesloten (eens 10 10)).genomen = true ∧ (uitgesloten (eens 9 10)).genomen = false := by decide +kernel
+
 /-- **Wie niets over de oproeping opgeeft, heeft niet opgeroepen.** Een vereniging, nv of bv die alleen de stemmen noemt, heeft geen besluit; een stichting heeft geen vergadering die moet worden opgeroepen. Ook een besluit over een leeg
 voorstel telt niet. Vergeet een vereniging één ding van haar oproeping te noemen, zoals de zeven dagen of de inzage, dan is zij ook niet goed. -/
 theorem art2_317_lid3_nietOpgegeven : let b (v : Rechtsvorm) : Titel7Besluit := { vorm := v, op := Datum.nr ⟨2026, 10, 2⟩, door := .algemeneVergadering, magStatutenWijzigen := none, voorstel := ["fusie"], inhoud := ["fusie"], stemming := titel7Ledenbesluit.stemming, alleStemmen := 10, algemeneEis := none, quorum := { statutair := none }, instemmingen := [], goedkeuringen := [], bepalingen := [], eigen := {} }
@@ -462,14 +478,14 @@ theorem art2_317_lid3_stichting : let b (v : Rechtsvorm) (eis : Option Titel7Mee
 
 /-- **Beschermen de statuten één artikel met drie vierden en een ander met vier vijfden, dan is voor de fusie vier vijfden nodig.** Sluiten zij wijziging van een
 artikel uit, dan moeten alle leden voor stemmen, ook wie er niet is; bij een gewone statutenwijziging is een unanieme voltallige vergadering genoeg. Blijft
-het artikel na de fusie gelden, dan telt het niet. -/
+het artikel na de fusie gelden, dan telt het niet. In een vereniging met één lid is zijn stem genoeg. -/
 theorem art2_317_lid3_grootste : let l := titel7Ledenbesluit; let v (voor : Nat) : Stemming := { voor, uitgebracht := 20, vertegenwoordigd := 9, geplaatst := 10 }
     let b (voor : Nat) (ps : List Titel7Statutenbepaling) : Titel7Besluit := { l with stemming := v voor, alleStemmen := 20, bepalingen := ps }
     (b 15 [⟨some ⟨3, 4, false⟩, false⟩]).genomen = true ∧ (b 14 [⟨some ⟨3, 4, false⟩, false⟩]).genomen = false ∧ (b 15 [⟨some ⟨3, 4, false⟩, false⟩, ⟨some ⟨4, 5, false⟩, false⟩]).genomen = false ∧
     (b 16 [⟨some ⟨3, 4, false⟩, false⟩, ⟨some ⟨4, 5, false⟩, false⟩]).genomen = true ∧ (b 15 [⟨some ⟨3, 4, false⟩, false⟩, ⟨some ⟨4, 5, false⟩, true⟩]).genomen = true ∧
     (b 20 [⟨none, false⟩]).genomen = true ∧ (b 19 [⟨none, false⟩]).genomen = false ∧ { b 20 [⟨none, false⟩] with alleStemmen := 21 }.genomen = false ∧ (b 14 [⟨none, true⟩]).genomen = true ∧
     { b 20 [⟨none, false⟩] with vorm := .stichting, alleStemmen := 21 }.genomen = true ∧ { b 15 [⟨some ⟨4, 5, false⟩, false⟩] with vorm := .stichting }.genomen = false ∧
-    { b 20 [⟨none, false⟩] with alleStemmen := 0 }.genomen = false ∧
+    { b 20 [⟨none, false⟩] with alleStemmen := 0 }.genomen = false ∧ { b 1 [⟨none, false⟩] with alleStemmen := 1, stemming := { voor := 1, uitgebracht := 1, vertegenwoordigd := 1, geplaatst := 1 } }.genomen = true ∧
     { b 20 [⟨none, false⟩] with alleStemmen := 21, stemming := { voor := 20, uitgebracht := 20, vertegenwoordigd := 10, geplaatst := 10 } }.genomen = false ∧
     art2_43_besluit 20 20 true none .uitgesloten = true := by decide +kernel
 
@@ -558,10 +574,10 @@ def titel7AkteMag (aangekondigd : Option Dag) (verzetten : List Titel7Verzet) (o
 def titel7VanKracht (akteOp : Dag) : Dag := akteOp + 1
 
 /-- **Na de aankondiging van 1 september 2026 kan de akte tot en met 1 maart 2027.** Loopt er nog verzet, dan kan zij niet. Wordt dat op 10 maart ingetrokken, dan
-kan zij vanaf die dag tot en met 12 april (10 april is een zaterdag). Verzet dat eerder is ingetrokken, geeft geen extra tijd, en te laat verzet houdt niets tegen. -/
+kan zij vanaf die dag tot en met 12 april (10 april is een zaterdag). Zonder verzet is er geen dag om op te wachten (dag 0). Verzet dat eerder is ingetrokken, geeft geen extra tijd, en te laat verzet houdt niets tegen. -/
 theorem art2_318_lid1_zesMaanden : let a := Datum.nr ⟨2026, 9, 1⟩; let eind := Datum.nr ⟨2027, 3, 1⟩; let v (s : Titel7Verzetstand) : Titel7Verzet := { ingediend := a + 10, stand := s }
     let tien := Datum.nr ⟨2027, 3, 10⟩
-    titel7AkteMag (some a) [] eind = true ∧ titel7AkteMag (some a) [] (eind + 1) = false ∧ titel7AkteMag none [] eind = false ∧ titel7AkteMag (some a) [v .loopt] eind = false ∧
+    titel7AkteMag (some a) [] eind = true ∧ titel7AkteMag (some a) [] (eind + 1) = false ∧ titel7AkteMag none [] eind = false ∧ titel7AkteMag (some a) [v .loopt] eind = false ∧ titel7VerzetVoorbij (some a) [] = some 0 ∧
     titel7AkteMag (some a) [v (.ingetrokken tien)] (tien - 1) = false ∧ titel7AkteMag (some a) [v (.ingetrokken tien)] tien = true ∧
     titel7AkteMag (some a) [v (.ingetrokken tien)] (Datum.nr ⟨2027, 4, 12⟩) = true ∧ titel7AkteMag (some a) [v (.ingetrokken tien)] (Datum.nr ⟨2027, 4, 13⟩) = false ∧
     titel7AkteMag (some a) [v (.opgeheven tien)] tien = true ∧ titel7AkteMag (some a) [v (.ingetrokken tien), v .loopt] tien = false ∧ titel7AkteMag (some a) [v .loopt, v (.ingetrokken tien)] tien = false ∧
@@ -855,6 +871,10 @@ def titel7Gaaf : Titel7Totstandkoming :=
     partijen := [titel7GefuseerdeBv 1 {}, titel7GefuseerdeBv 2 {}], verzetten := []
     verklaring := { aanDeVoetVanDeAkte := true, vormvoorschriftenBesluiten := true, overigeVoorschriften := true }, besluiten := titel7GoedeBesluiten [titel7GefuseerdeBv 1 {}, titel7GefuseerdeBv 2 {}] }
 
+/-- **In de fusie zonder gebreken besloten beide bv's op de dag van de akte.** Was de akte een dag eerder verleden, of had een van de twee niet besloten, dan was er wel een grond. -/
+theorem art2_323_lid1_gaafOpDeGrens : let t := titel7Gaaf
+    t.gronden = [] ∧ { t with akteOp := t.akteOp - 1 }.gronden = [.besluitgebrek] ∧ { t with besluiten := t.besluiten.drop 1 }.gronden = [.besluitgebrek] ∧ { t with besluiten := t.besluiten.take 1 }.gronden = [.besluitgebrek] := by decide +kernel
+
 /-- **Elke fout uit de lijst is een grond, en een andere niet.** Een te laat verleden akte of een gebrekkig besluit van de raad van toezicht van een stichting staat er
 niet in; een nietig, vernietigbaar of nog niet werkend besluit van de algemene vergadering wel. Een stuk zonder handtekening van een notaris is geen gebrekkige akte maar helemaal geen akte.
 Keurt de rechtbank pas na de akte goed, dan is dat te laat. Is over de goedkeuring voor een stichting niets opgegeven, dan is die er niet. -/
@@ -967,6 +987,10 @@ def titel7Geldig (vorderingen : List Titel7Vernietigingsvordering) : Bool := vor
 /-- Een fusie met twee gebreken: een partij had surseance, en een besluit is nietig of vernietigbaar. -/
 def titel7Gebrekkig : Titel7Totstandkoming :=
   { titel7Gaaf with partijen := [titel7GefuseerdeBv 1 { insolventie := .surseance }, titel7GefuseerdeBv 2 {}], besluiten := [⟨1, .algemeneVergadering, { totstandkomingsgebrek := true }, false, titel7Gaaf.akteOp⟩, ⟨2, .algemeneVergadering, {}, false, titel7Gaaf.akteOp⟩] }
+
+/-- **De fusie met twee gebreken heeft er precies twee.** Was er bij het besluit niets misgegaan, dan bleef alleen de surseance over, en zonder de bv met surseance en haar besluit is er geen grond meer. -/
+theorem art2_323_lid1_tweeGebreken : let t := titel7Gebrekkig
+    t.gronden = [.insolventie, .besluitgebrek] ∧ { t with besluiten := t.besluiten.map fun (b : Titel7BeoordeeldBesluit) => { b with gebreken := {} } }.gronden = [.insolventie] ∧ { t with partijen := t.partijen.drop 1 }.gronden = [] := by decide +kernel
 
 /-- **Na zes maanden kan niemand de fusie nog aanvechten**: is de akte op 31 augustus 2027 neergelegd, dan is 29 februari 2028 de laatste dag. Herstel voor de vordering, herstel in het tijdvak van de rechter en
 gevolgen die niet meer zijn terug te draaien, redden de fusie. Waren er twee fouten, dan moeten ze allebei zijn hersteld. -/
