@@ -33,7 +33,7 @@ Uitvoering: het [Besluit bestuursorganen WNo](../BesluitBestuursorganenWNo/READM
 
 ## Wat ontbreekt
 
-- Art. 1 onder d verwijst naar art. 3 van de Ambtenarenwet 2017, en art. 11 naar art. 7:677 BW. Die staan nog niet in Lean (`vereist`), net als art. 107 van de Wet openbare lichamen BES, art. 12 van het Kinderrechtenverdrag, de pensioenwet
+- Art. 11 verwijst naar art. 7:677 BW; `Samenhang/Ontslag.lean` rekent daarmee. Art. 1 onder d verwijst naar art. 3 van de Ambtenarenwet 2017. Dat staat nog niet in Lean (`vereist`), net als art. 107 van de Wet openbare lichamen BES, art. 12 van het Kinderrechtenverdrag, de pensioenwet
   voor politieke ambtsdragers en de Wet College voor de rechten van de mens.
 - Hoofdstuk 9 Awb geldt volgens art. 3 lid 3 van de Invoeringswet BES ook voor organen op de eilanden van art. 1a lid 1 onder d en e. Hoe het zit met onderdeel b, is niet nagegaan.
 - De kamerstukken en de praktijk van de ombudsman zijn niet geraadpleegd. Of de wetgever een bevinding heeft voorzien, is dus niet bekend.

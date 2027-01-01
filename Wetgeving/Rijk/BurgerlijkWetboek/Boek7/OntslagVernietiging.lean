@@ -643,10 +643,10 @@ def Dienstverband.eindeVolgens684 (d : Dienstverband) (voorLeven : Bool) (door :
 @[artikel "7:684" 2]
 def art7_684_lid2_dwang : Arbeidsdwang := .nooitTenNadele
 
-/-- Art. 7:677 lid 4 met 7:684: wat de werknemer moet betalen als hij een contract voor bepaalde tijd voortijdig opzegt. Zegt hij op volgens art. 7:684, met de juiste termijn, dan is dat niets. -/
+/-- Art. 7:677 lid 4 met 7:684: wat de werknemer moet betalen als hij een contract voor bepaalde tijd voortijdig opzegt. Zegt hij op volgens art. 7:684, met de juiste termijn, dan is dat niets. `none`: het bedrag is onbekend, omdat het einde van het contract dat is. -/
 @[artikel "7:684" 1, artikel "7:677" 4]
-def Staandevoetzaak.vergoedingLid4Met684 (z : Staandevoetzaak) (voorLeven : Bool) (billijk : Option Nat) : Nat :=
-  if (z.dienst.eindeVolgens684 voorLeven z.handeling.geval.door z.handeling.geval.op z.handeling.geval.dag).any (· ≤ z.handeling.tegen) then 0 else z.vergoedingLid4 billijk
+def Staandevoetzaak.vergoedingLid4Met684 (z : Staandevoetzaak) (voorLeven : Bool) (billijk : Option Nat) : Option Nat :=
+  if (z.dienst.eindeVolgens684 voorLeven z.handeling.geval.door z.handeling.geval.op z.handeling.geval.dag).any (· ≤ z.handeling.tegen) then some 0 else z.vergoedingLid4 billijk
 
 /-- **Na vijf jaar kan een werknemer altijd weg, ook uit een contract van acht jaar zonder opzegmogelijkheid.** Van een contract vanaf 1 januari 2021 kan hij vanaf 1 januari 2026 af, met zes maanden en tegen het einde van de maand. De werkgever kan dat niet. Een contract van precies vijf jaar valt er niet onder, een dag langer wel, en een contract voor het leven altijd. -/
 theorem art7_684_lid1 : let c (l : Datum) : Dienstverband := { ingang := Datum.nr ⟨2021, 1, 1⟩, duur := .totEnMet l.nr }; let e (d : Dienstverband) (leven : Bool) (p : Arbeidspartij) (op : Datum) := (d.eindeVolgens684 leven p op.nr).map Kalender.datumVan
@@ -657,7 +657,7 @@ theorem art7_684_lid1 : let c (l : Datum) : Dienstverband := { ingang := Datum.n
 
 /-- **Art. 7:684 is de uitzondering op art. 7:667 lid 3.** Zonder afspraak op papier kan niemand een contract van acht jaar tussentijds opzeggen; na vijf jaar kan de werknemer dat toch, en dan betaalt hij geen vergoeding. Vertrekt hij eerder dan na zes maanden, of zegt de werkgever op, dan wel. -/
 theorem art7_684_en_7_667_lid3 : let d : Dienstverband := { ingang := Datum.nr ⟨2021, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2028, 12, 31⟩) }; let juli := Datum.nr ⟨2026, 7, 31⟩
-    let z (p : Arbeidspartij) (tegen : Dag) : Staandevoetzaak := { voorbeeldStaandeVoet p d false with handeling := { geval := { op := Datum.nr ⟨2026, 1, 15⟩, door := p, duur := { einde := { dienst := d } } }, tegen := tegen } }; let b (p : Arbeidspartij) (tegen : Dag) := decide (0 < (z p tegen).vergoedingLid4Met684 false none)
+    let z (p : Arbeidspartij) (tegen : Dag) : Staandevoetzaak := { voorbeeldStaandeVoet p d false with handeling := { geval := { op := Datum.nr ⟨2026, 1, 15⟩, door := p, duur := { einde := { dienst := d } } }, tegen := tegen } }; let b (p : Arbeidspartij) (tegen : Dag) := ((z p tegen).vergoedingLid4Met684 false none).any (0 < ·)
     d.opzegbaarTegen juli = false ∧ (z .werknemer juli).inStrijd = true ∧ b .werknemer juli = false ∧ b .werknemer (juli - 1) = true ∧ b .werkgever juli = true ∧ (z .werkgever juli).vergoedingLid4Met684 false none = (z .werkgever juli).vergoedingLid4 none := by decide +kernel
 
 /-- **Een werknemer kan zich niet voor langer dan vijf jaar vastleggen.** Een beding dat hem dit recht ontneemt, kan hij vernietigen; een kortere termijn mag wel. -/

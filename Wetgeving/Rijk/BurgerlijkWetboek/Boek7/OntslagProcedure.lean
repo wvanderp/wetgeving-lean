@@ -78,7 +78,7 @@ def Transitieschuld.rentedragend (s : Transitieschuld) (op : Dag) : Bedragbreuk 
 /-- **Wie te vroeg of onterecht opzegt, betaalt vanaf de laatste dag rente; bij de transitievergoeding heeft de werkgever een maand de tijd.** Bij een verzonnen voet van 4% kost een jaar wachten met € 35.700 (art. 7:677 lid 4) € 1.428, en met € 12.000 transitievergoeding € 480, maar dat jaar begint pas op 1 augustus. -/
 theorem art7_686a_lid1 : let juni := Datum.nr ⟨2026, 6, 30⟩; let v := Ontslagrente.vanaf; let r (s : Ontslagrente) := s.rente (fun _ => 400)
     v .opzegvergoeding juni = juni ∧ v .transitievergoeding juni = Datum.nr ⟨2026, 8, 1⟩ ∧ v .transitievergoeding (Datum.nr ⟨2026, 1, 31⟩) = Datum.nr ⟨2026, 3, 1⟩ ∧ v .transitievergoeding (Datum.nr ⟨2026, 6, 15⟩) = Datum.nr ⟨2026, 7, 16⟩ ∧
-    r .opzegvergoeding ((voorbeeldStaandeVoet .werkgever (voorbeeldTijdcontract ⟨2026, 12, 31⟩ []) false).vergoedingLid4 none / loonnoemer) (Datum.nr ⟨2026, 1, 15⟩) (Datum.nr ⟨2027, 1, 15⟩) = 142800 ∧
+    r .opzegvergoeding (((voorbeeldStaandeVoet .werkgever (voorbeeldTijdcontract ⟨2026, 12, 31⟩ []) false).vergoedingLid4 none).getD 0 / loonnoemer) (Datum.nr ⟨2026, 1, 15⟩) (Datum.nr ⟨2027, 1, 15⟩) = 142800 ∧
     r .transitievergoeding 1200000 juni (Datum.nr ⟨2027, 8, 1⟩) = 48000 ∧ r .transitievergoeding 1200000 juni (Datum.nr ⟨2026, 8, 1⟩) = 0 ∧ 0 < r .transitievergoeding 1200000 juni (Datum.nr ⟨2026, 8, 2⟩) := by decide +kernel
 
 /-- **Betaalt de werkgever de transitievergoeding binnen een maand, dan is er nooit rente.** Na een deelbetaling loopt zij over de rest, en na een faillissement over niets. -/

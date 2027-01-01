@@ -269,9 +269,17 @@ theorem art101_lid3_terug :
 
 /-! ## Secretariaat, werkwijze en openbaarheid (art. 34, 35, 102, 103, 105 en 106) -/
 
+/-- Waarover wordt besloten (art. 34 lid 2 en 103 lid 2). -/
+@[artikel "34" 2, artikel "103" 2]
+inductive Secretariaatshandeling where
+  | aangaan
+  | beeindigen
+  deriving DecidableEq, Repr
+
 /-- Een arbeidsovereenkomst met iemand van het secretariaat, aangaan of beëindigen (art. 34 en 103). -/
 @[artikel "34", artikel "103" 2]
 structure Secretariaatsbesluit where
+  handeling : Secretariaatshandeling
   koninklijkBesluit : Bool
   voordrachtVan : List Minister
   aanbevelingVoorzitter : Bool
@@ -283,16 +291,23 @@ structure Secretariaatsbesluit where
 
 vereist BurgerlijkWetboek art "7:677" voor Secretariaatsbesluit omdat "art. 34 en 103 lid 2: opzegging wegens een dringende reden"
 
-/-- Art. 34 lid 1–3 en 103 lid 1–3. -/
+/-- Art. 34 lid 1–3 en 103 lid 1–3. De uitzondering voor art. 7:677 BW geldt alleen bij "beëindiging van de arbeidsovereenkomst". -/
 @[artikel "34" 1, artikel "34" 2, artikel "34" 3, artikel "103" 1, artikel "103" 2, artikel "103" 3]
 def Secretariaatsbesluit.inOrde (s : Secretariaatsbesluit) : Bool :=
-  s.opzeggingDringendeReden || s.uitgezonderd ||
+  (s.handeling == .beeindigen && s.opzeggingDringendeReden) || s.uitgezonderd ||
     (s.koninklijkBesluit && betrokkenMinisters.all (s.voordrachtVan.contains ·) && s.aanbevelingVoorzitter)
 
 /-- De ministers kunnen niemand van het secretariaat aanstellen of ontslaan buiten de voorzitter om, tenzij een koninklijk
 besluit het geval uitzondert. -/
 theorem secretariaat_voorzitter (s : Secretariaatsbesluit) (h1 : s.opzeggingDringendeReden = false) (h2 : s.uitgezonderd = false)
     (h : s.inOrde = true) : s.aanbevelingVoorzitter = true := by simp_all [Secretariaatsbesluit.inOrde]
+
+/-- **De voorzitter kan iemand alleen ontslaan, maar niemand alleen aannemen.** Een dringende reden maakt het koninklijk besluit alleen bij de beëindiging overbodig; bij het aangaan blijven het besluit, de voordracht van alle betrokken ministers en de aanbeveling nodig. -/
+theorem secretariaat_aangaan (s : Secretariaatsbesluit) (h1 : s.handeling = .aangaan) (h2 : s.uitgezonderd = false) (h : s.inOrde = true) :
+    s.koninklijkBesluit = true ∧ (∀ m ∈ betrokkenMinisters, m ∈ s.voordrachtVan) ∧ s.aanbevelingVoorzitter = true := by
+  have n : (Secretariaatshandeling.aangaan == .beeindigen) = false := rfl
+  simp only [Secretariaatsbesluit.inOrde, h1, h2, n, Bool.false_and, Bool.false_or, Bool.and_eq_true, List.all_eq_true, List.contains_iff_mem] at h
+  exact ⟨h.1.1, h.1.2, h.2⟩
 
 /-- Art. 34 lid 4: wie de Staat vertegenwoordigt bij een arbeidsovereenkomst met het secretariaat, als de Comptabiliteitswet 2016 dat
 anders aan de minister laat. Art. 103 heeft zo'n lid niet. -/

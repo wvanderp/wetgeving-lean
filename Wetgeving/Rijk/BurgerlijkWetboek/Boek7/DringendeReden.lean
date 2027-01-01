@@ -174,12 +174,12 @@ def OntslagredenWerkgever.vervuld : OntslagredenWerkgever → Bool
   | .plichtverzuim g => g
   | .buitenStaat s => s.opzetOfRoekeloos
 
-/-- **Elk voorbeeld van a tot en met l vraagt meer dan het feit alleen.** In de eerste rij is aan alles voldaan, in de tweede ontbreekt telkens één voorwaarde: het getuigschrift misleidde niemand, de leugen ging niet over het vorige ontslag, de waarschuwing ontbrak, het bevel was onredelijk. -/
+/-- **Elk voorbeeld van a tot en met l vraagt meer dan het feit alleen.** In de eerste rij is aan alles voldaan, in de tweede ontbreekt telkens één voorwaarde: het getuigschrift misleidde niemand, de leugen ging niet over het vorige ontslag, de waarschuwing ontbrak, de belediging was niet grof, het slachtoffer was een klant, het bevel was onredelijk. -/
 theorem art7_678_lid2_voorwaarden : let goed : List OntslagredenWerkgever := [.valsGetuigschrift true true, .valseInlichtingen true true true, .ongeschikt true, .liederlijk true, .misdrijf true, .wangedrag .mishandeling .zelf, .wangedrag (.verleiding false true false) .zelf,
       .eigendom .opzet true false, .gevaar .opzet true, .geheimBekend true, .weigering true true true, .plichtverzuim true, .buitenStaat .opzet]
-    let fout : List OntslagredenWerkgever := [.valsGetuigschrift false true, .valsGetuigschrift true false, .valseInlichtingen false true true, .valseInlichtingen true false true, .valseInlichtingen true true false, .ongeschikt false, .liederlijk false, .misdrijf false, .eigendom .opzet false false,
+    let fout : List OntslagredenWerkgever := [.valsGetuigschrift false true, .valsGetuigschrift true false, .valseInlichtingen false true true, .valseInlichtingen true false true, .valseInlichtingen true true false, .ongeschikt false, .liederlijk false, .misdrijf false, .wangedrag (.belediging false) .zelf, .wangedrag (.bedreiging false) .zelf, .wangedrag .mishandeling .ander, .wangedrag (.verleiding true false false) .zelf, .wangedrag (.verleiding true true true) .ander, .eigendom .opzet false false,
       .gevaar .opzet false, .geheimBekend false, .weigering false true true, .weigering true false true, .weigering true true false, .plichtverzuim false, .buitenStaat .minder]
-    goed.all (·.vervuld) = true ∧ goed.map (·.onderdeel) = "aabcdefghijkl".toList ∧ fout.any (·.vervuld) = false ∧ (fout.map (·.onderdeel)).eraseDups = "abcdghijkl".toList := by decide
+    goed.all (·.vervuld) = true ∧ goed.map (·.onderdeel) = "aabcdefghijkl".toList ∧ fout.any (·.vervuld) = false ∧ (fout.map (·.onderdeel)).eraseDups = "abcdefghijkl".toList := by decide
 
 /-- **Roekeloos is bij schade en gevaar pas na een waarschuwing een voorbeeld, opzet meteen.** Wie zich door roekeloosheid arbeidsongeschikt maakt, hoeft niet te zijn gewaarschuwd. Ernstig gevaar voor de spullen van de werkgever is genoeg, ook als er niets stukging. -/
 theorem art7_678_roekeloos (w b g : Bool) : (OntslagredenWerkgever.eigendom (.roekeloos w) true g).vervuld = w ∧ (OntslagredenWerkgever.gevaar (.roekeloos w) true).vervuld = w ∧ (OntslagredenWerkgever.buitenStaat (.roekeloos w)).vervuld = true ∧
@@ -188,13 +188,21 @@ theorem art7_678_roekeloos (w b g : Bool) : (OntslagredenWerkgever.eigendom (.ro
 
 /-! ## De voorbeelden voor de werknemer (art. 7:679 lid 2) -/
 
+/-- Loon dat niet op tijd kwam. Art. 7:679 lid 2 onder c zegt "het loon", dus niet alleen dat in geld. -/
+@[artikel "7:679" 2]
+inductive Loonverzuim where
+  | inGeld (a : Loonachterstand)
+  /-- Ander loon (art. 7:617 lid 1 onder b tot en met e), zoals het gebruik van een woning of een kerstpakket. `bepaaldOp`: "de daarvoor bepaalde tijd". `verstrektOp`: de dag waarop het helemaal was verstrekt; `none`: nog niet. -/
+  | inNatura (bepaaldOp : Dag) (verstrektOp : Option Dag)
+  deriving DecidableEq, Repr
+
 /-- De voorbeelden van een dringende reden voor de werknemer (art. 7:679 lid 2 onder a tot en met j). -/
 @[artikel "7:679" 2]
 inductive OntslagredenWerknemer where
   /-- a en b: wangedrag van de werkgever, of van een ander dat hij gedoogt. -/
   | wangedrag (wat : Arbeidswangedrag) (tegen : Ontslagslachtoffer) (door : Wangedragspleger)
   /-- c: loon dat hij "niet op de daarvoor bepaalde tijd voldoet". `op`: de dag waarop de werknemer opzegt. -/
-  | loonTeLaat (loon : Loonachterstand) (op : Dag)
+  | loonTeLaat (loon : Loonverzuim) (op : Dag)
   /-- d: "kost en inwoning". -/
   | kostEnInwoning (overeengekomen behoorlijk : Bool)
   /-- e: hij verschaft "geen voldoende arbeid". `resultaatloon`: het loon is "afhankelijk van de uitkomsten van de te verrichten arbeid". -/
@@ -229,11 +237,17 @@ def OntslagredenWerknemer.onderdeel : OntslagredenWerknemer → Char
 def Loonachterstand.teLaatVoldaan (a : Loonachterstand) (op : Dag) : Bool :=
   decide (a.betaaldag < op) && decide (((a.betalingen.filter (·.1 ≤ a.betaaldag)).map (·.2)).sum < a.verschuldigd)
 
+/-- Art. 7:679 lid 2 onder c: voldeed de werkgever op dag `op` dit loon "niet op de daarvoor bepaalde tijd"? -/
+@[artikel "7:679" 2]
+def Loonverzuim.teLaat (op : Dag) : Loonverzuim → Bool
+  | .inGeld a => a.teLaatVoldaan op
+  | .inNatura bepaald verstrekt => decide (bepaald < op) && !verstrekt.any (· ≤ bepaald)
+
 /-- Art. 7:679 lid 2 onder a tot en met j: doet het voorbeeld zich helemaal voor? -/
 @[artikel "7:679" 2]
 def OntslagredenWerknemer.vervuld : OntslagredenWerknemer → Bool
   | .wangedrag w t d => w.ergGenoeg && t.inEigenKring && d.doorWerkgever
-  | .loonTeLaat l op => l.teLaatVoldaan op
+  | .loonTeLaat l op => l.teLaat op
   | .kostEnInwoning o b => o && !b
   | .teWeinigArbeid r => r
   | .geenHulp r b => r && b
@@ -243,16 +257,20 @@ def OntslagredenWerknemer.vervuld : OntslagredenWerknemer → Bool
   | .buitenStaat t => !t
 
 /-- **Ook voor de werknemer heeft elk voorbeeld zijn voorwaarden.** Te weinig werk is alleen een voorbeeld bij loon naar resultaat, en wie zelf ziek wordt door eigen toedoen of de gevaren van tevoren kende, valt er niet onder. -/
-theorem art7_679_lid2_voorwaarden (loon : Loonachterstand) (op : Dag) (h : loon.teLaatVoldaan op = true) :
+theorem art7_679_lid2_voorwaarden (loon : Loonverzuim) (op : Dag) (h : loon.teLaat op = true) :
     let goed : List OntslagredenWerknemer := [.wangedrag .mishandeling .zelf .werkgever, .wangedrag (.verleiding false false true) .zelf .werkgever, .loonTeLaat loon op, .kostEnInwoning true false, .teWeinigArbeid true, .geenHulp true true, .plichtverzuim true, .bijAndereWerkgever false true, .gevaar true false, .buitenStaat false]
-    let fout : List OntslagredenWerknemer := [.kostEnInwoning false false, .kostEnInwoning true true, .teWeinigArbeid false, .geenHulp false true, .geenHulp true false, .plichtverzuim false, .bijAndereWerkgever true true, .bijAndereWerkgever false false, .gevaar false false, .gevaar true true, .buitenStaat true]
-    goed.all (·.vervuld) = true ∧ goed.map (·.onderdeel) = "abcdefghij".toList ∧ fout.any (·.vervuld) = false ∧ (fout.map (·.onderdeel)).eraseDups = "defghij".toList := by
+    let fout : List OntslagredenWerknemer := [.wangedrag (.belediging false) .zelf .werkgever, .wangedrag .mishandeling .zelf (.ondergeschikte false), .wangedrag (.verleiding true false false) .zelf .werkgever, .loonTeLaat (.inNatura 100 (some 100)) 101, .kostEnInwoning false false, .kostEnInwoning true true, .teWeinigArbeid false, .geenHulp false true, .geenHulp true false, .plichtverzuim false, .bijAndereWerkgever true true, .bijAndereWerkgever false false, .gevaar false false, .gevaar true true, .buitenStaat true]
+    goed.all (·.vervuld) = true ∧ goed.map (·.onderdeel) = "abcdefghij".toList ∧ fout.any (·.vervuld) = false ∧ (fout.map (·.onderdeel)).eraseDups = "abcdefghij".toList := by
   refine ⟨?_, by rfl, by decide, by decide⟩
   simp only [List.all_cons, List.all_nil, OntslagredenWerknemer.vervuld, h]; decide
 
 /-- **Een dag te laat is te laat, en een deel op tijd is niet genoeg.** Op de betaaldag zelf kan de werknemer nog niet klagen. Dat alles later alsnog is betaald, neemt de reden niet weg. -/
 theorem art7_679_lid2_c_grens : let a (betalingen : List (Dag × Nat)) : Loonachterstand := { betaaldag := 100, loon := 300000, betalingen := betalingen }
     (a []).teLaatVoldaan 100 = false ∧ (a []).teLaatVoldaan 101 = true ∧ (a [(100, 300000)]).teLaatVoldaan 101 = false ∧ (a [(100, 299999)]).teLaatVoldaan 101 = true ∧ (a [(101, 300000)]).teLaatVoldaan 102 = true := by decide
+
+/-- **Ook loon in natura moet op tijd komen.** Krijgt de werknemer het beloofde kerstpakket of de bedongen woning een dag te laat of helemaal niet, dan is dat een voorbeeld van een dringende reden, net als te laat betaald geld. -/
+theorem art7_679_lid2_c_natura (a : Loonachterstand) (op : Dag) : let v (l : Loonverzuim) (op : Dag) := (OntslagredenWerknemer.loonTeLaat l op).vervuld
+    v (.inNatura 100 none) 101 = true ∧ v (.inNatura 100 none) 100 = false ∧ v (.inNatura 100 (some 101)) 102 = true ∧ v (.inNatura 100 (some 100)) 102 = false ∧ v (.inGeld a) op = a.teLaatVoldaan op := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **Een collega slaan is voor de werkgever een voorbeeld van een dringende reden, een geslagen collega voor de werknemer niet.** Art. 7:679 noemt alleen hemzelf, zijn familieleden en zijn huisgenoten. Een klant noemen beide lijsten niet. -/
 theorem art7_678_en_7_679_slachtoffer (s : Ontslagslachtoffer) : ((OntslagredenWerkgever.wangedrag .mishandeling s).vervuld = false ↔ s = .ander) ∧
@@ -335,7 +353,7 @@ theorem art7_678_lid1_beslist (r : OntslagredenWerkgever) (n : Bool) : (Dringend
 theorem art7_679_lid1_beslist (r : Option OntslagredenWerknemer) (n : Bool) : (Dringendheid.voorWerknemer r n).aanwezig = n ∧ (Dringendheid.voorWerknemer (some (.buitenStaat false)) false).volgensVoorbeeld = true ∧ (Dringendheid.voorWerknemer none n).volgensVoorbeeld = false ∧
     (Dringendheid.voorWerkgever .buitenWerknemer true).aanwezig = false := ⟨rfl, rfl, rfl, rfl⟩
 
-/-- **Een werkgever die een week wacht, is te laat, hoe erg de diefstal ook was.** Hij moet de reden ook meteen noemen. Ieder kan alleen opzeggen om een reden die voor hemzelf dringend is. -/
+/-- **Wie niet onverwijld opzegt, is te laat, hoe erg de reden ook was.** Hij moet de reden ook onverwijld noemen. Hoeveel dagen dat zijn, is een oordeel. Ieder kan alleen opzeggen om een reden die voor hemzelf dringend is. -/
 theorem art7_677_lid1 (r : Dringendheid) (p : Arbeidspartij) (v m : Bool) : (r.opzegging p false m).terecht = false ∧ (r.opzegging p v false).terecht = false ∧ (r.opzegging r.voor true true).terecht = r.aanwezig ∧ (p ≠ r.voor → (r.opzegging p v m).terecht = false) := by
   refine ⟨by simp [Dringendheid.opzegging, OpzeggingOpStaandeVoet.terecht], by simp [Dringendheid.opzegging, OpzeggingOpStaandeVoet.terecht], by simp [Dringendheid.opzegging, OpzeggingOpStaandeVoet.terecht], fun h => ?_⟩
   have k : (r.voor == p) = false := by simp [Ne.symm h]
