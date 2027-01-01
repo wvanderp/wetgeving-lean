@@ -10,7 +10,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 Art. 7:627 is vervallen. Bedragen in centen.
 
 **Lezingen.**
-1. *Week, maand, kwartaal (7:623).* Een tijdvak loopt van zijn eerste tot en met zijn laatste dag. Een maand loopt tot dezelfde dag in de volgende maand en bestaat die niet, dan tot en met de laatste dag van die maand (`termijnEindeMaanden`). Een kwartaal is drie maanden.
+1. *Week, maand, kwartaal (7:623).* Een tijdvak loopt van zijn eerste tot en met zijn laatste dag. Een maand loopt tot dezelfde dag in de volgende maand en bestaat die niet, dan tot en met de laatste dag van die maand (`termijnEindeMaanden`). Een kwartaal is drie maanden. Blijft er na hele maanden een stuk van minder dan een week over, dan geldt ook daarvoor het minimum van een week. Andere lezing: dat stuk wordt meteen na het tijdvak betaald.
 2. *Na afloop (7:623 lid 1).* De betaaldag is de dag na de laatste dag van het tijdvak. Andere lezing: de laatste dag zelf.
 3. *Tijdvak tussen een week en een maand (7:623 lid 2).* Voor bijvoorbeeld loon per vier weken noemt lid 2 geen grens aan de verlenging. Wij houden de maand van lid 1 aan; zie `BEVINDINGEN.md`. Andere lezing: er is geen grens.
    Valt zo'n tijdvak precies samen met een februari van 28 dagen, dan is het ook een maand lang en kan het tot een kwartaal worden verlengd. Andere lezing: loon per vier weken is nooit loon over een maand.
@@ -86,7 +86,7 @@ def Loontijdvak.betaaldagVoor (t : Loontijdvak) (op : Dag) (beding : Option (Dag
   | none => (t.maandMet op).betaaldag none false
 
 /-- **Kwartaalloon wordt elke maand betaald.** Loon over 20 mei uit het tweede kwartaal is op 1 juni verschuldigd, dat over 30 april op 1 mei en dat over 1 juni op 1 juli. Is schriftelijk betaling per kwartaal afgesproken, dan alles op 1 juli; een mondelinge afspraak kan de werknemer vernietigen.
-Weekloon dat schriftelijk tot een maand is uitgesteld, komt op 1 mei. Een kwartaal vanaf 31 januari telt zijn maanden vanaf die dag: 28 februari, 30 maart en 30 april. -/
+Weekloon dat schriftelijk tot een maand is uitgesteld, komt op 1 mei. Een kwartaal vanaf 31 januari telt zijn maanden vanaf die dag: de eerste eindigt op 28 februari, de tweede op 30 maart. -/
 theorem art7_623_lid1_elkeMaand : let d (t : Loontijdvak) (op : Datum) (b : Option (Datum × Afspraakbron)) (v : Bool) := Kalender.datumVan (t.betaaldagVoor op.nr (b.map fun (e, b) => (e.nr, b)) v)
     let kwartaal : Loontijdvak := ⟨Datum.nr ⟨2026, 4, 1⟩, Datum.nr ⟨2026, 6, 30⟩⟩; let week : Loontijdvak := ⟨Datum.nr ⟨2026, 4, 1⟩, Datum.nr ⟨2026, 4, 7⟩⟩; let winter : Loontijdvak := ⟨Datum.nr ⟨2026, 1, 31⟩, Datum.nr ⟨2026, 4, 29⟩⟩
     d kwartaal ⟨2026, 5, 20⟩ none false = ⟨2026, 6, 1⟩ ∧ d kwartaal ⟨2026, 4, 1⟩ none false = ⟨2026, 5, 1⟩ ∧ d kwartaal ⟨2026, 4, 30⟩ none false = ⟨2026, 5, 1⟩ ∧ d kwartaal ⟨2026, 5, 1⟩ none false = ⟨2026, 6, 1⟩ ∧ d kwartaal ⟨2026, 6, 1⟩ none false = ⟨2026, 7, 1⟩ ∧

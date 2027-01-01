@@ -12,10 +12,10 @@ Bedragen in centen. Het loon bij ziekte staat in `ArbeidZiekteloon.lean`, de opr
 1. *Zes maanden (lid 5).* Het tijdvak begint op de eerste dag van de arbeidsovereenkomst zelf en loopt zoals een loontijdvak (`maandenVanaf`): wie op 31 augustus begint, heeft zes maanden tot en met 28 februari.
 2. *In totaal zes maanden (lid 6).* Alleen de tijd telt waarover eerder een geldige uitsluiting was afgesproken; tussenpozen en tijd zonder uitsluiting tellen niet. Stukken die direct op elkaar aansluiten, zijn samen één stuk. Van elk stuk gaan eerst de hele maanden af, geteld vanaf zijn eigen begin. Losse dagen die
    overblijven, gaan af van de volgende maand, die zo lang is als de maand waarin het stuk ophield (`resterend`).
-   Een eerder stuk maakt het einde nooit later dan het zonder dat stuk zou zijn. Andere lezingen: alles in dagen, zodat zes maanden in de ene tijd van het jaar langer zijn dan in de andere; of alleen de eerste zes maanden van de hele keten komen in aanmerking, ook als daarin niets was uitgesloten.
+   Een eerder stuk maakt het einde nooit later dan het zonder dat stuk zou zijn, en losse dagen maken het nooit later dan het zonder die dagen zou zijn. Andere lezingen: alles in dagen, zodat zes maanden in de ene tijd van het jaar langer zijn dan in de andere; of alleen de eerste zes maanden van de hele keten komen in aanmerking, ook als daarin niets was uitgesloten.
 3. *Opvolging (lid 6).* Van art. 7:668a gebruiken wij de tussenpoos van ten hoogste zes maanden (lid 1) en de opvolgende werkgever (lid 2). De rest doet niet mee: of de overeenkomsten voor bepaalde tijd zijn, de 36 maanden en het aantal van drie, en de uitzonderingen en afwijkingen van lid 3 en verder.
    Andere lezing: "als bedoeld in artikel 668a" sluit alles uit waarop dat artikel niet van toepassing is, zoals overeenkomsten voor onbepaalde tijd of een kortere tussenpoos uit de cao. Een baan bij een ander, die geen opvolger is, breekt de keten niet.
-   Een uitsluiting bij een uitzendkracht volgens 7:691 lid 7 is geen "afwijking als bedoeld in lid 5" en telt niet mee voor de zes maanden. Een eerder begonnen overeenkomst die een latere in de reeks overlapt, ook met een dag, hoort er ook bij: er is dan geen tussenpoos. De overlappende dagen tellen een keer. Andere lezing: overlappende overeenkomsten volgen elkaar niet op.
+   Een uitsluiting bij een uitzendkracht volgens 7:691 lid 7 is geen "afwijking als bedoeld in lid 5" en telt niet mee voor de zes maanden. Een eerder begonnen overeenkomst die een andere in de reeks overlapt, ook met een dag of helemaal daarbinnen, hoort er ook bij: er is dan geen tussenpoos. De overlappende dagen tellen een keer. Andere lezing: overlappende overeenkomsten volgen elkaar niet op.
 4. *Verlenging (lid 7).* De cao verlengt de tijd waarin mag worden afgeweken; de uitsluiting zelf moet nog steeds op de manier van lid 5 zijn afgesproken. De langere periode geldt ook voor het totaal van lid 6, omdat dat over "een afwijking als bedoeld in lid 5" gaat. Andere
    lezingen: de cao sluit het loon zelf uit; en het totaal van lid 6 blijft zes maanden. Een grens aan de verlenging noemt de wet niet.
 5. *Te lange uitsluiting (lid 5 en 10).* Alleen nietig voor de tijd na de grens; de rest blijft. Andere lezing: het hele beding is nietig.
@@ -105,38 +105,31 @@ def Dienstverband.zelfdeReeks (nieuw oud : Dienstverband) : Bool := nieuw.werkge
 
 /-- Volgt deze overeenkomst op de eerdere: in dezelfde reeks, en met een tussenpoos van ten hoogste zes maanden of een overlap (lezing 3)? -/
 @[artikel "7:628" 6, artikel "7:628a" 5, artikel "7:628a" 7]
-def Dienstverband.sluitAanOp (nieuw oud : Dienstverband) : Bool := nieuw.zelfdeReeks oud && (oud.totEnMet.any (binnenZesMaanden · nieuw.van) || (decide (oud.van < nieuw.van) && oud.totEnMet.all (nieuw.van ≤ ·)))
+def Dienstverband.sluitAanOp (nieuw oud : Dienstverband) : Bool := nieuw.zelfdeReeks oud && (oud.totEnMet.any (binnenZesMaanden · nieuw.van) || (oud.totEnMet.all (nieuw.van ≤ ·) && nieuw.totEnMet.all (oud.van ≤ ·)))
 
-/-- Alles uit een lijst, het laatste eerst, dat aansluit op iets wat al is gevonden. -/
+/-- Alles uit een lijst dat aansluit op `nu`, of op iets uit de lijst dat er zelf al bij hoort, in `stappen` stappen. -/
 @[artikel "7:628" 6, artikel "7:628a" 5]
-def reeksVan {α : Type} (sluitAan : α → α → Bool) : (gevonden : List α) → List α → List α
-  | _, [] => []
-  | gevonden, e :: rest => if gevonden.any (sluitAan · e) then e :: reeksVan sluitAan (e :: gevonden) rest else reeksVan sluitAan gevonden rest
+def reeksVan {α : Type} (sluitAan : α → α → Bool) (nu : α) (lijst : List α) : (stappen : Nat) → List α
+  | 0 => []
+  | n + 1 => lijst.filter fun e => (nu :: reeksVan sluitAan nu lijst n).any (sluitAan · e)
 
 /-- **Een extra band maakt een reeks nooit korter.** Sluit er meer op elkaar aan, dan blijft alles erbij wat er al bij was. -/
-theorem reeksVan_groeit {α : Type} (s s' : α → α → Bool) (h : ∀ a b, s a b = true → s' a b = true) (l : List α) :
-    ∀ g g' : List α, (∀ x ∈ g, x ∈ g') → ∀ x ∈ reeksVan s g l, x ∈ reeksVan s' g' l := by
-  induction l with
-  | nil => intro g g' _ x hx; simp [reeksVan] at hx
-  | cons e rest ih =>
-    intro g g' hg x hx
-    simp only [reeksVan] at hx ⊢
-    by_cases h1 : g.any (s · e) = true
-    · have h2 : g'.any (s' · e) = true := by
-        obtain ⟨y, hy, hs⟩ := List.any_eq_true.mp h1
-        exact List.any_eq_true.mpr ⟨y, hg y hy, h _ _ hs⟩
-      rw [h1] at hx; rw [h2]
-      simp only [ite_true, List.mem_cons] at hx ⊢
-      exact hx.imp id (ih _ _ (fun y hy => by simp only [List.mem_cons] at hy ⊢; exact hy.imp id (hg y)) x)
-    · simp only [h1] at hx
-      by_cases h2 : g'.any (s' · e) = true
-      · rw [h2]; simp only [ite_true, List.mem_cons]
-        exact Or.inr (ih _ _ (fun y hy => List.mem_cons_of_mem _ (hg y hy)) x hx)
-      · simp only [h2]; exact ih _ _ hg x hx
+theorem reeksVan_groeit {α : Type} (s s' : α → α → Bool) (h : ∀ a b, s a b = true → s' a b = true) (nu : α) (l : List α) (n : Nat) : ∀ x ∈ reeksVan s nu l n, x ∈ reeksVan s' nu l n := by
+  induction n with
+  | zero => intro x hx; exact hx
+  | succ n ih =>
+    intro x hx
+    simp only [reeksVan, List.mem_filter, List.any_eq_true] at hx ⊢
+    obtain ⟨hl, y, hy, hs⟩ := hx
+    refine ⟨hl, y, ?_, h _ _ hs⟩
+    rcases List.mem_cons.mp hy with e | e
+    · exact e ▸ List.mem_cons_self ..
+    · exact List.mem_cons_of_mem _ (ih y e)
 
-/-- De eerdere overeenkomsten in dezelfde reeks. `eerdere`: de laatste eerst. Een eerdere hoort erbij als zij met een tussenpoos van ten hoogste zes maanden of een overlap aansluit op een overeenkomst die er al bij hoort. Werk bij een ander, die geen opvolger is, telt niet mee en breekt niets. -/
+/-- De eerdere overeenkomsten in dezelfde reeks. `eerdere`: geordend naar hun begin, de laatst begonnen eerst. Een overeenkomst die eerder begon dan deze, hoort erbij als zij met een tussenpoos van ten hoogste zes maanden of een overlap aansluit op een overeenkomst die er al bij hoort. Werk bij een ander, die geen opvolger is, telt niet mee en breekt niets. -/
 @[artikel "7:628" 6, artikel "7:628a" 5, artikel "7:628a" 7]
-def Dienstverband.voorgangers (nu : Dienstverband) (eerdere : List Dienstverband) : List Dienstverband := reeksVan Dienstverband.sluitAanOp [nu] eerdere
+def Dienstverband.voorgangers (nu : Dienstverband) (eerdere : List Dienstverband) : List Dienstverband :=
+  let l := eerdere.filter (·.van < nu.van); reeksVan Dienstverband.sluitAanOp nu l l.length
 
 /-- Loopt de overeenkomst op dag `op`? -/
 @[artikel "7:628a" 8]
@@ -172,6 +165,10 @@ def resterend (van totEnMet : Dag) (nodig : Nat × Nat) : Nat × Nat :=
   let los := totEnMet - eindeMaanden van k
   if los ≤ nodig.2 then (nodig.1 - k, nodig.2 - los) else (nodig.1 - k - 1, nodig.2 + (eindeMaanden van (k + 1) - eindeMaanden van k) - los)
 
+/-- Wat na een stuk nog nodig is als alleen zijn hele maanden tellen. -/
+@[artikel "7:628" 6, artikel "7:628a" 5]
+def zonderLosseDagen (van totEnMet : Dag) (nodig : Nat × Nat) : Nat × Nat := (nodig.1 - volleMaanden van totEnMet nodig.1, nodig.2)
+
 /-- De vroegste van twee dagen, voor zover zij er zijn. -/
 @[artikel "7:628" 6, artikel "7:628a" 5]
 def vroegste : Option Dag → Option Dag → Option Dag
@@ -179,14 +176,14 @@ def vroegste : Option Dag → Option Dag → Option Dag
   | some a, none => some a
   | none, b => b
 
-/-- De dag waarop in deze stukken, op volgorde en samengevoegd, zoveel maanden en dagen voorbij zijn; `none`: zover komt het niet. Een stuk telt alleen mee als het de dag vervroegt: losse dagen in een lange maand maken haar niet later. -/
+/-- De dag waarop in deze stukken, op volgorde en samengevoegd, zoveel maanden en dagen voorbij zijn; `none`: zover komt het niet. Een stuk, en de losse dagen van een stuk, tellen alleen mee als zij de dag vervroegen. -/
 @[artikel "7:628" 6, artikel "7:628a" 5]
 def eindeInStukken : (nodig : Nat × Nat) → List Tijdstuk → Option Dag
   | _, [] => none
   | nodig, s :: rest =>
     let einde := eindeMaanden s.van nodig.1 + nodig.2
     let met := match s.totEnMet.filter (· < einde) with
-      | some t => eindeInStukken (resterend s.van t nodig) rest
+      | some t => vroegste (eindeInStukken (resterend s.van t nodig) rest) (eindeInStukken (zonderLosseDagen s.van t nodig) rest)
       | none => some einde
     vroegste met (eindeInStukken nodig rest)
 
@@ -206,7 +203,7 @@ theorem vroegste_keuze (a b : Option Dag) (d : Dag) (h : vroegste a b = some d) 
 theorem eindeInStukken_nooitLater (nodig : Nat × Nat) (s : Tijdstuk) (rest : List Tijdstuk) (e : Dag) (h : eindeInStukken nodig rest = some e) : ∃ d, eindeInStukken nodig (s :: rest) = some d ∧ d ≤ e := by
   simp only [eindeInStukken, h]
   split
-  · cases eindeInStukken (resterend s.van _ nodig) rest with
+  · cases vroegste (eindeInStukken (resterend s.van _ nodig) rest) (eindeInStukken (zonderLosseDagen s.van _ nodig) rest) with
     | none => exact ⟨e, rfl, Nat.le_refl _⟩
     | some x => exact ⟨min x e, rfl, Nat.min_le_right _ _⟩
   · exact ⟨_, rfl, Nat.min_le_right _ _⟩
@@ -256,6 +253,20 @@ theorem resterend_nietNul (v t : Dag) (nodig : Nat × Nat) (hv : v ≤ t) (h : t
       rw [Nat.add_sub_cancel' h2'] at h7
       exact absurd h (Nat.lt_asymm h7)
 
+theorem zonderLosseDagen_nietNul (v t : Dag) (nodig : Nat × Nat) (hv : v ≤ t) (h : t < eindeMaanden v nodig.1 + nodig.2) : zonderLosseDagen v t nodig ≠ (0, 0) := by
+  obtain ⟨h1, h2, _⟩ := volleMaanden_grenzen v t nodig.1
+  have h0 : eindeMaanden v 0 ≤ t := by simp only [eindeMaanden, ite_true]; exact Nat.le_trans (Nat.sub_le _ _) hv
+  have h2' : eindeMaanden v (volleMaanden v t nodig.1) ≤ t := by
+    rcases h2 with e | e
+    · rw [e]; exact h0
+    · exact e
+  intro hc
+  simp only [zonderLosseDagen, Prod.mk.injEq] at hc
+  have hk : volleMaanden v t nodig.1 = nodig.1 := Nat.le_antisymm h1 (Nat.le_of_sub_eq_zero hc.1)
+  rw [hk] at h2'
+  rw [hc.2, Nat.add_zero] at h
+  exact Nat.not_lt.mpr h2' h
+
 /-- **Het einde valt altijd in een van de stukken zelf**, nooit ervoor of in een tussenpoos. Aangenomen is alleen dat een maand of meer vanaf het begin van een stuk niet voor dat begin eindigt (`hm`), en dat geen stuk leeg is. -/
 theorem eindeInStukken_inStuk (stukken : List Tijdstuk) (d : Dag) (hs : ∀ s ∈ stukken, 0 < s.van ∧ s.totEnMet.all (s.van ≤ ·) = true) (hm : ∀ s ∈ stukken, ∀ m, 0 < m → s.van ≤ maandenVanaf s.van m) :
     ∀ nodig, nodig ≠ (0, 0) → eindeInStukken nodig stukken = some d → ∃ s ∈ stukken, s.van ≤ d ∧ s.totEnMet.all (d ≤ ·) = true := by
@@ -273,8 +284,12 @@ theorem eindeInStukken_inStuk (stukken : List Tijdstuk) (d : Dag) (hs : ∀ s �
     · rename_i t ht
       have ht' := Option.filter_eq_some_iff.mp ht
       have hv : s.van ≤ t := by simpa [ht'.1] using hs1.2
-      obtain ⟨x, hx, hx'⟩ := ih (fun x hx => hs x (List.mem_cons_of_mem _ hx)) (fun x hx => hm x (List.mem_cons_of_mem _ hx)) _ (resterend_nietNul _ _ _ hv (by simpa using ht'.2)) h
-      exact ⟨x, List.mem_cons_of_mem _ hx, hx'⟩
+      have hk : ∀ m, m ≠ (0, 0) → eindeInStukken m rest = some d → ∃ x ∈ s :: rest, x.van ≤ d ∧ x.totEnMet.all (d ≤ ·) = true := fun m hm' hd => by
+        obtain ⟨x, hx, hx'⟩ := ih (fun x hx => hs x (List.mem_cons_of_mem _ hx)) (fun x hx => hm x (List.mem_cons_of_mem _ hx)) m hm' hd
+        exact ⟨x, List.mem_cons_of_mem _ hx, hx'⟩
+      rcases vroegste_keuze _ _ _ h with h | h
+      · exact hk _ (resterend_nietNul _ _ _ hv (by simpa using ht'.2)) h
+      · exact hk _ (zonderLosseDagen_nietNul _ _ _ hv (by simpa using ht'.2)) h
     · rename_i ht
       refine ⟨s, List.mem_cons_self .., ?_, ?_⟩
       · rw [← Option.some.inj h]
@@ -310,6 +325,13 @@ theorem eindeInStukken_losseDagen : let e (m : Nat) (a b c : Datum) := (eindeInS
       (eindeInStukken (6, 0) (samengevoegd [⟨b.nr, some tot⟩, ⟨nu, none⟩])).any fun d => decide (nu ≤ d) && decide (d ≤ maandenVanaf nu 6)) = true ∧
     samengevoegd [⟨1, some 900⟩, ⟨50, some 60⟩, ⟨700, some 800⟩, ⟨902, some 910⟩, ⟨911, none⟩, ⟨950, some 960⟩] = [⟨1, some 900⟩, ⟨902, none⟩] := by decide +kernel
 
+/-- **Een dag langer werken maakt het einde nooit later.** Na juni en een of meer losse dagen in juli zijn de zes maanden vanaf 1 oktober op zijn laatst op 28 februari om. Na november en een losse dag in december is het jaar vanaf 1 april ook op 28 februari vol. -/
+theorem eindeInStukken_dagLanger : let e (m : Nat) (a b c : Datum) := (eindeInStukken (m, 0) (samengevoegd [⟨a.nr, some b.nr⟩, ⟨c.nr, none⟩])).map Kalender.datumVan
+    [30, 31, 32, 33].map (fun n => (eindeInStukken (6, 0) (samengevoegd [⟨Datum.nr ⟨2026, 6, 1⟩, some (Datum.nr ⟨2026, 6, 1⟩ + n - 1)⟩, ⟨Datum.nr ⟨2026, 10, 1⟩, none⟩])).map Kalender.datumVan) = List.replicate 4 (some ⟨2027, 2, 28⟩) ∧
+    e 12 ⟨2025, 11, 1⟩ ⟨2025, 11, 30⟩ ⟨2026, 4, 1⟩ = some ⟨2027, 2, 28⟩ ∧ e 12 ⟨2025, 11, 1⟩ ⟨2025, 12, 1⟩ ⟨2026, 4, 1⟩ = some ⟨2027, 2, 28⟩ ∧
+    ([(⟨2026, 6, 1⟩ : Datum), ⟨2026, 1, 31⟩, ⟨2027, 11, 15⟩].all fun b => [(⟨2028, 10, 1⟩ : Datum), ⟨2029, 1, 31⟩].all fun n => [0, 27, 28, 29, 30, 58, 59, 60].all fun l =>
+      let e (t : Dag) := (eindeInStukken (6, 0) [⟨b.nr, some t⟩, ⟨n.nr, none⟩]).getD 0; decide (e (b.nr + l + 1) ≤ e (b.nr + l))) = true := by decide +kernel
+
 /-- **Precies zes maanden ertussen is nog een opvolging, een dag meer niet.** Eindigt het werk op 31 maart, dan kan het tot en met 1 oktober weer beginnen. Eindigt het op 31 augustus, dan tot en met 1 maart. -/
 theorem binnenZesMaanden_grens : let b (e n : Datum) := binnenZesMaanden e.nr n.nr
     b ⟨2026, 3, 31⟩ ⟨2026, 10, 1⟩ = true ∧ b ⟨2026, 3, 31⟩ ⟨2026, 10, 2⟩ = false ∧ b ⟨2026, 8, 31⟩ ⟨2027, 3, 1⟩ = true ∧ b ⟨2026, 8, 31⟩ ⟨2027, 3, 2⟩ = false ∧ b ⟨2026, 3, 31⟩ ⟨2026, 4, 1⟩ = true ∧ b ⟨2026, 3, 31⟩ ⟨2026, 3, 31⟩ = false := by decide +kernel
@@ -323,6 +345,11 @@ theorem Dienstverband.voorgangers_keten : let d (v t : Nat) (w : Nat) (o : List 
 /-- **Een baantje ergens anders ertussen maakt niets uit.** Wie na een contract even bij een ander werkt en binnen zes maanden terugkomt, begint niet opnieuw. De zes maanden lopen vanaf het einde van het eerste contract, niet van het baantje. -/
 theorem Dienstverband.voorgangers_tussenbaan : let d (v t : Nat) (w : Nat) : Dienstverband := { van := v, totEnMet := some t, werkgever := w }
     (d 210 300 1).voorgangers [d 110 200 2, d 1 100 1] = [d 1 100 1] ∧ (d 310 400 1).voorgangers [d 110 300 2, d 1 100 1] = [] := by decide +kernel
+
+/-- **Een kort contract dat binnen een lang contract viel, telt mee via dat lange contract**, ook als het zelf al meer dan zes maanden voorbij is, en in welke volgorde zij ook staan. Was er in dat korte contract drie maanden loon uitgesloten, dan zijn die op. -/
+theorem Dienstverband.voorgangers_binnenAnder : let d (v t : Datum) : Dienstverband := { van := v.nr, totEnMet := some t.nr }
+    let lang := d ⟨2026, 1, 1⟩ ⟨2026, 12, 31⟩; let kort := { d ⟨2026, 2, 1⟩ ⟨2026, 4, 30⟩ with uitgeslotenTotEnMet := some (Datum.nr ⟨2026, 4, 30⟩) }; let nu := d ⟨2027, 1, 1⟩ ⟨2027, 12, 31⟩
+    nu.voorgangers [kort, lang] = [kort, lang] ∧ nu.voorgangers [lang, kort] = [lang, kort] ∧ nu.voorgangers [kort] = [] := by decide +kernel
 
 /-- **Heen en weer tussen twee werkgevers.** Werkgever 1 van januari tot en met juni, werkgever 2 in juli en augustus, en weer werkgever 1 vanaf september: is 1 de opvolger van 2, dan tellen alle drie. Zonder die band telt alleen het eerste contract mee. Was 1 al te lang geleden, dan loopt de reeks alleen
 via werkgever 2 als die ook de opvolger van 1 is. -/
@@ -405,7 +432,7 @@ def Dienstverband.uitsluitingsgrens (nu : Dienstverband) (maanden : Nat) (stukke
 /-- De eerdere uitsluitingen in de reeks van `nu`, op volgorde. -/
 @[artikel "7:628" 6]
 def Dienstverband.uitgeslotenVoor (nu : Dienstverband) (eerdere : List (Dienstverband × Option Tijdstuk)) : List Tijdstuk :=
-  ((reeksVan (fun a b => a.1.sluitAanOp b.1) [(nu, none)] eerdere).filterMap (·.2)).reverse
+  let l := eerdere.filter (·.1.van < nu.van); ((reeksVan (fun a b => a.1.sluitAanOp b.1) (nu, none) l l.length).filterMap (·.2)).reverse
 
 /-- Art. 7:628 lid 5, 6 en 10: elke overeenkomst met het deel van haar uitsluiting dat toen geldig was. Een mondelinge uitsluiting, of een die alleen in een cao stond, was nietig, en een te lange was dat voorbij wat toen mocht. Wat nietig was, telt later niet als gebruikt. -/
 @[artikel "7:628" 5, artikel "7:628" 6, artikel "7:628" 10]
@@ -458,6 +485,11 @@ theorem art7_628_lid5_eigenPeriode (u : Loonuitsluiting) (op : Dag) (h : u.werkt
     have hb : art7_628_lid10_dwang.beding u.bron true = .nietig := by cases u.bron <;> rfl
     simp [Loonuitsluiting.werkt, Loonuitsluiting.geldigheid, hn, hb] at h
   exact Nat.le_trans hg (Nat.min_le_left _ _)
+
+/-- **Drie maanden uitsluiting in een kort contract binnen een lang contract tellen mee.** In 2026 liep een contract zonder uitsluiting, en daarbinnen van februari tot en met april een tweede met uitsluiting. Vanaf 1 januari 2027 blijven er drie maanden over, geen zes. -/
+theorem art7_628_lid6_binnenAnder : let lang : Dienstverband := { van := Datum.nr ⟨2026, 1, 1⟩, totEnMet := some (Datum.nr ⟨2026, 12, 31⟩) }
+    let kort : Dienstverband := { van := Datum.nr ⟨2026, 2, 1⟩, totEnMet := some (Datum.nr ⟨2026, 4, 30⟩), uitgeslotenTotEnMet := some (Datum.nr ⟨2026, 4, 30⟩) }
+    (Loonuitsluiting.grens { contract := { van := Datum.nr ⟨2027, 1, 1⟩ }, eerdere := [kort, lang] }) = Datum.nr ⟨2027, 3, 31⟩ := by decide +kernel
 
 /-- **Een uitgesloten dag in januari geeft in september geen extra dagen**: de grens is 28 februari 2027, net als zonder die dag. -/
 theorem art7_628_lid6_losseDag : let g (l : List Dienstverband) := Loonuitsluiting.grens { contract := { van := Datum.nr ⟨2026, 9, 1⟩ }, eerdere := l }; let d (a b : Datum) : Dienstverband := { van := a.nr, totEnMet := some b.nr, uitgeslotenTotEnMet := some b.nr }

@@ -2626,6 +2626,7 @@ Breekproef: 78 veranderingen, 76 gevangen. De overige 2 veranderen de betekenis 
 |---|---|---|
 | 1 Algemeen | 7:610–7:614 | `Overeenkomsten.lean` (7:610 lid 1), `ArbeidAlgemeen.lean`; 7:612 lid 1 deels in `Boek3/Handelingsbekwaamheid.lean` |
 | 2 Loon | 7:616–7:626 | `ArbeidKetenloon.lean` (7:616a–7:616f), `ArbeidLoon.lean` (7:616, 7:617–7:622), `ArbeidLoonbetaling.lean` (7:623–7:626) |
+| 2 Geen arbeid, ziekte, inhouden | 7:628–7:633 | `ArbeidNietWerken.lean` (7:628), `ArbeidOproep.lean` (7:628a, 7:628b), `ArbeidZiekteloon.lean` (7:629), `ArbeidDeskundige.lean` (7:629a), `ArbeidInhouden.lean` (7:630–7:633) |
 
 Vervallen zijn 7:613a tot en met 7:613c, 7:615, 7:627, 7:629b, 7:644 en 7:647. De gekozen lezingen staan in de kop van elk bestand.
 
@@ -2637,6 +2638,8 @@ Vervallen zijn 7:613a tot en met 7:613c, 7:615, 7:627, 7:629b, 7:644 en 7:647. D
 - `Benadelingsverbod`: de werkgever mag wie voor een recht opkomt niet benadelen; elk artikel vult zijn eigen leden en woorden in.
 - `Huishoudwerk.valtOnderUitzondering`: huishoudelijk werk op minder dan vier dagen per week.
 - `Arbeidsbeurt` en `minutenArbeid`: gewerkte tijd over een tijdvak.
+- `Dienstverband.voorgangers` en `binnenZesMaanden`: welke arbeidsovereenkomsten elkaar opvolgen (ook voor 7:668a). `eindeInStukken`: wanneer zoveel maanden vol zijn over meer overeenkomsten.
+- `Werktijdafspraak.oproep`: is er een oproepovereenkomst? `Ziekteverzuim`: dagnummer, tijdvak en loon bij ziekte. `Werknemerseis.afwijzen`: een eis zonder verklaring van een deskundige (7:629a en 7:658b).
 - `Loonvorm`, `Loontijdvak` en `werkdagNa`: de vorm van het loon, de betaaldag en het tellen in werkdagen.
 
 ### Nagekeken bij arbeid
@@ -2652,8 +2655,15 @@ Elk lid is gelezen door een agent die de regels niet schreef, en de herstelde re
   7:616e (`art7_616b_lid4_koperErboven`), en er was verhaal op een hogere partij die nooit was aangesproken (7:616d, `art7_616d_nooitAangesproken`).
   Een slotlezing vond er nog een: een latere dagvaarding nam de werknemer de weg van 7:616b lid 4 af (`art7_616b_lid4_cumulatief`).
   Breekproef: 307 van 326 geldige veranderingen gevangen. De gemiste veranderen geen uitkomst: meestal zit het geval er al door een andere voorwaarde in, of is de grens aan beide kanten gelijk.
+- **7:628–7:633** (1 januari 2027). Dit deel is vier keer gelezen, telkens door andere agents, omdat het herstel zelf ook fouten bevatte. Eerste lezing, twaalf fouten: 7:628 lid 6 (dagen in plaats van maanden; een tussenbaan brak de reeks), 7:628a lid 5 (twee keer zes
+  maanden was geen jaar), 7:628a lid 8 (loon zonder overeenkomst), 7:628b lid 2 (aansluitende vensters), 7:629 lid 3 onder a (terugval), lid 9 (de hoofdregel ontbrak), lid 10 (ziekte in verlof; twee aansluitende verloven), lid 11 (verlenging van een later tijdvak), lid 12 (wie niet
+  ziek is) en een bevinding over art. 75a WAO. Tweede lezing, zeven: de telling over meer overeenkomsten (twee keer), een opvolger die de reeks korter maakte, een nietig deel dat meetelde, een deels ingetrokken oproep (7:628a lid 3), twee ziekten tegelijk (7:629 lid 10) en een
+  stelling met de verkeerde betaaldag. Derde lezing, vijf: een los dagje vooraf verlengde de zes of twaalf maanden (twee keer), een tweede ziekte na de AOW-leeftijd (7:629 lid 2), en de betaaldag bij kwartaalloon en na een beding (7:623). Vierde lezing, twee: een contract binnen een ander
+  contract (`art7_628_lid6_binnenAnder`) en losse dagen na een hele maand (`eindeInStukken_dagLanger`). Algemeen bewezen is nu dat een extra stuk het einde nooit later maakt (`eindeInStukken_nooitLater`), dat een uitsluiting nooit werkt na de eerste maanden van het contract zelf
+  (`art7_628_lid5_eigenPeriode`) en dat een extra band de reeks nooit korter maakt (`reeksVan_groeit`).
 
-Wat ontbreekt: de vervoerovereenkomst van Boek 8 (7:616a en 7:616b) staat niet in Lean; of het om goederenvervoer over de weg gaat, is invoer. Het minimumloon komt uit de Wet minimumloon en minimumvakantiebijslag, die nog geen regels heeft.
+Wat ontbreekt: de vervoerovereenkomst van Boek 8 (7:616a en 7:616b) staat niet in Lean; of het om goederenvervoer over de weg gaat, is invoer. Het minimumloon komt uit de Wet minimumloon en minimumvakantiebijslag, die nog geen regels heeft. Het verlof van art. 3:1 Wet arbeid en zorg, het maximumdagloon (17 Wfsv) en de besluiten van het UWV over een langer
+tijdvak (24 en 25 WIA, 19 en 71a WAO) zijn invoer; de Wet arbeid en zorg heeft geen map. Niet gezocht: de ministeriële regelingen van 7:628 lid 8 en 9 en 7:629 lid 2 onder a, en de maatregelen van bestuur van 7:628a lid 10 en 7:631 lid 3 onder c en d.
 
 ## Interpretatiekeuzes
 
