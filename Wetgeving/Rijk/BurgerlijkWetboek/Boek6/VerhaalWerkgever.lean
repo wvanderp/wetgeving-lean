@@ -7,7 +7,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ZiekteEnOntslag
 Bron: BWBR0005289, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005289/2026-12-09>
 
-Bedragen in centen. De plicht om loon door te betalen (art. 7:629 lid 1) is nog niet uitgewerkt en is hier invoer.
+Bedragen in centen. De aanspraak op loon bij ziekte (art. 7:629 lid 1) staat in `Boek7/ArbeidZiekteloon.lean`; `Ziekteverzuim.loonschade` rekent haar uit en vult `Loonschade`.
 Leeskeuze, zoals bij art. 6:100 en 6:101: eerst gaat het loon van de schade af, dan volgt de verdeling naar eigen schuld. De wet zegt in lid 1 alleen dat de rechter met het loon "rekening" houdt.
 -/
 
@@ -18,7 +18,7 @@ namespace Wetgeving.BurgerlijkWetboek
 structure Loonschade where
   /-- Het loon dat de gekwetste misloopt als niemand doorbetaalt en waarvoor een ander aansprakelijk is; eigen schuld is nog niet meegerekend. -/
   schade : Nat
-  /-- Lid 1: het loon waarop hij aanspraak heeft (art. 7:629 lid 1 of de individuele of collectieve arbeidsovereenkomst). -/
+  /-- Lid 1: het loon waarop hij aanspraak heeft (art. 7:629 lid 1 of de individuele of collectieve arbeidsovereenkomst). Zie `Ziekteverzuim.loonschade`. -/
   aanspraak : Nat
   /-- Lid 2: het loon dat de werkgever krachtens die plicht heeft betaald. -/
   betaald : Nat := aanspraak

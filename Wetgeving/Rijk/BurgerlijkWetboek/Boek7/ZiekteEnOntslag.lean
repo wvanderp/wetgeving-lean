@@ -22,7 +22,7 @@ structure Ziektegeval where
   eigenWerkUitgesloten : Bool := false
   /-- In het bedrijf is geen andere passende arbeid. -/
   geenAnderWerkInBedrijf : Bool := false
-  /-- Het tijdvak waarin hij recht heeft op loon loopt nog (art. 7:629, WAO 71a lid 9 of WIA 25 lid 9). -/
+  /-- Het tijdvak waarin hij recht heeft op loon loopt nog (art. 7:629, WAO 71a lid 9 of WIA 25 lid 9); `Ziekteverzuim.ziektegeval` rekent het uit. -/
   loontijdvak : Bool := true
   /-- Hij heeft de AOW-leeftijd bereikt. -/
   aowLeeftijd : Bool := false
