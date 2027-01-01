@@ -1,4 +1,5 @@
 import Basis.Terugrekenen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidBedingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.OntslagBegrippen
 
 /-!
@@ -30,8 +31,10 @@ Bedragen in centen.
 14. *Voortgezet is dezelfde overeenkomst (7:667 lid 4 met 7:668 lid 4 en 5).* Wat "geacht [wordt] … te zijn voortgezet", is geen nieuw contract dat het vorige opvolgt. Was opzegging nodig omdat het op een vast contract volgde, dan blijft dat zo na elke voortzetting, en de opzegtermijn telt vanaf hetzelfde tijdstip (`Eindegeval.naVoortzetting`). Andere lezing: de voortzetting is een nieuwe overeenkomst en loopt na haar tijd vanzelf af.
    Voor het tellen van de contracten in art. 7:668a is elke voortzetting wel een volgende schakel (`art7_668a_en_7_668`); anders kon een werkgever een kort contract zonder einde laten doorlopen.
 15. *Een ander einde op de laatste dag (7:667 lid 1).* Eindigt de overeenkomst op de laatste dag onmiddellijk, zoals door ontslag op staande voet of ontbinding, dan eindigt zij niet van rechtswege. Wordt zij opgezegd of met wederzijds goedvinden beëindigd *tegen* de laatste dag, dan is de afgesproken tijd wel verstreken: er verandert niets, en de aanzegplicht blijft. `Arbeidscontract.beeindigd` maakt dat onderscheid.
+   Beslissend is of het einde van tevoren vaststond. Ontbindt de rechter in november met ingang van de laatste dag in december, dan duurt het contract gewoon de afgesproken tijd uit en geldt hetzelfde als bij een opzegging tegen die dag. Alleen wat op de laatste dag zelf wordt verklaard en meteen werkt, is een ander einde (`Dienstbeeindiging.van`). Andere lezing: een ontbinding is altijd een ander einde.
+   Is geen opzegging nodig, dan eindigt het contract op zijn laatste dag, ook als iemand tegen een latere dag opzegt. Is opzegging wel nodig, dan eindigt het door de opzegging, op de dag waartegen is opgezegd. Een einde dat al vaststond, schuift nooit op naar later.
    Andere lezing: wie al tegen de laatste dag heeft opgezegd, hoeft niet meer aan te zeggen, want de werknemer weet dan genoeg.
-16. *De voorwaarden na de tijd (7:668 lid 4).* Geldt lid 4 niet en heeft de werkgever schriftelijk voorwaarden aangezegd, dan gaat de werknemer op die voorwaarden door. Heeft hij niets aangezegd, dan zegt dit artikel er niets over, en beslist wat partijen afspraken.
+16. *De voorwaarden na de tijd (7:668 lid 4).* Heeft de werkgever aan lid 1 voldaan en werkt de werknemer zonder tegenspraak door, dan gelden de aangezegde voorwaarden. Protesteert hij, dan volgt uit een brief van de werkgever alleen nog niets. Ook bij een contract waarvoor lid 1 niet geldt, en als de gevolgen uitdrukkelijk zijn geregeld of is opgezegd, zegt dit artikel niets, en beslist wat partijen afspraken.
 
 **Invoer.** Wat volgens de wet of het gebruik over opzeggen geldt (7:667 lid 2 onder b). Het loon van 7:668 lid 3 en 6 volgt uit een algemene maatregel van bestuur die nog niet in Lean staat.
 -/
@@ -167,17 +170,30 @@ def Arbeidscontract.tijdVerstrekenOp (d : Arbeidscontract) : Option Dag := d.duu
 /-- Hoe partijen of de rechter een overeenkomst voor het einde van de tijd, of op de laatste dag, laten eindigen (lezing 15). -/
 @[artikel "7:667" 1]
 inductive Dienstbeeindiging where
-  /-- Opgezegd of met wederzijds goedvinden beëindigd tegen deze dag: de overeenkomst duurt tot en met die dag. -/
+  /-- Van tevoren bepaald: opgezegd, met wederzijds goedvinden beëindigd of ontbonden tegen deze dag. De overeenkomst duurt tot en met die dag. -/
   | tegen (dag : Dag)
-  /-- Met onmiddellijke ingang op deze dag, zoals ontslag op staande voet of ontbinding. -/
+  /-- Met onmiddellijke ingang op deze dag, zoals ontslag op staande voet. -/
   | onmiddellijk (dag : Dag)
   deriving DecidableEq, Repr
 
-/-- Art. 7:667 lid 1: het dienstverband na deze beëindiging. Een einde tegen de afgesproken laatste dag is geen ander einde dan het verstrijken van de tijd. -/
+/-- De dag waarop het einde ingaat. -/
 @[artikel "7:667" 1]
-def Arbeidscontract.beeindigd (d : Arbeidscontract) : Dienstbeeindiging → Arbeidscontract
-  | .tegen dag => if d.duur.laatste == some dag then d else { d with andersGeeindigd := some dag }
-  | .onmiddellijk dag => { d with andersGeeindigd := some dag }
+def Dienstbeeindiging.dag : Dienstbeeindiging → Dag
+  | .tegen d | .onmiddellijk d => d
+
+/-- Een einde dat op dag `verklaard` is verklaard of uitgesproken en op dag `gaatIn` ingaat (lezing 15). -/
+@[artikel "7:667" 1]
+def Dienstbeeindiging.van (verklaard gaatIn : Dag) : Dienstbeeindiging := if verklaard < gaatIn then .tegen gaatIn else .onmiddellijk gaatIn
+
+/-- Art. 7:667 lid 1: het contract na deze beëindiging. `opzeggingNodig`: voor het einde is opzegging nodig (`Eindegeval.opzeggingNodig`). Zo niet, dan eindigt het uiterlijk op de afgesproken laatste dag, en is een einde tegen die dag geen ander einde dan het verstrijken van de tijd. Een eerder einde blijft staan. -/
+@[artikel "7:667" 1, artikel "7:667" 2]
+def Arbeidscontract.beeindigd (d : Arbeidscontract) (b : Dienstbeeindiging) (opzeggingNodig : Bool := !d.bepaaldeTijd) : Arbeidscontract :=
+  let vanzelf := !opzeggingNodig && d.duur.laatste.any fun l => decide (l < b.dag) || b == .tegen l
+  if vanzelf || d.andersGeeindigd.any (· ≤ b.dag) then d else { d with andersGeeindigd := some b.dag }
+
+/-- Art. 7:667 lid 1, 2, 4 en 6: hetzelfde voor de overeenkomst met haar voorgeschiedenis, waaruit volgt of opzegging nodig is. -/
+@[artikel "7:667" 1, artikel "7:667" 2, artikel "7:667" 4, artikel "7:667" 6]
+def Eindegeval.beeindigd (g : Eindegeval) (b : Dienstbeeindiging) : Eindegeval := { g with dienst := g.dienst.beeindigd b g.opzeggingNodig }
 
 /-- Art. 7:667 lid 1: de laatste dag van de overeenkomst, als zij van rechtswege eindigt. `none`: zij eindigt niet van rechtswege, of de tijd is niet verstreken. -/
 @[artikel "7:667" 1]
@@ -275,6 +291,21 @@ theorem art7_668_lid2_uitzonderingen : let g (d : Dienstduur) (v : Opzegvereiste
     let eind := Datum.nr ⟨2026, 6, 30⟩; let dag := some (Datum.nr ⟨2026, 5, 31⟩)
     (g (.totEnMet eind) {}).aanzegplichtOp = dag ∧ (g (.totEnMet (eind - 1)) {}).aanzegplichtOp = none ∧ (g (.nietKalender true (some eind)) {}).aanzegplichtOp = none ∧
     (g (.nietKalender false (some eind)) {}).aanzegplichtOp = dag ∧ (g (.totEnMet eind) { schriftelijkBepaald := true }).aanzegplichtOp = none ∧ (g .onbepaald {}).aanzegplichtOp = none := by decide +kernel
+
+/-- Dezelfde duur, zoals art. 7:652 haar voor de proeftijd bekijkt. De dag waarop een project later blijkt af te lopen, is daar geen afgesproken uiterste dag. -/
+@[artikel "7:652" 3, artikel "7:652" 4, artikel "7:667" 1]
+def Dienstduur.alsContractduur : Dienstduur → Contractduur
+  | .onbepaald => .onbepaald
+  | .totEnMet l => .totDatum l
+  | .nietKalender .. => .zonderDatum none
+
+/-- Het contract zoals art. 7:652 ernaar kijkt, zonder eerdere overeenkomsten. -/
+@[artikel "7:652" 3, artikel "7:652" 4, artikel "7:652" 6]
+def Arbeidscontract.voorProeftijd (d : Arbeidscontract) : Proeftijdcontract := { van := d.ingang, aangegaan := d.aangegaan, duur := d.duur.alsContractduur, werkgever := d.werkgever }
+
+/-- **Een contract van precies zes maanden heeft van beide regels de nadelen voor de werkgever: hij moet aanzeggen en mag geen proeftijd afspreken.** Een dag korter hoeft hij niet aan te zeggen, een dag langer mag hij een maand proeftijd bedingen. Een vast contract kent geen aanzegging en twee maanden proeftijd. -/
+theorem art7_668_en_7_652 : let v (d : Dienstduur) := let c : Arbeidscontract := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := d }; (({ dienst := c } : Eindegeval).aanzegplichtOp.isSome, c.voorProeftijd.wettelijkMaximum); let eind := Datum.nr ⟨2026, 6, 30⟩
+    v (.totEnMet (eind - 1)) = (false, 0) ∧ v (.totEnMet eind) = (true, 0) ∧ v (.totEnMet (eind + 1)) = (true, 1) ∧ v .onbepaald = (false, 2) ∧ v (.nietKalender true none) = (false, 1) ∧ v (.nietKalender false (some eind)) = (true, 1) := by decide +kernel
 
 /-- Een bericht van de werkgever over het vervolg (art. 7:668 lid 1). -/
 @[artikel "7:668" 1]
@@ -409,6 +440,10 @@ theorem art7_667_lid1_tegenLaatsteDag : let d := voorbeeldJaarcontract.dienst; l
     (g (.tegen dec)).vanRechtswege = some dec ∧ (g (.tegen dec)).aanzegplichtOp = some nov ∧ (g (.tegen dec)).aanzegvergoeding [] 3000 = (3000, 1) ∧ (g (.onmiddellijk dec)).vanRechtswege = none ∧ (g (.onmiddellijk dec)).aanzegplichtOp = none ∧
     (g (.tegen nov)).vanRechtswege = none ∧ [Dienstbeeindiging.tegen dec, .onmiddellijk dec, .tegen nov, .onmiddellijk nov].map (fun b => (d.beeindigd b).laatsteDag) = [some dec, some dec, some nov, some nov] := by decide +kernel
 
+/-- **Ontbindt de rechter in november tegen 31 december, dan liep het contract gewoon af en moest de werkgever aanzeggen.** Ontbindt hij op 31 december zelf met onmiddellijke ingang, dan niet. -/
+theorem art7_667_lid1_vooraf : let dec := Datum.nr ⟨2026, 12, 31⟩; let p (verklaard : Dag) := (voorbeeldJaarcontract.beeindigd (.van verklaard dec)).aanzegplichtOp
+    p (dec - 40) = some (Datum.nr ⟨2026, 11, 30⟩) ∧ p (dec - 1) = some (Datum.nr ⟨2026, 11, 30⟩) ∧ p dec = none := by decide +kernel
+
 /-- **Van twee brieven die allebei te laat zijn, telt de eerste.** -/
 theorem art7_668_lid3_eersteBrief : let u := Datum.nr ⟨2026, 11, 30⟩; let brief (d : Dag) : Aanzegging := { op := d, voortzetten := some false }
     voorbeeldJaarcontract.aanzegvergoeding [brief (u + 20), brief (u + 10)] 3100 = (31000, 31) := by decide +kernel
@@ -481,10 +516,10 @@ def Eindegeval.voortzetting (g : Eindegeval) (berichten : List Aanzegging) (v : 
 def Eindegeval.naVoortzetting (g : Eindegeval) (berichten : List Aanzegging) (v : Verstrekentijd) : Option Eindegeval :=
   (g.voortzetting berichten v).map fun d => { g with dienst := d, oorsprong := some g.gesloten }
 
-/-- Art. 7:668 lid 4: welke voorwaarden gelden na de voortzetting, bijvoorbeeld het loon? `none`: de tijd is niet verstreken, partijen zijn niet doorgegaan, of lid 4 geldt niet en de werkgever heeft voor het einde geen voorwaarden aangezegd; dan zegt dit artikel er niets over (lezing 16). -/
+/-- Art. 7:668 lid 4: welke voorwaarden gelden na de voortzetting, bijvoorbeeld het loon? `none`: de tijd is niet verstreken, partijen zijn niet doorgegaan, of dit artikel zegt er niets over (lezing 16). De aangezegde voorwaarden gelden alleen als de werkgever moest aanzeggen, dat deed, en de werknemer zonder tegenspraak doorgaat. -/
 @[artikel "7:668" 4]
 def Eindegeval.geldendeVoorwaarden {α : Type} (g : Eindegeval) (berichten : List Aanzegging) (v : Verstrekentijd) (vroeger aangezegd : α) : Option α :=
-  if g.geachtVoortgezet berichten v then some vroeger else if v.voortgezet && g.dienst.tijdVerstrekenOp.any fun e => (eersteAanzegging berichten .voorwaarden e).isSome then some aangezegd else none
+  if g.geachtVoortgezet berichten v then some vroeger else if v.voortgezet && v.zonderTegenspraak && g.aanzegplichtOp.isSome then some aangezegd else none
 
 /-- **Laat de werkgever de werknemer gewoon doorwerken zonder iets te schrijven, dan zit hij een jaar vast aan de oude voorwaarden.** Hij kan dat voorkomen door voor het einde te schrijven dat hij doorgaat en hoe; alleen dat hij doorgaat, of alleen dat hij stopt, is niet genoeg. Te laat informeren kost geld (lid 3), maar geen verlenging. Tegenspraak helpt hier niet. -/
 theorem art7_668_lid4_onderA : let g := voorbeeldJaarcontract; let eind := Datum.nr ⟨2026, 12, 31⟩; let vol (d : Dag) : Aanzegging := { op := d, voortzetten := some true, voorwaarden := true }
@@ -497,14 +532,25 @@ theorem art7_668_lid4_onderA : let g := voorbeeldJaarcontract; let eind := Datum
 theorem art7_668_lid4_geenVoortzetting (l : List Aanzegging) (v : Verstrekentijd) (oud nieuw : Nat) : voorbeeldJaarcontract.geldendeVoorwaarden l { v with voortgezet := false } oud nieuw = none ∧
     ({ dienst := { voorbeeldJaarcontract.dienst with andersGeeindigd := some (Datum.nr ⟨2026, 10, 31⟩) } } : Eindegeval).geldendeVoorwaarden l v oud nieuw = none := by
   have h : ({ voorbeeldJaarcontract.dienst with andersGeeindigd := some (Datum.nr ⟨2026, 10, 31⟩) } : Arbeidscontract).tijdVerstrekenOp = none := by decide +kernel
+  have p : ({ dienst := { voorbeeldJaarcontract.dienst with andersGeeindigd := some (Datum.nr ⟨2026, 10, 31⟩) } } : Eindegeval).aanzegplichtOp = none := by decide +kernel
   constructor
   · cases ht : voorbeeldJaarcontract.dienst.tijdVerstrekenOp <;> simp [Eindegeval.geldendeVoorwaarden, Eindegeval.geachtVoortgezet, ht]
-  · simp [Eindegeval.geldendeVoorwaarden, Eindegeval.geachtVoortgezet, h]
+  · simp [Eindegeval.geldendeVoorwaarden, Eindegeval.geachtVoortgezet, h, p]
 
-/-- **Wat niet is aangezegd, geldt niet als aangezegd.** Loopt een contract van drie maanden onder protest door zonder brief van de werkgever, dan geeft dit artikel geen voorwaarden. Kwam er voor het einde wel een brief, dan gelden die uit de brief; mondeling of na het einde telt niet. -/
+/-- **Wie onder protest doorwerkt, zit niet vast aan de brief van zijn werkgever.** Niet bij een contract van drie maanden, en ook niet bij een jaarcontract. Zijn de gevolgen van doorwerken geregeld of is er opgezegd, dan zegt dit artikel ook niets over de voorwaarden. Zonder protest geldt bij het jaarcontract de brief, en bij het korte contract het oude loon. -/
 theorem art7_668_lid4_nietsAangezegd : let eind := Datum.nr ⟨2026, 3, 31⟩; let g : Eindegeval := { dienst := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet eind } }
     let w (l : List Aanzegging) := g.geldendeVoorwaarden l { zonderTegenspraak := false } 3000 3200; let brief (d : Dag) : Aanzegging := { op := d, voortzetten := some true, voorwaarden := true }
-    w [] = none ∧ w [brief eind] = some 3200 ∧ w [brief (eind + 1)] = none ∧ w [{ brief eind with schriftelijk := false }] = none ∧ w [{ brief eind with voorwaarden := false }] = none ∧ g.geldendeVoorwaarden [] {} 3000 3200 = some 3000 := by decide +kernel
+    let jaar := voorbeeldJaarcontract; let dec := Datum.nr ⟨2026, 12, 31⟩; let nodig := { jaar with vereiste := { schriftelijkBepaald := true } }
+    w [] = none ∧ w [brief eind] = none ∧ g.geldendeVoorwaarden [brief eind] {} 3000 3200 = some 3000 ∧ jaar.geldendeVoorwaarden [brief dec] {} 3000 3200 = some 3200 ∧ jaar.geldendeVoorwaarden [brief dec] { zonderTegenspraak := false } 3000 3200 = none ∧
+    jaar.geldendeVoorwaarden [brief (dec + 1)] { zonderTegenspraak := false } 3000 3200 = some 3000 ∧ nodig.geldendeVoorwaarden [brief dec] { gevolgenGeregeld := true } 3000 3200 = none ∧ nodig.geldendeVoorwaarden [brief dec] { tijdigOpgezegd := true } 3000 3200 = none ∧ nodig.geldendeVoorwaarden [brief dec] {} 3000 3200 = some 3000 := by decide +kernel
+
+/-- **Opzeggen tegen een latere dag maakt een tijdelijk contract niet langer, tenzij opzegging nodig is.** En wie al tegen 30 november is ontslagen, blijft niet langer in dienst door een tweede opzegging tegen 15 december; eerder weg kan nog wel. Is een contract met opzegvereiste opgezegd tegen de laatste dag, dan eindigt het door de opzegging en wordt het niet geacht te zijn voortgezet. -/
+theorem art7_667_lid1_laterOfEerder : let d (n t : Nat) := Datum.nr ⟨2026, n, t⟩; let g := voorbeeldJaarcontract; let nodig := { g with vereiste := { schriftelijkBepaald := true } }; let jan := Datum.nr ⟨2027, 1, 31⟩
+    let nov := g.beeindigd (.tegen (d 11 30)); let l (g : Eindegeval) := g.dienst.laatsteDag
+    l (g.beeindigd (.tegen jan)) = some (d 12 31) ∧ l (g.beeindigd (.onmiddellijk jan)) = some (d 12 31) ∧ (g.beeindigd (.tegen jan)).vanRechtswege = some (d 12 31) ∧ l (nodig.beeindigd (.tegen jan)) = some jan ∧
+    l nov = some (d 11 30) ∧ l (nov.beeindigd (.tegen (d 12 15))) = some (d 11 30) ∧ l (nov.beeindigd (.onmiddellijk (d 12 15))) = some (d 11 30) ∧ l (nov.beeindigd (.onmiddellijk (d 11 10))) = some (d 11 10) ∧
+    nodig.geachtVoortgezet [] {} = true ∧ (nodig.beeindigd (.tegen (d 12 31))).geachtVoortgezet [] {} = false ∧ l (nodig.beeindigd (.tegen (d 12 31))) = some (d 12 31) ∧
+    (({ ingang := 1 } : Arbeidscontract).beeindigd (.tegen jan)).laatsteDag = some jan := by decide +kernel
 
 /-- **Laat de werkgever een beschermd contract doorlopen, dan blijft het beschermd**, ook na een tweede keer: het loopt niet vanzelf af en de opzegtermijn telt nog steeds vanaf het vaste contract. Het eerdere stuk is geen tussencontract. Sluiten partijen daarna een nieuw contract, dan volgt dat het tijdelijke op en is de bescherming voorbij. -/
 theorem art7_667_lid4_voortzetting : let g := voorbeeldVastDanTijdelijk .wederzijdsGoedvinden ⟨2026, 2, 1⟩ 0 []; let door (g : Eindegeval) := (g.naVoortzetting [] {}).getD voorbeeldJaarcontract; let een := door g; let twee := door een

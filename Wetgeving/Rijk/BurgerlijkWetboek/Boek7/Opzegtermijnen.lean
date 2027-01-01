@@ -1,5 +1,6 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Agentuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidLoon
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidOproep
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Ketenregeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Ontslagtoestemming
 
@@ -24,7 +25,8 @@ loon over een deel van een maand in delen van een cent (`loonnoemer`).
    De stand op de dag van de opzegging beslist, en bij ontbinding die op de dag van de beslissing. Maakt de keten het contract pas daarna vast, terwijl de termijn al loopt, dan verandert dat de termijn en het einde niet. Andere lezing: dan telt alsnog het eerste contract van de keten.
 5. *Herstel (lid 10).* De hele duur van de eerdere overeenkomst telt mee, en ook de tijd ertussen. Spraken partijen zelf een nieuw contract af, dan geldt lid 10 niet.
 6. *Oproepkrachten (lid 5).* "Lid 1 is niet van toepassing" gaat over de opzegging door de werknemer, zoals de zin ervoor. De werkgever zegt ook dan op tegen het einde van de maand. Andere lezing: lid 1 geldt voor geen van beiden. Lid 8 laat alleen afwijken van de termijn van lid 4, dus niet van die van lid 5.
-   Een termijn in uren wordt naar boven afgerond op hele dagen.
+   "de omvang van de arbeid niet is vastgelegd" is wat art. 7:628a lid 9 onder a zegt: niet één aantal uren per maand, of per jaar met gelijk gespreid loon. Wie vaste uren heeft maar zonder werk geen loon krijgt (lid 9 onder b), heeft een oproepovereenkomst maar geen kortere opzegtermijn. Andere lezing: elke oproepovereenkomst valt eronder.
+   De termijn is die van `Werktijdafspraak.oproeptermijn`, maar nooit meer dan vier dagen: lid 4 van art. 7:628a laat alleen verkorten toe. Een beding van minder dan 24 uur werkt tot de werknemer het vernietigt. Een deel van een dag telt als een hele dag.
 7. *Verlengen (lid 7 en 8).* "schriftelijk" is elke schriftelijke afspraak, ook een cao. Een mondelinge verlenging is nietig (art. 3:39). De termijn van de werknemer wordt vergeleken met die van de werkgever zoals die op de dag van opzegging is, uit een afspraak of uit de wet. Andere lezing: die van de dag waarop de afspraak werd gemaakt.
 8. *Een ongeldige verlenging (lid 8).* De grens beschermt de werknemer: hij kan het beding vernietigen (art. 3:40 lid 2), en dan geldt voor hem weer een maand. Andere lezing: het beding blijft en de werkgever krijgt het dubbele, of de termijn wordt ingekort tot zes maanden.
 9. *Bij schriftelijke overeenkomst een andere dag (lid 1).* Een cao valt daar niet onder (zie `ArbeidAfwijken.lean`). Andere lezing: wel.
@@ -35,7 +37,7 @@ loon over een deel van een maand in delen van een cent (`loonnoemer`).
 12. *Matigen (lid 12).* De rechter kan verlagen, niet verhogen: was de vergoeding al lager dan de grens, dan blijft zij zoals zij is. "de opzegtermijn, bedoeld in lid 2" is ook bij een opzegging door de werknemer de termijn van de werkgever, en ook na de AOW-leeftijd die van lid 2.
 13. *Wanneer lid 11 niet geldt.* Niet bij een terechte opzegging om een dringende reden (art. 7:677 lid 1) en niet tijdens de proeftijd (art. 7:676 lid 1). Bij een contract dat niet tussentijds kan worden opgezegd, geldt art. 7:677 lid 4.
 
-**Invoer.** Of een cao of een regeling van een bestuursorgaan een oproepfunctie aanwees (art. 7:628a lid 11), en de verkorte oproeptermijn (lid 4): art. 7:628a staat nog niet in Lean. Het maandloon. Afspraken over de termijn in maanden; een cao met een termijn in weken past hier niet in. De dag waarop de werknemer de AOW-leeftijd bereikt.
+**Invoer.** Het maandloon. Afspraken over de termijn in maanden; een cao met een termijn in weken past hier niet in. De dag waarop de werknemer de AOW-leeftijd bereikt.
 In een faillissement geeft art. 40 van de Faillissementswet eigen regels; die staan hier niet.
 -/
 
@@ -244,28 +246,19 @@ theorem art7_672_lid9 : let m (bw : Afspraakbron) (w n : Nat) := Opzegafspraken.
 
 /-! ## Oproepkrachten (art. 7:672 lid 5) -/
 
-/-- Een arbeidsovereenkomst waarin "de omvang van de arbeid niet is vastgelegd". -/
-@[artikel "7:672" 5]
-structure Oproeptermijn where
-  /-- Art. 7:628a lid 4: een andere termijn in uren dan vier dagen, met de bron. -/
-  verkort : Option (Afspraakbron × Nat) := none
-  /-- Art. 7:628a lid 11: de functie is in een cao of regeling aangewezen. -/
-  aangewezenFunctie : Bool := false
-  deriving DecidableEq, Repr
+/-- Art. 7:672 lid 5: de opzegtermijn van de werknemer in hele dagen, als de omvang van de arbeid niet is vastgelegd; `none`: die is vastgelegd (art. 7:628a lid 9 onder a), en lid 5 geldt niet. De oproeptermijn van art. 7:628a lid 2 en 4, of altijd vier dagen voor een functie die volgens lid 11 is aangewezen. -/
+@[artikel "7:672" 5, artikel "7:628a" 2, artikel "7:628a" 4, artikel "7:628a" 11]
+def Werktijdafspraak.opzegdagen (w : Werktijdafspraak) : Option Nat :=
+  if w.uren.vast then none else if w.seizoen.any (·.uitgezonderd) then some 4 else some ((min (4 * 1440) w.oproeptermijn + 1439) / 1440)
 
-/-- Art. 7:672 lid 5: de opzegtermijn van de werknemer in uren. Vier dagen, of de kortere termijn van art. 7:628a lid 4: in een cao of regeling, en "niet korter … dan 24 uur". Voor een aangewezen functie altijd vier dagen. -/
-@[artikel "7:672" 5, artikel "7:628a" 4]
-def Oproeptermijn.uren (o : Oproeptermijn) : Nat := match o.verkort with
-  | some (b, n) => if !o.aangewezenFunctie && collectieveBronnen.contains b && decide (24 ≤ n) then min 96 n else 96
-  | none => 96
+/-- **Een oproepkracht kan met vier dagen weg, en met een cao soms al na een dag.** Een verkorting die niet mag, kan hij vernietigen, en een langere oproeptermijn bindt hem bij het opzeggen niet. Voor een aangewezen seizoensfunctie blijft het vier dagen, maar voor werk van tien maanden per jaar telt die aanwijzing niet. Wie vaste uren heeft, moet de gewone termijn aanhouden. -/
+theorem art7_672_lid5_termijn : let d (uren : Nat) (b : Afspraakbron) (s : Option Seizoensfunctie) := Werktijdafspraak.opzegdagen { termijnbeding := some (uren * 60, b), termijnVernietigd := true, seizoen := s }; let strand : Seizoensfunctie := { maandenPerJaar := 8 }
+    Werktijdafspraak.opzegdagen {} = some 4 ∧ d 24 .cao none = some 1 ∧ d 25 .bestuursorgaan none = some 2 ∧ d 23 .cao none = some 4 ∧ d 24 .schriftelijk none = some 4 ∧ d 240 .cao none = some 4 ∧ d 24 .cao (some strand) = some 4 ∧ d 24 .cao (some { strand with maandenPerJaar := 10 }) = some 1 ∧
+    Werktijdafspraak.opzegdagen { termijnbeding := some (24 * 60, .schriftelijk) } = some 1 ∧ Werktijdafspraak.opzegdagen { termijnbeding := some (24 * 60 + 1, .cao) } = some 2 ∧ Werktijdafspraak.opzegdagen { uren := .eenAantal (.dagen 7) false } = none ∧ Werktijdafspraak.opzegdagen { uren := .eenAantal (.maanden 12) false } = some 4 := by decide
 
-/-- Dezelfde termijn in hele dagen. -/
-@[artikel "7:672" 5]
-def Oproeptermijn.dagen (o : Oproeptermijn) : Nat := (o.uren + 23) / 24
-
-/-- **Een oproepkracht kan met vier dagen weg, en met een cao soms al na een dag.** Korter dan 24 uur kan niet, en in het contract zelf kan de termijn niet worden verkort. Voor een aangewezen seizoensfunctie blijft het vier dagen. -/
-theorem art7_672_lid5_termijn : let d (v : Option (Afspraakbron × Nat)) (a : Bool) := Oproeptermijn.dagen { verkort := v, aangewezenFunctie := a }
-    d none false = 4 ∧ d (some (.cao, 24)) false = 1 ∧ d (some (.bestuursorgaan, 25)) false = 2 ∧ d (some (.cao, 23)) false = 4 ∧ d (some (.schriftelijk, 24)) false = 4 ∧ d (some (.cao, 24)) true = 4 ∧ d (some (.cao, 240)) false = 4 ∧ d none true = 4 := by decide
+/-- **Wie vaste uren heeft maar geen loon krijgt als er geen werk is, heeft een oproepovereenkomst, maar geen opzegtermijn van vier dagen.** Art. 7:672 lid 5 noemt alleen de omvang die niet is vastgelegd. -/
+theorem art7_672_lid5_nietElkeOproep : let w : Werktijdafspraak := { uren := .eenAantal (.dagen 7) false, uitsluiting := some (.gewoon { contract := { van := Datum.nr ⟨2026, 1, 1⟩ } }) }
+    w.oproep (Datum.nr ⟨2026, 6, 30⟩) = true ∧ w.opzegdagen = none := by decide +kernel
 
 /-! ## Het einde bij regelmatige opzegging (art. 7:672 lid 1 tot en met 10) -/
 
@@ -286,8 +279,8 @@ structure Opzegtermijngeval where
   duur : Opzegduur
   /-- Lid 3: de dag waarop de werknemer de AOW-leeftijd bereikt of bereikte. -/
   aow : Option Dag := none
-  /-- Lid 5: de omvang van de arbeid is niet vastgelegd. -/
-  oproep : Option Oproeptermijn := none
+  /-- Lid 5: wat over de werktijd is afgesproken (art. 7:628a); `none`: vaste uren. -/
+  oproep : Option Werktijdafspraak := none
   afspraken : Opzegafspraken := {}
   /-- Lid 1: een andere dag dan het einde van de maand. -/
   dag : Option Opzegdagafspraak := none
@@ -301,14 +294,14 @@ structure Opzegtermijngeval where
 @[artikel "7:672" 2, artikel "7:672" 3]
 def Opzegtermijngeval.wettelijk (g : Opzegtermijngeval) : Nat := werkgeversopzegtermijn (g.duur.vanaf g.op) g.op g.aow
 
-/-- Art. 7:672 lid 5: zegt een werknemer op van wie de arbeidsomvang niet vastligt? -/
+/-- Art. 7:672 lid 5: zegt een werknemer op van wie de arbeidsomvang niet vastligt? Dan zijn termijn in dagen. -/
 @[artikel "7:672" 5]
-def Opzegtermijngeval.oproepkracht (g : Opzegtermijngeval) : Option Oproeptermijn := if g.door == .werknemer then g.oproep else none
+def Opzegtermijngeval.oproepkracht (g : Opzegtermijngeval) : Option Nat := if g.door == .werknemer then g.oproep.bind (·.opzegdagen) else none
 
 /-- Art. 7:672 lid 2 tot en met 5 en 7 tot en met 9: de laatste dag van de termijn, voor de aftrek van lid 6. -/
 @[artikel "7:672" 2, artikel "7:672" 3, artikel "7:672" 4, artikel "7:672" 5]
 def Opzegtermijngeval.termijnTot (g : Opzegtermijngeval) : Dag := match g.oproepkracht with
-  | some o => g.op + o.dagen
+  | some dagen => g.op + dagen
   | none => termijnEindeMaanden g.op (g.afspraken.maanden g.wettelijk g.door)
 
 /-- Art. 7:672 lid 6: hoeveel dagen gaan er van de termijn van de werkgever af? Alleen als de toestemming is verleend en de opzegging erop steunt. -/
@@ -340,7 +333,7 @@ theorem art7_672_regelmatigEinde : let e (p : Arbeidspartij) (op : Datum) := (vo
 /-- **Na de AOW-leeftijd kan de werkgever met een maand opzeggen, een andere opzegdag geldt ook voor hem, en een oproepkracht hoeft niet tot het einde van de maand te wachten.** Zegt de werkgever een oproepkracht op, dan gelden de gewone termijn en het einde van de maand. Een langere termijn op papier helpt de werkgever van een oproepkracht niet. -/
 theorem art7_672_lid1_lid3_lid5 : let g (p : Arbeidspartij) := voorbeeldOpzegging p ⟨2016, 1, 1⟩ ⟨2026, 1, 15⟩; let e (g : Opzegtermijngeval) := g.regelmatigEinde.map Kalender.datumVan
     e { g .werkgever with aow := some (Datum.nr ⟨2026, 1, 15⟩) } = some ⟨2026, 2, 28⟩ ∧ e { g .werkgever with aow := some (Datum.nr ⟨2026, 1, 16⟩) } = some ⟨2026, 4, 30⟩ ∧ e { g .werkgever with dag := some { soort := .dagVanMaand 15 } } = some ⟨2026, 4, 15⟩ ∧
-    e { g .werknemer with oproep := some {} } = some ⟨2026, 1, 19⟩ ∧ e { g .werkgever with oproep := some {} } = some ⟨2026, 4, 30⟩ ∧
+    e { g .werknemer with oproep := some {} } = some ⟨2026, 1, 19⟩ ∧ e { g .werknemer with oproep := some { uren := .eenAantal (.dagen 7) false } } = some ⟨2026, 2, 28⟩ ∧ e { g .werkgever with oproep := some {} } = some ⟨2026, 4, 30⟩ ∧
     e { g .werknemer with oproep := some {}, afspraken := { werkgever := some { maanden := 4 }, werknemer := some { maanden := 2 } } } = some ⟨2026, 1, 19⟩ ∧ e { g .werknemer with afspraken := { werkgever := some { maanden := 4 }, werknemer := some { maanden := 2 } } } = some ⟨2026, 3, 31⟩ := by decide +kernel
 
 /-- **De tijd die de procedure bij het UWV kostte, gaat van de termijn af, maar er blijft minstens een maand over.** Een termijn van een maand of korter wordt niet langer of korter. -/

@@ -1,3 +1,5 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidDeskundige
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidZiekteloon
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Opzegtermijnen
 
 /-!
@@ -16,14 +18,15 @@ Bedragen in centen.
 4. *De toestemming is geweigerd (7:671b lid 1 onder b).* Door wie erover ging, voor dezelfde grond, en voordat de rechter beslist. Een verzoek bij de verkeerde instantie telt niet.
 5. *Van overeenkomstige toepassing (7:671b lid 3).* Art. 7:671a lid 5 gaat over een overeenkomst voor onbepaalde tijd. Bij een contract voor bepaalde tijd hoeft de werkgever dus ook hier niet eerst van anderen afscheid te nemen. Andere lezing: wel.
 6. *De deskundige (7:671b lid 4 en 5).* Lid 4 geldt alleen bij grond c zelf en lid 5 alleen bij grond e zelf, niet bij een combinatie waarin c of e meetelt. Lid 5 geldt ook alleen als de werknemer een plicht uit art. 7:660a echt had en zonder deugdelijke grond niet nakwam. Of hij die plicht had, hangt af van de dag van de weigering: wie daarna de AOW-leeftijd bereikt, heeft haar toch geschonden. Bij het opzegverbod (art. 7:670a lid 1) telt de dag van de beslissing, omdat dat lid vraagt of hij nu weigert. "tenzij" in lid 5 hoort bij onderdeel b: zonder aanmaning of loonstop wordt het verzoek altijd afgewezen.
+   De verklaring moet gaan over de verhindering (lid 4) of over de nakoming van art. 7:660a (lid 5), en komen van een deskundige zoals art. 7:629a die aanwijst. Anders dan bij een looneis helpt het niet dat de werknemer niets betwist.
 7. *Bij regelmatige opzegging (7:671b lid 9 onder a).* Alsof de werkgever op de dag van de ontbindingsbeslissing opzegde. De volgorde van termijn, aftrek en einde van de maand is die van art. 7:672 lid 6 (`Opzegtermijnen.lean`).
    Andere lezing: de duur gaat af van "het tijdstip waarop de arbeidsovereenkomst bij regelmatige opzegging zou zijn geëindigd", dus van de dag na het schuiven naar het einde van de maand, en de uitkomst schuift niet opnieuw. Vier maanden vanaf 1 september 2026 geven 31 januari 2027; min 49 dagen is dat 13 december 2026. De regel hier geeft 30 november (`art7_671b_lid9_andereLezing`).
-8. *Het einde.* Er moet op de dag van de beslissing nog een overeenkomst zijn. De rechter kan de overeenkomst niet laten eindigen voor de dag van zijn beslissing, en een contract dat van rechtswege eindigt niet na zijn laatste dag. Is voor het einde opzegging nodig (art. 7:667 lid 2 en 4), dan loopt het contract na die dag door en kan de rechter ook een latere dag bepalen. Een geschat einde, zoals dat van een project, bindt hem niet; het dient alleen voor de loonvergoeding.
+8. *Het einde.* Er moet op de dag van de beslissing nog een overeenkomst zijn; anders is er niets te ontbinden. Staat haar einde al vast, bijvoorbeeld omdat zij is opgezegd tegen 30 september, dan kan de rechter haar niet langer laten duren. Is de dag van regelmatige opzegging later, dan is het bestaande einde de dag van lid 9 onder a. De rechter kan de overeenkomst niet laten eindigen voor de dag van zijn beslissing, en een contract dat van rechtswege eindigt niet na zijn laatste dag. Is voor het einde opzegging nodig (art. 7:667 lid 2 en 4), dan loopt het contract na die dag door en kan de rechter ook een latere dag bepalen. Een geschat einde, zoals dat van een project, bindt hem niet; het dient alleen voor de loonvergoeding.
 9. *"of" in 7:671b lid 10 en 7:671c lid 3.* De billijke vergoeding komt naast of in plaats van de loonvergoeding. De vergoeding aan de werkgever (onder c) sluit beide vergoedingen aan de werknemer uit. Andere lezing: de rechter kan alle onderdelen naast elkaar toepassen.
 10. *Zou zijn geëindigd.* Het loon loopt vanaf de dag na het einde door de ontbinding tot en met de afgesproken laatste dag. Is die dag geen kalenderdatum, dan schat de rechter haar. De afgesproken dag blijft de grens van de vergoeding, ook als opzegging nodig is: de tekst vraagt naar een einde van rechtswege dat er niet was.
 11. *De helft van de transitievergoeding (7:671b lid 8)* komt boven op de transitievergoeding en naast een billijke vergoeding.
 
-**Invoer.** De transitievergoeding volgens art. 7:673 lid 2. De verklaring van een deskundige: art. 7:629a staat nog niet in Lean, net als art. 7:629 lid 7 over de loonstop. Of er ernstig verwijtbaar is gehandeld. Welke functies de Minister aanwees (7:671c lid 4); naar die regeling is niet gezocht.
+**Invoer.** De transitievergoeding volgens art. 7:673 lid 2. Of de verklaring van een deskundige van de werkgever is te vergen. Of er ernstig verwijtbaar is gehandeld. Welke functies de Minister aanwees (7:671c lid 4); naar die regeling is niet gezocht.
 Dat de verzoeker zijn verzoek mag intrekken als hij de vergoeding hoort, staat in art. 7:686a lid 6.
 -/
 
@@ -66,13 +69,15 @@ def Ontbindingszaak.dienst (z : Ontbindingszaak) : Arbeidscontract := (z.opzeggi
 @[artikel "7:671b" 10, artikel "7:671c" 3]
 def Ontbindingszaak.contracteinde (z : Ontbindingszaak) : Option Dag := if z.dienst.bepaaldeTijd then z.dienst.duur.laatste.or z.geschatEinde else none
 
-/-- De laatste dag waarop de rechter de overeenkomst nog kan laten eindigen: daarna is zij al van rechtswege geëindigd (art. 7:667 lid 1). `none`: er is geen grens, want voor het einde is opzegging nodig (art. 7:667 lid 2, 4 en 6) of het einde is niet bekend. Een geschat einde is geen grens. -/
+/-- De laatste dag waarop de rechter de overeenkomst nog kan laten eindigen: daarna is zij al geëindigd, van rechtswege (art. 7:667 lid 1) of op een dag die al vaststond, zoals na een opzegging. `none`: er is geen grens, want zij is niet beëindigd en voor het einde is opzegging nodig (art. 7:667 lid 2, 4 en 6), of het einde is niet bekend. Een geschat einde is geen grens. Ook de rechter in hoger beroep is hieraan gebonden (art. 7:683 lid 5). -/
 @[artikel "7:671b" 10, artikel "7:671c" 2, artikel "7:671c" 3, artikel "7:667" 1]
-def Ontbindingszaak.uiterlijkEinde (z : Ontbindingszaak) : Option Dag := if (z.opzegging.duur.geval z.dagtekening).opzeggingNodig then none else z.dienst.duur.laatste
+def Ontbindingszaak.uiterlijkEinde (z : Ontbindingszaak) : Option Dag :=
+  let vanzelf := if (z.opzegging.duur.geval z.dagtekening).opzeggingNodig then none else z.dienst.duur.laatste
+  (vanzelf.toList ++ z.dienst.andersGeeindigd.toList).min?
 
 /-- Is er op de dag van de beslissing nog een overeenkomst om te ontbinden? Op haar laatste dag nog wel. -/
 @[artikel "7:671b" 1, artikel "7:671c" 1, artikel "7:667" 1]
-def Ontbindingszaak.looptNog (z : Ontbindingszaak) : Bool := z.dienst.andersGeeindigd.all (z.dagtekening ≤ ·) && z.uiterlijkEinde.all (z.dagtekening ≤ ·)
+def Ontbindingszaak.looptNog (z : Ontbindingszaak) : Bool := z.uiterlijkEinde.all (z.dagtekening ≤ ·)
 
 /-- Art. 7:671b lid 9 onder a: het tijdstip waarop de overeenkomst "bij regelmatige opzegging zou zijn geëindigd", min de duur van de procedure. Bij ernstig verwijtbaar handelen van de werkgever gaat er niets af. -/
 @[artikel "7:671b" 9]
@@ -119,28 +124,21 @@ inductive Ontbindingsweg where
   | nietTussentijds
   deriving DecidableEq, Repr
 
-/-- Wie de verklaring van een deskundige gaf (art. 7:629a lid 1 en 7). -/
-@[artikel "7:671b" 4, artikel "7:671b" 5]
-inductive Ziektedeskundige where
-  /-- Benoemd door het UWV. -/
-  | uwv
-  /-- Aangewezen zoals een cao of regeling bepaalt. -/
-  | volgensCao
-  /-- Een ander, zoals de eigen bedrijfsarts. -/
-  | ander
-  deriving DecidableEq, Repr
-
 /-- Of de werkgever over een verklaring van een deskundige beschikt. -/
 @[artikel "7:671b" 4, artikel "7:671b" 5]
 structure Deskundigenstuk where
-  van : Option Ziektedeskundige := none
+  /-- Wie de deskundige aanwees, en de punten waarover de verklaring gaat. -/
+  verklaring : Option (Deskundigenbenoeming × List Verklaringspunt) := none
+  /-- Art. 7:629a lid 7: waarin is bepaald dat een ander dan het UWV de deskundige aanwijst. -/
+  anderIn : Option Afspraakbron := none
   /-- Het overleggen ervan kan "in redelijkheid niet van de werkgever … worden gevergd" (oordeel). -/
   nietTeVergen : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:671b lid 4 en lid 5 onder b: staat het ontbreken van een verklaring niet in de weg? -/
-@[artikel "7:671b" 4, artikel "7:671b" 5]
-def Deskundigenstuk.voldoende (s : Deskundigenstuk) : Bool := s.van == some .uwv || s.van == some .volgensCao || s.nietTeVergen
+/-- Art. 7:671b lid 4 en lid 5 onder b: staat het ontbreken van een verklaring over dit punt niet in de weg? Dezelfde eisen aan de deskundige als bij een looneis waarin het punt wordt betwist (art. 7:629a lid 1, 2 en 7). -/
+@[artikel "7:671b" 4, artikel "7:671b" 5, artikel "7:629a" 1, artikel "7:629a" 2, artikel "7:629a" 7]
+def Deskundigenstuk.voldoende (s : Deskundigenstuk) (punt : Verklaringspunt) : Bool :=
+  !({ verklaring := s.verklaring, betwist := [punt], anderIn := s.anderIn, nietTeVergen := s.nietTeVergen } : Werknemerseis).afwijzen [punt]
 
 /-- Een verzoek van de werkgever om ontbinding. -/
 @[artikel "7:671b" 1, artikel "7:671b" 2, artikel "7:671b" 3, artikel "7:671b" 4, artikel "7:671b" 5, artikel "7:671b" 6, artikel "7:671b" 7, artikel "7:671b" 8]
@@ -199,7 +197,7 @@ def Werkgeversontbinding.opzijgezet (v : Werkgeversontbinding) (x : Opzegverbod)
 
 /-- Art. 7:671b lid 4: staat het ontbreken van een verklaring bij grond c niet in de weg? -/
 @[artikel "7:671b" 4]
-def art7_671b_lid4_voldaan (grond : RedelijkeOntslaggrond) (d : Deskundigenstuk) : Bool := grond != .c || d.voldoende
+def art7_671b_lid4_voldaan (grond : RedelijkeOntslaggrond) (d : Deskundigenstuk) : Bool := grond != .c || d.voldoende .verhindering
 
 /-- Art. 7:671b lid 5, aanhef: kwam de werknemer "zonder deugdelijke grond" een verplichting uit art. 7:660a niet na? -/
 @[artikel "7:671b" 5, artikel "7:660a" 1]
@@ -208,12 +206,22 @@ def Herstelweigering.schendt660a (w : Herstelweigering) : Bool := art7_660a_verp
 /-- Art. 7:671b lid 5: heeft de werkgever bij grond e de zieke werknemer die zonder goede reden niet meewerkt, eerst schriftelijk gemaand of zijn loon gestaakt, én beschikt hij over een verklaring? Is geen plicht uit art. 7:660a geschonden, dan geldt dit lid niet. -/
 @[artikel "7:671b" 5]
 def art7_671b_lid5_voldaan (grond : RedelijkeOntslaggrond) (w : Option Herstelweigering) (d : Deskundigenstuk) : Bool :=
-  grond != .e || w.all fun w => !w.schendt660a || (w.schriftelijkGemaand || (w.loonGestaakt && w.loonstopGemeld)) && d.voldoende
+  grond != .e || w.all fun w => !w.schendt660a || (w.schriftelijkGemaand || (w.loonGestaakt && w.loonstopGemeld)) && d.voldoende .nakomingWerknemer
 
-/-- **Art. 7:671b lid 1 tot en met 7**: kan de kantonrechter het verzoek inwilligen? -/
+/-- Art. 7:629 lid 3: gaat deze grond om het loon te stoppen over een plicht uit art. 7:660a? Passende arbeid, voorschriften en het plan van aanpak (onder c, d en e). -/
+@[artikel "7:629" 3, artikel "7:660a" 1, artikel "7:671b" 5]
+def Loonverliesgrond.om660a : Loonverliesgrond → Bool
+  | .passendeArbeid .. | .voorschriften .. | .planVanAanpak _ => true
+  | _ => false
+
+/-- De weigering, met wat de werkgever met het loon deed: gestaakt "om die reden", en met of zonder de kennisgeving van art. 7:629 lid 7. -/
+@[artikel "7:671b" 5, artikel "7:670a" 1, artikel "7:629" 7]
+def Herstelweigering.metLoonstop (w : Herstelweigering) (l : Loonverlies) : Herstelweigering := { w with loonGestaakt := l.grond.om660a, loonstopGemeld := l.onverwijldGemeld }
+
+/-- **Art. 7:671b lid 1 tot en met 7**: kan de kantonrechter het verzoek inwilligen? Alleen als er op de dag van de beslissing nog een overeenkomst is. -/
 @[artikel "7:671b" 1, artikel "7:671b" 2, artikel "7:671b" 3, artikel "7:671b" 4, artikel "7:671b" 5, artikel "7:671b" 6]
 def Werkgeversontbinding.inwilligbaar (v : Werkgeversontbinding) : Bool :=
-  !v.wegen.isEmpty && { v.grondgeval with ziekte := v.feiten.ziekte }.opzegbaar v.zaak.dagtekening && v.verboden.all v.opzijgezet &&
+  v.zaak.looptNog && !v.wegen.isEmpty && { v.grondgeval with ziekte := v.feiten.ziekte }.opzegbaar v.zaak.dagtekening && v.verboden.all v.opzijgezet &&
     art7_671a_lid5_voldaan v.grond (!v.zaak.dienst.bepaaldeTijd) v.bezetters && art7_671b_lid4_voldaan v.grond v.deskundige && art7_671b_lid5_voldaan v.grond (v.weigering.map fun (w, dag) => w.opDag v.feiten.ziekte dag) v.deskundige
 
 /-- Een zaak over een contract, met een verzoek van 15 juli 2026 en een beslissing van 1 september, bij een loon van € 3.000. -/
@@ -277,10 +285,11 @@ theorem art7_671b_lid3 : let met (v : Werkgeversontbinding) (weg : Bool) := { v 
     let reorganisatie := voorbeeldVerzoek.grondgeval.omstandigheden
     met (voorbeeldOntbinding reorganisatie) false = false ∧ met (voorbeeldOntbinding reorganisatie) true = true ∧ met (voorbeeldOntbinding reorganisatie (voorbeeldTijdelijkContract [])) false = true ∧ met (voorbeeldOntbinding (.verstoord true true)) false = true := by decide +kernel
 
-/-- **Wie een werknemer om steeds terugkerende ziekte wil ontslaan, heeft een verklaring van een deskundige nodig.** Die komt van het UWV of van iemand die de cao aanwijst, niet van de eigen bedrijfsarts. Alleen als het niet van de werkgever is te vergen, kan het zonder. -/
+/-- **Wie een werknemer om steeds terugkerende ziekte wil ontslaan, heeft een verklaring van een deskundige nodig.** Die komt van het UWV, of als een cao een ander aanwijst van diens deskundige, en niet van de eigen bedrijfsarts. Zij moet gaan over de vraag of hij kan werken. Alleen als het niet van de werkgever is te vergen, kan het zonder. -/
 theorem art7_671b_lid4 (grond : RedelijkeOntslaggrond) (h : grond ≠ .c) : let v (d : Deskundigenstuk) := { voorbeeldOntbinding (.regelmatigZiek true true false ⟨26, 26⟩) with deskundige := d }.inwilligbaar
-    v {} = false ∧ v { van := some .uwv } = true ∧ v { van := some .volgensCao } = true ∧ v { van := some .ander } = false ∧ v { nietTeVergen := true } = true ∧ art7_671b_lid4_voldaan grond {} = true := by
-  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
+    let s (door : Deskundigenbenoeming) (bron : Option Afspraakbron) := v { verklaring := some (door, [.verhindering]), anderIn := bron }
+    v {} = false ∧ (s .uwv none = true ∧ s .genoemdeAnder (some .cao) = true ∧ s .uwv (some .cao) = false ∧ s .genoemdeAnder (some .schriftelijk) = false ∧ s .overig none = false ∧ v { verklaring := some (.uwv, [.nakomingWerknemer]) } = false) ∧ v { nietTeVergen := true } = true ∧ art7_671b_lid4_voldaan grond {} = true := by
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
   simp [art7_671b_lid4_voldaan, h]
 
 /-- Een zieke werknemer die passend werk weigert. -/
@@ -288,8 +297,8 @@ def voorbeeldWeigeraar : Herstelweigering := { geval := { ziekVoorEigenWerk := t
 
 /-- **Werkt een zieke werknemer niet mee, dan moet de werkgever hem eerst schriftelijk manen of zijn loon stoppen, en een verklaring hebben.** Dat hij de verklaring niet hoeft te halen, maakt de aanmaning niet overbodig. Een loonstop die niet is gemeld, telt niet. Bij ander verwijtbaar gedrag geldt dit niet. -/
 theorem art7_671b_lid5 : let v (w : Option Herstelweigering) (d : Deskundigenstuk) := { voorbeeldOntbinding (.verwijtbaar true true) with weigering := w.map (·, Datum.nr ⟨2026, 6, 1⟩), deskundige := d, feiten := { ziekte := voorbeeldZiek ⟨2026, 1, 1⟩ } }.inwilligbaar
-    let w := voorbeeldWeigeraar; let uwv : Deskundigenstuk := { van := some .uwv }; let vrij : Deskundigenstuk := { nietTeVergen := true }
-    v (some w) uwv = false ∧ v (some w) vrij = false ∧ v (some { w with schriftelijkGemaand := true }) uwv = true ∧ v (some { w with schriftelijkGemaand := true }) vrij = true ∧ v (some { w with schriftelijkGemaand := true }) {} = false ∧
+    let w := voorbeeldWeigeraar; let uwv : Deskundigenstuk := { verklaring := some (.uwv, [.nakomingWerknemer]) }; let vrij : Deskundigenstuk := { nietTeVergen := true }
+    v (some w) uwv = false ∧ v (some w) vrij = false ∧ v (some { w with schriftelijkGemaand := true }) uwv = true ∧ v (some { w with schriftelijkGemaand := true }) vrij = true ∧ v (some { w with schriftelijkGemaand := true }) {} = false ∧ v (some { w with schriftelijkGemaand := true }) { verklaring := some (.uwv, [.verhindering]) } = false ∧
     v (some { w with loonGestaakt := true }) uwv = true ∧ v (some { w with loonGestaakt := true, loonstopGemeld := false }) uwv = false ∧ v none {} = true ∧ art7_671b_lid5_voldaan .g (some w) {} = true := by decide +kernel
 
 /-- **Wie een goede reden had om te weigeren of de plicht niet had, valt buiten lid 5.** De werkgever hoeft dan niet te manen en geen verklaring te halen; of er nog verwijtbaar gedrag is, oordeelt de rechter. Zo hoeft iemand met de AOW-leeftijd niet mee te werken aan een plan van aanpak. De dag van de weigering beslist: weigerde hij op 15 augustus 2026 en bereikte hij die leeftijd op 1 september, dan had hij de plicht nog, ook als de rechter pas daarna beslist. -/
@@ -297,7 +306,16 @@ theorem art7_671b_lid5_alleen660a : let w := voorbeeldWeigeraar; let plan := { w
     let aug := Datum.nr ⟨2026, 8, 15⟩; let v (w : Herstelweigering) (aow : Option Dag) := { voorbeeldOntbinding (.verwijtbaar true true) with weigering := some (w, aug), feiten := { ziekte := { voorbeeldZiek ⟨2026, 8, 1⟩ with aow := aow } } }
     art7_671b_lid5_voldaan .e (some w) {} = false ∧ art7_671b_lid5_voldaan .e (some { w with deugdelijkeGrond := true }) {} = true ∧ art7_671b_lid5_voldaan .e (some { w with vraag := .arbeid false false true }) {} = true ∧
     (v plan none).inwilligbaar = false ∧ (v plan (some (Datum.nr ⟨2026, 9, 1⟩))).inwilligbaar = false ∧ (v plan (some (aug + 1))).inwilligbaar = false ∧ (v plan (some aug)).inwilligbaar = true ∧
-    { v { plan with schriftelijkGemaand := true } (some (Datum.nr ⟨2026, 9, 1⟩)) with deskundige := { van := some .uwv } }.inwilligbaar = true := by decide +kernel
+    { v { plan with schriftelijkGemaand := true } (some (Datum.nr ⟨2026, 9, 1⟩)) with deskundige := { verklaring := some (.uwv, [.nakomingWerknemer]) } }.inwilligbaar = true := by decide +kernel
+
+/-- **Wie het loon volgens art. 7:629 lid 3 mocht stoppen omdat de werknemer niet meewerkte, hoeft hem niet ook nog te manen.** De kennisgeving van lid 7 van dat artikel is dan al gedaan. Meldde hij de loonstop niet, of stopte hij het loon om een te late uitkeringsaanvraag, dan telt de loonstop hier niet. -/
+theorem art7_671b_lid5_en_7_629 (w : Herstelweigering) (l : Loonverlies) (geenPlan : Bool) (op : Dag) (d : Deskundigenstuk) (hl : l.treft geenPlan op = true) (hg : l.grond.om660a = true) (hd : d.voldoende .nakomingWerknemer = true) :
+    art7_671b_lid5_voldaan .e (some (w.metLoonstop l)) d = true ∧
+    (let v (l : Loonverlies) := art7_671b_lid5_voldaan .e (some (voorbeeldWeigeraar.metLoonstop l)) { nietTeVergen := true }; let grond := Loonverliesgrond.passendeArbeid true true false true false
+      v { grond := grond } = true ∧ v { grond := grond, onverwijldGemeld := false } = false ∧ v { grond := .lateAanvraag false } = false ∧ v { grond := .voorschriften true true false } = true ∧ v { grond := .planVanAanpak false } = true ∧ v { grond := .genezing true } = false) := by
+  refine ⟨?_, by decide⟩
+  simp only [Loonverlies.treft, Bool.and_eq_true] at hl
+  simp [art7_671b_lid5_voldaan, Herstelweigering.metLoonstop, hg, hd, hl.1.1.1.1]
 
 /-- **Weigert een zieke werknemer mee te werken, dan vervalt zijn bescherming ook als het ontslag om iets anders gaat.** De werkgever moet hem wel schriftelijk hebben gemaand. Steunt het verzoek op een andere weigering die niet genoeg is, dan telt die uit de feiten nog steeds. -/
 theorem art7_671b_lid2_weigeringInFeiten : let gemaand := { voorbeeldWeigeraar with schriftelijkGemaand := true }
@@ -317,10 +335,10 @@ theorem art7_671b_lid5_en_7_670a (w : Herstelweigering) (d : Deskundigenstuk) (h
 @[artikel "7:671b" 8]
 def art7_671b_lid8_mogelijk (grond : RedelijkeOntslaggrond) (transitievergoeding bedrag : Nat) : Bool := bedrag == 0 || (grond == .i && decide (2 * bedrag ≤ transitievergoeding))
 
-/-- Art. 7:671b lid 9 onder a en b en lid 10, aanhef: kan de overeenkomst op deze dag eindigen? Zij moet op de dag van de beslissing nog lopen. Is zij tussentijds opzegbaar, dan ligt de dag vast; eerder kan alleen bij ernstig verwijtbaar handelen van de werknemer. -/
+/-- Art. 7:671b lid 9 onder a en b en lid 10, aanhef: kan de overeenkomst op deze dag eindigen? Zij moet op de dag van de beslissing nog lopen. Is zij tussentijds opzegbaar, dan ligt de dag vast: die van regelmatige opzegging, of een eerder einde dat al vaststond. Nog eerder kan alleen bij ernstig verwijtbaar handelen van de werknemer. -/
 @[artikel "7:671b" 9, artikel "7:671b" 10]
 def Ontbindingszaak.eindeOpVerzoekWerkgever (z : Ontbindingszaak) (eindigt : Dag) : Bool :=
-  if z.dienst.tussentijdsOpzegbaar then z.looptNog && z.regelmatigEinde.any fun e => eindigt == e || (z.verwijtWerknemer && decide (z.dagtekening ≤ eindigt) && decide (eindigt < e))
+  if z.dienst.tussentijdsOpzegbaar then z.looptNog && ((z.regelmatigEinde.toList ++ z.uiterlijkEinde.toList).min?).any fun e => eindigt == e || (z.verwijtWerknemer && decide (z.dagtekening ≤ eindigt) && decide (eindigt < e))
   else z.eindeMogelijk eindigt
 
 /-- **Art. 7:671b**: kan de rechter op verzoek van de werkgever deze uitspraak doen? -/
@@ -339,6 +357,16 @@ theorem art7_671b_looptNog : let aug := Datum.nr ⟨2026, 8, 31⟩; let c (tot :
     (voorbeeldZaak { voorbeeldVast with andersGeeindigd := some aug }).looptNog = false ∧ (voorbeeldZaak { voorbeeldVast with andersGeeindigd := some (aug + 1) }).looptNog = true ∧ wg (voorbeeldZaak { voorbeeldVast with andersGeeindigd := some aug }) (Datum.nr ⟨2026, 11, 30⟩) = false ∧
     (voorbeeldZaak { voorbeeldVast with andersGeeindigd := some aug }).eindeMogelijk (aug + 1) = false ∧
     ({ nodig with opzegging := { nodig.opzegging with duur := { einde := { dienst := c aug [], vereiste := { schriftelijkBepaald := true } } } } } : Ontbindingszaak).looptNog = true := by decide +kernel
+
+/-- **Is een werknemer al ontslagen tegen 30 september, dan kan de rechter hem niet tot december in dienst houden.** Dat geldt voor beide verzoeken en voor vaste en tijdelijke contracten. Eerder dan 30 september kan de rechter wel kiezen als de werknemer het vraagt, als het contract niet tussentijds opzegbaar is, of als de werknemer zich ernstig misdroeg. -/
+theorem art7_671b_en_7_671c_alOpgezegd : let sep := Datum.nr ⟨2026, 9, 30⟩; let z (d : Arbeidscontract) := voorbeeldZaak (d.beeindigd (.tegen sep)); let vast := z voorbeeldVast; let tijdelijk := z (voorbeeldTijdelijkContract []); let dec := Datum.nr ⟨2026, 12, 31⟩
+    vast.uiterlijkEinde = some sep ∧ tijdelijk.uiterlijkEinde = some sep ∧ (vast.eindeMogelijk sep = true ∧ vast.eindeMogelijk (sep + 1) = false ∧ vast.eindeMogelijk (sep - 1) = true) ∧ (tijdelijk.eindeMogelijk sep = true ∧ tijdelijk.eindeMogelijk dec = false) ∧
+    (vast.eindeOpVerzoekWerkgever sep = true ∧ vast.eindeOpVerzoekWerkgever (Datum.nr ⟨2026, 11, 30⟩) = false ∧ vast.eindeOpVerzoekWerkgever (sep - 1) = false ∧ ({ vast with verwijtWerknemer := true } : Ontbindingszaak).eindeOpVerzoekWerkgever (sep - 1) = true) ∧
+    tijdelijk.eindeOpVerzoekWerkgever (sep - 1) = true ∧ tijdelijk.eindeOpVerzoekWerkgever dec = false ∧ (voorbeeldZaak (voorbeeldVast.beeindigd (.tegen dec))).eindeOpVerzoekWerkgever (Datum.nr ⟨2026, 11, 30⟩) = true := by decide +kernel
+
+/-- **Een verzoek over een contract dat al voorbij is, kan de rechter niet inwilligen**, hoe goed de grond ook is. Loopt het op de dag van de beslissing af, dan kan het nog. -/
+theorem art7_671b_lid1_afgelopen : let aug := Datum.nr ⟨2026, 8, 31⟩; let v (tot : Dag) := (voorbeeldOntbinding (.verstoord true true) { ingang := Datum.nr ⟨2025, 1, 1⟩, duur := .totEnMet tot }).inwilligbaar; let op (tegen : Dag) := (voorbeeldOntbinding (.verstoord true true) (voorbeeldVast.beeindigd (.tegen tegen))).inwilligbaar
+    v aug = false ∧ v (aug + 1) = true ∧ op aug = false ∧ op (aug + 1) = true := by decide +kernel
 
 /-- **Passen verschillende halve gronden samen, dan kan de werknemer tot anderhalf keer de transitievergoeding krijgen.** Bij elke andere grond is er geen extra. -/
 theorem art7_671b_lid8 (grond : RedelijkeOntslaggrond) (h : grond ≠ .i) (b : Nat) : art7_671b_lid8_mogelijk .i 1001 500 = true ∧ art7_671b_lid8_mogelijk .i 1000 500 = true ∧ art7_671b_lid8_mogelijk .i 1000 501 = false ∧
