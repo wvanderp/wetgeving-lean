@@ -23,7 +23,7 @@ Art. 7:627 is vervallen. Bedragen in centen.
 9. *Verrekening (7:625 lid 1).* De wet verwijst naar art. 628, bedoeld is art. 632 (`art7_625_verrekening`).
 
 10. *Andere termijnen (7:624 lid 1).* "Met inachtneming van artikel 623": ook een kortere termijn dan bij vergelijkbare arbeid mag, in elke vorm, als zij niet korter is dan een week. Langer mag alleen zoals 7:623 lid 2 zegt, dus schriftelijk.
-11. *Elektronische opgave zonder plicht (7:626 lid 3 en 4).* Die eisen gelden voor elke elektronische opgave, ook als er niets was gewijzigd. Andere lezing: alleen voor de opgave die lid 1 verplicht.
+11. *Elektronische opgave zonder plicht (7:626 lid 3 en 4).* Die eisen gelden voor elke elektronische opgave, ook als er niets was gewijzigd. Andere lezing: alleen voor de opgave die lid 1 verplicht. Wat lid 2 wil zien, geldt wel alleen voor de verplichte opgave: "de opgave vermeldt voorts" vult lid 1 aan.
 
 **Invoer.** Of de late betaling aan de werkgever is toe te rekenen, wat billijk is, en wat mag worden verrekend (art. 7:632) of aan derden toekomt (art. 7:633). Of er een oproepovereenkomst is, zegt art. 7:628a lid 9 en 10; dat artikel staat nog niet in Lean.
 -/
@@ -148,10 +148,11 @@ theorem art7_624_lid1_korter : let april : Loontijdvak := ⟨Datum.nr ⟨2026, 4
 
 /-- Art. 7:624 lid 4: de dag waarop loon dat van de administratie afhangt, uiterlijk moet worden voldaan: zodra het te bepalen is (`teBepalenOp`), en "ten minste eenmaal per jaar" na de vorige voldoening. `none`: het is geen loon van deze soort. -/
 @[artikel "7:624" 4]
-def art7_624_lid4_uiterlijk (l : Gegevensloon) (teBepalenOp : Option Dag) (vorige : Dag) : Option Dag := if l.valtEronder then some (teBepalenOp.elim (jarenLater vorige 1) (min (jarenLater vorige 1))) else none
+def art7_624_lid4_uiterlijk (l : Gegevensloon) (teBepalenOp : Option Dag) (vorige : Dag) : Option Dag := if l.valtEronder then some (teBepalenOp.elim (termijnEinde vorige 1) (min (termijnEinde vorige 1))) else none
 
 /-- **Een winstdeling wacht op de jaarcijfers, maar nooit langer dan een jaar.** Staan de cijfers er in maart, dan moet in maart worden betaald. -/
-theorem art7_624_lid4_jaar : let u (b : Option Datum) := (art7_624_lid4_uiterlijk {} (b.map Datum.nr) (Datum.nr ⟨2026, 5, 1⟩)).map Kalender.datumVan
+theorem art7_624_lid4_jaar : let na (vorige : Datum) (b : Option Datum) := (art7_624_lid4_uiterlijk {} (b.map Datum.nr) vorige.nr).map Kalender.datumVan; let u := na ⟨2026, 5, 1⟩
+    na ⟨2027, 2, 28⟩ none = some ⟨2028, 2, 29⟩ ∧ na ⟨2028, 2, 29⟩ none = some ⟨2029, 2, 28⟩ ∧
     u (some ⟨2027, 3, 10⟩) = some ⟨2027, 3, 10⟩ ∧ u (some ⟨2027, 5, 2⟩) = some ⟨2027, 5, 1⟩ ∧ u none = some ⟨2027, 5, 1⟩ ∧ art7_624_lid4_uiterlijk { uitAdministratie := false } (some 5) 1 = none := by decide +kernel
 
 /-- Art. 7:624 lid 4 en 5: hoe staat een beding ervoor dat loon dat van de administratie afhangt, op dag `afgesproken` laat betalen? Later dan lid 4 toelaat is een afwijking; eerder betalen is dat niet. -/

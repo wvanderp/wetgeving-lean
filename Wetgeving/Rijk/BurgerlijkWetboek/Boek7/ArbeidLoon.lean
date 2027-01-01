@@ -313,7 +313,7 @@ theorem art7_622_meerderheid : art7_622_keuze false "Breda" ["Breda", "Breda", "
     art7_622_keuze true "Breda" ["Breda"] = [] := by decide
 
 /-- De plaats van betaling volgens Boek 6, met art. 7:622. De wet wijst zo zelf de plaatsen aan waar moet worden betaald (art. 6:115), en dan geldt de plaats van art. 6:116 niet, ook niet als de werknemer haar aanwees. De werkgever kiest: hij kan op elke plaats van `keuze` betalen. Wat al anders was overeengekomen
-(`andersBepaald`, `ookToegestaan`), blijft staan. `waar`: waar elke plaats ligt. Bij girale betaling is `keuze` leeg en verandert er niets. -/
+(`andersBepaald`, `ookToegestaan`), blijft staan; volgens art. 6:115 kan een andere plaats ook uit de wet of een gewoonte volgen. `waar`: waar elke plaats ligt. Bij girale betaling is `keuze` leeg en verandert er niets. -/
 @[artikel "7:622", artikel "6:115"]
 def art7_622_geldschuldplaats (b : Geldschuldplaats) (keuze : List Loonplaats) (waar : Loonplaats → Betaalplek) : Geldschuldplaats :=
   if b.andersBepaald.isSome then b else { b with andersBepaald := keuze.head?.map waar, ookToegestaan := b.ookToegestaan ++ keuze.map waar }

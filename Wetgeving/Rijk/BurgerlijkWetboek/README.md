@@ -2547,6 +2547,7 @@ Breekproef: 78 veranderingen, 76 gevangen. De overige 2 veranderen de betekenis 
 | Afdeling | Artikelen | Bestand in `Boek7/` |
 |---|---|---|
 | 1 Algemeen | 7:610–7:614 | `Overeenkomsten.lean` (7:610 lid 1), `ArbeidAlgemeen.lean`; 7:612 lid 1 deels in `Boek3/Handelingsbekwaamheid.lean` |
+| 2 Loon | 7:616–7:626 | `ArbeidKetenloon.lean` (7:616a–7:616f), `ArbeidLoon.lean` (7:616, 7:617–7:622), `ArbeidLoonbetaling.lean` (7:623–7:626) |
 
 Vervallen zijn 7:613a tot en met 7:613c, 7:615, 7:627, 7:629b, 7:644 en 7:647. De gekozen lezingen staan in de kop van elk bestand.
 
@@ -2558,6 +2559,7 @@ Vervallen zijn 7:613a tot en met 7:613c, 7:615, 7:627, 7:629b, 7:644 en 7:647. D
 - `Benadelingsverbod`: de werkgever mag wie voor een recht opkomt niet benadelen; elk artikel vult zijn eigen leden en woorden in.
 - `Huishoudwerk.valtOnderUitzondering`: huishoudelijk werk op minder dan vier dagen per week.
 - `Arbeidsbeurt` en `minutenArbeid`: gewerkte tijd over een tijdvak.
+- `Loonvorm`, `Loontijdvak` en `werkdagNa`: de vorm van het loon, de betaaldag en het tellen in werkdagen.
 
 ### Nagekeken bij arbeid
 
@@ -2566,6 +2568,13 @@ Elk lid is gelezen door een agent die de regels niet schreef, en de herstelde re
 - **7:610–7:614** (1 januari 2027), twee echte fouten, hersteld met een stelling: bij 7:612 lid 2 telde werk van vóór het aangaan mee voor de vier weken (`art7_612_lid2_vervolgens`), en bij 7:610a kon de wederpartij niet bewijzen dat de
   werkende zich nergens toe verbond (`art7_610a_tegenbewijs`). De tweede lezing vond geen fout in een regel.
   Breekproef op `ArbeidAlgemeen.lean`: 84 van 85 gevangen; de andere verandert geen uitkomst.
+- **7:616–7:626** (1 januari 2027), negen echte fouten, telkens hersteld met een stelling. De eerste lezing vond er zes: de volgorde na een sprong in de keten (7:616b lid 2, `art7_616e_lid2_daarnaHoger`); verhaal op wie niet aansprakelijk is (7:616d,
+  `art7_616d_vanwege`); een betaalplaats buiten de lijst (7:622, `art7_622_geslotenLijst`); een maand vanaf de 31e die een dag te kort was (7:623, `art7_623_maandeinde`); een kortere betaaltermijn die als verboden gold (7:624 lid 1,
+  `art7_624_lid1_korter`); en de eisen aan een elektronische loonstrook die niet verplicht was (7:626 lid 3 en 4, `art7_626_lid3_onverplicht`). De tweede lezing vond er drie in het herstel van de keten: een koper boven de top telde mee bij 7:616b lid 4 en bij
+  7:616e (`art7_616b_lid4_koperErboven`), en er was verhaal op een hogere partij die nooit was aangesproken (7:616d, `art7_616d_nooitAangesproken`).
+  Breekproef, voor het laatste herstel: 300 van 318 geldige veranderingen gevangen. De gemiste veranderen geen uitkomst: meestal zit het geval er al door een andere voorwaarde in, of is de grens aan beide kanten gelijk.
+
+Wat ontbreekt: de vervoerovereenkomst van Boek 8 (7:616a en 7:616b) staat niet in Lean; of het om goederenvervoer over de weg gaat, is invoer. Het minimumloon komt uit de Wet minimumloon en minimumvakantiebijslag, die nog geen regels heeft.
 
 ## Interpretatiekeuzes
 
