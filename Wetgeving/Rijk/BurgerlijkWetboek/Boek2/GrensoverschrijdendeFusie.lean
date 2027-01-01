@@ -248,8 +248,8 @@ structure Grensfusietraject where
   vergoedingenElders : Nat
   /-- Art. 2:333h lid 1, en de bepalingen van deskundigen volgens lid 4 en lid 6. -/
   uittreders : List Grensuittreder
-  hoogtebepalingen : List (Grensbepaling Nat)
-  ruilbepalingen : List (Grensbepaling (Nat × Nat))
+  hoogtebepalingen : List (Grensdeskundigenbepaling Nat)
+  ruilbepalingen : List (Grensdeskundigenbepaling (Nat × Nat))
   /-- Art. 2:333k. De dag van het voorstel en of de verkrijger Nederlands is, volgen uit het traject (`Grensfusietraject.overleg`). -/
   medezeggenschap : Grensmedezeggenschap
   /-- Art. 2:333i lid 3: de vennootschappen vermelden dat de procedure is begonnen; en art. 2:333k lid 10: de uitkomst staat in de statuten. -/
@@ -603,12 +603,12 @@ theorem art2_333g_333k_traject : let nov := Datum.nr ⟨2026, 11, 16⟩; let t :
     mag { t with medezeggenschap := ongelijk, procedureVermeld := true, vermeldingen := .medezeggenschap :: t.vermeldingen } = true := by decide +kernel
 
 /-- Het voorbeeld, waarin persoon 9 op deze dag geld vroeg voor zijn 20 aandelen. -/
-def grensfusieUittreder (gevraagdOp : Dag) (betaald : Nat) (door : List Nat) (hoogte : List (Grensbepaling Nat)) : Grensfusietraject :=
+def grensfusieUittreder (gevraagdOp : Dag) (betaald : Nat) (door : List Nat) (hoogte : List (Grensdeskundigenbepaling Nat)) : Grensfusietraject :=
   { grensfusieVoorbeeld with uittreders := [{ grensUittreder (some gevraagdOp) with aantal := 20, betaald }], hoogtebepalingen := hoogte, basis := { grensfusieVoorbeeld.basis with verkrijgerVoldoet := door } }
 
 /-- **Eerst betalen, dan verklaren.** Persoon 9 stemde tegen en vraagt op de laatste dag 20 keer 150. Pas als hij alles heeft, of als de Duitse partij besloot dat zij betaalt, gaat de verklaring af. Bepalen de deskundigen 180, dan moet er meer worden betaald. Wie een dag te laat vraagt, voor stemde, geen aandelen heeft of er te veel opgeeft,
 krijgt niets of houdt alles open. -/
-theorem art2_333i_lid5_traject : let nov := Datum.nr ⟨2026, 11, 16⟩; let vr := Datum.nr ⟨2026, 11, 13⟩; let mag (t : Grensfusietraject) := t.verklaringMag grensBv nov; let x : Grensbepaling Nat := { grensBepaling (some 180) with verzochtOp := vr }; let u := grensfusieUittreder
+theorem art2_333i_lid5_traject : let nov := Datum.nr ⟨2026, 11, 16⟩; let vr := Datum.nr ⟨2026, 11, 13⟩; let mag (t : Grensfusietraject) := t.verklaringMag grensBv nov; let x : Grensdeskundigenbepaling Nat := { grensBepaling (some 180) with verzochtOp := vr }; let u := grensfusieUittreder
     let wie (v : Grensuittreder) := { u vr 0 [] [] with uittreders := [v] }
     mag (u vr 0 [] []) = false ∧ mag (u vr 2999 [] []) = false ∧ mag (u vr 3000 [] []) = true ∧ mag (u vr 0 [1] []) = true ∧ mag (u vr 0 [2] []) = false ∧ mag (u (vr + 1) 0 [] []) = true ∧ mag (u vr 3000 [] [x]) = false ∧ mag (u vr 3600 [] [x]) = true ∧
     mag (u vr 9999 [] [{ x with uitkomst := none }]) = false ∧ mag (u vr 0 [1] [{ x with uitkomst := none }]) = true ∧ mag (wie { grensUittreder (some vr) with houder := 10, stemdeTegen := false }) = true ∧ mag (wie { grensUittreder (some vr) with houder := 77 }) = true ∧
@@ -624,10 +624,10 @@ theorem art2_333h_lid2_vervalt : let vr := Datum.nr ⟨2026, 11, 13⟩; let t :=
     f.toegekend .verkrijger c a (t.vervallenDoor333h vr) = some 10000 ∧ ({ f with richting := .binnenNederland }).uittreedbaar .verkrijger c = [] ∧ { f with richting := .binnenNederland }.afdeling3 .verkrijger c .schadeloosstelling330a = true ∧ f.afdeling3 .verkrijger c .schadeloosstelling330a = false := by decide +kernel
 
 /-- **Ruzie over de ruilverhouding houdt de fusie niet op (art. 2:333h lid 6, laatste zin).** Wat er ook is gevraagd of bepaald: de verklaring en de akte hangen er niet van af. -/
-theorem art2_333h_lid6_houdtNietOp (t : Grensfusietraject) (xs : List (Grensbepaling (Nat × Nat))) (p : Fusiepartij) (op : Dag) : { t with ruilbepalingen := xs }.verklaringMag p op = t.verklaringMag p op ∧ { t with ruilbepalingen := xs }.akteMag op = t.akteMag op := ⟨rfl, rfl⟩
+theorem art2_333h_lid6_houdtNietOp (t : Grensfusietraject) (xs : List (Grensdeskundigenbepaling (Nat × Nat))) (p : Fusiepartij) (op : Dag) : { t with ruilbepalingen := xs }.verklaringMag p op = t.verklaringMag p op ∧ { t with ruilbepalingen := xs }.akteMag op = t.akteMag op := ⟨rfl, rfl⟩
 
 /-- **Wie blijft, krijgt het verschil in geld.** Vroeg persoon 10 om een nieuwe ruilverhouding en wordt die zes voor vijf, dan krijgt hij voor 80 aandelen 16 keer de waarde van een nieuw aandeel. Persoon 9, die geld vroeg, krijgt dit niet; vroeg hij niets, dan wel. Ook de Duitse partij moet zijn opgeroepen. -/
-theorem art2_333h_lid7_bijbetaling : let nov := Datum.nr ⟨2026, 11, 16⟩; let vr := Datum.nr ⟨2026, 11, 13⟩; let x : Grensbepaling (Nat × Nat) := { grensBepaling (some (6, 5)) with verzoeker := 10, verzochtOp := vr }; let met (t : Grensfusietraject) (x : Grensbepaling (Nat × Nat)) := { t with ruilbepalingen := [x] }
+theorem art2_333h_lid7_bijbetaling : let nov := Datum.nr ⟨2026, 11, 16⟩; let vr := Datum.nr ⟨2026, 11, 13⟩; let x : Grensdeskundigenbepaling (Nat × Nat) := { grensBepaling (some (6, 5)) with verzoeker := 10, verzochtOp := vr }; let met (t : Grensfusietraject) (x : Grensdeskundigenbepaling (Nat × Nat)) := { t with ruilbepalingen := [x] }
     (met grensfusieVoorbeeld x).bijbetaling 2 10 .gewoon "" 80 100 nov = some 1600 ∧ (met grensfusieVoorbeeld x).bijbetaling 2 9 .gewoon "" 20 100 nov = some 400 ∧ (met (grensfusieUittreder vr 0 [] []) x).bijbetaling 2 9 .gewoon "" 20 100 nov = some 0 ∧
     (met grensfusieVoorbeeld { x with opgeroepen := [2] }).bijbetaling 2 10 .gewoon "" 80 100 nov = some 0 ∧ (met grensfusieVoorbeeld { x with verzoeker := 77 }).bijbetaling 2 10 .gewoon "" 80 100 nov = some 0 := by decide +kernel
 

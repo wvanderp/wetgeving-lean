@@ -503,7 +503,7 @@ theorem art2_333h_lid1_adres : grensAdresInOrde true none = false ∧ grensAdres
 
 /-- Wat onafhankelijke deskundigen over aandelen van één soort bepalen: een bedrag per aandeel (lid 4, `α` is `Nat`) of een ruilverhouding (lid 6, `α` is `Nat × Nat`). -/
 @[artikel "2:333h" 4, artikel "2:333h" 6]
-structure Grensbepaling (α : Type) where
+structure Grensdeskundigenbepaling (α : Type) where
   vennootschap : Nat
   soort : Titel7Aandeelsoort
   aanduiding : String
@@ -522,16 +522,16 @@ structure Grensbepaling (α : Type) where
 
 /-- Art. 2:333h lid 4 en 6: het verzoek is gedaan "binnen een maand na de datum van het besluit". -/
 @[artikel "2:333h" 4, artikel "2:333h" 6]
-def Grensbepaling.opTijd {α : Type} (x : Grensbepaling α) (besluitOp : Dag) : Bool := binnenTermijn besluitOp (.maanden 1) (some x.verzochtOp)
+def Grensdeskundigenbepaling.opTijd {α : Type} (x : Grensdeskundigenbepaling α) (besluitOp : Dag) : Bool := binnenTermijn besluitOp (.maanden 1) (some x.verzochtOp)
 
 /-- Art. 2:333h lid 4 en 6: de uitkomst van de deskundigen: zij zijn onafhankelijk en benoemd door "de voorzitter van de ondernemingskamer", hielden zich aan eigen regels over de waarde, en iedereen die moest, is opgeroepen (`moet`). -/
 @[artikel "2:333h" 4, artikel "2:333h" 6]
-def Grensbepaling.bepaald {α : Type} (x : Grensbepaling α) (moet : List Nat) : Option α :=
+def Grensdeskundigenbepaling.bepaald {α : Type} (x : Grensdeskundigenbepaling α) (moet : List Nat) : Option α :=
   if x.doorVoorzitterVan == some .ondernemingskamer && !x.onafhankelijk.isEmpty && x.onafhankelijk.all id && x.regel.nageleefd && moet.all x.opgeroepen.contains then x.uitkomst else none
 
 /-- Art. 2:333h lid 5 en 7: de bepaling bindt deze houder: hij heeft aandelen "van dezelfde soort of aanduiding", en als het bericht op een overeenkomst berust, is hij daar partij bij. -/
 @[artikel "2:333h" 5, artikel "2:333h" 7]
-def Grensbepaling.bindt {α : Type} (x : Grensbepaling α) (houder vennootschap : Nat) (soort : Titel7Aandeelsoort) (aanduiding : String) : Bool :=
+def Grensdeskundigenbepaling.bindt {α : Type} (x : Grensdeskundigenbepaling α) (houder vennootschap : Nat) (soort : Titel7Aandeelsoort) (aanduiding : String) : Bool :=
   x.vennootschap == vennootschap && x.soort == soort && x.aanduiding == aanduiding && match x.regel with
     | .overeenkomst partijen _ => partijen.contains houder
     | .geen | .statuten _ => true
@@ -539,7 +539,7 @@ def Grensbepaling.bindt {α : Type} (x : Grensbepaling α) (houder vennootschap 
 /-- Art. 2:333h lid 4 en 5: de schadeloosstelling per aandeel voor wie eruit stapt: het voorgestelde bedrag, of wat de deskundigen daarboven bepaalden, ook op verzoek van een ander. `verzoekers`: wie een geldig verzoek van lid 1 deed; alleen zij
 kunnen deskundigen vragen. `none`: er is geen voorstel, of de deskundigen beslisten nog niet. -/
 @[artikel "2:333h" 4, artikel "2:333h" 5]
-def Grensuittreder.perAandeel (u : Grensuittreder) (voorgesteld : Option Nat) (xs : List (Grensbepaling Nat)) (verzoekers : List Nat) (besluitOp : Dag) (moet : List Nat) : Option Nat :=
+def Grensuittreder.perAandeel (u : Grensuittreder) (voorgesteld : Option Nat) (xs : List (Grensdeskundigenbepaling Nat)) (verzoekers : List Nat) (besluitOp : Dag) (moet : List Nat) : Option Nat :=
   (xs.filter fun x => verzoekers.contains x.verzoeker && x.opTijd besluitOp && x.bindt u.houder u.vennootschap u.soort u.aanduiding).foldr (fun x m => m.bind fun m => (x.bepaald moet).map (max m)) voorgesteld
 
 /-- Art. 2:333h lid 6: wie om een nieuwe ruilverhouding kan vragen: een aandeelhouder die geen verzoek van lid 1 kon doen, of het niet deed. -/
@@ -552,7 +552,7 @@ def grensNietNadelig (v n : Nat × Nat) : Bool := decide (0 < n.2 ∧ v.1 * n.2 
 
 /-- Art. 2:333h lid 6 en 7: de ruilverhouding waar een houder recht op heeft: die van het voorstel, of de betere die de deskundigen bepaalden. Zolang zij niet beslisten, blijft die van het voorstel staan. -/
 @[artikel "2:333h" 6, artikel "2:333h" 7]
-def grensRuilverhouding (voorstel : Nat × Nat) (xs : List (Grensbepaling (Nat × Nat))) (houders verzoekers : List Nat) (besluitOp : Dag) (moet : List Nat) (houder vennootschap : Nat) (soort : Titel7Aandeelsoort) (aanduiding : String) : Nat × Nat :=
+def grensRuilverhouding (voorstel : Nat × Nat) (xs : List (Grensdeskundigenbepaling (Nat × Nat))) (houders verzoekers : List Nat) (besluitOp : Dag) (moet : List Nat) (houder vennootschap : Nat) (soort : Titel7Aandeelsoort) (aanduiding : String) : Nat × Nat :=
   if verzoekers.contains houder then voorstel
   else (xs.filter fun x => grensRuilverzoekKan houders verzoekers x.verzoeker && x.opTijd besluitOp && x.bindt houder vennootschap soort aanduiding).foldr (fun x v => (x.bepaald moet).elim v fun n => if grensNietNadelig v n then n else v) voorstel
 
@@ -567,13 +567,13 @@ attribute [artikel "2:333h" 4, artikel "2:333h" 6]
   art2_351_lid4_hoor art2_351_lid4_geheim art2_351_lid5_uitsluitingVervalt art2_352_lid1_bevelen art2_352_lid2_last art2_352_lid2_binnentreden
 
 /-- Voor voorbeelden: persoon 9 vroeg op 2 november 2026 om deskundigen, en die bepaalden dit. -/
-def grensBepaling {α : Type} (uitkomst : Option α) : Grensbepaling α :=
+def grensBepaling {α : Type} (uitkomst : Option α) : Grensdeskundigenbepaling α :=
   { vennootschap := 2, soort := .gewoon, aanduiding := "", verzoeker := 9, verzochtOp := Datum.nr ⟨2026, 11, 2⟩, doorVoorzitterVan := some .ondernemingskamer, onafhankelijk := [true], opgeroepen := [1, 2], regel := .geen, uitkomst }
 
 /-- **Vraagt één uittreder om deskundigen, dan krijgen alle uittreders met zulke aandelen het hogere bedrag**, behalve als het op een overeenkomst berust waar zij geen partij bij zijn. Zolang de deskundigen niet beslisten, staat het bedrag voor
 niemand vast. Lager kan het niet worden. Wie geen schadeloosstelling vroeg, kan hier ook geen deskundigen vragen. -/
 theorem art2_333h_lid4_5_deskundigen : let b := Datum.nr ⟨2026, 10, 2⟩; let u := grensUittreder (some b); let ander := { u with houder := 10 }; let x := grensBepaling (some 120)
-    let krijgt (u : Grensuittreder) (x : Grensbepaling Nat) := u.perAandeel (some 100) [x] [9, 10] b [1, 2]
+    let krijgt (u : Grensuittreder) (x : Grensdeskundigenbepaling Nat) := u.perAandeel (some 100) [x] [9, 10] b [1, 2]
     krijgt u x = some 120 ∧ krijgt ander x = some 120 ∧ u.perAandeel (some 100) [] [9, 10] b [1, 2] = some 100 ∧ krijgt ander { x with regel := .overeenkomst [9] true } = some 100 ∧ krijgt u { x with regel := .overeenkomst [9] true } = some 120 ∧
     krijgt ander { x with regel := .statuten true } = some 120 ∧ krijgt ander { x with uitkomst := none } = none ∧ krijgt u (grensBepaling (some 80)) = some 100 ∧ krijgt { ander with aanduiding := "B" } x = some 100 ∧
     krijgt { ander with soort := .stemrechtloos } x = some 100 ∧ u.perAandeel (some 100) [x] [10] b [1, 2] = some 100 ∧ krijgt u { x with verzochtOp := x.verzochtOp + 1 } = some 100 ∧ u.perAandeel none [x] [9] b [1, 2] = none := by decide +kernel
@@ -585,14 +585,14 @@ theorem art2_333h_lid4_eisen : let x := grensBepaling (some 120)
 
 /-- **Wie blijft, kan een betere ruilverhouding vragen, en alle blijvers met zulke aandelen profiteren mee. Wie geld vroeg, niet.** Zes nieuwe voor vijf oude in plaats van één voor één levert bij 10 aandelen van 100 euro 200 euro op. Een slechtere uitkomst telt niet. -/
 theorem art2_333h_lid6_7_ruil : let b := Datum.nr ⟨2026, 10, 2⟩; let x := grensBepaling (some (6, 5))
-    let krijgt (x : Grensbepaling (Nat × Nat)) (verzoekers : List Nat) (wie : Nat) := grensRuilverhouding (1, 1) [x] [9, 10, 11] verzoekers b [1, 2] wie 2 .gewoon ""
+    let krijgt (x : Grensdeskundigenbepaling (Nat × Nat)) (verzoekers : List Nat) (wie : Nat) := grensRuilverhouding (1, 1) [x] [9, 10, 11] verzoekers b [1, 2] wie 2 .gewoon ""
     krijgt x [11] 9 = (6, 5) ∧ krijgt x [11] 10 = (6, 5) ∧ krijgt x [11] 11 = (1, 1) ∧ krijgt x [9] 10 = (1, 1) ∧ krijgt { x with verzoeker := 99 } [] 9 = (1, 1) ∧ krijgt { x with uitkomst := some (4, 5) } [] 9 = (1, 1) ∧
     krijgt { x with uitkomst := none } [] 9 = (1, 1) ∧ krijgt { x with regel := .overeenkomst [9] true } [] 10 = (1, 1) ∧ krijgt { x with regel := .overeenkomst [9] true } [] 9 = (6, 5) ∧ krijgt { x with verzochtOp := x.verzochtOp + 1 } [] 9 = (1, 1) ∧
     krijgt { x with opgeroepen := [2] } [] 9 = (1, 1) ∧ grensRuilverhouding (1, 1) [x] [9, 10] [] b [1, 2] 10 2 .stemrechtloos "" = (1, 1) ∧
     grensBijbetaling 10 100 (1, 1) (6, 5) = 200 ∧ grensBijbetaling 10 100 (1, 1) (1, 1) = 0 := by decide +kernel
 
 /-- **Het verzoek maakt het nooit slechter.** Wat de deskundigen ook bepalen, de verhouding is ten minste zo goed als die van het voorstel. -/
-theorem art2_333h_lid6_nooitNadelig (v : Nat × Nat) (hv : 0 < v.2) (x : Grensbepaling (Nat × Nat)) (hs ws : List Nat) (b : Dag) (moet : List Nat) (h n : Nat) (s : Titel7Aandeelsoort) (a : String) :
+theorem art2_333h_lid6_nooitNadelig (v : Nat × Nat) (hv : 0 < v.2) (x : Grensdeskundigenbepaling (Nat × Nat)) (hs ws : List Nat) (b : Dag) (moet : List Nat) (h n : Nat) (s : Titel7Aandeelsoort) (a : String) :
     grensNietNadelig v (grensRuilverhouding v [x] hs ws b moet h n s a) = true := by
   have hzelf : grensNietNadelig v v = true := by simp [grensNietNadelig, hv]
   unfold grensRuilverhouding
