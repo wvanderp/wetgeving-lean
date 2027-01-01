@@ -19,8 +19,11 @@ Bron: BWBR0005290, toestand 9 december 2026.
 3. *"het bedrag" (7:543 lid 2, 7:544 lid 4 en 7:545a lid 1).* Alles wat van de rekening is afgeschreven of contant is betaald, ook als een deel wel aankwam. Is er niets betaald, dan hoeft er niets terug. Andere lezing: alleen wat niet aankwam.
 4. *Onjuiste identificator (7:542 lid 2).* De vrijstelling geldt zodra de gebruiker een onjuiste identificator verstrekte, voor beide betaaldienstverleners. Andere lezing: alleen voor fouten die daardoor komen, dus niet als ook het bedrag verkeerd was. Het lid noemt 7:545a niet, maar dat artikel
    geldt zelf "onverminderd" dit lid; wij passen het daar ook toe.
+   Geeft de betaalinitiatiedienst een ander nummer door dan de betaler hem gaf, dan geldt lid 2 niet: de gebruiker verstrekte dat nummer niet. Lid 1 geldt wel, want het vraagt niet wie de identificator gaf. De bank die het ontvangen nummer volgde, heeft dus goed uitgevoerd en betaalt niet terug op
+   grond van 7:545a lid 1. Andere lezing: tegenover de betaler telt het nummer dat hij zelf gaf, zodat de bank terugbetaalt en volgens 7:545a lid 3 verhaal neemt op die dienst.
 5. *Klagen door de begunstigde (7:526).* Dat artikel gaat ook over aansprakelijkheid volgens 7:544, maar telt vanaf de dag "waarop zijn rekening is gedebiteerd", en bij een begunstigde wordt niets gedebiteerd. De begindag is daarom invoer.
-6. *"uit hoofde van het eerste lid" (7:544 lid 3, tweede zin).* Wij lezen: uit hoofde van de eerste zin van dit lid. Zie `art7_544_lid3_verkeerdLid`.
+6. *"uit hoofde van het eerste lid" (7:544 lid 3, tweede zin).* Letterlijk gaat die zin over een opdracht die te laat is doorgestuurd: komt het geld dan binnen, dan is het onmiddellijk beschikbaar. Wij passen haar ook toe als de betaaldienstverlener op grond van de eerste zin van lid 3
+   aansprakelijk is, omdat hij ontvangen geld niet goed bijschreef. Andere lezing: dan geldt alleen 7:541 zelf.
 7. *Een correcte uitvoering (7:543 lid 3 en 5, 7:544 lid 2, 3 en 5).* De uiterste valutadatum is die van een uitvoering op de laatste dag die nog mag, of de echte dag van ontvangst als die eerder was. Is een opdracht van de begunstigde te laat doorgestuurd, dan rekenen wij alsof dat op de
    laatste goede dag was gebeurd. Andere lezing: de dag waarop het geld bij een gewone uitvoering zou zijn gekomen.
 8. *Traceren en de valutadatum via een betaalinitiatiedienst (7:543 lid 4 en 5).* Die leden zeggen niet "rechtstreeks", dus zij gelden ook dan.
@@ -33,6 +36,13 @@ Bron: BWBR0005290, toestand 9 december 2026.
 13. *7:541.* Volgens 7:536 lid 2 kan daarvan "niet … worden afgeweken". Ook dat beschermt de gebruiker: een beding in zijn nadeel is vernietigbaar. Andere lezing: nietig, en ook een gunstig beding kan niet.
 14. *Andere klachttermijn (7:550 lid 2, tweede zin).* "De partijen" zijn die van de eerste zin, dus alleen bij een gebruiker die geen consument is. Een langere termijn kan altijd, want die is niet in zijn nadeel. Andere lezing: ook met een consument kan een kortere termijn.
 15. *Vernietigbaar beding.* Bij de aansprakelijkheid gaan wij ervan uit dat de gebruiker een vernietigbaar beding vernietigt.
+16. *"niet aansprakelijk … uit hoofde van het eerste en tweede lid" (7:544 lid 4).* Dat hangt af van wat er is gebeurd. De betaaldienstverlener van de betaler gaat vrijuit als de opdracht nooit is doorgestuurd en dat voor rekening van die van de begunstigde komt. Klaagde de begunstigde te laat, of sloot hij
+   lid 1 uit, dan verandert dat niets voor de betaler. Was er overmacht bij het doorsturen, dan is de andere betaaldienstverlener echt niet aansprakelijk en geldt lid 4 wel. Is de opdracht te laat maar wel doorgestuurd en raakt de betaling daarna zoek, dan komt dat niet door het
+   doorsturen, en geldt lid 4 ook. Andere lezing: lid 4 geldt zodra de begunstigde zijn betaaldienstverlener niet kan aanspreken, om welke reden ook.
+17. *Geweigerde opdracht (7:533 lid 5).* De opdracht geldt dan als niet ontvangen door de betaaldienstverlener van de betaler. Dat bevrijdt alleen hem. Stuurde die van de begunstigde haar te laat door, dan blijft hij daarvoor aansprakelijk. Andere lezing: 7:544 en 7:545 vallen helemaal weg.
+18. *Te laat verzonden (7:544 lid 2, tweede zin).* De valutadatum geldt "indien een betaalopdracht niet tijdig wordt verzonden", ook als de betaaldienstverlener niet aansprakelijk is. Alleen het onmiddellijk doorgeven uit de eerste zin vraagt aansprakelijkheid.
+19. *Zonder 7:527 (7:545a lid 1).* Dat lid regelt zelf niet wie bewijst dat de bank goed uitvoerde. Is 7:527 geldig opzijgezet (7:550 lid 2 of 7:521 lid 1 onder b), dan vervalt lezing 2 hier en tellen de feiten. Bij 7:543 en 7:544 staat de bewijslast in het artikel zelf.
+20. *Zonder 7:520 lid 1 (7:542 lid 4).* Sluit een bedrijf dat lid uit, dan hoeven kosten niet meer passend te zijn. Zij moeten nog wel zijn overeengekomen.
 
 **Invoer.** Open normen ("redelijke inspanningen", "onverwijld", "onmiddellijk", "abnormaal"), wat is bewezen en aan wie iets is toe te rekenen. Bedragen in centen.
 -/
@@ -60,6 +70,8 @@ theorem titel7B_leden : titel7B.length = 139 ∧ (titel7B.filter fun b => !titel
 inductive Titelgrond where
   /-- Art. 7:517 lid 3: een rente of wisselkoers die een afgesproken maatstaf volgt, wijzigt zonder voorstel. -/
   | rentemaatstaf (t : Tariefwijziging)
+  /-- Art. 7:517 lid 2: wie niet op tijd antwoordt, wordt geacht de wijziging te hebben aanvaard. -/
+  | zwijgen (w : Raamwijziging)
   /-- Art. 7:517 lid 4: een eigen frequentie of wijze voor het melden van een nadelige rentewijziging. -/
   | eigenMelding
   /-- Art. 7:518 lid 1: een opzegtermijn voor de gebruiker, gerekend vanaf een opzegging op dag `op`. -/
@@ -74,24 +86,25 @@ inductive Titelgrond where
   | geenTerugbetaling (u : Terugbetaaluitsluiting) (bij : Betaaluitvoering)
   /-- Art. 7:535 lid 2: de betaaldienstverlener van de begunstigde houdt zijn kosten in. -/
   | kostenInhouden (k : Betaalketen)
-  /-- Art. 7:536 lid 2 en 7:537 lid 1: een andere regeling van de uitvoering. De afgesproken termijn staat in `u.afspraak`. -/
-  | uitvoering (u : Uitvoeringsopdracht)
+  /-- Art. 7:536 lid 2 en 7:537 lid 1: een andere regeling van de uitvoering, tussen de gebruiker aan kant `z` en zijn eigen betaaldienstverlener. Wat zij over de termijn afspraken, staat in `u`. -/
+  | uitvoering (u : Uitvoeringsopdracht) (z : Betaalzijde)
 
-/-- Art. 7:550 lid 1, slot: staat deze afspraak toe dat van bepaling `b` wordt afgeweken? Elke grond heeft de voorwaarden van zijn eigen artikel. Van 7:541 kan volgens 7:536 lid 2 nooit worden afgeweken, en voor de termijn van 7:537 lid 1 geldt de grens die daar staat. -/
-@[artikel "7:550" 1, artikel "7:517" 3, artikel "7:517" 4, artikel "7:518" 1, artikel "7:520" 1, artikel "7:521" 1, artikel "7:521a" 6, artikel "7:530" 5, artikel "7:535" 2, artikel "7:536" 2]
+/-- Art. 7:550 lid 1, slot: staat deze afspraak toe dat van bepaling `b` wordt afgeweken? Elke grond heeft de voorwaarden van zijn eigen artikel. Van 7:541 kan volgens 7:536 lid 2 nooit worden afgeweken, en voor de termijn van 7:537 lid 1 (betaler) en 7:538 (begunstigde) geldt de grens die 7:536 lid 2 stelt: binnen de Unie ten hoogste vier werkdagen. Dat een lid hier kan, betekent alleen dat het beding mag dat bij die grond is beschreven. -/
+@[artikel "7:550" 1, artikel "7:517" 2, artikel "7:517" 3, artikel "7:517" 4, artikel "7:518" 1, artikel "7:520" 1, artikel "7:521" 1, artikel "7:521a" 6, artikel "7:530" 5, artikel "7:535" 2, artikel "7:536" 2]
 def Titelgrond.laatToe (b : Betaalbepaling) : Titelgrond → Bool
   | .rentemaatstaf t => b.vanLid 517 1 && t.volgtMaatstaf
+  | .zwijgen w => b.vanLid 517 1 && w.zwijgenTelt
   | .eigenMelding => b.vanLid 517 4
   | .opzegtermijn t op => b.vanLid 518 1 && art7_518_lid1_termijnMag t op
   | .kosten g o p k f => b.vanLid 520 1 && art7_520_lid1_kostenMogen g o p k f
   | .kleineBedragen k voor => k.opzij b voor
   | .elektronischGeld p => b.vanArtikel 521 (some 'a') && decide (1 ≤ b.lid ∧ b.lid ≤ 5) && !art7_521a_lid6_geldt true p b.lid
   | .geenTerugbetaling u x => b.vanLid 530 1 && u.werkt x
-  | .kostenInhouden k => b.vanLid 535 1 && k.magInhouden .verlenerVanBegunstigde
-  | .uitvoering u => if b.vanLid 537 1 then (match u.afspraak with
+  | .kostenInhouden k => b.vanLid 535 1 && k.magInhouden .verlenerVanBegunstigde && { k with inhoudingen := k.inhoudingen.filter (·.1 == Ketenpartij.verlenerVanBegunstigde) }.andereKosten == 0
+  | .uitvoering u z => if b == z.termijnbepaling then (match u.termijnafspraak z with
       | .geen => false
-      | .werkdagen n => u.termijn == some n
-      | .uitgesloten => u.termijn == none) else b.tussen 536 540 && !u.valtOnderLid1
+      | .werkdagen n => u.termijnVan z == some n
+      | .uitgesloten => u.termijnVan z == none) else b.tussen 537 540 && !(b.vanLid 537 1 || b.vanArtikel 538) && !u.valtOnderLid1
 
 /-- Art. 7:550 lid 2, eerste zin: de bepalingen die partijen "in het geheel of ten dele" kunnen uitsluiten als de gebruiker geen consument is: 7:516 tot en met 7:519, 7:520 lid 1, 7:522 lid 3, 7:527, 7:529 tot en met 7:531, 7:534, 7:543, 7:544 en 7:545. -/
 @[artikel "7:550" 2]
@@ -173,6 +186,12 @@ theorem art7_550_lid1_517_518 :
     let leden (g : Titelgrond) := (titel7B.filter fun b => (Titelafwijking.gevolg { bepaling := b, gronden := [g] }) == .geldig).map fun b => (b.artikel, b.lid)
     leden (.rentemaatstaf t) = [(517, 1)] ∧ leden (.rentemaatstaf { t with maatstaf := none }) = [] ∧ leden .eigenMelding = [(517, 4)] ∧ leden (.opzegtermijn (.maanden 1) 100) = [(518, 1)] ∧ leden (.opzegtermijn (.maanden 2) 100) = [] := by decide +kernel
 
+/-- **Ook met een consument mag worden afgesproken dat zwijgen aanvaarden is, maar het werkt alleen als de bank hem op beide punten heeft gewezen.** Het raakt alleen 7:517 lid 1. -/
+theorem art7_550_lid1_517_zwijgen :
+    let w : Raamwijziging := { voorgesteldOp := 100, ingangOp := 200, zwijgenOvereengekomen := true, gewezenOpZwijgen := true, gewezenOpOpzeggen := true }
+    let leden (w : Raamwijziging) := (titel7B.filter fun b => (Titelafwijking.gevolg { bepaling := b, gronden := [.zwijgen w] }) == .geldig).map fun b => (b.artikel, b.lid)
+    leden w = [(517, 1)] ∧ leden { w with zwijgenOvereengekomen := false } = [] ∧ leden { w with gewezenOpZwijgen := false } = [] ∧ leden { w with gewezenOpOpzeggen := false } = [] := by decide +kernel
+
 /-- **Kosten rekenen mag ook bij een consument, maar alleen binnen art. 7:520 lid 1.** Voor informatie kan het niet worden afgesproken. Een bedrijf kan dat lid helemaal uitsluiten. -/
 theorem art7_550_lid1_520 :
     let g (k : Betaalkostengrond) (bedrag : Nat) (c : Bool) := Titelafwijking.gevolg { bepaling := { artikel := 520, lid := 1 }, consument := c, gronden := [.kosten k true true bedrag 500] }
@@ -193,27 +212,36 @@ theorem art7_550_lid1_521a :
     let leden (p : Partij) := (titel7B.filter fun b => (Titelafwijking.gevolg { bepaling := b, consument := p.consument, gronden := [.elektronischGeld p] }) == .geldig && b.letter == some 'a' && b.artikel != 529).map fun b => (b.artikel, b.lid)
     leden ⟨true, true⟩ = [(521, 1), (521, 2)] ∧ leden ⟨true, false⟩ = [] := by decide +kernel
 
-/-- **Het recht op terugbetaling van een incasso kan alleen worden uitgesloten zoals art. 7:530 lid 5 zegt, en kosten inhouden alleen zoals art. 7:535 lid 2 zegt.** -/
+/-- **Het recht op terugbetaling van een incasso kan alleen worden uitgesloten zoals art. 7:530 lid 5 zegt, en kosten inhouden alleen zoals art. 7:535 lid 2 zegt.** De bank van de ontvanger mag ten hoogste haar eigen kosten inhouden; wat een tussenbank inhoudt, hoort niet bij die afspraak. -/
 theorem art7_550_lid1_530_535 :
     let g (a : Nat) (x : Titelgrond) := Titelafwijking.gevolg { bepaling := { artikel := a, lid := 1 }, gronden := [x] }
     let u : Terugbetaaluitsluiting := { informatieOp := some 72, vervaldag := 100 }
     let x (w : Instemmingsweg) : Betaaluitvoering := { instemming := some { weg := w, op := 0 } }
     g 530 (.geenTerugbetaling u (x .eigenVerlener)) = .geldig ∧ g 530 (.geenTerugbetaling u (x .begunstigde)) = .vernietigbaar ∧ g 530 (.geenTerugbetaling { u with informatieOp := some 73 } (x .eigenVerlener)) = .vernietigbaar ∧ g 531 (.geenTerugbetaling u (x .eigenVerlener)) = .vernietigbaar ∧
+    (let k : Betaalketen := { transactie := {}, afgesproken := true, kosten := 200, inhoudingen := [(.verlenerVanBegunstigde, 200), (.intermediair, 500)] };
+      g 535 (.kostenInhouden k) = .geldig ∧ g 535 (.kostenInhouden { k with kosten := 199 }) = .vernietigbaar ∧ g 535 (.kostenInhouden { k with afgesproken := false }) = .vernietigbaar) ∧
     g 535 (.kostenInhouden { transactie := {}, afgesproken := true }) = .geldig ∧ g 535 (.kostenInhouden { transactie := {} }) = .vernietigbaar ∧ g 541 (.kostenInhouden { transactie := {}, afgesproken := true }) = .vernietigbaar := by decide
 
-/-- **Bij Noorse kronen kan ook een consument van 7:536 tot en met 7:540 afwijken, maar nooit van 7:541; bij euro's van geen van alle.** De termijn kan dan vier werkdagen worden en niet vijf. Op papier kan ook bij euro's een tweede werkdag, als de termijn is verlengd. -/
+/-- **Bij Noorse kronen kan ook een consument andere regels voor de uitvoering afspreken, maar binnen de Unie met een termijn van hoogstens vier werkdagen; bij euro's kan het niet.** De termijn helemaal uitsluiten kan daar dus ook niet; met een bank in Noorwegen wel. Op papier kan ook bij
+euro's een tweede werkdag, als de termijn is verlengd. -/
 theorem art7_550_lid1_536 :
-    let kronen (a : Termijnafspraak) : Uitvoeringsopdracht := { voorbeeldopdracht with verkeer := { voorbeeldopdracht.verkeer with valuta := .eerStaat }, afspraak := a }
+    let kronen (q : Verlenersplaats) (a : Termijnafspraak) : Uitvoeringsopdracht := { voorbeeldopdracht with verkeer := { vanBetaler := voorbeeldbank, vanBegunstigde := some { voorbeeldbank with plaats := q }, valuta := .eerStaat }, afspraak := a, afspraakBegunstigde := a }
     let euro (a : Termijnafspraak) (p v : Bool) : Uitvoeringsopdracht := { voorbeeldopdracht with afspraak := a, opPapier := p, verlengd := v }
-    let leden (u : Uitvoeringsopdracht) := (titel7B.filter fun b => (Titelafwijking.gevolg { bepaling := b, gronden := [.uitvoering u] }) == .geldig).map fun b => (b.artikel, b.lid)
-    leden (kronen (.werkdagen 4)) = [(536, 1), (536, 2), (537, 1), (537, 2), (537, 3), (538, 0), (539, 1), (539, 2), (540, 0)] ∧ leden (kronen (.werkdagen 5)) = [(536, 1), (536, 2), (537, 2), (537, 3), (538, 0), (539, 1), (539, 2), (540, 0)] ∧
-    leden (kronen .geen) = leden (kronen (.werkdagen 5)) ∧ leden (kronen .uitgesloten) = leden (kronen (.werkdagen 5)) ∧
-    leden (euro (.werkdagen 2) false false) = [] ∧ leden (euro (.werkdagen 2) true true) = [(537, 1)] ∧ leden (euro (.werkdagen 2) true false) = [] ∧
-    leden { kronen .uitgesloten with verkeer := { vanBetaler := voorbeeldbank, vanBegunstigde := some { voorbeeldbank with plaats := .eer }, valuta := .eerStaat } } = leden (kronen (.werkdagen 4)) := by decide +kernel
+    let leden (z : Betaalzijde) (u : Uitvoeringsopdracht) := (titel7B.filter fun b => (Titelafwijking.gevolg { bepaling := b, gronden := [.uitvoering u z] }) == .geldig).map fun b => (b.artikel, b.lid)
+    let rest := [(537, 2), (537, 3), (539, 1), (539, 2), (540, 0)]
+    leden .betaler (kronen .unie (.werkdagen 4)) = (537, 1) :: rest ∧ leden .betaler (kronen .unie (.werkdagen 5)) = rest ∧ leden .betaler (kronen .unie .geen) = rest ∧ leden .betaler (kronen .unie .uitgesloten) = rest ∧ leden .betaler (kronen .eer .uitgesloten) = (537, 1) :: rest ∧
+    leden .betaler (euro (.werkdagen 2) false false) = [] ∧ leden .betaler (euro (.werkdagen 2) true true) = [(537, 1)] ∧ leden .betaler (euro (.werkdagen 2) true false) = [] := by decide +kernel
+
+/-- **Voor het ophalen zonder rekening (7:538) is het de begunstigde die met zijn eigen bank een andere termijn afspreekt, met dezelfde grens van vier werkdagen.** Zijn afspraak raakt 7:537 lid 1 niet, en die van de betaler 7:538 niet. -/
+theorem art7_550_lid1_538 :
+    let u (q : Verlenersplaats) (a : Termijnafspraak) : Uitvoeringsopdracht := { voorbeeldopdracht with verkeer := { vanBetaler := voorbeeldbank, vanBegunstigde := some { voorbeeldbank with plaats := q }, valuta := .eerStaat }, afspraakBegunstigde := a }
+    let g (artikel lid : Nat) (z : Betaalzijde) (u : Uitvoeringsopdracht) := Titelafwijking.gevolg { bepaling := { artikel, lid }, gronden := [.uitvoering u z] }
+    [Termijnafspraak.werkdagen 4, .werkdagen 5, .uitgesloten, .geen].map (fun a => g 538 0 .begunstigde (u .unie a)) = [.geldig, .vernietigbaar, .vernietigbaar, .vernietigbaar] ∧ g 538 0 .begunstigde (u .eer .uitgesloten) = .geldig ∧
+    g 538 0 .begunstigde { u .unie .geen with afgeweken := fun _ => [{ artikel := 538 }] } = .vernietigbaar ∧ g 537 1 .begunstigde (u .unie (.werkdagen 4)) = .vernietigbaar ∧ g 538 0 .betaler (u .unie (.werkdagen 4)) = .vernietigbaar := by decide +kernel
 
 /-- **Van 7:541 kan niemand in het nadeel van de gebruiker afwijken**, ook een bedrijf niet en ook niet bij een andere munt. Dat volgt uit 7:536 lid 2. -/
-theorem art7_550_541 (lid : Nat) (u : Uitvoeringsopdracht) (c t : Bool) : (Titelafwijking.gevolg { bepaling := { artikel := 541, lid }, consument := c, alleenTermijn := t, gronden := [.uitvoering u] }) = .vernietigbaar := by
-  cases c <;> cases t <;> simp [Titelafwijking.gevolg, Titelafwijking.toegestaan, Titelgrond.laatToe, art7_550_lid2_vrij, Betaalbepaling.tussen, Betaalbepaling.vanLid, Betaalbepaling.vanArtikel, halfdwingend, Wetsstrijd.gevolg]
+theorem art7_550_541 (lid : Nat) (u : Uitvoeringsopdracht) (z : Betaalzijde) (c t : Bool) : (Titelafwijking.gevolg { bepaling := { artikel := 541, lid }, consument := c, alleenTermijn := t, gronden := [.uitvoering u z] }) = .vernietigbaar := by
+  cases c <;> cases t <;> cases z <;> simp [Betaalzijde.termijnbepaling, Titelafwijking.gevolg, Titelafwijking.toegestaan, Titelgrond.laatToe, art7_550_lid2_vrij, Betaalbepaling.tussen, Betaalbepaling.vanLid, Betaalbepaling.vanArtikel, halfdwingend, Wetsstrijd.gevolg]
 
 /-! ## De maatregel van bestuur over informatie (art. 7:549 en 7:551) -/
 
@@ -343,7 +371,7 @@ def Rekeningkeuze.goed (k : Rekeningkeuze) : Bool := k.uitgevoerdNaar == k.maats
 def Rekeningkeuze.onjuistOpgegeven (k : Rekeningkeuze) : Bool := k.identificator.isUniek && k.doorGebruiker && k.opgegeven != k.bedoeld
 
 /-- **Wie een verkeerd rekeningnummer opgeeft, kan de bank niet verwijten dat zij dat nummer volgde.** Stuurt de bank het geld zelf naar een andere rekening, dan is het wel verkeerd. Was de code geen unieke identificator, dan telt wie de klant bedoelde. Kwam het verkeerde nummer niet van de
-gebruiker, dan geldt de vrijstelling van lid 2 niet. -/
+gebruiker, dan geldt de vrijstelling van lid 2 niet; lid 1 geldt dan nog wel (lezing 4). -/
 theorem art7_542_lid1_2_nummer :
     let tikfout : Rekeningkeuze := { opgegeven := 2, bedoeld := 1, uitgevoerdNaar := 2 }
     tikfout.goed = true ∧ tikfout.onjuistOpgegeven = true ∧ ({} : Rekeningkeuze).goed = true ∧ ({} : Rekeningkeuze).onjuistOpgegeven = false ∧ ({ uitgevoerdNaar := 3 } : Rekeningkeuze).goed = false ∧ ({ uitgevoerdNaar := 3 } : Rekeningkeuze).onjuistOpgegeven = false ∧
@@ -390,16 +418,48 @@ theorem art7_542_lid3_helpen :
     { mislukt with verzoek := some .exploit }.voldoet k .betaler = false ∧ { mislukt with verzoek := some .mondeling }.voldoet k .betaler = true ∧ { mislukt with verzoek := none }.voldoet k .betaler = true ∧ { mislukt with innenMogelijk := true }.voldoet k .betaler = true ∧
     { mislukt with redelijkeInspanning := false, werktMee := false }.voldoet {} .betaler = true ∧ { t with werktMee := false }.voldoet {} .begunstigde = true := by decide
 
-/-- Art. 7:542 lid 4 met art. 7:520 lid 1: mag de betaaldienstverlener deze kosten voor het terugverkrijgen rekenen? Alleen als het "in de raamovereenkomst" staat, en niet meer dan de feitelijke kosten. -/
-@[artikel "7:542" 4, artikel "7:520" 1]
-def art7_542_lid4_kostenMogen (inRaamovereenkomst passend : Bool) (kosten feitelijk : Nat) : Bool := art7_520_lid1_kostenMogen .terugverkrijgen inRaamovereenkomst passend kosten feitelijk
+/-- Art. 7:520 lid 1 met art. 7:550 lid 2: mogen deze kosten tussen partijen met regime `r` worden gerekend? Geldt 7:520 lid 1, dan naar dat lid. Is het geldig uitgesloten, dan telt alleen of de kosten zijn overeengekomen (lezing 20). -/
+@[artikel "7:520" 1, artikel "7:550" 2]
+def Betaalregime.kostenMogen (r : Betaalregime) (g : Betaalkostengrond) (overeengekomen passend : Bool) (kosten feitelijk : Nat) : Bool :=
+  if r.geldt { artikel := 520, lid := 1 } then art7_520_lid1_kostenMogen g overeengekomen passend kosten feitelijk else g == .gewoneDienst || kosten == 0 || overeengekomen
 
-/-- **Voor het terughalen mag de bank haar kosten rekenen als dat in de raamovereenkomst staat; de gegevens om zelf te procederen zijn altijd gratis.** -/
-theorem art7_542_lid4_kosten (o p : Bool) (n f : Nat) : art7_542_lid4_kostenMogen true true 500 500 = true ∧ art7_542_lid4_kostenMogen true true 501 500 = false ∧ art7_542_lid4_kostenMogen false true 500 500 = false ∧ art7_542_lid4_kostenMogen true false 500 500 = false ∧
-    art7_520_lid1_kostenMogen .informatie o p (n + 1) f = false := ⟨by decide, by decide, by decide, by decide, (art7_520_lid1_gratis n o p f).1⟩
+/-- Art. 7:542 lid 4: mag de betaaldienstverlener deze kosten voor het terugverkrijgen rekenen? Alleen als het "in de raamovereenkomst" staat, en niet meer dan de feitelijke kosten, tenzij een bedrijf 7:520 lid 1 heeft uitgesloten. -/
+@[artikel "7:542" 4, artikel "7:520" 1, artikel "7:550" 2]
+def art7_542_lid4_kostenMogen (r : Betaalregime) (inRaamovereenkomst passend : Bool) (kosten feitelijk : Nat) : Bool := r.kostenMogen .terugverkrijgen inRaamovereenkomst passend kosten feitelijk
 
-/-- **Wie geld op de verkeerde rekening krijgt, moet het teruggeven.** De bank is niet aansprakelijk (lid 2), maar tussen de betaler en de ontvanger is er geen rechtsgrond, dus kan de betaler het terugvorderen (art. 6:203). Daarvoor dient de informatie van lid 3. -/
-theorem art7_542_lid3_en_6_203 (bedrag : Nat) : ({ opgegeven := 2, uitgevoerdNaar := 2 } : Rekeningkeuze).onjuistOpgegeven = true ∧ art6_203_terugvordering false (.geldsom bedrag) = some (.geldsom bedrag) := ⟨by decide, rfl⟩
+/-- **Voor het terughalen mag de bank een consument haar kosten rekenen als dat in de raamovereenkomst staat; voor de gegevens om zelf te procederen nooit iets.** Ook niet als in de voorwaarden staat dat 7:520 niet geldt. -/
+theorem art7_542_lid4_kosten (o p : Bool) (n f : Nat) (u : List Betaalbepaling) (m : Option Nat) : let r := art7_550_regime true u m
+    art7_542_lid4_kostenMogen r true true 500 500 = true ∧ art7_542_lid4_kostenMogen r true true 501 500 = false ∧ art7_542_lid4_kostenMogen r false true 500 500 = false ∧ art7_542_lid4_kostenMogen r true false 500 500 = false ∧
+    r.kostenMogen .informatie o p (n + 1) f = false := by
+  have h : (art7_550_regime true u m).geldt { artikel := 520, lid := 1 } = true := by
+    have : (art7_550_regime true u m).opzij550 = [] := by simp [art7_550_regime, (art7_550_lid1_consument _ false []).1]
+    have hb : (art7_550_regime true u m).bereik = .geheel := rfl
+    have hk : (art7_550_regime true u m).klein = none := rfl
+    simp [Betaalregime.geldt, this, hb, hk, Titelbereik.geldt, Betaalbepaling.vanArtikel]
+  simp only [art7_542_lid4_kostenMogen, Betaalregime.kostenMogen, h, ite_true, (art7_520_lid1_gratis n o p f).1]
+  decide
+
+/-- **Sluit een bedrijf 7:520 lid 1 uit, dan kan de bank ook voor informatie geld vragen, en voor het terughalen meer dan het haar kost.** Het moet wel zijn afgesproken. Zonder die uitsluiting gelden voor een bedrijf dezelfde grenzen als voor een consument. -/
+theorem art7_542_lid4_bedrijf : let r := art7_550_regime false [{ artikel := 520, lid := 1 }]
+    art7_542_lid4_kostenMogen r true true 501 500 = true ∧ art7_542_lid4_kostenMogen r true false 501 500 = true ∧ art7_542_lid4_kostenMogen r false true 500 500 = false ∧ art7_542_lid4_kostenMogen r false false 0 500 = true ∧ r.kostenMogen .informatie true true 100 0 = true ∧
+    r.kostenMogen .informatie false true 100 0 = false ∧ r.kostenMogen .gewoneDienst false false 100 0 = true ∧ art7_542_lid4_kostenMogen (art7_550_regime false []) true true 501 500 = false ∧ (art7_550_regime false []).kostenMogen .informatie true true 100 0 = false := by decide +kernel
+
+/-- Had de ontvanger tegenover de betaler recht op dit geld? Wij nemen aan dat alleen de bedoelde begunstigde iets te vorderen had. -/
+@[artikel "6:203" 1, artikel "7:542" 3]
+def Rekeningkeuze.rechtsgrond (k : Rekeningkeuze) : Bool := k.uitgevoerdNaar == k.bedoeld
+
+/-- **Wie door een tikfout geld van een ander krijgt, moet het teruggeven.** Volgde de bank het onjuiste nummer, dan heeft zij goed uitgevoerd en is zij niet aansprakelijk, maar de ontvanger was niet de bedoelde begunstigde. Er is dus geen rechtsgrond, en de betaler kan het
+bedrag van hem terugvorderen (art. 6:203). Daarvoor dient de informatie van lid 3. Kwam het geld bij de bedoelde begunstigde, dan is er niets terug te vorderen. -/
+theorem art7_542_lid3_en_6_203 (k : Rekeningkeuze) (bedrag : Nat) :
+    (k.onjuistOpgegeven = true → k.goed = true → art6_203_terugvordering k.rechtsgrond (.geldsom bedrag) = some (.geldsom bedrag)) ∧ (k.uitgevoerdNaar = k.bedoeld → art6_203_terugvordering k.rechtsgrond (.geldsom bedrag) = none) := by
+  constructor
+  · intro h hg
+    simp only [Rekeningkeuze.onjuistOpgegeven, Bool.and_eq_true, bne_iff_ne] at h
+    simp only [Rekeningkeuze.goed, Rekeningkeuze.maatstaf, h.1.1, ite_true, beq_iff_eq] at hg
+    have : k.rechtsgrond = false := by simp [Rekeningkeuze.rechtsgrond, hg, h.2]
+    simp [this, art6_203_terugvordering]
+  · intro h
+    simp [Rekeningkeuze.rechtsgrond, h, art6_203_terugvordering]
 
 /-! ## Het geval: wat er met een betaling misging -/
 
@@ -456,7 +516,10 @@ structure Uitvoeringsgeval where
   bijBegunstigde : Option Betaalboeking := none
   /-- Kosten die de betaaldienstverlener van de begunstigde volgens afspraak inhoudt (art. 7:535 lid 2). -/
   afgesprokenKosten : Nat := 0
+  /-- De valutawissel aan de kant van de betaaldienstverlener van de begunstigde, als die er was. -/
   wissel : Option Valutawissel := none
+  /-- Bij zo'n wissel: het ontvangen bedrag na de omrekening, in de valuta van de rekening van de begunstigde. Invoer: de koers volgt uit de overeenkomst. -/
+  naWissel : Nat := 0
   /-- Het geld kwam ter beschikking "zodra" het er was (art. 7:541 lid 1). -/
   zodra : Bool := true
   /-- De betaaldienstverlener van de betaler bewijst tegenover hem dat het bedrag is ontvangen. Alleen wat waar is, kan worden bewezen. -/
@@ -468,10 +531,10 @@ structure Uitvoeringsgeval where
   /-- Het beroep van de betaaldienstverlener aan elke kant op art. 7:548. -/
   overmacht : Betaalzijde → Betaalovermacht := fun _ => {}
 
-/-- Geldt bepaling `b` tussen de betaaldienstverlener aan kant `z` en zijn gebruiker? Naar plaats en valuta (7:515), de opdracht telt niet als niet ontvangen omdat zij is geweigerd (7:533 lid 5), en de bepaling is niet geldig uitgesloten (7:550). -/
-@[artikel "7:515" 3, artikel "7:533" 5, artikel "7:550" 2]
+/-- Geldt bepaling `b` tussen de betaaldienstverlener aan kant `z` en zijn gebruiker? Naar plaats en valuta (7:515), en zij is niet geldig uitgesloten (7:550). Voor de betaaldienstverlener van de betaler ook niet als hij de opdracht weigerde (7:533 lid 5, lezing 17), of als een afspraak over kleine bedragen de bepaling opzijzet (7:521 lid 1). -/
+@[artikel "7:515" 3, artikel "7:533" 5, artikel "7:550" 2, artikel "7:521" 1]
 def Uitvoeringsgeval.geldt (g : Uitvoeringsgeval) (z : Betaalzijde) (b : Betaalbepaling) : Bool :=
-  g.opdracht.verkeer.geldt z b && !(g.opdracht.ontvangst.beslissing == .weigertUitvoering && art7_533_lid5_nietOntvangenVoor b) && (g.positie z).blijft b
+  g.opdracht.verkeer.geldt z b && !(z == .betaler && ((g.opdracht.ontvangst.beslissing == .weigertUitvoering && art7_533_lid5_nietOntvangenVoor b) || g.opdracht.klein.any (·.opzij b))) && (g.positie z).blijft b
 
 /-- Kan de betaaldienstverlener aan kant `z` op grond van bepaling `b` aansprakelijk zijn jegens zijn gebruiker? Zij geldt, er is op tijd geklaagd (7:526), de gebruiker gaf
 geen onjuiste identificator (7:542 lid 2) en er is geen overmacht (7:548). -/
@@ -491,9 +554,9 @@ def Uitvoeringsgeval.opTijdAangekomen (g : Uitvoeringsgeval) : Bool := g.aangeko
 @[artikel "7:543" 1]
 def Uitvoeringsgeval.bewezen (g : Uitvoeringsgeval) : Bool := g.bewezenTegenBetaler && (!g.relevantVoorVerlener || g.bewezenTegenVerlener)
 
-/-- Wat de begunstigde toekomt van wat zijn betaaldienstverlener ontving. -/
+/-- Wat de begunstigde toekomt van wat zijn betaaldienstverlener ontving, in de valuta van zijn rekening: bij een valutawissel het bedrag na de omrekening. -/
 @[artikel "7:543" 3, artikel "7:544" 3, artikel "7:535" 2]
-def Uitvoeringsgeval.toekomend (g : Uitvoeringsgeval) : Nat := g.bijVerlener.elim 0 (·.bedrag) - g.afgesprokenKosten
+def Uitvoeringsgeval.toekomend (g : Uitvoeringsgeval) : Nat := g.bijVerlener.elim 0 (fun b => if g.wissel.isSome then g.naWissel else b.bedrag) - g.afgesprokenKosten
 
 /-- Art. 7:541: heeft de betaaldienstverlener van de begunstigde het ontvangen geld goed gevaluteerd en beschikbaar gesteld? -/
 @[artikel "7:543" 3, artikel "7:544" 3, artikel "7:541" 1]
@@ -523,15 +586,21 @@ def Uitvoeringsgeval.art7_544_verzending (g : Uitvoeringsgeval) : Bool := g.weg 
 @[artikel "7:544" 3, artikel "7:541" 1]
 def Uitvoeringsgeval.art7_544_behandeling (g : Uitvoeringsgeval) : Bool := g.weg == .begunstigde && g.kan .begunstigde { artikel := 544, lid := 3 } && g.bijVerlener.isSome && !g.goedBijgeschreven
 
-/-- Art. 7:544 lid 4 en 5: is de betaaldienstverlener van de betaler jegens hem aansprakelijk? Als die van de begunstigde dat niet is op grond van lid 1, en hij niet bewijst dat die het bedrag heeft ontvangen, "zelfs indien de uitvoering … louter vertraagd wordt". -/
+/-- Art. 7:544 lid 4: komt het door de betaaldienstverlener van de begunstigde dat de opdracht de ander nooit bereikte? Hij stuurde haar niet door, terwijl lid 1 naar plaats en dienst voor hem gold en er geen overmacht was. Of de begunstigde hem nog kan aanspreken, doet er niet toe (lezing 16). -/
+@[artikel "7:544" 1, artikel "7:544" 4, artikel "7:537" 3, artikel "7:548"]
+def Uitvoeringsgeval.nooitVerzonden (g : Uitvoeringsgeval) : Bool :=
+  let b : Betaalbepaling := { artikel := 544, lid := 1 }
+  g.doorzending.verzondenOp.isNone && !g.doorzending.voldoet && g.opdracht.verkeer.geldt .begunstigde b && !(g.overmacht .begunstigde).bevrijdt .verlener b
+
+/-- Art. 7:544 lid 4 en 5: is de betaaldienstverlener van de betaler jegens hem aansprakelijk? Als het niet aan het doorsturen lag (lid 1), en hij niet bewijst dat de ander het bedrag heeft ontvangen, "zelfs indien de uitvoering … louter vertraagd wordt". -/
 @[artikel "7:544" 4, artikel "7:544" 5]
 def Uitvoeringsgeval.art7_544_jegensBetaler (g : Uitvoeringsgeval) : Bool :=
-  g.weg == .begunstigde && g.kan .betaler { artikel := 544, lid := 4 } && !g.art7_544_verzending && !(g.bewezenTegenBetaler && g.aangekomen)
+  g.weg == .begunstigde && g.kan .betaler { artikel := 544, lid := 4 } && !g.nooitVerzonden && !(g.bewezenTegenBetaler && g.aangekomen)
 
-/-- Art. 7:545a lid 1: moet de rekeninghoudende betaaldienstverlener de betaler terugbetalen na een opdracht via een betaalinitiatiedienst? Ook dan bewijst hij dat het geld is aangekomen (7:527 lid 1, lezing 2). -/
-@[artikel "7:545a" 1, artikel "7:526" 2]
+/-- Art. 7:545a lid 1: moet de rekeninghoudende betaaldienstverlener de betaler terugbetalen na een opdracht via een betaalinitiatiedienst? Ook dan bewijst hij dat het geld is aangekomen (7:527 lid 1, lezing 2). Is 7:527 geldig opzijgezet, dan telt of het echt is aangekomen (lezing 19). -/
+@[artikel "7:545a" 1, artikel "7:526" 2, artikel "7:527" 1]
 def Uitvoeringsgeval.art7_545a_terugbetalen (g : Uitvoeringsgeval) : Bool :=
-  g.weg == .initiatiedienst && g.opdracht.verkeer.vanBetaler.isRekeninghoudend && g.kan .betaler { artikel := 545, letter := some 'a', lid := 1 } && !(g.bewezenTegenBetaler && g.aangekomen)
+  g.weg == .initiatiedienst && g.opdracht.verkeer.vanBetaler.isRekeninghoudend && g.kan .betaler { artikel := 545, letter := some 'a', lid := 1 } && !((g.bewezenTegenBetaler || !g.geldt .betaler { artikel := 527, lid := 1 }) && g.aangekomen)
 
 /-- Art. 7:543 en 7:544: is de betaaldienstverlener aan kant `z` aansprakelijk jegens "zijn" gebruiker? -/
 @[artikel "7:543" 1, artikel "7:544" 1, artikel "7:544" 3, artikel "7:544" 4, artikel "7:545"]
@@ -559,7 +628,7 @@ theorem art7_543_lid1_wie :
     wie { g with bijVerlener := g.bijVerlener.map ({ · with bij := false }) } = (true, false) ∧ wie { g with bestemming := { uitgevoerdNaar := 3 } } = (true, false) ∧
     wie { g with bijBegunstigde := none } = (false, true) ∧ wie { g with bijBegunstigde := none, bewezenTegenBetaler := false } = (true, false) ∧ wie { g with zodra := false } = (false, true) ∧
     wie { g with bijBegunstigde := g.bijBegunstigde.map ({ · with bedrag := 9800 }) } = (false, true) ∧ wie { g with bijBegunstigde := g.bijBegunstigde.map ({ · with bedrag := 9800 }), afgesprokenKosten := 200 } = (false, false) ∧
-    wie { g with bijBegunstigde := g.bijBegunstigde.map ({ · with geboektOp := dinsdag }) } = (false, true) ∧ wie { g with bijBegunstigde := g.bijBegunstigde.map ({ · with geboektOp := dinsdag }), wissel := some { van := .andereStaat, naar := .euro } } = (false, false) := by decide +kernel
+    wie { g with bijBegunstigde := g.bijBegunstigde.map ({ · with geboektOp := dinsdag }) } = (false, true) ∧ wie { g with bijBegunstigde := g.bijBegunstigde.map ({ · with geboektOp := dinsdag }), wissel := some { van := .andereStaat, naar := .euro }, naWissel := 10000 } = (false, false) := by decide +kernel
 
 /-- **Bij een opdracht van de betaler zelf zijn de twee banken nooit tegelijk aansprakelijk.** -/
 theorem art7_543_lid1_nooitBeide (g : Uitvoeringsgeval) (h : g.weg = .rechtstreeks) : (g.aansprakelijk .betaler && g.aansprakelijk .begunstigde) = false := by
@@ -574,6 +643,50 @@ theorem art7_544_wie :
     wie g = (false, false, false) ∧ wie { g with doorzending := { g.doorzending with verzondenOp := none }, bijVerlener := none } = (false, true, false) ∧ wie { g with bijVerlener := none } = (true, false, false) ∧ wie { g with bewezenTegenBetaler := false } = (true, false, false) ∧
     wie { g with bewezenTegenVerlener := false } = (false, false, false) ∧ wie { g with bijBegunstigde := none } = (false, false, true) ∧ wie (laat g) = (false, false, false) ∧ (laat voorbeeldgeval).aansprakelijk .betaler = true ∧
     wie { g with bijVerlener := g.bijVerlener.map ({ · with bedrag := 9000 }) } = (true, false, true) := by decide +kernel
+
+/-- **Dat de ontvanger te laat klaagde of 7:544 uitsloot, maakt de bank van de betaler niet aansprakelijk.** Zijn verhouding tot zijn eigen bank verandert voor de betaler niets. Is de incasso nooit doorgestuurd, dan is de bank van de betaler dus vrij; is zij te laat doorgestuurd en is het geld daarna
+zoek, dan niet. -/
+theorem art7_544_lid4_nietDoorOntvanger (g : Uitvoeringsgeval) (p : Gebruikerspositie) :
+    { g with positie := fun z => match z with | .betaler => g.positie .betaler | .begunstigde => p }.art7_544_jegensBetaler = g.art7_544_jegensBetaler ∧
+    (let n : Uitvoeringsgeval := { voorbeeldincassogeval with doorzending := {}, bijVerlener := none, bijBegunstigde := none };
+      let q := voorbeeldgeval.positie .begunstigde;
+      let klaagtNiet : Uitvoeringsgeval := { n with positie := fun z => if z = .begunstigde then { q with klacht := { q.klacht with gemeldOp := none } } else q };
+      n.art7_544_jegensBetaler = false ∧ klaagtNiet.art7_544_verzending = false ∧ klaagtNiet.art7_544_jegensBetaler = false ∧
+      { n with doorzending := { verzondenOp := some (Datum.nr ⟨2026, 6, 8⟩), uiterlijkAfgesproken := some (Datum.nr ⟨2026, 6, 5⟩) } }.art7_544_jegensBetaler = true ∧
+      { n with opdracht := { n.opdracht with verkeer := { vanBetaler := voorbeeldbank, vanBegunstigde := some { voorbeeldbank with genoemdInRichtlijnBanken := true } } } }.art7_544_jegensBetaler = true) :=
+  ⟨rfl, by decide +kernel⟩
+
+/-- **Weigert de bank van de betaler een incasso, dan is zij niet aansprakelijk, maar de bank die haar te laat doorstuurde nog wel**, ook voor kosten en rente. -/
+theorem art7_533_lid5_verzending :
+    let g : Uitvoeringsgeval := { voorbeeldincassogeval with
+      doorzending := { verzondenOp := some (Datum.nr ⟨2026, 6, 8⟩), uiterlijkAfgesproken := some (Datum.nr ⟨2026, 6, 5⟩) }, bijVerlener := none, bijBegunstigde := none,
+      opdracht := { voorbeeldopdracht with ontvangst := { voorbeeldopdracht.ontvangst with beslissing := .weigertUitvoering } } }
+    g.aansprakelijk .betaler = false ∧ g.aansprakelijk .begunstigde = true ∧ g.kan .begunstigde { artikel := 545 } = true ∧ g.kan .betaler { artikel := 545 } = false ∧ { g with opdracht := voorbeeldopdracht }.aansprakelijk .betaler = true := by decide +kernel
+
+/-- **Gaf de betaalapp een verkeerd nummer door, dan heeft de bank die dat nummer volgde goed uitgevoerd.** De klant gaf het verkeerde nummer niet zelf, dus lid 2 geldt niet: kan de bank niet bewijzen dat het geld daar aankwam, dan betaalt zij terug. Bij een tikfout van de klant zelf
+hoeft ook dat niet (lezing 4). -/
+theorem art7_542_appNummer :
+    let app : Rekeningkeuze := { opgegeven := 2, bedoeld := 1, uitgevoerdNaar := 2, doorGebruiker := false }
+    let g : Uitvoeringsgeval := { voorbeeldgeval with weg := .initiatiedienst, bestemming := app }
+    app.goed = true ∧ app.onjuistOpgegeven = false ∧ g.art7_545a_terugbetalen = false ∧ { g with bewezenTegenBetaler := false }.art7_545a_terugbetalen = true ∧ { g with bewezenTegenBetaler := false, bestemming := { app with doorGebruiker := true } }.art7_545a_terugbetalen = false ∧
+    { g with bestemming := { app with uitgevoerdNaar := 3 } }.art7_545a_terugbetalen = true := by decide +kernel
+
+/-- **Sloot een bedrijf 7:527 uit, dan krijgt het via een betaalapp alleen terug als het geld echt niet aankwam.** Een consument kan dat niet uitsluiten: dan betaalt de bank ook terug als zij de aankomst niet kan bewijzen. Bij een anonieme kaart met die afspraak kan het wel. Bij een gewone
+overboeking helpt uitsluiten van 7:527 de bank niet, want daar legt 7:543 de bewijslast op haar. -/
+theorem art7_545a_zonder527 :
+    let p := voorbeeldgeval.positie .betaler
+    let g (c : Bool) (u : List Betaalbepaling) : Uitvoeringsgeval := { voorbeeldgeval with weg := .initiatiedienst, bewezenTegenBetaler := false, positie := fun _ => { p with consument := c, uitgesloten := u } }
+    let u : List Betaalbepaling := [{ artikel := 527 }]
+    (g false u).art7_545a_terugbetalen = false ∧ { g false u with bijVerlener := none }.art7_545a_terugbetalen = true ∧ (g false []).art7_545a_terugbetalen = true ∧ (g true u).art7_545a_terugbetalen = true ∧ (g false [{ artikel := 527, lid := 2 }]).art7_545a_terugbetalen = true ∧
+    { g true [] with opdracht := { voorbeeldopdracht with klein := anoniemeKaart.klein } }.art7_545a_terugbetalen = false ∧ { g false u with weg := .rechtstreeks }.aansprakelijk .betaler = true := by decide +kernel
+
+/-- **Kwamen er dollars binnen voor een eurorekening, dan telt het bedrag na de wissel, niet hetzelfde getal.** Van $ 100 die € 92 waard is, krijgt de ontvanger € 92, min de kosten die hij met zijn bank afsprak. Zonder wissel telt het ontvangen bedrag. -/
+theorem art7_541_naWissel :
+    let g (bedrag : Nat) : Uitvoeringsgeval := { voorbeeldgeval with
+      opdracht := { voorbeeldopdracht with verkeer := { voorbeeldopdracht.verkeer with valuta := .andereStaat } }, wissel := some { van := .andereStaat, naar := .euro }, naWissel := 9200,
+      bijBegunstigde := voorbeeldgeval.bijBegunstigde.map ({ · with bedrag }) }
+    (g 9200).aangekomen = true ∧ (g 9200).goedBijgeschreven = true ∧ (g 10000).goedBijgeschreven = false ∧ (g 9100).goedBijgeschreven = false ∧ { g 9100 with afgesprokenKosten := 100 }.goedBijgeschreven = true ∧ { g 9200 with wissel := none }.goedBijgeschreven = false ∧
+    { g 10000 with wissel := none }.goedBijgeschreven = true ∧ { g 9200 with bijVerlener := none }.toekomend = 0 := by decide +kernel
 
 /-- **Kon de bank van de ontvanger de incasso door overmacht niet doorsturen, dan is zij niet aansprakelijk, en volgens lid 4 de bank van de betaler wel.** Terugbetalen hoeft die alleen wat is afgeschreven. -/
 theorem art7_544_lid4_overmacht :
@@ -619,10 +732,15 @@ theorem art7_543_tot_545a_vrij (g : Uitvoeringsgeval) (h : g.bestemming.onjuistO
 
 /-! ## Terugbetalen en herstellen (art. 7:543 lid 2, 7:544 lid 4 en 7:545a lid 1) -/
 
-/-- Art. 7:543 lid 2, 7:544 lid 4 en 7:545a lid 1: hoeveel de betaaldienstverlener van de betaler hem terugbetaalt. Is bij 7:543 bewezen dat het hele bedrag wel maar te laat aankwam, dan niets (lezing 1). -/
+/-- Art. 7:543 lid 3 en 7:544 lid 3: moet de betaaldienstverlener van de begunstigde het ontvangen geld alsnog goed ter beschikking stellen? Als hij aansprakelijk is op grond van 7:543 lid 1, van 7:544 lid 1 (te laat doorgestuurd) of van de eerste zin van 7:544 lid 3 (lezing 6). -/
+@[artikel "7:543" 3, artikel "7:544" 3]
+def Uitvoeringsgeval.moetBijschrijven (g : Uitvoeringsgeval) : Bool :=
+  (g.art7_543_jegensBegunstigde && g.geldt .begunstigde { artikel := 543, lid := 3 }) || g.art7_544_behandeling || (g.art7_544_verzending && g.geldt .begunstigde { artikel := 544, lid := 3 } && g.bijVerlener.isSome)
+
+/-- Art. 7:543 lid 2, 7:544 lid 4 en 7:545a lid 1: hoeveel de betaaldienstverlener van de betaler hem terugbetaalt. Is bij 7:543 bewezen dat het hele bedrag wel maar te laat aankwam, dan niets (lezing 1), en ook niet als een bedrijf alleen 7:543 lid 2 uitsloot. -/
 @[artikel "7:543" 2, artikel "7:544" 4, artikel "7:545a" 1]
 def Uitvoeringsgeval.terugbetaling (g : Uitvoeringsgeval) : Nat :=
-  if (g.art7_543_jegensBetaler && !(g.bewezen && g.aangekomen)) || g.art7_544_jegensBetaler || g.art7_545a_terugbetalen then g.betaald else 0
+  if (g.art7_543_jegensBetaler && g.geldt .betaler { artikel := 543, lid := 2 } && !(g.bewezen && g.aangekomen)) || g.art7_544_jegensBetaler || g.art7_545a_terugbetalen then g.betaald else 0
 
 /-- Wat de betaaldienstverlener van de betaler deed om het recht te zetten. -/
 @[artikel "7:543" 2, artikel "7:544" 4, artikel "7:545a" 1]
@@ -647,6 +765,12 @@ theorem art7_543_lid2_bedrag :
     uit id = [0, 0, 0] ∧ uit ({ · with bijVerlener := none }) = [10000, 10000, 10000] ∧ uit ({ · with bewezenTegenBetaler := false }) = [10000, 10000, 10000] ∧ uit ({ · with bewezenTegenVerlener := false }) = [10000, 0, 0] ∧
     uit (fun g => { g with bijVerlener := g.bijVerlener.map ({ · with bedrag := 9000 }) }) = [10000, 10000, 10000] ∧ uit (fun g => { g with bijVerlener := g.bijVerlener.map ({ · with geboektOp := Datum.nr ⟨2026, 6, 9⟩ }) }) = [0, 0, 0] ∧
     uit ({ · with bijVerlener := none, afschrijving := none }) = [0, 0, 0] ∧ uit ({ · with bijVerlener := none, afschrijving := none, contant := 4000 }) = [4000, 4000, 4000] := by decide +kernel
+
+/-- **Ook de plicht om het geld terug te geven of bij te schrijven kan een bedrijf apart uitsluiten:** van 7:543 is dat lid 2 voor de betaler en lid 3 voor de begunstigde. Zonder aansprakelijkheid volgens lid 1 vervallen zij allebei. -/
+theorem art7_543_lid2_3_perLid :
+    let zonder (g : Uitvoeringsgeval) (b : Betaalbepaling) : Uitvoeringsgeval := { g with positie := fun z => { voorbeeldgeval.positie z with consument := false, uitgesloten := [b] } }
+    ((titel7B.filter fun b => (zonder { voorbeeldgeval with bijVerlener := none } b).terugbetaling == 0).map fun b => (b.artikel, b.lid)) = [(543, 1), (543, 2)] ∧
+    ((titel7B.filter fun b => !(zonder { voorbeeldgeval with bijBegunstigde := none } b).moetBijschrijven).map fun b => (b.artikel, b.lid)) = [(543, 1), (543, 3)] := by decide +kernel
 
 /-- **Terugboeken moet meteen, met de oude valutadatum en met de gevolgkosten.** Een dag later als valutadatum is niet genoeg. Alleen bij een opdracht via een betaalapp staat "onverwijld" niet in de wet. Wie contant betaalde, krijgt het bedrag gewoon terug. -/
 theorem art7_543_lid2_herstel :
@@ -691,15 +815,17 @@ def Uitvoeringsgeval.correcteOntvangst (g : Uitvoeringsgeval) : Option Dag := ma
 @[artikel "7:543" 3, artikel "7:543" 5, artikel "7:544" 2, artikel "7:544" 3, artikel "7:544" 5, artikel "7:541" 1]
 def Uitvoeringsgeval.correcteValutadag (g : Uitvoeringsgeval) : Option Dag := g.correcteOntvangst.bind (g.opdracht.verkeer.verlener .begunstigde).opWerkdag
 
-/-- Art. 7:543 lid 3 en 7:544 lid 3: heeft de betaaldienstverlener van de begunstigde het geld onmiddellijk alsnog ter beschikking gesteld, met de goede valutadatum? Hoeft alleen als hij aansprakelijk is. -/
+/-- Art. 7:543 lid 3 en 7:544 lid 3: heeft de betaaldienstverlener van de begunstigde het geld onmiddellijk alsnog ter beschikking gesteld, met de goede valutadatum? Hoeft alleen als `moetBijschrijven`. -/
 @[artikel "7:543" 3, artikel "7:544" 3]
 def Uitvoeringsgeval.begunstigdeHersteld (g : Uitvoeringsgeval) (x : Betaalboeking) (onmiddellijk : Bool) : Bool :=
-  !(g.art7_543_jegensBegunstigde || g.art7_544_behandeling) || (onmiddellijk && x.bij && x.bedrag == g.toekomend && g.correcteValutadag.any (x.valutadatum ≤ ·))
+  !g.moetBijschrijven || (onmiddellijk && x.bij && x.bedrag == g.toekomend && g.correcteValutadag.any (x.valutadatum ≤ ·))
 
-/-- Art. 7:544 lid 2: geeft de betaaldienstverlener van de begunstigde een niet of te laat verzonden opdracht onmiddellijk door, en valuteert hij het bedrag alsof zij op tijd was verzonden? `x`: de bijschrijving, als het geld er al is. -/
+/-- Art. 7:544 lid 2: geeft de betaaldienstverlener van de begunstigde een niet of te laat verzonden opdracht onmiddellijk door als hij aansprakelijk is (eerste zin), en valuteert hij het bedrag alsof zij op tijd was verzonden, ook als hij dat niet is (tweede zin, lezing 18)?
+`x`: de bijschrijving, als het geld er al is. -/
 @[artikel "7:544" 2]
 def Uitvoeringsgeval.art7_544_lid2_voldoet (g : Uitvoeringsgeval) (onmiddellijkDoorgegeven : Bool) (x : Option Betaalboeking) : Bool :=
-  !g.art7_544_verzending || (onmiddellijkDoorgegeven && x.all fun x => g.correcteValutadag.any (x.valutadatum ≤ ·))
+  !(g.weg == .begunstigde && g.geldt .begunstigde { artikel := 544, lid := 2 }) || g.doorzending.voldoet ||
+    ((!g.art7_544_verzending || onmiddellijkDoorgegeven) && x.all fun x => g.correcteValutadag.any (x.valutadatum ≤ ·))
 
 /-- Art. 7:543 lid 5: de uiterste valutadatum voor de begunstigde als het geld te laat kwam en de betaaldienstverlener van de betaler erom verzoekt; `none`: dit lid geeft niets (lezing 8). Dat staat los van aansprakelijkheid. -/
 @[artikel "7:543" 5]
@@ -740,10 +866,9 @@ theorem art7_543_lid3_herstel :
       g.begunstigdeHersteld { x with bedrag := 9999 } true = false ∧ g.begunstigdeHersteld { x with bij := false } true = false ∧ { g with afgesprokenKosten := 200 }.begunstigdeHersteld { x with bedrag := 9800 } true = true) ∧ voorbeeldgeval.begunstigdeHersteld { x with bedrag := 0 } false = true := by decide +kernel
 
 /-- **Na dat herstel krijgt de ontvanger rente alsof de betaling goed was gegaan.** -/
-theorem art7_543_lid3_rente (g : Uitvoeringsgeval) (x : Betaalboeking) (o : Bool) (w d : Dag) (ha : g.art7_543_jegensBegunstigde = true ∨ g.art7_544_behandeling = true) (h : g.begunstigdeHersteld x o = true) (hw : g.correcteValutadag = some w) (hd : w ≤ d) :
+theorem art7_543_lid3_rente (g : Uitvoeringsgeval) (x : Betaalboeking) (o : Bool) (w d : Dag) (ha : g.moetBijschrijven = true) (h : g.begunstigdeHersteld x o = true) (hw : g.correcteValutadag = some w) (hd : w ≤ d) :
     rentesaldo [x] d = g.toekomend := by
-  have ha' : (g.art7_543_jegensBegunstigde || g.art7_544_behandeling) = true := by simpa using ha
-  simp only [Uitvoeringsgeval.begunstigdeHersteld, ha', hw, Option.any_some, Bool.not_true, Bool.false_or, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+  simp only [Uitvoeringsgeval.begunstigdeHersteld, ha, hw, Option.any_some, Bool.not_true, Bool.false_or, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   have hv : x.valutadatum ≤ d := Nat.le_trans h.2 hd
   simp [rentesaldo, hv, h.1.1.2, h.1.2]
 
@@ -763,13 +888,28 @@ theorem art7_543_lid3_dollars :
     let g : Uitvoeringsgeval := { voorbeeldgeval with opdracht := { voorbeeldopdracht with verkeer := { voorbeeldopdracht.verkeer with valuta := .andereStaat } } }
     g.correcteValutadag = some (Datum.nr ⟨2026, 6, 8⟩) ∧ { g with bijVerlener := none }.correcteValutadag = none ∧ { g with bijVerlener := none }.aansprakelijk .betaler = true := by decide +kernel
 
-/-- **De tweede zin van art. 7:544 lid 3 verwijst naar het verkeerde lid.** Zij zegt wat de bank moet doen met geld dat zij al heeft ontvangen, "indien [zij] aansprakelijk is uit hoofde van het eerste lid". Maar lid 1 gaat over het doorsturen van de opdracht. Houdt de bank ontvangen geld vast na een
-goed doorgestuurde opdracht, dan is zij aansprakelijk volgens lid 3 en niet volgens lid 1; is de opdracht nooit doorgestuurd, dan is er geen geld om beschikbaar te stellen. In lid 4 staat wel goed "de eerste zin van dit lid". -/
-@[verkeerdeVerwijzing in "7:544" lid 3, staat "7:544" lid 1, bedoeld "7:544" lid 3]
-theorem art7_544_lid3_verkeerdLid :
+/-- **Kon de bank er niets aan doen dat zij een incasso te laat doorstuurde, of klaagde de ontvanger te laat, dan krijgt hij toch rente alsof het op tijd was.** Alleen het onmiddellijk alsnog doorsturen hangt van aansprakelijkheid af. Een bedrijf kan 7:544 lid 2 uitsluiten. -/
+theorem art7_544_lid2_zonderAansprakelijkheid :
+    let vr := Datum.nr ⟨2026, 6, 5⟩
+    let g : Uitvoeringsgeval := { voorbeeldincassogeval with
+      doorzending := { verzondenOp := some (vr + 5), uiterlijkAfgesproken := some vr }, opdracht := { voorbeeldopdracht with ontvangst := { op := betaaltijd (vr + 5) 10 } }, bijVerlener := some { bij := true, bedrag := 10000, geboektOp := vr + 6, valutadatum := vr + 6 } }
+    let p := voorbeeldgeval.positie .begunstigde
+    let x : Betaalboeking := { bij := true, bedrag := 10000, geboektOp := vr + 6, valutadatum := vr + 3 }
+    (∀ h ∈ [{ g with overmacht := fun _ => volleOvermacht }, { g with positie := fun _ => { p with klacht := { p.klacht with gemeldOp := none } } }], h.art7_544_verzending = false ∧ h.art7_544_lid2_voldoet false (some x) = true ∧ h.art7_544_lid2_voldoet true (some { x with valutadatum := vr + 4 }) = false) ∧
+    { g with positie := fun _ => { p with consument := false, uitgesloten := [{ artikel := 544, lid := 2 }] } }.art7_544_lid2_voldoet false (some { x with valutadatum := vr + 4 }) = true ∧ { g with weg := .rechtstreeks }.art7_544_lid2_voldoet false none = true := by decide +kernel
+
+/-- **Geld van een te laat doorgestuurde incasso komt meteen ter beschikking, met de valutadatum alsof alles op tijd was, ook als de bank het bij binnenkomst gewoon bijschreef.** Dat volgt uit "aansprakelijk … uit hoofde van het eerste lid". Stuurde zij de incasso goed door en hield zij
+het geld vast, dan moet zij het ook alsnog bijschrijven. Zonder geld is er niets bij te schrijven. -/
+theorem art7_544_lid3_beide :
+    let vr := Datum.nr ⟨2026, 6, 5⟩
+    let b : Betaalboeking := { bij := true, bedrag := 10000, geboektOp := vr + 6, valutadatum := vr + 6 }
+    let laat : Uitvoeringsgeval := { voorbeeldincassogeval with
+      doorzending := { verzondenOp := some (vr + 5), uiterlijkAfgesproken := some vr }, opdracht := { voorbeeldopdracht with ontvangst := { op := betaaltijd (vr + 5) 10 } }, bijVerlener := some b, bijBegunstigde := some b }
     let vast : Uitvoeringsgeval := { voorbeeldincassogeval with bijBegunstigde := none }
-    let nooitVerzonden : Uitvoeringsgeval := { voorbeeldincassogeval with doorzending := {}, bijVerlener := none, bijBegunstigde := none }
-    vast.art7_544_verzending = false ∧ vast.art7_544_behandeling = true ∧ nooitVerzonden.art7_544_verzending = true ∧ nooitVerzonden.art7_544_behandeling = false ∧ nooitVerzonden.toekomend = 0 := by decide +kernel
+    let p := voorbeeldgeval.positie .begunstigde
+    (laat.art7_544_verzending, laat.art7_544_behandeling, laat.moetBijschrijven) = (true, false, true) ∧ laat.begunstigdeHersteld b true = false ∧ laat.begunstigdeHersteld { b with valutadatum := vr + 3 } true = true ∧ laat.begunstigdeHersteld { b with valutadatum := vr + 3 } false = false ∧
+    (vast.art7_544_verzending, vast.art7_544_behandeling, vast.moetBijschrijven) = (false, true, true) ∧ { laat with bijVerlener := none, bijBegunstigde := none }.moetBijschrijven = false ∧
+    { laat with positie := fun _ => { p with consument := false, uitgesloten := [{ artikel := 544, lid := 3 }] } }.moetBijschrijven = false := by decide +kernel
 
 /-! ## Traceren (art. 7:543 lid 4 en 7:544 lid 6) -/
 
