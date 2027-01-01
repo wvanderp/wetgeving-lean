@@ -412,7 +412,7 @@ theorem art7_511_lid4_verdrag :
 
 /-- Art. 7:508 lid 5, laatste zin: de schadevergoeding als de reiziger wegens een ingrijpende wijziging beëindigt. Art. 7:511 lid 2 tot en met 9 geldt overeenkomstig; lid 1, de prijsverlaging, niet. -/
 @[artikel "7:508" 5, artikel "7:511" 2]
-def Wijzigingsvoorstel.schadevergoeding (v : Wijzigingsvoorstel) (keuze : Wijzigingskeuze) (op : Reistijdstip) (vervangingAanvaard : Bool) (s : Reisschade) (reissom : Nat) (beding : Option Nat := none) : Nat :=
+def Reiswijzigingsvoorstel.schadevergoeding (v : Reiswijzigingsvoorstel) (keuze : Wijzigingskeuze) (op : Reistijdstip) (vervangingAanvaard : Bool) (s : Reisschade) (reissom : Nat) (beding : Option Nat := none) : Nat :=
   s.vergoedingAls (v.terug keuze op vervangingAanvaard []).isSome reissom beding
 
 /-- **Wijzigt de organisator de reis ingrijpend en ziet de reiziger ervan af, dan krijgt hij ook zijn schade vergoed.** Niet als de wijziging door overmacht kwam, en niet als hij de wijziging of een vervangende reis aanvaardt. -/

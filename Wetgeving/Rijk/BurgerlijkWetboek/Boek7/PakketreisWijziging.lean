@@ -275,7 +275,7 @@ def Prijsmelding.voldoet (p : Prijsmelding) (begin : Reistijdstip) : Bool :=
 
 /-- Een prijsverhoging na het sluiten (art. 7:507 lid 1 tot en met 4). Bedragen in centen. -/
 @[artikel "7:507" 1, artikel "7:507" 2, artikel "7:507" 3, artikel "7:507" 4]
-structure Prijsverhoging where
+structure Reisprijsverhoging where
   /-- De prijs van de pakketreis waarmee de reiziger het laatst instemde: bij het sluiten, of later bij een keuze op grond van art. 7:508 lid 2. -/
   prijs : Nat
   /-- Het saldo van de wijzigingen sindsdien waarbij de reiziger niets te kiezen had: verhogingen min verlagingen (lezing 4). -/
@@ -288,19 +288,19 @@ structure Prijsverhoging where
 
 /-- Art. 7:507 lid 2: het bedrag dat rechtstreeks uit a, b of c volgt (lezing 4). -/
 @[artikel "7:507" 2]
-def Prijsverhoging.bedrag (v : Prijsverhoging) : Nat := ((v.posten.filter fun p => p.oorzaak.telt && p.rechtstreeks).map (·.bedrag)).sum
+def Reisprijsverhoging.bedrag (v : Reisprijsverhoging) : Nat := ((v.posten.filter fun p => p.oorzaak.telt && p.rechtstreeks).map (·.bedrag)).sum
 
 /-- Art. 7:507 lid 1, 2 en 4: is de verhoging mogelijk? Lid 4 geldt "ongeacht de omvang". -/
 @[artikel "7:507" 1, artikel "7:507" 2, artikel "7:507" 4]
-def Prijsverhoging.mogelijk (v : Prijsverhoging) : Bool := v.clausule.voldoet && decide (0 < v.bedrag) && v.melding.any (·.voldoet v.begin)
+def Reisprijsverhoging.mogelijk (v : Reisprijsverhoging) : Bool := v.clausule.voldoet && decide (0 < v.bedrag) && v.melding.any (·.voldoet v.begin)
 
 /-- Art. 7:507 lid 3: is de verhoging "meer dan 8% van de prijs"? Het is genoeg dat deze verhoging zelf daarboven komt, of het saldo met de eerdere wijzigingen (lezing 4). -/
 @[artikel "7:507" 3]
-def Prijsverhoging.bovenAcht (v : Prijsverhoging) : Bool := decide (8 * v.prijs < 100 * v.bedrag) || decide ((8 * v.prijs : Int) < 100 * (v.eerder + v.bedrag))
+def Reisprijsverhoging.bovenAcht (v : Reisprijsverhoging) : Bool := decide (8 * v.prijs < 100 * v.bedrag) || decide ((8 * v.prijs : Int) < 100 * (v.eerder + v.bedrag))
 
 /-- De prijs na deze verhoging. -/
 @[artikel "7:507" 1]
-def Prijsverhoging.nieuwePrijs (v : Prijsverhoging) : Nat := (v.prijs + v.eerder + v.bedrag : Int).toNat
+def Reisprijsverhoging.nieuwePrijs (v : Reisprijsverhoging) : Nat := (v.prijs + v.eerder + v.bedrag : Int).toNat
 
 /-- Wat een prijsverhoging doet. -/
 @[artikel "7:507" 1, artikel "7:507" 3]
@@ -315,16 +315,16 @@ inductive Prijsgevolg where
 
 /-- Art. 7:507 lid 1 tot en met 4: het gevolg van de verhoging. -/
 @[artikel "7:507" 1, artikel "7:507" 2, artikel "7:507" 3, artikel "7:507" 4]
-def Prijsverhoging.gevolg (v : Prijsverhoging) : Prijsgevolg :=
+def Reisprijsverhoging.gevolg (v : Reisprijsverhoging) : Prijsgevolg :=
   if !v.mogelijk then .blijft else if v.bovenAcht then .keuze v.nieuwePrijs else .wordt v.nieuwePrijs
 
 /-- Een verhoging van 80 euro op een reis van 1000 euro, wegens duurdere brandstof. -/
-def voorbeeldVerhoging : Prijsverhoging :=
+def voorbeeldVerhoging : Reisprijsverhoging :=
   { prijs := 100000, posten := [⟨.vervoer true, 8000, true⟩], begin := reistijdstip 100 9, melding := some { melding := { op := reistijdstip 80 20 } } }
 
 /-- **Alleen brandstof, heffingen en wisselkoersen mogen de reis duurder maken.** Hogere hotelprijzen tellen niet, een heffing van het hotel zelf ook niet, en alleen wat rechtstreeks uit de verandering volgt. -/
 theorem art7_507_lid2_oorzaken :
-    let met (p : List Prijspost) : Prijsgevolg := ({ voorbeeldVerhoging with posten := p } : Prijsverhoging).gevolg
+    let met (p : List Prijspost) : Prijsgevolg := ({ voorbeeldVerhoging with posten := p } : Reisprijsverhoging).gevolg
     voorbeeldVerhoging.gevolg = .wordt 108000 ∧ met [⟨.vervoer false, 8000, true⟩] = .blijft ∧ met [⟨.heffing true true, 500, true⟩] = .wordt 100500 ∧ met [⟨.heffing false true, 500, true⟩] = .blijft ∧ met [⟨.heffing true false, 500, true⟩] = .blijft ∧
     met [⟨.wisselkoers true, 1, true⟩] = .wordt 100001 ∧ met [⟨.wisselkoers false, 500, true⟩] = .blijft ∧ met [⟨.andere, 500, true⟩] = .blijft ∧ met [⟨.vervoer true, 500, false⟩] = .blijft ∧
     met [⟨.vervoer true, 3000, true⟩, ⟨.andere, 9000, true⟩, ⟨.wisselkoers true, 1000, true⟩] = .wordt 104000 ∧ met [] = .blijft := by decide
@@ -332,16 +332,16 @@ theorem art7_507_lid2_oorzaken :
 /-- **Precies 8% moet de reiziger slikken, een cent meer niet.** Dan mag hij kiezen. Ook een kleine verhoging moet twintig dagen vooraf zijn gemeld, met redenen en een berekening, en de overeenkomst moet haar toelaten. -/
 theorem art7_507_lid3en4_grenzen :
     let v := voorbeeldVerhoging; let m : Prijsmelding := { melding := { op := reistijdstip 80 20 } }
-    let gemeld (p : Prijsmelding) : Prijsgevolg := ({ v with melding := some p } : Prijsverhoging).gevolg
-    ({ v with posten := [⟨.vervoer true, 8001, true⟩] } : Prijsverhoging).gevolg = .keuze 108001 ∧ v.bovenAcht = false ∧ gemeld m = .wordt 108000 ∧
-    gemeld { m with melding := { op := reistijdstip 81 } } = .blijft ∧ ({ v with melding := none } : Prijsverhoging).gevolg = .blijft ∧ gemeld { m with redenen := false } = .blijft ∧ gemeld { m with berekening := false } = .blijft ∧
+    let gemeld (p : Prijsmelding) : Prijsgevolg := ({ v with melding := some p } : Reisprijsverhoging).gevolg
+    ({ v with posten := [⟨.vervoer true, 8001, true⟩] } : Reisprijsverhoging).gevolg = .keuze 108001 ∧ v.bovenAcht = false ∧ gemeld m = .wordt 108000 ∧
+    gemeld { m with melding := { op := reistijdstip 81 } } = .blijft ∧ ({ v with melding := none } : Reisprijsverhoging).gevolg = .blijft ∧ gemeld { m with redenen := false } = .blijft ∧ gemeld { m with berekening := false } = .blijft ∧
     gemeld { melding := { m.melding with drager := { ongewijzigd := false } } } = .blijft ∧ gemeld { melding := { m.melding with wijze := { duidelijk := false } } } = .blijft ∧ gemeld { melding := { m.melding with wijze := { begrijpelijk := false } } } = .blijft ∧
     gemeld { melding := { m.melding with wijze := { inHetOogSpringend := false } } } = .wordt 108000 ∧
-    (∀ c ∈ [({ voorziet := false } : Prijsclausule), { uitdrukkelijk := false }, { berekening := false }, { vermeldtVerlaging := false }], ({ v with clausule := c } : Prijsverhoging).gevolg = .blijft) := by decide
+    (∀ c ∈ [({ voorziet := false } : Prijsclausule), { uitdrukkelijk := false }, { berekening := false }, { vermeldtVerlaging := false }], ({ v with clausule := c } : Reisprijsverhoging).gevolg = .blijft) := by decide
 
 /-- **Twee keer 5% is samen meer dan 8%.** Bij de eerste verhoging heeft de reiziger niets te kiezen, bij de tweede wel. Twee keer 4% is precies 8%, en dan nog niet. Aanvaardt hij de hogere prijs, dan begint de telling opnieuw. -/
 theorem art7_507_lid3_geknipt :
-    let v (prijs : Nat) (eerder : Int) (bedrag : Nat) : Prijsgevolg := ({ voorbeeldVerhoging with prijs := prijs, eerder := eerder, posten := [⟨.vervoer true, bedrag, true⟩] } : Prijsverhoging).gevolg
+    let v (prijs : Nat) (eerder : Int) (bedrag : Nat) : Prijsgevolg := ({ voorbeeldVerhoging with prijs := prijs, eerder := eerder, posten := [⟨.vervoer true, bedrag, true⟩] } : Reisprijsverhoging).gevolg
     v 100000 0 5000 = .wordt 105000 ∧ v 100000 5000 5000 = .keuze 110000 ∧ v 100000 4000 4000 = .wordt 108000 ∧ v 100000 4000 4001 = .keuze 108001 ∧ v 110000 0 5000 = .wordt 115000 := by decide
 
 /-- Een daling van kosten na het sluiten (art. 7:507 lid 5). -/
@@ -359,12 +359,12 @@ def art7_507_lid5_verlaging (c : Prijsclausule) (gesloten begin : Reistijdstip) 
 
 /-- **Eerst 50 euro erbij, dan 50 euro eraf en dan weer 50 euro erbij is samen 50 euro.** Een reis van 1000 euro kost dan 1050 euro, en de reiziger heeft niets te kiezen. Zonder de verlaging zou de tweede verhoging boven de 8% komen. Na een verlaging alleen telt de daling ook mee. -/
 theorem art7_507_lid3en5_saldo :
-    let lager : Nat := art7_507_lid5_verlaging {} 10 50 [⟨.vervoer true, 5000, 20⟩]; let v (eerder : Int) : Prijsgevolg := ({ voorbeeldVerhoging with eerder := eerder, posten := [⟨.vervoer true, 5000, true⟩] } : Prijsverhoging).gevolg
+    let lager : Nat := art7_507_lid5_verlaging {} 10 50 [⟨.vervoer true, 5000, 20⟩]; let v (eerder : Int) : Prijsgevolg := ({ voorbeeldVerhoging with eerder := eerder, posten := [⟨.vervoer true, 5000, true⟩] } : Reisprijsverhoging).gevolg
     v (5000 - lager) = .wordt 105000 ∧ v 5000 = .keuze 110000 ∧ v (0 - lager) = .wordt 100000 := by decide
 
 /-- **Een verhoging van 13% geeft altijd een keuze, ook na een verlaging.** Op een reis van 1000 euro is eerst 50 euro afgegaan. Dan is 130 euro erbij meer dan 8%, al is het saldo precies 8%. Bij 80 euro erbij is de verhoging zelf niet te hoog en het saldo ook niet. -/
 theorem art7_507_lid3_naVerlaging :
-    let v (bedrag : Nat) : Prijsgevolg := ({ voorbeeldVerhoging with eerder := -5000, posten := [⟨.vervoer true, bedrag, true⟩] } : Prijsverhoging).gevolg
+    let v (bedrag : Nat) : Prijsgevolg := ({ voorbeeldVerhoging with eerder := -5000, posten := [⟨.vervoer true, bedrag, true⟩] } : Reisprijsverhoging).gevolg
     v 13000 = .keuze 108000 ∧ v 8001 = .keuze 103001 ∧ v 8000 = .wordt 103000 := by decide
 
 /-- Art. 7:507 lid 6: wat krijgt de reiziger terug na een verlaging? Wat hij boven de nieuwe prijs betaalde, min de werkelijk gemaakte administratieve kosten. `bewezen`: het bedrag dat de organisator bewees nadat de reiziger daarom vroeg; `none`: hij vroeg er niet om. -/
@@ -408,17 +408,17 @@ theorem art7_508_lid1_klein (m : Option Reismelding) (b : Bool) :
 
 /-- Waarom de reiziger mag kiezen (art. 7:508 lid 2). -/
 @[artikel "7:508" 2]
-inductive Wijzigingsgrond where
+inductive Reiswijzigingsgrond where
   /-- De organisator wijzigt een van de voornaamste kenmerken van de reisdiensten. `genoodzaakt`: hij ziet zich daartoe genoodzaakt. -/
   | kenmerk (i : Reisinformatie) (genoodzaakt ingrijpend : Bool)
   /-- Een bijzondere wens. `ingewilligd`: de organisator was erop ingegaan (art. 7:504 lid 3 onder a); `lukt`: hij kan eraan tegemoetkomen. -/
   | wens (ingewilligd lukt : Bool)
-  | prijs (v : Prijsverhoging)
+  | prijs (v : Reisprijsverhoging)
   deriving DecidableEq, Repr
 
 /-- Art. 7:508 lid 2, aanhef: mag de reiziger kiezen? De kenmerken zijn die van art. 7:502 lid 1 onder a. -/
 @[artikel "7:508" 2, artikel "7:507" 3]
-def Wijzigingsgrond.geeftKeuze : Wijzigingsgrond → Bool
+def Reiswijzigingsgrond.geeftKeuze : Reiswijzigingsgrond → Bool
   | .kenmerk i g s => i.onderdeel == 'a' && g && s
   | .wens i l => i && !l
   | .prijs v => v.mogelijk && v.bovenAcht
@@ -440,8 +440,8 @@ def Voorstelpunt.alle : List Voorstelpunt := [.wijzigingen, .prijseffect, .termi
 
 /-- Een voorstel van de organisator om de reis te wijzigen (art. 7:508 lid 2 en 3). -/
 @[artikel "7:508" 2, artikel "7:508" 3]
-structure Wijzigingsvoorstel where
-  grond : Wijzigingsgrond
+structure Reiswijzigingsvoorstel where
+  grond : Reiswijzigingsgrond
   begin : Reistijdstip
   melding : Reismelding
   onverwijld : Bool := true
@@ -458,14 +458,14 @@ structure Wijzigingsvoorstel where
 
 /-- Art. 7:508 lid 3: moet de organisator dit vertellen? -/
 @[artikel "7:508" 3]
-def Wijzigingsvoorstel.nodig (v : Wijzigingsvoorstel) : Voorstelpunt → Bool
+def Reiswijzigingsvoorstel.nodig (v : Reiswijzigingsvoorstel) : Voorstelpunt → Bool
   | .prijseffect => v.raaktPrijs
   | .vervangendeReis | .prijsVervangendeReis => v.biedtVervanging
   | .wijzigingen | .termijn | .gevolgStilte => true
 
 /-- Art. 7:508 lid 3: lichtte de organisator de reiziger goed in: onverwijld, opvallend, op een duurzame drager, volledig en met een redelijke termijn? -/
 @[artikel "7:508" 3]
-def Wijzigingsvoorstel.meldingVoldoet (v : Wijzigingsvoorstel) : Bool :=
+def Reiswijzigingsvoorstel.meldingVoldoet (v : Reiswijzigingsvoorstel) : Bool :=
   v.onverwijld && v.melding.opvallendEnDuurzaam && v.termijnRedelijk && Voorstelpunt.alle.all fun p => !v.nodig p || v.vermeld.contains p
 
 /-- De keuze van de reiziger (art. 7:508 lid 2 onder a en b). -/
@@ -478,58 +478,58 @@ inductive Wijzigingskeuze where
 
 /-- Bindt de termijn de reiziger? Alleen als zij redelijk is (lid 2) en de organisator haar heeft meegedeeld zoals lid 3 eist (onder b, lezing 6). -/
 @[artikel "7:508" 2, artikel "7:508" 3]
-def Wijzigingsvoorstel.termijnBindt (v : Wijzigingsvoorstel) : Bool := v.termijnRedelijk && v.vermeld.contains .termijn && v.melding.opvallendEnDuurzaam
+def Reiswijzigingsvoorstel.termijnBindt (v : Reiswijzigingsvoorstel) : Bool := v.termijnRedelijk && v.vermeld.contains .termijn && v.melding.opvallendEnDuurzaam
 
 /-- Art. 7:508 lid 2: wat gebeurt er na het antwoord van de reiziger? Het antwoord komt na de melding, binnen de termijn als die hem bindt, en in elk geval vóór het begin van de reis. `none`: er is geen (tijdig) antwoord, of het is geen geval van lid 2 (lezing 6). -/
 @[artikel "7:508" 2]
-def Wijzigingsvoorstel.uitkomst (v : Wijzigingsvoorstel) (antwoord : Option (Wijzigingskeuze × Reistijdstip)) : Option Wijzigingskeuze :=
+def Reiswijzigingsvoorstel.uitkomst (v : Reiswijzigingsvoorstel) (antwoord : Option (Wijzigingskeuze × Reistijdstip)) : Option Wijzigingskeuze :=
   if v.grond.geeftKeuze then (antwoord.filter fun a => decide (v.melding.op ≤ a.2) && decide (a.2 < v.begin) && (decide (a.2 ≤ v.termijnTot) || !v.termijnBindt)).map (·.1) else none
 
 /-- Een voorstel om naar een ander hotel te gaan. -/
-def voorbeeldVoorstel : Wijzigingsvoorstel :=
+def voorbeeldVoorstel : Reiswijzigingsvoorstel :=
   { grond := .kenmerk .accommodatie true true, begin := reistijdstip 100, melding := { op := reistijdstip 50 }, termijnTot := reistijdstip 60 }
 
 /-- **Een ander hotel, een niet te vervullen wens of meer dan 8% erbij: dan mag de reiziger kiezen.** Bij een kleine wijziging, een wens waar de organisator nooit ja op zei, een ander kenmerk dan die van art. 7:502 lid 1 onder a of een verhoging van precies 8% niet. -/
 theorem art7_508_lid2_wanneer :
-    let duur : Prijsverhoging := { voorbeeldVerhoging with posten := [⟨.vervoer true, 9000, true⟩] }
-    (Wijzigingsgrond.kenmerk .accommodatie true true).geeftKeuze = true ∧ (Wijzigingsgrond.kenmerk .accommodatie true false).geeftKeuze = false ∧ (Wijzigingsgrond.kenmerk .accommodatie false true).geeftKeuze = false ∧
-    (Wijzigingsgrond.kenmerk .verzekering true true).geeftKeuze = false ∧ (Wijzigingsgrond.wens true false).geeftKeuze = true ∧ (Wijzigingsgrond.wens true true).geeftKeuze = false ∧ (Wijzigingsgrond.wens false false).geeftKeuze = false ∧
-    (Wijzigingsgrond.prijs duur).geeftKeuze = true ∧ (Wijzigingsgrond.prijs voorbeeldVerhoging).geeftKeuze = false ∧ (Wijzigingsgrond.prijs { duur with melding := none }).geeftKeuze = false := by decide
+    let duur : Reisprijsverhoging := { voorbeeldVerhoging with posten := [⟨.vervoer true, 9000, true⟩] }
+    (Reiswijzigingsgrond.kenmerk .accommodatie true true).geeftKeuze = true ∧ (Reiswijzigingsgrond.kenmerk .accommodatie true false).geeftKeuze = false ∧ (Reiswijzigingsgrond.kenmerk .accommodatie false true).geeftKeuze = false ∧
+    (Reiswijzigingsgrond.kenmerk .verzekering true true).geeftKeuze = false ∧ (Reiswijzigingsgrond.wens true false).geeftKeuze = true ∧ (Reiswijzigingsgrond.wens true true).geeftKeuze = false ∧ (Reiswijzigingsgrond.wens false false).geeftKeuze = false ∧
+    (Reiswijzigingsgrond.prijs duur).geeftKeuze = true ∧ (Reiswijzigingsgrond.prijs voorbeeldVerhoging).geeftKeuze = false ∧ (Reiswijzigingsgrond.prijs { duur with melding := none }).geeftKeuze = false := by decide
 
 /-- **Lid 3 van art. 7:507 en lid 2 van art. 7:508 gaan over dezelfde verhogingen.** De reiziger mag precies dan kiezen als de verhoging een voorstel is. -/
-theorem art7_507_508_zelfdeGrens (v : Prijsverhoging) : (Wijzigingsgrond.prijs v).geeftKeuze = true ↔ v.gevolg = .keuze v.nieuwePrijs := by
-  simp only [Wijzigingsgrond.geeftKeuze, Prijsverhoging.gevolg]
+theorem art7_507_508_zelfdeGrens (v : Reisprijsverhoging) : (Reiswijzigingsgrond.prijs v).geeftKeuze = true ↔ v.gevolg = .keuze v.nieuwePrijs := by
+  simp only [Reiswijzigingsgrond.geeftKeuze, Reisprijsverhoging.gevolg]
   cases v.mogelijk <;> cases v.bovenAcht <;> simp
 
 /-- **Antwoordt de reiziger niet of te laat, dan zegt de wet niet wat er gebeurt.** Op het laatste moment van de termijn is zijn antwoord nog goed. Was de termijn te kort, dan telt ook een later antwoord. -/
 theorem art7_508_lid2_antwoord (k : Wijzigingskeuze) :
     let v := voorbeeldVoorstel
-    v.uitkomst (some (k, reistijdstip 60)) = some k ∧ v.uitkomst (some (k, reistijdstip 60 0 1)) = none ∧ v.uitkomst none = none ∧ ({ v with termijnRedelijk := false } : Wijzigingsvoorstel).uitkomst (some (k, reistijdstip 61)) = some k ∧
-    ({ v with grond := .kenmerk .accommodatie true false } : Wijzigingsvoorstel).uitkomst (some (k, reistijdstip 55)) = none ∧ ({ v with melding := { op := reistijdstip 100 } } : Wijzigingsvoorstel).uitkomst (some (k, reistijdstip 55)) = none := by cases k <;> decide
+    v.uitkomst (some (k, reistijdstip 60)) = some k ∧ v.uitkomst (some (k, reistijdstip 60 0 1)) = none ∧ v.uitkomst none = none ∧ ({ v with termijnRedelijk := false } : Reiswijzigingsvoorstel).uitkomst (some (k, reistijdstip 61)) = some k ∧
+    ({ v with grond := .kenmerk .accommodatie true false } : Reiswijzigingsvoorstel).uitkomst (some (k, reistijdstip 55)) = none ∧ ({ v with melding := { op := reistijdstip 100 } } : Reiswijzigingsvoorstel).uitkomst (some (k, reistijdstip 55)) = none := by cases k <;> decide
 
 /-- **Een te korte termijn bindt de reiziger niet, maar een antwoord vóór de melding of na het begin van de reis telt nooit.** -/
 theorem art7_508_lid2_antwoordGrenzen (k : Wijzigingskeuze) :
-    let kort : Wijzigingsvoorstel := { voorbeeldVoorstel with termijnRedelijk := false }; let u (v : Wijzigingsvoorstel) (t : Reistijdstip) : Option Wijzigingskeuze := v.uitkomst (some (k, t))
+    let kort : Reiswijzigingsvoorstel := { voorbeeldVoorstel with termijnRedelijk := false }; let u (v : Reiswijzigingsvoorstel) (t : Reistijdstip) : Option Wijzigingskeuze := v.uitkomst (some (k, t))
     u kort (reistijdstip 100 - 1) = some k ∧ u kort (reistijdstip 100) = none ∧ u kort (reistijdstip 50) = some k ∧ u kort (reistijdstip 50 - 1) = none ∧ u voorbeeldVoorstel (reistijdstip 50) = some k ∧ u voorbeeldVoorstel (reistijdstip 50 - 1) = none ∧
     u { voorbeeldVoorstel with termijnTot := reistijdstip 120 } (reistijdstip 100) = none := by cases k <;> decide
 
 /-- **Een termijn waarvan de reiziger niet wist, kan hij niet missen.** Zijn latere antwoord telt dan nog. Dat een ander punt in de mededeling ontbreekt, neemt de termijn niet weg. -/
 theorem art7_508_lid3_verzwegenTermijn (k : Wijzigingskeuze) :
-    let u (l : List Voorstelpunt) : Option Wijzigingskeuze := ({ voorbeeldVoorstel with vermeld := l } : Wijzigingsvoorstel).uitkomst (some (k, reistijdstip 61))
+    let u (l : List Voorstelpunt) : Option Wijzigingskeuze := ({ voorbeeldVoorstel with vermeld := l } : Reiswijzigingsvoorstel).uitkomst (some (k, reistijdstip 61))
     u [.wijzigingen, .gevolgStilte] = some k ∧ u [.termijn] = none ∧ u Voorstelpunt.alle = none := by cases k <;> decide
 
 /-- **Een termijn in de kleine lettertjes of op een webpagina die kan veranderen, bindt de reiziger niet.** -/
 theorem art7_508_lid3_verstopteTermijn (k : Wijzigingskeuze) :
-    let u (w : Reisinfowijze) (g : Reisgegevensdrager) : Option Wijzigingskeuze := ({ voorbeeldVoorstel with melding := { op := reistijdstip 50, wijze := w, drager := g } } : Wijzigingsvoorstel).uitkomst (some (k, reistijdstip 61))
+    let u (w : Reisinfowijze) (g : Reisgegevensdrager) : Option Wijzigingskeuze := ({ voorbeeldVoorstel with melding := { op := reistijdstip 50, wijze := w, drager := g } } : Reiswijzigingsvoorstel).uitkomst (some (k, reistijdstip 61))
     u {} {} = none ∧ u {} { ongewijzigd := false } = some k ∧ (∀ w ∈ [({ duidelijk := false } : Reisinfowijze), { begrijpelijk := false }, { inHetOogSpringend := false }], u w {} = some k) := by cases k <;> decide
 
 /-- **De organisator vertelt ook wat er gebeurt als de reiziger zwijgt.** Het effect op de prijs en een vervangende reis noemt hij alleen als die er zijn. -/
 theorem art7_508_lid3_inhoud :
     let v := voorbeeldVoorstel
-    v.meldingVoldoet = true ∧ Voorstelpunt.alle.filter v.nodig = [.wijzigingen, .termijn, .gevolgStilte] ∧ Voorstelpunt.alle.filter ({ v with raaktPrijs := true, biedtVervanging := true } : Wijzigingsvoorstel).nodig = Voorstelpunt.alle ∧
+    v.meldingVoldoet = true ∧ Voorstelpunt.alle.filter v.nodig = [.wijzigingen, .termijn, .gevolgStilte] ∧ Voorstelpunt.alle.filter ({ v with raaktPrijs := true, biedtVervanging := true } : Reiswijzigingsvoorstel).nodig = Voorstelpunt.alle ∧
     (∀ w ∈ [{ v with onverwijld := false }, { v with termijnRedelijk := false }, { v with vermeld := [.wijzigingen, .termijn] }, { v with biedtVervanging := true, vermeld := Voorstelpunt.alle.erase .prijsVervangendeReis },
       { v with melding := { op := 0, wijze := { duidelijk := false } } }, { v with melding := { op := 0, drager := { toegankelijk := false } } }], w.meldingVoldoet = false) ∧
-    ({ v with vermeld := [.wijzigingen, .termijn, .gevolgStilte] } : Wijzigingsvoorstel).meldingVoldoet = true := by decide
+    ({ v with vermeld := [.wijzigingen, .termijn, .gevolgStilte] } : Reiswijzigingsvoorstel).meldingVoldoet = true := by decide
 
 /-- Art. 7:508 lid 4: op welke prijsverlaging heeft de reiziger recht als de wijziging of de vervangende pakketreis de kwaliteit "of" de kosten vermindert? `passend`: het passende bedrag (oordeel). -/
 @[artikel "7:508" 4]
@@ -582,13 +582,13 @@ theorem art7_509_lid7_termijn :
 
 /-- Art. 7:508 lid 5: wat krijgt de reiziger terug als hij beëindigt, en uiterlijk op welke dag? Alles, tenzij hij een vervangende pakketreis aanvaardt. `none`: hij beëindigde niet op grond van lid 2 onder b. -/
 @[artikel "7:508" 5]
-def Wijzigingsvoorstel.terug (v : Wijzigingsvoorstel) (keuze : Wijzigingskeuze) (op : Reistijdstip) (vervangingAanvaard : Bool) (betalingen : List (Reisbetaler × Nat)) : Option (Nat × Dag) :=
+def Reiswijzigingsvoorstel.terug (v : Reiswijzigingsvoorstel) (keuze : Wijzigingskeuze) (op : Reistijdstip) (vervangingAanvaard : Bool) (betalingen : List (Reisbetaler × Nat)) : Option (Nat × Dag) :=
   if v.uitkomst (some (keuze, op)) == some .beeindigen && !vervangingAanvaard then some (voorReisBetaald betalingen, reisTerugUiterlijk (reisdag op)) else none
 
 /-- **Wie de wijziging niet wil, krijgt alles terug, ook wat zijn ouders voor hem betaalden.** Neemt hij de vervangende reis, dan niet. -/
 theorem art7_508_lid5_allesTerug :
     let d := Datum.nr ⟨2026, 6, 1⟩; let b : List (Reisbetaler × Nat) := [(.reiziger, 30000), (.namensReiziger, 20000), (.ander, 700)]
-    let v : Wijzigingsvoorstel := { voorbeeldVoorstel with begin := reistijdstip (d + 60), melding := { op := reistijdstip (d - 3) }, termijnTot := reistijdstip (d + 7) }
+    let v : Reiswijzigingsvoorstel := { voorbeeldVoorstel with begin := reistijdstip (d + 60), melding := { op := reistijdstip (d - 3) }, termijnTot := reistijdstip (d + 7) }
     v.terug .beeindigen (reistijdstip d 15) false b = some (50000, d + 14) ∧ v.terug .beeindigen (reistijdstip d 15) true b = none ∧ v.terug .aanvaarden (reistijdstip d 15) false b = none ∧ v.terug .beeindigen (reistijdstip (d + 8)) false b = none := by decide +kernel
 
 /-! ## De reiziger beëindigt (art. 7:509 lid 1 tot en met 4) -/

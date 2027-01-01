@@ -506,7 +506,7 @@ inductive Instrumentincident where
 
 /-- Aan wie is gemeld (art. 7:524 lid 1 onder b). -/
 @[artikel "7:524" 1]
-inductive Meldadres where
+inductive Betaalmeldadres where
   | betaaldienstverlener
   /-- De entiteit die de betaaldienstverlener daarvoor heeft aangewezen. -/
   | aangewezenEntiteit
@@ -516,7 +516,7 @@ inductive Meldadres where
 /-- Een kennisgeving van verlies, diefstal of misbruik. -/
 @[artikel "7:524" 1]
 structure Instrumentmelding where
-  adres : Meldadres := .betaaldienstverlener
+  adres : Betaalmeldadres := .betaaldienstverlener
   onverwijld : Bool := true
   op : Nat
   deriving DecidableEq, Repr
