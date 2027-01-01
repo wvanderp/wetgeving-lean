@@ -64,20 +64,22 @@ theorem art2_314_lid2_perPartij : let f := fusieVoorbeeld; let n := Datum.nr ⟨
     f.inzage 7 7 lid [] n a n = false ∧ st.inzage 1 1 lid [] n a n = false := by decide +kernel
 
 /-- **Richten twee bv's samen een nieuwe op, dan liggen de stukken na de fusie nog zes maanden bij die nieuwe bv**, voor de aandeelhouders van allebei. Voor de fusie bestaat dat adres nog niet, en bij de twee oude is
-er na de fusie niets meer. Een nieuwe stichting hoeft niets te laten zien. -/
+er na de fusie niets meer. Een nieuwe stichting hoeft niets te laten zien. Zolang er geen akte is, is er geen
+nieuwe bv, en ook niemand die daar terecht kan. -/
 theorem art2_314_lid2_nieuweVerkrijger : let n := Datum.nr ⟨2026, 4, 1⟩; let a := some (Datum.nr ⟨2026, 6, 30⟩); let lid := Titel7Inzager.lidOfAandeelhouder; let juli := Datum.nr ⟨2026, 7, 1⟩
     let f (v : Rechtsvorm) : Fusie := { partijen := [fusiePartij 1 v [], fusiePartij 2 v []], verkrijger := .nieuw 3 v }; let g := f .beslotenVennootschap
     [1, 2, 3].all (fun van => g.inzage 3 van lid [] n a juli && g.inzage 3 van lid [] n a (Datum.nr ⟨2026, 12, 31⟩) && !g.inzage 3 van lid [] n a (Datum.nr ⟨2027, 1, 1⟩) && !g.inzage 3 van lid [] n a (juli - 1)) = true ∧
-    g.inzage 3 7 lid [] n a juli = false ∧ g.inzage 1 1 lid [] n a (juli - 1) = true ∧ g.inzage 1 1 lid [] n a juli = false ∧ g.inzage 3 1 lid [] n none juli = false ∧ (f .stichting).inzage 3 1 lid [] n a juli = false := by decide +kernel
+    g.inzage 3 7 lid [] n a juli = false ∧ g.inzage 1 1 lid [] n a (juli - 1) = true ∧ g.inzage 1 1 lid [] n a juli = false ∧ g.inzage 3 1 lid [] n none juli = false ∧ g.inzage 3 3 lid [] n none juli = false ∧ (f .stichting).inzage 3 1 lid [] n a juli = false := by decide +kernel
 
 /-- **Ook het advies van de ondernemingsraad ligt er tot de fusie, en bij de verkrijger nog zes maanden erna.** Een aandeelhouder krijgt er een gratis afschrift van, op papier of als hij dat goedvindt elektronisch. Voor
-ontvangst is er niets te zien, en een leverancier mag nooit kijken. -/
+ontvangst is er niets te zien, en een leverancier mag nooit kijken. Zolang er geen akte is, ligt het niet bij de verkrijger, ook niet voor diens eigen aandeelhouders. -/
 theorem art2_314_lid4_inzage : let f := fusieVoorbeeld; let n := Datum.nr ⟨2026, 4, 1⟩; let a := some (Datum.nr ⟨2026, 6, 30⟩); let juli := Datum.nr ⟨2026, 7, 1⟩; let lid := Titel7Inzager.lidOfAandeelhouder
     let p : Fusiepartij := fusiePartij 2 .beslotenVennootschap [9]; let z (schriftelijk : Bool) (bij : Nat) (wie : Titel7Inzager) (op : Dag) := f.adviesinzage (.ondernemingsraad [2]) voorbeeldConcern p schriftelijk (n + 9) n bij 2 wie [] a op
     z true 2 lid (n + 9) = true ∧ z true 2 lid (n + 8) = false ∧ z true 2 lid (juli - 1) = true ∧ z true 2 lid juli = false ∧ z true 1 lid (juli - 1) = false ∧ z true 1 lid juli = true ∧
     z true 1 lid (Datum.nr ⟨2026, 12, 31⟩) = true ∧ z true 1 lid (Datum.nr ⟨2027, 1, 1⟩) = false ∧ z false 2 lid (n + 9) = false ∧ z true 2 .ander (n + 9) = false ∧
     lid.afschrift (z true 2 lid (n + 9)) false false = .opPapier ∧ lid.afschrift (z true 2 lid (n + 9)) true false = .papierOfElektronisch ∧ lid.afschrift (z true 2 lid (n + 8)) false false = .geen ∧
-    lid.afschrift (z true 2 lid (n + 9)) false true = .geen := by decide +kernel
+    lid.afschrift (z true 2 lid (n + 9)) false true = .geen ∧
+    (let bij1 (akte : Option Dag) (op : Dag) := f.adviesinzage (.ondernemingsraad [2]) voorbeeldConcern p true (n + 9) n 1 1 lid [] akte op; bij1 none (n + 9) = false ∧ bij1 a (juli - 1) = false ∧ bij1 a juli = true) := by decide +kernel
 
 /-- **Elke partij legt ook de stukken van de ander neer**; doet één van de twee dat niet, dan is het niet in orde. -/
 theorem art2_314_lid1_elkePartij : let f := fusieVoorbeeld; let d := Datum.nr ⟨2026, 5, 1⟩; let r := titel7Voorbeeldronde; let n := (r 2 d).neerlegging
