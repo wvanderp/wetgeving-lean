@@ -72,6 +72,29 @@ def Loontijdvak.betaaldag (t : Loontijdvak) (beding : Option (Dag × Afspraakbro
   | none => t.einde
   | some (einde, bron) => if t.beding einde bron == .vernietigbaar && vernietigd then t.einde else einde
 
+/-- Het deel van een loontijdvak waarna het loon over dag `op` wordt voldaan: de maand, geteld vanaf het begin van het tijdvak, waarin die dag valt. Een tijdvak van een maand of korter blijft heel. -/
+@[artikel "7:623" 1]
+def Loontijdvak.maandMet (t : Loontijdvak) (op : Dag) : Loontijdvak :=
+  let n := ((List.range ((op - t.van) / 28 + 1)).filter fun i => maandenVanaf t.van (i + 1) < op).length
+  ⟨if n = 0 then t.van else maandenVanaf t.van n + 1, min t.totEnMet (maandenVanaf t.van (n + 1))⟩
+
+/-- Art. 7:623 lid 1 en 2: de dag waarop het loon over dag `op` uit dit loontijdvak moet worden voldaan. Is het tijdvak langer dan een maand, dan heeft elke maand haar eigen betaaldag; `Loontijdvak.betaaldag` geeft zonder beding die van de eerste. Een beding telt voor de dagen tot en met zijn einde, tenzij het is vernietigd. -/
+@[artikel "7:623" 1, artikel "7:623" 2, artikel "7:623" 3]
+def Loontijdvak.betaaldagVoor (t : Loontijdvak) (op : Dag) (beding : Option (Dag × Afspraakbron)) (vernietigd : Bool) : Dag :=
+  match beding.filter fun (einde, _) => op ≤ einde with
+  | some b => if t.beding b.1 b.2 == .vernietigbaar && vernietigd then (t.maandMet op).betaaldag none false else t.betaaldag (some b) false
+  | none => (t.maandMet op).betaaldag none false
+
+/-- **Kwartaalloon wordt elke maand betaald.** Loon over 20 mei uit het tweede kwartaal is op 1 juni verschuldigd, dat over 30 april op 1 mei en dat over 1 juni op 1 juli. Is schriftelijk betaling per kwartaal afgesproken, dan alles op 1 juli; een mondelinge afspraak kan de werknemer vernietigen.
+Weekloon dat schriftelijk tot een maand is uitgesteld, komt op 1 mei. Een kwartaal vanaf 31 januari telt zijn maanden vanaf die dag: 28 februari, 30 maart en 30 april. -/
+theorem art7_623_lid1_elkeMaand : let d (t : Loontijdvak) (op : Datum) (b : Option (Datum × Afspraakbron)) (v : Bool) := Kalender.datumVan (t.betaaldagVoor op.nr (b.map fun (e, b) => (e.nr, b)) v)
+    let kwartaal : Loontijdvak := ⟨Datum.nr ⟨2026, 4, 1⟩, Datum.nr ⟨2026, 6, 30⟩⟩; let week : Loontijdvak := ⟨Datum.nr ⟨2026, 4, 1⟩, Datum.nr ⟨2026, 4, 7⟩⟩; let winter : Loontijdvak := ⟨Datum.nr ⟨2026, 1, 31⟩, Datum.nr ⟨2026, 4, 29⟩⟩
+    d kwartaal ⟨2026, 5, 20⟩ none false = ⟨2026, 6, 1⟩ ∧ d kwartaal ⟨2026, 4, 1⟩ none false = ⟨2026, 5, 1⟩ ∧ d kwartaal ⟨2026, 4, 30⟩ none false = ⟨2026, 5, 1⟩ ∧ d kwartaal ⟨2026, 5, 1⟩ none false = ⟨2026, 6, 1⟩ ∧ d kwartaal ⟨2026, 6, 1⟩ none false = ⟨2026, 7, 1⟩ ∧
+    d kwartaal ⟨2026, 5, 20⟩ (some (⟨2026, 6, 30⟩, .schriftelijk)) true = ⟨2026, 7, 1⟩ ∧ d kwartaal ⟨2026, 5, 20⟩ (some (⟨2026, 6, 30⟩, .mondeling)) true = ⟨2026, 6, 1⟩ ∧ d kwartaal ⟨2026, 5, 20⟩ (some (⟨2026, 6, 30⟩, .mondeling)) false = ⟨2026, 7, 1⟩ ∧
+    d kwartaal ⟨2026, 6, 20⟩ (some (⟨2026, 5, 31⟩, .schriftelijk)) false = ⟨2026, 7, 1⟩ ∧ d week ⟨2026, 4, 3⟩ none false = ⟨2026, 4, 8⟩ ∧ d week ⟨2026, 4, 3⟩ (some (⟨2026, 4, 30⟩, .schriftelijk)) false = ⟨2026, 5, 1⟩ ∧
+    d kwartaal ⟨2026, 5, 15⟩ (some (⟨2026, 5, 15⟩, .schriftelijk)) false = ⟨2026, 5, 16⟩ ∧ d kwartaal ⟨2026, 5, 16⟩ (some (⟨2026, 5, 15⟩, .schriftelijk)) false = ⟨2026, 6, 1⟩ ∧ kwartaal.maandMet (Datum.nr ⟨2026, 5, 20⟩) = ⟨Datum.nr ⟨2026, 5, 1⟩, Datum.nr ⟨2026, 5, 31⟩⟩ ∧ week.maandMet (Datum.nr ⟨2026, 4, 3⟩) = week ∧
+    d winter ⟨2026, 2, 28⟩ none false = ⟨2026, 3, 1⟩ ∧ d winter ⟨2026, 3, 30⟩ none false = ⟨2026, 3, 31⟩ ∧ d winter ⟨2026, 3, 31⟩ none false = ⟨2026, 4, 30⟩ := by decide +kernel
+
 /-- **Dagloon wordt per week betaald, kwartaalloon per maand.** Loon over een week, vier weken of een maand volgt zijn eigen tijdvak. Een maand vanaf 31 januari 2027 eindigt op 28 februari. -/
 theorem art7_623_lid1_grenzen : let e (van tot : Datum) := Kalender.datumVan (Loontijdvak.einde ⟨van.nr, tot.nr⟩)
     e ⟨2026, 6, 1⟩ ⟨2026, 6, 1⟩ = ⟨2026, 6, 7⟩ ∧ e ⟨2026, 6, 1⟩ ⟨2026, 6, 7⟩ = ⟨2026, 6, 7⟩ ∧ e ⟨2026, 6, 1⟩ ⟨2026, 6, 8⟩ = ⟨2026, 6, 8⟩ ∧ e ⟨2026, 6, 1⟩ ⟨2026, 6, 28⟩ = ⟨2026, 6, 28⟩ ∧
