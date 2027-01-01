@@ -1,0 +1,48 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Fusie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.OntbindingEnVereffening
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Vereniging
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verkrijging
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Begunstigden
+
+/-!
+# Samenhang: wat een fusie (art. 2:309 en 2:311 BW) elders in het Burgerlijk Wetboek betekent
+
+Art. 3:80 lid 2 noemt fusie een verkrijging onder algemene titel. Art. 2:34 lid 2 laat een lidmaatschap meegaan, art. 2:18 lid 6 het beklemde vermogen van een
+omgezette stichting, en art. 4:56 lid 1 een making aan een rechtspersoon die in een ander opging.
+-/
+
+namespace Wetgeving.BurgerlijkWetboek
+
+/-- **Fusie is verkrijging onder algemene titel: er blijft geen goed en geen schuld achter.** Alles van elke partij is daarna van de verkrijger, en wie verdwijnt heeft
+niets meer (art. 2:309, 2:311 lid 1 en 3:80 lid 2). -/
+theorem fusie_algemeneTitel (f : Fusie) (vermogen : Nat → List String) (p : Fusiepartij) (hp : p ∈ f.partijen) :
+    Verkrijgingswijze.fusie.algemeneTitel = true ∧ (∀ x ∈ vermogen p.nummer, x ∈ f.vermogenNa vermogen f.verkrijger.nummer) ∧ (p ∈ f.verdwijnend → f.vermogenNa vermogen p.nummer = []) := by
+  refine ⟨rfl, fun x hx => ?_, fun hv => ?_⟩
+  · simp only [Fusie.vermogenNa, beq_self_eq_true, ite_true, List.mem_flatMap]
+    exact ⟨p, hp, hx⟩
+  · have hn : (p.nummer == f.verkrijger.nummer) = false := by simpa [Fusie.verdwijnend, hp] using hv
+    have hm : f.partijen.any (·.nummer == p.nummer) = true := List.any_eq_true.2 ⟨p, hp, by simp⟩
+    simp [Fusie.vermogenNa, hn, hm]
+
+/-- **Was de verdwenen bv lid van een vereniging, dan is de verkrijger dat nu** (art. 2:34 lid 2). De verkrijger zelf houdt zijn eigen lidmaatschap gewoon; zijn bestaan
+eindigt niet (art. 2:311 lid 1). -/
+theorem fusie_lidmaatschap (f : Fusie) (p : Fusiepartij) (hp : p ∈ f.partijen) :
+    art2_34_overgang (.fusieOfSplitsing (f.verdwijnend.contains p)) f.verkrijger.nummer none = if p.nummer = f.verkrijger.nummer then none else some f.verkrijger.nummer := by
+  by_cases h : p.nummer = f.verkrijger.nummer <;> simp [art2_34_overgang, Fusie.verdwijnend, hp, h]
+
+/-- **Het geld van een omgezette stichting blijft ook na een fusie voor haar doel bestemd.** Gaat het op een bv over die zelf nooit stichting was, dan mag ook die het
+alleen met toestemming van de rechter anders besteden (art. 2:18 lid 6). -/
+theorem fusie_beklemdVermogen (f : Fusie) (p : Fusiepartij) (h : p ∈ f.verdwijnend) (b : Bool) :
+    let verkrijger : OmzettingRechtspersoon := { oud := .beslotenVennootschap, nieuw := .beslotenVennootschap }
+    let beklemd := verkrijger.vermogenBeklemd (f.verdwijnend.contains p)
+    beklemd = true ∧ verkrijger.vermogenBeklemd false = false ∧ (art2_18_lid6_besteding beklemd b true false).2 = false ∧ (art2_18_lid6_besteding beklemd b true true).2 = true := by
+  simp [OmzettingRechtspersoon.vermogenBeklemd, art2_18_lid6_besteding, h]
+
+/-- **Liet oma geld na aan een asiel dat in een ander asiel is opgegaan, dan krijgt dat andere asiel het.** Het asiel dat verdween bestaat niet meer, maar via de verkrijger
+van de fusie kan er toch een recht aan de making worden ontleend (art. 4:56 lid 1). `naam`: de naam van elke rechtspersoon. -/
+theorem fusie_making (f : Fusie) (naam : Nat → String) (p : Fusiepartij) (hp : p ∈ f.verdwijnend) (making : Nat) :
+    let opvolging := if f.verdwijnend.contains p then some (Rechtsopvolging.fusie (naam f.verkrijger.nummer)) else none
+    (Bevoordeelde.rechtspersoon false opvolging).kanKrijgen = true ∧ opvolging.map (·.verdeling making) = some [(naam f.verkrijger.nummer, making)] := by
+  simp [hp, Bevoordeelde.kanKrijgen, Rechtsopvolging.verdeling]
+
+end Wetgeving.BurgerlijkWetboek
