@@ -13,10 +13,11 @@ Wil de werkgever opzeggen omdat arbeidsplaatsen vervallen of omdat de werknemer 
 **Lezingen.**
 1. *De commissie (lid 2).* Zij komt alleen in de plaats van het UWV als zij onafhankelijk en onpartijdig is, over alle vier de onderwerpen regels zijn gesteld, en een cao is gesloten met ten minste één vereniging die aan lid 3 voldoet. Anders blijft het UWV bevoegd. Andere lezing: een gebrek in de regels tast de aanwijzing niet aan.
 2. *Twee jaar rechtsbevoegd (lid 3).* Geteld op de dag waarop de cao is gesloten. De dagen waarop zij of een voorganger volledig rechtsbevoegd was, tellen samen; een dag waarop twee voorgangers dat waren, telt één keer.
+   De twee jaar worden geteld zoals de jaren van art. 7:672 lid 2 (`heeftGeduurd`): wie op 29 februari 2024 begon, heeft ze op 1 maart 2026. Andere lezing: al op 28 februari, zoals `Werknemersvereniging.erkend` bij art. 9 van de Wet op de ondernemingsraden telt.
 3. *Wat de instantie toetst.* Lid 1 en 2 gaan over toestemming "op grond van artikel 669, lid 3", dus aan dat artikel moet zijn voldaan op de dag van de beslissing. Lid 5 en 11 komen daarbij.
 4. *Wie eerst weg moet (lid 5).* Wie onder a tot en met d valt: de onderdelen gelden naast elkaar. Een ingeleende kracht heeft geen arbeidsrelatie met de werkgever en valt alleen onder c. Een zelfstandige valt onder a.
 5. *Vier weken geldig (lid 6).* Van de dag van de dagtekening tot en met de dag vier weken later. De Algemene termijnenwet verlengt dat als die dag geen werkdag is. Andere lezing: het is een geldigheidsduur en geen termijn die kan worden verlengd.
-6. *Schriftelijk opzeggen (lid 6).* Een mondelinge opzegging met toestemming is nietig (art. 3:39). Ontbreekt alleen de reden, dan is lid 6 geschonden maar noemt de wet geen gevolg.
+6. *Schriftelijk opzeggen (lid 6).* Een mondelinge opzegging die alleen op de toestemming steunt, is nietig (art. 3:39). Was de toestemming niet nodig, bijvoorbeeld omdat de werknemer schriftelijk instemde, dan geldt deze eis niet. Ontbreekt alleen de reden, dan is lid 6 geschonden maar noemt de wet geen gevolg.
 7. *Opzegverboden (lid 11).* Of een verbod geldt, volgt uit art. 7:670 en 7:670a op de dag van de dagtekening. Bij ziekte telt de dag waarop het verzoek is ontvangen, ook als het nog niet volledig was: art. 7:670 lid 1 vraagt niet naar een volledig verzoek, lid 4 van dit artikel en art. 7:672 lid 6 wel.
 8. *Binnen vier weken na de dagtekening (lid 11).* Dezelfde vier weken als in lid 6, zodat de werkgever de toestemming nog kan gebruiken.
 9. *Een opzegging om vakbondswerk, verlof of iets anders uit art. 7:670 lid 5 tot en met 9* staat niet in lid 11. De toestemming kan dan worden verleend, maar de opzegging blijft verboden.
@@ -47,6 +48,10 @@ structure Caovereniging where
   voorgangers : List (Dag × Dag) := []
   deriving DecidableEq, Repr
 
+/-- Heeft iets dat begon op dag `vanaf`, op dag `op` zoveel jaar of langer geduurd? Die jaren moeten voor dag `op` om zijn. Voor de arbeidsovereenkomst van art. 7:672 lid 2 en de rechtsbevoegdheid van art. 7:671a lid 3. -/
+@[artikel "7:672" 2, artikel "7:671a" 3, artikel "7:673b" 2]
+def heeftGeduurd (vanaf op : Dag) (jaren : Nat) : Bool := decide (termijnEinde (vanaf - 1) jaren < op)
+
 /-- Art. 7:671a lid 3: op hoeveel dagen vóór dag `op` had zij of een voorganger volledige rechtsbevoegdheid? -/
 @[artikel "7:671a" 3, artikel "7:673b" 2]
 def Caovereniging.rechtsbevoegdeDagen (v : Caovereniging) (op : Dag) : Nat :=
@@ -57,7 +62,7 @@ def Caovereniging.rechtsbevoegdeDagen (v : Caovereniging) (op : Dag) : Nat :=
 /-- Art. 7:671a lid 3 en 7:673b lid 2: voldoet deze vereniging op dag `op`? Volledige rechtsbevoegdheid heeft een vereniging met statuten in een notariële akte (art. 2:30 lid 1). -/
 @[artikel "7:671a" 3, artikel "7:673b" 2]
 def Caovereniging.voldoet (v : Caovereniging) (op : Dag) : Bool :=
-  art2_26_vereniging v.organisatie && art2_30_volledigRechtsbevoegd v.organisatie && v.ledenWerkzaam && v.behartigtBelangen && v.zelfWerkzaam && decide (jarenLater (op - v.rechtsbevoegdeDagen op) 2 ≤ op)
+  art2_26_vereniging v.organisatie && art2_30_volledigRechtsbevoegd v.organisatie && v.ledenWerkzaam && v.behartigtBelangen && v.zelfWerkzaam && heeftGeduurd (op - v.rechtsbevoegdeDagen op) op 2
 
 /-- Een vakbond die op 1 januari 2024 bij de notaris is opgericht. -/
 def voorbeeldBond : Caovereniging := { organisatie := { heeftLeden := true, meerzijdigOpgericht := true, notarieleAkte := true, statuten := some { naam := some "Bond", zetel := some "Utrecht", doel := some "belangen van werknemers" } }, rechtsbevoegdSinds := Datum.nr ⟨2024, 1, 1⟩ }
@@ -73,11 +78,16 @@ theorem art7_671a_lid3_voortzetting : let d (j m t : Nat) := Datum.nr ⟨j, m, t
     (b [(d 2025 1 1, d 2025 9 30), (d 2025 10 1, d 2026 6 30)]).voldoet op = true ∧ (b [(d 2025 7 1, d 2026 6 30), (d 2025 7 1, d 2026 6 30)]).voldoet op = false ∧
     (b [(d 2025 1 1, d 2030 1 1)]).rechtsbevoegdeDagen op = 730 ∧ (b [(d 2026 8 1, d 2026 9 30)]).rechtsbevoegdeDagen op = 184 ∧ (b [(d 2026 7 1, d 2026 9 30)]).rechtsbevoegdeDagen op = 184 := by decide +kernel
 
-/-- **Wie volgens de Wet op de ondernemingsraden een kandidatenlijst mag indienen, mag ook een cao met een ontslagcommissie sluiten**, en omgekeerd, zolang er geen voorganger is en er leden in het bedrijf werken. Beide wetten stellen dezelfde eisen. -/
-theorem art7_671a_lid3_en_wor9 (o : Organisatie) (b w : Bool) (s op : Dag) (h : s ≤ op) (l : List WetOpDeOndernemingsraden.Personeelslid) :
+/-- **Wie volgens de Wet op de ondernemingsraden een kandidatenlijst mag indienen, mag ook een cao met een ontslagcommissie sluiten**, en omgekeerd, zolang er geen voorganger is en er leden in het bedrijf werken. Beide wetten stellen dezelfde eisen. `hj`: de begindag komt twee jaar later terug; alleen bij 29 februari is dat niet zo (`art7_671a_lid3_schrikkeldag`). -/
+theorem art7_671a_lid3_en_wor9 (o : Organisatie) (b w : Bool) (s op : Dag) (h : s ≤ op) (hj : termijnEinde (s - 1) 2 + 1 = jarenLater s 2) (l : List WetOpDeOndernemingsraden.Personeelslid) :
     ({ organisatie := o, behartigtBelangen := b, zelfWerkzaam := w, rechtsbevoegdSinds := s } : Caovereniging).voldoet op = (Werknemersvereniging.mk o b w s none l).erkend op := by
   have e : op - (op - s) = s := Nat.sub_sub_self h
-  simp [Caovereniging.voldoet, Caovereniging.rechtsbevoegdeDagen, Werknemersvereniging.erkend, Werknemersvereniging.volledigRechtsbevoegd, e]
+  simp [Caovereniging.voldoet, Caovereniging.rechtsbevoegdeDagen, Werknemersvereniging.erkend, Werknemersvereniging.volledigRechtsbevoegd, heeftGeduurd, e, ← hj, Nat.succ_le_iff]
+
+/-- **Een bond die op 29 februari 2024 bij de notaris was, kan vanaf 1 maart 2026 meetekenen**, net zoals een dienstverband van die dag dan pas twee jaar heeft geduurd. Bij de kandidatenlijst van de ondernemingsraad telt dit model een dag eerder. Op een gewone begindag is er geen verschil. -/
+theorem art7_671a_lid3_schrikkeldag : let s := Datum.nr ⟨2024, 2, 29⟩; let b : Caovereniging := { voorbeeldBond with rechtsbevoegdSinds := s }; let feb := Datum.nr ⟨2026, 2, 28⟩
+    b.voldoet feb = false ∧ b.voldoet (feb + 1) = true ∧ heeftGeduurd s feb 2 = false ∧ heeftGeduurd s (feb + 1) 2 = true ∧ (Werknemersvereniging.mk b.organisatie true true s none []).erkend feb = true ∧
+    (let n := Datum.nr ⟨2024, 1, 1⟩; termijnEinde (n - 1) 2 + 1 = jarenLater n 2) := by decide +kernel
 
 /-! ## Het UWV of de commissie (art. 7:671a lid 1 en 2) -/
 
@@ -376,18 +386,47 @@ def Toestemmingsopzegging.volgensLid6 (o : Toestemmingsopzegging) : Bool := o.ge
 theorem art7_671a_lid6_vorm : Toestemmingsopzegging.volgensLid6 {} = true ∧ Toestemmingsopzegging.geldigheid { schriftelijk := false } = .nietig ∧ Toestemmingsopzegging.volgensLid6 { schriftelijk := false } = false ∧
     Toestemmingsopzegging.geldigheid { redenVermeld := false } = .geldig ∧ Toestemmingsopzegging.volgensLid6 { redenVermeld := false } = false := by decide
 
-/-- Art. 7:671 lid 1 onder a met 7:671a: de opzegging met deze beslissing erbij. Zo volgt `toestemming671a` uit de toestemming zelf. -/
+/-- Art. 7:671 lid 1 onder a met 7:671a: de opzegging met deze beslissing erbij, gedaan op de manier `o`. Zo volgt `toestemming671a` uit de toestemming zelf. Een opzegging die door haar vorm nietig is, kan niet op de toestemming steunen. -/
 @[artikel "7:671" 1, artikel "7:671a" 6]
-def Werkgeversopzegging.metToestemming (w : Werkgeversopzegging) (b : Toestemmingsbeslissing) : Werkgeversopzegging := { w with toestemming671a := b.draagt w.geval.op (w.geval.grond.map (·.grond)) }
+def Werkgeversopzegging.metToestemming (w : Werkgeversopzegging) (b : Toestemmingsbeslissing) (o : Toestemmingsopzegging) : Werkgeversopzegging :=
+  { w with toestemming671a := b.draagt w.geval.op (w.geval.grond.map (·.grond)) && o.geldigheid == .geldig }
 
-/-- **De werkgever heeft geen instemming van de werknemer nodig zolang de toestemming geldt, en daarna weer wel.** -/
-theorem art7_671_lid1_a_toestemming (w : Werkgeversopzegging) (b : Toestemmingsbeslissing) : .toestemming ∈ (w.metToestemming b).wegen ↔ b.draagt w.geval.op (w.geval.grond.map (·.grond)) = true := by
+/-- Art. 7:671 en 7:671a lid 6: is de opzegging geldig? Steunt zij alleen op de toestemming en is zij mondeling, dan is zij nietig. Ontbreekt elke weg, dan kan de rechter haar vernietigen (art. 7:681 lid 1 onder a). Na een herroeping wordt zij geacht niet te hebben plaatsgevonden; dat heeft hetzelfde gevolg als nietigheid. Een opzegverbod staat hier niet in; zie `Werkgeversopzegging.verboden`. -/
+@[artikel "7:671" 1, artikel "7:671" 4, artikel "7:671a" 6, artikel "3:39"]
+def Werkgeversopzegging.geldigheidVolgens671 (w : Werkgeversopzegging) (b : Toestemmingsbeslissing) (o : Toestemmingsopzegging) (f : Opzegfeiten) : Geldigheid := match (w.metToestemming b o).stand f with
+  | .rechtsgeldig => .geldig
+  | .geachtNietGedaan => .nietig
+  | .nietRechtsgeldig => if b.draagt w.geval.op (w.geval.grond.map (·.grond)) then o.geldigheid else .vernietigbaar
+
+/-- **De werkgever heeft geen instemming van de werknemer nodig zolang de toestemming geldt en hij schriftelijk opzegt.** -/
+theorem art7_671_lid1_a_toestemming (w : Werkgeversopzegging) (b : Toestemmingsbeslissing) (o : Toestemmingsopzegging) : .toestemming ∈ (w.metToestemming b o).wegen ↔ b.draagt w.geval.op (w.geval.grond.map (·.grond)) = true ∧ o.geldigheid = .geldig := by
   simp [Werkgeversopzegging.wegen, Werkgeversopzegging.metToestemming, Werkgeversopzegging.viaWeg]
 
 /-- **Te laat opzeggen maakt de toestemming waardeloos.** Op 29 september is de opzegging rechtsgeldig, op 30 september niet meer. Werd hij ziek op de dag na het verzoek, dan is er geen opzegverbod; was hij toen al ziek, dan wel, ook al is er toestemming. -/
 theorem art7_671a_en_7_671 : let v := voorbeeldVerzoek; let b : Toestemmingsbeslissing := { verzoek := v, dagtekening := Datum.nr ⟨2026, 9, 1⟩ }
-    let w (op : Datum) : Werkgeversopzegging := Werkgeversopzegging.metToestemming { geval := { op := op.nr, grond := some v.grondgeval.omstandigheden } } b; let ziek (van : Datum) : Toestemmingsverzoek := { v with feiten := { ziekte := voorbeeldZiek van } }
+    let w (op : Datum) : Werkgeversopzegging := Werkgeversopzegging.metToestemming { geval := { op := op.nr, grond := some v.grondgeval.omstandigheden } } b {}; let ziek (van : Datum) : Toestemmingsverzoek := { v with feiten := { ziekte := voorbeeldZiek van } }
     (w ⟨2026, 9, 29⟩).stand {} = .rechtsgeldig ∧ (w ⟨2026, 9, 30⟩).stand {} = .nietRechtsgeldig ∧ (w ⟨2026, 9, 29⟩).verboden (ziek ⟨2026, 7, 2⟩).feitenNa = [] ∧ (w ⟨2026, 9, 29⟩).verboden (ziek ⟨2026, 7, 1⟩).feitenNa = [.lid 1] := by decide +kernel
+
+/-- **Steunt de opzegging alleen op de toestemming, dan beslist haar vorm of zij geldig is.** Art. 7:671 en 7:671a lid 6 geven dan hetzelfde antwoord. -/
+theorem art7_671a_lid6_enkelToestemming (w : Werkgeversopzegging) (b : Toestemmingsbeslissing) (o : Toestemmingsopzegging) (f : Opzegfeiten) (hd : b.draagt w.geval.op (w.geval.grond.map (·.grond)) = true)
+    (hw : { w with toestemming671a := false }.wegen = []) (hi : w.instemming = none) : w.geldigheidVolgens671 b o f = o.geldigheid := by
+  cases hs : o.schriftelijk
+  · have g : o.geldigheid = .nietig := by simp [Toestemmingsopzegging.geldigheid, hs, Gebrek.gevolg]
+    have m : w.metToestemming b o = { w with toestemming671a := false } := by simp [Werkgeversopzegging.metToestemming, g]
+    simp only [hi] at hw
+    simp [Werkgeversopzegging.geldigheidVolgens671, m, Werkgeversopzegging.stand, hw, hi, hd]
+  · have g : o.geldigheid = .geldig := by simp [Toestemmingsopzegging.geldigheid, hs]
+    have e : (w.metToestemming b o).wegen.isEmpty = false := by
+      have := (art7_671_lid1_a_toestemming w b o).2 ⟨hd, g⟩
+      cases h : (w.metToestemming b o).wegen <;> simp_all
+    have i : (w.metToestemming b o).instemming = none := hi
+    simp [Werkgeversopzegging.geldigheidVolgens671, Werkgeversopzegging.stand, e, i, g]
+
+/-- **Mondeling opzeggen met toestemming is nietig**, ook volgens art. 7:671 is er dan geen rechtsgeldige opzegging. Stemde de werknemer schriftelijk in, dan doet de vorm er niet toe. Is de toestemming verlopen, dan is de opzegging vernietigbaar, op papier of niet. -/
+theorem art7_671a_lid6_mondeling : let b : Toestemmingsbeslissing := { verzoek := voorbeeldVerzoek, dagtekening := Datum.nr ⟨2026, 9, 1⟩ }; let w : Werkgeversopzegging := { geval := { op := b.dagtekening, grond := some voorbeeldVerzoek.grondgeval.omstandigheden } }
+    let g (w : Werkgeversopzegging) (o : Toestemmingsopzegging) := w.geldigheidVolgens671 b o {}; let laat := { w with geval := { w.geval with op := b.dagtekening + 29 } }; let mondeling : Toestemmingsopzegging := { schriftelijk := false }
+    g w {} = .geldig ∧ g w mondeling = .nietig ∧ (w.metToestemming b mondeling).stand {} = .nietRechtsgeldig ∧ g w { redenVermeld := false } = .geldig ∧ g laat {} = .vernietigbaar ∧ g laat mondeling = .vernietigbaar ∧
+    g { w with instemming := some { dagtekening := b.dagtekening } } mondeling = .geldig ∧ g { laat with instemming := some voorbeeldHerroepen } {} = .nietig := by decide +kernel
 
 /-! ## Bedingen en nadere regels (art. 7:671a lid 7 tot en met 10) -/
 
@@ -433,7 +472,9 @@ inductive Ontslagregelonderwerp where
 @[artikel "7:671a" 7, artikel "7:671a" 8, artikel "7:671a" 10]
 def Ontslagregelonderwerp.verplicht (o : Ontslagregelonderwerp) : Bool := o == .procedureUwv
 
-/-- **Alleen voor de procedure bij het UWV moet de Minister regels geven.** De procedure bij een commissie regelt de cao zelf, in elk geval over vier onderwerpen. -/
-theorem art7_671a_regels (o : Ontslagregelonderwerp) : (o.verplicht = true ↔ o = .procedureUwv) ∧ Commissieregel.volledig [] = false := by cases o <;> decide
+/-- **Alleen voor de procedure bij het UWV moet de Minister regels geven.** De procedure bij een commissie regelt de cao of de regeling die haar aanwijst, en daarin mag geen van de vier onderwerpen van lid 2 ontbreken. -/
+theorem art7_671a_regels (o : Ontslagregelonderwerp) (r : Commissieregel) (regels : List Commissieregel) (h : regels.contains r = false) : (o.verplicht = true ↔ o = .procedureUwv) ∧ Commissieregel.volledig regels = false := by
+  refine ⟨by cases o <;> decide, ?_⟩
+  cases r <;> simp_all [Commissieregel.volledig]
 
 end Wetgeving.BurgerlijkWetboek
