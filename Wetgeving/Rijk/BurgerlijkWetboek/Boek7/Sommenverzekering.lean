@@ -31,8 +31,10 @@ Voor de levensverzekering (7:975 en verder): `Sommenpolis.gerechtigden` zegt aan
 4. *"Of" (7:967 lid 1).* De aanwijzing vervalt alleen als de begunstigde overlijdt terwijl nog geen van beide is gebeurd: niet aanvaard én niet opeisbaar. Andere lezing: zij vervalt al als een van beide ontbreekt; dan hielp aanvaarden niet.
 5. *Dezelfde dag.* Aanvaarding op de dag van de herroeping gaat voor, zoals bij 6:253, en aanvaarding op de dag van het overlijden telt nog. Werd de uitkering opeisbaar op de dag waarop de begunstigde stierf, dan beslist de volgorde van overlijden.
    Een aanwijzing vervalt niet als er een uitkering opeisbaar was "waarop de aanwijzing betrekking had"; 7:968 onder c zegt alleen "een uitkering", en daar telt dus elke uitkering uit de polis. Andere lezing: ook daar alleen een uitkering waarvoor hij is aangewezen.
+   Onder c staat "opeisbaar wordt": een uitkering die vóór de dag van de aanwijzing al opeisbaar was, maakt die aanwijzing niet onherroepelijk; een op de dag zelf wel. Andere lezing: na een eerste uitkering kan geen enkele latere aanwijzing meer worden herroepen.
 6. *Naam en hoedanigheid (7:967 lid 3).* "steeds" sluit het tegenbewijs van lid 2 uit, ook als de begunstigde zowel bij naam als in hoedanigheid is aangeduid. Was de aanwijzing al onherroepelijk volgens 7:968 onder b tot en met d, dan werd zij dat niet door de aanvaarding, en geldt lid 2. Ziet de aanduiding op meer personen
    tegelijk ("mijn zussen"), dan neemt wie aanvaardt de plaats van de anderen niet in: voor hen blijft lid 2 gelden.
+   Ziet zij op één persoon, dan sluit de eerste die zo aanvaardde, ieder ander uit.
 7. *Kinderen (7:967 lid 6).* "bij plaatsvervulling": de staken delen gelijk en binnen een staak ook (4:12 lid 2). Het lid noemt de verdeling niet. Alleen een kind dat niet meer bestaat,
    wordt vervangen. Onterving, onwaardigheid, verwerping en verval van erfrecht gaan over de nalatenschap en niet over de polis: zo'n kind houdt zijn deel. Andere lezing: alle gronden van 4:12 lid 1 gelden. Wie de uitkering zelf weigert (7:969 lid 2), valt buiten deze regel.
 8. *Geen gevolg (7:967 lid 8).* De verzekeringnemer komt pas in beeld als geen enkele aanwijzing van een derde gevolg heeft. Valt één van twee derden weg, dan houdt de ander het recht. Een derde die alleen beperkt gerechtigde is, laat het hoofdrecht bij de verzekeringnemer.
@@ -49,6 +51,9 @@ Voor de levensverzekering (7:975 en verder): `Sommenpolis.gerechtigden` zegt aan
    tenzij het zijn positie niet wijzigt. Aanwijzingen van dezelfde dag staan naast elkaar.
 16. *Wijzigen (7:966 lid 1 onder c).* Een wijziging verandert het recht van dezelfde begunstigde. Een andere persoon aanwijzen is herroepen en opnieuw aanwijzen. Wijst de verzekeraar de wijziging af, dan blijft de oude aanwijzing gelden.
 17. *Mededeling na de akte (7:970 lid 2).* "mededeling daarvan": de akte moet er al zijn. Een brief van vóór de akte telt niet.
+18. *Onherroepelijk worden (1:87 lid 3 onder c).* Dat is een gebeurtenis, gelijkgesteld met een vervreemding. Valt de begunstiging daarna weg door afstand, weigering of herroeping met toestemming, dan blijft de waarde van die dag tellen. Andere lezing: afstand maakt de aanvaarding "ongedaan"
+   (7:969 lid 3), dus dan telt weer de waarde bij het voldoen van de vergoeding.
+19. *Opzeggen bij een gemengd bewind (7:966 lid 3).* De opzegging beëindigt alleen het deel waarvoor zij bestaat; is het bewind ook voor de begunstigde zelf, dan blijft het in zoverre, zoals bij 4:180.
 
 **Invoer.** Open normen zoals "onredelijk … bemoeilijken" en "een andere bedoeling", en de feiten met hun dag. Personen zijn genummerd.
 -/
@@ -334,10 +339,11 @@ def Opzegbaarbewind.pastBij (o : Opzegbaarbewind) (b : Bewindbelang) : Bool := m
 
 namespace Uitkeringsbewind
 
-/-- Art. 7:966 lid 1 onder b en c: voor welk belang het bewind op dag `op` geldt. Leeg als het niet schriftelijk aan de verzekeraar is medegedeeld of is herroepen. -/
+/-- Art. 7:966 lid 1 onder b en c: voor welk belang het bewind op dag `op` geldt. Leeg als het niet schriftelijk aan de verzekeraar is medegedeeld of is herroepen. Een herroeping of wijziging van vóór de instelling werkt niet: er was nog niets te herroepen of te wijzigen. -/
 @[artikel "7:966" 1]
 def belangOp (b : Uitkeringsbewind) (op : Dag) : Bewindbelang :=
-  if b.ingesteld.geldtOp .bewindInstellen op && !b.herroeping.any (·.geldtOp .bewindHerroepen op) then ((b.wijziging.filter (·.1.geldtOp .bewindWijzigen op)).map (·.2)).getD b.belang else {}
+  let daarna (n : Nemersbeschikking) : Bool := b.ingesteld.werktOp.any fun i => n.werktOp.any (i ≤ ·)
+  if b.ingesteld.geldtOp .bewindInstellen op && !b.herroeping.any (fun n => n.geldtOp .bewindHerroepen op && daarna n) then ((b.wijziging.filter fun w => w.1.geldtOp .bewindWijzigen op && daarna w.1).map (·.2)).getD b.belang else {}
 
 /-- Art. 7:966 lid 3 onder a met 4:178 lid 2: kan de opheffing worden verzocht? De vijf jaar van de begunstigde tellen vanaf de opeisbaarheid; de bewindvoerder hoeft niet te wachten. -/
 @[artikel "7:966" 3, artikel "4:178" 2]
@@ -345,9 +351,13 @@ def opheffingMogelijk (b : Uitkeringsbewind) (r : Opheffingsreden) (doorBewindvo
   | some d => r.verzoekMogelijk doorBewindvoerder (b.belangOp op) d op
   | none => doorBewindvoerder && r.verzoekMogelijk true (b.belangOp op) op op
 
-/-- Art. 7:966 lid 3 onder a: de dag waarop het bewind door opzegging eindigt (4:178 lid 1, 4:179 lid 2, 4:180 lid 2 en 4:181), met termijnen vanaf de opeisbaarheid. De soort moet passen bij het belang op de dag van de opzegging. -/
+/-- Art. 7:966 lid 3 onder a: de dag waarop het bewind door opzegging eindigt (4:178 lid 1, 4:179 lid 2, 4:180 lid 2 en 4:181), met termijnen vanaf de opeisbaarheid. De soort moet passen bij het belang op de dag van de opzegging. Is het bewind er ook voor een ander belang, dan eindigt alleen het deel waarvoor is opgezegd; zie `naOpzegging`. -/
 @[artikel "7:966" 3, artikel "4:178" 1, artikel "4:179" 2, artikel "4:180" 2]
 def opgezegdPer (b : Uitkeringsbewind) (z : Bewindsopzegging) (soort : Opzegbaarbewind) : Option Dag := if soort.pastBij (b.belangOp z.gedaan) then b.opeisbaarOp.bind (z.eindigtOp soort ·) else none
+
+/-- Art. 7:966 lid 3 met 4:178 tot en met 4:180: voor welk belang het bewind op dag `op` nog geldt na deze opzegging (lezing 19). -/
+@[artikel "7:966" 3, artikel "4:178" 1, artikel "4:179" 2, artikel "4:180" 2]
+def naOpzegging (b : Uitkeringsbewind) (z : Bewindsopzegging) (soort : Opzegbaarbewind) (op : Dag) : Bewindbelang := if (b.opgezegdPer z soort).any (· ≤ op) then soort.restNaOpzegging (b.belangOp op) else b.belangOp op
 
 /-- Art. 7:966 lid 3 onder b: welk belang overblijft na een besluit tot opheffing op dag `op`. Besluiten verzekeringnemer én begunstigde en melden zij dat schriftelijk aan de bewindvoerder, dan blijft alleen wat in het belang van een ander is ingesteld. -/
 @[artikel "7:966" 3]
@@ -365,6 +375,15 @@ theorem art7_966_lid1_bewind : let b := voorbeeldbewind; let m (d : Dag) : Nemer
     { b with wijziging := some (t 20, ander) }.belangOp 20 = { rechthebbende := true } ∧ ({ b with herroeping := some (m 20) }.belangOp 20).bestaat = false ∧ ({ b with herroeping := some (m 20) }.belangOp 19).bestaat = true ∧ ({ b with herroeping := some (t 20) }.belangOp 20).bestaat = true ∧
     ({ b with ingesteld := { m 10 with betrokkenen := [anna] } }.belangOp 10).bestaat = false ∧ ({ b with ingesteld := { m 10 with betrokkenen := [{ anna with gegeven := some { op := 10 } }] } }.belangOp 10).bestaat = true ∧
     ({ b with ingesteld := { m 10 with onredelijkBemoeilijkt := true, afwijzing := some (.brief 12) } }.belangOp 12).bestaat = true := by decide +kernel
+
+/-- **Een bewind dat er nog niet is, kan niet worden herroepen of gewijzigd.** Komt de brief met de herroeping een dag te vroeg, dan geldt het bewind gewoon; op dezelfde dag werkt zij wel. -/
+theorem art7_966_lid1_c_teVroeg : let b := voorbeeldbewind; let m (d : Dag) : Nemersbeschikking := { mededeling := .brief d }; let ander : Bewindbelang := { ander := true }
+    ({ b with herroeping := some (m 9) }.belangOp 20).bestaat = true ∧ ({ b with herroeping := some (m 10) }.belangOp 20).bestaat = false ∧ { b with wijziging := some (m 9, ander) }.belangOp 20 = { rechthebbende := true } ∧ { b with wijziging := some (m 10, ander) }.belangOp 20 = ander := by decide +kernel
+
+/-- **Is het bewind er voor de dochter én voor het gemeenschappelijk belang met haar broer, dan eindigt na opzegging alleen het gemeenschappelijke deel.** Tot de dag waartegen is opgezegd, geldt alles nog, en na een te vroege opzegging ook. -/
+theorem art7_966_lid3_a_gemengd : let b : Uitkeringsbewind := { voorbeeldbewind with opeisbaarOp := some (Datum.nr ⟨2020, 3, 1⟩), belang := { rechthebbende := true, gemeenschappelijk := true } }; let z : Bewindsopzegging := { gedaan := Datum.nr ⟨2025, 3, 2⟩ }; let na (b : Uitkeringsbewind) (d : Datum) := b.naOpzegging z .gemeenschappelijkBelang d.nr
+    na b ⟨2025, 4, 1⟩ = { rechthebbende := true, gemeenschappelijk := true } ∧ na b ⟨2025, 4, 2⟩ = { rechthebbende := true } ∧ (na { b with belang := { gemeenschappelijk := true } } ⟨2025, 4, 2⟩).bestaat = false ∧ na { b with belang := { rechthebbende := true } } ⟨2025, 4, 2⟩ = { rechthebbende := true } ∧
+    b.naOpzegging { gedaan := Datum.nr ⟨2025, 3, 1⟩ } .gemeenschappelijkBelang (Datum.nr ⟨2025, 4, 2⟩) = b.belang := by decide +kernel
 
 /-- **Zet vader de uitkering voor zijn dochter onder bewind, dan kan zij vijf jaar na de uitkering de rechter vragen het zelf te mogen doen**, en niet vijf jaar na zijn overlijden. Is er nog niets opeisbaar, dan kan alleen de bewindvoerder het vragen. -/
 theorem art7_966_lid3_a_termijn : let b : Uitkeringsbewind := { voorbeeldbewind with opeisbaarOp := some (Datum.nr ⟨2020, 3, 1⟩) }; let g : Uitkeringsbewind := { b with belang := { gemeenschappelijk := true } }
@@ -407,9 +426,9 @@ structure Polisverloop where
   uitkeringen : List Polisuitkering := []
   deriving DecidableEq, Repr
 
-/-- De eerste dag waarop een uitkering uit de polis opeisbaar werd, welke dan ook (art. 7:968 onder c). -/
+/-- De eerste dag vanaf dag `van` waarop een uitkering uit de polis opeisbaar werd, welke dan ook (art. 7:968 onder c, lezing 5). -/
 @[artikel "7:968"]
-def Polisverloop.opeisbaarOp (v : Polisverloop) : Option Dag := (v.uitkeringen.map (·.opeisbaarOp)).min?
+def Polisverloop.opeisbaarVanaf (v : Polisverloop) (van : Dag) : Option Dag := ((v.uitkeringen.map (·.opeisbaarOp)).filter (van ≤ ·)).min?
 
 /-- Werd deze uitkering opeisbaar door de dood van de verzekerde? -/
 @[artikel "7:967" 7]
@@ -423,6 +442,10 @@ structure Aanwijzingswijziging where
   naar : Begunstigingsrecht
   /-- 7:972: zijn toestemming, nodig als zijn aanwijzing onherroepelijk is. -/
   toestemmingBegunstigde : Option Polisinstemming := none
+  /-- 7:972 lid 2: de wijziging raakt de positie van andere begunstigden. -/
+  raaktAnderen : Bool := true
+  /-- 7:972 lid 1 onder a: welke andere begunstigden toestemden. -/
+  toestemmingAnderen : List (Nat × Polisinstemming) := []
   deriving DecidableEq, Repr
 
 /-- De aanwijzing van een derde als begunstigde, en wat er daarna mee gebeurt (art. 7:966–7:969). -/
@@ -486,9 +509,9 @@ def gedaanOp (a : Derdenaanwijzing) : Option Dag := (a.mededeling.werktOp true).
 @[artikel "7:966" 2]
 def afgewezenOp (a : Derdenaanwijzing) : Option Dag := a.gedaanOp.bind fun g => Begunstigingsbeschikking.aanwijzen.afgewezenOp g a.onredelijkBemoeilijkt a.afwijzing
 
-/-- Art. 7:968 onder b, c en d: vanaf welke dag de aanwijzing onherroepelijk is zonder dat de derde iets doet: de verzekerde overleed en daardoor eindigde het risico (b), een uitkering werd opeisbaar (c), of het volgt uit de overeenkomst (d). -/
+/-- Art. 7:968 onder b, c en d: vanaf welke dag de aanwijzing onherroepelijk is zonder dat de derde iets doet: de verzekerde overleed en daardoor eindigde het risico (b), een uitkering werd opeisbaar op of na de dag van de aanwijzing (c), of het volgt uit de overeenkomst (d). -/
 @[artikel "7:968"]
-def vastOp (a : Derdenaanwijzing) (v : Polisverloop) : Option Dag := eerste (eerste (if v.risicoEindigtDoorOverlijden then v.verzekerdeOverledenOp else none) v.opeisbaarOp) a.vastVolgensPolis
+def vastOp (a : Derdenaanwijzing) (v : Polisverloop) : Option Dag := eerste (eerste (if v.risicoEindigtDoorOverlijden then v.verzekerdeOverledenOp else none) (a.gedaanOp.bind v.opeisbaarVanaf)) a.vastVolgensPolis
 
 /-- Art. 7:969 lid 1: de dag waarop de derde verklaarde te aanvaarden op een manier die telt. Is de aanwijzing dan al onherroepelijk (7:968 onder b tot en met d), dan is elke verklaring aan de verzekeraar goed. Anders alleen een schriftelijke, samen met de schriftelijke toestemming van de
 verzekeringnemer aan de verzekeraar (lezing 10). -/
@@ -521,9 +544,9 @@ def vervallenOp (a : Derdenaanwijzing) (v : Polisverloop) : Option Dag := a.over
 def onherroepelijkOp (a : Derdenaanwijzing) (v : Polisverloop) : Option Dag := a.gedaanOp.bind fun g => ((eerste (a.aanvaardOp v) (a.vastOp v)).map (max g)).filter fun d =>
   !a.afgewezenOp.any (· ≤ d) && !(a.herroepenOp v).any (· < d) && !(a.vervallenOp v).any (· ≤ d)
 
-/-- Art. 7:969 lid 2: de dag waarop de derde de aanwijzing afwees. Dat kan pas als zij onherroepelijk is volgens 7:968 onder b tot en met d, en niet meer na aanvaarding (lezing 11). Elke verklaring aan de verzekeraar is goed. -/
+/-- Art. 7:969 lid 2: de dag waarop de derde de aanwijzing afwees. Dat kan pas als zij onherroepelijk is volgens 7:968 onder b tot en met d, niet vóór de aanwijzing zelf, en niet meer na aanvaarding (lezing 11). Elke verklaring aan de verzekeraar is goed. -/
 @[artikel "7:969" 2]
-def geweigerdOp (a : Derdenaanwijzing) (v : Polisverloop) : Option Dag := (a.weigering.bind (·.werktOp false)).filter fun d => (a.vastOp v).any (· ≤ d) && !(a.aanvaardOp v).any (· ≤ d)
+def geweigerdOp (a : Derdenaanwijzing) (v : Polisverloop) : Option Dag := (a.weigering.bind (·.werktOp false)).filter fun d => a.gedaanOp.any (· ≤ d) && (a.vastOp v).any (· ≤ d) && !(a.aanvaardOp v).any (· ≤ d)
 
 /-- Art. 7:969 lid 3 met 6:160: de dag waarop de derde zijn aanvaarding ongedaan maakte door afstand te doen van zijn recht. -/
 @[artikel "7:969" 3, artikel "6:160" 1, artikel "6:160" 2]
@@ -544,7 +567,7 @@ def positie (a : Derdenaanwijzing) (v : Polisverloop) (op : Dag) (nummer : Nat :
 @[artikel "7:968", artikel "7:972" 1]
 def isOnherroepelijk (a : Derdenaanwijzing) (v : Polisverloop) (op : Dag) (nummer : Nat := 0) : Bool := (a.onherroepelijkOp v).any (· ≤ op) && (a.positie v op nummer).gerechtigde
 
-/-- Art. 7:966 lid 1 onder c en lid 2 met 7:972: het recht dat de derde op dag `op` volgens zijn aanwijzing heeft, met de wijzigingen die dan gelden. Was de aanwijzing onherroepelijk, dan alleen met zijn schriftelijke toestemming. -/
+/-- Art. 7:966 lid 1 onder c en lid 2 met 7:972: het recht dat de derde op dag `op` volgens zijn aanwijzing heeft, met de wijzigingen die dan gelden. Was de aanwijzing onherroepelijk, dan alleen met zijn schriftelijke toestemming. De toestemming van andere begunstigden toetst `Sommenpolis.rechtVan`. -/
 @[artikel "7:966" 1, artikel "7:966" 2, artikel "7:972" 1]
 def rechtOp (a : Derdenaanwijzing) (v : Polisverloop) (op : Dag) : Begunstigingsrecht := (((a.wijzigingen.filter fun w => w.beschikking.geldtOp .aanwijzingWijzigen op && w.beschikking.werktOp.any fun d =>
   a.gedaanOp.any (· ≤ d) && art7_972_mag [{ rol := .begunstigde (a.isOnherroepelijk v d), gegeven := w.toestemmingBegunstigde }] d).map (·.naar)).getLast?).getD a.recht
@@ -593,7 +616,11 @@ theorem art7_968_zonderAanwijzing : let a := voorbeeldaanwijzing; let dood : Pol
 /-- **Valt de aanwijzing weg op de dag waarop zij vast zou worden, dan wordt zij dat niet.** Dat geldt voor een afwijzing door de verzekeraar en voor het overlijden van de begunstigde op de sterfdag van de verzekerde, als de uitkering pas een dag later opeisbaar wordt. Van meer uitkeringen telt de eerste. -/
 theorem art7_968_zelfdeDagWeg : let a := voorbeeldaanwijzing; let af (d : Dag) := { a with onredelijkBemoeilijkt := true, afwijzing := some (.brief d) }; let b := some (Polisverklaring.brief 20); let v : Polisverloop := { verzekerdeOverledenOp := some 50, uitkeringen := [{ opeisbaarOp := 51 }] }
     { af 20 with aanvaarding := b, toestemmingNemer := b }.aanvaardOp {} = none ∧ { af 21 with aanvaarding := b, toestemmingNemer := b }.aanvaardOp {} = some 20 ∧ { af 15 with vastVolgensPolis := some 15 }.onherroepelijkOp {} = none ∧ { af 16 with vastVolgensPolis := some 15 }.onherroepelijkOp {} = some 15 ∧
-    { a with overledenOp := some 50 }.onherroepelijkOp v = none ∧ { a with overledenOp := some 51, volgorde := some .eersteEerder }.onherroepelijkOp v = some 50 ∧ ({ uitkeringen := [{ opeisbaarOp := 60 }, { nummer := 1, opeisbaarOp := 30 }] } : Polisverloop).opeisbaarOp = some 30 := by decide +kernel
+    { a with overledenOp := some 50 }.onherroepelijkOp v = none ∧ { a with overledenOp := some 51, volgorde := some .eersteEerder }.onherroepelijkOp v = some 50 ∧ ({ uitkeringen := [{ opeisbaarOp := 60 }, { nummer := 1, opeisbaarOp := 30 }] } : Polisverloop).opeisbaarVanaf 10 = some 30 := by decide +kernel
+
+/-- **Was er al eerder een uitkering, dan staat een nieuwe aanwijzing daardoor nog niet vast.** Keerde de polis op dag 5 uit bij invaliditeit, dan kan Bram Anna's aanwijzing van dag 10 nog herroepen. Werd de uitkering op dag 10 zelf of later opeisbaar, dan niet. -/
+theorem art7_968_c_eerdereUitkering : let a := { voorbeeldaanwijzing with herroeping := some (.brief 30) }; let v (ds : List Dag) : Polisverloop := { uitkeringen := ds.map fun d => { opeisbaarOp := d, doorDood := false } }
+    a.herroepenOp (v [5]) = some 30 ∧ a.herroepenOp (v [9]) = some 30 ∧ a.herroepenOp (v [10]) = none ∧ a.herroepenOp (v [5, 20]) = none ∧ voorbeeldaanwijzing.onherroepelijkOp (v [5]) = none ∧ voorbeeldaanwijzing.onherroepelijkOp (v [5, 20]) = some 20 := by decide
 
 /-- **Staat de polis ook ten gunste van een pandhouder, dan moet die meetekenen als de herroeping of een nieuwe aanwijzing zijn positie wijzigt.** De toestemming moet er zijn op de dag zelf; wordt zij later gegeven, dan is er niet herroepen. Ook die van de begunstigde. -/
 theorem art7_972_herroepen : let a := { voorbeeldaanwijzing with herroeping := some (Polisverklaring.brief 30) }; let bank (t : Option Polisinstemming) : List Polistoestemming := [{ rol := .beperktGerechtigde, gegeven := t }]; let b := some (Polisverklaring.brief 20)
@@ -651,6 +678,10 @@ theorem art7_968_969_zelfdeDag : let a := voorbeeldaanwijzing; let dood : Polisv
     { a with herroeping := b 10 }.herroepenOp {} = some 10 ∧ { a with mededeling := .telefoon 10, herroeping := b 30 }.herroepenOp {} = none ∧ { a with weigering := b 50 }.geweigerdOp dood = some 50 ∧
     { a with aanvaarding := b 55, weigering := b 55 }.geweigerdOp dood = none ∧ { a with aanvaarding := b 55, afstand := some (55, .overeenkomst) }.afstandOp dood = some 55 := by decide
 
+/-- **Wie weigert voordat hij is aangewezen, heeft niets geweigerd.** Wijst Bram Anna pas na het overlijden van de verzekerde aan, op dag 60, dan telt haar telefoontje van dag 59 niet, en dat van dag 60 wel. Is zij nooit op papier aangewezen, dan valt er ook niets te weigeren. -/
+theorem art7_969_lid2_teVroeg : let a := { voorbeeldaanwijzing with mededeling := .brief 60 }; let dood : Polisverloop := { verzekerdeOverledenOp := some 50 }
+    { a with weigering := some (.telefoon 59) }.geweigerdOp dood = none ∧ { a with weigering := some (.telefoon 59) }.positie dood 60 = .kanAanvaarden ∧ { a with weigering := some (.telefoon 60) }.geweigerdOp dood = some 60 ∧ { a with mededeling := .telefoon 10, weigering := some (.telefoon 60) }.geweigerdOp dood = none := by decide
+
 /-! ## Wie is bedoeld (art. 7:967 lid 2 en 3) -/
 
 /-- De tijd waarin iemand een hoedanigheid bezit, zoals die van echtgenoot van de verzekeringnemer (art. 7:967 lid 2). -/
@@ -671,7 +702,7 @@ def Hoedanigheidsperiode.op (h : Hoedanigheidsperiode) (d : Dag) : Bool := decid
 structure Hoedanigheidsaanwijzing where
   naam : Option Nat := none
   houders : List Hoedanigheidsperiode
-  /-- Wie geldig aanvaardde, en wanneer (7:969 lid 1). -/
+  /-- Wie geldig aanvaardde, en wanneer (7:969 lid 1); bij gelijke dagen wie eerst was, vooraan. -/
   aanvaard : List (Nat × Dag) := []
   /-- De aanduiding ziet op meer personen tegelijk, zoals "mijn zussen". -/
   voorMeer : Bool := false
@@ -679,9 +710,11 @@ structure Hoedanigheidsaanwijzing where
   tegenbewijs : Option (List Nat) := none
   deriving DecidableEq, Repr
 
-/-- Art. 7:967 lid 3: wier aanwijzing "door aanvaarding onherroepelijk is geworden", terwijl zij de hoedanigheid bezaten. Was de aanwijzing op die dag al onherroepelijk volgens 7:968 onder b tot en met d (`vast`), dan kwam dat niet door de aanvaarding. -/
+/-- Art. 7:967 lid 3: wier aanwijzing "door aanvaarding onherroepelijk is geworden", terwijl zij de hoedanigheid bezaten. Was de aanwijzing op die dag al onherroepelijk volgens 7:968 onder b tot en met d (`vast`), dan kwam dat niet door de aanvaarding. Ziet de aanduiding op één persoon, dan alleen de eerste. -/
 @[artikel "7:967" 3, artikel "7:968"]
-def Hoedanigheidsaanwijzing.door (h : Hoedanigheidsaanwijzing) (vast : Option Dag) : List Nat := (h.aanvaard.filter fun (w, d) => !vast.any (· ≤ d) && h.houders.any fun p => p.wie == w && p.op d).map (·.1)
+def Hoedanigheidsaanwijzing.door (h : Hoedanigheidsaanwijzing) (vast : Option Dag) : List Nat :=
+  let geldig := h.aanvaard.filter fun (w, d) => !vast.any (· ≤ d) && h.houders.any fun p => p.wie == w && p.op d
+  (if h.voorMeer then geldig else (geldig.filter fun (_, d) => geldig.all fun (_, e) => decide (d ≤ e)).take 1).map (·.1)
 
 /-- Art. 7:967 lid 2: voor wie de aanwijzing, behoudens tegenbewijs, wordt vermoed te zijn gedaan: wie bij naam is genoemd, en zonder naam wie de hoedanigheid bezit op dag `vast`, waarop de aanwijzing volgens 7:968 onder b tot en met d onherroepelijk werd. `none`: dat is nog niet gebeurd, en dan staat nog niemand vast. -/
 @[artikel "7:967" 2]
@@ -706,6 +739,11 @@ theorem art7_967_lid2_3_echtgenote : let h : Hoedanigheidsaanwijzing := { houder
 /-- **Aanvaardt de weduwe pas na het overlijden, dan stond de aanwijzing al vast en blijft tegenbewijs mogelijk.** Alleen wie eerder aanvaardde, is steeds de begunstigde. -/
 theorem art7_967_lid3_doorAanvaarding : let h : Hoedanigheidsaanwijzing := { houders := [{ wie := 1, van := 10 }], tegenbewijs := some [2] }
     { h with aanvaard := [(1, 49)] }.begunstigden (some 50) = [1] ∧ { h with aanvaard := [(1, 50)] }.begunstigden (some 50) = [2] ∧ { h with aanvaard := [(1, 60)] }.begunstigden (some 50) = [2] ∧ { h with aanvaard := [(1, 60)] }.begunstigden none = [1] := by decide
+
+/-- **Aanvaardde de eerste echtgenote tijdens haar huwelijk, dan kan de tweede dat niet meer doen.** De dag beslist, niet de volgorde waarin het is opgeschreven. Aanvaardde de eerste pas na de scheiding, dan telt de tweede. -/
+theorem art7_967_lid3_eerste : let h : Hoedanigheidsaanwijzing := { houders := [{ wie := 1, van := 10, tot := some 30 }, { wie := 2, van := 40 }] }
+    { h with aanvaard := [(1, 20), (2, 45)] }.begunstigden (some 50) = [1] ∧ { h with aanvaard := [(2, 45), (1, 20)] }.begunstigden (some 50) = [1] ∧ { h with aanvaard := [(1, 31), (2, 45)] }.begunstigden (some 50) = [2] ∧
+    ({ houders := [{ wie := 1, van := 10 }, { wie := 2, van := 10 }], aanvaard := [(2, 20), (1, 20)] } : Hoedanigheidsaanwijzing).begunstigden (some 50) = [2] := by decide
 
 /-- **Staat de polis op "mijn zussen" en aanvaardt één van hen alvast, dan valt de ander niet weg.** Aanvaarden zij allebei, dan zijn zij het allebei, en niemand telt dubbel. Bij "mijn echtgenote" sluit de eerste die aanvaardde een latere wel uit. -/
 theorem art7_967_lid3_zussen : let h : Hoedanigheidsaanwijzing := { houders := [{ wie := 1, van := 10 }, { wie := 2, van := 10 }], voorMeer := true }
@@ -863,6 +901,11 @@ def toegelaten (p : Sommenpolis) (nummer : Nat := 0) : List Derdenaanwijzing := 
 @[artikel "7:967" 8, artikel "7:973"]
 def metGevolg (p : Sommenpolis) (op : Dag) (nummer : Nat := 0) : List Derdenaanwijzing := (p.toegelaten nummer).filter fun a => (a.positie p.verloop op nummer).gerechtigde && !p.uitgesloten a.wie
 
+/-- Art. 7:966 lid 1 onder c met 7:972: het recht dat deze derde op dag `op` heeft, gelet op de andere begunstigden. Een wijziging die een ander raakt wiens aanwijzing dan onherroepelijk is, telt alleen met diens schriftelijke toestemming, net als een nieuwe aanwijzing (lezing 15). -/
+@[artikel "7:966" 1, artikel "7:972" 1, artikel "7:972" 2]
+def rechtVan (p : Sommenpolis) (a : Derdenaanwijzing) (op : Dag) (nummer : Nat := 0) : Begunstigingsrecht :=
+  { a with wijzigingen := a.wijzigingen.filter fun w => w.beschikking.werktOp.any fun d => p.magNaast ((p.toegelaten nummer).filter (·.wie != a.wie)) w.raaktAnderen w.toestemmingAnderen d nummer }.rechtOp p.verloop op
+
 /-- Art. 7:966 lid 1 en 2 en 7:972: heeft de verzekeringnemer zichzelf naast de derden aangewezen, en geldt dat op dag `op`? -/
 @[artikel "7:966" 1, artikel "7:966" 2, artikel "7:972" 1]
 def zelfAangewezen (p : Sommenpolis) (op : Dag) (nummer : Nat := 0) : Bool := p.zelf.any fun z => z.beschikking.geldtOp .aanwijzen op && z.beschikking.werktOp.any fun d =>
@@ -872,13 +915,13 @@ def zelfAangewezen (p : Sommenpolis) (op : Dag) (nummer : Nat := 0) : Bool := p.
 schuld (`Begunstigingsrecht.rest`). Is hij of een derde met het recht overleden, dan treden diens erfgenamen in zijn plaats. -/
 @[artikel "7:965", artikel "7:966" 1, artikel "7:966" 4, artikel "7:967" 8, artikel "7:973"]
 def gerechtigden (p : Sommenpolis) (op : Dag) (nummer : Nat := 0) : List Nat :=
-  let derden := (p.metGevolg op nummer).filter fun a => (a.rechtOp p.verloop op).isHoofdgerechtigde
-  (if (p.zelfAangewezen op nummer || !derden.any fun a => (a.rechtOp p.verloop op).voorGeheel) && !p.uitgesloten p.nemer then [p.nemer] else []) ++ derden.map (·.wie)
+  let derden := (p.metGevolg op nummer).filter fun a => (p.rechtVan a op nummer).isHoofdgerechtigde
+  (if (p.zelfAangewezen op nummer || !derden.any fun a => (p.rechtVan a op nummer).voorGeheel) && !p.uitgesloten p.nemer then [p.nemer] else []) ++ derden.map (·.wie)
 
 /-- Wie op dag `op` voor deze uitkering als beperkt gerechtigde is aangewezen, ook volgens 7:966 lid 4, en met welk recht. -/
 @[artikel "7:966" 1, artikel "7:966" 4]
 def beperktGerechtigden (p : Sommenpolis) (op : Dag) (nummer : Nat := 0) : List (Nat × Begunstigingsrecht) :=
-  ((p.metGevolg op nummer).filter fun a => !(a.rechtOp p.verloop op).isHoofdgerechtigde).map fun a => (a.wie, (a.rechtOp p.verloop op).geldtAls)
+  ((p.metGevolg op nummer).filter fun a => !(p.rechtVan a op nummer).isHoofdgerechtigde).map fun a => (a.wie, (p.rechtVan a op nummer).geldtAls)
 
 end Sommenpolis
 
@@ -904,6 +947,13 @@ theorem art7_966_lid1_zelf : let b := some (Polisverklaring.brief 20); let anna 
     g anna { beschikking := m } 29 = [1] ∧ g anna { beschikking := m } 30 = [0, 1] ∧ g anna { beschikking := { mededeling := .telefoon 30 } } 30 = [1] ∧ g anna { beschikking := m, herroeping := some (.brief 40) } 39 = [0, 1] ∧ g anna { beschikking := m, herroeping := some (.brief 40) } 40 = [1] ∧
     g anna { beschikking := m, herroeping := some (.telefoon 40) } 40 = [0, 1] ∧ g anna { beschikking := m, herroeping := some (.brief 29) } 40 = [0, 1] ∧ g anna { beschikking := m, herroeping := some (.brief 30) } 40 = [1] ∧
     g anna { beschikking := { m with onredelijkBemoeilijkt := true, afwijzing := some (.brief 35) } } 35 = [1] ∧ g vast { beschikking := m } 30 = [1] ∧ g vast { beschikking := m, toestemmingEerdere := [(1, { op := 30 })] } 30 = [0, 1] := by decide +kernel
+
+/-- **Is Cas vruchtgebruiker en heeft Anna aanvaard, dan kan Bram hem niet zonder haar toestemming tot hoofdgerechtigde naast haar maken.** Had zij nog niet aanvaard, raakt het haar niet of stemt zij schriftelijk toe, dan wel. Cas zelf moet ook toestemmen als zijn eigen aanwijzing vaststaat. -/
+theorem art7_972_wijzigingRaaktAnder : let b := some (Polisverklaring.brief 20); let anna := { voorbeeldaanwijzing with aanvaarding := b, toestemmingNemer := b }; let w : Aanwijzingswijziging := { beschikking := { mededeling := .brief 30 }, naar := .hoofdgerechtigde .vrij }; let ja (d : Dag) : List (Nat × Polisinstemming) := [(1, { op := d })]
+    let cas (w : Aanwijzingswijziging) : Derdenaanwijzing := { voorbeeldaanwijzing with wie := 2, recht := .beperktGerechtigde .vruchtgebruik, wijzigingen := [w] }; let g (a c : Derdenaanwijzing) := ({ derden := [a, c] } : Sommenpolis).gerechtigden 60
+    g anna (cas w) = [1] ∧ ({ derden := [anna, cas w] } : Sommenpolis).beperktGerechtigden 60 = [(2, .beperktGerechtigde .vruchtgebruik)] ∧ g anna (cas { w with toestemmingAnderen := ja 30 }) = [1, 2] ∧ g anna (cas { w with toestemmingAnderen := ja 31 }) = [1] ∧
+    g anna (cas { w with raaktAnderen := false }) = [1, 2] ∧ g voorbeeldaanwijzing (cas w) = [1, 2] ∧ g voorbeeldaanwijzing { cas w with aanvaarding := b, toestemmingNemer := b } = [1] ∧
+    g voorbeeldaanwijzing { cas { w with toestemmingBegunstigde := some { op := 30 } } with aanvaarding := b, toestemmingNemer := b } = [1, 2] := by decide +kernel
 
 /-- **Wordt Anna's recht omgezet in een vruchtgebruik, dan is de verzekeringnemer weer hoofdgerechtigde.** -/
 theorem art7_966_gewijzigd_gerechtigden : let p : Sommenpolis := { derden := [{ voorbeeldaanwijzing with wijzigingen := [{ beschikking := { mededeling := .brief 30 }, naar := .beperktGerechtigde .vruchtgebruik }] }] }
@@ -1080,29 +1130,38 @@ theorem art7_974_telefoon (n : List Verzekeringsbetrokkene) (f : Bool) : let lev
 
 /-! ## De begunstiging in het huwelijk en in het erfrecht (Boek 1, Boek 4 en art. 7:188) -/
 
-/-- De aanwijzing op dag `op` als begunstiging van art. 7:188: zij "is aanvaard of kan worden aanvaard" als de derde dan gerechtigde is. `nakoming`: zij dient om een andere verbintenis dan uit schenking na te komen. -/
+/-- De aanwijzing op dag `op` als begunstiging van art. 7:188: zij "is aanvaard of kan worden aanvaard" als de derde dan gerechtigde is voor de uitkering met dit nummer. `nakoming`: zij dient om een andere verbintenis dan uit schenking na te komen. -/
 @[artikel "7:188" 1, artikel "7:969" 1]
-def Derdenaanwijzing.alsBegunstiging (a : Derdenaanwijzing) (v : Polisverloop) (op : Dag) (uitkering : Nat) (nakoming : Bool) : Begunstiging := { aanvaardOfAanvaardbaar := (a.positie v op).gerechtigde, nakomingAndereVerbintenis := nakoming, uitkering := uitkering }
+def Derdenaanwijzing.alsBegunstiging (a : Derdenaanwijzing) (v : Polisverloop) (op : Dag) (uitkering : Nat) (nakoming : Bool) (nummer : Nat := 0) : Begunstiging := { aanvaardOfAanvaardbaar := a.betreftUitkering nummer && (a.positie v op nummer).gerechtigde, nakomingAndereVerbintenis := nakoming, uitkering := uitkering }
 
-/-- De aanwijzing in een polis als gift die pas bij de dood wordt uitgevoerd (art. 4:126 lid 2 onder b). Alleen als de uitkering verschuldigd werd door het overlijden van de verzekeringnemer: hij was dus ook de verzekerde. -/
-@[artikel "4:126" 2, artikel "7:965", artikel "7:188" 1]
+/-- De aanwijzing in een polis als gift die pas bij de dood wordt uitgevoerd (art. 4:126 lid 2 onder b). Alleen als de uitkering verschuldigd werd door het overlijden van de verzekeringnemer: hij was dus ook de verzekerde. De aanwijzing moet voor deze uitkering gevolg hebben: toegelaten, en niet van iemand die volgens 7:973 is uitgesloten. -/
+@[artikel "4:126" 2, artikel "7:965", artikel "7:973", artikel "7:188" 1]
 def Sommenpolis.alsGiftBijDode (p : Sommenpolis) (a : Derdenaanwijzing) (op : Dag) (uitkering : Nat) (nakoming : Bool) (nummer : Nat := 0) : GiftBijDode :=
-  .verzekering (a.alsBegunstiging p.verloop op uitkering nakoming).isGift (p.verloop.doorDood nummer && p.verloop.verzekerdeOverledenOp.isSome && p.verzekerde == p.nemer)
+  .verzekering ((p.metGevolg op nummer).contains a && (a.alsBegunstiging p.verloop op uitkering nakoming nummer).isGift) (p.verloop.doorDood nummer && p.verloop.verzekerdeOverledenOp.isSome && p.verzekerde == p.nemer)
 
 /-- **Wie zijn vriendin via een polis op zijn eigen leven € 100.000 nalaat, doet voor zijn kinderen en schuldeisers hetzelfde als met een legaat** (4:126). Dat geldt niet als de polis op het leven van een ander liep, als zij er een schuld mee krijgt betaald of als haar aanwijzing is weggevallen.
 Werd de helft van de premies uit de huwelijksgemeenschap betaald, dan vergoedt hij die € 50.000 (1:96a). -/
 theorem art7_966_en_4_126 : let v : Polisverloop := { verzekerdeOverledenOp := some 50, uitkeringen := [{ opeisbaarOp := 50 }] }; let a := voorbeeldaanwijzing; let p : Sommenpolis := { derden := [a], verloop := v }; let legaat (p : Sommenpolis) (a : Derdenaanwijzing) (n : Bool) := (p.alsGiftBijDode a 60 100000 n).bedragAlsLegaat 100000 0
-    legaat p a false = 100000 ∧ legaat { p with verzekerde := 5 } a false = 0 ∧ legaat p a true = 0 ∧ legaat p { a with overledenOp := some 20 } false = 0 ∧ legaat { p with verloop := { v with uitkeringen := [{ opeisbaarOp := 50, doorDood := false }] } } a false = 0 ∧ legaat { p with verloop := {} } a false = 0 ∧
+    legaat p a false = 100000 ∧ legaat { p with verzekerde := 5 } a false = 0 ∧ legaat p a true = 0 ∧ legaat { p with derden := [{ a with overledenOp := some 20 }] } { a with overledenOp := some 20 } false = 0 ∧ legaat { p with verloop := { v with uitkeringen := [{ opeisbaarOp := 50, doorDood := false }] } } a false = 0 ∧ legaat { p with verloop := {} } a false = 0 ∧
     art1_96a_vergoeding (v.doorDood 0) (a.alsBegunstiging v 60 100000 false).isGift 100000 50 100 = 50000 ∧ art1_96a_vergoeding (v.doorDood 0) (a.alsBegunstiging v 60 100000 true).isGift 100000 50 100 = 0 := by decide +kernel
 
-/-- Art. 1:87 lid 3 onder c met 7:968: is er op dag `op` een onherroepelijke begunstiging, dan telt voor de vergoeding tussen echtgenoten de waarde op het moment waarop zij dat werd. -/
-@[artikel "1:87" 3, artikel "7:968"]
-def Derdenaanwijzing.vervreemding87 (a : Derdenaanwijzing) (v : Polisverloop) (op : Dag) (waardeToen : Nat) : Option Vervreemding87 := if a.isOnherroepelijk v op then some (.begunstigingOnherroepelijk waardeToen) else none
+/-- **Is Anna alleen voor de uitkering bij invaliditeit (1) aangewezen, dan telt de uitkering bij overlijden (0) niet als legaat aan haar.** Evenmin als zij de verzekerde doodde, of als zij zonder de nodige toestemming naast een vaste begunstigde is gezet. Is zij voor de uitkering met nummer 1 aangewezen en werd die door het
+overlijden opeisbaar, dan telt die wel. -/
+theorem art7_966_en_4_126_welkeUitkering : let v : Polisverloop := { verzekerdeOverledenOp := some 50, uitkeringen := [{ opeisbaarOp := 50 }, { nummer := 1, opeisbaarOp := 50 }] }; let a := { voorbeeldaanwijzing with betreft := some [1] }; let b := some (Polisverklaring.brief 20); let cas : Derdenaanwijzing := { voorbeeldaanwijzing with wie := 2, mededeling := .brief 30 }
+    let legaat (p : Sommenpolis) (a : Derdenaanwijzing) (n : Nat) := (p.alsGiftBijDode a 60 100000 false n).bedragAlsLegaat 100000 0
+    legaat { derden := [a], verloop := v } a 0 = 0 ∧ legaat { derden := [a], verloop := v } a 1 = 100000 ∧ (a.alsBegunstiging v 60 100000 false).isGift = false ∧ (a.alsBegunstiging v 60 100000 false 1).isGift = true ∧
+    legaat { derden := [voorbeeldaanwijzing], verloop := v, veroordelingen := [{ wie := 1 }] } voorbeeldaanwijzing 0 = 0 ∧ legaat { derden := [{ voorbeeldaanwijzing with aanvaarding := b, toestemmingNemer := b }, cas], verloop := v } cas 0 = 0 ∧ legaat { derden := [voorbeeldaanwijzing, cas], verloop := v } cas 0 = 100000 ∧
+    (let samen := { a with overledenOp := some 50, volgorde := some .nietTeBepalen }; let w : Polisverloop := { v with uitkeringen := [{ opeisbaarOp := 50, doorDood := false }, { nummer := 1, opeisbaarOp := 50 }] }; (samen.alsBegunstiging w 60 100000 false 1).isGift = false) := by decide +kernel
 
-/-- **Zodra de begunstigde aanvaardt, staat de vergoeding aan de andere echtgenoot vast.** Die betaalde de helft van de polis; zij was bij de aanvaarding € 600 waard en later € 1000. Tot de aanvaarding deelt de ander nog in de stijging, en ook als de aanwijzing is herroepen voordat zij onherroepelijk werd. -/
+/-- Art. 1:87 lid 3 onder c met 7:968: is de begunstiging uiterlijk op dag `op` onherroepelijk geworden, dan telt voor de vergoeding tussen echtgenoten de waarde op het moment waarop zij dat werd. Dat is een gebeurtenis: valt de begunstiging daarna weg, dan verandert dat niet (lezing 18). -/
+@[artikel "1:87" 3, artikel "7:968"]
+def Derdenaanwijzing.vervreemding87 (a : Derdenaanwijzing) (v : Polisverloop) (op : Dag) (waardeToen : Nat) : Option Vervreemding87 := if (a.onherroepelijkOp v).any (· ≤ op) then some (.begunstigingOnherroepelijk waardeToen) else none
+
+/-- **Zodra de begunstigde aanvaardt, telt voor de vergoeding aan de andere echtgenoot de waarde van die dag, en niet meer die van later.** Die betaalde de helft van de polis; zij was bij de aanvaarding € 600 waard en later € 1000. Tot de aanvaarding deelt de ander nog in de stijging, en ook als de aanwijzing is herroepen voordat zij onherroepelijk werd. Doet de begunstigde later afstand, of stemt hij in met herroeping, dan blijft de waarde van de dag van aanvaarding tellen. -/
 theorem art7_968_en_1_87 : let b := some (Polisverklaring.brief 20); let a := { voorbeeldaanwijzing with aanvaarding := b, toestemmingNemer := b }; let polis (op : Dag) : Vergoedingsgoed := { geheel := 400, waardeNu := 1000, vervreemding := a.vervreemding87 {} op 600 }
     (polis 20).vergoeding 200 = 300 ∧ (polis 19).vergoeding 200 = 500 ∧ voorbeeldaanwijzing.vervreemding87 {} 20 600 = none ∧
-    { voorbeeldaanwijzing with herroeping := some (.brief 30) }.vervreemding87 { verzekerdeOverledenOp := some 50 } 60 600 = none ∧ voorbeeldaanwijzing.vervreemding87 { verzekerdeOverledenOp := some 50 } 60 600 = some (.begunstigingOnherroepelijk 600) := by decide
+    { voorbeeldaanwijzing with herroeping := some (.brief 30) }.vervreemding87 { verzekerdeOverledenOp := some 50 } 60 600 = none ∧ voorbeeldaanwijzing.vervreemding87 { verzekerdeOverledenOp := some 50 } 60 600 = some (.begunstigingOnherroepelijk 600) ∧
+    { a with afstand := some (25, .overeenkomst) }.vervreemding87 {} 30 600 = some (.begunstigingOnherroepelijk 600) ∧ { a with herroeping := some (.brief 25), toestemmingBegunstigde := some { op := 25 } }.vervreemding87 {} 30 600 = some (.begunstigingOnherroepelijk 600) := by decide
 
 /-- **Een grote begunstiging die de begunstigde al tijdens het leven kan aanvaarden, vraagt de toestemming van de andere echtgenoot (1:88 lid 4), al wordt zij pas na de dood uitgekeerd.** Zolang de aanwijzing er is, kan dat met medewerking van de verzekeringnemer. Is zij weggevallen, dan niet. -/
 theorem art7_969_en_1_88 (gebruikelijk : Bool) : let b := some (Polisverklaring.brief 20); let a := voorbeeldaanwijzing; let nodig (a : Derdenaanwijzing) := (Handeling88.gift gebruikelijk true (a.positie {} 20).gerechtigde).toestemmingNodig .gehuwd none
