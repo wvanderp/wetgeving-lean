@@ -263,11 +263,12 @@ theorem Medezeggenschapsband.rolInWor_organen (r : Medezeggenschapsraad) (s : Co
 
 /-- **Wie in een commissie van de personeelsvertegenwoordiging zit zonder zelf gekozen te zijn, kan worden opgezegd, maar niet om dat commissiewerk.** Voor een lid van een vaste commissie van de ondernemingsraad geldt ook het opzegverbod. -/
 theorem art7_670_commissieVanPvt (d : Dag) : let b (p : Medezeggenschapsplaats) : Medezeggenschapsband := { plaats := p, tijd := ⟨d, some d⟩ }; let c := b .commissieVanPersoneelsvertegenwoordiging
-    c.lid4 d = false ∧ c.lid10 d = false ∧ c.lid10 (d + 1) = false ∧ c.rolInWor d = .commissielid false ∧ c.rolInWor (d + 1) = .commissielid true ∧ (b (.commissie .ondernemingsraad .vast)).lid4 d = true := by
+    c.lid4 d = false ∧ c.lid10 d = false ∧ c.lid10 (d + 1) = false ∧ c.rolInWor d = .commissielid false ∧ c.rolInWor (d + 1) = .commissielid true ∧ (b (.commissie .ondernemingsraad .vast)).lid4 d = true ∧
+    art21_verboden (c.rolInWor d) true true = true ∧ art21_verboden (c.rolInWor (d + 1)) true true = true ∧ art21_verboden (c.rolInWor d) true false = false := by
   have w : Medezeggenschapsplaats.commissieVanPersoneelsvertegenwoordiging.onderWor21 = true := by decide +kernel
   have n : ¬ d + 1 ≤ d := Nat.not_succ_le_self d
   have m : ¬ d + 1 < d := fun h => n (Nat.le_of_lt h)
-  simp [Medezeggenschapsband.lid4, Medezeggenschapsband.lid10, Medezeggenschapsband.rolInWor, Medezeggenschapsplaats.onderLid4, Medezeggenschapsplaats.gewezenOnderLid10, Medezeggenschapsplaats.voorbereidend, Beschermingstijd.omvat, w, n, m]
+  simp [Medezeggenschapsband.lid4, Medezeggenschapsband.lid10, Medezeggenschapsband.rolInWor, Medezeggenschapsplaats.onderLid4, Medezeggenschapsplaats.gewezenOnderLid10, Medezeggenschapsplaats.voorbereidend, Beschermingstijd.omvat, art21_verboden, Medezeggenschapsrol.beschermd, w, n, m]
 
 /-- **Wie het BW bij een ondernemingsraad, een personeelsvertegenwoordiging of een commissie tegen opzegging beschermt, beschermt de Wet op de ondernemingsraden ook tegen ander nadeel.** Andersom niet: een oud-kandidaat en wie de raad wil oprichten, mogen volgens art. 21 van die wet geen nadeel hebben, maar art. 7:670 verbiedt hun opzegging niet. `hg`: de laatste dag ligt niet voor de eerste. -/
 theorem art7_670_en_wor21 (b : Medezeggenschapsband) (op : Dag) (hp : ∀ g r, b.plaats ≠ .europees g r) (hg : b.tijd.totEnMet.all (b.tijd.van ≤ ·) = true)
