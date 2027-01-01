@@ -2467,7 +2467,7 @@ plaats van alleen de wijze van voorstellen; kosten mochten ook bij een onterecht
 op de betaalinitiatiedienst kon ook bij een toegestane betaling (7:528 lid 5); en de valutadatum van 7:544 lid 2 verviel bij overmacht.
 
 Breekproef (gevangen van getoetst; daarna zijn alleen gewijzigde definities opnieuw geprobeerd): `Betaaldienst.lean` 378 van 380, `BetalingToestaan.lean` 315 van 327 (daarna nog tien), `BetalingUitvoering.lean` 238 van 243,
-`BetalingAansprakelijkheid.lean` 438 van 446. De rest verandert de uitkomst niet.
+`BetalingAansprakelijkheid.lean` 448 van 462. De rest verandert de uitkomst niet.
 
 ## Boek 7, titel 17 en 18: verzekering en lijfrente (art. 7:925 tot en met 7:992)
 
