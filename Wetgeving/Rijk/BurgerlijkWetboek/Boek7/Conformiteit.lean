@@ -215,6 +215,12 @@ def consumentBeroep (g : Geleverd) (gebreken : List Conformiteitsgebrek) : Bool 
 theorem art7_18_lid6_botst : let kras : Geleverd := { verwachteEigenschappen := false, koperBekend := true }; let gebrek : Conformiteitsgebrek := ⟨.normaleKenmerken none, false, false⟩
     kras.beroep = false ∧ gebrek.telt = true ∧ consumentBeroep kras [gebrek] = true ∧ consumentBeroep kras [{ gebrek with uitdrukkelijkGewezen := true, afzonderlijkAanvaard := true }] = false := by decide
 
+/-- **Eén gebrek is genoeg**: dat de koper de kapotte hoes apart aanvaardde, redt de verkoper niet als de telefoon ook geen nodige updates krijgt (art. 7:18 lid 2, 4 en 6). Klopt alles, dan kan de consument nergens over klagen. -/
+theorem art7_18_eenGebrekGenoeg (g : Conformiteitsgebrek) (gebreken : List Conformiteitsgebrek) (h : g ∈ gebreken) (ht : g.telt = true) (z : Geleverd) :
+    consumentBeroep z gebreken = true ∧ consumentBeroep z [] = z.beroep ∧ consumentBeroep {} [⟨.verwachtToebehoren, true, true⟩, ⟨.nodigeUpdate, false, false⟩] = true ∧ consumentBeroep {} [] = false := by
+  refine ⟨?_, by simp [consumentBeroep], by decide, by decide⟩
+  simp only [consumentBeroep, Bool.or_eq_true]; exact Or.inr (List.any_eq_true.2 ⟨g, h, ht⟩)
+
 /-! ## Wie moet het bewijzen (art. 7:18a lid 2) -/
 
 /-- Wanneer een afwijking zich toonde (art. 7:18a lid 2 en 7:50af lid 3). -/

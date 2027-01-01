@@ -59,10 +59,10 @@ theorem art7_26_lid2_kleineLetters : let b (bedongen : Nat) : Koopbeding := { ar
 def art7_27_opschorten (gestoord goedeVrees uitwinning : Bool) (last : Option Koopbelasting) (voldoendeZekerheid : Bool) : Bool :=
   (gestoord || goedeVrees) && (uitwinning || last.any (·.magNiet)) && !voldoendeZekerheid
 
-/-- **Dreigt een ander de gekochte auto terug te halen, dan hoeft de koper nog niet te betalen, ook al is er nog niets mis.** Zekerheid van de verkoper maakt daar een eind aan; bij een gewone opschorting wegens niet-nakoming doet zekerheid dat niet (art. 6:264). -/
+/-- **Dreigt een ander de gekochte auto terug te halen, dan hoeft de koper nog niet te betalen, ook al is er nog niets mis.** Zekerheid van de verkoper maakt daar een eind aan; bij een gewone opschorting wegens niet-nakoming doet zekerheid dat niet (art. 6:264). Wordt hij om iets anders lastiggevallen dan de zaak of een last daarop, dan moet hij gewoon betalen. -/
 theorem art7_27_dreiging (l : Option Koopbelasting) (g u : Bool) : art7_27_opschorten false true true l false = true ∧ art7_27_opschorten g true true l true = false ∧ (Opschortingsgrond.nietNagekomen true false false).magOpschorten { zekerheidGesteld := true } = true ∧
-    art7_27_opschorten false false u l false = false ∧ art7_27_opschorten true false false (some { uitdrukkelijkAanvaard := true }) false = false ∧ art7_27_opschorten true false false (some {}) false = true := by
-  cases g <;> cases u <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+    art7_27_opschorten false false u l false = false ∧ art7_27_opschorten true false false (some { uitdrukkelijkAanvaard := true }) false = false ∧ art7_27_opschorten true false false (some {}) false = true ∧ art7_27_opschorten true true false none false = false := by
+  cases g <;> cases u <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Art. 7:28: de laatste dag om de prijs te vorderen: bij consumentenkoop twee jaar na de opeisbaarheid, anders vijf (art. 3:307). -/
 @[artikel "7:28"]

@@ -367,10 +367,11 @@ theorem art7_272_lid2_hospita : let h : Woonhuur := { object := voorbeeldKamer, 
     let w : Woonverloop := { huur := h, opzegging := some o }; let later : Woonverloop := { huur := { h with ingegaan := Datum.nr ⟨2025, 1, 1⟩ }, opzegging := some o }
     w.kanVorderen (Datum.nr ⟨2026, 4, 22⟩) = false ∧ w.loopt (Datum.nr ⟨2026, 7, 1⟩) = false ∧ later.kanVorderen (Datum.nr ⟨2026, 4, 22⟩) = true ∧ later.loopt (Datum.nr ⟨2026, 7, 1⟩) = true := by decide +kernel
 
-/-- **Pas als de huurder tekent, is het voorbij** (art. 7:272 lid 1). Opgezegd tegen 1 oktober, getekend op 1 december: in november loopt de huur nog. Een handtekening van vóór de opzegging telt niet. -/
+/-- **Pas als de huurder tekent, is het voorbij** (art. 7:272 lid 1). Opgezegd tegen 1 oktober, getekend op 1 december: in november loopt de huur nog. Een handtekening van vóór de opzegging telt niet. Is er niet opgezegd, dan is zij geen toestemming in de zin van dit lid; samen beëindigen kan dan wel (art. 7:271 lid 10). -/
 theorem art7_272_lateToestemming : let h : Woonhuur := { object := voorbeeldHuis, ingegaan := Datum.nr ⟨2020, 1, 1⟩ }; let o : Woonopzegging := { door := .verhuurder, op := Datum.nr ⟨2026, 3, 10⟩, tegen := Datum.nr ⟨2026, 10, 1⟩, betaaldagen := betaaldagen2026, gronden := [.omgevingsplan true true] }
     let dec := Datum.nr ⟨2026, 12, 1⟩; let w (t : Dag) : Woonverloop := { huur := h, opzegging := some o, toegestemd := some t }
-    (w dec).loopt (dec - 1) = true ∧ (w dec).loopt dec = false ∧ (w (o.op - 1)).loopt dec = true ∧ (w (o.op - 1)).kanVorderen dec = true ∧ (w o.op).loopt dec = false := by decide +kernel
+    (w dec).loopt (dec - 1) = true ∧ (w dec).loopt dec = false ∧ (w (o.op - 1)).loopt dec = true ∧ (w (o.op - 1)).kanVorderen dec = true ∧ (w o.op).loopt dec = false ∧
+    (w o.op).toestemmingOp dec = true ∧ Woonverloop.toestemmingOp { w o.op with opzegging := none } dec = false := by decide +kernel
 
 /-- **Een vertrekafspraak telt alleen als zij is gemaakt toen je er al huurde** (art. 7:271 lid 10): wie bij het contract al tekent voor de dag van vertrek, zit daar niet aan vast (lid 8). Een echt tijdelijke huur eindigt wel vanzelf, als de verhuurder op tijd schreef (lid 2). -/
 theorem art7_271_lid10_vooraf : let i := Datum.nr ⟨2026, 1, 1⟩; let e := Datum.nr ⟨2026, 12, 31⟩; let w : Woonverloop := { huur := { object := voorbeeldHuis, ingegaan := i } }; let t : Tijdelijkehuur := { begin_ := i, einde := e, categorie := true, aangekondigd := some (Datum.nr ⟨2026, 11, 30⟩) }
@@ -546,11 +547,12 @@ def Huurgrond.voornemen : Huurgrond → Bool
 @[artikel "7:276" 1, artikel "7:276" 3, artikel "7:276" 5, artikel "7:232" 3]
 def art7_276_vergoeding (h : Woonhuur) (g : Huurgrond) (opgezegd : Dag) (v : Voorgenomengebruik) (wie : Gedupeerde) (schade vooraf : Nat) (d : Dag) : Nat := if h.geldt .beslissingRechter opgezegd && g.voornemen then v.vergoeding wie schade vooraf d else 0
 
-/-- **Staat het huis een jaar later nog leeg, dan moet de verhuurder uitleggen waarom.** Lukt dat niet, dan betaalt hij de schade van de huurder, tot vijf jaar na het einde. Trok hij er na elf maanden in, dan moet de huurder bewijzen dat het een smoes was. -/
+/-- **Staat het huis een jaar later nog leeg, dan moet de verhuurder uitleggen waarom.** Lukt dat niet, dan betaalt hij de schade van de huurder, tot vijf jaar na het einde. Trok hij er na elf maanden in, dan moet de huurder bewijzen dat het een smoes was. Stemde de huurder in en heeft hij geen schade, dan krijgt hij niets. -/
 theorem art7_276_leeg : let e := Datum.nr ⟨2026, 3, 1⟩; let v : Voorgenomengebruik := { einde := e }; let na := Datum.nr ⟨2027, 3, 2⟩
     v.schadeplichtig na = true ∧ Voorgenomengebruik.schadeplichtig { v with uitgevoerd := some (Datum.nr ⟨2027, 3, 1⟩) } na = false ∧ Voorgenomengebruik.schadeplichtig { v with uitgevoerd := some (Datum.nr ⟨2027, 3, 2⟩) } na = true ∧ Voorgenomengebruik.schadeplichtig { v with bewijs := some true } na = false ∧
     Voorgenomengebruik.schadeplichtig { v with uitgevoerd := some e, bewijs := some false } na = true ∧ Voorgenomengebruik.schadeplichtig { v with wijze := .anders } na = false ∧ Voorgenomengebruik.schadeplichtig { v with wijze := .ingestemd } na = true ∧ v.vergoeding .huurder 500000 200000 (Datum.nr ⟨2031, 3, 1⟩) = 500000 ∧ v.vergoeding .huurder 500000 200000 (Datum.nr ⟨2031, 3, 2⟩) = 0 ∧
-    v.vergoeding .huurder 100000 200000 na = 200000 ∧ v.vergoeding (.onderhuurder false false) 500000 0 na = 0 ∧ v.vergoeding (.onderhuurder false true) 500000 0 na = 500000 ∧ v.vergoeding (.onderhuurder true false) 500000 0 na = 500000 := by decide +kernel
+    v.vergoeding .huurder 100000 200000 na = 200000 ∧ v.vergoeding (.onderhuurder false false) 500000 0 na = 0 ∧ v.vergoeding (.onderhuurder false true) 500000 0 na = 500000 ∧ v.vergoeding (.onderhuurder true false) 500000 0 na = 500000 ∧
+    Voorgenomengebruik.vergoeding { v with wijze := .ingestemd } .huurder 0 200000 na = 0 := by decide +kernel
 
 /-- **Een maand na het vertrek hoeft de verhuurder nog niets uit te leggen** (art. 7:276 lid 2). Einde op 1 maart 2026 en nog niets gebeurd: op 1 april, en tot en met 1 maart 2027, is er geen vermoeden. Kan de huurder zelf bewijzen dat het een smoes was, dan krijgt hij zijn schade wel meteen (lid 1). -/
 theorem art7_276_voorHetJaar : let e := Datum.nr ⟨2026, 3, 1⟩; let v : Voorgenomengebruik := { einde := e }; let april := Datum.nr ⟨2026, 4, 1⟩; let jaar := Datum.nr ⟨2027, 3, 1⟩; let bewezen := { v with bewijs := some false }

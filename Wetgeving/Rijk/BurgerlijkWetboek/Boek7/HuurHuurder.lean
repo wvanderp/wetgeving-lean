@@ -331,10 +331,10 @@ def art7_220_lid6_gewijzigd (vorig indexOud indexNieuw : Nat) : Nat := heleEuros
 @[artikel "7:220" 6]
 def art7_220_lid6_opTijd (jaar : Nat) (gewijzigd : Dag) : Bool := decide (Datum.nr ⟨jaar, 1, 1⟩ ≤ gewijzigd) && decide (gewijzigd < Datum.nr ⟨jaar, 3, 1⟩)
 
-/-- **Stijgen de prijzen 3,3%, dan stijgt de bijdrage mee, op hele euro's**; blijven zij gelijk, dan verandert er niets. De minister moet dat voor 1 maart regelen: 28 februari is op tijd, 1 maart niet. -/
+/-- **Stijgen de prijzen 3,3%, dan stijgt de bijdrage mee, op hele euro's**; blijven zij gelijk, dan verandert er niets. De minister moet dat voor 1 maart regelen: 28 februari is op tijd, 1 maart niet. Vanaf nieuwjaarsdag kan het (gekozen lezing). -/
 theorem art7_220_lid6_index (e : Nat) : art7_220_lid6_gewijzigd 750000 1000 1033 = 7748 ∧ art7_220_lid6_gewijzigd 750000 1000 990 = 7425 ∧ art7_220_lid6_gewijzigd (100 * e) 1000 1000 = e ∧
-    art7_220_lid6_opTijd 2026 (Datum.nr ⟨2026, 2, 28⟩) = true ∧ art7_220_lid6_opTijd 2026 (Datum.nr ⟨2026, 3, 1⟩) = false ∧ art7_220_lid6_opTijd 2026 (Datum.nr ⟨2025, 12, 31⟩) = false := by
-  refine ⟨by decide, by decide, ?_, by decide +kernel, by decide +kernel, by decide +kernel⟩
+    art7_220_lid6_opTijd 2026 (Datum.nr ⟨2026, 2, 28⟩) = true ∧ art7_220_lid6_opTijd 2026 (Datum.nr ⟨2026, 3, 1⟩) = false ∧ art7_220_lid6_opTijd 2026 (Datum.nr ⟨2025, 12, 31⟩) = false ∧ art7_220_lid6_opTijd 2026 (Datum.nr ⟨2026, 1, 1⟩) = true := by
+  refine ⟨by decide, by decide, ?_, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
   simp only [art7_220_lid6_gewijzigd, heleEuros]; omega
 
 /-- Art. 7:220 lid 5–7: wat de verhuurder ten minste betaalt, in hele euro's. `minimum`: het bedrag uit de ministeriële regeling, in centen vóór afronding. `gemeente`: wat de gemeente aan de huurder geeft, in hele euro's; dat gaat eraf. -/

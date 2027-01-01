@@ -339,21 +339,21 @@ theorem art7_230a_eindeMaand : let feb : Ontruimingsverzoek := { aangezegdTegen 
     { feb with aangezegdTegen := Datum.nr ⟨2027, 6, 30⟩ }.uiterlijk = Datum.nr ⟨2027, 8, 31⟩ ∧
     AlgemeneTermijnenwet.einddag feb.aangezegdTegen (.maanden 2) = some (april - 2) := by decide +kernel
 
-/-- **Krijgt de huurder uitstel, dan mag hij blijven tot en met de dag die de rechter noemt**, en wijst de rechter het af, tot de ontruimingsdag die hij vaststelt. Voor de beslissing mag de huurder sowieso blijven. -/
+/-- **Krijgt de huurder uitstel, dan mag hij blijven tot en met de dag die de rechter noemt**, en wijst de rechter het af, tot de ontruimingsdag die hij vaststelt. Voor de beslissing mag de huurder sowieso blijven, op de dag van de beslissing zelf niet meer als de verlenging dan al voorbij is (lid 3: "totdat op het verzoek is beslist"). -/
 theorem art7_230a_naBeslissing (j : Dag) : let o : Ontruimingsverzoek := { aangezegdTegen := Datum.nr ⟨2026, 3, 31⟩, ingediend := some (Datum.nr ⟨2026, 6, 1⟩), belangHuurderZwaarder := true }; let juli := Datum.nr ⟨2026, 7, 1⟩; let tot := Datum.nr ⟨2027, 3, 31⟩
     o.magNogBlijven (some (.verlengd juli tot)) (juli + 1) = true ∧ o.magNogBlijven (some (.verlengd juli tot)) tot = true ∧ o.magNogBlijven (some (.verlengd juli tot)) (tot + 1) = false ∧
-    o.magNogBlijven (some (.afgewezen juli (juli + 14))) (juli + 13) = true ∧ o.magNogBlijven (some (.afgewezen juli (juli + 14))) (juli + 14) = false ∧ uitstelNaVerzoek (some (.verlengd (j + 1) 0)) j = true ∧ uitstelNaVerzoek (some (.afgewezen (j + 1) 0)) j = true := by
-  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by simp [uitstelNaVerzoek], by simp [uitstelNaVerzoek]⟩
+    o.magNogBlijven (some (.afgewezen juli (juli + 14))) (juli + 13) = true ∧ o.magNogBlijven (some (.afgewezen juli (juli + 14))) (juli + 14) = false ∧ uitstelNaVerzoek (some (.verlengd (j + 1) 0)) j = true ∧ uitstelNaVerzoek (some (.afgewezen (j + 1) 0)) j = true ∧ uitstelNaVerzoek (some (.verlengd (j + 1) j)) (j + 1) = false := by
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by simp [uitstelNaVerzoek], by simp [uitstelNaVerzoek], by simp [uitstelNaVerzoek]⟩
 
 /-- **Vraagt de huurder al op nieuwjaarsdag om uitstel terwijl de huur tot en met 31 maart loopt, dan is dat te vroeg** (gekozen lezing). Op 1 april kan het voor het eerst. Loopt de huur langer door dan de dag waartegen ontruiming is aangezegd, dan telt het einde van de huur. -/
 theorem art7_230a_teVroeg : let a := Datum.nr ⟨2026, 3, 31⟩; let o (i : Dag) : Ontruimingsverzoek := { aangezegdTegen := a, ingediend := some i, belangHuurderZwaarder := true }
     (o (Datum.nr ⟨2026, 1, 1⟩)).toewijsbaar = false ∧ (o a).toewijsbaar = false ∧ (o (a + 1)).toewijsbaar = true ∧ { o (a + 1) with laatsteHuurdag := a + 1 }.toewijsbaar = false := by decide +kernel
 
-/-- **Ook een tweede verlenging schorst de ontruiming, als zij een maand voor de afloop is gevraagd**, en ook dan moet het belang van de huurder zwaarder wegen. Na de derde verlenging helpt vragen niet meer. -/
+/-- **Ook een tweede verlenging schorst de ontruiming, als zij een maand voor de afloop is gevraagd**, en ook dan moet het belang van de huurder zwaarder wegen. Na de derde verlenging helpt vragen niet meer, en zonder verzoek verlengt de rechter niet. -/
 theorem art7_230a_vervolg : let e := Datum.nr ⟨2027, 12, 31⟩; let tot := Datum.nr ⟨2028, 12, 31⟩; let v : Vervolgverlenging := { loopt := e, ingediend := some (Datum.nr ⟨2027, 11, 30⟩), belangHuurderZwaarder := true }
     v.toewijsbaar tot = true ∧ v.toewijsbaar (tot + 1) = false ∧ { v with belangHuurderZwaarder := false }.toewijsbaar tot = false ∧ { v with nietTeVergen := true }.toewijsbaar tot = false ∧ { v with eerder := 3 }.toewijsbaar tot = false ∧ { v with eerder := 0 }.toewijsbaar tot = false ∧
     v.magNogBlijven none (e + 1) = true ∧ { v with ingediend := none }.magNogBlijven none e = true ∧ { v with ingediend := none }.magNogBlijven none (e + 1) = false ∧ { v with ingediend := some (Datum.nr ⟨2027, 12, 1⟩) }.magNogBlijven none (e + 1) = false ∧
-    { v with eerder := 3 }.magNogBlijven none (e + 1) = false ∧ { v with eerder := 0 }.magNogBlijven none (e + 1) = false ∧ v.magNogBlijven (some (.afgewezen (e + 5) (e + 9))) (e + 9) = false ∧ v.magNogBlijven (some (.verlengd (e + 5) tot)) tot = true := by decide +kernel
+    { v with eerder := 3 }.magNogBlijven none (e + 1) = false ∧ { v with eerder := 0 }.magNogBlijven none (e + 1) = false ∧ v.magNogBlijven (some (.afgewezen (e + 5) (e + 9))) (e + 9) = false ∧ v.magNogBlijven (some (.verlengd (e + 5) tot)) tot = true ∧ { v with ingediend := none }.toewijsbaar tot = false := by decide +kernel
 
 /-- **Eindigt de huur op 28 februari 2027, dan kan de rechter verlengen tot en met 29 februari 2028**: het jaar begint op 1 maart. -/
 theorem art7_230a_schrikkeldag : let e := Datum.nr ⟨2027, 2, 28⟩; let s := Datum.nr ⟨2028, 2, 29⟩

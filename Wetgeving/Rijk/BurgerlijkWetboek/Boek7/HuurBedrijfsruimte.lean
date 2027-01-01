@@ -360,10 +360,11 @@ theorem art7_295_doorlopen : let h : Bedrijfshuur := { ingang := Datum.nr ⟨202
     Bedrijfsverloop.loopt { b with vonnis := some (v, some (v + 30)), onherroepelijk := some (v + 90) } (v + 90) = false ∧ Bedrijfsverloop.loopt { b with vonnis := some (v, none), onherroepelijk := some (v + 90) } (v + 900) = true ∧ Bedrijfsverloop.loopt { b with samenBeeindigd := some (t - 500) } (t - 499) = false ∧
     b.kanVorderen (Datum.nr ⟨2030, 1, 14⟩) = false ∧ b.kanVorderen (Datum.nr ⟨2030, 1, 15⟩) = true ∧ Bedrijfsverloop.kanVorderen { b with toegestemd := some (t - 360) } (t - 300) = false := by decide +kernel
 
-/-- **Ook een winkelier die pas later tekent, huurt tot die dag door** (art. 7:295 lid 1). Opgezegd tegen 1 januari 2031, getekend honderd dagen daarna. Een handtekening van vóór de opzegging telt niet. -/
+/-- **Ook een winkelier die pas later tekent, huurt tot die dag door** (art. 7:295 lid 1). Opgezegd tegen 1 januari 2031, getekend honderd dagen daarna. Een handtekening van vóór de opzegging telt niet. Is er niet opgezegd, dan is zij geen toestemming in de zin van dit lid; samen beëindigen kan dan wel (art. 7:293 lid 3). -/
 theorem art7_295_lateToestemming : let h : Bedrijfshuur := { ingang := Datum.nr ⟨2026, 1, 1⟩, afgesproken := 60 }; let t := Datum.nr ⟨2031, 1, 1⟩; let o : Bedrijfsopzegging := { door := .verhuurder, op := Datum.nr ⟨2029, 12, 3⟩, tegen := t, gronden := [.bedrijfsvoering false] }
     let b (dag : Dag) : Bedrijfsverloop := { huur := h, opzegging := some o, toegestemd := some dag }
-    (b (t + 100)).loopt (t + 99) = true ∧ (b (t + 100)).loopt (t + 100) = false ∧ (b (o.op - 1)).loopt (t + 100) = true ∧ (b (o.op - 1)).kanVorderen t = true ∧ (b o.op).loopt t = false := by decide +kernel
+    (b (t + 100)).loopt (t + 99) = true ∧ (b (t + 100)).loopt (t + 100) = false ∧ (b (o.op - 1)).loopt (t + 100) = true ∧ (b (o.op - 1)).kanVorderen t = true ∧ (b o.op).loopt t = false ∧
+    (b o.op).toestemmingOp t = true ∧ Bedrijfsverloop.toestemmingOp { b o.op with opzegging := none } t = false := by decide +kernel
 
 /-- **Wint de winkelier, dan helpt een handtekening van later de oude opzegging niet meer** (art. 7:295 lid 1 en 7:300 lid 4). De verhuurder kan met die brief ook niet opnieuw vorderen. -/
 theorem art7_295_uitgewerkt : let h : Bedrijfshuur := { ingang := Datum.nr ⟨2026, 1, 1⟩, afgesproken := 60 }; let t := Datum.nr ⟨2031, 1, 1⟩; let o : Bedrijfsopzegging := { door := .verhuurder, op := Datum.nr ⟨2029, 12, 3⟩, tegen := t, gronden := [.bedrijfsvoering false] }

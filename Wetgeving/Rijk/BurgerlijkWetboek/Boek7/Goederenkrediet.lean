@@ -367,10 +367,11 @@ structure Verbondengebrek where
 @[artikel "7:96"]
 def Verbondengebrek.andereAantastbaar (v : Verbondengebrek) (laatsteDag : Option Dag) (d : Dag) : Bool := v.financiering.commercieleEenheid && v.eersteAantastbaar && !v.andersVolgt && laatsteDag.all (d ≤ ·)
 
-/-- **Bedrogen bij de aankoop? Dan kan ook de lening van tafel**, binnen dezelfde drie jaar (art. 3:52). Anders dan bij art. 7:67 hoeft het krediet niet alleen voor de aankoop te dienen en geldt elke grond. -/
+/-- **Bedrogen bij de aankoop? Dan kan ook de lening van tafel**, binnen dezelfde drie jaar (art. 3:52). Anders dan bij art. 7:67 hoeft het krediet niet alleen voor de aankoop te dienen en geldt elke grond. Heeft hij het bedrog nog niet ontdekt, dan loopt er geen termijn, ook niet voor de lening. -/
 theorem art7_96_bedrog : let v : Verbondengebrek := { financiering := { viaLeverancier := true, uitsluitendDaarvoor := false } }; let g : Vernietigingsgrond := .bedrogDwalingOfBenadeling (some (Datum.nr ⟨2026, 3, 2⟩))
     v.andereAantastbaar g.laatsteDag (Datum.nr ⟨2029, 3, 2⟩) = true ∧ v.andereAantastbaar g.laatsteDag (Datum.nr ⟨2029, 3, 3⟩) = false ∧ ({ financiering := {} } : Verbondengebrek).andereAantastbaar g.laatsteDag (Datum.nr ⟨2026, 3, 3⟩) = false ∧ { v with andersVolgt := true }.andereAantastbaar g.laatsteDag (Datum.nr ⟨2026, 3, 3⟩) = false ∧
-    { v with eersteAantastbaar := false }.andereAantastbaar g.laatsteDag (Datum.nr ⟨2026, 3, 3⟩) = false ∧ v.financiering.gelieerd = false := by decide +kernel
+    { v with eersteAantastbaar := false }.andereAantastbaar g.laatsteDag (Datum.nr ⟨2026, 3, 3⟩) = false ∧ v.financiering.gelieerd = false ∧
+    v.andereAantastbaar (Vernietigingsgrond.bedrogDwalingOfBenadeling none).laatsteDag (Datum.nr ⟨2029, 3, 3⟩) = true := by decide +kernel
 
 /-- Art. 7:97 en 7:98: het gevolg van een beding ten nadele van de kredietnemer. Tegenover een consument is alles beschermd, tussen anderen alleen de verrekening van art. 7:92. -/
 @[artikel "7:97", artikel "7:98"]

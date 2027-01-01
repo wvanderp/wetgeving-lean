@@ -222,8 +222,8 @@ theorem art7_15_lid1_bijzonder (u b : Bool) : ({ bijzonder := false, uitgesloten
 @[artikel "7:16"]
 def art7_16_inGeding (vorderingIngesteld uitwinning : Bool) (last : Option Koopbelasting) : Bool := vorderingIngesteld && (uitwinning || last.any (·.magNiet))
 
-/-- **Eist een vreemde de gekochte auto op, dan moet de verkoper meeprocederen; gaat het over een recht van overpad dat de koper kende en aanvaardde, dan niet.** -/
-theorem art7_16_opgeeist (l : Option Koopbelasting) (u : Bool) : art7_16_inGeding true true l = true ∧ art7_16_inGeding true false (some { uitdrukkelijkAanvaard := true }) = false ∧ art7_16_inGeding true false (some {}) = true ∧ art7_16_inGeding false u l = false := ⟨rfl, rfl, rfl, rfl⟩
+/-- **Eist een vreemde de gekochte auto op, dan moet de verkoper meeprocederen; gaat het over een recht van overpad dat de koper kende en aanvaardde, dan niet.** Ook niet als de eis over iets anders gaat dan de zaak of een last daarop. -/
+theorem art7_16_opgeeist (l : Option Koopbelasting) (u : Bool) : art7_16_inGeding true true l = true ∧ art7_16_inGeding true false (some { uitdrukkelijkAanvaard := true }) = false ∧ art7_16_inGeding true false (some {}) = true ∧ art7_16_inGeding false u l = false ∧ art7_16_inGeding true false none = false := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ## Koop op proef (art. 7:45) -/
 

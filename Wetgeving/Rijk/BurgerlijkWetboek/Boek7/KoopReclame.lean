@@ -47,7 +47,7 @@ structure Doorlevering where
 (art. 3:95) is dus niet genoeg. Pand heeft een eigen vorm: de zaak in de macht van de pandhouder of van een derde over wie partijen het eens zijn (art. 3:236 lid 1), waarvoor hier bezits- en machtsverschaffing allebei volstaan, of een stil pandrecht bij akte (art. 3:237 lid 1).
 Dat de zaak weg is bij de koper, is niet genoeg: voor een vuistpand, en bij art. 3:86 als zij eerst bij de koper bleef (art. 3:90 lid 2), moet zij bij de derde zijn gekomen (`zaakBij`).
 Was de koper onbevoegd, dan beschermt goede trouw de derde: bij eigendom en vruchtgebruik volgens art. 3:86, bij pand volgens art. 3:238. Een stil pandrecht van een onbevoegde telt pas als de zaak in de macht van de pandhouder of een derde is gebracht; vul dan `.machtsverschaffing` in.
-Leeskeuze: lid 1 zegt "de zaak … is overgedragen" en lid 2 noemt vruchtgebruik geven en verpanden; wie een aandeel in de zaak of een vruchtgebruik dat al bestond koopt, valt er niet onder. Andere lezing: via art. 3:96 en 3:98 geldt voor hem hetzelfde als voor een koper van de zaak. -/
+Leeskeuze: lid 1 zegt "de zaak … is overgedragen" en lid 2 noemt vruchtgebruik geven en verpanden; wie een aandeel in de zaak of een vruchtgebruik dat al bestond koopt, valt er niet onder, en ook niet wie een pandrecht of vruchtgebruik op een vordering kreeg, zoals op toonderpapier. Andere lezing: via art. 3:96 en 3:98 geldt voor hem hetzelfde als voor een koper van de zaak. -/
 @[artikel "7:42" 1, artikel "7:42" 2]
 def Doorlevering.verkregen (l : Doorlevering) : Bool :=
   let o := { l.overdracht with blijftBijVervreemder := l.overdracht.blijftBijVervreemder || l.zaakBij == Zaakplek.koper }
@@ -55,8 +55,8 @@ def Doorlevering.verkregen (l : Doorlevering) : Bool :=
   let volgensLid1 := bezitOfMacht && (o.geldig || o.beschermd86 { l.derde with omNiet := l.omNiet } { inHandenVerkrijger := l.zaakBij == Zaakplek.derde })
   match o.handeling, o.goed with
   | .overdracht, .zaak .. => volgensLid1
-  | .vestiging, .beperktRecht .vruchtgebruik _ => volgensLid1
-  | .vestiging, .beperktRecht .pand g => o.overdraagbaar && o.titel.geldig false .vestiging &&
+  | .vestiging, .beperktRecht .vruchtgebruik (.zaak ..) => volgensLid1
+  | .vestiging, .beperktRecht .pand g@(.zaak ..) => o.overdraagbaar && o.titel.geldig false .vestiging &&
       ((bezitOfMacht && l.zaakBij == Zaakplek.derde && (Pandvestiging.inMacht false).geldig g && (o.bevoegd || art3_238_beschermd g false (some l.derde.wetenschap))) || (l.stilPand && Pandvestiging.stil.geldig g && o.bevoegd))
   | _, _ => false
 
@@ -192,6 +192,11 @@ theorem art7_42_lid2_vestiging : let op (r : Recht) (t : Overdrachtstitel) (b : 
     [Recht.pand, .vruchtgebruik].map (fun r => { op r {} false .bezitsverschaffing with derde := { wetenschap := { kende := true } } }.reclameVervalt) = [false, false] ∧ (op .pand {} true .akte).reclameVervalt = false ∧ { op .pand {} true .akte with stilPand := true }.reclameVervalt = true ∧ { op .vruchtgebruik {} true .akte with stilPand := true }.reclameVervalt = false ∧
     { op .pand { geldigheid := .nietig } true .akte with stilPand := true }.reclameVervalt = false ∧ { op .pand { geldigheid := .vernietigbaar } true .akte with stilPand := true }.reclameVervalt = true ∧ { op .pand {} false .akte with stilPand := true }.reclameVervalt = false ∧ { op .pand {} true .akte with stilPand := true, zaakBij := .koper }.reclameVervalt = false ∧
     { op .pand {} true .bezitsverschaffing with omNiet := true }.reclameVervalt = false ∧ ({ overdracht := { goed := .beperktRecht .pand voorbeeldFiets, handeling := .afstand, levering := .bezitsverschaffing } } : Doorlevering).reclameVervalt = false := by decide
+
+/-- **Wie toonder- of orderpapier van de koper in pand of vruchtgebruik neemt, houdt de leverancier van de fiets niet tegen**: art. 7:42 lid 2 vraagt dat "de zaak" zelf in vruchtgebruik is gegeven of verpand. -/
+theorem art7_42_lid2_alleenDeZaak (v : Vorderingsvorm) (l : Levering) : let op (r : Recht) (g : Goed) : Doorlevering := { overdracht := { goed := .beperktRecht r g, handeling := .vestiging, levering := l }, stilPand := true }
+    (op .pand (.vordering v)).reclameVervalt = false ∧ (op .vruchtgebruik (.vordering v)).reclameVervalt = false ∧ (op .pand voorbeeldFiets).reclameVervalt = true := by
+  cases v <;> cases l <;> decide
 
 /-- **Was de fiets al aan een ander verkocht en geleverd, dan verliest de leverancier zijn recht toch aan de bank die haar te goeder trouw in vuistpand neemt** (art. 3:238 lid 1), en ook aan een koper of vruchtgebruiker te goeder trouw (art. 3:86 lid 1). Wie de onbevoegdheid kende of niets betaalde, is niet
 beschermd, en een koper of vruchtgebruiker die niet zegt van wie hij de fiets kreeg evenmin (art. 3:87). Een stil pandrecht beschermt pas als de zaak uit handen is gegeven. -/

@@ -372,7 +372,7 @@ theorem art7_50f_weekend : let z := Datum.nr ⟨2026, 3, 7⟩; let b : Deeltijdb
 @[artikel "7:50g" 2]
 def art7_50g_gelijkeTermijnen (perJaar : List Nat) : Bool := perJaar.all fun t => perJaar.all (· == t)
 
-/-- Art. 7:50g lid 2: de gelijke jaarlijkse termijn: "de prijs … met inbegrip van de eventuele ledencontributie", gedeeld door het aantal jaren en naar boven afgerond op een cent. Wat partijen over de verdeling afspraken, telt niet. -/
+/-- Art. 7:50g lid 2: de gelijke jaarlijkse termijn: "de prijs … met inbegrip van de eventuele ledencontributie", gedeeld door het aantal jaren. Leeskeuze: naar boven afgerond op een cent, zodat de prijs helemaal wordt betaald; de termijnen zijn samen dan soms een paar cent meer dan de prijs. Andere lezing: naar beneden, want meer dan de prijs is hij niet schuldig. Wat partijen over de verdeling afspraken, telt niet. -/
 @[artikel "7:50g" 2]
 def art7_50g_termijn (prijs jaren : Nat) : Nat := (prijs + jaren - 1) / jaren
 
@@ -393,9 +393,9 @@ theorem art7_50g_vakantieclub (r : Dag) : art7_50g_gelijkeTermijnen [90000, 1000
     art7_50g_opzeggen 1 r r = false ∧ art7_50g_opzeggen 2 r r = true ∧ art7_50g_opzeggen 2 r (r + 14) = true ∧ art7_50g_opzeggen 2 r (r + 15) = false ∧ art7_50g_verzoek r (r + 14) true = true ∧ art7_50g_verzoek r (r + 13) true = false ∧ art7_50g_verzoek r (r + 14) false = false := by
   refine ⟨by decide, by decide, by decide, by decide, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [art7_50g_opzeggen, art7_50g_verzoek]
 
-/-- **Eerst € 900 en dan twee keer € 100 is geen gelijke verdeling: van de eerste betaling is € 533,33 onverschuldigd.** De termijn volgt uit de prijs van € 1.100 en de drie jaar, niet uit het schema van de club. -/
+/-- **Eerst € 900 en dan twee keer € 100 is geen gelijke verdeling: van de eerste betaling is € 533,33 onverschuldigd.** De termijn volgt uit de prijs van € 1.100 en de drie jaar, niet uit het schema van de club. Blijft er bij het delen één cent over, zoals bij € 1.000 over drie jaar, dan gaat de termijn een cent omhoog. -/
 theorem art7_50g_scheefSchema : let schema := [90000, 10000, 10000]
-    art7_50g_termijn schema.sum schema.length = 36667 ∧ schema.map (art7_50g_onverschuldigd schema.sum schema.length) = [some (.geldsom 53333), none, none] ∧ art7_50g_termijn 90000 3 = 30000 := by decide
+    art7_50g_termijn schema.sum schema.length = 36667 ∧ schema.map (art7_50g_onverschuldigd schema.sum schema.length) = [some (.geldsom 53333), none, none] ∧ art7_50g_termijn 90000 3 = 30000 ∧ art7_50g_termijn 100000 3 = 33334 := by decide
 
 /-- **De enkele termijn kan de ruilklant tijd kosten.** Ontbrak bij het ruilsysteem het formulier, dan heeft hij los een jaar langer, maar samen met een timeshare naar de letter maar veertien dagen. Dezelfde dag geldt dan voor de timeshare, ook als daar het formulier ontbrak. -/
 theorem art7_50h_enkeleTermijn : let u : Deeltijdbedenktijd := ⟨100, 100, some 100, none⟩; let t : Deeltijdbedenktijd := ⟨100, 102, some 100, none⟩

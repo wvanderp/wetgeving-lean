@@ -171,10 +171,10 @@ def Schenkingsaanbod.vervalt (a : Schenkingsaanbod) : Bool := if a.uitlovingVoor
 @[artikel "7:179" 2]
 def Schenkingsaanbod.schadeloosstelling (a : Schenkingsaanbod) (begonnen : Bool) (rechter : Option Nat) : Nat := if a.uitlovingVoorBepaaldeTijd then (art6_220_uitloving true a.gewichtigeReden true begonnen rechter).2 else 0
 
-/-- **Een aangeboden cadeau sterft met de gever, een aangeboden koop niet** (art. 6:222). Was het aanbod onherroepelijk, dan kan het nog worden aangenomen. Wie al aan een uitgeloofde opdracht werkte, kan een vergoeding krijgen. -/
+/-- **Een aangeboden cadeau sterft met de gever, een aangeboden koop niet** (art. 6:222). Was het aanbod onherroepelijk, dan kan het nog worden aangenomen. Wie al aan een uitgeloofde opdracht werkte, kan een vergoeding krijgen, maar niet als de uitloving blijft staan omdat er geen gewichtige reden is: dan kan hij de beloning zelf nog verdienen. -/
 theorem art7_179_sterft : ({} : Schenkingsaanbod).vervalt = true ∧ art6_221_aanbodVervallen false true false true true false false = false ∧ ({ herroepbaar := false } : Schenkingsaanbod).vervalt = false ∧ ({ andersBepaald := true } : Schenkingsaanbod).vervalt = false ∧ ({ uitlovingVoorBepaaldeTijd := true } : Schenkingsaanbod).vervalt = false ∧
     ({ uitlovingVoorBepaaldeTijd := true, gewichtigeReden := true } : Schenkingsaanbod).vervalt = true ∧ ({ uitlovingVoorBepaaldeTijd := true, gewichtigeReden := true } : Schenkingsaanbod).schadeloosstelling true (some 500) = 500 ∧ ({ uitlovingVoorBepaaldeTijd := true, gewichtigeReden := true } : Schenkingsaanbod).schadeloosstelling false (some 500) = 0 ∧
-    ({} : Schenkingsaanbod).schadeloosstelling true (some 500) = 0 := by decide
+    ({} : Schenkingsaanbod).schadeloosstelling true (some 500) = 0 ∧ ({ uitlovingVoorBepaaldeTijd := true } : Schenkingsaanbod).schadeloosstelling true (some 500) = 0 := by decide
 
 /-- Art. 7:180: het lot van "schenkingen onder een ontbindende voorwaarde en een daarbij aansluitende schenking onder opschortende voorwaarde": de dertig jaar van art. 4:140 lid 1, behalve als het geschonkene bij de dood van de eerste begiftigde of eerder naar een ander gaat die dat beleeft (art. 4:141).
 `soort`: om welke van de twee schenkingen het gaat. Sluiten zij niet op elkaar aan (`paar.aansluitend`), zoals bij één losse voorwaardelijke schenking, dan geldt het artikel niet en is er geen grens. Leeskeuze: de dertig jaar tellen vanaf het overlijden van de schenker. -/

@@ -242,12 +242,13 @@ theorem art7_210_brand (s e : Nat) (g : Huurgebrek) (hv : g.verhelpen = true) : 
   refine ⟨by decide, by decide, rfl, rfl, rfl, ?_⟩
   simp [Huurgebrek.beidenOntbinden, hv]
 
-/-- **Brandt de huurder het huis af, dan kan de verhuurder van de huur af, en betaalt de huurder ook de huur die de verhuurder daardoor misloopt.** De verhuurder betaalt dan niets. Weet niemand hoe de brand ontstond, dan betaalt de huurder ook niets, tenzij hij het gevaar kende en zweeg. Schade die het genot niet mindert, is geen gebrek. -/
+/-- **Brandt de huurder het huis af, dan kan de verhuurder van de huur af, en betaalt de huurder ook de huur die de verhuurder daardoor misloopt.** De verhuurder betaalt dan niets. Weet niemand hoe de brand ontstond, dan betaalt de huurder ook niets, tenzij hij het gevaar kende en zweeg. Schade die het genot niet mindert, is geen gebrek. Ligt het gebrek niet aan hem, is er geen schade aan de zaak waarvoor hij instaat en meldde hij het meteen, dan betaalt hij evenmin. -/
 theorem art7_210_lid2_huurder (s e : Nat) (m : Bool) (h : Gebrekherkomst) : let brand : Huurgebrek := { onmogelijk := true, aanHuurderToeTeRekenen := true, schade := some { brand := true, toedracht := some (.huurder, true) } }
     let raadsel : Huurgebrek := { onmogelijk := true, schade := some { brand := true } }
     brand.beidenOntbinden true = true ∧ brand.schadebedragHuurder s e (.art210 true) m = s + e ∧ brand.schadebedrag h s e (.art210 true) = 0 ∧ raadsel.beidenOntbinden true = true ∧
-    raadsel.schadebedragHuurder s e (.art210 true) = 0 ∧ raadsel.schadebedragHuurder s e (.art210 true) false = s + e ∧ ({ onmogelijk := true, aanHuurderToeTeRekenen := true } : Huurgebrek).beidenOntbinden true = false ∧ { brand with minderGenot := false }.beidenOntbinden true = false := by
-  refine ⟨by decide, rfl, ?_, by decide, rfl, rfl, by decide, by decide⟩
+    raadsel.schadebedragHuurder s e (.art210 true) = 0 ∧ raadsel.schadebedragHuurder s e (.art210 true) false = s + e ∧ ({ onmogelijk := true, aanHuurderToeTeRekenen := true } : Huurgebrek).beidenOntbinden true = false ∧ { brand with minderGenot := false }.beidenOntbinden true = false ∧
+    ({ onmogelijk := true } : Huurgebrek).schadebedragHuurder s e (.art210 true) = 0 := by
+  refine ⟨by decide, rfl, ?_, by decide, rfl, rfl, by decide, by decide, rfl⟩
   simp [Huurgebrek.schadebedrag, Huurgebrek.schadevergoeding, Huurgebrek.isGebrek]
 
 /-- **De schade door het einde van de huur telt alleen mee als de huur door het gebrek zelf eindigde**: volgens art. 7:210, en dus alleen als er van het genot niets over was, of volgens art. 7:279. Ontbindt iemand om een andere reden, dan geldt art. 6:277. -/

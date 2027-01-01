@@ -8,9 +8,13 @@ Art. 7:220 lid 2 laat de verhuurder renoveren terwijl de huur doorloopt. Volgens
 
 namespace Wetgeving.BurgerlijkWetboek
 
-/-- Art. 7:301: valt de huur op dag `d` nog buiten art. 7:291–7:300? Bij een overeenkomst van twee jaar of korter, totdat zij wordt omgezet (lid 2) of partijen een andere overeenkomst sluiten (lid 3). Daarna gelden die artikelen wel, ook bij een afwijkende overeenkomst waarvoor op tijd goedkeuring is gevraagd; wat de rechter daarin goedkeurt, staat hier niet. -/
+/-- Art. 7:301: valt de huur op dag `d` nog buiten art. 7:291–7:300? Bij een overeenkomst van twee jaar of korter, totdat zij wordt omgezet (lid 2) of partijen een andere overeenkomst sluiten (lid 3). Daarna gelden die artikelen wel, ook bij een afwijkende overeenkomst waarvoor op tijd goedkeuring is gevraagd; wat de rechter daarin goedkeurt, staat hier niet. Leeskeuze: lid 3 gaat ervan uit dat de nieuwe overeenkomst onder art. 7:292 lid 1 valt of daarvan afwijkt, en dus niet meer kort is; bij een afwijkende telt zij hier vanaf de dag waarop goedkeuring is gevraagd. Andere lezing: lid 3 houdt alleen de omzetting van lid 2 tegen, en de oude korte huur blijft kort tot zij eindigt. -/
 @[artikel "7:301" 1, artikel "7:301" 2, artikel "7:301" 3]
 def KorteBedrijfshuur.nogKort (k : KorteBedrijfshuur) (d : Dag) : Bool := k.vrij && !k.nieuwGewoon && !k.nieuwAfwijkend.any (· ≤ d) && (k.omgezet d).isNone
+
+/-- **Zodra voor een afwijkende nieuwe overeenkomst goedkeuring is gevraagd, telt de korte winkelhuur niet meer als kort** (art. 7:301 lid 3, gekozen lezing): op de dag van het verzoek al niet, de dag ervoor nog wel. Zonder nieuwe overeenkomst blijft zij kort tot twee jaar om zijn. -/
+theorem art7_301_lid3_dagVanVerzoek : let d := Datum.nr ⟨2027, 6, 1⟩; let kort : KorteBedrijfshuur := { ingang := Datum.nr ⟨2026, 1, 1⟩, afgesproken := 24 }; let nieuw := { kort with nieuwAfwijkend := some d }
+    nieuw.nogKort (d - 1) = true ∧ nieuw.nogKort d = false ∧ kort.nogKort d = true ∧ kort.nogKort (Datum.nr ⟨2027, 12, 31⟩) = true ∧ kort.nogKort (Datum.nr ⟨2028, 1, 1⟩) = false := by decide +kernel
 
 /-- Een opzegging omdat de verhuurder wil renoveren (art. 7:220 lid 4). -/
 @[artikel "7:220" 4]
