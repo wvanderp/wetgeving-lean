@@ -60,7 +60,7 @@ inductive Rechtsopvolging where
   | splitsing (volgensBeschrijving : Option String) (verkrijgers : List (String × Nat))
   deriving DecidableEq, Repr
 
-/-- Art. 4:56 lid 1: aan wie de making dan toekomt. Is bij een splitsing niet te bepalen wie, dan delen de verkrijgers naar de waarde van wat zij kregen (art. 2:334s lid 2; dat artikel heeft in Boek 2 nog geen eigen regel). -/
+/-- Art. 4:56 lid 1: aan wie de making dan toekomt. Is bij een splitsing niet te bepalen wie, dan delen de verkrijgers naar de waarde van wat zij kregen (art. 2:334s lid 2; `splitsing_making` in `Samenhang/SplitsingEnOvergang.lean` bewijst dat `Splitsing.aandeelVan` dezelfde bedragen geeft). -/
 @[artikel "4:56" 1]
 def Rechtsopvolging.verdeling (making : Nat) : Rechtsopvolging → List (String × Nat)
   | .fusie v => [(v, making)]

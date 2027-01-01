@@ -66,53 +66,60 @@ theorem splitsing_fusie_voortbestaan (s : Splitsing) (f : Fusie) : (∀ p ∈ s.
   · simp [Splitsing.overgebleven, (art2_334a_334c_soort s).2 h]
   · simpa [Fusie.verdwijnend, hp] using hn
 
-/-- **Is de bv lid van een vereniging en splitst zij zich, dan houdt zij dat lidmaatschap als zij blijft bestaan.** Houdt zij op, dan gaat het naar de verkrijger, tenzij de statuten van de vereniging anders bepalen (art. 2:34 lid 2). `verkrijger`: naar wie het volgens de beschrijving gaat. -/
-theorem splitsing_lidmaatschap (s : Splitsing) (verkrijger : Nat) (statuten : Option (Option Nat)) :
-    art2_34_overgang (.fusieOfSplitsing s.houdtOp) verkrijger statuten = statuten.getD (if s.houdtOp then some verkrijger else none) ∧
-    (s.soort = some .afsplitsing → art2_34_overgang (.fusieOfSplitsing s.houdtOp) verkrijger none = none) ∧ (s.soort = some .zuiver → art2_34_overgang (.fusieOfSplitsing s.houdtOp) verkrijger none = some verkrijger) := by
+/-- **Is de bv lid van een vereniging en splitst zij zich, dan houdt zij dat lidmaatschap als zij blijft bestaan.** Houdt zij op, dan gaat het naar de verkrijger die de beschrijving aanwijst, tenzij de statuten van de vereniging anders bepalen (art. 2:34 lid 2). `lidmaatschap`: de regel daarover in de beschrijving, en `naar` wie
+het krijgt. -/
+theorem splitsing_lidmaatschap (s : Splitsing) (lidmaatschap : Splitsingsbestanddeel) (hb : lidmaatschap ∈ s.beschrijving) (naar : Nat) (hn : lidmaatschap.naar = some naar) (statuten : Option (Option Nat)) :
+    art2_34_overgang (.fusieOfSplitsing s.houdtOp) naar statuten = statuten.getD (if s.houdtOp then some naar else none) ∧
+    (s.soort = some .afsplitsing → art2_34_overgang (.fusieOfSplitsing s.houdtOp) naar none = none) ∧
+    (s.soort = some .zuiver → art2_34_overgang (.fusieOfSplitsing s.houdtOp) naar none = some naar ∧ naar ∈ s.ontvangers ∧ s.rechthebbenden lidmaatschap = [naar]) := by
   refine ⟨?_, fun h => ?_, fun h => ?_⟩
   · cases s.houdtOp <;> simp [art2_34_overgang]
   · simp [art2_34_overgang, (art2_334a_334c_soort s).2 h]
-  · simp [art2_34_overgang, ((art2_334a_334c_soort s).1 h).1]
+  · have hop := ((art2_334a_334c_soort s).1 h).1
+    refine ⟨by simp [art2_34_overgang, hop], ?_, by simp [Splitsing.rechthebbenden, hn]⟩
+    rcases (splitsing_ontvangers s (by simp [h])).2 _ hb _ hn with rfl | h'
+    · simp only [Splitsing.houdtOp, Splitsing.allesGaatOver, Bool.and_eq_true, List.all_eq_true] at hop
+      exact absurd (hop.1 _ hb) (by simp [hn])
+    · exact h'
 
 /-- **Een omgezette stichting kan haar geld niet vrij maken door zich te splitsen.** Wat een verkrijgende bv van haar krijgt, blijft voor het oude doel bestemd, en zonder toestemming van de rechter mag het niet anders worden besteed (art. 2:18 lid 6). Was de splitsende bv nooit een stichting, dan is er niets
-beklemd. `o`: de eerdere omzetting van de splitsende rechtspersoon. Net als bij een fusie telt deze regel vermogen dat hij zelf al beklemd kreeg niet mee. -/
-theorem splitsing_beklemdVermogen (s : Splitsing) (o : OmzettingRechtspersoon) (v : Splitsingsverkrijger) (hv : v ∈ s.verkrijgers) (hn : o.vormNa ≠ .stichting) (b : Bool) :
+beklemd. `o`: de eerdere omzetting van de splitsende rechtspersoon, waaraan hij de rechtsvorm heeft
+waarmee hij zich nu splitst. Net als bij een fusie telt deze regel vermogen dat hij zelf al beklemd kreeg niet mee. -/
+theorem splitsing_beklemdVermogen (s : Splitsing) (o : OmzettingRechtspersoon) (v : Splitsingsverkrijger) (hv : v ∈ s.verkrijgers) (ho : o.vormNa = s.splitser.vorm) (hs : s.splitser.vorm ≠ .stichting) (b : Bool) :
     let verkrijger : OmzettingRechtspersoon := { oud := .beslotenVennootschap, nieuw := .beslotenVennootschap }; let beklemd := verkrijger.vermogenBeklemd (s.ontvangers.contains v.nummer && o.vermogenBeklemd false)
     (o.oud = .stichting → beklemd = true ∧ (art2_18_lid6_besteding beklemd b true false).2 = false) ∧ (o.oud ≠ .stichting → beklemd = false ∧ (art2_18_lid6_besteding beklemd b true false).2 = true) := by
   have hc : v.nummer ∈ s.ontvangers := List.mem_map.2 ⟨v, hv, rfl⟩
+  have hn : o.vormNa ≠ .stichting := ho ▸ hs
   constructor <;> intro h
   · simp [hc, OmzettingRechtspersoon.vermogenBeklemd, art2_18_lid6_besteding, h, hn]
   · simp [OmzettingRechtspersoon.vermogenBeklemd, art2_18_lid6_besteding, h]
 
-private theorem zip_lookup (ks : List Nat) (vs : List Nat) (hn : ks.Nodup) (hl : ks.length = vs.length) : ks.map (fun k => ((ks.zip vs).lookup k).getD 0) = vs := by
-  induction ks generalizing vs with
-  | nil => cases vs <;> simp_all
-  | cons k ks ih =>
-    cases vs with
-    | nil => simp at hl
-    | cons v vs =>
-      simp only [List.nodup_cons, List.length_cons, Nat.add_right_cancel_iff] at hn hl
-      simp only [List.map_cons, List.zip_cons_cons, List.lookup_cons, beq_self_eq_true, Option.getD_some, List.cons.injEq, true_and]
-      rw [← ih vs hn.2 hl]
-      refine List.map_congr_left fun x hx => ?_
-      have : (x == k) = false := by simpa using fun e : x = k => hn.1 (e ▸ hx)
-      simp [this, ih vs hn.2 hl]
+private theorem le_som (ds : List Nat) (d : Nat) (h : d ∈ ds) : d ≤ ds.sum := by
+  induction ds with
+  | nil => cases h
+  | cons x ds ih =>
+    rw [List.sum_cons]
+    rcases List.mem_cons.1 h with rfl | h
+    · omega
+    · have := ih h; omega
 
 /-- **Oma's nalatenschap wordt net zo verdeeld als een vergeten machine.** Laat zij geld na aan een asiel dat zich volledig heeft gesplitst, en zegt de beschrijving niet wie het krijgt, dan delen de verkrijgers het naar de waarde van wat zij kregen. Art. 4:56 lid 1 en 2:334s lid 2 geven dus voor elke splitsing dezelfde bedragen. -/
-theorem splitsing_making (s : Splitsing) (naam : Nat → String) (b : Splitsingsbestanddeel) (hb : b.naar = none) (ha : s.allesGaatOver = true) (hn : s.ontvangers.Nodup) (making : Nat) :
+theorem splitsing_making (s : Splitsing) (naam : Nat → String) (b : Splitsingsbestanddeel) (hb : b.naar = none) (ha : s.allesGaatOver = true) (making : Nat) :
     ((Rechtsopvolging.splitsing none (s.ontvangers.map fun n => (naam n, (s.waardeVan n false).toNat))).verdeling making).map (·.2) = s.ontvangers.map (s.aandeelVan b · making) := by
   have h1 : (s.ontvangers.map fun n => (naam n, (s.waardeVan n false).toNat)).map (·.2) = s.ontvangers.map fun n => (s.waardeVan n false).toNat := by simp
-  have h2 := zip_lookup s.ontvangers (evenredig making (s.ontvangers.map fun n => (s.waardeVan n false).toNat)) hn (by simp [evenredig])
-  have h3 : s.ontvangers.map (s.aandeelVan b · making) = evenredig making (s.ontvangers.map fun n => (s.waardeVan n false).toNat) := by
-    rw [← h2]; simp [Splitsing.aandeelVan, hb, ha, h2]
-  rw [h3]
   simp only [Rechtsopvolging.verdeling, h1]
-  exact List.map_snd_zip (by simp [evenredig])
+  rw [List.map_snd_zip (by simp [evenredig])]
+  simp only [evenredig, List.map_map]
+  refine List.map_congr_left fun n hn => ?_
+  have hl : (s.waardeVan n false).toNat ≤ (s.ontvangers.map fun m => (s.waardeVan m false).toNat).sum := le_som _ _ (List.mem_map.2 ⟨n, hn, rfl⟩)
+  simp only [Function.comp_apply, Splitsing.aandeelVan, Splitsing.deelVan, hb, ha, Splitsing.geheel, ite_true, List.contains_iff_mem, hn]
+  rcases Nat.eq_zero_or_pos (s.ontvangers.map fun m => (s.waardeVan m false).toNat).sum with h0 | h0
+  · simp [h0, show (s.waardeVan n false).toNat = 0 by omega]
+  · rw [Nat.max_eq_right h0]
 
 /-- **Een borg kan al op de eerste dag worden aangesproken, een andere bv na een splitsing pas bij verzuim.** De lening van bv 2 moest op dag 100 worden betaald. Voor een borg is dat genoeg (zo is art. 7:855 lid 1 gelezen); bij bv 3 moet de bank eerst een aanmaning of termijn laten verlopen. Is dat gebeurd, dan zijn zij allebei aan te spreken.
 De twee artikelen gebruiken dezelfde woorden ("is tekortgeschoten"); het verschil zit in de gekozen lezingen. -/
-theorem splitsing_borg : let t : Tekortkoming := { opeisbaar := 100, oorzaak := { schuld := true }, gronden := [.termijn 110] }; let bij3 := splitsingZuiver.teVorderenVan (splitsingLening (some 2)) 3 20 50 t
+theorem splitsing_borg : let t : Tekortkoming := { opeisbaar := 100, oorzaak := { schuld := true }, gronden := [.termijn 110] }; let bij3 := splitsingZuiver.teVorderenVan (splitsingLening (some 2)) 3 20 50 [] t
     art7_855_lid1_vorderbaar t 99 = false ∧ art7_855_lid1_vorderbaar t 100 = true ∧ bij3 100 = 0 ∧ art7_855_lid1_vorderbaar t 111 = true ∧ bij3 111 = 50 := by decide
 
 end Wetgeving.BurgerlijkWetboek
