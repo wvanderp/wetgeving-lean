@@ -28,6 +28,7 @@ Bedragen in centen, als breuk (teller, noemer) zonder afronding. `none`: het bed
 15. *Einde van rechtswege (lid 1 onder a en b, 3°, en lid 9).* De afgesproken tijd van een overeenkomst voor bepaalde tijd is verstreken en er was geen opzegging nodig (art. 7:667, `Eindegeval.vanRechtswege`). Een overeenkomst voor onbepaalde tijd die door een beding eindigt, valt hier niet onder. Andere lezing: wel, want ook dat is een einde van rechtswege.
 16. *De helft (7:671b lid 8 en 7:682 lid 7).* De helft van het bedrag van lid 2, zonder de aftrek van lid 5 en 6, en ook als er volgens lid 7 geen recht is, zoals na de AOW-leeftijd: die artikelen noemen alleen lid 2. Andere lezing: zonder recht op de transitievergoeding is ook de helft nul. Ontbreekt het maximum en doet het ertoe, dan is het bedrag van lid 2 toch minstens twaalf maandlonen, en de helft dus minstens zes.
 17. *Proeftijd.* Zegt de werkgever op in de proeftijd, dan is de vergoeding gewoon verschuldigd: lid 1 noemt elke opzegging door de werkgever, en lid 7 maakt geen uitzondering.
+18. *Stilzwijgend voortgezet (art. 7:668 lid 4 en 5).* De voortzetting is dezelfde overeenkomst, zoals in lezing 14 van `EindeVanRechtswege.lean`. De duur, de arbeidsomvang van lid 7 onder a en de tijd van lid 6 onder b tellen dus vanaf de eerste dag van de overeenkomst die partijen sloten (`Transitiedeel.geheel`). Staat die ook bij de eerdere overeenkomsten, dan telt zij één keer. Andere lezing: de voortzetting is een nieuwe overeenkomst, die met de vorige wordt samengeteld.
 
 **Invoer.** Het loon per maand en de voorwaarden voor het aftrekken van kosten: de algemene maatregelen van bestuur van lid 2, 6 en 10 staan niet in Lean. Het maximum voor een ander jaar dan 2026 (`maxima`). Of er ernstig verwijtbaar is gehandeld en of niet toekennen onaanvaardbaar is.
 Voor de rechter bij ontbinding of een vernietigbare opzegging (art. 7:671b lid 8 en 7:682 lid 7): `hoogstensHelftTransitie`.
@@ -102,6 +103,10 @@ structure Transitiedeel where
   /-- Lid 5 onder b: de waarde van de voorziening die bij dit einde op grond van art. 7:673b lid 1 is verstrekt. -/
   voorziening : Option Nat := none
   deriving DecidableEq, Repr
+
+/-- De hele overeenkomst: na een voortzetting volgens art. 7:668 lid 4 of 5 loopt zij vanaf de eerste dag van de overeenkomst die partijen sloten (lezing 18). -/
+@[artikel "7:673" 4, artikel "7:673" 6, artikel "7:668" 4]
+def Transitiedeel.geheel (d : Transitiedeel) : Arbeidscontract := { d.dienst with ingang := d.oorsprong.elim d.dienst.ingang fun o => min o.ingang d.dienst.ingang }
 
 /-- Art. 7:665 met 7:673: van wie het initiatief uitging. -/
 @[artikel "7:673" 1, artikel "7:665"]
@@ -294,7 +299,7 @@ def transitiebedrag (maandloon : Nat) (maanden : Bedragbreuk) (maximum : Option 
 
 /-- Art. 7:673 lid 7 onder a: eindigde zij voor de dag waarop hij achttien werd, met gemiddeld ten hoogste twaalf uur per week? -/
 @[artikel "7:673" 7]
-def Transitiegeval.lid7a (g : Transitiegeval) (d : Transitiedeel) : Bool := d.dienst.laatsteDag.any fun e => decide (e < dagAchttien g.geboren) && (g.omvang d.dienst.ingang e).hoogstensTwaalfUur
+def Transitiegeval.lid7a (g : Transitiegeval) (d : Transitiedeel) : Bool := d.dienst.laatsteDag.any fun e => decide (e < dagAchttien g.geboren) && (g.omvang d.geheel.ingang e).hoogstensTwaalfUur
 
 /-- Art. 7:673 lid 7 onder b: eindigde zij "in verband met of na het bereiken van" de leeftijd? -/
 @[artikel "7:673" 7]
@@ -359,7 +364,7 @@ theorem Opvolgmaat.samengeteld_zonderOverlap {α : Type} (m : Opvolgmaat) (diens
 /-- Art. 7:673 lid 4 onder b: de posten die met `d` worden samengeteld, `d` zelf als laatste. -/
 @[artikel "7:673" 4]
 def Transitiegeval.reeks (g : Transitiegeval) (eerder : List Transitiepost) (d : Transitiedeel) : List Transitiepost :=
-  ({ opvolgers := g.opvolgers } : Opvolgmaat).samengeteld (·.1.dienst) eerder (d, some (0, 1))
+  ({ opvolgers := g.opvolgers } : Opvolgmaat).samengeteld (·.1.geheel) eerder (d, some (0, 1))
 
 /-- Art. 7:673 lid 5: wat wegens dit eerdere einde in mindering komt. b: de waarde van de voorziening die de vergoeding verving; er was dan geen transitievergoeding verschuldigd. a: is er betaald, dan wat toen verschuldigd was. -/
 @[artikel "7:673" 5, artikel "7:673b" 1]
@@ -370,15 +375,23 @@ def Transitiepost.inMindering (p : Transitiepost) : Option Bedragbreuk := match 
 /-- Art. 7:673 lid 2 tot en met 4: het bedrag bij dit einde over alle samengetelde overeenkomsten, met het maximum van toen. -/
 @[artikel "7:673" 2, artikel "7:673" 3, artikel "7:673" 4]
 def Transitiegeval.lid2Bij (g : Transitiegeval) (eerder : List Transitiepost) (d : Transitiedeel) : Option Bedragbreuk :=
-  transitiebedrag d.maandloon (g.duurVan ((g.reeks eerder d).map (·.1.dienst))) (d.dienst.laatsteDag.bind (transitiemaximumOp g.maxima))
+  transitiebedrag d.maandloon (g.duurVan ((g.reeks eerder d).map (·.1.geheel))) (d.dienst.laatsteDag.bind (transitiemaximumOp g.maxima))
 
-/-- Art. 7:673 lid 1 tot en met 5, 7 en 8: wat bij dit einde verschuldigd is, voor aftrek van kosten. -/
+/-- Art. 7:673 lid 5: alles wat bij dit einde in mindering komt. -/
+@[artikel "7:673" 5]
+def Transitiegeval.aftrekBij (g : Transitiegeval) (eerder : List Transitiepost) (d : Transitiedeel) : Option Bedragbreuk := Bedragbreuk.som ((g.reeks eerder d).dropLast.map (·.inMindering))
+
+/-- Art. 7:673 lid 1 tot en met 5, 7 en 8: wat bij dit einde verschuldigd is, voor aftrek van kosten. Is het bedrag van lid 2 onbekend, dan is het minstens twaalf maandlonen; blijft wat de rechter toekende daaronder, dan staat de uitkomst toch vast. -/
 @[artikel "7:673" 1, artikel "7:673" 5, artikel "7:673" 7, artikel "7:673" 8]
 def Transitiegeval.bijEinde (g : Transitiegeval) (eerder : List Transitiepost) (d : Transitiedeel) : Option Bedragbreuk :=
   if g.rechtBij d then
-    (g.lid2Bij eerder d).bind fun vol => (Bedragbreuk.som ((g.reeks eerder d).dropLast.map (·.inMindering))).map fun af =>
-      let rest := Bedragbreuk.zonder vol af
-      if d.verwijtWerknemer then Bedragbreuk.laagste (d.toegekend, 1) rest else rest
+    (g.aftrekBij eerder d).bind fun af => match g.lid2Bij eerder d with
+      | some vol =>
+        let rest := Bedragbreuk.zonder vol af
+        some (if d.verwijtWerknemer then Bedragbreuk.laagste (d.toegekend, 1) rest else rest)
+      | none =>
+        let minstens := Bedragbreuk.zonder (12 * d.maandloon, 1) af
+        if d.verwijtWerknemer && decide (d.toegekend * minstens.2 ≤ minstens.1) then some (d.toegekend, 1) else none
   else some (0, 1)
 
 /-- Wat bij elk eerder einde verschuldigd was. De invoer en de uitkomst beginnen bij het laatste. -/
@@ -399,7 +412,7 @@ def Transitiegeval.recht (g : Transitiegeval) : Bool := g.rechtBij g.laatste
 
 /-- Art. 7:673 lid 4: de samengetelde duur in maanden. -/
 @[artikel "7:673" 4]
-def Transitiegeval.duur (g : Transitiegeval) : Bedragbreuk := g.duurVan ((g.reeks g.posten g.laatste).map (·.1.dienst))
+def Transitiegeval.duur (g : Transitiegeval) : Bedragbreuk := g.duurVan ((g.reeks g.posten g.laatste).map (·.1.geheel))
 
 /-- "de transitievergoeding, bedoeld in artikel 673, lid 2": het bedrag van lid 2 tot en met 4, zonder aftrek. Art. 7:671b lid 8 en 7:682 lid 7 rekenen hiermee. -/
 @[artikel "7:673" 2, artikel "7:671b" 8, artikel "7:682" 7]
@@ -409,11 +422,15 @@ def Transitiegeval.lid2Bedrag (g : Transitiegeval) : Option Bedragbreuk := g.lid
 @[artikel "7:673" 1, artikel "7:673" 5, artikel "7:673e" 2]
 def Transitiegeval.voorKosten (g : Transitiegeval) : Option Bedragbreuk := g.bijEinde g.posten g.laatste
 
+/-- Wat voor aftrek van kosten in elk geval verschuldigd is: het bedrag zelf, of als dat onbekend is twaalf maandlonen (`transitiebedrag_ondergrens`) na de aftrek van lid 5. -/
+@[artikel "7:673" 2, artikel "7:673" 5, artikel "7:673e" 2]
+def Transitiegeval.voorKostenMinstens (g : Transitiegeval) : Bedragbreuk := g.voorKosten.getD ((g.aftrekBij g.posten g.laatste).elim (0, 1) (Bedragbreuk.zonder (12 * g.laatste.maandloon, 1)))
+
 /-- Art. 7:673 lid 6: mogen deze kosten in mindering worden gebracht? -/
 @[artikel "7:673" 6]
 def Transitiegeval.kostenTellen (g : Transitiegeval) (k : Transitiekosten) : Bool := k.volgensVoorwaarden && match k.soort with
   | .maatregel wegensEinde tegenWerkloosheid => wegensEinde && tegenWerkloosheid
-  | .inzetbaarheid op => g.laatste.dienst.loopt op
+  | .inzetbaarheid op => g.laatste.geheel.loopt op
   | .ander => false
 
 /-- Art. 7:673 lid 6: het bedrag aan kosten dat in mindering mag worden gebracht. -/
@@ -519,6 +536,14 @@ theorem art7_673_lid4_a : let d (g : Transitiegeval) := g.duur
 theorem Transitiegeval.teltInMaand_grenzen : let g (op : Datum) := { voorbeeldScholier ⟨2026, 6, 30⟩ 0 with beurten := [{ op := op.nr, minuten := 3000 }] }; let telt (g : Transitiegeval) (m : Nat) := g.teltInMaand (dienstmaand (Datum.nr ⟨2026, 1, 1⟩) m) (Datum.nr ⟨2026, 6, 30⟩)
     telt (g ⟨2026, 3, 15⟩) 2 = 31 ∧ telt (g ⟨2026, 3, 16⟩) 2 = 16 ∧ telt (g ⟨2026, 3, 1⟩) 2 = 31 ∧ telt (g ⟨2026, 3, 1⟩) 1 = 0 ∧ telt (g ⟨2026, 2, 28⟩) 1 = 28 ∧ telt (g ⟨2026, 1, 31⟩) 1 = 0 ∧ telt (g ⟨2026, 1, 1⟩) 3 = 30 := by decide +kernel
 
+/-- **Een contract dat stilzwijgend doorliep, telt vanaf de eerste dag**, en maar één keer, ook als het eerste deel apart bij de eerdere contracten staat en daar iets is betaald. Een opleiding uit het eerste jaar mag eraf. Was het tweede jaar een nieuw contract, dan gaat een opleiding uit het eerste jaar er niet af. Een contract van daarvoor telt ook mee. -/
+theorem art7_673_voortzetting : let eerst : Arbeidscontract := { ingang := Datum.nr ⟨2024, 7, 1⟩, duur := .totEnMet (Datum.nr ⟨2025, 6, 30⟩) }; let d := { voorbeeldJaarNietVoortgezet with oorsprong := some eerst }; let apart : Transitiedeel := { voorbeeldJaarNietVoortgezet with dienst := eerst, betaald := true }
+    let eerder : Transitiedeel := { voorbeeldJaarNietVoortgezet with dienst := { ingang := Datum.nr ⟨2023, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2023, 12, 31⟩) } }; let cursus : List Transitiekosten := [{ soort := .inzetbaarheid (Datum.nr ⟨2024, 9, 1⟩), bedrag := 50000 }]
+    let g := voorbeeldTransitie d; let nieuw := { voorbeeldTransitie voorbeeldJaarNietVoortgezet with eerdere := [apart] }
+    g.duur = (24, 1) ∧ g.verschuldigd = some (240000, 1) ∧ { g with eerdere := [apart] }.duur = (24, 1) ∧ { g with eerdere := [apart] }.verschuldigd = some (240000, 1) ∧ { g with eerdere := [eerder] }.duur = (36, 1) ∧
+    { g with kosten := cursus }.verschuldigd = some (190000, 1) ∧ nieuw.duur = (24, 1) ∧ { nieuw with kosten := cursus }.verschuldigd = some (240000, 1) ∧
+    (let s := voorbeeldScholier ⟨2026, 3, 15⟩ 90; let druk : Transitiegeval := { s with beurten := s.beurten ++ [{ op := Datum.nr ⟨2025, 7, 1⟩, minuten := 60000 }] }; druk.recht = false ∧ ({ druk with laatste := { druk.laatste with oorsprong := some { ingang := Datum.nr ⟨2025, 7, 1⟩, duur := .totEnMet (Datum.nr ⟨2025, 12, 31⟩) } } } : Transitiegeval).recht = true) := by decide +kernel
+
 /-! ## Stellingen over eerder betalen en kosten (art. 7:673 lid 5 en 6) -/
 
 /-- Drie jaarcontracten met telkens twee maanden ertussen, het laatste tot en met 31 mei 2026. Het volgende contract werd pas gesloten op de dag waarop het inging. `een` en `twee` zeggen wat er bij het eerste en het tweede einde gebeurde. -/
@@ -571,6 +596,11 @@ theorem art7_673_lid7_b : let eind := Datum.nr ⟨2026, 6, 30⟩; let r (aow and
 theorem art7_673_lid7_c_lid8 : let d (o : Bool) (n : Nat) := { voorbeeldTransitiedeel with verwijtWerknemer := true, onaanvaardbaar := o, toegekend := n }; let v (d : Transitiedeel) := (voorbeeldTransitie d).verschuldigd
     v (d false 0) = some (0, 1) ∧ v (d false 500000) = some (0, 1) ∧ v (d true 500000) = some (500000, 1) ∧ v (d true 1200000) = some (1200000, 1) ∧ v (d true 1200001) = some (1200000, 1) ∧ (voorbeeldTransitie (d true 0)).recht = false ∧ v (d true 1) = some (1, 1) ∧
     v { d true 500000 with wegensLeeftijd := true } = some (0, 1) ∧ (let s := voorbeeldScholier ⟨2026, 3, 15⟩ 90; { s with laatste := { s.laatste with verwijtWerknemer := true, onaanvaardbaar := true, toegekend := 1000 } }.verschuldigd = some (0, 1)) := by decide +kernel
+
+/-- **Kende de rechter minder dan twaalf maandlonen toe, dan staat dat bedrag vast, ook als het maximum onbekend is.** Hier is het maandloon € 3.600 en duurde het dienstverband 41 jaar. Kende hij meer toe, dan hangt het van het maximum af. -/
+theorem art7_673_lid8_onbekendMaximum : let g (n : Nat) := { voorbeeldTransitie { voorbeeldTransitiedeel with dienst := { ingang := Datum.nr ⟨1985, 1, 1⟩, andersGeeindigd := some (Datum.nr ⟨2025, 12, 31⟩) }, verwijtWerknemer := true, onaanvaardbaar := true, toegekend := n } with geboren := ⟨1960, 5, 1⟩ }
+    (g 4320000).verschuldigd = some (4320000, 1) ∧ (g 4320001).verschuldigd = none ∧ { g 4320001 with maxima := [(2025, 9800000)] }.verschuldigd = some (4320001, 1) ∧ (g 4320001).voorKostenMinstens = (4320000, 1) ∧ (g 100).voorKostenMinstens = (100, 1) ∧
+    { g 100 with laatste := { (g 100).laatste with verwijtWerknemer := false } }.verschuldigd = none := by decide +kernel
 
 /-- Wat art. 7:673 lid 9 de kantonrechter toestaat. -/
 @[artikel "7:673" 9]
