@@ -400,6 +400,18 @@ theorem art7_465_lid6_verzet :
     ja.magUitvoeren = false ∧ { ja with kennelijkNodig := true }.magUitvoeren = true ∧ { ja with ingrijpend := false }.magUitvoeren = true ∧
     { ja with patient := { geboren := ⟨2020, 1, 1⟩ } }.magUitvoeren = true ∧ { ja with patient := { geboren := ⟨2012, 1, 1⟩, kanWaarderen := false } }.magUitvoeren = false := by decide +kernel
 
+/-- **De toestemming van een mentor is alleen nodig als de patiënt zelf niet kan beslissen** (art. 1:453 lid 1 en 2 met 7:450 lid 1 en 7:465 lid 2). Kan de patiënt het wel, dan is alleen zijn eigen toestemming nodig en maakt de wet hem bevoegd. Volgens art. 1:453 lid 2, zoals het hier is gelezen, kan de mentor hem ook dan vertegenwoordigen;
+pas art. 7:465 lid 2 zet hem voor de behandeling buiten spel. -/
+theorem art7_450_naastMentor (k : Bool) : let p : Patient := { geboren := ⟨1950, 1, 1⟩, kanWaarderen := k, mentorschap := true }; let op : Datum := ⟨2026, 12, 31⟩
+    let h : Mentorhandeling := { over := .zorg, rechtshandeling := true, bevoegdDoorWet := (p.toestemmingVan op).1 }
+    p.toestemmingVan op = (k, !k) ∧ h.betrokkeneBevoegd = k ∧ p.toestemmingNodigVan op .mentor = !k ∧ h.mentorBevoegd = true := by cases k <;> decide +kernel
+
+/-- **Verzet tegen een ingreep telt in Boek 1 en Boek 7 even zwaar**: zegt de mentor ja voor een patiënt die zelf niet kan beslissen, dan mag de behandeling volgens art. 7:465 lid 6 precies als art. 1:453 lid 5 haar laat doorgaan, dus bij verzet tegen iets ingrijpends alleen als zij kennelijk nodig is om ernstig nadeel te voorkomen. -/
+theorem art7_465_lid6_alsMentorschap (ingrijpend verzet nodig rechtshandeling : Bool) :
+    ({ patient := { geboren := ⟨1950, 1, 1⟩, kanWaarderen := false, mentorschap := true }, op := ⟨2026, 12, 31⟩, antwoordVertegenwoordiger := [.gegeven], ingrijpend, patientVerzet := verzet, kennelijkNodig := nodig } : Toestemmingsvraag).magUitvoeren =
+      ({ over := .zorg, rechtshandeling } : Mentorhandeling).magDoorgaan ingrijpend verzet nodig := by
+  cases ingrijpend <;> cases verzet <;> cases nodig <;> cases rechtshandeling <;> decide +kernel
+
 /-- **Is er geen tijd om de partner te bereiken, dan mag de arts ernstig nadeel voorkomen.** Is er wel tijd, dan is zijn ja nodig, tenzij goede zorg zich daartegen verzet. Is er niemand, dan mag een ingreep alleen bij spoed en bloeddruk meten ook zonder, tenzij de patiënt dat eerder schriftelijk weigerde. -/
 theorem art7_466_spoed :
     operatieDement.magUitvoeren = false ∧ { operatieDement with kennelijkNodig := true, geenTijd := true }.magUitvoeren = true ∧

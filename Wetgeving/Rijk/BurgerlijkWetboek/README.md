@@ -485,7 +485,7 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 6 | 6:60 | 3:92 |
 | 6 | 6:198, 6:212 | 3:120, 3:121 |
 | 6 | 6:228–6:230 | 3:199 |
-| 7 | de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:90 lid 3 (alleen 7:403 lid 2 is gekoppeld); 1:453 |
+| 7 | de rest van titel 7 (opdracht) | 1:90 lid 3 (alleen 7:403 lid 2 is gekoppeld) |
 | 7 | 7:936 | 3:287 |
 
 ### Nagekeken in Boek 3

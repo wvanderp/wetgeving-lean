@@ -36,7 +36,7 @@ structure Mentorhandeling where
   rechtshandeling : Bool
   /-- De mentor geeft toestemming om het zelf te doen (lid 2). -/
   toestemmingMentor : Bool := false
-  /-- Lid 1: uit een wet of verdrag volgt dat de betrokkene toch bevoegd is, zoals bij een wilsbekwame patiënt (art. 7:450 en verder, nog niet in Lean). -/
+  /-- Lid 1: uit een wet of verdrag volgt dat de betrokkene toch bevoegd is, zoals bij een patiënt die zijn belangen ter zake kan waarderen (art. 7:450 lid 1 en 7:465 lid 2). `Boek7/BehandelingToestemming.lean` rekent daarmee (`art7_450_naastMentor`). -/
   bevoegdDoorWet : Bool := false
   /-- Lid 2: een wet of verdrag sluit vertegenwoordiging uit. Dat maakt de betrokkene nog niet zelf bevoegd. -/
   vertegenwoordigingUitgesloten : Bool := false
