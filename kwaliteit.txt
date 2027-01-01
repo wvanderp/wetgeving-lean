@@ -14,7 +14,7 @@ Alcoholbesluit 21 0 0
 Alcoholwet 36 2 0
 AlgemeneTermijnenwet 22 3 0
 AlgemeneWetBestuursrecht 1216 386 0
-AlgemeneWetInzakeRijksbelastingen 17 2 0
+AlgemeneWetInzakeRijksbelastingen 18 0 0
 AlgemeneWetOpHetBinnentreden 13 0 0
 Arbeidsomstandighedenwet 201 0 0
 Bekendmakingswet 15 1 0
@@ -66,7 +66,7 @@ GelijkstellingFeestdagen2025 1 0 0
 Gemeentewet 862 75 0
 GevolgenNaamVolkshuisvesting1958 1 0 0
 GevolgenNaamZakenOverzee1958 1 0 0
-Grondwet 394 87 1
+Grondwet 394 85 0
 Handelsregisterwet2007 3 0 0
 HandvestGrondrechten 1 0 0
 HerindelingAdministratieveLasten2010 1 0 0
