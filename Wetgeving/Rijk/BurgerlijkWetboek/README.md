@@ -2548,7 +2548,7 @@ Breekproef: 78 veranderingen, 76 gevangen. De overige 2 veranderen de betekenis 
 |---|---|---|
 | 1 Algemeen | 7:610–7:614 | `Overeenkomsten.lean` (7:610 lid 1), `ArbeidAlgemeen.lean`; 7:612 lid 1 deels in `Boek3/Handelingsbekwaamheid.lean` |
 
-Vervallen zijn 7:613a tot en met 7:613c, 7:615, 7:627, 7:629b, 7:644 en 7:647. De gekozen lezingen staan met de andere lezing in de kop van elk bestand.
+Vervallen zijn 7:613a tot en met 7:613c, 7:615, 7:627, 7:629b, 7:644 en 7:647. De gekozen lezingen staan in de kop van elk bestand.
 
 **Dwingend recht.** `ArbeidAfwijken.lean` geeft de vorm: mag er ten nadele van de werknemer worden afgeweken, in welke bron (schriftelijk, cao, regeling van een bestuursorgaan) en wat is het gevolg (`Arbeidsdwang.beding`)? Elk artikel vult dat per lid in.
 
@@ -2564,7 +2564,8 @@ Vervallen zijn 7:613a tot en met 7:613c, 7:615, 7:627, 7:629b, 7:644 en 7:647. D
 Elk lid is gelezen door een agent die de regels niet schreef, en de herstelde regels daarna door een andere.
 
 - **7:610–7:614** (1 januari 2027), twee echte fouten, hersteld met een stelling: bij 7:612 lid 2 telde werk van vóór het aangaan mee voor de vier weken (`art7_612_lid2_vervolgens`), en bij 7:610a kon de wederpartij niet bewijzen dat de
-  werkende zich nergens toe verbond (`art7_610a_tegenbewijs`).
+  werkende zich nergens toe verbond (`art7_610a_tegenbewijs`). De tweede lezing vond geen fout in een regel.
+  Breekproef op `ArbeidAlgemeen.lean`: 84 van 85 gevangen; de andere verandert geen uitkomst.
 
 ## Interpretatiekeuzes
 
