@@ -72,13 +72,15 @@ def Concern.tellendKapitaal (c : Concern) (voor : String) (n : Nat) : Option Nat
     if v.kapitaal == 0 || decide (v.kapitaal < (bs.map (·.kapitaal)).sum) || bs.any (fun b => !b.stemrecht.teltMee voor && b.kapitaal == 0) then none else some (met.geplaatstVoor voor v)
 
 /-- **Koopt een bv een aandeel dat al aan een bank was verpand, dan blijft de bank ervoor stemmen, en telt het aandeel gewoon mee.** Is het pand pas daarna gevestigd, of stemt de bank er niet voor, dan telt het niet mee: 12 van de 100 vallen
-weg. Voor vruchtgebruik en voor aandelen van een dochter geldt hetzelfde. Heeft de bv zelf het pandrecht met stemrecht op vijf aandelen van een ander, dan kan niemand daarvoor stemmen. -/
+weg. Voor vruchtgebruik en voor aandelen van een dochter geldt hetzelfde. Heeft de bv zelf het pandrecht met stemrecht op vijf aandelen van een ander, dan kan niemand daarvoor stemmen.
+Heeft één houder alle honderd, dan is dat het hele kapitaal; 101 van de 100 kan niet. -/
 theorem art2_228_lid6_eerderPand (l e : Bool) : let c (b : Belang) : Concern := ⟨[⟨1, 100, 0, 0, 100⟩, ⟨3, 100, 0, 0, 100⟩], [{ houder := 1, van := 3, stemmen := 60 }, b]⟩; let telt (b : Belang) := (c b).tellendKapitaal "330 lid 1" 1
     let eigen (houder : Nat) : Belang := { houder, van := 1, kapitaal := 12 }; let pand (houder : Nat) (stemt eerder : Bool) : Belang := { eigen houder with houding := .verpand 7 (if stemt then .stemrecht else .geen) l e, beperktRechtEerder := eerder }
     let gebruik (houder : Nat) (eerder : Bool) : Belang := { eigen houder with vruchtgebruiker := some 7, beperktRechtEerder := eerder }
     telt (eigen 1) = some 88 ∧ telt (pand 1 true true) = some 100 ∧ telt (pand 1 true false) = some 88 ∧ telt (pand 1 false true) = some 88 ∧ telt (pand 3 true true) = some 100 ∧ telt (pand 3 true false) = some 88 ∧
     telt (gebruik 1 true) = some 100 ∧ telt (gebruik 1 false) = some 88 ∧ telt (gebruik 9 false) = some 100 ∧
     telt { houder := 9, van := 1, kapitaal := 5, houding := .verpand 1 .stemrecht l e } = some 95 ∧ telt { houder := 9, van := 1, kapitaal := 5, houding := .verpand 1 .geen l e } = some 100 ∧ telt { houder := 9, van := 1, kapitaal := 5, vruchtgebruiker := some 3 } = some 95 ∧
+    telt { houder := 9, van := 1, kapitaal := 100 } = some 100 ∧ telt { houder := 9, van := 1, kapitaal := 101 } = none ∧
     telt { pand 1 true true with stemrecht := .statutairStemloosBv } = some 88 := by cases l <;> cases e <;> decide
 
 /-- **Een bank die de aandeelhouder mag vertellen hoe hij stemt, heeft zelf nog geen stemrecht.** Koopt een bv een aandeel dat zo is verpand, dan kan niemand ervoor stemmen en telt het niet mee. Kreeg de bank bij de vestiging het stemrecht, dan
@@ -183,6 +185,11 @@ def titel7VergaderingBesloot (b : Titel7Besluit) (w : Titel7Vergaderweg) (aangek
 
 /-- Een bv besluit op 2 oktober 2026: 6 van de 9 stemmen zijn voor, en 50 van de 100 aan kapitaal is er. -/
 def fusieBvBesluit : Titel7Besluit := { titel7Ledenbesluit with vorm := .beslotenVennootschap, stemming := { voor := 6, uitgebracht := 9, vertegenwoordigd := 50, geplaatst := 100 } }
+
+/-- **Het besluit uit het voorbeeld zit precies op beide grenzen: twee derde van de stemmen, en de helft van het kapitaal.** Met één stem minder is het goed zolang die helft er is. Is er ook één aandeel minder in de zaal, dan niet meer. -/
+theorem art2_330_lid1_voorbeeldOpDeGrens : let b := fusieBvBesluit; let x := b.stemming; let ok (x : Stemming) := titel7VergaderingBesloot { b with stemming := x } fusieVergaderweg (some (Datum.nr ⟨2026, 9, 1⟩))
+    ok x = true ∧ ok { x with vertegenwoordigd := x.vertegenwoordigd - 1 } = true ∧ ok { x with voor := x.voor - 1 } = true ∧ ok { x with voor := x.voor - 1, vertegenwoordigd := x.vertegenwoordigd - 1 } = false ∧
+    ok { x with voor := x.voor - 1, vertegenwoordigd := 49 } = false := by decide +kernel
 
 /-- **Komt minder dan de helft van het kapitaal opdagen, dan is twee derde van de stemmen nodig.** De statuten kunnen dat niet verlagen. Is precies de helft er, dan is meer dan de helft van
 de stemmen genoeg. Eisen de statuten meer, dan geldt dat ook bij een volle zaal. -/
@@ -317,10 +324,12 @@ theorem art2_331_lid3_onbekend : let d := Datum.nr ⟨2026, 9, 1⟩; let b (houd
     vraagt 8 100 [b 8 1, b 7 200] = true ∧ vraagt 8 100 [{ b 8 0 with stemrecht := .statutairStemloosBv }, b 7 50] = false ∧ vraagt 8 0 [] = true := by decide +kernel
 
 /-- **Ook die maand kan langer duren door het weekend of korter zijn door februari.** Na 31 januari 2028 is 29 februari de laatste dag voor het verzoek. Is 1 november 2026 een zondag, dan kan het
-maandag 2 november nog. Het bestuur kan pas besluiten als die dag voorbij is, en alleen over het voorstel zoals het er ligt. -/
+maandag 2 november nog. Het bestuur kan pas besluiten als die dag voorbij is, en alleen over het voorstel zoals het er ligt. Zolang de vennootschap
+niets aankondigde, loopt er geen maand en is een verzoek niet "na de aankondiging" gedaan; het bestuur kan dan ook niet zelf besluiten. -/
 theorem art2_331_lid3_maand : let b (v op : Dag) : Titel7Bestuursbesluit := { fusieBestuursbesluit op with verzoeken := [⟨8, v, true⟩] }; let jan := Datum.nr ⟨2028, 1, 31⟩; let okt := Datum.nr ⟨2026, 10, 1⟩
     let s (a : Dag) : Titel7Besluitstand := { nummer := 1, voorstel := ["fusie"], concern := ⟨[⟨1, 100, 0, 0, 100⟩], [{ houder := 8, van := 1, kapitaal := 5 }]⟩, eigenAankondiging := some a, aangekondigd := some a }; let z (op : Dag) := { b okt op with verzoeken := [] }
     (b (Datum.nr ⟨2028, 2, 29⟩) jan).vergaderingVerzocht (s jan) = true ∧ (b (Datum.nr ⟨2028, 3, 1⟩) jan).vergaderingVerzocht (s jan) = false ∧
+    (b (Datum.nr ⟨2028, 2, 29⟩) jan).vergaderingVerzocht { s jan with eigenAankondiging := none } = false ∧ (b (Datum.nr ⟨2028, 2, 29⟩) jan).kan .verkrijgend { s jan with eigenAankondiging := none } = false ∧
     (b (Datum.nr ⟨2026, 11, 2⟩) okt).vergaderingVerzocht (s okt) = true ∧ (b (Datum.nr ⟨2026, 11, 3⟩) okt).vergaderingVerzocht (s okt) = false ∧
     titel7BestuurBesloot (z (Datum.nr ⟨2026, 11, 2⟩)) .verkrijgend (s okt) = false ∧ titel7BestuurBesloot (z (Datum.nr ⟨2026, 11, 3⟩)) .verkrijgend (s okt) = true ∧
     titel7BestuurBesloot { z (Datum.nr ⟨2026, 11, 3⟩) with inhoud := ["iets anders"] } .verkrijgend (s okt) = false ∧ titel7BestuurBesloot { z (Datum.nr ⟨2026, 11, 3⟩) with inhoud := ["plan A"] } .verkrijgend { s okt with voorstel := ["plan A"] } = true ∧
@@ -361,10 +370,10 @@ theorem art2_330_lid1_eigenAandelen : let twee := Datum.nr ⟨2026, 10, 2⟩; le
     ok b 1 = true ∧ ok b 7 = false ∧ ok { b with stemming := { b.stemming with vertegenwoordigd := 39 } } 1 = false ∧ ok { b with voorstel := ["plan B"], inhoud := ["plan B"] } 1 = false := by decide +kernel
 
 /-- **Is niet opgegeven hoe groot het kapitaal is, dan telt dat niet als nul.** Dan geldt wat bij de stemming is opgegeven: 40 van de 100 is minder dan de helft, en vijf van de negen stemmen is geen twee derde. Staat er een kapitaal van 80, dan is
-40 wel de helft. Een kapitaal dat kleiner is dan wat de houders samen hebben, telt ook niet. Zijn er meer aandelen in de zaal dan er zijn, dan is er geen goed besluit. -/
+40 wel de helft. Een kapitaal dat kleiner is dan wat de houders samen hebben, telt ook niet. Zijn er meer aandelen in de zaal dan er zijn, dan is er geen goed besluit; zijn ze er allemaal, dan wel. -/
 theorem art2_330_lid1_kapitaalOnbekend : let twee := Datum.nr ⟨2026, 10, 2⟩; let b (er geplaatst : Nat) : Titel7Besluit := { fusieBvBesluit with stemming := { voor := 5, uitgebracht := 9, vertegenwoordigd := er, geplaatst } }
     let met (houder kapitaal : Nat) (b : Titel7Besluit) := titel7VennootschapBesloot .beslotenVennootschap b (.vergadering fusieVergaderweg) .geen { nummer := 1, concern := ⟨[⟨1, 100, 0, 0, kapitaal⟩], [{ houder := 8, van := 1, kapitaal := houder }]⟩, voorstel := ["fusie"], eigenAankondiging := none, aangekondigd := some (Datum.nr ⟨2026, 9, 1⟩) } false twee; let ok := met 60
-    ok 0 (b 40 100) = false ∧ ok 0 (b 50 100) = true ∧ ok 80 (b 40 100) = true ∧ ok 59 (b 40 100) = false ∧ ok 0 (b 40 1) = false ∧ met 0 0 (b 40 100) = false ∧ met 0 0 (b 50 100) = true ∧ met 0 80 (b 40 100) = true := by decide +kernel
+    ok 0 (b 40 100) = false ∧ ok 0 (b 50 100) = true ∧ ok 80 (b 40 100) = true ∧ ok 59 (b 40 100) = false ∧ ok 0 (b 40 1) = false ∧ ok 100 (b 100 100) = true ∧ ok 100 (b 101 100) = false ∧ met 0 0 (b 40 100) = false ∧ met 0 0 (b 50 100) = true ∧ met 0 80 (b 40 100) = true := by decide +kernel
 
 /-! ## Schadeloosstelling (art. 2:330a) -/
 
@@ -478,7 +487,8 @@ def Fusie.schadeloosstellingen (f : Fusie) (t : Fusietoekenning) (c : Concern) (
   (us.filter fun u => f.verdwijnend.any (fun p => p.nummer == u.vennootschap && p.vorm == .beslotenVennootschap && p.houders.isEmpty) && (f.toekennersvorm t).any u.verzoekGeldig && u.gevraagdOp.any (· ≤ op)).map fun u => (none, u.betaald)
 
 /-- **Wie geldig om geld vroeg, heeft een vordering, of iemand die nu opschrijft of niet.** Tien aandelen van 50 zijn 500. Een ongeldig verzoek, een verzoek van na de akte en aandelen in de verkrijger tellen niet. Is er per
-aandeel niets vastgesteld, of is niet bekend hoeveel aandelen hij heeft, dan blijft de vordering open. Vraagt hij voor twaalf aandelen terwijl hij er tien heeft, dan krijgt hij er tien betaald. Heeft hij aandelen B, dan telt het bedrag van A niet. -/
+aandeel niets vastgesteld, of is niet bekend hoeveel aandelen hij heeft, dan blijft de vordering open. Vraagt hij voor twaalf aandelen terwijl hij er tien heeft, dan krijgt hij er tien betaald. Heeft hij aandelen B, dan telt het bedrag van A niet.
+Is van één van twee verdwijnende bv's niet bekend wie haar aandeelhouders zijn, dan blijft een verzoek aan die bv open. -/
 theorem art2_330a_lid1_2_vordering : let d := Datum.nr ⟨2026, 9, 1⟩; let f : Fusie := { partijen := [fusiePartij 1 .naamlozeVennootschap [8], fusiePartij 2 .beslotenVennootschap [9]], verkrijger := .partij 1 }; let s := Titel7Aandeelsoort.stemrechtloos
     let u : Titel7Uittreder := { fusieUittreder s (some d) (some (d + 5)) with betaald := 30 }; let g := fusieAandelengroep; let tien := fusieAandelen 9 s 10
     let w (f : Fusie) (bs : List Belang) (gs : List Titel7Aandelengroep) (us : List Titel7Uittreder) (op : Dag) := f.schadeloosstellingen .verkrijger ⟨[], bs⟩ { fusieAandelenKaal with groepen := gs } us op; let v := w f [tien]
@@ -488,6 +498,7 @@ theorem art2_330a_lid1_2_vordering : let d := Datum.nr ⟨2026, 9, 1⟩; let f :
     w f [{ tien with aantal := none }] [g s 50] [u] (d + 5) = [(none, 30)] ∧ v [g s 50] [{ u with houder := 7 }] (d + 5) = [] ∧ w f [fusieAandelen 9 .gewoon 10] [g s 50] [u] (d + 5) = [] ∧
     w f [fusieAandelen 9 s 10 "A", fusieAandelen 9 s 2 "B"] [fusieAandelengroep s 50 "A", fusieAandelengroep s 80 "B"] [{ u with aanduiding := "B" }] (d + 5) = [(some 160, 30)] ∧ w f [fusieAandelen 9 s 2 "B"] [fusieAandelengroep s 50 "A"] [{ u with aanduiding := "B" }] (d + 5) = [(none, 30)] ∧
     w { f with partijen := [fusiePartij 1 .naamlozeVennootschap [8], fusiePartij 2 .beslotenVennootschap []] } [] [g s 50] [u] (d + 5) = [(none, 30)] ∧
+    w { f with partijen := [fusiePartij 1 .naamlozeVennootschap [8], fusiePartij 2 .beslotenVennootschap [], fusiePartij 3 .beslotenVennootschap [7]] } [] [g s 50] [u] (d + 5) = [(none, 30)] ∧
     w { f with verkrijger := .partij 2 } [tien] [g s 50] [u] (d + 5) = [] := by decide +kernel
 
 /-- Art. 2:330a lid 1 en 3: niemand kan op dag `op` nog om schadeloosstelling vragen. Van alle aandelen waarvoor dat kan, vroeg de houder het al, is zijn maand na de mededeling voorbij, of heeft hij er geen recht op omdat hij niet tegenstemde.
@@ -499,7 +510,8 @@ def Fusie.uittredenVoorbij (f : Fusie) (t : Fusietoekenning) (c : Concern) (us :
       us.any fun u => u.betreft b && ((f.toekennersvorm t).any (!u.soort.kanUittreden · u.stemdeTegen) || u.termijnVoorbij op)
 
 /-- **Weet een stemloze aandeelhouder nog niet dat hij geld kan vragen, dan kan de akte nog niet.** Kreeg hij op 1 september 2026 bericht, dan is de weg vrij vanaf 2 oktober, of eerder als hij voor al zijn aandelen heeft gevraagd. Voor wie
-aandelen zonder winstrecht heeft en niet tegenstemde, is er niets te wachten, maar dat moet wel vaststaan. Een gewone aandeelhouder en de verkrijger zelf krijgen geen bericht, en bij een verkrijgende bv niemand. -/
+aandelen zonder winstrecht heeft en niet tegenstemde, is er niets te wachten, maar dat moet wel vaststaan. Een gewone aandeelhouder en de verkrijger zelf krijgen geen bericht, en bij een verkrijgende bv niemand.
+Vroeg hij voor tien van zijn elf aandelen, of is niet bekend hoeveel hij er heeft, dan is het nog niet voorbij. Van elke verdwijnende bv moeten de houders bekend zijn. -/
 theorem art2_330a_lid1_mededeling : let d := Datum.nr ⟨2026, 9, 1⟩; let twee := Datum.nr ⟨2026, 10, 2⟩; let s := Titel7Aandeelsoort.stemrechtloos; let w := Titel7Aandeelsoort.winstrechtloos; let nv := Rechtsvorm.naamlozeVennootschap
     let f (v : Rechtsvorm) (h : List Nat) : Fusie := { partijen := [fusiePartij 1 v [8], fusiePartij 2 .beslotenVennootschap h], verkrijger := .partij 1 }; let u := fusieUittreder
     let klaar (b : Belang) (us : List Titel7Uittreder) (op : Dag) := (f nv [b.houder]).uittredenVoorbij .verkrijger ⟨[], [b]⟩ us op
@@ -508,7 +520,15 @@ theorem art2_330a_lid1_mededeling : let d := Datum.nr ⟨2026, 9, 1⟩; let twee
     klaar tien [u s none (some d)] d = true ∧ klaar tien [{ u s (some d) (some d) with aantal := 9 }] (twee - 1) = false ∧ klaar tien [{ u s (some d) none with houder := 7 }] twee = false ∧ klaar tien [{ u s (some d) none with aanduiding := "B" }] twee = false ∧
     klaar (fusieAandelen 9 w 10) [u w none none] d = true ∧ klaar (fusieAandelen 9 w 10) [{ u w none none with stemdeTegen := true }] d = false ∧ klaar (fusieAandelen 9 w 10) [] d = false ∧
     klaar (fusieAandelen 9 .gewoon 10) [] d = true ∧ klaar (fusieAandelen 1 s 10) [] d = true ∧ (f .beslotenVennootschap [9]).uittredenVoorbij .verkrijger ⟨[], [tien]⟩ [] d = true ∧ (f .beslotenVennootschap []).uittredenVoorbij .verkrijger ⟨[], []⟩ [] d = true ∧
+    klaar (fusieAandelen 9 s 11) [u s none (some d)] d = false ∧ klaar { tien with aantal := none } [u s none (some d)] d = false ∧
+    (let drie (h : List Nat) : Fusie := { f nv [9] with partijen := (f nv [9]).partijen ++ [fusiePartij 3 .beslotenVennootschap h] }; (drie []).uittredenVoorbij .verkrijger ⟨[], []⟩ [] d = false ∧ (drie [7]).uittredenVoorbij .verkrijger ⟨[], []⟩ [] d = true) ∧
     (f nv []).uittredenVoorbij .verkrijger ⟨[], []⟩ [] d = false := by decide +kernel
+
+/-- **Is niet bekend wat voor vennootschap de aandelen toekent, dan is geen verzoek om schadeloosstelling geldig, maar staat ook niet vast dat niemand nog kan vragen.** Art. 2:330a lid 1 geldt alleen als zij "geen besloten vennootschap" is. Hier verkrijgt
+rechtspersoon 7, die geen partij is. Van bv 2 zijn de houders niet bekend. Is nv 1 de verkrijger, dan geldt het verzoek wel. -/
+theorem art2_330a_lid1_toekennerOnbekendVerzoek : let d := Datum.nr ⟨2026, 9, 1⟩; let f (n : Nat) : Fusie := { partijen := [fusiePartij 1 .naamlozeVennootschap [8], fusiePartij 2 .beslotenVennootschap []], verkrijger := .partij n }; let u := fusieUittreder .stemrechtloos (some d) (some d)
+    let na (n : Nat) := (((f n).geldigeVerzoeken .verkrijger [u] (fusieAandelen 9 .stemrechtloos 10) d).length, (f n).schadeloosstellingen .verkrijger ⟨[], []⟩ fusieAandelenKaal [u] d, (f n).uittredenVoorbij .verkrijger ⟨[], []⟩ [u] d)
+    na 7 = (0, [], false) ∧ na 1 = (1, [(none, 0)], false) := by decide +kernel
 
 /-- **Van een nv hoeft niemand te weten wie de aandeelhouders zijn, van een bv wel.** Een nv heeft geen stemrechtloze of winstrechtloze aandelen; wie daar toch geld voor vraagt, heeft geen vordering. Zijn de aandeelhouders van een verdwijnende bv niet
 bekend, dan kan er nog iemand zijn die het niet weet. -/
@@ -644,11 +664,12 @@ theorem art2_311_lid2_voorVerkrijger (b : Bool) : let d := Datum.nr ⟨2026, 9, 
     niemand 2 1 = true ∧ niemand 3 1 = false ∧ niemand 2 7 = false ∧ f.uittredenVoorbij .verkrijger (bezit s 2 1) [u 2] d = true ∧ f.uittredenVoorbij .verkrijger (bezit s 2 1) [u 1] d = false ∧ f.uittredenVoorbij .verkrijger (bezit s 2 7) [u 2] d = false ∧
     krijgt 4 1 = [(some 100, 0)] ∧ krijgt 4 7 = [(some 200, 0)] := by cases b <;> decide +kernel
 
-/-- **Vraagt 9 op tijd geld voor zijn 10 stemloze aandelen, dan kent de verkrijger er geen 100 maar 90 toe.** Een ongeldig verzoek, een verzoek na de akte of een verzoek voor aandelen die hij voor de verkrijger houdt, verandert niets. -/
+/-- **Vraagt 9 op tijd geld voor zijn 10 stemloze aandelen, dan kent de verkrijger er geen 100 maar 90 toe.** Een ongeldig verzoek, een verzoek na de akte of een verzoek voor aandelen die hij voor de verkrijger houdt, verandert niets: daardoor vervalt er geen aandeel. -/
 theorem art2_325_lid2_3_naVerzoek : let d := Datum.nr ⟨2026, 9, 1⟩; let s := Titel7Aandeelsoort.stemrechtloos; let f : Fusie := { partijen := [fusiePartij 1 .naamlozeVennootschap [8], fusiePartij 2 .beslotenVennootschap [9, 7]], verkrijger := .partij 1 }
     let a : Titel7Aandelenfeiten := { fusieAandelenKaal with nominaalToegekend := some 100, groepen := [{ vennootschap := 2, soort := s, ruil := some (1, 1), nominaalNieuw := some 1 }] }; let u := fusieUittreder s (some d) (some (d + 5))
     let na (tien : Belang) (u : Titel7Uittreder) := let c : Concern := ⟨[], [tien, fusieAandelen 7 .gewoon 90]⟩; f.toegekend .verkrijger c a (f.vervallenDoor330a .verkrijger c [u] (d + 40)); let tien := fusieAandelen 9 s 10
-    na tien u = some 90 ∧ na tien { u with aantal := 3 } = some 97 ∧ na tien { u with aan := 1 } = some 100 ∧ na tien { u with meegedeeldOp := some (d + 35), gevraagdOp := some (d + 40) } = some 100 ∧ na { tien with houding := .voorRekeningVan 1 true } u = some 100 := by decide +kernel
+    na tien u = some 90 ∧ na tien { u with aantal := 3 } = some 97 ∧ na tien { u with aan := 1 } = some 100 ∧ na tien { u with meegedeeldOp := some (d + 35), gevraagdOp := some (d + 40) } = some 100 ∧ na { tien with houding := .voorRekeningVan 1 true } u = some 100 ∧
+    (let weg (b : Belang) := f.vervallenDoor330a .verkrijger ⟨[], [b]⟩ [u] (d + 40) b; weg tien = 10 ∧ weg { tien with houding := .voorRekeningVan 1 true } = 0) := by decide +kernel
 
 /-! ## De hele weg naar de akte (art. 2:318 met afdeling 3) -/
 
@@ -788,6 +809,10 @@ def FusieVennootschapstraject.akteMag (t : FusieVennootschapstraject) (op : Dag)
 def fusieToelichting : Fusietoelichting :=
   { schriftelijk := true, onderdelen := [.redenen, .gevolgenWerkzaamheden, .juridisch, .economisch, .sociaal], methoden := ["beurswaarde"], bijzondereMoeilijkheden := some false, overRuil := titel7Ruilmededelingen ["beurswaarde"] false }
 
+/-- **De toelichting uit het voorbeeld is volledig zolang er geen bijzondere moeilijkheden waren.** Waren die er wel, dan moest zij die noemen (art. 2:327 onder e), en dat doet zij niet. -/
+theorem art2_327_voorbeeldtoelichting : let x := fusieToelichting; let f := fusieVoorbeeld
+    f.partijen.all (fun p => f.toelichtingMetRuil .verkrijger ⟨[], []⟩ p x [] && !f.toelichtingMetRuil .verkrijger ⟨[], []⟩ p { x with bijzondereMoeilijkheden := some true } []) = true := by decide
+
 /-- Een ronde van één partij waarin ook de stukken van de accountants van deze partijen liggen. -/
 def fusieAccountantsronde (accountantsVan : List Nat) (r : Titel7Ronde) : Titel7Ronde :=
   r.metStukken (accountantsVan.map fun n => .accountant (.verklaring n)) (accountantsVan.flatMap fun n => [.accountant (.verklaring n), .accountant (.verslag n)])
@@ -814,6 +839,10 @@ def fusieGroepstraject : FusieVennootschapstraject :=
     overAandelen := [.ruilverhouding, .winstVanaf 5, .winstMate 5, .statutenNu 5, .statutenNaFusie 5, .bestuurNaFusie 5, .goodwill 5, .uitkeerbareReserves 5]
     accountants := [fusieAccountant 1 71, fusieAccountant 2 72, fusieAccountant 5 75]
     moeder := some { besluit := fusieBvBesluit, weg := .vergadering fusieVergaderweg, groepVan := fun _ => some 1 } }
+
+/-- **In de voorbeelden heeft elke partij een eigen accountant.** Ook als de twee partijen nv's waren, was er dus geen goedkeuring van de ondernemingskamer nodig (art. 2:328 lid 3). Met één accountant voor allebei wel. -/
+theorem art2_328_lid3_voorbeelden : let mag := (titel7ZelfdeAccountantMag [(1, .naamlozeVennootschap), (2, .naamlozeVennootschap)] · none)
+    mag fusieVennootschapsvoorbeeld.accountants = true ∧ mag fusieGroepstraject.accountants = true ∧ mag (fusieGroepstraject.accountants.map ({ · with persoon := 71 })) = false := by decide
 
 /-- Hetzelfde traject, maar elke partij heeft vastgestelde jaarcijfers tot en met 30 juni 2026. -/
 def Fusietraject.metJaarcijfers (t : Fusietraject) : Fusietraject := { t with rondes := t.rondes.map fun (ps : List Titel7Ronde) => ps.map fun (r : Titel7Ronde) =>
@@ -846,6 +875,18 @@ theorem art2_318_lid2_afdeling3 : let twee := Datum.nr ⟨2026, 10, 2⟩; let t 
     { dochter with basis := kaal dochter.basis, overAandelen := [], accountants := [] }.akteMag twee = true ∧ { dochter with basis := { dochter.basis with toelichting := fun n => if n == 1 then {} else fusieToelichting } }.akteMag twee = false ∧
     { dochter with basis := { dochter.basis with toelichting := fun n => if n == 2 then {} else fusieToelichting } }.akteMag twee = true := by decide +kernel
 
+/-- **Neemt een bv haar volle dochter over, dan moet alleen haar eigen bestuur de fusie uitleggen.** Bij twee vreemde bv's moeten beide besturen dat, en wie geen partij is nooit. Een moeder die de aandelen geeft, legt het ook uit. -/
+theorem art2_313_lid1_3_wieLegtUit : let v := fusieVennootschapsvoorbeeld; let wie (t : FusieVennootschapstraject) := [1, 2, 5, 7].filter t.toelichtingNodig
+    let dochter : FusieVennootschapstraject := { v with basis := { v.basis with fusie := { partijen := [fusiePartij 1 .beslotenVennootschap [8], fusiePartij 2 .beslotenVennootschap [1]], verkrijger := .partij 1 } } }
+    wie dochter = [1] ∧ wie v = [1, 2] ∧ wie fusieGroepstraject = [1, 2, 5] := by decide +kernel
+
+/-- **Een soort aandelen moet alleen goedkeuren als art. 2:330 geldt.** Neemt een stichting haar eigen bv over, dan geldt van afdeling 3 alleen de inzage (art. 2:333 lid 3), en hoeft een groep aandeelhouders van die bv niets goed te keuren. Gaat de bv op in een andere bv, dan wel.
+Ontbreekt elk gegeven over het besluit van de moeder die de aandelen geeft, dan volgt daaruit geen goedkeurder; de akte kan dan niet, want haar besluit is er niet. -/
+theorem art2_312_lid2_i_alleenMet330 : let v := fusieVennootschapsvoorbeeld; let w : Titel7Besluitweg := .vergadering { fusieVergaderweg with groepen := [fusieSoortgroep none] }
+    let t (een : Rechtsvorm) : FusieVennootschapstraject := { v with weg := fun _ => w, basis := { v.basis with fusie := { partijen := [fusiePartij 1 een [8], fusiePartij 2 .beslotenVennootschap [1]], verkrijger := .partij 1 }, stichting := fun _ => { alleBepalingenWijzigbaar := true } } }
+    let zonder : FusieVennootschapstraject := { fusieGroepstraject with moeder := none }
+    (t .stichting).goedkeuringNodig = false ∧ (t .beslotenVennootschap).goedkeuringNodig = true ∧ zonder.goedkeuringNodig = false ∧ zonder.groepInOrde (Datum.nr ⟨2026, 10, 2⟩) = false := by decide +kernel
+
 /-- **Doet de fusie afbreuk aan de rechten van een soort aandelen, dan noemt het voorstel dat de houders daarvan moeten goedkeuren** (art. 2:312 lid 2 onder i met 2:330 lid 2), ook als zij dat al deden. Dat geldt ook voor de moeder die de aandelen geeft, en
 voor een goedkeuring die haar statuten eisen. Besluit het bestuur van de verkrijger zelf, dan is er niemand die zijn besluit moet goedkeuren. -/
 theorem art2_312_lid2_i_groepen : let twee := Datum.nr ⟨2026, 10, 2⟩; let v := fusieVennootschapsvoorbeeld; let g := fusieGroepstraject; let w (afbreuk : Bool) : Titel7Besluitweg := .vergadering { fusieVergaderweg with groepen := [{ fusieSoortgroep (some twee) with afbreuk }] }
@@ -872,6 +913,10 @@ theorem art2_317_lid1_zelfdeVoorstelBestuur : let twee := Datum.nr ⟨2026, 10, 
     let moeder (i : String) : FusieVennootschapstraject := { plan fusieGroepstraject with moeder := some { besluit := { fusieBvBesluit with voorstel := [i], inhoud := [i] }, weg := .vergadering fusieVergaderweg, groepVan := fun _ => some 1 } }
     let moederbestuur (i : String) : FusieVennootschapstraject := { plan fusieGroepstraject with moeder := some { besluit := fusieBvBesluit, weg := .bestuur { fusieBestuursbesluit twee with inhoud := [i] }, groepVan := fun _ => some 1 } }
     (bestuur "A").akteMag twee = true ∧ (bestuur "B").akteMag twee = false ∧ (moeder "A").akteMag twee = true ∧ (moeder "B").akteMag twee = false ∧ (moederbestuur "A").akteMag twee = true ∧ (moederbestuur "B").akteMag twee = false := by decide +kernel
+
+/-- **Legt de moeder die de aandelen geeft helemaal niets neer, dan ontbreken ook bij haar de stukken van de accountants.** Dat de andere twee alles neerlegden, is niet genoeg. -/
+theorem art2_328_lid5_moederZonderRonde : let g := fusieGroepstraject; let twee := Datum.nr ⟨2026, 10, 2⟩
+    g.accountantsstukkenLiggen twee = true ∧ { g with basis := { g.basis with rondes := g.basis.rondes.map fun (ps : List Titel7Ronde) => ps.take 2 } }.accountantsstukkenLiggen twee = false := by decide +kernel
 
 /-- **Geeft een moeder de aandelen, dan telt alles wat zij zelf moet doen mee.** Zonder haar besluit, haar aankondiging, haar toelichting of haar accountant kan de akte niet. Kondigt zij negen dagen later aan dan de anderen, dan begint de
 maand pas dan, ook voor een schuldeiser die in verzet wil. Heeft zij niet alle aandelen in de verkrijger of is zij failliet, dan kan het niet. -/
@@ -923,14 +968,14 @@ theorem art2_328_lid5_aanvulling : let een := Datum.nr ⟨2026, 9, 1⟩; let twe
     (met []).akteMag twee = false ∧ (later (een + 20)).akteMag twee = true ∧ (later twee).akteMag twee = true ∧ (later (twee + 1)).akteMag twee = false ∧ (later (twee + 1)).akteMag (twee + 1) = true ∧
     (met [⟨een + 20, [], register ++ [1, 2].map (.accountant <| .verslag ·)⟩]).akteMag twee = false ∧ (met [⟨een + 20, register, register⟩]).akteMag twee = false := by decide +kernel
 
-/-- **Geeft een moeder-nv de aandelen, dan ligt het bericht van de deskundigen ook bij haar op kantoor.** Ligt het alleen bij de twee partijen, dan is het niet genoeg. Werd het in een eerdere ronde neergelegd en is het voorstel daarna gewijzigd, dan hoeft
+/-- **Geeft een moeder-nv de aandelen, dan ligt het bericht van de deskundigen ook bij haar op kantoor.** Ligt het alleen bij de twee partijen, dan is het niet genoeg, ook niet als de moeder helemaal niets neerlegde. Werd het in een eerdere ronde neergelegd en is het voorstel daarna gewijzigd, dan hoeft
 het niet opnieuw: art. 2:330a lid 2 noemt alleen art. 2:314 lid 2. -/
 theorem art2_330a_lid2_berichtBijMoeder : let g := fusieGroepstraject; let s := Titel7Aandeelsoort.stemrechtloos; let twee := Datum.nr ⟨2026, 10, 2⟩
     let t (ns : List Nat) (opnieuw : Bool) : FusieVennootschapstraject := let bij := g.basis.rondes.map (·.map fun (r : Titel7Ronde) => if ns.contains r.cijfers.partij then r.metStukken [] [.deskundigenbericht 2 s ""] else r)
       { g with basis := { g.basis with toekenning := fusieMoeder .naamlozeVennootschap, concern := ⟨[], [fusieAandelen 9 s 10]⟩, rondes := if opnieuw then bij ++ g.basis.rondes else bij }
                aandelen := { g.aandelen with groepen := [{ vennootschap := 2, soort := s, waarde := some (fusieDeskundigen 50) }] }
                overAandelen := g.overAandelen ++ [.gevolgenStemOfWinstrechtloos, .schadeloosstelling 2 s "" (some 50), .schadeloosstellingHoogstens (some 500)] }
-    (t [1, 2, 5] false).voorstelInOrde twee = true ∧ (t [1, 2] false).voorstelInOrde twee = false ∧ (t [2] false).voorstelInOrde twee = false ∧ (t [1, 2, 5] true).voorstelInOrde twee = true := by decide +kernel
+    (t [1, 2, 5] false).voorstelInOrde twee = true ∧ (t [1, 2] false).voorstelInOrde twee = false ∧ (t [2] false).voorstelInOrde twee = false ∧ (let x := t [1, 2, 5] false; { x with basis := { x.basis with rondes := x.basis.rondes.map fun (ps : List Titel7Ronde) => ps.take 2 } }.voorstelInOrde twee) = false ∧ (t [1, 2, 5] true).voorstelInOrde twee = true := by decide +kernel
 
 /-- **Twee vreemde bv's kunnen niet fuseren zonder dat iemand aandelen krijgt; twee bv's van dezelfde persoon wel.** Twee nv's met dezelfde accountant hebben de voorzitter van de ondernemingskamer nodig. -/
 theorem art2_333_lid2_heleWeg : let twee := Datum.nr ⟨2026, 10, 2⟩; let v := fusieVennootschapsvoorbeeld; let p (n h : Nat) : Fusiepartij := fusiePartij n .beslotenVennootschap [h]
