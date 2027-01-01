@@ -20,7 +20,7 @@ structure Ziektegeval where
   ziekVoorEigenWerk : Bool
   /-- Het staat vast dat hij zijn eigen werk niet meer kan doen. -/
   eigenWerkUitgesloten : Bool := false
-  /-- In het bedrijf is geen andere passende arbeid. -/
+  /-- Het staat ook vast dat in het bedrijf "geen andere passende arbeid voorhanden is". Zolang dat niet is uitgezocht, is dit `false`. -/
   geenAnderWerkInBedrijf : Bool := false
   /-- Het tijdvak waarin hij recht heeft op loon loopt nog (art. 7:629, WAO 71a lid 9 of WIA 25 lid 9); `Ziekteverzuim.ziektegeval` rekent het uit. -/
   loontijdvak : Bool := true

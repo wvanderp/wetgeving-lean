@@ -16,7 +16,7 @@ namespace Wetgeving.Arbeidsomstandighedenwet
 /-- Een maatregel tegen een gevaar, van goed naar minder goed (art. 3 lid 1 onder b). -/
 @[artikel "3" 1]
 inductive Maatregel where
-  /-- Het gevaar zelf wegnemen of beperken. -/
+  /-- Het gevaar bij de bron wegnemen. Wordt het alleen beperkt, dan is wat overblijft een eigen gevaar, met een eigen maatregel. -/
   | bron
   /-- Bescherming voor iedereen tegelijk, zoals een hek of afzuiging. -/
   | collectief
@@ -43,6 +43,35 @@ theorem collectief_voorrang (t : Maatregel → Bool) (h : Maatregel.vereist t = 
   unfold Maatregel.vereist at h
   cases hb : t .bron <;> cases hc : t .collectief <;> simp_all
 
+/-- De plaats in de volgorde van art. 3 lid 1 onder b: 0 is de beste. -/
+@[artikel "3" 1]
+def Maatregel.rang : Maatregel → Nat
+  | .bron => 0 | .collectief => 1 | .individueel => 2 | .beschermingsmiddel => 3
+
+/-- Art. 3 lid 1 onder b: is deze maatregel goed genoeg? Zij moet doeltreffend zijn, en mag beter zijn dan wat kan worden gevergd, maar niet slechter. `tevergen .bron`: het gevaar kan bij de bron worden weggenomen. -/
+@[artikel "3" 1]
+def Maatregel.goedGenoeg (m : Maatregel) (tevergen : Maatregel → Bool) (doeltreffend : Bool) : Bool := doeltreffend && decide (m.rang ≤ (Maatregel.vereist tevergen).rang)
+
+/-- **Meer doen dan moet, mag, als het maar werkt.** Het gevaar bij de bron wegnemen is altijd goed, ook als dat niet kon worden gevergd; afzuiging is goed waar alleen maskers konden worden gevergd. Andersom niet, en afzuiging die niet werkt ook niet. -/
+theorem betereMaatregel_goed (t : Maatregel → Bool) (m : Maatregel) : Maatregel.bron.goedGenoeg t true = true ∧ (Maatregel.vereist t).goedGenoeg t true = true ∧ Maatregel.collectief.goedGenoeg (fun _ => false) true = true ∧
+    Maatregel.beschermingsmiddel.goedGenoeg (· == .collectief) true = false ∧ Maatregel.individueel.goedGenoeg (· == .collectief) true = false ∧ (Maatregel.collectief.goedGenoeg t true = false ↔ t .bron = true) ∧ m.goedGenoeg t false = false := by
+  refine ⟨by simp [Maatregel.goedGenoeg, Maatregel.rang], by simp [Maatregel.goedGenoeg], by decide, by decide, by decide, ?_, rfl⟩
+  unfold Maatregel.goedGenoeg Maatregel.vereist
+  cases t .bron <;> cases t .collectief <;> cases t .individueel <;> decide
+
+/-- Een gevaar en wat de werkgever ertegen deed (art. 3 lid 1 onder b). Meer dan een maatregel tegen hetzelfde gevaar past niet in dit model. -/
+@[artikel "3" 1]
+structure Gevaarsaanpak where
+  /-- Welke maatregelen kunnen worden gevergd. -/
+  tevergen : Maatregel → Bool
+  maatregel : Maatregel
+  /-- De maatregel is "doeltreffend" (oordeel). -/
+  doeltreffend : Bool := true
+
+/-- Art. 3 lid 1 onder b: voldoet de aanpak van dit gevaar? -/
+@[artikel "3" 1]
+def Gevaarsaanpak.voldoet (g : Gevaarsaanpak) : Bool := g.maatregel.goedGenoeg g.tevergen g.doeltreffend
+
 /-! ## Het arbobeleid (art. 3) -/
 
 /-- Het beleid van een werkgever (art. 3). -/
@@ -50,8 +79,8 @@ theorem collectief_voorrang (t : Maatregel → Bool) (h : Maatregel.vereist t = 
 structure Arbobeleid where
   /-- Lid 1 onder a: de arbeid schaadt niet, voor zover dat kan worden gevergd (oordeel). -/
   organisatieVeilig : Bool
-  /-- Lid 1 onder b: per gevaar wat er te vergen is en wat de werkgever deed. -/
-  gevaren : List ((Maatregel → Bool) × Maatregel)
+  /-- Lid 1 onder b: elk gevaar, ook wat er van een gevaar overblijft nadat het bij de bron is beperkt. -/
+  gevaren : List Gevaarsaanpak
   /-- Lid 1 onder c en d: aangepast aan de persoon, en monotoon werk vermeden of beperkt (oordeel). -/
   aangepastWerk : Bool
   /-- Lid 1 onder e: eerste hulp, brandbestrijding en evacuatie geregeld, met verbinding naar hulpdiensten. -/
@@ -68,7 +97,7 @@ structure Arbobeleid where
 /-- Art. 3: het beleid voldoet. `spelend`: de factoren van psychosociale belasting die in dit bedrijf spelen. -/
 @[artikel "3" 1, artikel "3" 2, artikel "3" 3, artikel "3" 4]
 def Arbobeleid.voldoet (a : Arbobeleid) (spelend : List Belastingfactor) : Bool :=
-  a.organisatieVeilig && a.gevaren.all (fun (t, m) => m == Maatregel.vereist t) && a.aangepastWerk && a.hulpverlening && a.zelfHandelen &&
+  a.organisatieVeilig && a.gevaren.all (·.voldoet) && a.aangepastWerk && a.hulpverlening && a.zelfHandelen &&
     (spelend.filter (·.psychosociaal)).all a.psychosociaal.contains && a.verantwoordelijkhedenVerdeeld && a.getoetst
 
 /-- **Wordt er gepest en zwijgt het beleid daarover, dan voldoet de werkgever niet**, hoe veilig zijn machines ook zijn. -/
@@ -78,12 +107,24 @@ theorem pesten_beleidNodig (a : Arbobeleid) (s : List Belastingfactor) (hs : .pe
   simp [Arbobeleid.voldoet, this]
 
 /-- Een bedrijf dat alleen maskers uitdeelt waar afzuiging kan worden gevergd, heeft geen goed beleid. -/
-theorem maskers_ipvAfzuiging (a : Arbobeleid) (s : List Belastingfactor) (t : Maatregel → Bool) (ht : t .collectief = true) (h : (t, .beschermingsmiddel) ∈ a.gevaren) :
+theorem maskers_ipvAfzuiging (a : Arbobeleid) (s : List Belastingfactor) (t : Maatregel → Bool) (d : Bool) (ht : t .collectief = true) (h : ⟨t, .beschermingsmiddel, d⟩ ∈ a.gevaren) :
     a.voldoet s = false := by
-  have hm : (Maatregel.beschermingsmiddel == Maatregel.vereist t) = false := by
+  have hm : (Gevaarsaanpak.mk t .beschermingsmiddel d).voldoet = false := by
+    cases d
+    · rfl
+    unfold Gevaarsaanpak.voldoet Maatregel.goedGenoeg
+    simp only
     cases hv : Maatregel.vereist t <;> first | rfl | exact absurd ((beschermingsmiddel_laatst t).1 hv).2.1 (by simp [ht])
-  have : a.gevaren.all (fun (t, m) => m == Maatregel.vereist t) = false := List.all_eq_false.2 ⟨_, h, by simp [hm]⟩
+  have : a.gevaren.all (·.voldoet) = false := List.all_eq_false.2 ⟨_, h, by simp [hm]⟩
   simp [Arbobeleid.voldoet, this]
+
+/-- **Een beleid dat meer doet dan moet, voldoet ook**: afzuiging waar alleen maskers konden worden gevergd. Werkt die afzuiging niet, dan voldoet het niet. -/
+theorem beleid_beterDanNodig : let b (l : List Gevaarsaanpak) := (Arbobeleid.mk true l true true true [] true true).voldoet []
+    b [⟨fun _ => false, .collectief, true⟩] = true ∧ b [⟨(· == .collectief), .individueel, true⟩] = false ∧ b [⟨fun _ => false, .collectief, false⟩] = false := by decide
+
+/-- **Een gevaar half wegnemen is niet genoeg.** Een stillere machine maakt nog steeds lawaai: tegen wat overblijft, moet de werkgever ook iets doen, en een scherm gaat dan voor oordopjes. -/
+theorem restgevaar_eigenMaatregel : let b (rest : List Gevaarsaanpak) := (Arbobeleid.mk true (⟨(· == .bron), .bron, true⟩ :: rest) true true true [] true true).voldoet []
+    b [] = true ∧ b [⟨(· == .collectief), .beschermingsmiddel, true⟩] = false ∧ b [⟨(· == .collectief), .collectief, true⟩] = true ∧ b [⟨fun _ => false, .beschermingsmiddel, false⟩] = false := by decide
 
 /-! ## Aanpassen bij ziekte (art. 4) -/
 

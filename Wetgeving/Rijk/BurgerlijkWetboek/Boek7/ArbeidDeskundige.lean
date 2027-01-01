@@ -2,12 +2,12 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidAfwijken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.BehandelingDossier
 
 /-!
-# Burgerlijk Wetboek Boek 7, titel 10, afdeling 2: de verklaring van een deskundige bij loon tijdens ziekte (art. 7:629a)
+# Burgerlijk Wetboek Boek 7, titel 10, afdeling 2: de verklaring van een deskundige bij loon tijdens ziekte en re-integratie (art. 7:629a en 7:658b)
 
 Bron: BWBR0005290, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
 
-Art. 7:658b heeft bijna dezelfde tekst voor de re-integratie. `Werknemerseis.afwijzen` krijgt daarom de punten mee waarover een verklaring nodig is.
+Art. 7:658b lid 3, 4, 5 en 7 heeft voor de re-integratie dezelfde tekst als art. 7:629a; die regels staan daarom hier, met beide artikelen erbij. `Werknemerseis.afwijzen` krijgt de punten mee waarover een verklaring nodig is. De vordering van art. 7:658b zelf staat in `ArbeidReintegratie.lean`.
 
 **Lezingen.**
 1. *De verklaring (lid 1).* Zij moet gaan over wat wordt betwist: de verhindering, de nakoming van 7:660a, of allebei. Andere lezing: zij gaat altijd over allebei.
@@ -36,7 +36,7 @@ inductive Verklaringspunt where
 def art7_629a_punten : List Verklaringspunt := [.verhindering, .nakomingWerknemer]
 
 /-- Wie de deskundige heeft aangewezen. -/
-@[artikel "7:629a" 1, artikel "7:629a" 7]
+@[artikel "7:629a" 1, artikel "7:629a" 7, artikel "7:658b" 7]
 inductive Deskundigenbenoeming where
   | uwv
   /-- De ander die in een cao of regeling is genoemd. -/
@@ -45,8 +45,8 @@ inductive Deskundigenbenoeming where
   | overig
   deriving DecidableEq, Repr
 
-/-- Art. 7:629a lid 1 en 7: is de deskundige door de goede instantie aangewezen? `anderIn`: waarin is bepaald dat een ander dan het UWV hem aanwijst; `none`: nergens. Alleen in een cao of regeling kan dat, en dan komt die ander in de plaats van het UWV (lezing 2). -/
-@[artikel "7:629a" 1, artikel "7:629a" 7]
+/-- Art. 7:629a en 7:658b, lid 1 en 7: is de deskundige door de goede instantie aangewezen? `anderIn`: waarin is bepaald dat een ander dan het UWV hem aanwijst; `none`: nergens. Alleen in een cao of regeling kan dat, en dan komt die ander in de plaats van het UWV (lezing 2). -/
+@[artikel "7:629a" 1, artikel "7:629a" 7, artikel "7:658b" 1, artikel "7:658b" 7]
 def Deskundigenbenoeming.goed (d : Deskundigenbenoeming) (anderIn : Option Afspraakbron) : Bool := d == if anderIn.any collectieveBronnen.contains then .genoemdeAnder else .uwv
 
 vereist WetStructuurUitvoeringsorganisatieWerkEnInkomen art "2" lid 1 voor Deskundigenbenoeming.goed omdat "art. 7:629a lid 1: het UWV, met de taken van hoofdstuk 5"
@@ -76,16 +76,16 @@ theorem art7_629a_lid1_lid2 : let a (e : Werknemerseis) := e.afwijzen art7_629a_
     (let c (door : Deskundigenbenoeming) (bron : Afspraakbron) := a { betwist := [.verhindering], verklaring := some (door, [.verhindering]), anderIn := some bron };
       c .genoemdeAnder .cao = false ∧ c .genoemdeAnder .bestuursorgaan = false ∧ c .genoemdeAnder .schriftelijk = true ∧ c .uwv .cao = true ∧ c .uwv .schriftelijk = false) ∧ a { betwist := [.nakomingWerkgever] } = false ∧ ({ betwist := [.nakomingWerkgever] } : Werknemerseis).afwijzen [.nakomingWerkgever] = true := by decide
 
-/-- Art. 7:629a lid 3: voldoet de deskundige aan zijn plicht? Die bestaat zodra hij "zijn benoeming heeft aanvaard". -/
-@[artikel "7:629a" 3]
+/-- Art. 7:629a lid 3 en 7:658b lid 3: voldoet de deskundige aan zijn plicht? Die bestaat zodra hij "zijn benoeming heeft aanvaard". -/
+@[artikel "7:629a" 3, artikel "7:658b" 3]
 def art7_629a_lid3_voldaan (aanvaard onpartijdig naarBesteWeten : Bool) : Bool := !aanvaard || (onpartijdig && naarBesteWeten)
 
-/-- Art. 7:629a lid 4, eerste zin: mag de deskundige deze inlichtingen bij de behandelend arts inwinnen? Alleen als hij zelf arts is en zij voor zijn onderzoek van belang zijn. -/
-@[artikel "7:629a" 4]
+/-- Art. 7:629a lid 4 en 7:658b lid 4, eerste zin: mag de deskundige deze inlichtingen bij de behandelend arts inwinnen? Alleen als hij zelf arts is en zij voor zijn onderzoek van belang zijn. -/
+@[artikel "7:629a" 4, artikel "7:658b" 4]
 def art7_629a_lid4_inwinnen (deskundigeIsArts vanBelang : Bool) : Bool := deskundigeIsArts && vanBelang
 
-/-- Art. 7:629a lid 4, tweede zin: moet de behandelend arts ze geven? Alleen "de gevraagde inlichtingen", en "voor zover daardoor de persoonlijke levenssfeer van de werknemer niet onevenredig wordt geschaad". -/
-@[artikel "7:629a" 4]
+/-- Art. 7:629a lid 4 en 7:658b lid 4, tweede zin: moet de behandelend arts ze geven? Alleen "de gevraagde inlichtingen", en "voor zover daardoor de persoonlijke levenssfeer van de werknemer niet onevenredig wordt geschaad". -/
+@[artikel "7:629a" 4, artikel "7:658b" 4]
 def art7_629a_lid4_verstrekken (deskundigeIsArts vanBelang gevraagd onevenredigGeschaad : Bool) : Bool := art7_629a_lid4_inwinnen deskundigeIsArts vanBelang && gevraagd && !onevenredigGeschaad
 
 /-- **De behandelend arts mag de deskundige inlichten zonder toestemming van de patiënt** (art. 7:457 lid 1, laatste zin), want de wet verplicht hem ertoe, maar alleen over wat de deskundige vroeg. Is de deskundige geen arts, of schaadt het de werknemer onevenredig, dan geldt het medisch geheim gewoon. -/
@@ -97,7 +97,7 @@ theorem art7_629a_lid4_geheim (p : Patient) (op : Datum) (arts belang gevraagd s
 theorem art7_629a_lid3_beide (o b : Bool) : art7_629a_lid3_voldaan true o b = (o && b) ∧ art7_629a_lid3_voldaan false o b = true := by cases o <;> cases b <;> decide
 
 /-- Wie om een nadere toelichting vraagt. -/
-@[artikel "7:629a" 5]
+@[artikel "7:629a" 5, artikel "7:658b" 5]
 inductive Toelichtingsinitiatief where
   | werkgever | werknemer
   /-- "ambtshalve" -/
@@ -106,8 +106,8 @@ inductive Toelichtingsinitiatief where
   | ander
   deriving DecidableEq, Repr
 
-/-- Art. 7:629a lid 5: kan de rechter op dit initiatief bevelen dat de deskundige zijn verklaring, schriftelijk of mondeling, toelicht of aanvult? Het hoeft niet. -/
-@[artikel "7:629a" 5]
+/-- Art. 7:629a lid 5 en 7:658b lid 5: kan de rechter op dit initiatief bevelen dat de deskundige zijn verklaring, schriftelijk of mondeling, toelicht of aanvult? Het hoeft niet. -/
+@[artikel "7:629a" 5, artikel "7:658b" 5]
 def Toelichtingsinitiatief.kanBevelen (i : Toelichtingsinitiatief) : Bool := i != .ander
 
 /-- **Beide partijen kunnen het vragen, en de rechter kan het uit zichzelf.** -/

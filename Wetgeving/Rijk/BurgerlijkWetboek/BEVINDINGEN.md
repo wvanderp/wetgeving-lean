@@ -443,6 +443,15 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
   minimumloon ligt, welk van de twee ook wijzigde (`art7_650_lid7_schorsing`). Een beding dat aan die leden voldoet, blijft werken (`art7_650_lid7_alleenAfwijking`).
 - Redactie: in 7:646 lid 1 ontbreekt een komma in "bij de arbeidsomstandigheden bij de bevordering"; 7:650 lid 3 "Zij mogen", terwijl het om "de bestemming van de boete" gaat.
 
+### Arbeidsovereenkomst: opgave en re-integratie (titel 10, afdeling 6)
+
+- **7:655 lid 3, slot, laat bij een wet in formele zin niet zien wanneer een wijziging niet hoeft te worden opgegeven.** Er staat "tenzij de wijziging voortvloeit uit wijziging van een wettelijk voorschrift, collectieve arbeidsovereenkomst of regeling door of namens een daartoe bevoegd
+  bestuursorgaan, waarnaar is verwezen op grond van lid 2". Lid 2 laat alleen een verwijzing naar een cao of zo'n regeling toe. Hoort "waarnaar is verwezen" ook bij het wettelijk voorschrift, dan geldt de uitzondering voor een wet in formele zin nooit. Richtlijn (EU) 2019/1152 heeft dat gat niet: art. 6 lid 2
+  koppelt de verwijzing ook aan "wettelijke, bestuursrechtelijke of statutaire bepalingen", maar art. 4 lid 3 staat zo'n verwijzing ook toe. Wij lezen dat een wijziging van een wettelijk voorschrift nooit hoeft te worden opgegeven (`art7_655_lid3_cao`); dat gaat verder dan de richtlijn, die een verwijzing in de opgave vraagt.
+- **7:658a lid 6 noemt een groep die volgens de rest van de zin grotendeels buiten het lid valt.** Het gaat om "de personen, bedoeld in artikel 29, tweede lid, onderdelen a, b en c" van de Ziektewet "die laatstelijk met hem een arbeidsovereenkomst zijn aangegaan". Onderdeel a gaat juist over wie een arbeidsverhouding heeft die volgens
+  art. 4 of 5 Ziektewet als dienstbetrekking "wordt beschouwd", zoals een betaalde stagiair (art. 4 lid 1 onder g). Art. 4 lid 2 Arbeidsomstandighedenwet en art. 63a lid 1 Ziektewet zeggen "in dienstbetrekking stond" en "stonden". Alleen de plicht uit het Burgerlijk Wetboek ontbreekt dus: de eigenrisicodrager moet de werkplek van de stagiair
+  aanpassen en hem begeleiden, met een plan van aanpak (art. 63a lid 1 Ziektewet met art. 26 lid 2 WIA of art. 71b lid 3 WAO). Zie `stagiair_geenTaakBW`.
+
 ### Pakketreis (titel 7A)
 
 - **Een dagtocht valt tussen wal en schip.** Een pakket van minder dan 24 uur zonder overnachting valt buiten titel 7A (7:501 lid 2 onder a), terwijl 6:230h lid 2 onder h "pakketreizen, als bedoeld in artikel 500 van Boek 7" ook uitzondert van de
