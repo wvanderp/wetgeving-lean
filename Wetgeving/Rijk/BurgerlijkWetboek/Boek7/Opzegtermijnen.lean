@@ -20,6 +20,8 @@ loon over een deel van een maand in delen van een cent (`loonnoemer`).
 3. *De proceduretijd (lid 6).* De dag van ontvangst van het volledige verzoek en de dag van dagtekening tellen allebei mee. De aftrek geldt alleen als de opzegging op de toestemming steunt: binnen de vier weken en om dezelfde grond. "een termijn van ten minste een maand": was de termijn al een maand of korter, dan gaat er niets af, en hij wordt ook niet langer.
 4. *Vijf, tien en vijftien jaar (lid 2).* Die jaren moeten om zijn voor de dag van de opzegging. Wie op 1 januari 2021 begon, heeft op 1 januari 2026 vijf jaar, op 31 december 2025 nog niet. De duur telt vanaf de dag van ingang: een overeenkomst die nog niet is ingegaan, duurt nog niet.
    Alleen art. 7:667 lid 4 (een tijdelijk contract na een vast) en art. 7:668a lid 4 (de keten) noemen "het tijdstip van totstandkoming" van het eerste contract; dan telt de dag waarop dat is gesloten. Andere lezing: altijd de dag van totstandkoming. Getekend op 1 december 2020, begonnen op 1 februari 2021 en opgezegd op 1 januari 2026: volgens deze regel een maand, volgens de andere lezing twee.
+   Is het contract volgens art. 7:668 lid 4 of 5 voortgezet, dan is het dezelfde overeenkomst en telt de ingang van de oorspronkelijke. Werd een contract dat art. 7:667 lid 4 beschermt, door de keten vast, dan blijft de termijn tellen vanaf de totstandkoming van het oude vaste contract.
+   De stand op de dag van de opzegging beslist, en bij ontbinding die op de dag van de beslissing. Maakt de keten het contract pas daarna vast, terwijl de termijn al loopt, dan verandert dat de termijn en het einde niet. Andere lezing: dan telt alsnog het eerste contract van de keten.
 5. *Herstel (lid 10).* De hele duur van de eerdere overeenkomst telt mee, en ook de tijd ertussen. Spraken partijen zelf een nieuw contract af, dan geldt lid 10 niet.
 6. *Oproepkrachten (lid 5).* "Lid 1 is niet van toepassing" gaat over de opzegging door de werknemer, zoals de zin ervoor. De werkgever zegt ook dan op tegen het einde van de maand. Andere lezing: lid 1 geldt voor geen van beiden. Lid 8 laat alleen afwijken van de termijn van lid 4, dus niet van die van lid 5.
    Een termijn in uren wordt naar boven afgerond op hele dagen.
@@ -27,6 +29,8 @@ loon over een deel van een maand in delen van een cent (`loonnoemer`).
 8. *Een ongeldige verlenging (lid 8).* De grens beschermt de werknemer: hij kan het beding vernietigen (art. 3:40 lid 2), en dan geldt voor hem weer een maand. Andere lezing: het beding blijft en de werkgever krijgt het dubbele, of de termijn wordt ingekort tot zes maanden.
 9. *Bij schriftelijke overeenkomst een andere dag (lid 1).* Een cao valt daar niet onder (zie `ArbeidAfwijken.lean`). Andere lezing: wel.
 10. *Een contract voor bepaalde tijd.* Loopt de termijn langer door dan het contract, dan eindigt het van rechtswege op zijn laatste dag. Kan het niet tussentijds worden opgezegd, dan is de regelmatige opzegging pas die tegen de laatste dag.
+   Is voor het einde opzegging nodig en loopt het contract midden in de maand af, bijvoorbeeld op 15 december, dan is opzeggen tegen die dag goed zolang het eind van de maand na de termijn ervoor ligt en het contract niet tussentijds opzegbaar is. Ligt het eind van de maand na de termijn later dan de laatste dag, dan loopt het contract door tot dat eind (`art7_672_lid1_opzegvereiste`).
+   Andere lezing: met de laatste dag is bij overeenkomst "een andere dag" aangewezen, en dan eindigt het op 15 december als de termijn voor die dag om is.
 11. *Loon over een termijn (lid 11 en 12).* Een hele kalendermaand is een maandloon; een deel van een maand gaat naar kalenderdagen.
 12. *Matigen (lid 12).* De rechter kan verlagen, niet verhogen: was de vergoeding al lager dan de grens, dan blijft zij zoals zij is. "de opzegtermijn, bedoeld in lid 2" is ook bij een opzegging door de werknemer de termijn van de werkgever, en ook na de AOW-leeftijd die van lid 2.
 13. *Wanneer lid 11 niet geldt.* Niet bij een terechte opzegging om een dringende reden (art. 7:677 lid 1) en niet tijdens de proeftijd (art. 7:676 lid 1). Bij een contract dat niet tussentijds kan worden opgezegd, geldt art. 7:677 lid 4.
@@ -116,11 +120,10 @@ structure Opzegduur where
 @[artikel "7:672" 2, artikel "7:668a" 1]
 def Opzegduur.geval (o : Opzegduur) (op : Dag) : Eindegeval := { o.einde with dienst := (o.keten.map (·.dienstOp op)).getD o.einde.dienst }
 
-/-- Art. 7:672 lid 2 en 10 met 7:667 lid 4 en 7:668a lid 4: de dag vanaf wanneer de duur telt voor een opzegging op dag `op`. Dat is de dag van ingang; alleen na een vast contract (7:667 lid 4) of in een keten (7:668a lid 4) de dag waarop het eerste contract is gesloten. -/
+/-- Art. 7:672 lid 2 en 10 met 7:667 lid 4 en 7:668a lid 4: de dag vanaf wanneer de duur telt voor een opzegging op dag `op`. Dat is de dag van ingang, na een voortzetting die van de oorspronkelijke overeenkomst; alleen na een vast contract (7:667 lid 4) of in een keten (7:668a lid 4) de dag waarop het eerste contract is gesloten. De voorganger volgt uit het contract zoals partijen het sloten, ook als de keten het later vast maakte. -/
 @[artikel "7:672" 2, artikel "7:672" 10, artikel "7:667" 4, artikel "7:668a" 4]
 def Opzegduur.vanaf (o : Opzegduur) (op : Dag) : Dag :=
-  let g := o.geval op
-  let eigen := if g.onbepaaldeVoorganger.isSome then g.opzegtermijnVanaf else g.dienst.ingang
+  let eigen := if o.einde.onbepaaldeVoorganger.isSome then o.einde.opzegtermijnVanaf else o.einde.gesloten.ingang
   let keten := (o.keten.filter fun k => k.omgezetOp.any (· ≤ op)).bind (·.opzegtermijnVanaf)
   (keten.toList ++ (o.hersteld.filter (·.1 != .zelfAfgesproken)).map (·.2)).foldl min eigen
 
@@ -145,13 +148,25 @@ theorem art7_672_lid2_eersteContract : let k : Ketengeval := vierMaandcontracten
 theorem art7_672_lid2_vanafIngang : let o : Opzegduur := { einde := { dienst := { ingang := Datum.nr ⟨2021, 2, 1⟩, aangegaan := Datum.nr ⟨2020, 12, 1⟩ } } }; let m (op : Datum) := art7_672_lid2_maanden (o.vanaf op.nr) op.nr
     m ⟨2026, 1, 1⟩ = 1 ∧ m ⟨2026, 1, 31⟩ = 1 ∧ m ⟨2026, 2, 1⟩ = 2 ∧ art7_672_lid2_maanden o.einde.dienst.aangegaan (Datum.nr ⟨2026, 1, 1⟩) = 2 := by decide +kernel
 
+/-- **Loopt een contract van vijf jaar stilzwijgend door, dan tellen die vijf jaar mee.** De opzegtermijn is dan twee maanden. Was het een nieuw contract, dan begon de teller opnieuw. -/
+theorem art7_672_lid2_naVoortzetting : let g : Eindegeval := { dienst := { ingang := Datum.nr ⟨2021, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2025, 12, 31⟩) } }; let door := (g.naVoortzetting [] {}).getD g; let op := Datum.nr ⟨2026, 2, 1⟩
+    door.dienst.ingang = Datum.nr ⟨2026, 1, 1⟩ ∧ ({ einde := door } : Opzegduur).vanaf op = Datum.nr ⟨2021, 1, 1⟩ ∧ art7_672_lid2_maanden (({ einde := door } : Opzegduur).vanaf op) op = 2 ∧
+    art7_672_lid2_maanden (({ einde := { door with oorsprong := none } } : Opzegduur).vanaf op) op = 1 := by decide +kernel
+
+/-- **Wordt een beschermd tijdelijk contract door de keten vast, dan verliest de werknemer zijn oude jaren niet.** Na een vast contract uit 2016 liep het tijdelijke contract drie keer door, en de vierde periode is vast. De termijn blijft drie maanden. Had de rechter het oude contract ontbonden, dan telde alleen de keten en was het een maand. -/
+theorem art7_672_lid2_beschermdEnKeten : let eerst (e : OnbepaaldEinde) := voorbeeldVastDanTijdelijk e ⟨2026, 2, 1⟩ 0 []; let door (g : Eindegeval) := (g.naVoortzetting [] {}).getD voorbeeldJaarcontract; let op := Datum.nr ⟨2028, 12, 1⟩
+    let o (e : OnbepaaldEinde) : Opzegduur := let een := eerst e; let twee := door een; let drie := door twee; let vier := door drie
+      { einde := vier, keten := some (ketenVan [{ dienst := een.dienst }, { dienst := twee.dienst }, { dienst := drie.dienst }] { dienst := vier.dienst }) }
+    ((o .wederzijdsGoedvinden).geval op).dienst.bepaaldeTijd = false ∧ (o .wederzijdsGoedvinden).vanaf op = Datum.nr ⟨2016, 2, 10⟩ ∧ art7_672_lid2_maanden ((o .wederzijdsGoedvinden).vanaf op) op = 3 ∧
+    (o .ontbonden).vanaf op = Datum.nr ⟨2026, 2, 1⟩ ∧ art7_672_lid2_maanden ((o .ontbonden).vanaf op) op = 1 := by decide +kernel
+
 /-- **Herstelt de rechter een arbeidsovereenkomst, dan begint de teller niet opnieuw.** Komt iemand terug op een nieuw contract dat partijen zelf sloten, dan wel. -/
 theorem art7_672_lid10_herstel (oud nieuw op : Dag) (h : oud ≤ nieuw) : let v (w : Opzegherstel) := ({ einde := { dienst := { ingang := nieuw } }, hersteld := [(w, oud)] } : Opzegduur).vanaf op
     v .volgens682 = oud ∧ v .volgens683 = oud ∧ v .zelfAfgesproken = nieuw := by
   have hm : min nieuw oud = oud := Nat.min_eq_right h
   have a : (Opzegherstel.volgens682 != .zelfAfgesproken) = true := rfl
   have b : (Opzegherstel.volgens683 != .zelfAfgesproken) = true := rfl
-  simp [Opzegduur.vanaf, Opzegduur.geval, Eindegeval.onbepaaldeVoorganger, Dienstverband.bepaaldeTijd, hm, a, b, List.filter, Option.filter]
+  simp [Opzegduur.vanaf, Eindegeval.gesloten, Eindegeval.onbepaaldeVoorganger, Dienstverband.bepaaldeTijd, hm, a, b, List.filter, Option.filter]
 
 /-! ## Andere termijnen afspreken (art. 7:672 lid 3, 4, 7, 8 en 9) -/
 
@@ -365,6 +380,15 @@ theorem art7_672_bepaaldeTijd : let d (t : List Arbeidspartij) : Dienstverband :
     e (d beide) ⟨2026, 6, 10⟩ = some ⟨2026, 7, 31⟩ ∧ e (d beide) ⟨2026, 11, 20⟩ = some ⟨2026, 12, 15⟩ ∧ e (d []) ⟨2026, 6, 10⟩ = some ⟨2026, 12, 15⟩ ∧ e { d [] with duur := .nietKalender true none } ⟨2026, 6, 10⟩ = none ∧
     e { d beide with duur := .nietKalender true none } ⟨2026, 6, 10⟩ = some ⟨2026, 7, 31⟩ ∧
     ({ op := Datum.nr ⟨2026, 11, 20⟩, door := .werkgever, duur := { einde := voorbeeldVastDanTijdelijk .wederzijdsGoedvinden ⟨2026, 2, 1⟩ 0 [] } } : Opzegtermijngeval).regelmatigEinde = some (Datum.nr ⟨2027, 2, 28⟩) := by decide +kernel
+
+/-- **Loopt een contract met opzegvereiste af op 15 december, dan is opzeggen op tijd tegen die dag genoeg; wie pas in november opzegt, zit tot het eind van het jaar vast.** -/
+theorem art7_672_lid1_opzegvereiste : let d : Dienstverband := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, 12, 15⟩) }
+    let e (op : Datum) := ({ op := op.nr, door := .werkgever, duur := { einde := { dienst := d, vereiste := { schriftelijkBepaald := true } } } } : Opzegtermijngeval).regelmatigEinde.map Kalender.datumVan
+    e ⟨2026, 6, 10⟩ = some ⟨2026, 12, 15⟩ ∧ e ⟨2026, 10, 31⟩ = some ⟨2026, 12, 15⟩ ∧ e ⟨2026, 11, 1⟩ = some ⟨2026, 12, 31⟩ ∧ e ⟨2026, 11, 20⟩ = some ⟨2026, 12, 31⟩ := by decide +kernel
+
+/-- **De dag van de opzegging beslist of de keten al iets heeft veranderd.** Een contract dat op 1 november 2026 door de 36 maanden vast wordt, telt bij een opzegging op 31 oktober nog alleen zelf mee, en een dag later vanaf het eerste contract. -/
+theorem art7_672_lid2_dagVanOpzegging : let een := schakelVan ⟨2023, 11, 1⟩ ⟨2025, 10, 31⟩; let twee := schakelVan ⟨2025, 11, 1⟩ ⟨2027, 10, 31⟩; let o : Opzegduur := { einde := { dienst := twee.dienst }, keten := some (ketenVan [een] twee) }; let op := Datum.nr ⟨2026, 10, 31⟩
+    o.vanaf op = Datum.nr ⟨2025, 11, 1⟩ ∧ (o.geval op).dienst.bepaaldeTijd = true ∧ o.vanaf (op + 1) = Datum.nr ⟨2023, 11, 1⟩ ∧ (o.geval (op + 1)).dienst.bepaaldeTijd = false := by decide +kernel
 
 /-! ## Te vroeg opzeggen (art. 7:672 lid 11 en 12) -/
 
