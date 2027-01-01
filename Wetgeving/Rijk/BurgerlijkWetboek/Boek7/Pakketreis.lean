@@ -38,6 +38,14 @@ Bron: BWBR0005290, toestand 9 december 2026.
 18. *Verschillende dienstverleners (7:500 onder e).* Twee diensten van verschillende soort, met eigen overeenkomsten en eigen dienstverleners, zijn genoeg; een derde dienst van dezelfde verlener bederft dat niet. Andere lezing: elke dienst moet een
     eigen verlener hebben.
 19. *Informatie na het doorklikken (7:504 lid 4 en 5).* De organisator geeft dan onderdeel a tot en met h van lid 3, en niet opnieuw de informatie van 7:502 uit de aanhef. Andere lezing: ook die.
+20. *Wanneer de overeenkomst is gesloten (7:503).* Bij doorklikken is de pakketreisovereenkomst "alle overeenkomsten" (7:500 onder c). Zij is dus pas gesloten met de laatste, en tot dan kan een kostenpost of wijziging nog worden gemeld. Andere lezing:
+    per overeenkomst, zodat de organisator klaar moet zijn voordat de eerste wordt gesloten.
+21. *Gemeld na de binding, vóór het sluiten (7:503 lid 2).* Is de reiziger al door een aanbod gebonden, maar de overeenkomst nog niet gesloten, dan is een kostenpost nog op tijd gemeld: lid 2 zegt "voordat de pakketreisovereenkomst wordt gesloten".
+    Art. 7:502 is dan wel geschonden. Andere lezing: 7:502 lid 1 eist melding vóór de binding, dus vervalt de post.
+22. *Omvang van de groep (7:502 lid 1 onder a, 6°).* Blijkt uit de context dat de reiziger lid van een groep is, dan hoeft ook de omvang niet te worden gemeld. Andere lezing: "indien dit het geval is" slaat op het lid zijn van een groep, en dan moet de
+    omvang er bij elke groepsreis bij.
+23. *Gewicht per groep diensten (7:500 onder b en e, slot).* Of een toeristische dienst bijzaak is, hangt af van de combinatie waarin hij zit: die van één overeenkomst, die van onderdeel b, ii of het hele gekoppelde arrangement. Andere lezing: één
+    oordeel over alles wat voor de reis is afgenomen.
 
 **Invoer.** Open normen zoals "wezenlijk deel", "aanzienlijk deel", "essentieel kenmerk", "duidelijk", "onverwijld" en "tijdig", en wat andere regelingen beslissen: wat een motorvoertuig is (Verordening (EU) 2018/858) en voor welke
 motor rijbewijs A nodig is (Richtlijn 2006/126/EG).
@@ -124,8 +132,10 @@ structure Reisdienst where
   verlener : Nat := 1
   /-- Het nummer van de overeenkomst waarmee de dienst is afgenomen. -/
   contract : Nat := 1
-  /-- Los geboekt: de handelaar combineerde deze dienst niet met de andere, en geen geval van onderdeel b, ii doet zich ervoor voor. -/
+  /-- Helemaal los geboekt: geen geval van onderdeel b, ii en ook geen koppeling van onderdeel e doet zich voor deze dienst voor. Hij hoort dan niet bij de pakketreis en niet bij het gekoppelde reisarrangement. -/
   los : Bool := false
+  /-- Alleen gekoppeld: een handelaar faciliteerde deze dienst zoals in onderdeel e, maar geen geval van onderdeel b, ii doet zich ervoor voor. -/
+  alleenGekoppeld : Bool := false
   /-- Onder b, slot: gekozen nadat de nakoming van een reisdienst is begonnen. -/
   gekozenNaBegin : Bool := false
   /-- Onder b, slot: ook toen pas afgenomen. -/
@@ -249,6 +259,24 @@ structure Reisbijkomst where
 @[artikel "7:500"]
 def Reisbijkomst.bijkomstig (b : Reisbijkomst) : Bool := !b.aanzienlijkDeel && !b.aangeprezen && !b.anderszinsEssentieel
 
+/-- Een groep diensten waarvan samen wordt bekeken of zij een pakketreis of gekoppeld reisarrangement is (lezing 23). -/
+@[artikel "7:500"]
+inductive Reisgroep where
+  /-- Onder b, i: de diensten in overeenkomst `n`. -/
+  | overeenkomst (n : Nat)
+  /-- Onder b, ii: de diensten waarvoor zo'n geval zich voordoet. -/
+  | pakket
+  /-- Onder e: de gekoppelde diensten. -/
+  | arrangement
+  deriving DecidableEq, Repr
+
+/-- Zit deze dienst in de groep? -/
+@[artikel "7:500"]
+def Reisgroep.omvat (g : Reisgroep) (d : Reisdienst) : Bool := match g with
+  | .overeenkomst n => d.contract == n
+  | .pakket => !d.los && !d.alleenGekoppeld
+  | .arrangement => !d.los
+
 /-- Een algemene overeenkomst voor zakenreizen (art. 7:501 lid 2 onder c). -/
 @[artikel "7:501" 2]
 structure Zakenreisovereenkomst where
@@ -271,7 +299,10 @@ structure Reiscombinatie where
   zelfdeReis : Bool := true
   gronden : List Pakketgrond := []
   koppelingen : List Reiskoppeling := []
+  /-- Het gewicht van de andere toeristische diensten, voor elke groep die niet in `bijkomstIn` staat. -/
   bijkomst : Reisbijkomst := {}
+  /-- Het gewicht in een bepaalde groep, als dat anders is: een massage kan bijzaak zijn, en de massage en een helikoptervlucht samen niet. -/
+  bijkomstIn : List (Reisgroep × Reisbijkomst) := []
   /-- De reis omvat een overnachting. -/
   overnachting : Bool := false
   /-- 7:501 lid 2 onder b: incidenteel aangeboden of gefaciliteerd, … -/
@@ -305,9 +336,17 @@ def Reiscombinatie.uitgezonderdPakket (r : Reiscombinatie) : Bool :=
 @[artikel "7:500"]
 def Reiscombinatie.isCombinatie (r : Reiscombinatie) : Bool := decide (2 ≤ r.soorten) && !r.uitgezonderdPakket
 
+/-- Het gewicht van de andere toeristische diensten binnen deze groep (lezing 23). -/
+@[artikel "7:500"]
+def Reiscombinatie.gewicht (r : Reiscombinatie) (g : Reisgroep) : Reisbijkomst := (r.bijkomstIn.lookup g).getD r.bijkomst
+
+/-- Alleen de diensten van deze groep, met hun gewicht daarbinnen. -/
+@[artikel "7:500"]
+def Reiscombinatie.groep (r : Reiscombinatie) (g : Reisgroep) : Reiscombinatie := { r with diensten := r.diensten.filter g.omvat, bijkomst := r.gewicht g }
+
 /-- Is er met overeenkomst `n` één overeenkomst over een hele combinatie? Andere contracten doen er niet toe (lezing 11). -/
 @[artikel "7:500"]
-def Reiscombinatie.combinatieIn (r : Reiscombinatie) (n : Nat) : Bool := ({ r with diensten := r.diensten.filter (·.contract == n) } : Reiscombinatie).isCombinatie
+def Reiscombinatie.combinatieIn (r : Reiscombinatie) (n : Nat) : Bool := (r.groep (.overeenkomst n)).isCombinatie
 
 /-- Is er één overeenkomst over alle diensten die zijn gecombineerd? -/
 @[artikel "7:500"]
@@ -323,21 +362,21 @@ def Pakketgrond.isEenOvereenkomst : Pakketgrond → Bool
 @[artikel "7:500"]
 def Reiscombinatie.volgensI (r : Reiscombinatie) : Bool := r.gronden.any fun g => g.isEenOvereenkomst && g.telt r.eenContract
 
-/-- Art. 7:500 onder b, ii: een combinatie van de diensten die niet los zijn geboekt, met of zonder aparte overeenkomsten. -/
+/-- Art. 7:500 onder b, ii: een combinatie van de diensten waarvoor zo'n geval zich voordoet, met of zonder aparte overeenkomsten. -/
 @[artikel "7:500"]
 def Reiscombinatie.volgensII (r : Reiscombinatie) : Bool :=
-  (r.gronden.any fun g => !g.isEenOvereenkomst && g.telt false) && ({ r with diensten := r.diensten.filter (!·.los) } : Reiscombinatie).isCombinatie
+  (r.gronden.any fun g => !g.isEenOvereenkomst && g.telt false) && (r.groep .pakket).isCombinatie
 
 /-- Art. 7:500 onder b: een pakketreis. -/
 @[artikel "7:500"]
 def Reiscombinatie.isPakketreis (r : Reiscombinatie) : Bool := r.zelfdeReis && (r.volgensI || r.volgensII)
 
-/-- Hoort deze dienst bij de reis? Bij een pakketreis alleen wat daarin is gecombineerd (lezing 11), anders alles. -/
+/-- Hoort deze dienst bij de reis? Bij een pakketreis alleen wat daarin is gecombineerd (lezing 11), anders alles wat niet los is geboekt: bij een gekoppeld reisarrangement dus de gekoppelde diensten. -/
 @[artikel "7:500"]
 def Reiscombinatie.hoortBij (r : Reiscombinatie) (d : Reisdienst) : Bool :=
-  !r.isPakketreis || (r.volgensI && r.combinatieIn d.contract) || (r.volgensII && !d.los && !d.terPlaatse)
+  if r.isPakketreis then (r.volgensI && r.combinatieIn d.contract) || (r.volgensII && Reisgroep.pakket.omvat d && !d.terPlaatse) else Reisgroep.arrangement.omvat d
 
-/-- De reisdiensten die deel uitmaken van de pakketreis; zonder pakketreis alle reisdiensten. -/
+/-- De reisdiensten die deel uitmaken van de pakketreis; zonder pakketreis alle reisdiensten die niet los zijn geboekt. -/
 @[artikel "7:500"]
 def Reiscombinatie.reisdiensten (r : Reiscombinatie) : List Reisdienst := r.diensten.filter fun d => d.soort.isSome && r.hoortBij d
 
@@ -357,10 +396,11 @@ def Reiscombinatie.viaDoorklik (r : Reiscombinatie) : Bool :=
 def Reiscombinatie.losGeboekt (r : Reiscombinatie) : Bool :=
   r.diensten.any fun a => r.diensten.any fun b => a.soort.isSome && b.soort.isSome && a.soort != b.soort && a.contract != b.contract && a.verlener != b.verlener
 
-/-- Art. 7:500 onder e: een gekoppeld reisarrangement. Hier helpt het niet dat een toeristische dienst pas na het begin is gekozen; alleen een bijkomstige dienst telt niet mee. -/
+/-- Art. 7:500 onder e: een gekoppeld reisarrangement. Hier helpt het niet dat een toeristische dienst pas na het begin is gekozen; alleen een bijkomstige dienst telt niet mee. Wat los is geboekt, blijft buiten beschouwing. -/
 @[artikel "7:500"]
 def Reiscombinatie.isGekoppeld (r : Reiscombinatie) : Bool :=
-  r.zelfdeReis && r.losGeboekt && !r.isPakketreis && r.koppelingen.any (·.telt) && !(decide (r.hoofdsoorten ≤ 1) && r.bijkomst.bijkomstig)
+  let a := r.groep .arrangement
+  r.zelfdeReis && a.losGeboekt && !r.isPakketreis && r.koppelingen.any (·.telt) && !(decide (a.hoofdsoorten ≤ 1) && a.bijkomst.bijkomstig)
 
 /-- Omvat de reis een vervoermiddel: personenvervoer of een gehuurd voertuig (lezing 13)? -/
 @[artikel "7:502" 1]
@@ -492,6 +532,29 @@ theorem art7_500_b_losseExcursie :
     ({ i [vlucht 1, hotel 1, hotel 7] with gronden := [.eenOvereenkomst true true false, .doorklik { naam := false }] } : Reiscombinatie).viaDoorklik = false ∧
     ({ i [vlucht 1, hotel 1] with gronden := [.eenOvereenkomst true true false, .doorklik {}], diensten := [vlucht 1, { hotel 1 with los := true }] } : Reiscombinatie).viaDoorklik = false ∧
     (i [vlucht 1, hotel 1, later]).reisdiensten = [vlucht 1, hotel 1] := by decide
+
+/-- **Wat je helemaal los boekt, hoort ook niet bij een gekoppeld reisarrangement.** Een losse huurauto telt niet mee voor het begin, de duur en de reisdiensten van vlucht en hotel. Hij maakt van een losse vlucht geen arrangement, en redt ook geen arrangement waarin de
+excursie bijzaak is. -/
+theorem art7_500_e_losseDienst :
+    let vlucht : Reisdienst := { inhoud := .personenvervoer, begint := 100, eindigt := 200 }; let hotel : Reisdienst := { inhoud := .accommodatie false false, verlener := 2, contract := 2, begint := 200, eindigt := 900 }
+    let auto : Reisdienst := { inhoud := .verhuur .auto, verlener := 3, contract := 3, begint := 50, eindigt := 950, los := true }; let gids : Reisdienst := { inhoud := .toeristisch false }
+    let r (l : List Reisdienst) : Reiscombinatie := { diensten := l, koppelingen := [.gericht true true 0 (some 5)] }; let met := r [vlucht, hotel, auto]; let vast := r [vlucht, hotel, { auto with los := false }]
+    met.isGekoppeld = true ∧ met.reisdiensten = [vlucht, hotel] ∧ met.begin = some 100 ∧ met.einde = some 900 ∧ met.duur = 800 ∧ met.heeft .voertuighuur = false ∧
+    vast.isGekoppeld = true ∧ vast.heeft .voertuighuur = true ∧ vast.begin = some 50 ∧ vast.duur = 900 ∧
+    (r [vlucht, auto]).isGekoppeld = false ∧ ({ r [hotel, gids, auto] with bijkomst := ⟨false, false, false⟩ } : Reiscombinatie).isGekoppeld = false ∧
+    ({ r [hotel, gids, { auto with los := false }] with bijkomst := ⟨false, false, false⟩ } : Reiscombinatie).isGekoppeld = true := by decide
+
+/-- **Een hotel met een kleine massage en een dure helikoptervlucht via een gerichte doorverwijzing: geen pakketreis, wel een gekoppeld reisarrangement.** De massage is bijzaak naast het hotel, maar met de helikoptervlucht erbij zijn de toeristische diensten dat niet. Dat geldt bij één
+overeenkomst over hotel en massage, en ook bij twee met een totaalprijs. Is ook het geheel bijzaak, dan is er niets; is de massage zelf geen bijzaak, dan is er een pakketreis, zonder de vlucht. -/
+theorem art7_500_be_gewichtPerGroep :
+    let klein : Reisbijkomst := ⟨false, false, false⟩; let hotel : Reisdienst := { inhoud := .accommodatie false false }
+    let massage (n : Nat) : Reisdienst := { inhoud := .toeristisch false, contract := n }; let heli : Reisdienst := { inhoud := .toeristisch false, verlener := 2, contract := 7, alleenGekoppeld := true }
+    let i : Reiscombinatie := { diensten := [hotel, massage 1, heli], gronden := [.eenOvereenkomst true true false], koppelingen := [.gericht true true 0 (some 5)], bijkomstIn := [(.overeenkomst 1, klein)] }
+    let ii : Reiscombinatie := { i with diensten := [hotel, massage 2, heli], gronden := [.totaalprijs true false false], bijkomstIn := [(.pakket, klein)] }
+    (∀ r ∈ [i, ii], r.isPakketreis = false ∧ r.isGekoppeld = true ∧ r.reisdiensten = r.diensten) ∧
+    (∀ r ∈ [i, ii], ({ r with bijkomst := klein } : Reiscombinatie).isGekoppeld = false ∧ ({ r with bijkomstIn := (.arrangement, klein) :: r.bijkomstIn } : Reiscombinatie).isGekoppeld = false) ∧
+    (∀ r ∈ [i, ii], ({ r with bijkomstIn := [] } : Reiscombinatie).isPakketreis = true ∧ ({ r with bijkomstIn := [] } : Reiscombinatie).isGekoppeld = false) ∧
+    ({ i with bijkomstIn := [] } : Reiscombinatie).pakketreisovereenkomst = [1] ∧ ({ ii with bijkomstIn := [] } : Reiscombinatie).pakketreisovereenkomst = [1, 2] := by decide
 
 /-! ## Wie erbij betrokken zijn (art. 7:500 onder f tot en met j) -/
 
@@ -950,9 +1013,15 @@ structure Reisboeking where
   gebonden : Reistijdstip
   /-- Lid 3: wanneer hij is gebonden aan de overeenkomst met de ontvangende handelaar. -/
   gebondenOntvanger : Reistijdstip := gebonden
-  /-- Wanneer de pakketreisovereenkomst wordt gesloten (art. 7:503). -/
+  /-- Wanneer de overeenkomst met de organisator wordt gesloten; bij doorklikken is dat de eerste. `Reisboeking.geslotenOp` zegt wanneer de hele pakketreisovereenkomst is gesloten. -/
   gesloten : Reistijdstip := gebonden
+  /-- Lid 3: wanneer de overeenkomst met de ontvangende handelaar wordt gesloten. -/
+  geslotenOntvanger : Reistijdstip := gebondenOntvanger
   deriving DecidableEq, Repr
+
+/-- Wanneer is de pakketreisovereenkomst gesloten (art. 7:503)? Bij doorklikken bestaat zij uit alle overeenkomsten, en is dat bij de laatste (art. 7:500 onder c, lezing 20). -/
+@[artikel "7:500", artikel "7:503" 1, artikel "7:503" 2]
+def Reisboeking.geslotenOp (b : Reisboeking) : Reistijdstip := if b.gegevens.reis.viaDoorklik then max b.gesloten b.geslotenOntvanger else b.gesloten
 
 /-- "De organisator en, indien van toepassing, de doorverkoper" (art. 7:502 lid 1 en 2 en 7:503 lid 1), als de titel geldt. -/
 @[artikel "7:502" 1, artikel "7:502" 2, artikel "7:503" 1]
@@ -1102,7 +1171,7 @@ structure Reiswijzigingsbericht where
 /-- Art. 7:503 lid 1, tweede zin: deelden de organisator en, indien van toepassing, de doorverkoper (ieder, zoals in lezing 5) alle wijzigingen opvallend mee voordat de overeenkomst wordt gesloten, en is dat bewezen? `gewijzigd`: elk gegeven dat is veranderd, ook als het geen onderdeel van de overeenkomst wordt. -/
 @[artikel "7:503" 1, artikel "7:505"]
 def art7_503_lid1_meegedeeld (b : Reisboeking) (gewijzigd : List Reisinformatie) (berichten : List Reiswijzigingsbericht) : Bool :=
-  b.organisatorEnDoorverkoper.all fun v => gewijzigd.all fun i => berichten.any fun m => m.door == v && m.noemt.contains i && decide (m.op < b.gesloten) && art7_505_geldt m.wijze.opvallend m.bewijs
+  b.organisatorEnDoorverkoper.all fun v => gewijzigd.all fun i => berichten.any fun m => m.door == v && m.noemt.contains i && decide (m.op < b.geslotenOp) && art7_505_geldt m.wijze.opvallend m.bewijs
 
 /-- **Het hotel uit de folder is het hotel uit het contract.** Een ander hotel geldt alleen als partijen dat uitdrukkelijk afspreken. Voor de gegevens van de organisator, de visumplicht en de verzekering geldt dat niet. -/
 theorem art7_503_lid1_folder (oud nieuw : String) :
@@ -1123,7 +1192,7 @@ theorem art7_503_lid1_alleWijzigingen :
 /-- Noemde deze voorlichter de kostenpost zoals art. 7:502 lid 1 onder c eist, voordat de overeenkomst werd gesloten, en is dat bewezen? De ontvangende handelaar telt alleen bij doorklikken mee. -/
 @[artikel "7:503" 2, artikel "7:505"]
 def Reisvoorlichting.kostenGemeld (l : Reisvoorlichting) (b : Reisboeking) (p : Reiskostenpost) : Bool :=
-  (l.door != .ontvangendeHandelaar || b.gegevens.reis.viaDoorklik) && l.noemt p && decide (l.op < b.gesloten) && l.telt
+  (l.door != .ontvangendeHandelaar || b.gegevens.reis.viaDoorklik) && l.noemt p && decide (l.op < b.geslotenOp) && l.telt
 
 /-- Art. 7:503 lid 2: is deze kostenpost voor rekening van de reiziger? Ja, als hij is gemeld, of als de organisator hem bij doorklikken niet hoefde te melden (lezing 6). Buiten de titel zegt dit lid niets, en blijft de post staan. -/
 @[artikel "7:503" 2]
@@ -1160,6 +1229,16 @@ theorem art7_503_lid2_doorklik :
     art7_502_voldaan (post (some .organisator)) [{ eerste with zwegOver := [] }, { tweede with zwegOver := [1] }] = true ∧ art7_502_voldaan (post none) [{ eerste with zwegOver := [] }, { tweede with zwegOver := [1] }] = false ∧
     ({ alleenVan := some .ontvangendeHandelaar } : Reiskostenpost).voorReiziger { gegevens := { reis := voorbeeldExcursie }, gebonden := 100 } [] = false := by decide
 
+/-- **Bij doorklikken is de pakketreisovereenkomst pas gesloten met de laatste boeking.** Tot dan kan een kostenpost of wijziging nog worden gemeld; op dat moment zelf is te laat. Bij een gewone pakketreis telt alleen de ene overeenkomst. Wie pas meldt als de reiziger al door een aanbod is
+gebonden, maar nog vóór het sluiten, schendt art. 7:502, maar de post blijft staan (lezing 21). -/
+theorem art7_503_laatsteOvereenkomst :
+    let g (r : Reiscombinatie) : Reisgegevens := { reis := r, kostenposten := [{ bedrag := 40 }] }; let b (r : Reiscombinatie) : Reisboeking := { gegevens := g r, gebonden := 100, gebondenOntvanger := 200 }
+    let klik : Reiscombinatie := { voorbeeldReis with gronden := [.doorklik {}] }; let om : Reisboeking := { b klik with gesloten := 300 }
+    (b klik).geslotenOp = 200 ∧ (b voorbeeldExcursie).geslotenOp = 100 ∧ om.geslotenOp = 300 ∧ ({ b klik with geslotenOntvanger := 250 } : Reisboeking).geslotenOp = 250 ∧
+    art7_503_lid2_kosten (b klik) [{ op := 199 }] = 40 ∧ art7_503_lid2_kosten (b klik) [{ op := 200 }] = 0 ∧ art7_503_lid2_kosten (b voorbeeldExcursie) [{ op := 100 }] = 0 ∧
+    art7_503_lid1_meegedeeld (b klik) [.accommodatie] [{ noemt := [.accommodatie], op := 199 }] = true ∧ art7_503_lid1_meegedeeld (b klik) [.accommodatie] [{ noemt := [.accommodatie], op := 200 }] = false ∧
+    art7_503_lid2_kosten { b voorbeeldExcursie with gesloten := 110 } [{ op := 105 }] = 40 ∧ art7_502_voldaan { b voorbeeldExcursie with gesloten := 110 } [{ op := 105 }] = false := by decide
+
 /-- **Heeft iedereen aan art. 7:502 voldaan, dan betaalt de reiziger alle bijkomende kosten.** Art. 7:503 lid 2 treft alleen wie zijn plicht verzuimt, ook bij doorklikken. De reiziger is niet later gebonden dan de overeenkomst wordt gesloten. -/
 theorem art7_502_503_nageleefd (b : Reisboeking) (l : List Reisvoorlichting) (h : art7_502_voldaan b l = true) (ht : b.gebonden ≤ b.gesloten) : art7_503_lid2_kosten b l = (b.gegevens.kostenposten.map (·.bedrag)).sum := by
   have k : b.gegevens.kostenposten.filter (·.voorReiziger b l) = b.gegevens.kostenposten := by
@@ -1179,7 +1258,8 @@ theorem art7_502_503_nageleefd (b : Reisboeking) (l : List Reisvoorlichting) (h 
         simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hv
         obtain ⟨⟨hd, hw⟩, hop⟩ := hv
         have hop' : x.op < b.gebonden := hop
-        have g : x.kostenGemeld b p = true := by simp [Reisvoorlichting.kostenGemeld, hd, hn, hw, Nat.lt_of_lt_of_le hop' ht]
+        have hg : b.gesloten ≤ b.geslotenOp := by unfold Reisboeking.geslotenOp; split <;> first | exact Nat.le_max_left _ _ | exact Nat.le_refl _
+        have g : x.kostenGemeld b p = true := by simp [Reisvoorlichting.kostenGemeld, hd, hn, hw, Nat.lt_of_lt_of_le hop' (Nat.le_trans ht hg)]
         have a : l.any (·.kostenGemeld b p) = true := List.any_eq_true.2 ⟨x, hx, g⟩
         simp only [Reiskostenpost.voorReiziger, a, Bool.or_true]
   rw [art7_503_lid2_kosten, k]
@@ -1190,7 +1270,7 @@ theorem art7_503_lid2_zoalsWebwinkel (b : Reisboeking) (h : b.gegevens.reis.pakk
     ({ gegeven := if gemeld then [.prijs] else [] } : Informatieverstrekking).bijkomendeKosten .prijs k = if gemeld then k else 0 := by
   have w : ({} : Reisinfowijze).voldoet = true := rfl
   cases gemeld <;>
-    simp [art7_503_lid2_kosten, hp, Reiskostenpost.voorReiziger, h, hk, Reisvoorlichting.kostenGemeld, Reisvoorlichting.noemt, Reiskostenpost.melding, Reisvoorlichting.telt, art7_505_geldt, Reisbewijs.geldtAlsNageleefd, w, hg,
+    simp [art7_503_lid2_kosten, hp, Reiskostenpost.voorReiziger, h, hk, Reisboeking.geslotenOp, Reisvoorlichting.kostenGemeld, Reisvoorlichting.noemt, Reiskostenpost.melding, Reisvoorlichting.telt, art7_505_geldt, Reisbewijs.geldtAlsNageleefd, w, hg,
       Informatieverstrekking.bijkomendeKosten]
 
 /-! ## De overeenkomst en het afschrift (art. 7:504) -/
