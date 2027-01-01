@@ -66,6 +66,10 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.FusieVennootschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.FusieVennootschapBesluit
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Fusiebesluit
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Geschillenregeling
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Grensoverschrijdend
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.GrensoverschrijdendNotaris
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.GrensoverschrijdendeFusie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.GrensoverschrijdendeMedezeggenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Groep
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Herstructurering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.HerstructureringBesluit
@@ -86,6 +90,11 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.OpenbaarBod
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Openbaarmaking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtspersonen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtsvormen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Splitsing
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.SplitsingGevolgen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.SplitsingVennootschap
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.SplitsingVennootschapBesluit
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Splitsingsbesluit
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Stichting
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Structuurregime
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.VerbodenRechtspersoon
@@ -332,6 +341,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.OpheffingEnBeslag
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.RenovatieEnOpzegging
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.RepresentatieveVorderingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.SchenkingEnErfrecht
+import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.SplitsingEnOvergang
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.StatutenwijzigingBijOmzetting
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Stichtingsontheffing
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Verenigingsontheffing
