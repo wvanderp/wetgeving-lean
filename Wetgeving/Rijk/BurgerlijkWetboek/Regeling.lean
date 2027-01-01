@@ -235,6 +235,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Franchise
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Garantie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Geldlening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Goederenkrediet
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Handelsvertegenwoordiging
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurAfwijken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurBedrijfsruimte
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEindeWoonruimte
@@ -290,6 +291,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Servicekosten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Sommenverzekering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Transitievergoeding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.TransitievergoedingCompensatie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Uitzendovereenkomst
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Vaststelling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Verhuurobject
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Verzekering
