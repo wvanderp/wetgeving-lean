@@ -14,7 +14,8 @@ Bron: BWBR0005290, toestand 9 december 2026.
    toch zelf herstellen op kosten van de organisator.
 2. *Geen termijn nodig (7:510 lid 5 en 8).* De tweede zin van lid 5 (weigering of spoed) geldt ook voor het beëindigen van lid 8, dat over dezelfde termijn gaat. Andere lezing: voor lid 8 is altijd een termijn nodig. Lid 8 kent de
    uitzonderingen van lid 3 niet: ook als herstel onmogelijk is, kan de reiziger beëindigen.
-3. *Repatriëring (7:510 lid 8).* "in de hier bedoelde gevallen": na het beëindigen, en als er geen alternatief is of de reiziger het terecht afwijst.
+3. *Repatriëring (7:510 lid 8).* "in de hier bedoelde gevallen": na het beëindigen, en als er geen alternatief is of de reiziger het terecht afwijst. Kon de organisator wel iets aanbieden maar liet hij dat na, dan is dit niet "geen alternatieve arrangementen kunnen
+   worden aangeboden": de reiziger moet dan eerst beëindigen (lid 8, eerste zin) om te worden teruggebracht. Art. 7:511 geldt ook dan voor de non-conformiteit zelf. Andere lezing: nalaten staat gelijk met niet kunnen.
 4. *Langere termijn (7:510 lid 10).* Geeft het passagiersrecht van de Unie meer dan drie nachten, dan geldt dat aantal in plaats van drie.
 5. *Vooraf gemeld (7:510 lid 11).* De 48 uur vooraf geldt voor elke genoemde groep, ook voor de begeleider. Of iemand minderjarig is, bekijken wij op de dag waarop de reis begint, zoals bij art. 7:504.
 6. *Voorzien of voorkomen (7:511 lid 2 onder b).* De non-conformiteit kon niet worden voorzien en ook niet worden voorkomen. Andere lezing: een van beide is genoeg.
@@ -23,7 +24,10 @@ Bron: BWBR0005290, toestand 9 december 2026.
 9. *Begin van de twee jaar (7:511 lid 7).* De tekst zegt niet wanneer de verjaring begint. Wij nemen het begin en de uiterste twintig jaar van art. 3:310 lid 1. Andere lezing: vanaf het einde van de reis.
 10. *Buiten de Europese Economische Ruimte gevestigd (7:512 lid 3).* Zonder vestiging daarbinnen. De doorverkoper moet bewijzen dat de organisator aan alle genoemde artikelen voldoet. Andere lezing: per artikel.
 11. *Overneming of terugbetaling (7:513a lid 1).* De organisator kiest. De repatriëring van lid 3 volgt uit "de in lid 1 bedoelde maatregelen" en geldt dus als de reis personenvervoer omvat. Andere lezing: altijd.
-12. *Gekoppeld reisarrangement zonder de voorschriften (7:513b lid 4).* De handelaar die faciliteert, krijgt dan de plichten van de organisator uit 7:506 en 7:509 tot en met 7:513, ook voor diensten van anderen. Een verzuim van lid 5 heeft dat gevolg niet.
+12. *Evenredig deel (7:513a lid 1 en 7:513b lid 1).* 7:513b gaat over "de reissom die hij ontvangt van de reiziger", dus over een evenredig deel van het ontvangen bedrag. Bij 7:513a nemen wij hetzelfde: lid 2 onder b laat de maatregelen de
+    betaalde bedragen dekken. Van 500 euro aanbetaling op een reis van 1000 euro komt na vier van de tien dagen dus 300 euro terug. Andere lezingen: het betaalde min de prijs van het genoten deel (100 euro), of een deel van de hele reissom,
+    ook als die nog niet is betaald (600 euro).
+13. *Gekoppeld reisarrangement zonder de voorschriften (7:513b lid 4).* De handelaar die faciliteert, krijgt dan de plichten van de organisator uit 7:506 en 7:509 tot en met 7:513, ook voor diensten van anderen. Een verzuim van lid 5 heeft dat gevolg niet.
 
 **Reikwijdte.** `Reiscombinatie.artikelGeldt` zegt welk artikel voor welke reis geldt. Een regel zonder reis als invoer gaat ervan uit dat zijn artikel geldt.
 
@@ -32,30 +36,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 
 namespace Wetgeving.BurgerlijkWetboek
 
-/-! ## Welke artikelen gelden (art. 7:501 en 7:513b lid 4) -/
-
-/-- De artikelen van titel 7A. -/
-@[artikel "7:512" 3, artikel "7:513b" 4, artikel "7:513d" 1]
-inductive Reisartikel where
-  | a500 | a501 | a502 | a503 | a504 | a505 | a506 | a507 | a508 | a509 | a510 | a511 | a512 | a513 | a513a | a513b | a513c | a513d
-  deriving DecidableEq, Repr
-
-/-- Alle artikelen van de titel. -/
-@[artikel "7:513d" 1]
-def Reisartikel.alle : List Reisartikel := [.a500, .a501, .a502, .a503, .a504, .a505, .a506, .a507, .a508, .a509, .a510, .a511, .a512, .a513, .a513a, .a513b, .a513c, .a513d]
-
-/-- Art. 7:513b lid 4: "de artikelen 506 en 509 tot en met 513". -/
-@[artikel "7:513b" 4]
-def art7_513b_lid4_artikelen : List Reisartikel := [.a506, .a509, .a510, .a511, .a512, .a513]
-
-/-- Welke artikelen van titel 7A gelden voor deze reis? Voor een pakketreis alles behalve art. 7:513b. Voor een gekoppeld reisarrangement de begrippen, 7:513b, 7:513c en 7:513d, en de artikelen van lid 4 als de handelaar de voorschriften van lid 1 tot en met 3 niet naleefde
-(`nageleefd`; lezing 12). -/
-@[artikel "7:501" 1, artikel "7:513b" 4]
-def Reiscombinatie.artikelGeldt (r : Reiscombinatie) (nageleefd : Bool) (a : Reisartikel) : Bool :=
-  r.titelGeldt && if r.isPakketreis then a != .a513b else [Reisartikel.a500, .a501, .a513b, .a513c, .a513d].contains a || (!nageleefd && art7_513b_lid4_artikelen.contains a)
-
-/-- Een vlucht en een hotel die gericht aan elkaar zijn gekoppeld. -/
-def voorbeeldKoppeling : Reiscombinatie := { voorbeeldReis with koppelingen := [.gericht true true 0 (some 5)] }
+/-! ## Gebreken (art. 7:511 en 7:513b lid 4) -/
 
 /-- Schoot de uitvoering van dienst `d` tekort, en geldt art. 7:511 daarvoor? Bij een pakketreis onder de titel is dit de non-conformiteit van art. 7:500 onder m; bij een gekoppeld reisarrangement werkt het zo op grond van art. 7:513b lid 4. -/
 @[artikel "7:511" 1, artikel "7:511" 2, artikel "7:513b" 4]
@@ -69,9 +50,9 @@ theorem art7_511_gebrek (r : Reiscombinatie) (b : Bool) (d : Reisdienst) (u : Re
 
 /-! ## Verantwoordelijk, melden en herstellen (art. 7:510 lid 1 tot en met 5) -/
 
-/-- Art. 7:510 lid 1: is de organisator verantwoordelijk voor de uitvoering van deze dienst? Voor elke reisdienst van de pakketreis; wie haar verricht, maakt niet uit. -/
-@[artikel "7:510" 1]
-def art7_510_lid1_verantwoordelijk (r : Reiscombinatie) (d : Reisdienst) : Bool := r.pakketOnderTitel && r.reisdiensten.contains d
+/-- Art. 7:510 lid 1: is de organisator verantwoordelijk voor de uitvoering van deze dienst? Voor elke reisdienst van de pakketreis; wie haar verricht, maakt niet uit. Bij een gekoppeld reisarrangement is de handelaar die het faciliteert dat als hij de voorschriften niet naleefde (art. 7:513b lid 4). -/
+@[artikel "7:510" 1, artikel "7:513b" 4]
+def art7_510_lid1_verantwoordelijk (r : Reiscombinatie) (d : Reisdienst) (nageleefd : Bool := true) : Bool := r.artikelGeldt nageleefd .a510 && r.reisdiensten.contains d
 
 /-- **De organisator staat in voor het hotel, ook als een ander het runt en hem niets is te verwijten.** Naar art. 6:75 zou een tekortkoming zonder schuld en zonder andere grond niet voor zijn rekening komen. Voor een dienst die geen reisdienst van dit pakket is, staat hij niet in. -/
 theorem art7_510_lid1_ookAnderen :
@@ -79,6 +60,9 @@ theorem art7_510_lid1_ookAnderen :
     art7_510_lid1_verantwoordelijk (r 1) (hotel 1) = true ∧ art7_510_lid1_verantwoordelijk (r 2) (hotel 2) = true ∧ ({} : Oorzaak).toerekenbaar = false ∧
     art7_510_lid1_verantwoordelijk (r 1) (hotel 2) = false ∧ art7_510_lid1_verantwoordelijk (r 1) { inhoud := .overig } = false ∧ art7_510_lid1_verantwoordelijk { r 1 with gronden := [] } (hotel 1) = false ∧
     art7_510_lid1_verantwoordelijk { r 1 with overnachting := false } (hotel 1) = false := by decide
+
+/-- **Wie boekingen koppelt en de reiziger niet waarschuwt, staat in voor alle diensten uit het arrangement.** Volgde hij de voorschriften wel, dan niet. -/
+theorem art7_513b_lid4_verantwoordelijk : ∀ d ∈ voorbeeldKoppeling.diensten, art7_510_lid1_verantwoordelijk voorbeeldKoppeling d false = true ∧ art7_510_lid1_verantwoordelijk voorbeeldKoppeling d true = false ∧ art7_510_lid1_verantwoordelijk voorbeeldReis d false = false := by decide
 
 /-- Art. 7:510 lid 2: meldde de reiziger de non-conformiteit die hij tijdens de uitvoering constateerde? `onverwijld`: rekening houdend met de omstandigheden van het geval (oordeel). Wat er gebeurt als hij niet meldt, zegt dit lid niet. -/
 @[artikel "7:510" 2]
@@ -210,9 +194,9 @@ theorem art7_510_lid6en7_alternatief :
 @[artikel "7:510" 8]
 def Reisherstel.magBeeindigen (h : Reisherstel) (aanzienlijk : Bool) (op : Reistijdstip) : Bool := aanzienlijk && h.uitgebleven op
 
-/-- Art. 7:510 lid 8, derde zin: moet de organisator de reiziger ook terugbrengen (lezing 3)? -/
-@[artikel "7:510" 8]
-def art7_510_lid8_moetTerugbrengen (r : Reiscombinatie) (beeindigd : Bool) (s : Alternatiefstand) : Bool := r.heeft .vervoer && (beeindigd || s.rechtZonderEinde)
+/-- Art. 7:510 lid 8, derde zin: moet de organisator de reiziger ook terugbrengen (lezing 3)? Alleen als art. 7:510 voor deze reis geldt. -/
+@[artikel "7:510" 8, artikel "7:513b" 4]
+def art7_510_lid8_moetTerugbrengen (r : Reiscombinatie) (beeindigd : Bool) (s : Alternatiefstand) (nageleefd : Bool := true) : Bool := r.artikelGeldt nageleefd .a510 && r.heeft .vervoer && (beeindigd || s.rechtZonderEinde)
 
 /-- Hoe de reiziger is teruggebracht (art. 7:510 lid 8, derde zin). -/
 @[artikel "7:510" 8]
@@ -230,11 +214,21 @@ def Terugbrenging.voldoet (t : Terugbrenging) : Bool := t.plaats.repatriering &&
 /-- **Blijft een ernstig gebrek bestaan, dan mag de reiziger naar huis, op kosten van de organisator.** Dat kan ook als herstel onmogelijk is, maar niet voor een kleinigheid of voordat de termijn om is. Te laat herstellen neemt het recht niet weg. Zat er geen vervoer in de reis,
 dan regelt de reiziger dat zelf. -/
 theorem art7_510_lid8_naarHuis :
-    let h : Reisherstel := { termijnTot := some 100 }; let vlucht := voorbeeldReis
+    let h : Reisherstel := { termijnTot := some 100 }; let vlucht : Reiscombinatie := { voorbeeldReis with gronden := [.term true true] }
     h.magBeeindigen true 101 = true ∧ h.magBeeindigen true 100 = false ∧ h.magBeeindigen false 101 = false ∧ ({ h with onmogelijk := true } : Reisherstel).magBeeindigen true 101 = true ∧ ({ h with hersteldOp := some 100 } : Reisherstel).magBeeindigen true 101 = false ∧
     ({ h with hersteldOp := some 101 } : Reisherstel).magBeeindigen true 102 = true ∧ ({ geweigerd := true } : Reisherstel).magBeeindigen true 1 = true ∧
     art7_510_lid8_moetTerugbrengen vlucht true .nietNodig = true ∧ art7_510_lid8_moetTerugbrengen vlucht false .geenMogelijk = true ∧ art7_510_lid8_moetTerugbrengen vlucht false .nietNodig = false ∧ art7_510_lid8_moetTerugbrengen voorbeeldExcursie true .geenMogelijk = false ∧
     ({} : Terugbrenging).voldoet = true ∧ (∀ t ∈ [({ plaats := .andere false } : Terugbrenging), { onverwijld := false }, { gelijkwaardigVervoer := false }, { meerkosten := 1 }], t.voldoet = false) := by decide
+
+/-- **Wie vlucht en hotel helemaal los boekte, kan niemand vragen hem thuis te brengen.** Bij een gekoppeld reisarrangement kan dat alleen als de handelaar de voorschriften niet naleefde. Hoort de vlucht niet bij het pakket, dan hoeft de organisator hem ook niet terug te brengen. -/
+theorem art7_510_lid8_reikwijdte (b : Bool) :
+    art7_510_lid8_moetTerugbrengen voorbeeldReis true .geenMogelijk b = false ∧ art7_510_lid8_moetTerugbrengen voorbeeldKoppeling true .nietNodig false = true ∧ art7_510_lid8_moetTerugbrengen voorbeeldKoppeling true .nietNodig true = false ∧
+    art7_510_lid8_moetTerugbrengen { voorbeeldExcursie with diensten := voorbeeldExcursie.diensten ++ [{ inhoud := .personenvervoer, contract := 7, los := true }] } true .geenMogelijk b = false := by cases b <;> decide
+
+/-- **Voor een los geboekte excursie staat de organisator niet in.** Zij hoort niet bij de pakketreis, dus art. 7:510 en 7:511 gaan er niet over. Het hotel uit het pakket blijft er wel onder vallen. -/
+theorem art7_510_511_losseExcursie :
+    let gids : Reisdienst := { inhoud := .toeristisch false, contract := 7, los := true }; let r : Reiscombinatie := { voorbeeldExcursie with diensten := voorbeeldExcursie.diensten ++ [gids] }
+    art7_510_lid1_verantwoordelijk r gids = false ∧ r.gebrek true gids .niet = false ∧ art7_510_lid1_verantwoordelijk r { inhoud := .accommodatie false false } = true ∧ r.gebrek true { inhoud := .accommodatie false false } .niet = true := by decide
 
 /-! ## Gestrand (art. 7:510 lid 9 tot en met 11) -/
 
@@ -446,16 +440,23 @@ inductive Passagiersregeling where
 @[artikel "7:511" 8, artikel "7:511" 9]
 def Passagiersregeling.telt (p : Passagiersregeling) : Bool := p != .overig
 
-/-- Art. 7:511 lid 8 en 9: wat kan de reiziger nog vorderen op grond van de titel, na wat hij uit de andere regelingen kreeg? Het omgekeerde gaat net zo: "met elkaar verrekend". -/
+/-- Art. 7:511 lid 8 en 9: wat kan de reiziger nog vorderen op grond van de titel, na wat hij uit de andere regelingen kreeg? -/
 @[artikel "7:511" 8, artikel "7:511" 9]
 def art7_511_lid9_nog (aanspraak : Nat) (gekregen : List (Passagiersregeling × Nat)) : Nat := aanspraak - ((gekregen.filter (·.1.telt)).map (·.2)).sum
 
-/-- **De reiziger mag kiezen waar hij begint, maar krijgt niet dubbel.** Met de compensatie van de luchtvaartmaatschappij en die van de organisator samen heeft hij steeds het hoogste van de twee, in welke volgorde hij ook vordert. -/
-theorem art7_511_lid9_nietDubbel (titel lucht : Nat) :
-    lucht + art7_511_lid9_nog titel [(.luchtvaart, lucht)] = max titel lucht ∧ titel + (lucht - titel) = max titel lucht ∧
+/-- Art. 7:511 lid 9, andersom: wat kan de reiziger nog vorderen op grond van een andere regeling, na wat hij uit hoofde van de titel kreeg? "met elkaar verrekend" werkt naar beide kanten. Over iets dat geen verordening of verdrag van lid 8 is, zegt dit lid niets. -/
+@[artikel "7:511" 8, artikel "7:511" 9]
+def Passagiersregeling.nog (p : Passagiersregeling) (aanspraak uitTitel : Nat) : Nat := if p.telt then aanspraak - uitTitel else aanspraak
+
+/-- **De reiziger mag kiezen waar hij begint, maar krijgt niet dubbel.** Bij elke verordening en elk verdrag van lid 8 heeft hij samen steeds het hoogste van de twee, of hij nu eerst de vervoerder of eerst de organisator aanspreekt. Een uitkering van zijn eigen verzekering telt hier niet mee. -/
+theorem art7_511_lid9_nietDubbel (titel ander : Nat) :
+    (∀ p : Passagiersregeling, p.telt = true → ander + art7_511_lid9_nog titel [(p, ander)] = max titel ander ∧ titel + p.nog ander titel = max titel ander) ∧
+    art7_511_lid9_nog titel [(.overig, ander)] = titel ∧ Passagiersregeling.overig.nog ander titel = ander ∧
     art7_511_lid9_nog 1000 [(.luchtvaart, 250), (.trein, 1), (.ongevalOpZee, 2), (.schip, 3), (.bus, 4), (.verdrag, 5), (.overig, 600)] = 735 := by
-  have h : art7_511_lid9_nog titel [(.luchtvaart, lucht)] = titel - lucht := by simp [art7_511_lid9_nog, Passagiersregeling.telt]
-  exact ⟨by omega, by omega, by decide⟩
+  refine ⟨fun p h => ?_, by simp [art7_511_lid9_nog, Passagiersregeling.telt], rfl, by decide⟩
+  have a : art7_511_lid9_nog titel [(p, ander)] = titel - ander := by simp [art7_511_lid9_nog, h]
+  have b : p.nog ander titel = ander - titel := by simp [Passagiersregeling.nog, h]
+  rw [a, b]; omega
 
 /-! ## De doorverkoper (art. 7:512) -/
 
@@ -480,11 +481,13 @@ theorem art7_512_lid1en2_reisbureau :
 @[artikel "7:512" 3]
 def art7_512_lid3_artikelen : List Reisartikel := [.a510, .a511, .a512, .a513, .a513a]
 
-/-- Waar een vestiging ligt (art. 7:512 lid 3). -/
-@[artikel "7:512" 3]
+/-- Waar een vestiging ligt (art. 7:512 lid 3, 7:513a lid 6 en 7:513b lid 2). -/
+@[artikel "7:512" 3, artikel "7:513a" 6, artikel "7:513b" 2]
 inductive Vestigingsgebied where
-  /-- Een "Europese lidstaat". -/
-  | lidstaat
+  /-- Nederland, ook een "Europese lidstaat". -/
+  | nederland
+  /-- Een andere "Europese lidstaat". -/
+  | andereLidstaat
   /-- De rest van de Europese Economische Ruimte. -/
   | overigeEER
   | daarbuiten
@@ -494,18 +497,31 @@ inductive Vestigingsgebied where
 @[artikel "7:512" 3, artikel "7:500"]
 def buitenEER (v : List (Vestigingsgebied × Reisvestiging)) : Bool := !v.any fun p => p.1 != .daarbuiten && p.2.telt
 
+/-- Is iemand met deze vestigingen in Nederland gevestigd (art. 7:500 onder j en 7:513a lid 6)? -/
+@[artikel "7:500", artikel "7:513a" 6]
+def inNederlandGevestigd (v : List (Vestigingsgebied × Reisvestiging)) : Bool := v.any fun p => p.1 == .nederland && p.2.telt
+
+/-- Is hij in een Europese lidstaat gevestigd (art. 7:500 onder j, 7:512 lid 3 en 7:513b lid 2)? -/
+@[artikel "7:500", artikel "7:512" 3, artikel "7:513b" 2]
+def inLidstaatGevestigd (v : List (Vestigingsgebied × Reisvestiging)) : Bool := v.any fun p => (p.1 == .nederland || p.1 == .andereLidstaat) && p.2.telt
+
+/-- **Wie in Nederland is gevestigd, is in een lidstaat gevestigd, en wie dat is, zit in de Europese Economische Ruimte.** -/
+theorem vestiging_nederland (v : List (Vestigingsgebied × Reisvestiging)) : (inNederlandGevestigd v = true → inLidstaatGevestigd v = true) ∧ (inLidstaatGevestigd v = true → buitenEER v = false) := by
+  simp only [inNederlandGevestigd, inLidstaatGevestigd, buitenEER, List.any_eq_true, Bool.not_eq_false']
+  refine ⟨fun ⟨p, hp, h⟩ => ⟨p, hp, ?_⟩, fun ⟨p, hp, h⟩ => ⟨p, hp, ?_⟩⟩ <;> revert h <;> cases p.1 <;> cases p.2.telt <;> decide
+
 /-- Art. 7:512 lid 3: rust deze plicht van de organisator ook op de doorverkoper? Tenzij hij bewijst dat de organisator aan de artikelen voldoet. -/
 @[artikel "7:512" 3]
 def art7_512_lid3_opDoorverkoper (organisator doorverkoper : List (Vestigingsgebied × Reisvestiging)) (bewezen : List Reisartikel) (a : Reisartikel) : Bool :=
-  buitenEER organisator && doorverkoper.any (fun p => p.1 == .lidstaat && p.2.telt) && art7_512_lid3_artikelen.contains a && !art7_512_lid3_artikelen.all bewezen.contains
+  buitenEER organisator && inLidstaatGevestigd doorverkoper && art7_512_lid3_artikelen.contains a && !art7_512_lid3_artikelen.all bewezen.contains
 
 /-- **Verkoopt een Nederlands reisbureau een reis van een organisator in Dubai, dan staat het zelf voor de uitvoering en de garantie in.** Een postbus van de organisator in de EER verandert dat niet. De regels over overdracht, prijs en beëindiging (7:506 tot en met 7:509) gaan niet mee
 over. Een doorverkoper in de EER maar buiten een lidstaat heeft deze plichten niet. -/
 theorem art7_512_lid3_vanBuiten :
-    let nl : List (Vestigingsgebied × Reisvestiging) := [(.lidstaat, {})]; let ver : List (Vestigingsgebied × Reisvestiging) := [(.daarbuiten, {})]
+    let nl : List (Vestigingsgebied × Reisvestiging) := [(.nederland, {})]; let ver : List (Vestigingsgebied × Reisvestiging) := [(.daarbuiten, {})]
     Reisartikel.alle.filter (art7_512_lid3_opDoorverkoper ver nl []) = [.a510, .a511, .a512, .a513, .a513a] ∧ art7_512_lid3_opDoorverkoper nl nl [] .a510 = false ∧ art7_512_lid3_opDoorverkoper [(.overigeEER, {})] nl [] .a510 = false ∧
-    art7_512_lid3_opDoorverkoper ((.lidstaat, { onbepaaldeTijd := false }) :: ver) nl [] .a510 = true ∧ art7_512_lid3_opDoorverkoper ((.lidstaat, {}) :: ver) nl [] .a510 = false ∧
-    art7_512_lid3_opDoorverkoper ver [(.overigeEER, {})] [] .a510 = false ∧ art7_512_lid3_opDoorverkoper ver [(.lidstaat, { dienstenVandaaruit := false })] [] .a510 = false ∧ art7_512_lid3_opDoorverkoper ver ver [] .a510 = false ∧
+    art7_512_lid3_opDoorverkoper ((.andereLidstaat, { onbepaaldeTijd := false }) :: ver) nl [] .a510 = true ∧ art7_512_lid3_opDoorverkoper ((.andereLidstaat, {}) :: ver) nl [] .a510 = false ∧
+    art7_512_lid3_opDoorverkoper ver [(.overigeEER, {})] [] .a510 = false ∧ art7_512_lid3_opDoorverkoper ver [(.nederland, { dienstenVandaaruit := false })] [] .a510 = false ∧ art7_512_lid3_opDoorverkoper ver [(.andereLidstaat, {})] [] .a510 = true ∧ art7_512_lid3_opDoorverkoper ver ver [] .a510 = false ∧
     art7_512_lid3_opDoorverkoper ver nl art7_512_lid3_artikelen .a510 = false ∧ art7_512_lid3_opDoorverkoper ver nl [.a510] .a510 = true ∧ art7_512_lid3_opDoorverkoper ver (nl ++ ver) [] .a510 = true := by decide
 
 /-! ## Hulp en bijstand (art. 7:513) -/
@@ -547,14 +563,15 @@ def Reisnood.geholpen (n : Reisnood) : Bool := !n.inNood || (n.onverwijld && n.n
 @[artikel "7:513" 2]
 def Reisnood.vergoeding (n : Reisnood) (gevraagd redelijk werkelijk : Nat) : Nat := if n.doorReiziger then min gevraagd (min redelijk werkelijk) else 0
 
-/-- **Ook wie door eigen schuld in de problemen komt, moet worden geholpen; alleen kan dat geld kosten.** Wie door overmacht niet naar huis kan, is altijd in nood, en betaalt niets. -/
+/-- **Ook wie door eigen schuld in de problemen komt, moet worden geholpen; alleen kan dat geld kosten.** Wie door overmacht niet naar huis kan, is altijd in nood. Ook hij betaalt niets, tenzij de moeilijkheden door zijn eigen opzet of nalatigheid komen. -/
 theorem art7_513_hulp (g r w : Nat) :
     let n : Reisnood := { nodig := [.medischeDiensten, .communicatie], gegeven := [.communicatie, .medischeDiensten, .consulair] }
     n.geholpen = true ∧ ({ n with gegeven := [.communicatie] } : Reisnood).geholpen = false ∧ ({ n with onverwijld := false } : Reisnood).geholpen = false ∧ ({ n with doorReiziger := true, gegeven := [] } : Reisnood).geholpen = false ∧
     ({ n with moeilijkheden := false, gegeven := [] } : Reisnood).geholpen = true ∧ ({ n with moeilijkheden := false, gestrandDoor := some {}, gegeven := [] } : Reisnood).geholpen = false ∧
     ({ n with moeilijkheden := false, gestrandDoor := some { nietTeVermijden := false } } : Reisnood).inNood = false ∧ n.vergoeding g r w = 0 ∧ ({ n with doorReiziger := true } : Reisnood).vergoeding g r w ≤ w ∧
-    ({ n with doorReiziger := true } : Reisnood).vergoeding 50 40 60 = 40 ∧ ({ n with doorReiziger := true } : Reisnood).vergoeding 50 60 45 = 45 ∧ ({ n with doorReiziger := true } : Reisnood).vergoeding 30 60 45 = 30 := by
-  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, rfl, ?_, by decide, by decide, by decide⟩
+    ({ n with doorReiziger := true } : Reisnood).vergoeding 50 40 60 = 40 ∧ ({ n with doorReiziger := true } : Reisnood).vergoeding 50 60 45 = 45 ∧ ({ n with doorReiziger := true } : Reisnood).vergoeding 30 60 45 = 30 ∧
+    ({ n with moeilijkheden := false, gestrandDoor := some {} } : Reisnood).vergoeding g r w = 0 ∧ ({ n with moeilijkheden := false, gestrandDoor := some {}, doorReiziger := true } : Reisnood).vergoeding 50 60 45 = 45 := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, rfl, ?_, by decide, by decide, by decide, rfl, by decide⟩
   simp only [Reisnood.vergoeding]; exact Nat.le_trans (Nat.min_le_right _ _) (Nat.min_le_right _ _)
 
 /-- **Wat er volgens art. 7:504 in het contract staat, is ook wat de titel regelt.** In elk contract staat dat de organisator voor de uitvoering instaat (7:510 lid 1), bijstand biedt (7:513) en dat de reiziger gebreken meldt (7:510 lid 2). De organisator is dan verantwoordelijk voor elke
@@ -562,7 +579,7 @@ reisdienst van het pakket, en hulp die nodig is maar uitblijft, is een tekortkom
 theorem art7_504_510_513_vermeld (c : Reiscontractfeiten) (d : Reisdienst) (hr : c.gegevens.reis.pakketOnderTitel = true) (hd : c.gegevens.reis.reisdiensten.contains d = true) (h : Reishulp) :
     c.nodig .aansprakelijkheid = true ∧ c.nodig .bijstand = true ∧ c.nodig .meldplicht = true ∧ art7_510_lid1_verantwoordelijk c.gegevens.reis d = true ∧ ({ nodig := [h] } : Reisnood).geholpen = false ∧ art7_510_lid2_gemeld (some 5) none true = false := by
   refine ⟨rfl, rfl, rfl, ?_, by cases h <;> decide, by decide⟩
-  simp only [art7_510_lid1_verantwoordelijk, hr, hd]; rfl
+  simp only [art7_510_lid1_verantwoordelijk, artikelGeldt_pakket _ true .a510 hr, hd]; rfl
 
 /-! ## Financieel onvermogen van de organisator (art. 7:513a) -/
 
@@ -594,20 +611,25 @@ def Insolventiemaatregelen.dekt (m : Insolventiemaatregelen) : Bool := [Insolven
 @[artikel "7:513a" 1, artikel "7:513a" 2]
 def Insolventiemaatregelen.voldoet (m : Insolventiemaatregelen) (r : Reiscombinatie) : Bool := (m.overneming || m.terugbetaling) && (!r.heeft .vervoer || m.repatriering) && m.dekt
 
-/-- Art. 7:513a lid 1 en 7:513b lid 1: wat komt er terug als `genoten` van de `delen` al zijn genoten? Het betaalde, min de prijs van het genoten deel, naar evenredigheid zoals bij gedeeltelijke ontbinding (art. 6:270 en 6:271). -/
+/-- Art. 7:513a lid 1 en 7:513b lid 1: wat komt er terug als `genoten` van de `delen` al zijn genoten? Een evenredig deel van wat de organisator of de handelaar ontving (lezing 12), berekend als bij gedeeltelijke ontbinding (art. 6:270 en 6:271) van een ruil met dat bedrag als prijs. -/
 @[artikel "7:513a" 1, artikel "7:513b" 1, artikel "6:270"]
-def insolventieTerug (prijs betaald delen genoten : Nat) : Nat := (({ prijs := prijs, betaald := betaald, delen := delen, geleverd := genoten } : Ruil).ongedaan (delen - genoten)).1
+def insolventieTerug (ontvangen delen genoten : Nat) : Nat := (({ prijs := ontvangen, betaald := ontvangen, delen := delen, geleverd := genoten } : Ruil).ongedaan (delen - genoten)).1
 
-/-- **De organisator moet geregeld hebben dat iemand de reis overneemt of het geld teruggeeft, en dat de reiziger thuiskomt.** Bij een reis zonder vervoer hoeft dat laatste niet. Elk van de drie posten moet zijn gedekt. Na vier van de tien dagen komt zes tiende van de prijs terug. -/
+/-- **De organisator moet geregeld hebben dat iemand de reis overneemt of het geld teruggeeft, en dat de reiziger thuiskomt.** Bij een reis zonder vervoer hoeft dat laatste niet. Elk van de drie posten moet zijn gedekt. -/
 theorem art7_513a_lid1en2_maatregelen :
     let m : Insolventiemaatregelen := { nodig := fun _ => 10, gedekt := fun _ => 10 }
     m.voldoet voorbeeldReis = true ∧ ({ m with overneming := true, terugbetaling := false } : Insolventiemaatregelen).voldoet voorbeeldReis = true ∧ ({ m with terugbetaling := false } : Insolventiemaatregelen).voldoet voorbeeldReis = false ∧
     ({ m with repatriering := false } : Insolventiemaatregelen).voldoet voorbeeldReis = false ∧ ({ m with repatriering := false } : Insolventiemaatregelen).voldoet voorbeeldExcursie = true ∧
-    (∀ p ∈ [Insolventiepost.voorzienbaar, .betaald, .repatriering], ({ m with gedekt := fun q => if q = p then 9 else 10 } : Insolventiemaatregelen).voldoet voorbeeldReis = false) ∧
-    insolventieTerug 100000 100000 10 4 = 60000 ∧ insolventieTerug 100000 100000 10 0 = 100000 ∧ insolventieTerug 100000 50000 10 4 = 10000 ∧ insolventieTerug 100000 20000 10 4 = 0 := by decide
+    (∀ p ∈ [Insolventiepost.voorzienbaar, .betaald, .repatriering], ({ m with gedekt := fun q => if q = p then 9 else 10 } : Insolventiemaatregelen).voldoet voorbeeldReis = false) := by decide
 
-/-- Een reiziger van wie de organisator failliet gaat (art. 7:513a lid 3 en 4). Landen zijn nummers. -/
-@[artikel "7:513a" 3, artikel "7:513a" 4, artikel "7:513b" 1]
+/-- **Van een aanbetaling komt hetzelfde deel terug als van de hele reissom.** Na vier van de tien dagen is dat zes tiende van het ontvangen bedrag: 300 euro van 500 euro, en niet het bedrag dat overblijft na aftrek van de volle prijs van vier dagen. Zonder genoten dagen komt
+alles terug, na de hele reis niets. -/
+theorem art7_513a_513b_evenredig (ontvangen : Nat) : insolventieTerug 50000 10 4 = 30000 ∧ insolventieTerug 100000 10 4 = 60000 ∧ insolventieTerug 20000 10 4 = 12000 ∧ insolventieTerug ontvangen 10 0 = ontvangen ∧ insolventieTerug 50000 10 10 = 0 := by
+  refine ⟨by decide, by decide, by decide, ?_, by decide⟩
+  simp [insolventieTerug, Ruil.ongedaan, Ruil.prijsNa]
+
+/-- Een reiziger van wie de organisator failliet gaat (art. 7:513a lid 1, 3 en 4). Landen zijn nummers. -/
+@[artikel "7:513a" 1, artikel "7:513a" 3, artikel "7:513a" 4, artikel "7:513b" 1]
 structure Insolventiegeval where
   /-- De pakketreis omvat personenvervoer; bij een gekoppeld reisarrangement: de handelaar is voor het vervoer verantwoordelijk (art. 7:513b lid 1). -/
   vervoer : Bool := true
@@ -617,6 +639,13 @@ structure Insolventiegeval where
   raaktUitvoering : Bool := true
   /-- Er is accommodatie nodig in afwachting van de repatriëring. -/
   kamerNodig : Bool := false
+  /-- Lid 1: een ander neemt de verplichtingen over. Bij een gekoppeld reisarrangement kan dat niet in plaats van terugbetaling. -/
+  overgenomen : Bool := false
+  /-- Wat door of namens de reiziger is betaald. -/
+  betaald : Nat := 0
+  /-- Hoeveel delen, zoals dagen, de reisdiensten tellen, en hoeveel er zijn genoten. -/
+  delen : Nat := 1
+  genoten : Nat := 0
   woonland : Nat := 0
   vertrekland : Nat := 0
   /-- Waar de pakketreis is afgenomen. -/
@@ -633,11 +662,19 @@ def Insolventiegeval.repatriering (g : Insolventiegeval) : Bool := g.vervoer && 
 @[artikel "7:513a" 3]
 def Insolventiegeval.kamer (g : Insolventiegeval) : Bool := g.repatriering && g.kamerNodig
 
-/-- **Gaat de organisator failliet terwijl je op je bestemming bent, dan kom je gratis thuis, waar je ook woont of boekte.** Ook het hotel tot de terugvlucht wordt betaald als dat nodig is. -/
-theorem art7_513a_lid3en4_bescherming (g : Insolventiegeval) (a b c d : Nat) :
-    ({ g with woonland := a, vertrekland := b, afnameland := c, instantieland := d } : Insolventiegeval).repatriering = g.repatriering ∧ ({ g with woonland := a, vertrekland := b, afnameland := c, instantieland := d } : Insolventiegeval).kamer = g.kamer ∧
+/-- Art. 7:513a lid 1: wat krijgt de reiziger terug? Niets als een ander de reis overneemt ("hetzij … hetzij"), anders het deel dat hij niet heeft genoten. -/
+@[artikel "7:513a" 1]
+def Insolventiegeval.terug (g : Insolventiegeval) : Nat := if g.overgenomen then 0 else insolventieTerug g.betaald g.delen g.genoten
+
+/-- **Waar je woont, vertrekt of boekt, en waar het garantiefonds zit, maakt voor de bescherming niet uit.** Dat geldt voor de terugbetaling van lid 1 net zo goed als voor de reis naar huis en de kamer van lid 3. -/
+theorem art7_513a_lid4_overal (g : Insolventiegeval) (a b c d : Nat) :
+    let h : Insolventiegeval := { g with woonland := a, vertrekland := b, afnameland := c, instantieland := d }; h.terug = g.terug ∧ h.repatriering = g.repatriering ∧ h.kamer = g.kamer := ⟨rfl, rfl, rfl⟩
+
+/-- **Gaat de organisator failliet terwijl je op je bestemming bent, dan kom je gratis thuis.** Ook het hotel tot de terugvlucht wordt betaald als dat nodig is, en je krijgt je geld terug voor wat je niet hebt genoten, tenzij een ander de reis overneemt. -/
+theorem art7_513a_lid1en3_bescherming :
     ({} : Insolventiegeval).repatriering = true ∧ ({} : Insolventiegeval).kamer = false ∧ ({ kamerNodig := true } : Insolventiegeval).kamer = true ∧
-    (∀ h ∈ [({ vervoer := false } : Insolventiegeval), { opBestemming := false }, { raaktUitvoering := false }], h.repatriering = false ∧ ({ h with kamerNodig := true } : Insolventiegeval).kamer = false) := ⟨rfl, rfl, by decide, by decide, by decide, by decide⟩
+    (∀ h ∈ [({ vervoer := false } : Insolventiegeval), { opBestemming := false }, { raaktUitvoering := false }], h.repatriering = false ∧ ({ h with kamerNodig := true } : Insolventiegeval).kamer = false) ∧
+    ({ betaald := 50000, delen := 10, genoten := 4 } : Insolventiegeval).terug = 30000 ∧ ({ betaald := 50000, delen := 10, genoten := 4, overgenomen := true } : Insolventiegeval).terug = 0 := by decide
 
 /-- Art. 7:513a lid 5: is voor niet-uitgevoerde reisdiensten op verzoek onverwijld terugbetaald? -/
 @[artikel "7:513a" 5]
@@ -645,10 +682,11 @@ def art7_513a_lid5_voldaan (verzocht : Bool) (verschuldigd terugbetaald : Nat) (
 
 /-- Art. 7:513a lid 6: gelden lid 1 tot en met 5 voor deze organisator? Is hij niet in Nederland gevestigd, dan als hij hier pakketreizen aanbiedt "of" zijn activiteiten op Nederland richt. -/
 @[artikel "7:513a" 6]
-def art7_513a_lid6_geldt (inNederland biedtHierAan richtOpNederland : Bool) : Bool := inNederland || biedtHierAan || richtOpNederland
+def art7_513a_lid6_geldt (vestigingen : List (Vestigingsgebied × Reisvestiging)) (biedtHierAan richtOpNederland : Bool) : Bool := inNederlandGevestigd vestigingen || biedtHierAan || richtOpNederland
 
 /-- **Ook een buitenlandse organisator die Nederlanders wil trekken, moet voor de garantie zorgen.** Terugbetalen moet meteen, als de reiziger erom vraagt. -/
-theorem art7_513a_lid5en6 : art7_513a_lid6_geldt true false false = true ∧ art7_513a_lid6_geldt false true false = true ∧ art7_513a_lid6_geldt false false true = true ∧ art7_513a_lid6_geldt false false false = false ∧
+theorem art7_513a_lid5en6 : art7_513a_lid6_geldt [(.nederland, {})] false false = true ∧ art7_513a_lid6_geldt [(.andereLidstaat, {})] true false = true ∧ art7_513a_lid6_geldt [(.daarbuiten, {})] false true = true ∧ art7_513a_lid6_geldt [(.andereLidstaat, {})] false false = false ∧
+    art7_513a_lid6_geldt [(.nederland, { dienstenVandaaruit := false })] false false = false ∧ art7_513a_lid6_geldt [(.daarbuiten, {}), (.nederland, {})] false false = true ∧
     art7_513a_lid5_voldaan true 500 500 true = true ∧ art7_513a_lid5_voldaan true 500 499 true = false ∧ art7_513a_lid5_voldaan true 500 500 false = false ∧ art7_513a_lid5_voldaan false 500 0 false = true ∧ art7_513a_lid5_voldaan true 0 0 false = true := by decide
 
 /-! ## Het gekoppelde reisarrangement (art. 7:513b) -/
@@ -686,11 +724,9 @@ structure Koppelaar where
   formulier : Koppelformulier := .standaard
   /-- Voor dit soort arrangement staat er een formulier in de bijlage. -/
   formulierBestaat : Bool := true
-  /-- Hij is in een Europese lidstaat gevestigd. -/
-  inLidstaat : Bool := true
-  /-- Hij is in Nederland gevestigd. -/
-  inNederland : Bool := true
-  /-- Hij is dat niet, maar biedt hier wel zulke arrangementen aan. -/
+  /-- Waar hij is gevestigd. -/
+  vestigingen : List (Vestigingsgebied × Reisvestiging) := [(.nederland, {})]
+  /-- Hij is niet in Nederland gevestigd, maar biedt hier wel zulke arrangementen aan. -/
   biedtHierAan : Bool := false
   /-- Hij richt zijn activiteiten op Nederland. -/
   richtOpNederland : Bool := true
@@ -706,7 +742,7 @@ def Koppelaar.ingelicht (k : Koppelaar) : Bool :=
 
 /-- Art. 7:513b lid 1 tot en met 3: leefde hij de voorschriften na? Voor lid 1 geldt art. 7:513a lid 6 overeenkomstig: een handelaar buiten Nederland valt eronder als hij hier aanbiedt of zich op Nederland richt. De plicht om in te lichten geldt "ook indien hij niet in een Europese lidstaat is gevestigd maar dergelijke activiteiten op Nederland richt". -/
 @[artikel "7:513b" 1, artikel "7:513b" 2, artikel "7:513b" 3, artikel "7:513b" 4, artikel "7:513a" 6]
-def Koppelaar.nageleefd (k : Koppelaar) : Bool := (!art7_513a_lid6_geldt k.inNederland k.biedtHierAan k.richtOpNederland || k.verzekerd) && (!(k.inLidstaat || k.richtOpNederland) || k.ingelicht)
+def Koppelaar.nageleefd (k : Koppelaar) : Bool := (!art7_513a_lid6_geldt k.vestigingen k.biedtHierAan k.richtOpNederland || k.verzekerd) && (!(inLidstaatGevestigd k.vestigingen || k.richtOpNederland) || k.ingelicht)
 
 /-- **Wie losse boekingen koppelt, moet de reiziger vooraf zeggen dat het geen pakketreis is, en zijn geld verzekeren.** Een ander formulier dan het voorgeschreven is niet goed, tenzij de bijlage er geen heeft. Een overnemer regelen, zoals een organisator mag, is hier niet genoeg. -/
 theorem art7_513b_lid1tot3_voorschriften :
@@ -717,15 +753,23 @@ theorem art7_513b_lid1tot3_voorschriften :
     ({ k with maatregelen := { m with overneming := true, terugbetaling := false } } : Koppelaar).nageleefd = false ∧ ({ m with overneming := true, terugbetaling := false } : Insolventiemaatregelen).voldoet voorbeeldExcursie = true ∧
     ({ k with maatregelen := { m with repatriering := false } } : Koppelaar).nageleefd = true ∧ ({ k with maatregelen := { m with repatriering := false }, verantwoordelijkVervoer := true } : Koppelaar).nageleefd = false ∧
     ({ k with verantwoordelijkVervoer := true } : Koppelaar).nageleefd = true ∧ ({ k with maatregelen := { m with nodig := fun _ => 1 } } : Koppelaar).nageleefd = false ∧
-    ({ k with ingelichtOp := none, inLidstaat := false } : Koppelaar).nageleefd = false ∧ ({ k with ingelichtOp := none, richtOpNederland := false } : Koppelaar).nageleefd = false ∧ ({ k with ingelichtOp := none, inLidstaat := false, richtOpNederland := false } : Koppelaar).nageleefd = true ∧
-    let onverzekerd : Koppelaar := { k with maatregelen := { m with terugbetaling := false }, inNederland := false, richtOpNederland := false }
-    onverzekerd.nageleefd = true ∧ ({ onverzekerd with biedtHierAan := true } : Koppelaar).nageleefd = false ∧ ({ onverzekerd with richtOpNederland := true } : Koppelaar).nageleefd = false := by decide
+    ({ k with verantwoordelijkVervoer := true, ingelichtOp := none } : Koppelaar).nageleefd = false := by decide
+
+/-- **Waar de handelaar is gevestigd, bepaalt welke voorschriften hij moet naleven.** In Nederland beide. In een andere lidstaat moet hij altijd inlichten, maar zich hier alleen verzekeren als hij hier aanbiedt of zich op Nederland richt. Buiten de lidstaten hoeft hij ook alleen in te lichten
+als hij zich op Nederland richt. Een postbus telt niet als vestiging. -/
+theorem art7_513b_vestiging :
+    let goed : Koppelaar := { ingelichtOp := some 5, gebonden := 6, richtOpNederland := false }; let stil : Koppelaar := { goed with ingelichtOp := none }; let onverzekerd : Koppelaar := { goed with maatregelen := { terugbetaling := false } }
+    let op (g : Vestigingsgebied) (k : Koppelaar) : Koppelaar := { k with vestigingen := [(g, {})] }
+    [Vestigingsgebied.nederland, .andereLidstaat, .overigeEER, .daarbuiten].map (fun g => ((op g stil).nageleefd, (op g onverzekerd).nageleefd)) = [(false, false), (false, true), (true, true), (true, true)] ∧
+    (∀ g ∈ [Vestigingsgebied.nederland, .andereLidstaat, .overigeEER, .daarbuiten], ({ op g stil with richtOpNederland := true } : Koppelaar).nageleefd = false ∧ ({ op g onverzekerd with richtOpNederland := true } : Koppelaar).nageleefd = false ∧
+      ({ op g onverzekerd with biedtHierAan := true } : Koppelaar).nageleefd = false ∧ (op g goed).nageleefd = true) ∧
+    ({ stil with vestigingen := [(.nederland, { dienstenVandaaruit := false })] } : Koppelaar).nageleefd = true := by decide
 
 /-- **Wie de regels voor losse koppelingen niet volgt, wordt behandeld als reisorganisator, maar niet helemaal.** Overdragen, beëindigen, uitvoering, schade en bijstand gelden dan, de informatieplichten en de regels over prijs en wijziging (7:507 en 7:508) niet. Voor een losse vlucht
 en hotel geldt niets van de titel. -/
 theorem art7_513b_lid4_gevolg :
-    Reisartikel.alle.filter (voorbeeldKoppeling.artikelGeldt true) = [.a500, .a501, .a513b, .a513c, .a513d] ∧
-    Reisartikel.alle.filter (voorbeeldKoppeling.artikelGeldt false) = [.a500, .a501, .a506, .a509, .a510, .a511, .a512, .a513, .a513b, .a513c, .a513d] ∧
+    Reisartikel.alle.filter (voorbeeldKoppeling.artikelGeldt true) = [.a500, .a501, .a513a, .a513b, .a513c, .a513d] ∧
+    Reisartikel.alle.filter (voorbeeldKoppeling.artikelGeldt false) = [.a500, .a501, .a506, .a509, .a510, .a511, .a512, .a513, .a513a, .a513b, .a513c, .a513d] ∧
     Reisartikel.alle.filter (voorbeeldExcursie.artikelGeldt true) = Reisartikel.alle.erase .a513b ∧ Reisartikel.alle.filter (voorbeeldReis.artikelGeldt false) = [] := by decide
 
 /-- Art. 7:513b lid 4 met 7:500 onder m en 7:511 lid 2: de schadevergoeding als een dienst uit het gekoppelde arrangement niet of niet goed is uitgevoerd. -/
@@ -784,57 +828,63 @@ theorem art7_513c_boekingsfout :
 /-- Een beding in de overeenkomst (art. 7:513d lid 1). De eerste soort wijkt gewoon van een artikel af; de andere laat de titel zelf onder voorwaarden toe. -/
 @[artikel "7:513d" 1]
 inductive Reisbeding where
-  /-- Een afwijking van een artikel. -/
-  | afwijking (a : Reisartikel) (tenNadeleReiziger : Bool)
+  /-- Een afwijking van een lid van een artikel; 0 als het artikel geen leden heeft. -/
+  | afwijking (a : Reisartikel) (lid : Nat) (tenNadeleReiziger : Bool)
   /-- 7:507 lid 1: de prijs mag omhoog. -/
   | prijsverhoging (c : Prijsclausule)
   /-- 7:508 lid 1: de organisator mag eenzijdig wijzigen. `alleenOnbeduidend`: alleen bij onbeduidende wijzigingen. -/
   | wijziging (alleenOnbeduidend : Bool)
-  /-- 7:509 lid 2. -/
-  | beeindigingsvergoeding (s : Standaardvergoeding)
+  /-- 7:509 lid 2. `wettelijk`: wat de reiziger bij deze beëindiging zonder het beding zou moeten betalen. -/
+  | beeindigingsvergoeding (s : Standaardvergoeding) (wettelijk : Nat)
   /-- 7:511 lid 5 en 6: een beperking van de aansprakelijkheid voor deze schade. -/
   | aansprakelijkheid (s : Reisschade) (reissom maximum : Nat)
   /-- 7:513c. -/
   | boekingsfout (f : Boekingsfout) (doorReiziger : Bool) (door : Option Reisomstandigheid)
   deriving DecidableEq, Repr
 
-/-- Over welk artikel gaat het beding? -/
+/-- Over welk artikel en welk lid gaat het beding? -/
 @[artikel "7:513d" 1]
-def Reisbeding.artikel : Reisbeding → Reisartikel
-  | .afwijking a _ => a
-  | .prijsverhoging _ => .a507
-  | .wijziging _ => .a508
-  | .beeindigingsvergoeding _ => .a509
-  | .aansprakelijkheid .. => .a511
-  | .boekingsfout .. => .a513c
+def Reisbeding.bepaling : Reisbeding → Reisartikel × Nat
+  | .afwijking a l _ => (a, l)
+  | .prijsverhoging _ => (.a507, 1)
+  | .wijziging _ => (.a508, 1)
+  | .beeindigingsvergoeding .. => (.a509, 2)
+  | .aansprakelijkheid .. => (.a511, 5)
+  | .boekingsfout .. => (.a513c, 0)
 
 /-- Laat de titel dit beding zelf toe, of is het niet in het nadeel van de reiziger? -/
 @[artikel "7:513d" 1, artikel "7:507" 1, artikel "7:508" 1, artikel "7:509" 2, artikel "7:511" 6, artikel "7:513c"]
 def Reisbeding.toegestaan : Reisbeding → Bool
-  | .afwijking _ n => !n
+  | .afwijking _ _ n => !n
   | .prijsverhoging c => c.voldoet
   | .wijziging b => b
-  | .beeindigingsvergoeding s => s.geldig
+  | .beeindigingsvergoeding s w => s.houdbaar w
   | .aansprakelijkheid s r m => s.magBeperken r m
   | .boekingsfout f b o => f.magUitsluiten b o
 
-/-- Art. 7:513d lid 1: het gevolg van het beding bij reis `r`. Ten nadele van de reiziger mag niet van de titel worden afgeweken: zo'n beding is vernietigbaar (art. 3:40 lid 2). Een artikel dat voor deze reis niet geldt, staat er niet aan in de weg. -/
+/-- Art. 7:513d lid 1: het gevolg van het beding bij reis `r`. Ten nadele van de reiziger mag niet van de titel worden afgeweken: zo'n beding is vernietigbaar (art. 3:40 lid 2). Een bepaling die voor deze reis niet geldt, staat er niet aan in de weg. -/
 @[artikel "7:513d" 1, artikel "3:40" 2]
-def Reisbeding.geldigheid (b : Reisbeding) (r : Reiscombinatie) (nageleefd : Bool := true) : Geldigheid := halfdwingend (r.artikelGeldt nageleefd b.artikel) b.toegestaan
+def Reisbeding.geldigheid (b : Reisbeding) (r : Reiscombinatie) (nageleefd : Bool := true) : Geldigheid := halfdwingend (r.lidGeldt nageleefd b.bepaling.1 b.bepaling.2) b.toegestaan
 
 /-- **Bij een pakketreis is elk artikel dwingend ten gunste van de reiziger.** Alleen in zijn voordeel mag worden afgeweken. Bij een gekoppeld reisarrangement geldt dat voor de artikelen die daarop van toepassing zijn. -/
 theorem art7_513d_lid1_heleTitel :
-    Reisartikel.alle.filter (fun a => (Reisbeding.afwijking a true).geldigheid voorbeeldExcursie == .vernietigbaar) = Reisartikel.alle.erase .a513b ∧ (∀ a ∈ Reisartikel.alle, (Reisbeding.afwijking a false).geldigheid voorbeeldExcursie = .geldig) ∧
-    Reisartikel.alle.filter (fun a => (Reisbeding.afwijking a true).geldigheid voorbeeldKoppeling == .vernietigbaar) = [.a500, .a501, .a513b, .a513c, .a513d] ∧
-    (Reisbeding.afwijking .a509 true).geldigheid voorbeeldKoppeling false = .vernietigbaar ∧ (Reisbeding.afwijking .a509 true).geldigheid voorbeeldReis = .geldig := by decide
+    Reisartikel.alle.filter (fun a => (Reisbeding.afwijking a 2 true).geldigheid voorbeeldExcursie == .vernietigbaar) = Reisartikel.alle.erase .a513b ∧ (∀ a ∈ Reisartikel.alle, (Reisbeding.afwijking a 2 false).geldigheid voorbeeldExcursie = .geldig) ∧
+    Reisartikel.alle.filter (fun a => (Reisbeding.afwijking a 2 true).geldigheid voorbeeldKoppeling == .vernietigbaar) = [.a500, .a501, .a513a, .a513b, .a513c, .a513d] ∧
+    (Reisbeding.afwijking .a509 1 true).geldigheid voorbeeldKoppeling false = .vernietigbaar ∧ (Reisbeding.afwijking .a509 1 true).geldigheid voorbeeldReis = .geldig := by decide
+
+/-- **Ook bij een gekoppeld reisarrangement mag de bescherming bij insolventie niet worden uitgekleed.** Art. 7:513b lid 1 verklaart art. 7:513a lid 2 tot en met 6 van overeenkomstige toepassing, maar lid 1 niet: daarvoor heeft 7:513b een eigen regel. Bij een pakketreis geldt ook
+lid 1. Dat hangt niet af van de naleving van de voorschriften. -/
+theorem art7_513d_513a_gekoppeld (b : Bool) :
+    (List.range 7).filter (fun l => (Reisbeding.afwijking .a513a l true).geldigheid voorbeeldKoppeling b == .vernietigbaar) = [0, 2, 3, 4, 5, 6] ∧ (Reisbeding.afwijking .a513a 1 true).geldigheid voorbeeldExcursie b = .vernietigbaar ∧
+    (Reisbeding.afwijking .a513b 1 true).geldigheid voorbeeldKoppeling b = .vernietigbaar ∧ (Reisbeding.afwijking .a513a 3 false).geldigheid voorbeeldKoppeling b = .geldig ∧ (Reisbeding.afwijking .a513a 3 true).geldigheid voorbeeldReis b = .geldig := by cases b <;> decide
 
 /-- **Vijf bedingen laat de titel zelf toe, en alleen binnen haar grenzen.** -/
 theorem art7_513d_lid1_eigenRuimte :
     let g (b : Reisbeding) : Geldigheid := b.geldigheid voorbeeldExcursie; let s : Reisschade := { dienst := voorbeeldHotel, bedrag := 9000 }
     g (.prijsverhoging {}) = .geldig ∧ g (.prijsverhoging { vermeldtVerlaging := false }) = .vernietigbaar ∧ g (.wijziging true) = .geldig ∧ g (.wijziging false) = .vernietigbaar ∧
-    g (.beeindigingsvergoeding { bedrag := 5 }) = .geldig ∧ g (.beeindigingsvergoeding { bedrag := 5, redelijk := false }) = .vernietigbaar ∧ g (.aansprakelijkheid s 1000 3000) = .geldig ∧ g (.aansprakelijkheid s 1000 2999) = .vernietigbaar ∧
+    g (.beeindigingsvergoeding { bedrag := 5 } 4) = .geldig ∧ g (.beeindigingsvergoeding { bedrag := 5, redelijk := false } 4) = .vernietigbaar ∧ g (.beeindigingsvergoeding { bedrag := 5, naarBesparing := false } 5) = .geldig ∧ g (.aansprakelijkheid s 1000 3000) = .geldig ∧ g (.aansprakelijkheid s 1000 2999) = .vernietigbaar ∧
     g (.boekingsfout (.technisch true) false none) = .vernietigbaar ∧ g (.boekingsfout (.technisch true) true none) = .geldig ∧
-    [Reisbeding.prijsverhoging {}, .wijziging true, .beeindigingsvergoeding { bedrag := 5 }, .aansprakelijkheid s 1 1, .boekingsfout (.technisch true) true none].map (·.artikel) = [.a507, .a508, .a509, .a511, .a513c] := by decide
+    [Reisbeding.prijsverhoging {}, .wijziging true, .beeindigingsvergoeding { bedrag := 5 } 4, .aansprakelijkheid s 1 1, .boekingsfout (.technisch true) true none].map (·.bepaling) = [(.a507, 1), (.a508, 1), (.a509, 2), (.a511, 5), (.a513c, 0)] := by decide
 
 /-- Wat een organisator of handelaar over zijn rol verklaart (art. 7:513d lid 2). -/
 @[artikel "7:513d" 2]
