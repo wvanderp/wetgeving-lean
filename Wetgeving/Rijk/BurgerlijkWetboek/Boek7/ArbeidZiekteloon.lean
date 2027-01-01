@@ -12,17 +12,23 @@ Art. 7:629b is vervallen. Het loon per dag staat in honderdsten van een cent, zo
 
 **Lezingen.**
 1. *104, 52 en zes weken (lid 1 en 2).* 728, 364 en 42 kalenderdagen, geteld vanaf de eerste dag van verhindering. Dagen waarop niet zou zijn gewerkt tellen mee, maar geven geen loon.
-2. *Samentellen (lid 10).* Alleen de dagen van de perioden zelf tellen; de onderbreking en het verlof niet. Minder dan vier weken is hoogstens 27 dagen ertussen.
-3. *Dezelfde oorzaak (lid 10).* "tenzij" hoort alleen bij perioden rond verlof, waar het op aansluit. Bij een onderbreking van minder dan vier weken telt de oorzaak niet. Andere lezing: ook dan telt een andere oorzaak niet mee (`art7_629_lid10_oorzaak`).
+2. *Samentellen (lid 10).* Alleen de dagen van verhindering buiten het verlof tellen; de onderbreking en het verlof niet, ook niet als iemand tijdens het verlof ziek is (vergelijk art. 23 lid 5 WIA). Minder dan vier weken is hoogstens 27 dagen ertussen.
+3. *Dezelfde oorzaak (lid 10).* "tenzij" hoort alleen bij perioden rond verlof, waar het op aansluit; zo staat het ook met zoveel woorden in art. 23 lid 3 WIA. Bij een onderbreking van minder dan vier weken telt de oorzaak niet, ook niet als die onderbreking uit kort verlof bestaat.
+   Andere lezingen: ook bij een korte onderbreking telt een andere oorzaak niet mee; of voor verlof geldt alleen de tweede weg, hoe kort het ook duurt (`art7_629_lid10_oorzaak`).
 4. *AOW-leeftijd tijdens ziekte (lid 2, slot).* Vanaf die datum nog zes weken, tot samen 104 weken, zonder de verlengingen van lid 11. Voor huishoudelijk werk, waar al zes weken geldt, verandert er niets. Andere lezing: daar beginnen dan nieuwe zes weken.
 5. *Loon tot het maximum (lid 1).* 70% van het loon, geteld tot het maximumdagloon. Het minimumloon van de eerste 52 weken is een ondergrens voor de uitkomst.
+   Wie voor een deel werkt, krijgt dit over het deel dat hij mist: het minimumloon gaat over dezelfde uren als het gemiste loon, en het gemiste loon telt tot het hele maximum. Andere lezing: ook het maximum wordt naar het gemiste deel verlaagd.
 6. *Verminderen (lid 5).* De uitkering en de inkomsten gaan af van wat na de 70% en het minimumloon is verschuldigd. Andere lezing: eerst van het volle loon, en dan 70%.
 7. *Waarin de werknemer niet deelneemt (lid 5).* Dit hoort bij verzekering en bij fonds. Andere lezing: alleen bij fonds.
 8. *Geen beroep meer (lid 7).* Het geldt voor de gronden van lid 3, de verminderingen van lid 5 en de opschorting van lid 6. Andere lezing: "enige grond" is ook het einde van het tijdvak, het verlof of een wachtdag.
 9. *Wachtdagen (lid 9).* De eerste twee dagen van het tijdvak, ook als daarop niet zou zijn gewerkt. Andere lezing: de eerste twee werkdagen. Een beding voor meer dagen is vernietigbaar; na vernietiging blijven er twee over. Andere lezing: dan blijft er geen over.
 10. *Voor de tijd (lid 3 onder b tot en met f).* Het hele loon over die tijd vervalt, ook als de werknemer maar voor een deel passend werk weigert. Andere lezing: alleen het deel over de geweigerde uren.
 11. *Verlengingen (lid 11).* Onderdelen a tot en met d tellen bij elkaar op ("en").
-12. *De verklaring (7:629a lid 1).* Zij moet gaan over wat wordt betwist: de verhindering, de nakoming van 7:660a, of allebei.
+12. *Te late aanvraag (lid 3 onder f en lid 11 onder a).* "voor de tijd gedurende welke hij … later indient" is de vertraging zelf: van de dag na de uiterste dag (elf weken voor het einde van de wachttijd, art. 64 lid 3 WIA) tot en met de dag van de aanvraag. De gronden b tot en met e gaan ook over de tijd waarin
+   het verzuim duurt. In de verlenging van lid 11, na de 104 weken, is er dan wel loon. Andere lezing: juist over die verlenging is er geen loon (`art7_629_lid3_lid11_laat`).
+13. *Opschorten (lid 6).* Het gaat om het loon over de dagen waarop de werknemer zich niet aan de voorschriften houdt. Andere lezing: in die tijd mag de werkgever elke betaling van ziekteloon uitstellen, ook van loon over eerdere dagen.
+14. *De verklaring (7:629a lid 1).* Zij moet gaan over wat wordt betwist: de verhindering, de nakoming van 7:660a, of allebei.
+15. *Een andere aanwijzer (7:629a lid 7).* De cao of regeling zet hem in de plaats van het UWV: de deskundige "wordt" dan door die ander aangewezen. Andere lezing: hij komt ernaast, en een verklaring via het UWV blijft ook goed.
 
 **Invoer.** De bedragen van de Wfsv en het minimumloon, de dag van de AOW-leeftijd, de verlengingen die het UWV vaststelt, en open normen. De regeling van lid 2 onder a over publieke financiering is niet gezocht.
 -/
@@ -37,9 +43,15 @@ structure Ziekteperiode where
   van : Dag
   /-- De laatste dag van verhindering. -/
   totEnMet : Dag
-  /-- De ongeschiktheid kan "redelijkerwijs niet geacht … worden voort te vloeien uit dezelfde oorzaak" als de vorige. -/
-  andereOorzaak : Bool := false
+  /-- De oorzaak, als nummer. Twee perioden hebben een ander nummer als de ongeschiktheid "redelijkerwijs niet geacht kan worden voort te vloeien uit dezelfde oorzaak". -/
+  oorzaak : Nat := 1
+  /-- Het deel van zijn werk dat hij mist, als breuk (teller, noemer): `(1, 2)` voor wie halve dagen werkt. -/
+  gemist : Nat × Nat := (1, 1)
   deriving DecidableEq, Repr
+
+/-- Valt dag `op` in deze periode? -/
+@[artikel "7:629" 1]
+def Ziekteperiode.bevat (p : Ziekteperiode) (op : Dag) : Bool := decide (p.van ≤ op) && decide (op ≤ p.totEnMet)
 
 /-- Zwangerschaps- of bevallingsverlof volgens art. 3:1 lid 2 en 3 van de Wet arbeid en zorg. Die wet staat nog niet in Lean. -/
 @[artikel "7:629" 4, artikel "7:629" 10]
@@ -48,15 +60,36 @@ structure Geboorteverlof where
   totEnMet : Dag
   deriving DecidableEq, Repr
 
+/-- Verlofperioden die op elkaar aansluiten, zoals zwangerschaps- en bevallingsverlof, zijn samen één periode. `verlof`: op volgorde. -/
+@[artikel "7:629" 10]
+def aaneengeslotenVerlof (verlof : List Geboorteverlof) : List Geboorteverlof := verlof.foldr (fun v rest => match rest with
+  | [] => [v]
+  | w :: later => if w.van ≤ v.totEnMet + 1 then ⟨v.van, max v.totEnMet w.totEnMet⟩ :: later else v :: rest) []
+
+/-- Wat van een periode overblijft buiten het verlof: niets, een deel, of een deel ervoor en een deel erna. -/
+@[artikel "7:629" 4, artikel "7:629" 10]
+def Ziekteperiode.buiten (p : Ziekteperiode) (v : Geboorteverlof) : List Ziekteperiode :=
+  if v.totEnMet < p.van || decide (p.totEnMet < v.van) then [p]
+  else (if p.van < v.van then [{ p with totEnMet := v.van - 1 }] else []) ++ (if v.totEnMet < p.totEnMet then [{ p with van := v.totEnMet + 1 }] else [])
+
+/-- **Alleen de dagen van het verlof zelf vallen weg**, ook als het op de eerste of laatste ziektedag begint of eindigt. -/
+theorem Ziekteperiode.buiten_grens : let b (van tot : Dag) := (({ van := 10, totEnMet := 20 } : Ziekteperiode).buiten ⟨van, tot⟩).map fun p => (p.van, p.totEnMet)
+    b 1 9 = [(10, 20)] ∧ b 1 10 = [(11, 20)] ∧ b 20 30 = [(10, 19)] ∧ b 21 30 = [(10, 20)] ∧ b 10 12 = [(13, 20)] ∧ b 15 20 = [(10, 14)] ∧ b 12 15 = [(10, 11), (16, 20)] ∧ b 10 20 = [] := by decide
+
+/-- De perioden van verhindering zonder de dagen van verlof. -/
+@[artikel "7:629" 4, artikel "7:629" 10]
+def ziekteBuitenVerlof (verlof : List Geboorteverlof) (perioden : List Ziekteperiode) : List Ziekteperiode := verlof.foldl (fun ps v => ps.flatMap (·.buiten v)) perioden
+
 /-- Art. 7:629 lid 10: worden deze twee perioden samengeteld? Bij "een onderbreking van minder dan vier weken", of als zij "direct voorafgaan aan en aansluiten op" verlof, tenzij de oorzaak een andere is. -/
 @[artikel "7:629" 10]
 def art7_629_lid10_samen (verlof : List Geboorteverlof) (eerst later : Ziekteperiode) : Bool :=
-  decide (later.van < eerst.totEnMet + 1 + 28) || (verlof.any fun v => v.van == eerst.totEnMet + 1 && later.van == v.totEnMet + 1) && !later.andereOorzaak
+  decide (later.van < eerst.totEnMet + 1 + 28) || (verlof.any fun v => v.van == eerst.totEnMet + 1 && later.van == v.totEnMet + 1) && later.oorzaak == eerst.oorzaak
 
-/-- Art. 7:629 lid 10: de perioden die op dag `op` samen het tijdvak vormen, de laatste eerst. `perioden`: op volgorde. -/
+/-- Art. 7:629 lid 10: de perioden die op dag `op` samen het tijdvak vormen, zonder verlofdagen, de laatste eerst. `verlof` en `perioden`: op volgorde. -/
 @[artikel "7:629" 10]
 def samengeteldePerioden (verlof : List Geboorteverlof) (perioden : List Ziekteperiode) (op : Dag) : List Ziekteperiode :=
-  (perioden.filter (·.van ≤ op)).foldl (fun keten p => match keten with
+  let verlof := aaneengeslotenVerlof verlof
+  ((ziekteBuitenVerlof verlof perioden).filter (·.van ≤ op)).foldl (fun keten p => match keten with
     | [] => [p]
     | vorige :: _ => if art7_629_lid10_samen verlof vorige p then p :: keten else [p]) []
 
@@ -67,6 +100,8 @@ def ziektedagenVoor (keten : List Ziekteperiode) (tot : Dag) : Nat := (keten.map
 /-- De verlengingen van het tijdvak van 104 weken, in dagen (art. 7:629 lid 11). -/
 @[artikel "7:629" 11]
 structure Ziekteverlenging where
+  /-- De eerste dag van verhindering van het tijdvak dat wordt verlengd. Voor een ander tijdvak telt de verlenging niet. -/
+  eersteDag : Dag
   /-- a: "de duur van de vertraging" van de aanvraag van art. 64 lid 1 WIA. -/
   lateAanvraag : Nat := 0
   /-- b: het verlengde tijdvak van art. 24 lid 1 WIA, op gezamenlijk verzoek. -/
@@ -108,7 +143,7 @@ def ZiekHuishoudwerk.zesWeken (h : ZiekHuishoudwerk) : Bool := h.werk.valtOnderU
 inductive Loonverliesgrond where
   /-- a: "door zijn opzet … veroorzaakt". -/
   | opzet
-  /-- a: bij de aanstellingskeuring loog hij over een gebrek. `ziekteDoorGebrek`: de ziekte is er het gevolg van. `toetsingDaardoorOnjuist`: daardoor kon de toetsing aan de eisen voor de functie niet juist worden uitgevoerd. -/
+  /-- a: bij de aanstellingskeuring loog hij over een gebrek. `ziekteDoorGebrek`: de ziekte is er het gevolg van; dat gebrek is dan haar oorzaak. `toetsingDaardoorOnjuist`: daardoor kon de toetsing aan de eisen voor de functie niet juist worden uitgevoerd. -/
   | keuring (valseInformatie ziekteDoorGebrek toetsingDaardoorOnjuist : Bool)
   /-- b: "door zijn toedoen" wordt de genezing "belemmerd of vertraagd". -/
   | genezing (doorZijnToedoen : Bool)
@@ -118,7 +153,7 @@ inductive Loonverliesgrond where
   | voorschriften (redelijk gerichtOpPassendeArbeid deugdelijkeGrond : Bool)
   /-- e: hij werkt niet mee aan het plan van aanpak (art. 7:658a lid 3). -/
   | planVanAanpak (deugdelijkeGrond : Bool)
-  /-- f: hij vraagt de WIA-uitkering te laat aan. -/
+  /-- f: hij vraagt de WIA-uitkering te laat aan. De tijd is die van de vertraging zelf (lezing 12). -/
   | lateAanvraag (deugdelijkeGrond : Bool)
   deriving DecidableEq, Repr
 
@@ -143,17 +178,17 @@ def Loonverliesgrond.vervuld (aow : Bool) : Loonverliesgrond → Bool
 @[artikel "7:629" 3, artikel "7:629" 7]
 structure Loonverlies where
   grond : Loonverliesgrond
-  /-- De tijd waarin de grond zich voordeed. Bij onderdeel a: een dag van de ziekte waar het om gaat; een latere, andere ziekte valt er niet onder. -/
+  /-- De tijd waarin de grond zich voordeed. Bij onderdeel a: een dag van de ziekte waar het om gaat. -/
   van : Dag
   totEnMet : Dag := van
   /-- Lid 7: hij gaf de werknemer er kennis van, "onverwijld nadat bij hem het vermoeden van het bestaan daarvan is gerezen of redelijkerwijs had behoren te rijzen". -/
   onverwijldGemeld : Bool := true
   deriving DecidableEq, Repr
 
-/-- Art. 7:629 lid 3 en 7: is er door deze grond op dag `op` geen recht op loon? Bij onderdeel a over de hele periode van "de ziekte", bij de andere alleen over de tijd zelf. -/
+/-- Art. 7:629 lid 3 en 7: is er door deze grond op dag `op` geen recht op loon? Bij onderdeel a over "de ziekte": elke periode met dezelfde oorzaak, ook een latere terugval. Bij de andere alleen over de tijd zelf. -/
 @[artikel "7:629" 3, artikel "7:629" 7]
 def Loonverlies.treft (l : Loonverlies) (aow : Bool) (perioden : List Ziekteperiode) (op : Dag) : Bool := l.onverwijldGemeld && l.grond.vervuld aow &&
-  if l.grond.geheel then perioden.any fun p => decide (p.van ≤ l.van) && decide (l.van ≤ p.totEnMet) && decide (p.van ≤ op) && decide (op ≤ p.totEnMet) else decide (l.van ≤ op) && decide (op ≤ l.totEnMet)
+  if l.grond.geheel then perioden.any fun p => p.bevat l.van && perioden.any fun q => q.bevat op && q.oorzaak == p.oorzaak else decide (l.van ≤ op) && decide (op ≤ l.totEnMet)
 
 /-- Een bedrag dat op een dag van het loon afgaat (art. 7:629 lid 5). -/
 @[artikel "7:629" 5]
@@ -205,9 +240,38 @@ def Loonopschorting.houdtTegen (o : Loonopschorting) (op nu : Dag) : Bool :=
 
 /-! ## Het loon op een dag (art. 7:629 lid 1, 4, 8 en 9) -/
 
-/-- Art. 7:629 lid 9: hoe staat een beding over wachtdagen ervoor? Hooguit twee. -/
+/-- Een afspraak over het loon bij ziekte. -/
 @[artikel "7:629" 9]
-def art7_629_lid9_beding (wachtdagen : Nat) (bron : Afspraakbron) : Geldigheid := Arbeidsdwang.nooitTenNadele.beding bron (decide (2 < wachtdagen))
+inductive Ziekteloonbeding where
+  /-- Zoveel eerste dagen van het tijdvak zonder loon. -/
+  | wachtdagen (aantal : Nat)
+  /-- Een ander percentage dan 70. -/
+  | percentage (p : Nat)
+  /-- Een ander tijdvak, in dagen. -/
+  | tijdvak (dagen : Nat)
+  /-- De eerste 52 weken niet ten minste het minimumloon. -/
+  | zonderMinimumloon
+  /-- Iets anders, zoals een extra grond om niet te betalen. -/
+  | anders (tenNadele : Bool)
+  deriving DecidableEq, Repr
+
+/-- Wijkt het beding ten nadele van de werknemer af, meer dan lid 9 toelaat? `wettelijk`: het tijdvak dat voor hem geldt, in dagen (`Ziekteverzuim.tijdvak`). -/
+@[artikel "7:629" 9]
+def Ziekteloonbeding.verbodenNadeel (wettelijk : Nat) : Ziekteloonbeding → Bool
+  | .wachtdagen n => decide (2 < n)
+  | .percentage p => decide (p < 70)
+  | .tijdvak dagen => decide (dagen < wettelijk)
+  | .zonderMinimumloon => true
+  | .anders tenNadele => tenNadele
+
+/-- Art. 7:629 lid 9: "Van dit artikel kan ten nadele van de werknemer slechts in zoverre worden afgeweken" dat er hoogstens twee wachtdagen zijn. Waar het beding staat, maakt niet uit. De wet noemt geen gevolg, dus het is vernietigbaar. -/
+@[artikel "7:629" 9]
+def Ziekteloonbeding.geldigheid (b : Ziekteloonbeding) (wettelijk : Nat) (bron : Afspraakbron) : Geldigheid := Arbeidsdwang.nooitTenNadele.beding bron (b.verbodenNadeel wettelijk)
+
+/-- **Zestig procent, een jaar in plaats van twee, of minder dan het minimumloon: het kan niet, ook niet in een cao.** Alleen twee wachtdagen kunnen worden afgesproken, drie niet. Meer dan de wet geeft, mag altijd. -/
+theorem art7_629_lid9_hoofdregel (b : Afspraakbron) : let g (x : Ziekteloonbeding) := x.geldigheid 728 b
+    g (.percentage 60) = .vernietigbaar ∧ g (.percentage 69) = .vernietigbaar ∧ g (.percentage 70) = .geldig ∧ g (.percentage 100) = .geldig ∧ g (.tijdvak 364) = .vernietigbaar ∧ g (.tijdvak 727) = .vernietigbaar ∧ g (.tijdvak 728) = .geldig ∧
+    g .zonderMinimumloon = .vernietigbaar ∧ g (.anders true) = .vernietigbaar ∧ g (.anders false) = .geldig ∧ g (.wachtdagen 2) = .geldig ∧ g (.wachtdagen 3) = .vernietigbaar ∧ Ziekteloonbeding.geldigheid (.tijdvak 42) 42 b = .geldig := by cases b <;> decide
 
 /-- Het verzuim van een werknemer, met alles wat zijn loon bepaalt. -/
 @[artikel "7:629" 1]
@@ -215,18 +279,19 @@ structure Ziekteverzuim where
   /-- Alle perioden van verhindering, op volgorde. -/
   perioden : List Ziekteperiode
   verlof : List Geboorteverlof := []
-  /-- Het loon over een dag waarop hij had moeten werken, voor de arbeid die hij door ziekte niet verricht (lid 1 en 8). -/
+  /-- Het loon over een hele dag waarop hij had moeten werken (lid 1 en 8). Welk deel hij mist, staat in `perioden`. -/
   loon : Loonbasis
   /-- De dagen waarop hij volgens de overeenkomst werkt. -/
   werkdagen : List Weekdag := [.maandag, .dinsdag, .woensdag, .donderdag, .vrijdag]
   /-- Het maximum per dag van art. 17 lid 1 Wfsv. -/
   maximumdagloon : Nat
-  /-- "het voor hem geldende wettelijke minimumloon" over die dag. -/
+  /-- "het voor hem geldende wettelijke minimumloon" over de uren van die hele dag. -/
   minimumdagloon : Nat
   huishouden : Option ZiekHuishoudwerk := none
   /-- De dag waarop hij de leeftijd van art. 7 onderdeel a AOW bereikt. -/
   aowOp : Option Dag := none
-  verlenging : Ziekteverlenging := {}
+  /-- Lid 11, per tijdvak. -/
+  verlengingen : List Ziekteverlenging := []
   verlies : List Loonverlies := []
   aftrek : List Aftrekdag := []
   opschorting : List Loonopschorting := []
@@ -246,7 +311,7 @@ def Ziekteverzuim.keten (z : Ziekteverzuim) (op : Dag) : List Ziekteperiode := s
 
 /-- Is hij op dag `op` verhinderd de bedongen arbeid te verrichten? -/
 @[artikel "7:629" 1]
-def Ziekteverzuim.ziek (z : Ziekteverzuim) (op : Dag) : Bool := z.perioden.any fun p => decide (p.van ≤ op) && decide (op ≤ p.totEnMet)
+def Ziekteverzuim.ziek (z : Ziekteverzuim) (op : Dag) : Bool := z.perioden.any (·.bevat op)
 
 /-- De hoeveelste dag van het tijdvak dag `op` is. -/
 @[artikel "7:629" 1, artikel "7:629" 10]
@@ -256,48 +321,57 @@ def Ziekteverzuim.dagnummer (z : Ziekteverzuim) (op : Dag) : Nat := ziektedagenV
 @[artikel "7:629" 2]
 def Ziekteverzuim.aow (z : Ziekteverzuim) (op : Dag) : Bool := z.aowOp.any (· ≤ op)
 
+/-- Art. 7:629 lid 11: met hoeveel dagen het tijdvak waarin dag `op` valt, is verlengd. -/
+@[artikel "7:629" 11]
+def Ziekteverzuim.verlengd (z : Ziekteverzuim) (op : Dag) : Nat := ((z.verlengingen.filter fun v => (z.keten op).getLast?.any (·.van == v.eersteDag)).map (·.dagen)).sum
+
 /-- Art. 7:629 lid 1, 2 en 11: hoeveel dagen het tijdvak telt, bezien op dag `op`: 104 weken met verlenging, zes weken bij huishoudelijk werk of na de AOW-leeftijd. Werd hij al voor die leeftijd ziek, dan gelden de zes weken vanaf de datum waarop hij haar bereikt, tot samen 104 weken. -/
 @[artikel "7:629" 1, artikel "7:629" 2, artikel "7:629" 11]
 def Ziekteverzuim.tijdvak (z : Ziekteverzuim) (op : Dag) : Nat :=
-  let gewoon := if z.huishouden.any (·.zesWeken) then 6 * 7 else 104 * 7 + z.verlenging.dagen
+  let gewoon := if z.huishouden.any (·.zesWeken) then 6 * 7 else 104 * 7 + z.verlengd op
   match z.aowOp with
   | some a => if op < a then gewoon else min gewoon (min (104 * 7) (ziektedagenVoor (z.keten op) a + 6 * 7))
   | none => gewoon
 
-/-- Art. 7:629 lid 1, 2, 10 en 11: valt dag `op` binnen het tijdvak waarin hij bij ziekte recht op loon heeft? -/
+/-- Art. 7:629 lid 1, 2, 10 en 11: valt dag `op` binnen het tijdvak waarin hij bij ziekte recht op loon heeft? Een dag van verlof valt erbuiten (lid 4). -/
 @[artikel "7:629" 1, artikel "7:629" 2, artikel "7:629" 10, artikel "7:629" 11]
-def Ziekteverzuim.binnenTijdvak (z : Ziekteverzuim) (op : Dag) : Bool := z.ziek op && decide (z.dagnummer op ≤ z.tijdvak op)
+def Ziekteverzuim.binnenTijdvak (z : Ziekteverzuim) (op : Dag) : Bool := (z.keten op).any (·.bevat op) && decide (z.dagnummer op ≤ z.tijdvak op)
 
 /-- Art. 7:629 lid 9: is dag `op` een wachtdag? Een beding voor meer dan twee dagen geldt tot de werknemer het vernietigt. -/
 @[artikel "7:629" 9, artikel "7:629" 10]
 def Ziekteverzuim.wachtdag (z : Ziekteverzuim) (op : Dag) : Bool := decide (z.dagnummer op ≤ if z.wachtdagenVernietigd then min 2 z.wachtdagen else z.wachtdagen)
 
-/-- Art. 7:629 lid 1 tot en met 4 en 9: is er over dag `op` recht op loon? -/
+/-- Art. 7:629 lid 1 tot en met 4 en 9: is er over dag `op` recht op loon? Tijdens verlof niet (lid 4): die dagen liggen buiten het tijdvak. -/
 @[artikel "7:629" 1, artikel "7:629" 2, artikel "7:629" 3, artikel "7:629" 4, artikel "7:629" 9]
 def Ziekteverzuim.recht (z : Ziekteverzuim) (op : Dag) : Bool :=
-  z.binnenTijdvak op && !z.wachtdag op && !(z.verlof.any fun v => decide (v.van ≤ op) && decide (op ≤ v.totEnMet)) && !z.verlies.any (·.treft (z.aow op) z.perioden op)
+  z.binnenTijdvak op && !z.wachtdag op && !z.verlies.any (·.treft (z.aow op) z.perioden op)
 
-/-- Art. 7:629 lid 1 en 8: het loon over een dag voor de verminderingen, in honderdsten van een cent: 70% van het loon tot het maximum, en in de eerste 52 weken ten minste het minimumloon. -/
+/-- Art. 7:629 lid 1 en 8: het loon over een dag voor de verminderingen, in honderdsten van een cent (naar beneden): 70% van het gemiste loon tot het maximum, en in de eerste 52 weken ten minste het minimumloon over dezelfde uren. `gemist`: het deel van de dag dat hij niet werkte. -/
 @[artikel "7:629" 1, artikel "7:629" 8]
-def art7_629_lid1_bedrag (loon : Loonbasis) (maximum minimum dagnummer : Nat) : Nat := max (70 * min loon.loon maximum) (if dagnummer ≤ 52 * 7 then 100 * minimum else 0)
+def art7_629_lid1_bedrag (loon : Loonbasis) (maximum minimum dagnummer : Nat) (gemist : Nat × Nat := (1, 1)) : Nat :=
+  max (70 * min (loon.loon * gemist.1) (maximum * gemist.2)) (if dagnummer ≤ 52 * 7 then 100 * (minimum * gemist.1) else 0) / gemist.2
+
+/-- Het deel van zijn werk dat hij op dag `op` door ziekte mist. -/
+@[artikel "7:629" 1]
+def Ziekteverzuim.gemistOp (z : Ziekteverzuim) (op : Dag) : Nat × Nat := (z.perioden.find? (·.bevat op)).elim (0, 1) (·.gemist)
 
 /-- Art. 7:629: het loon over dag `op`, in honderdsten van een cent. -/
 @[artikel "7:629" 1, artikel "7:629" 2, artikel "7:629" 3, artikel "7:629" 4, artikel "7:629" 5, artikel "7:629" 9]
 def Ziekteverzuim.loonOp (z : Ziekteverzuim) (op : Dag) : Nat :=
   if z.recht op && z.werkdagen.contains (Kalender.weekdag op) then
-    art7_629_lid1_bedrag z.loon z.maximumdagloon z.minimumdagloon (z.dagnummer op) - 100 * ((z.aftrek.filter fun a => a.op == op && a.onverwijldGemeld).map (·.aftrek.bedrag)).sum
+    art7_629_lid1_bedrag z.loon z.maximumdagloon z.minimumdagloon (z.dagnummer op) (z.gemistOp op) - 100 * ((z.aftrek.filter fun a => a.op == op && a.onverwijldGemeld).map (·.aftrek.bedrag)).sum
   else 0
 
-/-- Art. 7:629 lid 6: wat de werkgever op dag `nu` over dag `op` moet betalen. Opschorten is uitstel: na de opschorting is het hele bedrag verschuldigd. -/
-@[artikel "7:629" 6]
-def Ziekteverzuim.opeisbaar (z : Ziekteverzuim) (op nu : Dag) : Nat := if z.opschorting.any (·.houdtTegen op nu) then 0 else z.loonOp op
+/-- Art. 7:629 lid 6: wat de werkgever op dag `nu` over dag `op` moet hebben betaald. Voor de betaaldag (art. 7:623, `Loontijdvak.betaaldag`) en voor dag `op` zelf is dat niets. Opschorten is uitstel: na de opschorting is het hele bedrag verschuldigd. -/
+@[artikel "7:629" 6, artikel "7:623" 1]
+def Ziekteverzuim.opeisbaar (z : Ziekteverzuim) (op betaaldag nu : Dag) : Nat := if decide (nu < max op betaaldag) || z.opschorting.any (·.houdtTegen op nu) then 0 else z.loonOp op
 
 /-- Het loon over `dagen` dagen vanaf dag `van`, bijvoorbeeld een week, in honderdsten van een cent. -/
 @[artikel "7:629" 1]
 def Ziekteverzuim.loonOver (z : Ziekteverzuim) (van : Dag) (dagen : Nat) : Nat := ((List.range dagen).map fun i => z.loonOp (van + i)).sum
 
 /-- Een werknemer die vanaf dag 1 (een dinsdag) lang ziek is, met € 200 per dag, een maximum van € 300 en een minimumloon van € 120. -/
-def voorbeeldverzuim : Ziekteverzuim := { perioden := [⟨1, 2000, false⟩], loon := .naarTijdruimte 20000, maximumdagloon := 30000, minimumdagloon := 12000 }
+def voorbeeldverzuim : Ziekteverzuim := { perioden := [{ van := 1, totEnMet := 2000 }], loon := .naarTijdruimte 20000, maximumdagloon := 30000, minimumdagloon := 12000 }
 
 /-- **70% van het loon, tot het maximum, en het eerste jaar niet minder dan het minimumloon.** Van € 200 per dag is dat € 140. Wie € 400 verdient, krijgt 70% van € 300. Verdient iemand € 130 bij een minimumloon van € 120, dan krijgt hij € 120 en na 52 weken € 91. Loon per stuk telt voor het gemiddelde. -/
 theorem art7_629_lid1_lid8_bedrag : let b (l : Loonbasis) (dag : Nat) := art7_629_lid1_bedrag l 30000 12000 dag
@@ -305,17 +379,23 @@ theorem art7_629_lid1_lid8_bedrag : let b (l : Loonbasis) (dag : Nat) := art7_62
 
 /-- **104 weken, en geen dag langer.** Op dag 728 is er nog loon, op dag 729 niet. Een week is vijf werkdagen: € 700. Wie weer beter is, heeft op deze grond geen recht. -/
 theorem art7_629_lid1_104weken : let z := voorbeeldverzuim
-    z.loonOp 728 = 14000 * 100 ∧ z.loonOp 729 = 0 ∧ z.loonOver 1 7 = 70000 * 100 ∧ z.loonOp 5 = 0 ∧ { z with perioden := [⟨1, 10, false⟩] }.loonOp 10 = 14000 * 100 ∧ { z with perioden := [⟨1, 10, false⟩] }.loonOp 11 = 0 := by decide +kernel
+    z.loonOp 728 = 14000 * 100 ∧ z.loonOp 729 = 0 ∧ z.loonOver 1 7 = 70000 * 100 ∧ z.loonOp 5 = 0 ∧ { z with perioden := [{ van := 1, totEnMet := 10 }] }.loonOp 10 = 14000 * 100 ∧ { z with perioden := [{ van := 1, totEnMet := 10 }] }.loonOp 11 = 0 := by decide +kernel
 
 /-- **Elk van de verlengingen telt op bij de 104 weken**, maar niet bij de zes weken voor huishoudelijk werk. -/
-theorem art7_629_lid11_verlenging : let g (v : Ziekteverlenging) := ({ voorbeeldverzuim with verlenging := v } : Ziekteverzuim)
-    [g { lateAanvraag := 7 }, g { wiaOpVerzoek := 7 }, g { wiaTekortWerkgever := 7 }, g { waoWachttijd := 7 }, g { waoTekortWerkgever := 7 }].all (fun z => z.binnenTijdvak 735 && !z.binnenTijdvak 736) = true ∧
-    (g { lateAanvraag := 7, wiaTekortWerkgever := 364 }).tijdvak 1 = 728 + 371 ∧
-    { g { lateAanvraag := 7 } with huishouden := some { werk := { dagenPerWeek := 3, taken := [.huishouden] } } }.tijdvak 1 = 42 := by decide +kernel
+theorem art7_629_lid11_verlenging : let g (v : Ziekteverlenging) := ({ voorbeeldverzuim with verlengingen := [v] } : Ziekteverzuim)
+    [g { eersteDag := 1, lateAanvraag := 7 }, g { eersteDag := 1, wiaOpVerzoek := 7 }, g { eersteDag := 1, wiaTekortWerkgever := 7 }, g { eersteDag := 1, waoWachttijd := 7 }, g { eersteDag := 1, waoTekortWerkgever := 7 }].all (fun z => z.binnenTijdvak 735 && !z.binnenTijdvak 736) = true ∧
+    (g { eersteDag := 1, lateAanvraag := 7, wiaTekortWerkgever := 364 }).tijdvak 1 = 728 + 371 ∧
+    { g { eersteDag := 1, lateAanvraag := 7 } with huishouden := some { werk := { dagenPerWeek := 3, taken := [.huishouden] } } }.tijdvak 1 = 42 := by decide +kernel
 
-/-- **Wie de WIA-uitkering te laat aanvraagt, verlengt het tijdvak maar krijgt over die tijd geen loon**, als hij er geen goede reden voor had (lid 3 onder f en lid 11 onder a). Met een goede reden krijgt hij het wel. -/
-theorem art7_629_lid3_lid11_laat : let z (grond : Bool) := { voorbeeldverzuim with verlenging := { lateAanvraag := 14 }, verlies := [{ grond := .lateAanvraag grond, van := 729, totEnMet := 742 }] }
-    (z false).binnenTijdvak 729 = true ∧ (z false).loonOp 729 = 0 ∧ (z true).loonOp 729 = 14000 * 100 := by decide +kernel
+/-- **Een verlenging geldt voor het tijdvak waarin zij is vastgesteld, niet voor een latere ziekte.** Is iemand na een verlengd tijdvak maanden beter en wordt hij dan weer ziek, dan heeft hij weer 104 weken. -/
+theorem art7_629_lid11_eenTijdvak : let z (eerste : Dag) := { voorbeeldverzuim with perioden := [{ van := 1, totEnMet := 800 }, { van := 1000, totEnMet := 3000 }], verlengingen := [{ eersteDag := eerste, wiaTekortWerkgever := 70 }] }
+    (z 1).binnenTijdvak 798 = true ∧ (z 1).binnenTijdvak 799 = false ∧ (z 1).binnenTijdvak 1727 = true ∧ (z 1).binnenTijdvak 1728 = false ∧ (z 1000).binnenTijdvak 729 = false ∧ (z 1000).binnenTijdvak 1797 = true ∧ (z 1000).binnenTijdvak 1798 = false := by decide +kernel
+
+/-- **Wie de WIA-uitkering twee weken te laat aanvraagt, krijgt over die twee weken geen loon, en het tijdvak wordt twee weken langer** (lid 3 onder f en lid 11 onder a). Uiterlijk dag 651 had gemoeten, elf weken voor dag 728; hij deed het op dag 665. In de verlenging is er weer loon. Met een goede reden
+verliest hij niets. Lezing 12 noemt de andere lezing. -/
+theorem art7_629_lid3_lid11_laat : let z (grond : Bool) := { voorbeeldverzuim with verlengingen := [{ eersteDag := 1, lateAanvraag := 665 - 651 }], verlies := [{ grond := .lateAanvraag grond, van := 652, totEnMet := 665 }] }
+    728 - 11 * 7 = 651 ∧ (z false).loonOp 651 = 14000 * 100 ∧ (z false).loonOp 652 = 0 ∧ (z false).loonOp 665 = 0 ∧ (z false).loonOp 666 = 14000 * 100 ∧
+    (z false).loonOp 729 = 14000 * 100 ∧ (z false).loonOp 742 = 14000 * 100 ∧ (z false).loonOp 743 = 0 ∧ (z true).loonOp 652 = 14000 * 100 := by decide +kernel
 
 /-- **Een hulp in de huishouding voor drie dagen heeft zes weken, voor vier dagen 104.** Zorg telt mee. Betaalt een publieke regeling (een deel van) het werk, dan gelden de 104 weken. -/
 theorem art7_629_lid2_lid13_huishouden : let z (d : Nat) (t : Huistaak) (p : Bool) := { voorbeeldverzuim with huishouden := some { werk := { dagenPerWeek := d, taken := [t] }, publiekGefinancierd := p } }
@@ -324,16 +404,32 @@ theorem art7_629_lid2_lid13_huishouden : let z (d : Nat) (t : Huistaak) (p : Boo
 /-- **Wie tijdens zijn ziekte de AOW-leeftijd bereikt, krijgt vanaf die dag nog zes weken, maar nooit meer dan 104 in totaal.** Na tien weken ziekte zijn het er dus zestien samen, na 102 weken nog maar twee. Wie al AOW had, krijgt zes weken. Een verlenging helpt dan niet. -/
 theorem art7_629_lid2_aow : let z (a : Dag) := { voorbeeldverzuim with aowOp := some a }
     (z 71).binnenTijdvak 112 = true ∧ (z 71).binnenTijdvak 113 = false ∧ (z 715).binnenTijdvak 728 = true ∧ (z 715).binnenTijdvak 729 = false ∧ (z 1).binnenTijdvak 42 = true ∧ (z 1).binnenTijdvak 43 = false ∧ (z 1000).binnenTijdvak 728 = true ∧
-    { z 715 with verlenging := { wiaTekortWerkgever := 364 } }.binnenTijdvak 729 = false ∧ { z 729 with verlenging := { wiaTekortWerkgever := 364 } }.binnenTijdvak 729 = false ∧ { z 730 with verlenging := { wiaTekortWerkgever := 364 } }.binnenTijdvak 729 = true ∧ { z 20 with huishouden := some { werk := { dagenPerWeek := 3, taken := [.huishouden] } } }.binnenTijdvak 43 = false := by decide +kernel
+    { z 715 with verlengingen := [{ eersteDag := 1, wiaTekortWerkgever := 364 }] }.binnenTijdvak 729 = false ∧ { z 729 with verlengingen := [{ eersteDag := 1, wiaTekortWerkgever := 364 }] }.binnenTijdvak 729 = false ∧ { z 730 with verlengingen := [{ eersteDag := 1, wiaTekortWerkgever := 364 }] }.binnenTijdvak 729 = true ∧ { z 20 with huishouden := some { werk := { dagenPerWeek := 3, taken := [.huishouden] } } }.binnenTijdvak 43 = false := by decide +kernel
 
-/-- **Binnen vier weken weer ziek? Dan loopt de teller door; anders begint hij opnieuw.** Zevenentwintig dagen beter is te kort, achtentwintig genoeg. De dagen ertussen tellen niet. Ook het minimumloon en de wachtdagen volgen die teller. -/
-theorem art7_629_lid10_vierWeken : let z (weer : Dag) := { voorbeeldverzuim with perioden := [⟨1, 100, false⟩, ⟨weer, weer + 700, false⟩], wachtdagen := 2 }
+/-- **Binnen vier weken weer ziek? Dan loopt de teller door; anders begint hij opnieuw.** Zevenentwintig dagen beter is te kort, achtentwintig genoeg. De dagen ertussen tellen niet. Ook de wachtdagen volgen die teller. -/
+theorem art7_629_lid10_vierWeken : let z (weer : Dag) := { voorbeeldverzuim with perioden := [{ van := 1, totEnMet := 100 }, { van := weer, totEnMet := weer + 700 }], wachtdagen := 2 }
     (z 128).dagnummer 128 = 101 ∧ (z 129).dagnummer 129 = 1 ∧ (z 128).wachtdag 128 = false ∧ (z 129).wachtdag 129 = true ∧ (z 128).binnenTijdvak 755 = true ∧ (z 128).binnenTijdvak 756 = false ∧ (z 129).binnenTijdvak 756 = true := by decide +kernel
 
-/-- **Ziek voor en direct na bevallingsverlof is één tijdvak, tenzij de oorzaak een andere is.** Het verlof zelf telt niet mee. Sluit de ziekte niet direct aan, dan begint er een nieuw tijdvak. Bij een korte onderbreking telt de oorzaak in onze lezing niet (lezing 3). -/
-theorem art7_629_lid10_oorzaak : let z (weer : Dag) (ander : Bool) := { voorbeeldverzuim with perioden := [⟨1, 50, false⟩, ⟨weer, 900, ander⟩], verlof := [⟨51, 162⟩] }
-    (z 163 false).dagnummer 163 = 51 ∧ (z 163 true).dagnummer 163 = 1 ∧ (z 164 false).dagnummer 164 = 1 ∧ { z 163 false with perioden := [⟨1, 49, false⟩, ⟨163, 900, false⟩] }.dagnummer 163 = 1 ∧
-    { z 60 true with verlof := [] }.dagnummer 60 = 51 := by decide +kernel
+/-- **Het minimumloon geldt voor de eerste 52 weken van de samengetelde dagen.** Van € 130 loon is 70% minder dan het minimumloon van € 120. Na 300 dagen ziekte en negen dagen beter zijn er nog 64 dagen met € 120 over, tot en met dag 373; daarna is het € 91. Was hij 28 dagen beter, dan begint het jaar opnieuw. -/
+theorem art7_629_lid1_lid10_minimumloon : let z (weer : Dag) := { voorbeeldverzuim with loon := .naarTijdruimte 13000, perioden := [{ van := 1, totEnMet := 300 }, { van := weer, totEnMet := 1000 }] }
+    (z 310).loonOp 373 = 12000 * 100 ∧ (z 310).loonOp 374 = 9100 * 100 ∧ (z 329).loonOp 374 = 12000 * 100 := by decide +kernel
+
+/-- **Ziek voor en direct na bevallingsverlof is één tijdvak, tenzij de oorzaak een andere is.** Het verlof zelf telt niet mee. Sluit de ziekte niet direct aan, dan begint er een nieuw tijdvak. Bij een onderbreking van minder dan vier weken telt de oorzaak in onze lezing niet, ook niet als die uit
+verlof bestaat (lezing 3). -/
+theorem art7_629_lid10_oorzaak : let z (weer : Dag) (oorzaak : Nat) := { voorbeeldverzuim with perioden := [{ van := 1, totEnMet := 50 }, { van := weer, totEnMet := 900, oorzaak := oorzaak }], verlof := [⟨51, 162⟩] }
+    (z 163 1).dagnummer 163 = 51 ∧ (z 163 2).dagnummer 163 = 1 ∧ (z 164 1).dagnummer 164 = 1 ∧ { z 163 1 with perioden := [{ van := 1, totEnMet := 49 }, { van := 163, totEnMet := 900 }] }.dagnummer 163 = 1 ∧
+    { z 60 2 with verlof := [] }.dagnummer 60 = 51 ∧ { z 78 2 with verlof := [⟨51, 77⟩] }.dagnummer 78 = 51 ∧ { z 79 2 with verlof := [⟨51, 78⟩] }.dagnummer 79 = 1 := by decide +kernel
+
+/-- **Ziek tijdens het verlof telt niet mee, hoe de ziekmelding ook is opgeschreven.** Eén lange periode dwars door het verlof geeft hetzelfde als een periode ervoor en een erna: dag 121 is de tiende dag. Begint de tweede periode al in het verlof, dan telt zij vanaf de dag erna, en gaan de wachtdagen
+pas dan in. -/
+theorem art7_629_lid10_ziekInVerlof : let z (p : List (Dag × Dag)) (v : Geboorteverlof) := { voorbeeldverzuim with perioden := p.map fun (a, b) => { van := a, totEnMet := b }, verlof := [v], wachtdagen := 2 }
+    let een := z [(1, 2000)] ⟨10, 120⟩; let twee := z [(1, 9), (121, 2000)] ⟨10, 120⟩; let erin := z [(150, 900)] ⟨51, 162⟩
+    [een, twee].map (fun z => (z.dagnummer 9, z.dagnummer 121, z.binnenTijdvak 839, z.binnenTijdvak 840)) = [(9, 10, true, false), (9, 10, true, false)] ∧ een.binnenTijdvak 60 = false ∧
+    (z [(1, 50), (150, 900)] ⟨51, 162⟩).dagnummer 163 = 51 ∧ erin.dagnummer 163 = 1 ∧ [163, 164, 165].map erin.wachtdag = [true, true, false] ∧ erin.loonOp 165 = 14000 * 100 ∧ (z [(60, 70), (163, 900)] ⟨51, 162⟩).dagnummer 163 = 1 := by decide +kernel
+
+/-- **Zwangerschapsverlof en bevallingsverlof vlak na elkaar zijn samen één verlof**: de ziekte ervoor en die erna tellen samen. Zit er een dag tussen, dan niet. -/
+theorem art7_629_lid10_tweeVerloven : let z (v : List Geboorteverlof) := { voorbeeldverzuim with perioden := [{ van := 1, totEnMet := 50 }, { van := 163, totEnMet := 900 }], verlof := v }
+    (z [⟨51, 92⟩, ⟨93, 162⟩]).dagnummer 163 = 51 ∧ (z [⟨51, 92⟩, ⟨94, 162⟩]).dagnummer 163 = 1 ∧ (z [⟨51, 80⟩, ⟨81, 92⟩, ⟨93, 162⟩]).dagnummer 163 = 51 ∧ aaneengeslotenVerlof [⟨51, 162⟩, ⟨93, 100⟩] = [⟨51, 162⟩] := by decide +kernel
 
 /-- **Tijdens zwangerschaps- en bevallingsverlof is er geen loon van de werkgever**, ook niet als zij dan ziek is. -/
 theorem art7_629_lid4_verlof : let z := { voorbeeldverzuim with verlof := [⟨10, 120⟩] }
@@ -341,14 +437,19 @@ theorem art7_629_lid4_verlof : let z := { voorbeeldverzuim with verlof := [⟨10
 
 /-- **Twee wachtdagen mogen, drie niet, ook niet in een cao.** Een beding voor drie geldt tot de werknemer het vernietigt; dan blijven er twee over. -/
 theorem art7_629_lid9_wachtdagen (b : Afspraakbron) : let z (n : Nat) (v : Bool) := { voorbeeldverzuim with wachtdagen := n, wachtdagenVernietigd := v }
-    art7_629_lid9_beding 2 b = .geldig ∧ art7_629_lid9_beding 3 b = .vernietigbaar ∧ (z 2 false).loonOp 2 = 0 ∧ (z 2 false).loonOp 3 = 14000 * 100 ∧ (z 1 false).loonOp 2 = 14000 * 100 ∧ (z 3 false).loonOp 3 = 0 ∧ (z 3 true).loonOp 3 = 14000 * 100 ∧ (z 3 true).loonOp 2 = 0 ∧
+    Ziekteloonbeding.geldigheid (.wachtdagen 3) 728 b = .vernietigbaar ∧ (z 2 false).loonOp 2 = 0 ∧ (z 2 false).loonOp 3 = 14000 * 100 ∧ (z 1 false).loonOp 2 = 14000 * 100 ∧ (z 3 false).loonOp 3 = 0 ∧ (z 3 true).loonOp 3 = 14000 * 100 ∧ (z 3 true).loonOp 2 = 0 ∧
     (z 1 true).loonOp 2 = 14000 * 100 := by cases b <;> decide +kernel
 
-/-- **Opzet kost het loon over die hele ziekte, maar niet over de volgende; tegenwerken alleen over de tijd dat het duurt.** -/
-theorem art7_629_lid3_tijd : let t (g : Loonverliesgrond) (d : Dag) := ({ grond := g, van := 10, totEnMet := 20 } : Loonverlies).treft false [⟨5, 30, false⟩, ⟨100, 130, false⟩] d
-    [5, 9, 10, 20, 21, 30, 100].map (t .opzet) = [true, true, true, true, true, true, false] ∧ [5, 9, 10, 20, 21, 30, 100].map (t (.genezing true)) = [false, false, true, true, false, false, false] ∧
-    ({ grond := .opzet, van := 30 } : Loonverlies).treft false [⟨5, 30, false⟩] 5 = true ∧ ({ grond := .opzet, van := 5 } : Loonverlies).treft false [⟨5, 30, false⟩] 30 = true ∧
+/-- **Opzet kost het loon over die hele ziekte, ook bij een terugval, maar niet over een ziekte met een andere oorzaak; tegenwerken alleen over de tijd dat het duurt.** Net zo bij een gebrek dat hij bij de keuring verzweeg. -/
+theorem art7_629_lid3_tijd : let t (g : Loonverliesgrond) (d : Dag) := ({ grond := g, van := 10, totEnMet := 20 } : Loonverlies).treft false [{ van := 5, totEnMet := 30 }, { van := 100, totEnMet := 130, oorzaak := 2 }, { van := 200, totEnMet := 230 }] d
+    [5, 9, 10, 20, 21, 30, 31, 100, 200, 230].map (t .opzet) = [true, true, true, true, true, true, false, false, true, true] ∧ [5, 100, 200].map (t (.keuring true true true)) = [true, false, true] ∧
+    [5, 9, 10, 20, 21, 30, 100].map (t (.genezing true)) = [false, false, true, true, false, false, false] ∧
+    ({ grond := .opzet, van := 30 } : Loonverlies).treft false [{ van := 5, totEnMet := 30 }] 5 = true ∧ ({ grond := .opzet, van := 5 } : Loonverlies).treft false [{ van := 5, totEnMet := 30 }] 30 = true ∧
     { voorbeeldverzuim with verlies := [{ grond := .genezing true, van := 9, totEnMet := 9 }] }.loonOver 8 3 = 28000 * 100 := by decide +kernel
+
+/-- **Wie halve dagen werkt, krijgt over de andere helft 70%, en het minimumloon ook maar over die helft.** Van € 200 per dag mist hij € 100: € 70 van de werkgever, naast het loon voor de gewerkte uren. Bij € 130 per dag mist hij € 65 en is de ondergrens € 60, niet € 120. De teller loopt gewoon door. -/
+theorem art7_629_lid1_halveDagen : let z (loon : Nat) := { voorbeeldverzuim with loon := .naarTijdruimte loon, perioden := [{ van := 1, totEnMet := 100 }, { van := 101, totEnMet := 2000, gemist := (1, 2) }] }
+    (z 20000).loonOp 100 = 14000 * 100 ∧ (z 20000).loonOp 101 = 7000 * 100 ∧ (z 13000).loonOp 101 = 6000 * 100 ∧ (z 13000).loonOp 365 = 4550 * 100 ∧ (z 20000).dagnummer 101 = 101 ∧ (z 80000).loonOp 101 = 21000 * 100 := by decide +kernel
 
 /-- **Van elke grond tellen alle eisen.** Liegen bij de keuring kost het recht alleen als de ziekte uit dat gebrek komt en de keuring erdoor mislukte. Werk weigeren mag als het niet passend is, als hij het niet kan of met een goede reden. Voor een AOW'er is er geen plan van aanpak. -/
 theorem art7_629_lid3_eisen (a : Bool) : let v := Loonverliesgrond.vervuld a
@@ -366,8 +467,13 @@ theorem art7_629_lid5_aftrek : let z (a : Ziekteaftrek) := ({ voorbeeldverzuim w
 
 /-- **Opschorten is uitstel, stopzetten is afstel.** Komt de werknemer een week niet op het spreekuur, dan hoeft de werkgever zolang niet te betalen; komt hij wel, dan krijgt hij ook die week. De voorschriften moeten op papier staan, redelijk zijn en over het recht op loon gaan. -/
 theorem art7_629_lid6_uitstel : let o : Loonopschorting := { van := 7, totEnMet := 13 }; let z (o : Loonopschorting) := { voorbeeldverzuim with opschorting := [o] }
-    (z o).opeisbaar 7 13 = 0 ∧ o.houdtTegen 13 13 = true ∧ voorbeeldverzuim.opeisbaar 7 13 = 14000 * 100 ∧ { z o with opschorting := [{ o with redelijk := false }, o] }.opeisbaar 7 13 = 0 ∧ (z o).opeisbaar 7 14 = 14000 * 100 ∧ (z o).opeisbaar 4 13 = 14000 * 100 ∧ (z o).opeisbaar 14 14 = 14000 * 100 ∧ (z o).loonOp 7 = 14000 * 100 ∧
-    [{ o with schriftelijk := false }, { o with redelijk := false }, { o with nodigVoorLoon := false }, { o with onverwijldGemeld := false }].all (fun o => (z o).opeisbaar 7 13 == 14000 * 100) = true := by decide +kernel
+    (z o).opeisbaar 7 8 13 = 0 ∧ o.houdtTegen 13 13 = true ∧ voorbeeldverzuim.opeisbaar 7 8 13 = 14000 * 100 ∧ { z o with opschorting := [{ o with redelijk := false }, o] }.opeisbaar 7 8 13 = 0 ∧ (z o).opeisbaar 7 8 14 = 14000 * 100 ∧ (z o).opeisbaar 4 8 13 = 14000 * 100 ∧
+    (z o).opeisbaar 14 14 14 = 14000 * 100 ∧ (z o).loonOp 7 = 14000 * 100 ∧
+    [{ o with schriftelijk := false }, { o with redelijk := false }, { o with nodigVoorLoon := false }, { o with onverwijldGemeld := false }].all (fun o => (z o).opeisbaar 7 8 13 == 14000 * 100) = true := by decide +kernel
+
+/-- **Loon over een dag die nog moet komen, kan niemand opeisen, en weekloon pas na de week.** Dag 1 tot en met 7 zijn een loontijdvak; op dag 8 moet worden betaald (art. 7:623 lid 1). -/
+theorem art7_629_opeisbaarNaBetaaldag : let week : Loontijdvak := ⟨1, 7⟩; let o (op nu : Dag) := voorbeeldverzuim.opeisbaar op (week.betaaldag none false) nu
+    o 2 7 = 0 ∧ o 2 8 = 14000 * 100 ∧ o 9 8 = 0 ∧ o 9 9 = 14000 * 100 := by decide +kernel
 
 /-- **Wie te lang wacht met zeggen dat hij niet betaalt, moet betalen** (lid 7), zelfs bij opzet. Dat geldt ook voor een aftrek. -/
 theorem art7_629_lid7_zwijgen : { voorbeeldverzuim with verlies := [{ grond := .opzet, van := 1, onverwijldGemeld := false }] }.loonOp 7 = 14000 * 100 ∧ { voorbeeldverzuim with verlies := [{ grond := .opzet, van := 1 }] }.loonOp 7 = 0 ∧
@@ -379,18 +485,23 @@ theorem art7_629_lid7_zwijgen : { voorbeeldverzuim with verlies := [{ grond := .
 @[artikel "7:629" 12]
 def art7_629_lid12_bedongen {α : Type} (bedongen : α) (_passend : Option α) : α := bedongen
 
-/-- De zieke werknemer op dag `op`, zoals art. 7:658a hem ziet. `kan`: welke arbeid hij kan verrichten; `passend`: de passende arbeid die hij nu doet. -/
+/-- De werknemer op dag `op`, zoals art. 7:658a hem ziet. Alleen wie dan "in verband met ongeschiktheid ten gevolge van ziekte verhinderd is", valt eronder; wie om een andere reden iets niet kan, niet. `kan`: welke arbeid hij kan verrichten; `passend`: de passende arbeid die hij nu doet. -/
 @[artikel "7:629" 1, artikel "7:629" 12, artikel "7:658a" 1]
 def Ziekteverzuim.ziektegeval {α : Type} (z : Ziekteverzuim) (op : Dag) (bedongen : α) (passend : Option α) (kan : α → Bool) (eigenWerkUitgesloten geenAnderWerk : Bool) : Ziektegeval :=
-  { ziekVoorEigenWerk := !kan (art7_629_lid12_bedongen bedongen passend), eigenWerkUitgesloten := eigenWerkUitgesloten, geenAnderWerkInBedrijf := geenAnderWerk, loontijdvak := z.binnenTijdvak op, aowLeeftijd := z.aow op }
+  { ziekVoorEigenWerk := z.ziek op && !kan (art7_629_lid12_bedongen bedongen passend), eigenWerkUitgesloten := eigenWerkUitgesloten, geenAnderWerkInBedrijf := geenAnderWerk, loontijdvak := z.binnenTijdvak op, aowLeeftijd := z.aow op }
 
-/-- **Wie tijdelijk licht werk doet, is nog steeds ziek voor zijn eigen werk** (lid 12): de taak van art. 7:658a blijft. Was het lichte werk het nieuwe contract geworden, dan was hij beter geweest. -/
-theorem art7_629_lid12_lichtWerk (z : Ziekteverzuim) (op : Dag) : let g := z.ziektegeval op "stratenmaker" (some "portier") (· == "portier") false false
-    g.ziekVoorEigenWerk = true ∧ g.taak = [.eigenBedrijf] ∧ (z.ziektegeval op "portier" none (· == "portier") false false).taak = [] := by simp [Ziekteverzuim.ziektegeval, art7_629_lid12_bedongen, Ziektegeval.taak]
+/-- **Wie tijdelijk licht werk doet, is nog steeds ziek voor zijn eigen werk** (lid 12): zolang de ziekte duurt, blijft de taak van art. 7:658a. Kan hij zijn eigen werk weer doen, of is hij niet meer ziek, dan is er geen taak. -/
+theorem art7_629_lid12_lichtWerk (z : Ziekteverzuim) (op : Dag) : let g (kan : String) := z.ziektegeval op "stratenmaker" (some "portier") (· == kan) false false
+    (z.ziek op = true → (g "portier").ziekVoorEigenWerk = true ∧ (g "portier").taak = [.eigenBedrijf] ∧ (g "stratenmaker").taak = []) ∧ (z.ziek op = false → (g "portier").ziekVoorEigenWerk = false ∧ (g "portier").taak = []) := by
+  constructor <;> intro h <;> simp [Ziekteverzuim.ziektegeval, art7_629_lid12_bedongen, Ziektegeval.taak, h]
+
+/-- **Tussen twee ziekteperioden heeft de werkgever geen taak**, ook al telt de teller daarna door. -/
+theorem art7_658a_lid1_tussendoor : let z := { voorbeeldverzuim with perioden := [{ van := 1, totEnMet := 50 }, { van := 60, totEnMet := 90 }] }
+    [1, 50, 51, 59, 60, 90, 91].map (fun d => (z.ziektegeval d 1 none (fun _ => false) false false).taak) = [[.eigenBedrijf], [.eigenBedrijf], [], [], [.eigenBedrijf], [.eigenBedrijf], []] ∧ z.dagnummer 60 = 51 := by decide +kernel
 
 /-- **De plicht om bij een ander bedrijf te zoeken, loopt even lang als het loon** (art. 7:658a lid 1): tot en met dag 728, of langer als het UWV het tijdvak verlengt. -/
 theorem art7_658a_lid1_tijdvak : let t (z : Ziekteverzuim) (d : Dag) := (z.ziektegeval d 1 none (fun _ => false) true true).taak.contains .andereWerkgever
-    t voorbeeldverzuim 728 = true ∧ t voorbeeldverzuim 729 = false ∧ t { voorbeeldverzuim with verlenging := { wiaTekortWerkgever := 364 } } 729 = true ∧ t { voorbeeldverzuim with aowOp := some 700 } 700 = false := by decide +kernel
+    t voorbeeldverzuim 728 = true ∧ t voorbeeldverzuim 729 = false ∧ t { voorbeeldverzuim with verlengingen := [{ eersteDag := 1, wiaTekortWerkgever := 364 }] } 729 = true ∧ t { voorbeeldverzuim with aowOp := some 700 } 700 = false := by decide +kernel
 
 /-- Art. 6:107a lid 1: de loonschade van de gekwetste over `dagen` dagen vanaf `van`, met de aanspraak op loon uit art. 7:629 (op hele centen, naar beneden) en wat de overeenkomst daarboven geeft (`extra`). `misgelopen`: het loon dat hij zonder doorbetaling zou missen. -/
 @[artikel "6:107a" 1, artikel "7:629" 1]
@@ -421,15 +532,15 @@ def art7_629a_punten : List Verklaringspunt := [.verhindering, .nakomingWerkneme
 @[artikel "7:629a" 1, artikel "7:629a" 7]
 inductive Deskundigenbenoeming where
   | uwv
-  /-- Lid 7: een ander, die volgens deze bron mag aanwijzen. -/
-  | anderVolgens (bron : Afspraakbron)
+  /-- De ander die in een cao of regeling is genoemd. -/
+  | genoemdeAnder
+  /-- Iemand anders, zoals de werknemer zelf. -/
+  | overig
   deriving DecidableEq, Repr
 
-/-- Art. 7:629a lid 1 en 7: is de deskundige door de goede instantie aangewezen? Een ander dan het UWV alleen op grond van een cao of regeling. -/
+/-- Art. 7:629a lid 1 en 7: is de deskundige door de goede instantie aangewezen? `anderIn`: waarin is bepaald dat een ander dan het UWV hem aanwijst; `none`: nergens. Alleen in een cao of regeling kan dat, en dan komt die ander in de plaats van het UWV (lezing 15). -/
 @[artikel "7:629a" 1, artikel "7:629a" 7]
-def Deskundigenbenoeming.goed : Deskundigenbenoeming → Bool
-  | .uwv => true
-  | .anderVolgens bron => collectieveBronnen.contains bron
+def Deskundigenbenoeming.goed (d : Deskundigenbenoeming) (anderIn : Option Afspraakbron) : Bool := d == if anderIn.any collectieveBronnen.contains then .genoemdeAnder else .uwv
 
 vereist WetStructuurUitvoeringsorganisatieWerkEnInkomen art "2" lid 1 voor Deskundigenbenoeming.goed omdat "art. 7:629a lid 1: het UWV, met de taken van hoofdstuk 5"
 
@@ -440,6 +551,8 @@ structure Werknemerseis where
   verklaring : Option (Deskundigenbenoeming × List Verklaringspunt) := none
   /-- De punten die de werkgever betwist. -/
   betwist : List Verklaringspunt
+  /-- Lid 7: waarin is bepaald dat een ander dan het UWV de deskundige aanwijst. -/
+  anderIn : Option Afspraakbron := none
   /-- Lid 2: overleggen kan "in redelijkheid niet van de werknemer … worden gevergd" (open norm). -/
   nietTeVergen : Bool := false
   deriving DecidableEq, Repr
@@ -447,13 +560,14 @@ structure Werknemerseis where
 /-- Art. 7:629a lid 1 en 2: moet de rechter de vordering afwijzen omdat de verklaring ontbreekt? `punten`: waarover bij deze vordering een verklaring nodig is. De rechter heeft geen keus: hij "wijst … af". -/
 @[artikel "7:629a" 1, artikel "7:629a" 2, artikel "7:629a" 7]
 def Werknemerseis.afwijzen (e : Werknemerseis) (punten : List Verklaringspunt) : Bool :=
-  !e.nietTeVergen && (punten.filter e.betwist.contains).any fun p => !e.verklaring.any fun (door, over) => door.goed && over.contains p
+  !e.nietTeVergen && (punten.filter e.betwist.contains).any fun p => !e.verklaring.any fun (door, over) => door.goed e.anderIn && over.contains p
 
-/-- **Zonder verklaring van het UWV verliest de werknemer, hoe ziek hij ook was**, tenzij de werkgever de ziekte niet betwist of de verklaring niet van hem is te vergen. De verklaring moet gaan over wat wordt betwist. Een eigen arts is niet genoeg, tenzij een cao dat regelt. -/
+/-- **Zonder verklaring van het UWV verliest de werknemer, hoe ziek hij ook was**, tenzij de werkgever de ziekte niet betwist of de verklaring niet van hem is te vergen. De verklaring moet gaan over wat wordt betwist. Een eigen arts is niet genoeg. Wijst de cao een ander aan, dan moet de verklaring van diens deskundige komen; in een gewone overeenkomst kan dat niet worden geregeld. -/
 theorem art7_629a_lid1_lid2 : let a (e : Werknemerseis) := e.afwijzen art7_629a_punten
     a { betwist := [.verhindering] } = true ∧ a { betwist := [.nakomingWerknemer] } = true ∧ a { betwist := [] } = false ∧ a { betwist := [.verhindering], nietTeVergen := true } = false ∧ a { betwist := [.verhindering], verklaring := some (.uwv, [.verhindering]) } = false ∧
-    a { betwist := [.verhindering, .nakomingWerknemer], verklaring := some (.uwv, [.verhindering]) } = true ∧ a { betwist := [.verhindering], verklaring := some (.anderVolgens .cao, [.verhindering]) } = false ∧
-    a { betwist := [.verhindering], verklaring := some (.anderVolgens .schriftelijk, [.verhindering]) } = true ∧ a { betwist := [.nakomingWerkgever] } = false ∧ ({ betwist := [.nakomingWerkgever] } : Werknemerseis).afwijzen [.nakomingWerkgever] = true := by decide
+    a { betwist := [.verhindering, .nakomingWerknemer], verklaring := some (.uwv, [.verhindering]) } = true ∧ a { betwist := [.verhindering], verklaring := some (.overig, [.verhindering]) } = true ∧
+    (let c (door : Deskundigenbenoeming) (bron : Afspraakbron) := a { betwist := [.verhindering], verklaring := some (door, [.verhindering]), anderIn := some bron };
+      c .genoemdeAnder .cao = false ∧ c .genoemdeAnder .bestuursorgaan = false ∧ c .genoemdeAnder .schriftelijk = true ∧ c .uwv .cao = true ∧ c .uwv .schriftelijk = false) ∧ a { betwist := [.nakomingWerkgever] } = false ∧ ({ betwist := [.nakomingWerkgever] } : Werknemerseis).afwijzen [.nakomingWerkgever] = true := by decide
 
 /-- Art. 7:629a lid 3: voldoet de deskundige aan zijn plicht? Die bestaat zodra hij "zijn benoeming heeft aanvaard". -/
 @[artikel "7:629a" 3]
@@ -463,14 +577,14 @@ def art7_629a_lid3_voldaan (aanvaard onpartijdig naarBesteWeten : Bool) : Bool :
 @[artikel "7:629a" 4]
 def art7_629a_lid4_inwinnen (deskundigeIsArts vanBelang : Bool) : Bool := deskundigeIsArts && vanBelang
 
-/-- Art. 7:629a lid 4, tweede zin: moet de behandelend arts ze geven? "voor zover daardoor de persoonlijke levenssfeer van de werknemer niet onevenredig wordt geschaad". -/
+/-- Art. 7:629a lid 4, tweede zin: moet de behandelend arts ze geven? Alleen "de gevraagde inlichtingen", en "voor zover daardoor de persoonlijke levenssfeer van de werknemer niet onevenredig wordt geschaad". -/
 @[artikel "7:629a" 4]
-def art7_629a_lid4_verstrekken (deskundigeIsArts vanBelang onevenredigGeschaad : Bool) : Bool := art7_629a_lid4_inwinnen deskundigeIsArts vanBelang && !onevenredigGeschaad
+def art7_629a_lid4_verstrekken (deskundigeIsArts vanBelang gevraagd onevenredigGeschaad : Bool) : Bool := art7_629a_lid4_inwinnen deskundigeIsArts vanBelang && gevraagd && !onevenredigGeschaad
 
-/-- **De behandelend arts mag de deskundige inlichten zonder toestemming van de patiënt** (art. 7:457 lid 1, laatste zin), want de wet verplicht hem ertoe. Is de deskundige geen arts, of schaadt het de werknemer onevenredig, dan geldt het medisch geheim gewoon. -/
-theorem art7_629a_lid4_geheim (p : Patient) (op : Datum) (arts belang schaadt : Bool) :
-    Inlichtingenvrager.ander.magInlichtingen p op { wettelijkVerplicht := art7_629a_lid4_verstrekken arts belang schaadt } = (arts && belang && !schaadt) := by
-  cases arts <;> cases belang <;> cases schaadt <;> rfl
+/-- **De behandelend arts mag de deskundige inlichten zonder toestemming van de patiënt** (art. 7:457 lid 1, laatste zin), want de wet verplicht hem ertoe, maar alleen over wat de deskundige vroeg. Is de deskundige geen arts, of schaadt het de werknemer onevenredig, dan geldt het medisch geheim gewoon. -/
+theorem art7_629a_lid4_geheim (p : Patient) (op : Datum) (arts belang gevraagd schaadt : Bool) :
+    Inlichtingenvrager.ander.magInlichtingen p op { wettelijkVerplicht := art7_629a_lid4_verstrekken arts belang gevraagd schaadt } = (arts && belang && gevraagd && !schaadt) := by
+  cases arts <;> cases belang <;> cases gevraagd <;> cases schaadt <;> rfl
 
 /-- **Onpartijdig en naar beste weten, allebei**, maar pas na het aanvaarden van de benoeming. -/
 theorem art7_629a_lid3_beide (o b : Bool) : art7_629a_lid3_voldaan true o b = (o && b) ∧ art7_629a_lid3_voldaan false o b = true := by cases o <;> cases b <;> decide
