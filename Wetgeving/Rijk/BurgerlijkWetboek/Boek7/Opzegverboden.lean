@@ -30,6 +30,7 @@ overblijft na art. 7:670a. Lid 1 tot en met 4 en 10 verbieden opzegging *geduren
 12. *Afwijken (lid 14).* De werknemer mag meer bescherming krijgen dan lid 3 geeft, in elke vorm. Andere lezing: ook dat kan alleen collectief. Van de andere leden kan niet ten nadele worden afgeweken; dat volgt uit hun strekking (art. 3:40 lid 2).
 13. *Verlof voor een deel van de vergadering (lid 6).* Wie langer wegblijft dan zijn verlof duurt, had voor de rest geen verlof en is niet beschermd. Andere lezing: wie voor een deel verlof heeft, kan om die vergadering nooit worden opgezegd.
 14. *Een andere regeling (lid 6 met 7:643 lid 4).* Heeft een raadslid uit zo'n groep verlof, door die regeling zelf of door een afspraak met zijn werkgever, dan heeft hij "daarvoor verlof" voor een vergadering die art. 7:643 lid 1 noemt, en is hij beschermd. Andere lezing: art. 7:643 blijft voor die groep buiten toepassing, dus is het geen "vergadering als bedoeld in artikel 643".
+   De tweede zin van lid 6 helpt deze groep niet: zij gaat over de tijd tot "de rechter omtrent het verlof" beschikt, en die weg geeft alleen art. 7:643 lid 2, dat voor de groep buiten toepassing blijft; anders zou de bescherming zonder verlof nooit eindigen. Andere lezing: zij geldt ook als partijen het oneens zijn over verlof volgens de andere regeling, tot een rechter daarover beslist.
 
 **Invoer.** Waarom de werkgever opzegt. De Wet arbeid en zorg, de Wet flexibel werken en de Wet arbeidsvoorwaarden gedetacheerde werknemers in de Europese Unie staan niet in Lean.
 Verboden op onderscheid, zoals art. 8 van de Algemene wet gelijke behandeling, noemt art. 7:681 lid 1 apart onder c; zij zijn hier geen opzegverbod.
@@ -422,9 +423,11 @@ theorem art7_670_lid2_tweeStukken : let f (van : Datum) (o : Ongeschiktheidsoorz
     let v (f : Opzegfeiten) (op : Datum) := f.verbodenDoor op.nr 2
     v (f ⟨2026, 8, 11⟩ (.zwangerschapNaVerlof (Datum.nr ⟨2026, 4, 1⟩))) ⟨2026, 10, 12⟩ = true ∧ v (f ⟨2026, 8, 11⟩ (.zwangerschapNaVerlof (Datum.nr ⟨2026, 4, 1⟩))) ⟨2026, 10, 13⟩ = false ∧ v (f ⟨2026, 8, 12⟩ (.zwangerschapNaVerlof (Datum.nr ⟨2026, 4, 1⟩))) ⟨2026, 9, 21⟩ = true ∧ v (f ⟨2026, 8, 12⟩ (.zwangerschapNaVerlof (Datum.nr ⟨2026, 4, 1⟩))) ⟨2026, 9, 22⟩ = false ∧ v (f ⟨2026, 8, 11⟩ (.ander 0)) ⟨2026, 9, 22⟩ = false := by decide +kernel
 
-/-- **Werd zij pas tijdens het verlof ziek door de zwangerschap, dan beginnen de zes weken ook na die ziekte.** Het verlof liep van 1 april tot en met 21 juli 2026 en zij was ziek tot en met 31 augustus. Of dat op 1 april, 2 april of 1 juni begon, zij is tot en met 12 oktober beschermd. -/
-theorem art7_670_lid2_ziekInVerlof : ∀ van ∈ [Datum.nr ⟨2026, 4, 1⟩, Datum.nr ⟨2026, 4, 2⟩, Datum.nr ⟨2026, 6, 1⟩],
-    let f : Opzegfeiten := { ziekte := { voorbeeldBevallen.ziekte with perioden := [{ van := van, totEnMet := some (Datum.nr ⟨2026, 8, 31⟩), oorzaak := .zwangerschapVoorVerlof }] }, hervat := [Datum.nr ⟨2026, 9, 1⟩] }
+/-- **Werd zij pas tijdens het verlof ziek door de zwangerschap of de bevalling, dan beginnen de zes weken ook na die ziekte.** Het verlof liep van 1 april tot en met 21 juli 2026, met de bevalling op 12 mei, en zij was ziek tot en met 31 augustus. Of dat op 1 april, 2 april of 12 mei begon (`zwangerschapVoorVerlof`) of op 13 mei of 1 juni
+(`zwangerschapNaVerlof`), zij is tot en met 12 oktober beschermd. -/
+theorem art7_670_lid2_ziekInVerlof : let na := Ongeschiktheidsoorzaak.zwangerschapNaVerlof (Datum.nr ⟨2026, 4, 1⟩)
+    ∀ x ∈ [((⟨2026, 4, 1⟩ : Datum), Ongeschiktheidsoorzaak.zwangerschapVoorVerlof), (⟨2026, 4, 2⟩, .zwangerschapVoorVerlof), (⟨2026, 5, 12⟩, .zwangerschapVoorVerlof), (⟨2026, 5, 13⟩, na), (⟨2026, 6, 1⟩, na)],
+    let f : Opzegfeiten := { ziekte := { voorbeeldBevallen.ziekte with perioden := [{ van := x.1.nr, totEnMet := some (Datum.nr ⟨2026, 8, 31⟩), oorzaak := x.2 }] }, hervat := [Datum.nr ⟨2026, 9, 1⟩] }
     f.verbodenDoor (Datum.nr ⟨2026, 10, 12⟩) 2 = true ∧ f.verbodenDoor (Datum.nr ⟨2026, 10, 13⟩) 2 = false := by decide +kernel
 
 /-- **Klachten van een eerdere bevalling verlengen de zes weken na dit verlof niet.** Lid 2 gaat over "de bevalling of de daaraan voorafgaande zwangerschap" die bij dit verlof hoort. Was zij van 22 juli tot en met 31 augustus 2026 ziek van haar eerste bevalling, in 2024, dan zijn de zes weken na het verlof op 2 september voorbij. -/

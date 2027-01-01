@@ -57,9 +57,9 @@ def Kraamverlof.tijdvakken (v : Kraamverlof) (op : Dag) : List (Dag × Dag) := (
 /-- Waardoor iemand ongeschikt is tot werken, voor zover art. 7:670 lid 1 en 2 dat onderscheidt. -/
 @[artikel "7:670" 1, artikel "7:670" 2]
 inductive Ongeschiktheidsoorzaak where
-  /-- "ten gevolge van zwangerschap voorafgaand aan het zwangerschapsverlof": door een zwangerschap waarvan het verlof nog moet komen, ook als dat nog geen datum heeft. Loopt de ziekte door tot na dat verlof, dan rekent `Ziektestuk.knip` haar vanaf dan zelf bij `zwangerschapNaVerlof`. -/
+  /-- "ten gevolge van zwangerschap voorafgaand aan het zwangerschapsverlof": door een zwangerschap waarvan het verlof nog moet komen, ook als dat nog geen datum heeft, of waarvan de bevalling nog moet komen terwijl het verlof al loopt. Ziekte die na de bevalling begint, ook tijdens het bevallingsverlof, is `zwangerschapNaVerlof`, tenzij zij van een nieuwe zwangerschap komt. Loopt de ziekte door tot na dat verlof, dan rekent `Ziektestuk.knip` haar vanaf dan zelf bij `zwangerschapNaVerlof`. -/
   | zwangerschapVoorVerlof
-  /-- Door een zwangerschap die al met verlof is geëindigd: zij "haar oorzaak vindt in de bevalling of de daaraan voorafgaande zwangerschap". `verlofVan`: de eerste dag van dat verlof (`Kraamverlof.van`), zodat blijkt om welke bevalling het gaat. -/
+  /-- Door een zwangerschap die al met een bevalling of met verlof is geëindigd, ook als de ziekte na de bevalling en nog tijdens het verlof begint: zij "haar oorzaak vindt in de bevalling of de daaraan voorafgaande zwangerschap". `verlofVan`: de eerste dag van dat verlof (`Kraamverlof.van`), zodat blijkt om welke bevalling het gaat. -/
   | zwangerschapNaVerlof (verlofVan : Dag)
   /-- Iets anders. Hetzelfde nummer: zij kan redelijkerwijs geacht worden voort te vloeien uit dezelfde oorzaak. -/
   | ander (nummer : Nat)
@@ -122,9 +122,9 @@ structure Ziektestuk where
   telt : Bool
   deriving DecidableEq, Repr
 
-/-- Het verlof waar ongeschiktheid door zwangerschap die op dag `van` begon, aan voorafgaat: het eerste dat dan nog moet beginnen, of waarvan het eerste deel dan loopt. Begint de ziekte in een later opgenomen deel, dan hoort zij bij een volgend verlof. `none`: het is nog niet bekend. -/
+/-- Het verlof waar ongeschiktheid door zwangerschap die op dag `van` begon, bij hoort: het eerste waarvan de bevalling dan nog niet voorbij is. Begint de ziekte na de bevalling, dan hoort zij bij een volgend verlof, ook als dit verlof nog loopt. Is de dag van de bevalling onbekend, dan telt het eerste deel van het verlof, en is ook het einde daarvan onbekend, dan loopt het door. `none`: het verlof is nog niet bekend. -/
 @[artikel "7:670" 1]
-def Ziekteverloop.komendVerlof (z : Ziekteverloop) (van : Dag) : Option Dag := (z.verloven.find? (·.totEnMet.all (van ≤ ·))).map (·.van)
+def Ziekteverloop.komendVerlof (z : Ziekteverloop) (van : Dag) : Option Dag := (z.verloven.find? fun v => (v.bevallen.or v.totEnMet).all (van ≤ ·)).map (·.van)
 
 /-- Het verlof in de vorm die art. 7:629 gebruikt. -/
 @[artikel "7:670" 1, artikel "7:629" 10]
@@ -405,10 +405,18 @@ theorem art7_670_lid1_tweedeZwangerschap : let z (tot : Dag) : Ziekteverloop := 
     (z 300).ziektedagen 290 = 0 ∧ (z 900).ziektedagen 440 = 0 ∧ (z 900).ziektedagen 572 = 10 ∧ ((z 900).reeks 572).map (·.oorzaak) = [.zwangerschapNaVerlof 450] ∧
     { z 900 with perioden := [{ van := 450, oorzaak := .zwangerschapVoorVerlof }] }.ziektedagen 572 = 10 := by decide +kernel
 
-/-- **Wordt zij pas tijdens het verlof ziek door de zwangerschap, dan telt de tijd na het verlof net zo goed.** Het verlof loopt van dag 450 tot en met 561. Of de ziekte op dag 449, 450, 451, 500 of 561 begon, na tien dagen ziekte erna zijn er tien geteld, ook voor het loon, behalve dat daar dag 449 meetelt. -/
-theorem art7_670_lid1_ziekInVerlof : let z (van : Dag) : Ziekteverloop := { perioden := [{ van := van, oorzaak := .zwangerschapVoorVerlof }], verloven := [{ van := 450, bevallen := some 491, totEnMet := some 561 }] }
-    [449, 450, 451, 500, 561].map (fun van => ((z van).ziektedagen 572, (z van).dagenVoorLoon 572)) = [(10, 11), (10, 10), (10, 10), (10, 10), (10, 10)] ∧
-    (z 500).perioden.map (z 500).oorzaakVoorLoon = [.zwangerschapNaVerlof 450] := by decide +kernel
+/-- **Wordt zij pas tijdens het verlof ziek door de zwangerschap of de bevalling, dan telt de tijd na het verlof net zo goed.** Het verlof loopt van dag 450 tot en met 561, met de bevalling op dag 491. Ziekte tot en met die dag wordt ingevoerd als `zwangerschapVoorVerlof`, ziekte die erna begint als `zwangerschapNaVerlof`. Na tien dagen ziekte na het
+verlof zijn er tien geteld, ook voor het loon, behalve dat daar dag 449 meetelt. -/
+theorem art7_670_lid1_ziekInVerlof : let z (van : Dag) (o : Ongeschiktheidsoorzaak) : Ziekteverloop := { perioden := [{ van := van, oorzaak := o }], verloven := [{ van := 450, bevallen := some 491, totEnMet := some 561 }] }; let t (z : Ziekteverloop) := (z.ziektedagen 572, z.dagenVoorLoon 572)
+    [449, 450, 451, 491].map (fun van => t (z van .zwangerschapVoorVerlof)) = [(10, 11), (10, 10), (10, 10), (10, 10)] ∧ [492, 500, 561].map (fun van => t (z van (.zwangerschapNaVerlof 450))) = [(10, 10), (10, 10), (10, 10)] ∧
+    [451, 491, 492].map (z 0 (.ander 0)).komendVerlof = [some 450, some 450, none] ∧ [499, 561, 562].map ({ verloven := [{ van := 450, totEnMet := some 561 }] } : Ziekteverloop).komendVerlof = [some 450, some 450, none] ∧
+    ({ verloven := [{ van := 450 }] } : Ziekteverloop).komendVerlof 500 = some 450 := by decide +kernel
+
+/-- **Wie na de bevalling opnieuw zwanger is en daar ziek van wordt, is ziek van de tweede zwangerschap, ook als het eerste verlof nog loopt.** Het eerste verlof liep van dag 51 tot en met 162, met de bevalling op dag 92; het tweede van dag 370 tot en met 481. Was zij ziek vanaf dag 155, dan telt daarvan voor het opzegverbod niets tot na
+het tweede verlof. Voor het loon tellen de 207 dagen tussen de twee verloven wel, en de ziekte na het tweede verlof hoort erbij. -/
+theorem art7_670_lid1_zwangerInVerlof : let z (tot : Option Dag) : Ziekteverloop := { perioden := [{ van := 155, totEnMet := tot, oorzaak := .zwangerschapVoorVerlof }], verloven := [{ van := 51, bevallen := some 92, totEnMet := some 162 }, { van := 370, bevallen := some 411, totEnMet := some 481 }] }
+    let weer := { z none with perioden := [{ van := 155, totEnMet := some 369, oorzaak := .zwangerschapVoorVerlof }, { van := 482, oorzaak := .zwangerschapNaVerlof 370 }] }
+    (z (some 300)).ziektedagen 290 = 0 ∧ (z none).ziektedagen 492 = 10 ∧ (z none).dagenVoorLoon 492 = 217 ∧ weer.ziektedagen 492 = 10 ∧ weer.dagenVoorLoon 492 = 217 := by decide +kernel
 
 /-! ## Langer dan twee jaren (art. 7:670 lid 11) -/
 
