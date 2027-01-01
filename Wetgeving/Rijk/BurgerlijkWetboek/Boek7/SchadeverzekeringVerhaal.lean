@@ -513,7 +513,7 @@ def art7_962_lid1_geschonden (r : Verzekeringsrisico) (op : Dag) (doetAfbreuk : 
 
 /-- **Wie na de aanrijding de dader zijn schuld kwijtscheldt, benadeelt zijn verzekeraar; wie vooraf met een verhuizer afsprak dat die niet aansprakelijk is, niet.** Anders dan bij 6:154 maakt niet uit of de verzekeraar op dat recht mocht rekenen. -/
 theorem art7_962_lid1_kwijtschelden : let r : Verzekeringsrisico := { verwezenlijktOp := some 10 }
-    art7_962_lid1_geschonden r 10 true = true ∧ art7_962_lid1_geschonden r 9 true = false ∧ art7_962_lid1_geschonden r 10 false = false ∧ art7_962_lid1_geschonden {} 10 true = false ∧ art6_154_geschonden .eigenGoedVerbonden true false = false := by decide
+    art7_962_lid1_geschonden r 10 true = true ∧ art7_962_lid1_geschonden r 9 true = false ∧ art7_962_lid1_geschonden r 10 false = false ∧ art7_962_lid1_geschonden {} 10 true = false ∧ art6_154_geschonden (Subrogatiegrond.eigenGoedVerbonden.overgegaan 1000 0) true false = false := by decide
 
 /-- **Zonder dit artikel trad de verzekeraar niet in de plaats van zijn klant.** Betalen wat je zelf verschuldigd bent, staat niet tussen de gronden van 6:150. Met dit artikel krijgt hij bij volledige aansprakelijkheid evenveel als de derde die daar wel genoemd is. -/
 theorem art7_962_en_6_150 (s u : Nat) (h : u ≤ s) : Subrogatiegrond.geen.overgegaan u 0 = 0 ∧ ({ schade := s, vergoed := u, vordering := s } : Verzekeraarsverhaal).gekregen = Subrogatiegrond.goedUitgewonnen.overgegaan u 0 := by

@@ -1504,7 +1504,7 @@ theorem art7_521_lid1_effect :
     k.opzij { artikel := 534, lid := 1 } = false ∧ Kleinbedragafspraak.alle.map (·.werkt {}) = [false, false, false, true, true, true] ∧ Kleinbedragafspraak.a_geenMelding.werkt { blokkerenKan := false } = true ∧
     Kleinbedragafspraak.a_geenMelding.werkt { gebruikVoorkomenKan := false } = true ∧ Kleinbedragafspraak.c_weigeringNietMelden.werkt { weigeringDuidelijk := true } = true := by decide
 
-/-- **Met een reiskaart met zo'n limiet kan de klant een betaling niet meer terugdraaien, mag de bank trager zijn, en kan zij de voorwaarden wijzigen zonder voorstel.** Is het niet afgesproken, dan gelden 7:534, 7:537 en 7:517. -/
+/-- **Met een reiskaart met zo'n limiet kan de klant een betaling niet meer terugdraaien, mag de bank trager zijn, en hoeft zij een wijziging van de voorwaarden maar een dag van tevoren voor te stellen.** Is het niet afgesproken, dan gelden 7:534, 7:537 en 7:517. -/
 theorem art7_521_lid1_d_e_f (v : Bool) :
     let k (a : List Kleinbedragafspraak) : Kleinbedragregeling := { instrument := { uitgavenlimiet := some 15000, maximumPerKeer := 3000 }, afspraken := a }
     let laat : Raamwijziging := { voorgesteldOp := 100, ingangOp := 101 }

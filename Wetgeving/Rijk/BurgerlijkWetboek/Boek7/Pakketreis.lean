@@ -1137,7 +1137,7 @@ theorem art7_505_inlichten (b : Reisboeking) (h : b.gegevens.reis.pakketOnderTit
 communicatie, dan is dat bovendien een misleidende omissie als de consument er een ander besluit door kan nemen, want art. 6:193f onder c noemt haar essentieel. -/
 theorem art7_502_metOmissie (b : Reisboeking) (i : Reisinformatie) (h : b.gegevens.reis.pakketOnderTitel = true) (hk : b.gegevens.reis.viaDoorklik = false) (hn : b.gegevens.nodig i = true) (hi : i.isKosten = false)
     (l : List Reisvoorlichting) (hl : ∀ x ∈ l, x.gegeven.contains i = false) (commercieel anderBesluit : Bool) :
-    art7_502_voldaan b l = false ∧ Informatielot.weggelaten.misleidendeOmissie (BijzondereInformatie.bijzondereWet commercieel).essentieel anderBesluit = (anderBesluit && commercieel) ∧
+    art7_502_voldaan b l = false ∧ Informatielot.weggelaten.misleidendeOmissie (BijzondereInformatie.pakketreis commercieel).essentieel anderBesluit = (anderBesluit && commercieel) ∧
     ({ reis := voorbeeldExcursie } : Reisgegevens).nodig .organisator = true := by
   refine ⟨?_, rfl, by decide⟩
   have c : b.compleet .organisator l = false := by
@@ -1273,12 +1273,13 @@ theorem art7_502_503_nageleefd (b : Reisboeking) (l : List Reisvoorlichting) (h 
 
 /-- **Een verzwegen toeslag vervalt bij een pakketreis net als in een webwinkel.** Voor één berekenbare post van `k` cent geven art. 7:503 lid 2 en art. 6:230n lid 3 hetzelfde bedrag, gemeld of niet: het hele bedrag of niets. Dit gaat over een gewone pakketreis, zonder doorklikken. -/
 theorem art7_503_lid2_zoalsWebwinkel (b : Reisboeking) (h : b.gegevens.reis.pakketOnderTitel = true) (hk : b.gegevens.reis.viaDoorklik = false) (k : Nat) (hp : b.gegevens.kostenposten = [{ bedrag := k }]) (hg : 0 < b.gesloten) (gemeld : Bool) :
-    art7_503_lid2_kosten b [{ op := 0, gegeven := if gemeld then [.bijkomendeKosten] else [] }] = ({ gegeven := if gemeld then [.prijs] else [] } : Informatieverstrekking).bijkomendeKosten .prijs k ∧
-    ({ gegeven := if gemeld then [.prijs] else [] } : Informatieverstrekking).bijkomendeKosten .prijs k = if gemeld then k else 0 := by
+    let web : Consumentencontract := { soort := .dienst, sluiting := { afstandssysteem := true, opAfstandGesloten := true }, prestatie := .prijs 10000 }; let v : Informatieverstrekking := { gegeven := [.prijs], bijkomendOpgegeven := if gemeld then [.prijs] else [] }
+    art7_503_lid2_kosten b [{ op := 0, gegeven := if gemeld then [.bijkomendeKosten] else [] }] = v.bijkomendeKosten web .prijs k ∧ v.bijkomendeKosten web .prijs k = if gemeld then k else 0 := by
+  have r : (({ soort := .dienst, sluiting := { afstandssysteem := true, opAfstandGesloten := true }, prestatie := .prijs 10000 } : Consumentencontract).metKosten k).regelGeldt ("n", 3) = true := rfl
   have w : ({} : Reisinfowijze).voldoet = true := rfl
   cases gemeld <;>
     simp [art7_503_lid2_kosten, hp, Reiskostenpost.voorReiziger, h, hk, Reisboeking.geslotenOp, Reisvoorlichting.kostenGemeld, Reisvoorlichting.noemt, Reiskostenpost.melding, Reisvoorlichting.telt, art7_505_geldt, Reisbewijs.geldtAlsNageleefd, w, hg,
-      Informatieverstrekking.bijkomendeKosten]
+      Informatieverstrekking.bijkomendeKosten, Informatieverstrekking.kostenVerzwegen, Sluiting.opAfstand, r]
 
 /-! ## De overeenkomst en het afschrift (art. 7:504) -/
 

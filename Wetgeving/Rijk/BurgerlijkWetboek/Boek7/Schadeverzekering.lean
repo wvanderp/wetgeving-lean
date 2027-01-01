@@ -149,7 +149,7 @@ theorem art7_947_naDeBrand (v : Bool) (s : Option Dag) (d : Dag) : art7_947_herr
 
 /-- **Een gewoon derdenbeding kan de maker alleen herroepen zolang de derde niet heeft aanvaard (6:253 lid 2); bij een schadeverzekering kan dat niet.** Dezelfde herroeping op dag `h` haalt een gewoon beding weg, en is hier zonder medewerking niet toegestaan. -/
 theorem art7_947_en_6_253 (d h : Dag) (hd : h < d) (s : Option Dag) : ({ aanvaardOp := some d, herroepenOp := some h } : Derdenbeding).vanaf = none ∧ art7_947_herroepbaar false false false s h = false := by
-  simp [Derdenbeding.vanaf, eerste, hd, art7_947_herroepbaar]
+  simp [Derdenbeding.vanaf, art6_253_lid3_goedGericht, eerste, hd, art7_947_herroepbaar]
 
 /-! ## De verzekering gaat mee met de zaak (art. 7:948) -/
 

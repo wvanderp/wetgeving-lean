@@ -25,7 +25,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 6. *"uit hoofde van het eerste lid" (7:544 lid 3, tweede zin).* Letterlijk gaat die zin over een opdracht die te laat is doorgestuurd: komt het geld dan binnen, dan is het onmiddellijk beschikbaar. Wij passen haar ook toe als de betaaldienstverlener op grond van de eerste zin van lid 3
    aansprakelijk is, omdat hij ontvangen geld niet goed bijschreef. Andere lezing: dan geldt alleen 7:541 zelf.
 7. *Een correcte uitvoering (7:543 lid 3 en 5, 7:544 lid 2, 3 en 5).* De uiterste valutadatum is die van een uitvoering op de laatste dag die nog mag, of de echte dag van ontvangst als die eerder was. Is een opdracht van de begunstigde te laat doorgestuurd, dan rekenen wij alsof dat op de
-   laatste goede dag was gebeurd. Geldt er geen uitvoeringstermijn, zoals bij dollars, dan gaan de dagen die het doorsturen te laat was van de echte dag van ontvangst af. Andere lezing: de dag waarop het geld bij een gewone uitvoering zou zijn gekomen.
+   laatste goede dag was gebeurd. Geldt er geen uitvoeringstermijn, zoals bij dollars, dan gaan de werkdagen die het doorsturen te laat was van de echte dag van ontvangst af. Andere lezing: de dag waarop het geld bij een gewone uitvoering zou zijn gekomen.
 8. *Traceren en de valutadatum via een betaalinitiatiedienst (7:543 lid 4 en 5).* Die leden zeggen niet "rechtstreeks", dus zij gelden ook dan.
 9. *Overmacht (7:548).* De vier eisen gelden samen. Het artikel zet alle aansprakelijkheid uit afdeling 2 en 3 opzij, dus ook die van 7:545a en 7:547. De gewone schadevergoeding van 7:546 berust niet op die afdelingen; daarvoor geldt 6:75. Ook een betaler kan zich op de omstandigheden beroepen,
    maar een andere wettelijke verplichting helpt alleen een betaaldienstverlener.
@@ -827,18 +827,23 @@ def Uitvoeringsgeval.correcteOpdracht (g : Uitvoeringsgeval) : Uitvoeringsopdrac
   | true, some d => { g.opdracht with ontvangst := { g.opdracht.ontvangst with op := betaaltijd d } }
   | _, _ => g.opdracht
 
-/-- Hoeveel dagen een opdracht van de begunstigde te laat is doorgestuurd; 0: op tijd, of (nog) niet doorgestuurd. -/
+/-- Hoeveel werkdagen van de betaaldienstverlener van de begunstigde een opdracht te laat is doorgestuurd; 0: op tijd, of (nog) niet doorgestuurd. -/
 @[artikel "7:544" 2, artikel "7:537" 3]
 def Uitvoeringsgeval.verzendvertraging (g : Uitvoeringsgeval) : Nat := match g.weg == .begunstigde && !g.doorzending.voldoet, g.doorzending.verzondenOp, g.doorzending.uiterste with
-  | true, some v, some d => v - d
+  | true, some v, some d => ((List.range (v - d)).filter fun i => (g.opdracht.verkeer.verlener .begunstigde).werkdag (d + 1 + i)).length
   | _, _, _ => 0
 
-/-- De dag waarop het bedrag bij een correcte uitvoering uiterlijk bij de betaaldienstverlener van de begunstigde zou zijn, of de echte dag als die eerder was. Is er geen uitvoeringstermijn, dan de echte dag, vervroegd met de vertraging van het doorsturen (lezing 7). -/
+/-- De dag die `n` werkdagen vóór dag `d` ligt. -/
+def Betaaldienstverlener.werkdagenVoor (v : Betaaldienstverlener) : Nat → Dag → Option Dag
+  | 0, d => some d
+  | n + 1, d => (v.werkdagVoor d).bind (v.werkdagenVoor n)
+
+/-- De dag waarop het bedrag bij een correcte uitvoering uiterlijk bij de betaaldienstverlener van de begunstigde zou zijn, of de echte dag als die eerder was. Is er geen uitvoeringstermijn, dan de echte dag, vervroegd met de vertraging van het doorsturen in werkdagen (lezing 7). -/
 @[artikel "7:543" 3, artikel "7:543" 5, artikel "7:544" 2, artikel "7:544" 3, artikel "7:544" 5]
 def Uitvoeringsgeval.correcteOntvangst (g : Uitvoeringsgeval) : Option Dag := match g.correcteOpdracht.uiterlijk, g.bijVerlener with
   | some e, some b => some (min e b.geboektOp)
   | some e, none => some e
-  | none, b => b.map (·.geboektOp - g.verzendvertraging)
+  | none, b => b.bind fun x => (g.opdracht.verkeer.verlener .begunstigde).werkdagenVoor g.verzendvertraging x.geboektOp
 
 /-- Art. 7:543 lid 3 en 5 en 7:544 lid 2, 3 en 5: de uiterste valutadatum voor de begunstigde: "de datum waarop het bedrag bij een correcte uitvoering … zou zijn gevaluteerd overeenkomstig artikel 541". -/
 @[artikel "7:543" 3, artikel "7:543" 5, artikel "7:544" 2, artikel "7:544" 3, artikel "7:544" 5, artikel "7:541" 1]
@@ -934,10 +939,11 @@ theorem art7_544_lid2_dollars :
     let g : Uitvoeringsgeval := { voorbeeldincassogeval with
       doorzending := { verzondenOp := some (vr + 4), uiterlijkAfgesproken := some vr }, bijVerlener := some { bij := true, bedrag := 10000, geboektOp := vr + 7, valutadatum := vr + 7 },
       opdracht := { voorbeeldopdracht with verkeer := { voorbeeldopdracht.verkeer with valuta := .andereStaat }, ontvangst := { op := betaaltijd (vr + 4) 10 } } }
-    let x : Betaalboeking := { bij := true, bedrag := 10000, geboektOp := vr + 7, valutadatum := vr + 3 }
-    g.correcteOpdracht.uiterlijk = none ∧ g.verzendvertraging = 4 ∧ g.correcteValutadag = some (vr + 3) ∧ g.art7_544_lid2_voldoet true (some x) = true ∧ g.art7_544_lid2_voldoet true (some { x with valutadatum := vr + 4 }) = false ∧
+    let x : Betaalboeking := { bij := true, bedrag := 10000, geboektOp := vr + 7, valutadatum := vr + 5 }
+    g.correcteOpdracht.uiterlijk = none ∧ g.verzendvertraging = 2 ∧ g.correcteValutadag = some (vr + 5) ∧ g.art7_544_lid2_voldoet true (some x) = true ∧ g.art7_544_lid2_voldoet true (some { x with valutadatum := vr + 6 }) = false ∧
+    { g with doorzending := { verzondenOp := some vr, uiterlijkAfgesproken := some (vr - 1) }, bijVerlener := some { bij := true, bedrag := 10000, geboektOp := vr + 3, valutadatum := vr + 3 } }.correcteValutadag = some vr ∧
     { g with doorzending := { verzondenOp := some vr, uiterlijkAfgesproken := some vr } }.correcteValutadag = some (vr + 7) ∧ { g with weg := .rechtstreeks }.correcteValutadag = some (vr + 7) ∧
-    { g with doorzending := { verzondenOp := some (vr + 4), uiterlijkAfgesproken := some (vr + 3), afschrijvingOp := some vr } }.verzendvertraging = 4 ∧ { g with doorzending := { uiterlijkAfgesproken := some vr } }.verzendvertraging = 0 := by decide +kernel
+    { g with doorzending := { verzondenOp := some (vr + 4), uiterlijkAfgesproken := some (vr + 3), afschrijvingOp := some vr } }.verzendvertraging = 2 ∧ { g with doorzending := { uiterlijkAfgesproken := some vr } }.verzendvertraging = 0 := by decide +kernel
 
 /-- **Geld van een te laat doorgestuurde incasso komt meteen ter beschikking, met de valutadatum alsof alles op tijd was, ook als de bank het bij binnenkomst gewoon bijschreef.** Dat volgt uit "aansprakelijk … uit hoofde van het eerste lid". Stuurde zij de incasso goed door en hield zij
 het geld vast, dan moet zij het ook alsnog bijschrijven. Zonder geld is er niets bij te schrijven. -/

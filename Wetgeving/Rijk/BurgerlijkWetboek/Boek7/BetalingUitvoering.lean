@@ -35,7 +35,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 15. *Valutadatum (7:541 lid 1).* Komt het geld bij de betaaldienstverlener binnen op een dag die voor hem geen werkdag is, dan is de eerstvolgende werkdag de uiterste valutadatum. Binnen één betaaldienstverlener telt de dag van afschrijven. De derde zin noemt daar alleen
    het beschikbaar stellen; andere lezing: voor de valutadatum geldt dan niets.
 16. *7:534 uitgesloten (7:550 lid 2).* Van elk lid apart vervalt dan alleen wat dat lid zegt, en geldt de rest. Zonder lid 1 is de ontvangst geen grens meer, en beslist het tijdstip dat partijen afspraken; is dat er niet, dan geeft dit artikel geen grens en kan herroepen tot de
-   uitvoering. De instemming van de begunstigde (lid 5) blijft nodig: hij is geen partij bij die uitsluiting. Andere lezingen: wie 7:534 uitsluit, geeft elk recht om te herroepen op; en
+   uitvoering. De instemming van de begunstigde (lid 5) blijft na de termijn nodig, ook als lid 5 is uitgesloten: hij is geen partij bij die uitsluiting. Dat wijkt af van de letter van 7:550 lid 2, die lid 5 niet uitzondert. Andere lezingen: wie 7:534 uitsluit, geeft elk recht om te herroepen op; en
    zonder lid 5 is de afspraak met de betaaldienstverleners genoeg.
 
 **Invoer.** Open normen ("zo spoedig mogelijk", "objectief gerechtvaardigd", "redelijk", "onmiddellijk", "zodra"), en wat ander recht verbiedt. Een tijdstip is een aantal minuten (`betaaltijd`), zodat het past bij 7:522. Bedragen in centen.
@@ -851,7 +851,7 @@ theorem art7_534_lid5_metInstemming :
     ([g .begunstigde, g .betaalinitiatiedienst, incasso].all fun g => !g.herroepen .betaler t (some { verleners := [true] }) && g.herroepen .betaler t (some { verleners := [true], begunstigdeStemtIn := true })) = true ∧
     (g .begunstigde).herroepen .begunstigde t (some { verleners := [true] }) = true ∧ (g .eigenVerlener).herroepen .betaler 0 = true := by decide +kernel
 
-/-- **Een bedrijf en zijn bank kunnen de instemming van de ontvanger niet samen wegschrijven.** Wat zij ook van 7:534 uitsluiten: na de termijn is een betaling via een betaalapp of de ontvanger zonder diens instemming niet te herroepen. Stemt hij in, dan kan het wel. -/
+/-- **Een bedrijf en zijn bank kunnen de instemming van de ontvanger niet samen wegschrijven.** Alleen lid 5 uitsluiten helpt niet: na de termijn is een betaling via een betaalapp of de ontvanger zonder diens instemming niet te herroepen. Stemt hij in, dan kan het wel. Sluiten zij ook lid 1 tot en met 4 uit, dan verschuift of vervalt de termijn zelf (`hk`), en kan de betaler langer alleen herroepen. -/
 theorem art7_534_lid5_uitgesloten (g : Herroepingsgeval) (hn : g.instemmingBegunstigdeNodig = true) (t : Nat) (hk : g.kan .betaler t = false) (v : List Bool) (r : List Betaalbepaling) :
     g.herroepen .betaler t (some { verleners := v }) = false ∧
     (let x : Herroepingsgeval := { voorbeeldherroeping with instemming := { op := 0, weg := .begunstigde }, regime := fun _ => { opzij550 := { artikel := 534, lid := 5 } :: r } }
