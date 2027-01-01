@@ -427,6 +427,15 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
   als dwingend (`art7_628b_dwang_als628a`).
 - Redactie: 7:629 lid 5 "enige wettelijke voorgeschreven verzekering" (7:628 lid 2 heeft "wettelijk"); 7:629 lid 6 "het in het lid 1 bedoelde loon".
 
+### Arbeidsovereenkomst: gelijke behandeling en bedingen (titel 10, afdeling 4 en 5)
+
+- **7:646 lid 13 sluit bij intimidatie lid 2 en 3 uit, maar niet lid 4.** Lid 4 laat bedingen toe die vrouwelijke werknemers bevoordelen. Art. 1a lid 5 van de Wet gelijke behandeling van mannen en vrouwen zet bij intimidatie ook het voorkeursbeleid van
+  art. 5 lid 1 van die wet opzij. Wij passen lid 4 niet op intimidatie toe (`art7_646_lid13_letterlijk`).
+- **7:650 lid 7 zegt niet duidelijk welk bedrag moet wijzigen.** Er staat eerst "het bedrag van het loon, genoemd in lid 6", terwijl lid 6 zowel het in geld vastgestelde loon als het minimumloon noemt; aan het slot staat "het gewijzigde bedrag van het
+  minimumloon". Wij laten een boetebeding dat werkelijk van lid 3, 4 of 5 afwijkt, stilliggen zodra het uurloon niet meer boven het
+  minimumloon ligt, welk van de twee ook wijzigde (`art7_650_lid7_schorsing`). Een beding dat aan die leden voldoet, blijft werken (`art7_650_lid7_alleenAfwijking`).
+- Redactie: in 7:646 lid 1 ontbreekt een komma in "bij de arbeidsomstandigheden bij de bevordering"; 7:650 lid 3 "Zij mogen", terwijl het om "de bestemming van de boete" gaat.
+
 ### Pakketreis (titel 7A)
 
 - **Een dagtocht valt tussen wal en schip.** Een pakket van minder dan 24 uur zonder overnachting valt buiten titel 7A (7:501 lid 2 onder a), terwijl 6:230h lid 2 onder h "pakketreizen, als bedoeld in artikel 500 van Boek 7" ook uitzondert van de
