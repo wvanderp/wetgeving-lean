@@ -12,10 +12,10 @@ Bedragen in centen. Het loon bij ziekte staat in `ArbeidZiekteloon.lean`, de opr
 1. *Zes maanden (lid 5).* Het tijdvak begint op de eerste dag van de arbeidsovereenkomst zelf en loopt zoals een loontijdvak (`maandenVanaf`): wie op 31 augustus begint, heeft zes maanden tot en met 28 februari.
 2. *In totaal zes maanden (lid 6).* Alleen de tijd telt waarover eerder een geldige uitsluiting was afgesproken; tussenpozen en tijd zonder uitsluiting tellen niet. Stukken die direct op elkaar aansluiten, zijn samen één stuk. Van elk stuk gaan eerst de hele maanden af, geteld vanaf zijn eigen begin. Losse dagen die
    overblijven, gaan af van de volgende maand, die zo lang is als de maand waarin het stuk ophield (`resterend`).
-   Een eerder stuk maakt het einde nooit later dan het zonder dat stuk zou zijn, en losse dagen maken het nooit later dan het zonder die dagen zou zijn. Andere lezingen: alles in dagen, zodat zes maanden in de ene tijd van het jaar langer zijn dan in de andere; of alleen de eerste zes maanden van de hele keten komen in aanmerking, ook als daarin niets was uitgesloten.
+   Een eerder stuk maakt het einde nooit later dan het zonder dat stuk zou zijn, en losse dagen maken het nooit later dan het zonder die dagen zou zijn. De wet zegt niet hoe losse dagen uit verschillende stukken samen een maand worden. Zijn er in twee of meer stukken losse dagen, dan kan een dag meer het einde daarom nog een of twee dagen verschuiven: dat hoort bij deze telling. Andere lezingen: alles in dagen, zodat zes maanden in de ene tijd van het jaar langer zijn dan in de andere; of alleen de eerste zes maanden van de hele keten komen in aanmerking, ook als daarin niets was uitgesloten.
 3. *Opvolging (lid 6).* Van art. 7:668a gebruiken wij de tussenpoos van ten hoogste zes maanden (lid 1) en de opvolgende werkgever (lid 2). De rest doet niet mee: of de overeenkomsten voor bepaalde tijd zijn, de 36 maanden en het aantal van drie, en de uitzonderingen en afwijkingen van lid 3 en verder.
    Andere lezing: "als bedoeld in artikel 668a" sluit alles uit waarop dat artikel niet van toepassing is, zoals overeenkomsten voor onbepaalde tijd of een kortere tussenpoos uit de cao. Een baan bij een ander, die geen opvolger is, breekt de keten niet.
-   Een uitsluiting bij een uitzendkracht volgens 7:691 lid 7 is geen "afwijking als bedoeld in lid 5" en telt niet mee voor de zes maanden. Een eerder begonnen overeenkomst die een andere in de reeks overlapt, ook met een dag of helemaal daarbinnen, hoort er ook bij: er is dan geen tussenpoos. De overlappende dagen tellen een keer. Andere lezing: overlappende overeenkomsten volgen elkaar niet op.
+   Een uitsluiting bij een uitzendkracht volgens 7:691 lid 7 is geen "afwijking als bedoeld in lid 5" en telt niet mee voor de zes maanden. Een eerder begonnen overeenkomst die een andere in de reeks overlapt, ook met een dag of helemaal daarbinnen, hoort er ook bij: er is dan geen tussenpoos. De overlappende dagen tellen een keer. Ook dan moet de werkgever van de andere overeenkomst de opvolger zijn, niet andersom. Andere lezing: overlappende overeenkomsten volgen elkaar niet op.
 4. *Verlenging (lid 7).* De cao verlengt de tijd waarin mag worden afgeweken; de uitsluiting zelf moet nog steeds op de manier van lid 5 zijn afgesproken. De langere periode geldt ook voor het totaal van lid 6, omdat dat over "een afwijking als bedoeld in lid 5" gaat. Andere
    lezingen: de cao sluit het loon zelf uit; en het totaal van lid 6 blijft zes maanden. Een grens aan de verlenging noemt de wet niet.
 5. *Te lange uitsluiting (lid 5 en 10).* Alleen nietig voor de tijd na de grens; de rest blijft. Andere lezing: het hele beding is nietig.
@@ -111,7 +111,7 @@ def Dienstverband.sluitAanOp (nieuw oud : Dienstverband) : Bool := nieuw.zelfdeR
 @[artikel "7:628" 6, artikel "7:628a" 5]
 def reeksVan {α : Type} (sluitAan : α → α → Bool) (nu : α) (lijst : List α) : (stappen : Nat) → List α
   | 0 => []
-  | n + 1 => lijst.filter fun e => (nu :: reeksVan sluitAan nu lijst n).any (sluitAan · e)
+  | n + 1 => let gevonden := nu :: reeksVan sluitAan nu lijst n; lijst.filter fun e => gevonden.any (sluitAan · e)
 
 /-- **Een extra band maakt een reeks nooit korter.** Sluit er meer op elkaar aan, dan blijft alles erbij wat er al bij was. -/
 theorem reeksVan_groeit {α : Type} (s s' : α → α → Bool) (h : ∀ a b, s a b = true → s' a b = true) (nu : α) (l : List α) (n : Nat) : ∀ x ∈ reeksVan s nu l n, x ∈ reeksVan s' nu l n := by
@@ -325,7 +325,7 @@ theorem eindeInStukken_losseDagen : let e (m : Nat) (a b c : Datum) := (eindeInS
       (eindeInStukken (6, 0) (samengevoegd [⟨b.nr, some tot⟩, ⟨nu, none⟩])).any fun d => decide (nu ≤ d) && decide (d ≤ maandenVanaf nu 6)) = true ∧
     samengevoegd [⟨1, some 900⟩, ⟨50, some 60⟩, ⟨700, some 800⟩, ⟨902, some 910⟩, ⟨911, none⟩, ⟨950, some 960⟩] = [⟨1, some 900⟩, ⟨902, none⟩] := by decide +kernel
 
-/-- **Een dag langer werken maakt het einde nooit later.** Na juni en een of meer losse dagen in juli zijn de zes maanden vanaf 1 oktober op zijn laatst op 28 februari om. Na november en een losse dag in december is het jaar vanaf 1 april ook op 28 februari vol. -/
+/-- **Met één eerder stuk maken losse dagen het einde niet later**, bij deze voorbeelden. Na juni en een of meer losse dagen in juli zijn de zes maanden vanaf 1 oktober op zijn laatst op 28 februari om. Na november en een losse dag in december is het jaar vanaf 1 april ook op 28 februari vol. -/
 theorem eindeInStukken_dagLanger : let e (m : Nat) (a b c : Datum) := (eindeInStukken (m, 0) (samengevoegd [⟨a.nr, some b.nr⟩, ⟨c.nr, none⟩])).map Kalender.datumVan
     [30, 31, 32, 33].map (fun n => (eindeInStukken (6, 0) (samengevoegd [⟨Datum.nr ⟨2026, 6, 1⟩, some (Datum.nr ⟨2026, 6, 1⟩ + n - 1)⟩, ⟨Datum.nr ⟨2026, 10, 1⟩, none⟩])).map Kalender.datumVan) = List.replicate 4 (some ⟨2027, 2, 28⟩) ∧
     e 12 ⟨2025, 11, 1⟩ ⟨2025, 11, 30⟩ ⟨2026, 4, 1⟩ = some ⟨2027, 2, 28⟩ ∧ e 12 ⟨2025, 11, 1⟩ ⟨2025, 12, 1⟩ ⟨2026, 4, 1⟩ = some ⟨2027, 2, 28⟩ ∧
