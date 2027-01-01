@@ -9,14 +9,21 @@ Bron: BWBR0003045, toestand 1 juli 2026.
 Vervolg op `Grensoverschrijdend.lean`. Gaat er een vennootschap Nederland uit, dan geeft de notaris een verklaring af (art. 2:333i lid 3–10; bij splitsing art. 2:334uu, bij omzetting art. 2:335l). Komt er een binnen, dan vertrouwt hij op het
 attest uit de andere lidstaat (art. 2:333ia; art. 2:334vv en 2:335m). Of een vennootschap alle voorschriften heeft gevolgd, rekent het traject uit (bij fusie: `Grensfusietraject.verklaringMag`).
 
+**Wat zonder regel blijft.** Art. 2:333i lid 4, slotzin, en 2:333ia lid 2, tweede zin: aanvragen en stukken indienen "kan langs elektronische weg". Het mag dus ook op papier, en daarom vraagt geen regel hoe het ging. Art. 2:333i lid 8, eerste zin: bij ernstige twijfel "neemt" de notaris wat hij
+weet "in aanmerking". Dat is hoe hij tot zijn oordeel komt; het oordeel zelf is invoer (`Grenstwijfel`).
+
 Gekozen lezingen, één plek. De andere lezing staat erbij.
 - Art. 2:333i lid 4 onder d: besloot het bestuur (art. 2:331 of 2:333ga), dan is er geen "besluit … genomen door de algemene vergadering" om informatie over te geven. Andere lezing: dan gaat het om het bestuursbesluit.
-- Art. 2:333i lid 5: zolang iemand nog een verzoek van art. 2:333h lid 1 kan doen, staat niet vast dat er "geen verzoek … is ingediend", en wacht de notaris. Zo is ook art. 2:330a lid 3 gelezen. Andere lezing: hij kijkt alleen naar wat er al is.
+- Art. 2:333i lid 5: zolang iemand nog een verzoek van art. 2:333h lid 1 kan doen, staat niet vast dat er "geen verzoek … is ingediend", en wacht de notaris. Zo is ook art. 2:330a lid 3 gelezen. Besloten de andere vennootschappen dat de verkrijger betaalt, dan hoeft hij niet te wachten: "tenzij" slaat op
+  alle gevallen ervoor. Andere lezing: hij kijkt alleen naar wat er al is.
 - Art. 2:333i lid 5: "de andere fuserende vennootschappen" zijn alle andere, niet de vennootschap die de verklaring vraagt. Andere lezing: één andere is genoeg.
 - Art. 2:333i lid 5, laatste zin: "tevens": de notaris vermeldt de verzettermijn altijd, niet alleen als de verkrijger later betaalt. Andere lezing: de zin hoort bij "In dat geval".
 - Art. 2:333i lid 6: de drie maanden binden de notaris, maar een late verklaring blijft een verklaring: de wet noemt geen gevolg. De acht en negen maanden zijn wel harde grenzen, want daarna "geeft" hij haar "niet af". Andere lezing: na
   elke termijn is zijn bevoegdheid voorbij.
-- Art. 2:333i lid 6: wat pas na de passende termijn of na acht maanden is hersteld, telt niet; dan is een nieuwe aanvraag nodig. Zonder termijn van de notaris is er geen herstel bij deze aanvraag. Andere lezing: herstel mag altijd.
+- Art. 2:333i lid 6: wat pas na de passende termijn of na acht maanden is hersteld, telt niet; dan is een nieuwe aanvraag nodig. Zonder termijn van de notaris is er geen herstel bij deze aanvraag: wat op de dag van de ontvangst
+  nog niet in orde was, blijft een gebrek (`Grensaanvraag.toetsdag`). Andere lezing: herstel mag altijd.
+- Art. 2:333i lid 6: geeft de notaris tijd voor herstel, dan hoeft hij pas aan het eind daarvan te beslissen, ook als de drie maanden dan voorbij zijn: anders was een termijn tot acht maanden zinloos. Andere lezing: de drie maanden blijven gelden, en langer herstel kan alleen samen met een verlenging.
+- Art. 2:333i lid 9, tweede zin: meldt de notaris de vertraging niet voor het einde van de zes maanden, dan blijft zijn beslistermijn zes maanden. Andere lezing: de negen maanden gelden ook dan, en de melding is alleen een plicht.
 - Art. 2:333i lid 9: de verlenging en de negen maanden zijn er alleen voor de beoordeling van ernstige twijfel (lid 8). Andere lezing: ook voor een gewoon ingewikkeld dossier.
 -/
 
@@ -30,9 +37,11 @@ inductive Grensaanvraagstuk where
   /-- a. -/
   | voorstel
   /-- b: "indien zij beschikbaar zijn". -/
-  | toelichting | advies | accountantsverklaring | accountantsverslag
-  /-- c. -/
-  | opmerkingen
+  | toelichting | accountantsverklaring | accountantsverslag
+  /-- b: "het advies of opmerkingen, genoemd in artikel 314 lid 4": het hoeveelste van de ontvangen adviezen. -/
+  | advies (nummer : Nat)
+  /-- c: "alle … ingediende opmerkingen": de hoeveelste van de opmerkingen. -/
+  | opmerking (nummer : Nat)
   /-- d: "informatie over het besluit … genomen door de algemene vergadering". -/
   | besluit
   /-- e: "informatie over het aantal werknemers ten tijde van het opstellen van het fusievoorstel". -/
@@ -43,14 +52,15 @@ inductive Grensaanvraagstuk where
   | overheidsinstanties
   deriving DecidableEq, Repr
 
-/-- Welke stukken er zijn. -/
+/-- Welke stukken er zijn. Ook een stuk dat niet hoefde, maar er wel is, telt: "indien zij beschikbaar zijn". -/
 @[artikel "2:333i" 4]
 structure Grensbeschikbaar where
   toelichting : Bool
-  advies : Bool
+  /-- De nummers van de adviezen en van de opmerkingen. -/
+  adviezen : List Nat
   accountantsverklaring : Bool
   accountantsverslag : Bool
-  opmerkingen : Bool
+  opmerkingen : List Nat
   /-- De algemene vergadering besloot, en niet het bestuur. -/
   vergaderingBesloot : Bool
   deriving DecidableEq, Repr
@@ -59,7 +69,7 @@ structure Grensbeschikbaar where
 @[artikel "2:333i" 4]
 def grensAanvraagstukken (b : Grensbeschikbaar) : List Grensaanvraagstuk :=
   let als (x : Bool) (s : Grensaanvraagstuk) := if x then [s] else []
-  .voorstel :: als b.toelichting .toelichting ++ als b.advies .advies ++ als b.accountantsverklaring .accountantsverklaring ++ als b.accountantsverslag .accountantsverslag ++ als b.opmerkingen .opmerkingen ++
+  .voorstel :: als b.toelichting .toelichting ++ b.adviezen.map .advies ++ als b.accountantsverklaring .accountantsverklaring ++ als b.accountantsverslag .accountantsverslag ++ b.opmerkingen.map .opmerking ++
     als b.vergaderingBesloot .besluit ++ [.aantalWerknemers, .dochters, .overheidsinstanties]
 
 /-- Ernstige twijfels van de notaris over het doel (art. 2:333i lid 8 en 9). -/
@@ -80,7 +90,7 @@ structure Grensaanvraag where
   /-- De dag waarop de notaris "de documenten en de informatie" heeft ontvangen. -/
   ontvangenOp : Dag
   stukken : List Grensaanvraagstuk
-  /-- Elk voorschrift dat niet was nageleefd, met de dag waarop dat is hersteld. `none`: niet hersteld. -/
+  /-- Elk ander voorschrift dat niet was nageleefd dan wat uit het traject zelf blijkt, zoals een eis van de statuten, met de dag waarop dat is hersteld. `none`: niet hersteld. -/
   gebreken : List (Option Dag)
   /-- De laatste dag van de "passende termijn" die de notaris voor herstel gaf. `none`: die gaf hij niet; hij "kan" dat doen. -/
   hersteltermijnTot : Option Dag
@@ -101,6 +111,14 @@ def Grensaanvraag.na (a : Grensaanvraag) (maanden : Nat) : Option Dag := Algemen
 /-- Art. 2:333i lid 6, vierde en vijfde zin: de laatste dag voor herstel: die van de notaris, maar "in ieder geval maximaal acht maanden" na de ontvangst. -/
 @[artikel "2:333i" 6]
 def Grensaanvraag.herstelUiterlijk (a : Grensaanvraag) : Option Dag := a.hersteltermijnTot.bind fun tot => (a.na 8).map (min tot)
+
+/-- Art. 2:333i lid 6, vierde zin: tot en met welke dag een verzuim bij deze aanvraag is hersteld, gezien op dag `op`. `none`: de notaris gaf geen tijd voor herstel. -/
+@[artikel "2:333i" 6]
+def Grensaanvraag.hersteldTot (a : Grensaanvraag) (op : Dag) : Option Dag := a.herstelUiterlijk.map (min op)
+
+/-- Art. 2:333i lid 6: de dag waarop alles in orde moet zijn, gezien op dag `op`: de dag van de ontvangst, of wat binnen de termijn voor herstel is goedgemaakt. -/
+@[artikel "2:333i" 6]
+def Grensaanvraag.toetsdag (a : Grensaanvraag) (op : Dag) : Dag := max a.ontvangenOp ((a.hersteldTot op).getD a.ontvangenOp)
 
 /-- Art. 2:333i lid 6: op dag `op` is elk gebrek op tijd hersteld. Anders "geeft de verklaring niet af". -/
 @[artikel "2:333i" 6]
@@ -151,7 +169,7 @@ def Grensaanvraag.raadpleegt (a : Grensaanvraag) (b : Grensbron) : Bool := a.twi
 def grensOnderzoekskosten (kosten aanvrager wie : Nat) : Nat := if wie == aanvrager then kosten else 0
 
 /-- Voor voorbeelden: alles is er, de algemene vergadering besloot, en er zijn een toelichting en accountantsstukken. -/
-def grensBeschikbaar : Grensbeschikbaar := { toelichting := true, advies := false, accountantsverklaring := true, accountantsverslag := true, opmerkingen := false, vergaderingBesloot := true }
+def grensBeschikbaar : Grensbeschikbaar := { toelichting := true, adviezen := [], accountantsverklaring := true, accountantsverslag := true, opmerkingen := [], vergaderingBesloot := true }
 
 /-- Voor voorbeelden: op deze dag ontving de notaris alles, en hij vond niets verkeerd. -/
 def grensAanvraag (ontvangenOp : Dag) : Grensaanvraag := { ontvangenOp, stukken := grensAanvraagstukken grensBeschikbaar, gebreken := [], hersteltermijnTot := none, onrechtmatigDoel := false, twijfel := none }
@@ -159,7 +177,8 @@ def grensAanvraag (ontvangenOp : Dag) : Grensaanvraag := { ontvangenOp, stukken 
 /-- **Zonder opgave van werknemers, dochters en schulden aan de overheid komt er geen verklaring.** Een advies of opmerking hoort er alleen bij als die er is. -/
 theorem art2_333i_lid4_stukken : let d := Datum.nr ⟨2026, 12, 1⟩; let a := grensAanvraag d; let nodig := grensAanvraagstukken grensBeschikbaar; let zonder (s : Grensaanvraagstuk) := { a with stukken := a.stukken.filter (· != s) }
     a.mag nodig d = true ∧ a.mag nodig (d - 1) = false ∧ [Grensaanvraagstuk.voorstel, .toelichting, .accountantsverklaring, .accountantsverslag, .besluit, .aantalWerknemers, .dochters, .overheidsinstanties].all (fun s => (zonder s).mag nodig d == false) = true ∧
-    a.mag (grensAanvraagstukken { grensBeschikbaar with advies := true }) d = false ∧ a.mag (grensAanvraagstukken { grensBeschikbaar with opmerkingen := true }) d = false ∧
+    a.mag (grensAanvraagstukken { grensBeschikbaar with adviezen := [0] }) d = false ∧ a.mag (grensAanvraagstukken { grensBeschikbaar with opmerkingen := [0] }) d = false ∧
+    { a with stukken := .opmerking 0 :: a.stukken }.mag (grensAanvraagstukken { grensBeschikbaar with opmerkingen := [0, 1] }) d = false ∧ { a with stukken := .opmerking 1 :: .opmerking 0 :: a.stukken }.mag (grensAanvraagstukken { grensBeschikbaar with opmerkingen := [0, 1] }) d = true ∧
     (zonder .besluit).mag (grensAanvraagstukken { grensBeschikbaar with vergaderingBesloot := false }) d = true ∧ (zonder .toelichting).mag (grensAanvraagstukken { grensBeschikbaar with toelichting := false }) d = true ∧
     (zonder .accountantsverklaring).mag (grensAanvraagstukken { grensBeschikbaar with accountantsverklaring := false }) d = true ∧ (zonder .accountantsverslag).mag (grensAanvraagstukken { grensBeschikbaar with accountantsverslag := false }) d = true := by decide +kernel
 
@@ -168,7 +187,8 @@ hij er geen, dan komt er geen verklaring. -/
 theorem art2_333i_lid6_herstel : let d := Datum.nr ⟨2027, 6, 30⟩; let feb := Datum.nr ⟨2028, 2, 29⟩; let laat := Datum.nr ⟨2028, 6, 1⟩; let a (tot hersteld : Option Dag) := { grensAanvraag d with gebreken := [hersteld], hersteltermijnTot := tot }
     (a (some (feb + 31)) (some feb)).herstelUiterlijk = some feb ∧ (a (some (feb + 31)) (some feb)).hersteld laat = true ∧ (a (some (feb + 31)) (some (feb + 1))).hersteld laat = false ∧ (a (some (feb - 9)) (some (feb - 9))).hersteld laat = true ∧
     (a (some (feb - 9)) (some (feb - 8))).hersteld laat = false ∧ (a none (some d)).hersteld laat = false ∧ (a (some feb) none).hersteld laat = false ∧ (a (some feb) (some feb)).hersteld (feb - 1) = false ∧
-    (a (some feb) none).mag [] laat = false ∧ (a (some feb) (some feb)).mag [] laat = true := by decide +kernel
+    (a (some feb) none).mag [] laat = false ∧ (a (some feb) (some feb)).mag [] laat = true ∧
+    (a none none).toetsdag laat = d ∧ (a none none).hersteldTot laat = none ∧ (a (some feb) none).toetsdag laat = feb ∧ (a (some feb) none).toetsdag (feb - 9) = feb - 9 ∧ (a (some (feb + 31)) none).toetsdag laat = feb := by decide +kernel
 
 /-- **Drie maanden om te beslissen, zes bij twijfel, negen als het ingewikkeld is.** De notaris ontving alles op 1 december 2026: 1 maart, 1 juni en 1 september 2027. De negen maanden krijgt hij alleen als hij de vertraging uiterlijk op 1 juni uitlegt.
 Zonder verlenging blijft het bij drie. -/
@@ -190,20 +210,22 @@ theorem art2_333i_lid8_bronnen : let a := grensAanvraag 0; let t := { a with twi
 
 /-! ## De schadeloosstelling en de verklaring (art. 2:333i lid 3 en 5) -/
 
-/-- Art. 2:333i lid 5: elke schadeloosstelling is betaald, of "de andere fuserende vennootschappen hebben besloten dat de verkrijgende vennootschap de schadeloosstelling moet voldoen". Per vordering: het bedrag (`none`: de deskundigen beslisten nog
-niet) en wat is betaald. Anders dan in art. 2:330a lid 3 hoeft de vennootschap zelf niet mee te besluiten. -/
+/-- Art. 2:333i lid 5: niemand kan nog een verzoek doen (`maandVoorbij`) en elke schadeloosstelling is betaald, "tenzij de andere fuserende vennootschappen hebben besloten dat de verkrijgende vennootschap de schadeloosstelling moet voldoen": dan hoeft hij op geen van beide te wachten.
+Per vordering: het bedrag (`none`: de deskundigen beslisten nog niet) en wat is betaald. Anders dan in art. 2:330a lid 3 hoeft de vennootschap zelf niet mee te besluiten. -/
 @[artikel "2:333i" 5]
-def grensSchadeloosgesteld (vorderingen : List (Option Nat × Nat)) (andere besloten : List Nat) : Bool := titel7NotarisMagPasseren vorderingen andere besloten
+def grensSchadeloosgesteld (maandVoorbij : Bool) (vorderingen : List (Option Nat × Nat)) (andere besloten : List Nat) : Bool :=
+  titel7NotarisMagPasseren vorderingen andere besloten && (maandVoorbij || titel7VerkrijgerVoldoet andere besloten)
 
-/-- Art. 2:333i lid 5: moet de verkrijger betalen, dan doet zij dat "binnen twee maanden na het van kracht worden". -/
+/-- Art. 2:333i lid 5: moet de verkrijger betalen, dan doet zij dat uiterlijk "binnen twee maanden na het van kracht worden". Eerder mag ook. -/
 @[artikel "2:333i" 5]
-def grensOpTijdNabetaald (vanKracht : Dag) (betaaldOp : Option Dag) : Bool := binnenTermijn vanKracht (.maanden 2) betaaldOp
+def grensOpTijdNabetaald (vanKracht : Dag) (betaaldOp : Option Dag) : Bool := betaaldOp.any fun d => (AlgemeneTermijnenwet.einddag vanKracht (.maanden 2)).any (d ≤ ·)
 
-/-- **Zolang de deskundigen rekenen, wacht de notaris, tenzij de verkrijger later betaalt.** Daarover besluiten de andere vennootschappen; in Nederland moeten zij allemaal. De verkrijger heeft dan twee maanden: na 31 december 2027 tot en met 29 februari 2028. -/
-theorem art2_333i_lid5_betalen : let d := Datum.nr ⟨2027, 12, 31⟩; let f := Datum.nr ⟨2028, 2, 29⟩
-    grensSchadeloosgesteld [] [1] [] = true ∧ grensSchadeloosgesteld [(some 100, 100)] [1] [] = true ∧ grensSchadeloosgesteld [(some 100, 99)] [1] [] = false ∧ grensSchadeloosgesteld [(none, 500)] [1] [] = false ∧
-    grensSchadeloosgesteld [(none, 0)] [1] [1] = true ∧ grensSchadeloosgesteld [(none, 0)] [1, 3] [1] = false ∧ titel7NotarisMagPasseren [(none, 0)] [1, 2] [1] = false ∧ titel7NotarisMagPasseren [(none, 0)] [1, 2] [1, 2] = true ∧
-    grensOpTijdNabetaald d (some f) = true ∧ grensOpTijdNabetaald d (some (f + 1)) = false ∧ grensOpTijdNabetaald d none = false := by decide +kernel
+/-- **Zolang de deskundigen rekenen, wacht de notaris, tenzij de verkrijger later betaalt.** Dan hoeft hij ook de maand voor verzoeken niet af te wachten. Daarover besluiten de andere vennootschappen; in Nederland moeten zij allemaal. De verkrijger heeft dan twee maanden: na 31 december 2027 tot en met 29 februari 2028;
+betalen voor de fusie werkt, is ook goed. -/
+theorem art2_333i_lid5_betalen : let d := Datum.nr ⟨2027, 12, 31⟩; let f := Datum.nr ⟨2028, 2, 29⟩; let g := grensSchadeloosgesteld true
+    g [] [1] [] = true ∧ g [(some 100, 100)] [1] [] = true ∧ g [(some 100, 99)] [1] [] = false ∧ g [(none, 500)] [1] [] = false ∧ grensSchadeloosgesteld false [] [1] [] = false ∧ grensSchadeloosgesteld false [(some 100, 100)] [1] [] = false ∧ grensSchadeloosgesteld false [] [1] [1] = true ∧
+    g [(none, 0)] [1] [1] = true ∧ g [(none, 0)] [1, 3] [1] = false ∧ titel7NotarisMagPasseren [(none, 0)] [1, 2] [1] = false ∧ titel7NotarisMagPasseren [(none, 0)] [1, 2] [1, 2] = true ∧
+    grensOpTijdNabetaald d (some f) = true ∧ grensOpTijdNabetaald d (some (f + 1)) = false ∧ grensOpTijdNabetaald d (some (d - 1)) = true ∧ grensOpTijdNabetaald d none = false := by decide +kernel
 
 /-- Wat in de verklaring van de notaris staat. -/
 @[artikel "2:333i" 3, artikel "2:333i" 5]
@@ -220,7 +242,7 @@ structure Grensverklaring where
   ruilverzoek : Bool
   deriving DecidableEq, Repr
 
-/-- Wat er aan verzoeken is, voor de vermeldingen van lid 5. -/
+/-- Wat er op de dag van de verklaring aan verzoeken is, voor de vermeldingen van lid 5. -/
 @[artikel "2:333i" 5]
 structure Grensverzoekenstand where
   /-- De verkrijger moet de schadeloosstelling voldoen. -/
@@ -244,7 +266,8 @@ theorem art2_333i_lid3_5_verklaring : let a := some (Datum.nr ⟨2026, 9, 1⟩);
     { v with verzetTotEnMet := none }.volledig alles a = false ∧ { v with verzetTotEnMet := none }.volledig alles none = false ∧ { v with uittreedverzoek := false, deskundigenverzoek := false }.volledig { alles with verkrijgerVoldoet := false } a = true ∧
     { v with ruilverzoek := false }.volledig { alles with verkrijgerVoldoet := false } a = false := by decide +kernel
 
-/-- Art. 2:333i lid 3, tweede zin: loopt de procedure over medezeggenschap (art. 2:333k lid 3), dan kijkt de notaris naar "de vermelding … dat de procedure … van start is gegaan". -/
+/-- Art. 2:333i lid 3, tweede zin: loopt de procedure over medezeggenschap (art. 2:333k lid 3), dan kijkt de notaris naar "de vermelding … dat de procedure … van start is gegaan". Zien alle vergaderingen van onderhandelen af (art. 2:333k lid 12),
+dan is die vermelding niet "van toepassing" (`procedureNodig` is dan `false`). Of de procedure echt begon, zegt `Grensmedezeggenschap.begonnen`. -/
 @[artikel "2:333i" 3]
 def grensMedezeggenschapVermeld (procedureNodig vermeld : Bool) : Bool := !procedureNodig || vermeld
 
@@ -335,27 +358,33 @@ structure Grensregisterregel where
 def Grensregisterregel.volledig (r : Grensregisterregel) (gebeurdOp : Dag) (vennootschappen : List Nat) : Bool :=
   r.oorzaak && r.datum == some gebeurdOp && vennootschappen.all fun n => [Grensregistergegeven.inschrijvingsnummer, .naam, .rechtsvorm].all fun g => r.gegevens.contains (n, g)
 
-/-- Art. 2:333j lid 1: wat er in de registers na elkaar gebeurt. `onverwijld` is telkens een oordeel. -/
+/-- Wat er voor één verdwijnende vennootschap gebeurt. `onverwijld` is telkens een oordeel. -/
 @[artikel "2:333j" 1]
-structure Grensregistergang where
-  ingeschrevenOp : Dag
-  /-- De mededeling aan het register waar de verdwijnende vennootschap staat. -/
+structure Grensdoorhaling where
+  vennootschap : Nat
+  /-- De mededeling aan het register waar zij staat. -/
   meegedeeldOp : Option Dag
   meegedeeldOnverwijld : Bool
-  /-- De doorhaling van de verdwijnende vennootschap. -/
   doorgehaaldOp : Option Dag
   doorgehaaldOnverwijld : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 2:333j lid 1: eerst de inschrijving van de fusie, dan de mededeling, en pas "na ontvangst" daarvan de doorhaling. -/
+/-- Art. 2:333j lid 1: wat er in de registers na elkaar gebeurt. -/
 @[artikel "2:333j" 1]
-def Grensregistergang.inOrde (r : Grensregistergang) : Bool :=
-  r.meegedeeldOp.any fun m => decide (r.ingeschrevenOp ≤ m) && r.meegedeeldOnverwijld && r.doorgehaaldOp.any fun d => decide (m ≤ d) && r.doorgehaaldOnverwijld
+structure Grensregistergang where
+  ingeschrevenOp : Dag
+  doorhalingen : List Grensdoorhaling
+  deriving DecidableEq, Repr
 
-/-- **Niemand verdwijnt uit het register voordat de verkrijger er staat.** Elk van beide registers zegt daarna dat het door een fusie over de grens komt, met alle nummers, namen en rechtsvormen. -/
-theorem art2_333j_volgorde : let r : Grensregistergang := ⟨10, some 10, true, some 11, true⟩; let g := [1, 2].flatMap fun n => [(n, Grensregistergegeven.inschrijvingsnummer), (n, .naam), (n, .rechtsvorm)]; let x : Grensregisterregel := ⟨true, some 11, g⟩
-    r.inOrde = true ∧ { r with meegedeeldOp := none }.inOrde = false ∧ { r with meegedeeldOp := some 9 }.inOrde = false ∧ { r with doorgehaaldOp := some 9 }.inOrde = false ∧ { r with doorgehaaldOp := none }.inOrde = false ∧
-    { r with meegedeeldOnverwijld := false }.inOrde = false ∧ { r with doorgehaaldOnverwijld := false }.inOrde = false ∧
+/-- Art. 2:333j lid 1: eerst de inschrijving van de fusie, dan de mededeling "aan de registers waar de verdwijnende vennootschappen staan ingeschreven", en pas "na ontvangst" daarvan de doorhaling. Dat geldt voor elke verdwijnende vennootschap. -/
+@[artikel "2:333j" 1]
+def Grensregistergang.inOrde (r : Grensregistergang) (verdwijnend : List Nat) : Bool := verdwijnend.all fun n => r.doorhalingen.any fun x =>
+  x.vennootschap == n && x.meegedeeldOp.any fun m => decide (r.ingeschrevenOp ≤ m) && x.meegedeeldOnverwijld && x.doorgehaaldOp.any fun d => decide (m ≤ d) && x.doorgehaaldOnverwijld
+
+/-- **Niemand verdwijnt uit het register voordat de verkrijger er staat, en niemand wordt vergeten.** Verdwijnen er twee vennootschappen, dan moeten beide registers het horen. Elk register zegt daarna dat het door een fusie over de grens komt, met alle nummers, namen en rechtsvormen. -/
+theorem art2_333j_volgorde : let k : Grensdoorhaling := ⟨2, some 10, true, some 11, true⟩; let ok (k : Grensdoorhaling) := (Grensregistergang.mk 10 [k]).inOrde [2]; let g := [1, 2].flatMap fun n => [(n, Grensregistergegeven.inschrijvingsnummer), (n, .naam), (n, .rechtsvorm)]; let x : Grensregisterregel := ⟨true, some 11, g⟩
+    ok k = true ∧ ok { k with meegedeeldOp := none } = false ∧ ok { k with meegedeeldOp := some 9 } = false ∧ ok { k with doorgehaaldOp := some 9 } = false ∧ ok { k with doorgehaaldOp := none } = false ∧
+    ok { k with meegedeeldOnverwijld := false } = false ∧ ok { k with doorgehaaldOnverwijld := false } = false ∧ (Grensregistergang.mk 10 [k]).inOrde [2, 3] = false ∧ (Grensregistergang.mk 10 [k, { k with vennootschap := 3 }]).inOrde [2, 3] = true ∧
     x.volledig 11 [1, 2] = true ∧ x.volledig 12 [1, 2] = false ∧ { x with oorzaak := false }.volledig 11 [1, 2] = false ∧ g.all (fun y => { x with gegevens := g.filter (· != y) }.volledig 11 [1, 2] == false) = true := by decide
 
 end Wetgeving.BurgerlijkWetboek
