@@ -20,10 +20,10 @@ structure Opstalrecht where
   loopt : Bool := true
   deriving DecidableEq, Repr
 
-/-- Art. 5:101 lid 1 en 2: kan dit opstalrecht bestaan? Afhankelijk zijn kan van een ander zakelijk recht, huur of pacht. -/
+/-- Art. 5:101 lid 1 en 2: kan dit opstalrecht bestaan? Afhankelijk zijn kan van een ander zakelijk recht, huur of pacht. Leeskeuze: "een ander zakelijk recht" is een ander recht dan dit opstalrecht zelf, dus het kan ook een opstalrecht van iemand zijn. Andere lezing: alleen een ander soort recht; dan kan een opstalrecht niet van een opstalrecht afhangen. -/
 @[artikel "5:101" 1, artikel "5:101" 2]
 def Opstalrecht.mogelijk (o : Opstalrecht) : Bool := Recht.opstal.mogelijkOp o.opGrond &&
-  o.afhankelijkVan.all fun r => (art3_8_beperkt r && r != .opstal) || r == .appartementsrecht || r == .huur || r == .pacht
+  o.afhankelijkVan.all fun r => art3_8_beperkt r || r == .appartementsrecht || r == .huur || r == .pacht
 
 /-- **Een huurder kan zijn eigen schuur op gehuurde grond in eigendom hebben, een bruiklener niet op deze manier**: art. 5:101 lid 2 noemt alleen huur en pacht. Los opstal kan altijd, op onroerend goed. -/
 theorem art5_101_huurderschuur : Opstalrecht.mogelijk ⟨voorbeeldPerceel, some .huur, true⟩ = true ∧ Opstalrecht.mogelijk ⟨voorbeeldPerceel, some .bruikleen, true⟩ = false ∧ Opstalrecht.mogelijk ⟨voorbeeldPerceel, none, true⟩ = true ∧
@@ -83,6 +83,13 @@ def Opstalrecht.erfpachtregelGeldt (o : Opstalrecht) : Erfpachtbepaling → Bool
 def Opstalrecht.opzegging (o : Opstalrecht) (z : Erfpachtopzegging) (duur : Option Erfpachtduur := none) (toegekendBijVestiging : List OpzeggerBeperktRecht := []) : Bool :=
   if o.erfpachtregelGeldt .opzegging87 && o.erfpachtregelGeldt .opzegtermijn88 then z.geldig (o.erfpachtregelGeldt .doorlopen98 && duur.any (·.opzegbaarNaVerlenging z.grond.door z.op))
   else (Tenietgaan.opzegging z.grond.door toegekendBijVestiging).voltooid
+
+/-- **Wie al een opstalrecht heeft, zoals voor een loods, kan een tweede krijgen dat daaraan vastzit, zoals voor de zonnepanelen** (art. 5:101 lid 2, gekozen lezing). Draagt hij het recht op de loods over, dan gaat dat op de panelen mee (art. 3:82). Is het afhankelijk, dan gelden de regels van erfpacht over opzegging en onderrechten (art. 5:87 en 5:93) er niet voor; die gelden
+alleen voor een zelfstandig recht (art. 5:104 lid 2). -/
+theorem art5_101_lid2_opstalOpOpstal (z : Erfpachtopzegging) : let panelen : Opstalrecht := ⟨voorbeeldPerceel, some .opstal, true⟩
+    panelen.mogelijk = true ∧ panelen.gebouwVan "opstaller" "grondeigenaar" = "opstaller" ∧ art3_82_gaatMee .opstal true panelen.afhankelijkVan = true ∧ panelen.opzegging z = false ∧
+    panelen.erfpachtregelGeldt .onderrecht93 = false ∧ Opstalrecht.erfpachtregelGeldt { panelen with afhankelijkVan := none } .onderrecht93 = true ∧ panelen.erfpachtregelGeldt .procederen95 = true :=
+  ⟨by decide, by decide, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Art. 5:104 lid 2 met 5:91: werkt een beding dat toestemming vraagt voor overdracht? -/
 @[artikel "5:104" 2]

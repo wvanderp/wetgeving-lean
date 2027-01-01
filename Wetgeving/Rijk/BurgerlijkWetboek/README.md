@@ -1154,7 +1154,7 @@ Om te hergebruiken: `art5_2_kanOpeisen` met een `Houdtitel` (ook retentierecht),
 - **5:98 lid 1**: de verlengde erfpacht kan worden opgezegd zodra de afgesproken tijd om is, zonder grond uit 5:87. Andere lezing: opzeggen kan ook eerder, tegen een dag daarna.
 - **5:98 lid 1 met 5:87 lid 2**: de termijn van een maand en de betekening aan de ingeschrevenen horen bij echt tekortschieten. Voert de eigenaar na verlenging tekortschieten aan dat er niet is, dan geldt zijn opzegging als een zonder grond, met een jaar en zonder betekening. Andere lezing: de aangevoerde grond beslist, en dan moet er ook in dat geval worden betekend.
 - **5:99 lid 2 onder b**: per gebouw, werk of beplanting bekeken. Andere lezing: alleen als de erfpachter niets zelf bekostigde. Onder d geldt "voor zover" ook per zaak. Wat de eigenaar te vorderen heeft, gaat één keer van het totaal af (lid 3).
-- **5:101 lid 2**: een "ander zakelijk recht" is elk beperkt recht behalve opstal zelf, en het appartementsrecht.
+- **5:101 lid 2**: een "ander zakelijk recht" is elk ander recht dan dit opstalrecht zelf: elk beperkt recht, ook een ander opstalrecht, en het appartementsrecht. Andere lezing: alleen een ander soort recht, dus geen opstal op opstal.
 - **5:113 lid 6**: de geldlening van de vereniging is ook voor lid 5 deelbaar, hoewel lid 6 alleen lid 2 en 3 noemt. Andere lezing: bij lid 5 telt of de prestatie zelf deelbaar is; bij geld is de uitkomst gewoonlijk gelijk.
 - **5:115 lid 1**: een canon die op de dag van inschrijving opeisbaar wordt, is niet "daarna" opeisbaar en wordt niet verdeeld.
 - **5:119 lid 2**: alleen een hogere premie komt voor rekening van wie verbouwde.
