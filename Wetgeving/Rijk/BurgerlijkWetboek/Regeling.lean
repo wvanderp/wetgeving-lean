@@ -193,6 +193,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.AannemingVanWerk
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Agentuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidAfwijken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidAlgemeen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidKetenloon
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Behandeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.BehandelingDossier
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.BehandelingToestemming
