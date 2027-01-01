@@ -28,7 +28,7 @@ Bedragen in centen, als breuk (teller, noemer) zonder afronding. `none`: het bed
 15. *Einde van rechtswege (lid 1 onder a en b, 3°, en lid 9).* De afgesproken tijd van een overeenkomst voor bepaalde tijd is verstreken en er was geen opzegging nodig (art. 7:667, `Eindegeval.vanRechtswege`). Een overeenkomst voor onbepaalde tijd die door een beding eindigt, valt hier niet onder. Andere lezing: wel, want ook dat is een einde van rechtswege.
 16. *De helft (7:671b lid 8 en 7:682 lid 7).* De helft van het bedrag van lid 2, zonder de aftrek van lid 5 en 6, en ook als er volgens lid 7 geen recht is, zoals na de AOW-leeftijd: die artikelen noemen alleen lid 2. Andere lezing: zonder recht op de transitievergoeding is ook de helft nul. Ontbreekt het maximum en doet het ertoe, dan is het bedrag van lid 2 toch minstens twaalf maandlonen, en de helft dus minstens zes.
 17. *Proeftijd.* Zegt de werkgever op in de proeftijd, dan is de vergoeding gewoon verschuldigd: lid 1 noemt elke opzegging door de werkgever, en lid 7 maakt geen uitzondering.
-18. *Stilzwijgend voortgezet (art. 7:668 lid 4 en 5).* De voortzetting is dezelfde overeenkomst, zoals in lezing 14 van `EindeVanRechtswege.lean`. De duur, de arbeidsomvang van lid 7 onder a en de tijd van lid 6 onder b tellen dus vanaf de eerste dag van de overeenkomst die partijen sloten (`Transitiedeel.geheel`). Staat die ook bij de eerdere overeenkomsten, dan telt zij één keer. Andere lezing: de voortzetting is een nieuwe overeenkomst, die met de vorige wordt samengeteld.
+18. *Stilzwijgend voortgezet (art. 7:668 lid 4 en 5).* De voortzetting is dezelfde overeenkomst, zoals in lezing 14 van `EindeVanRechtswege.lean`. De duur, de arbeidsomvang van lid 7 onder a en de tijd van lid 6 onder b tellen dus vanaf de eerste dag van de overeenkomst die partijen sloten (`Transitiedeel.geheel`). Staat die ook bij de eerdere overeenkomsten, dan telt zij één keer. Of zij een eerder contract opvolgde, hangt af van wat partijen toen sloten (`Transitiedeel.zoalsGesloten`): dat zij later tussentijds opzegbaar of vast werd, telt daarvoor niet. Andere lezing: de voortzetting is een nieuwe overeenkomst, die met de vorige wordt samengeteld.
 
 **Invoer.** Het loon per maand en de voorwaarden voor het aftrekken van kosten: de algemene maatregelen van bestuur van lid 2, 6 en 10 staan niet in Lean. Het maximum voor een ander jaar dan 2026 (`maxima`). Of er ernstig verwijtbaar is gehandeld en of niet toekennen onaanvaardbaar is.
 Voor de rechter bij ontbinding of een vernietigbare opzegging (art. 7:671b lid 8 en 7:682 lid 7): `hoogstensHelftTransitie`.
@@ -104,11 +104,21 @@ structure Transitiedeel where
   voorziening : Option Nat := none
   deriving DecidableEq, Repr
 
-/-- De hele overeenkomst: na een voortzetting volgens art. 7:668 lid 4 of 5 loopt zij vanaf de eerste dag van de overeenkomst die partijen sloten, en is zij aangegaan toen zij die sloten (lezing 18). -/
+/-- De hele overeenkomst: na een voortzetting volgens art. 7:668 lid 4 of 5 loopt zij vanaf de eerste dag van de overeenkomst die partijen sloten (lezing 18). -/
 @[artikel "7:673" 4, artikel "7:673" 6, artikel "7:668" 4]
-def Transitiedeel.geheel (d : Transitiedeel) : Arbeidscontract := match d.oorsprong with
+def Transitiedeel.geheel (d : Transitiedeel) : Arbeidscontract := { d.dienst with ingang := d.oorsprong.elim d.dienst.ingang fun o => min o.ingang d.dienst.ingang }
+
+/-- De overeenkomst zoals partijen haar sloten: met de duur en de opzegbaarheid van toen, maar met de laatste dag waarop zij na elke voortzetting echt eindigde (lezing 18). -/
+@[artikel "7:673" 1, artikel "7:668" 4]
+def Transitiedeel.zoalsGesloten (d : Transitiedeel) : Arbeidscontract := match d.oorsprong with
   | none => d.dienst
-  | some o => { d.dienst with ingang := min o.ingang d.dienst.ingang, aangegaan := min o.aangegaan d.dienst.aangegaan }
+  | some o => { o with andersGeeindigd := d.dienst.laatsteDag }
+
+/-- Zijn dit twee delen van dezelfde overeenkomst? Dan hebben zij dezelfde oorsprong, of is het ene zelf de oorsprong van het andere. Die is te herkennen aan de werkgever, de eerste en de laatste dag. -/
+@[artikel "7:673" 1, artikel "7:668" 4]
+def Transitiedeel.zelfdeOvereenkomst (d e : Transitiedeel) : Bool :=
+  let a := d.oorsprong.getD d.dienst; let b := e.oorsprong.getD e.dienst
+  a.ingang == b.ingang && a.laatsteDag == b.laatsteDag && a.werkgever == b.werkgever
 
 /-- Art. 7:665 met 7:673: van wie het initiatief uitging. -/
 @[artikel "7:673" 1, artikel "7:665"]
@@ -240,10 +250,10 @@ structure Transitiegeval where
 
 vereist AlgemeneOuderdomswet art "7a" lid 1 voor Transitiegeval omdat "art. 7:673 lid 7 onder b: de pensioengerechtigde leeftijd"
 
-/-- Alle overeenkomsten van de werknemer, zoals zij tellen voor de vraag of `d` is voortgezet of opgevolgd. Een stilzwijgend voortgezette overeenkomst begon op haar eerste dag (lezing 18). Alleen als `d` zelf een eerder deel van diezelfde overeenkomst is, telt het latere deel apart: dat zette `d` voort. -/
+/-- Alle overeenkomsten van de werknemer, zoals zij tellen voor de vraag of `d` is voortgezet of opgevolgd. Een stilzwijgend voortgezette overeenkomst telt zoals zij was gesloten (lezing 18). Alleen als `d` zelf een eerder deel van diezelfde overeenkomst is, telt het latere deel apart: dat zette `d` voort. -/
 @[artikel "7:673" 1, artikel "7:673" 5, artikel "7:668" 4]
 def Transitiegeval.dienstenVoor (g : Transitiegeval) (d : Transitiedeel) : List Arbeidscontract :=
-  (g.eerdere ++ [g.laatste]).map fun e => if e.geheel.ingang == d.geheel.ingang && e.geheel.werkgever == d.geheel.werkgever then e.dienst else e.geheel
+  (g.eerdere ++ [g.laatste]).map fun e => if d.zelfdeOvereenkomst e then e.dienst else e.zoalsGesloten
 
 /-- Een volwassen werknemer bij wie alleen dit contract telt. -/
 def voorbeeldTransitie (d : Transitiedeel) : Transitiegeval := { laatste := d, geboren := ⟨1980, 5, 1⟩ }
@@ -585,6 +595,20 @@ theorem art7_673_lid5_a_naVoortzetting : let j (van tot : Datum) (o : Bool) (ges
     g.duur = (36, 1) ∧ g.verschuldigd = some (360000, 1) ∧ (later ⟨2024, 6, 30⟩).verschuldigd = some (360000, 1) ∧ (later ⟨2024, 7, 1⟩).verschuldigd = some (240000, 1) ∧
     naast.lid1 (g.dienstenVoor naast) = true ∧ (g.eerdere.map fun d => d.lid1 (g.dienstenVoor d)) = [false] ∧
     (let eerst := deel (j ⟨2024, 7, 1⟩ ⟨2025, 6, 30⟩ false ⟨2024, 7, 1⟩) none true; eerst.lid1 (g.dienstenVoor eerst) = false ∧ { eerst with dienst := { eerst.dienst with werkgever := 1 } }.lid1 (g.dienstenVoor { eerst with dienst := { eerst.dienst with werkgever := 1 } }) = true) := by decide +kernel
+
+/-- **Een contract dat pas later vast werd, neemt de vergoeding van toen niet weg.** Op 30 juni 2024 eindigde een jaarcontract en was € 1.200 betaald. B was die dag gesloten, begon op 1 oktober 2024 en kon niet tussentijds worden opgezegd; die vergoeding was dus verschuldigd. B liep een jaar door, werd vast en is opgezegd tegen 31 december 2026: € 3.900 min € 1.200. Was B bij het sluiten al tussentijds opzegbaar of vast, dan was er niets verschuldigd en gaat er niets af, ook als B later niet meer opzegbaar was. -/
+theorem art7_673_lid5_a_zoalsGesloten : let beiden : List Arbeidspartij := [.werkgever, .werknemer]; let b (duur : Dienstduur) (t : List Arbeidspartij) : Arbeidscontract := { ingang := Datum.nr ⟨2024, 10, 1⟩, aangegaan := Datum.nr ⟨2024, 6, 30⟩, duur := duur, tussentijds := t }; let jaar := Dienstduur.totEnMet (Datum.nr ⟨2025, 9, 30⟩)
+    let g (nu eerst : Arbeidscontract) : Transitiegeval := { voorbeeldTransitie { voorbeeldTransitiedeel with dienst := nu, oorsprong := some eerst } with eerdere := [{ voorbeeldJaarNietVoortgezet with betaald := true, dienst := { ingang := Datum.nr ⟨2023, 7, 1⟩, duur := .totEnMet (Datum.nr ⟨2024, 6, 30⟩) } }] }
+    let eind := Datum.nr ⟨2026, 12, 31⟩; let vast : Arbeidscontract := { ingang := Datum.nr ⟨2026, 7, 1⟩, andersGeeindigd := some eind }; let star : Arbeidscontract := { ingang := Datum.nr ⟨2025, 10, 1⟩, duur := .totEnMet eind }
+    (g vast (b jaar [])).duur = (39, 1) ∧ (g vast (b jaar [])).verschuldigd = some (270000, 1) ∧ (g vast (b jaar [.werkgever])).verschuldigd = some (270000, 1) ∧ (g { star with tussentijds := beiden } (b jaar [])).verschuldigd = some (270000, 1) ∧
+    (g vast (b jaar beiden)).verschuldigd = some (390000, 1) ∧ (g vast (b .onbepaald [])).verschuldigd = some (390000, 1) ∧ (g star (b jaar beiden)).verschuldigd = some (390000, 1) := by decide +kernel
+
+/-- **Een ander contract dat op dezelfde dag begon als B en eerder eindigde, is geen deel van B.** B liep een jaar en werd een jaar voortgezet. Het eerste jaar van B is wel voortgezet, en ook het tweede als er nog een derde volgt; het andere contract niet, want B liep er al naast. -/
+theorem Transitiedeel.zelfdeOvereenkomst_grenzen : let jaar (j : Nat) : Arbeidscontract := { ingang := Datum.nr ⟨j, 7, 1⟩, duur := .totEnMet (Datum.nr ⟨j + 1, 6, 30⟩) }; let deel (c : Arbeidscontract) (o : Option Arbeidscontract) : Transitiedeel := { voorbeeldJaarNietVoortgezet with dienst := c, oorsprong := o }
+    let eerst := deel (jaar 2024) none; let twee := deel (jaar 2025) (some (jaar 2024)); let drie := deel (jaar 2026) (some (jaar 2024)); let kort := deel { jaar 2024 with duur := .totEnMet (Datum.nr ⟨2025, 3, 31⟩) } none; let elders := deel { jaar 2024 with werkgever := 1 } none
+    let recht (laatste d : Transitiedeel) := d.lid1 ({ voorbeeldTransitie laatste with eerdere := [d] }.dienstenVoor d)
+    recht twee eerst = false ∧ recht drie twee = false ∧ recht twee kort = true ∧ recht twee elders = true ∧ eerst.zelfdeOvereenkomst twee = true ∧ twee.zelfdeOvereenkomst drie = true ∧ kort.zelfdeOvereenkomst twee = false ∧ elders.zelfdeOvereenkomst twee = false ∧
+    eerst.zelfdeOvereenkomst (deel (jaar 2025) none) = false := by decide +kernel
 
 /-- **Verving een cao de vergoeding, dan gaat alleen de waarde van de voorziening eraf**, ook als de werkgever daarnaast iets betaalde: een transitievergoeding was er toen niet verschuldigd. -/
 theorem art7_673_lid5_nietDubbel : let beide (d : Transitiedeel) := { d with betaald := true, voorziening := some 50000 }

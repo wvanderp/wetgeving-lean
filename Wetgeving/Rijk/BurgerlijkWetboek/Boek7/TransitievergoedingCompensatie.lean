@@ -255,7 +255,7 @@ def Transitiegeval.metEindeOp (g : Transitiegeval) (dag : Dag) (loon : Nat) : Op
   let dienst := if g.laatste.wijze == .nietVoortgezet then { nu with duur := .totEnMet (nu.laatsteDag.getD dag), andersGeeindigd := none } else nu
   { g with
     eerdere := (((g.eerdere ++ [g.laatste]).erase d).filter (·.geheel.ingang ≤ dag)).map fun e => (e.metEchteOpvolger (g.dienstenVoor e)).totDag dag
-    laatste := { g.laatste with dienst := dienst, maandloon := loon, opvolgend := none, vereiste := {}, naVast := [], oorsprong := none } }
+    laatste := { g.laatste with dienst := dienst, maandloon := loon, opvolgend := none, vereiste := {}, naVast := [], oorsprong := d.oorsprong } }
 
 /-- De eerste dag waarop er in deze stukken `n` dagen zijn geteld. -/
 @[artikel "7:673e" 2, artikel "7:670" 1]
@@ -370,6 +370,11 @@ theorem art7_673e_lid2_echteEinddagen : let dag := Datum.nr ⟨2025, 1, 1⟩; le
     let b (i : Dag) : Transitiedeel := { voorbeeldTransitiedeel with wijze := .nietVoortgezet, dienst := { ingang := i, duur := .totEnMet (Datum.nr ⟨2026, 6, 30⟩) } }; let t (l : List Transitiedeel) (laatste : Transitiedeel) := ({ geval := { voorbeeldTransitie laatste with eerdere := l }, grond := .ziekte (voorbeeldZiek ⟨2023, 1, 1⟩) true none, verstrekt := 9900000 } : Compensatieverzoek).tweedeMaximum dag
     let goed := some (360000 * 31 + 10000, 31)
     t [a] (b dag) = goed ∧ t [a] (b (dag + 1)) = goed ∧ t [] { b (dag + 1) with oorsprong := some a.dienst } = goed ∧ t [a] { b (dag + 1) with oorsprong := some a.dienst } = goed := by decide +kernel
+
+/-- **Ook voor het tweede maximum telt B zoals zij was gesloten.** A eindigde op 30 juni 2023 en daarbij is € 1.200 betaald. B was die dag gesloten, begon op 1 oktober 2023, liep na een jaar door en was toen vast. De gekozen dag is 1 januari 2025. Kon B bij het sluiten niet tussentijds worden opgezegd, dan was die € 1.200 verschuldigd en gaat zij eraf: 15 maanden en een dag in plaats van 27. -/
+theorem art7_673e_lid2_zoalsGesloten : let b (t : List Arbeidspartij) : Arbeidscontract := { ingang := Datum.nr ⟨2023, 10, 1⟩, aangegaan := Datum.nr ⟨2023, 6, 30⟩, duur := .totEnMet (Datum.nr ⟨2024, 9, 30⟩), tussentijds := t }; let a : Transitiedeel := { voorbeeldJaarNietVoortgezet with betaald := true, dienst := { ingang := Datum.nr ⟨2022, 7, 1⟩, duur := .totEnMet (Datum.nr ⟨2023, 6, 30⟩) } }
+    let t (b : Arbeidscontract) := ({ geval := { voorbeeldTransitie { voorbeeldTransitiedeel with dienst := { ingang := Datum.nr ⟨2024, 10, 1⟩, andersGeeindigd := some (Datum.nr ⟨2026, 6, 30⟩) }, oorsprong := some b } with eerdere := [a] }, grond := .ziekte (voorbeeldZiek ⟨2023, 1, 1⟩) true none, verstrekt := 9900000 } : Compensatieverzoek).tweedeMaximum (Datum.nr ⟨2025, 1, 1⟩)
+    t (b []) = some (150000 * 31 + 10000, 31) ∧ t (b [.werkgever, .werknemer]) = some (270000 * 31 + 10000, 31) := by decide +kernel
 
 /-- **Een jaar loonsanctie schuift de compensatie op, maar verhoogt haar niet.** Het UWV vergoedt pas als ook de verlenging van art. 7:670 lid 11 voorbij is, en rekent dan toch tot de dag na twee jaar. -/
 theorem art7_673e_loonsanctie : let v (tot : Datum) := { voorbeeldCompensatie tot 9900000 with grond := .ziekte { voorbeeldZiek ⟨2024, 1, 1⟩ with verlengingen := [{ eersteDag := Datum.nr ⟨2024, 1, 1⟩, wiaTekortWerkgever := 364 }] } true none }.vergoeding
