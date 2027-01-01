@@ -15,19 +15,23 @@ Bron: BWBR0005290, toestand 9 december 2026.
 De rest van de afdeling (premie, tussenpersoon, opzegging, melding, verjaring en dwingend recht) staat in `VerzekeringUitkering.lean`. Voor de andere afdelingen van de titel: `Verzekering` (soort, persoonsverzekering, verzekeringnemer), `Verzekeringsrisico`,
 `Uitkeringspositie.gerechtigde`, `Verzekeraarsmededeling.werktOp` en `Verzekeringsaanvraag.uitkering`.
 
-**Geen regel.** Art. 7:933 lid 2 maakt regels bij algemene maatregel van bestuur mogelijk over elektronische mededelingen. Of een mededeling aan die regels voldoet, is invoer.
+**Geen regel.** Art. 7:933 lid 2 maakt regels bij algemene maatregel van bestuur mogelijk over elektronische mededelingen: in de eerste zin die van de verzekeraar, in de tweede zin die aan de verzekeraar. Of een mededeling van de verzekeraar aan die regels voldoet, is invoer.
+
+**Herverzekering (7:927).** Een regel met een `Verzekering` als invoer toetst zelf of de titel geldt. De andere regels gaan over een verzekering waarvoor de titel geldt.
 
 **Lezingen.**
 1. *Geen zekerheid (7:925 lid 1).* Eén onzekerheid is genoeg: of, wanneer of hoeveel er wordt uitgekeerd, of hoe lang premie wordt betaald.
 2. *Wiens kennis (7:928 lid 3).* "naar hij weet": de derde, zoals lid 2 "deze" zegt. Andere lezing: de verzekeringnemer.
 3. *Zestien jaar (7:928 lid 3).* De leeftijd op de dag van het sluiten, want vóór het sluiten moet worden medegedeeld.
 4. *Acht jaren (7:928 lid 5).* Een feit van precies acht jaar voor de dag van het sluiten telt nog mee. Elk feit telt met zijn eigen dag, ook een veroordeling. De termijn wordt teruggerekend en niet verschoven.
-5. *Twee maanden (7:929).* De Algemene termijnenwet verschuift het einde naar de eerstvolgende werkdag (art. 1 lid 1 van die wet). De mededeling moet binnen de termijn werken, dus zijn ontvangen (3:37 lid 3).
+5. *Twee maanden (7:929).* De Algemene termijnenwet verschuift het einde naar de eerstvolgende werkdag (art. 1 lid 1 van die wet). De mededeling moet binnen de termijn werken, dus zijn ontvangen (3:37 lid 3), en niet voor de dag van de ontdekking. Begint de termijn na de laatste dag van een korte maand, dan telt de hele laatste maand mee: na ontdekking op 28 februari loopt zij tot en met 30 april (`termijnEindeMaanden`). Andere lezing: tot en met 28 april.
 6. *Opzeggen zonder wijzen (7:929 lid 2).* De opzegging heeft een eigen termijn en vraagt geen mededeling volgens lid 1. Andere lezing: opzeggen is ook een gevolg dat de verzekeraar pas na die mededeling kan inroepen.
-7. *Hogere premie en lagere som (7:930 lid 3).* Zou allebei zijn gebeurd, dan tellen beide verminderingen: pas dan is de uitkering naar evenredigheid. Andere lezing: één van de twee. Wij ronden naar beneden af op centen.
-8. *Opzet en derden (7:930 lid 5).* Opzet van de derde raakt alleen zijn eigen uitkering. Iemand die in lid 5 niet is genoemd, valt onder de leden 2 tot en met 4.
+7. *Hogere premie en lagere som (7:930 lid 3).* Zou allebei zijn gebeurd, dan tellen beide verminderingen: pas dan is de uitkering naar evenredigheid. Andere lezing: één van de twee. Wij rekenen beide in één keer uit en ronden één keer naar beneden af op centen.
+8. *Opzet en derden (7:930 lid 5).* Opzet van een derde raakt alleen zijn eigen uitkering, en opzet van de verzekeringnemer over de ene derde niet die van een andere derde. Iemand die in lid 5 niet is genoemd, valt onder de leden 2 tot en met 4.
 9. *Toonder, order en documenten (7:932 lid 3, tweede zin).* "Indien … en bij …" noemt twee gevallen; elk is genoeg. Andere lezing: beide zijn nodig.
 10. *Laatste woonplaats (7:933 lid 1).* Een mededeling aan het laatst bekende adres werkt op de dag waarop zij daar aankwam, ook als de geadresseerde was verhuisd. Raakt zij onderweg zoek, dan helpt het adres niet.
+11. *Per feit (7:929 lid 1).* De verzekeraar moet op elk verzwegen feit tijdig hebben gewezen; op een feit waarover hij zweeg, kan hij zich bij 7:930 niet beroepen. Andere lezing: één mededeling dat de plicht niet is nagekomen, is genoeg voor alle feiten.
+12. *Onverplichte polis (7:932 lid 1).* Geeft de verzekeraar een elektronische polis af die hij niet hoefde af te geven, dan moet ook die een gekwalificeerde handtekening hebben: de tweede zin gaat over elke elektronische polis.
 
 **Invoer.** Open normen zoals "behoort te kennen", "zo spoedig mogelijk" en "billijke vergoeding", en wat de verzekeraar bij kennis van de ware stand van zaken zou hebben gedaan.
 -/
@@ -230,6 +234,8 @@ def Feitenkennis.volstaat (k : Feitenkennis) : Bool := (k.kent || k.behoortTeKen
 /-- Een derde op wie een feit betrekking heeft (art. 7:928 lid 2 en 3). -/
 @[artikel "7:928" 2, artikel "7:928" 3]
 structure Verzekeringsderde where
+  /-- Welke derde het is, als er meer zijn. -/
+  nummer : Nat := 0
   /-- Lid 2: zijn belangen worden gedekt. -/
   belangGedekt : Bool := true
   /-- Lid 3: de verzekering betreft zijn risico. -/
@@ -284,7 +290,7 @@ structure Verzekeringsfeit where
   verzekeraarBehoortTeKennen : Bool := false
   /-- Lid 4: het feit zou niet tot een beslissing hebben geleid die voor de verzekeringnemer ongunstiger is. -/
   nietOngunstiger : Bool := false
-  /-- Lid 4, slot: volgens art. 3 tot en met 6 van de Wet op de medische keuringen mag hiernaar geen onderzoek worden gedaan en niet worden gevraagd. -/
+  /-- Lid 4, slot: volgens art. 3 tot en met 6 van de Wet op de medische keuringen mag hiernaar geen onderzoek worden gedaan en niet worden gevraagd. Die wet heeft in deze bibliotheek nog geen map; daarom is dit invoer. -/
   keuringsverbod : Bool := false
   straf : Option Strafverleden := none
   vraag : Vraagafloop := .nietGevraagd
@@ -350,9 +356,12 @@ theorem art7_928_lid2_3_derde :
     g { zestien with belangGedekt := false } false = false ∧ g { zestien with belangGedekt := false } true = true ∧ g { zestien with risicoVanHem := false } true = false ∧ g { zestien with risicoVanHem := false } false = true ∧
     g { zestien with kennis := onwetend } true = false := by decide +kernel
 
-/-- **Wat een ouder zelf over zijn kind weet, moet hij altijd vertellen**, ook als het kind nog geen zestien is: dat volgt al uit lid 1. -/
-theorem art7_928_lid1_kind (d : Verzekeringsderde) (v : Verzekering) (g : Dag) : ({ derde := some d } : Verzekeringsfeit).meeTeDelen v g = true := by
-  simp [Verzekeringsfeit.meeTeDelen, Feitenkennis.volstaat, Verzekeringsfeit.alBekend]
+/-- **Wat een ouder zelf over zijn kind weet, moet hij vertellen, hoe jong het kind ook is**: dat volgt al uit lid 1. Of een feit een derde betreft en wat die weet, maakt dan geen verschil; alleen de uitzonderingen van lid 4 en 5 blijven over. -/
+theorem art7_928_lid1_kind (f : Verzekeringsfeit) (d : Option Verzekeringsderde) (v : Verzekering) (g : Dag) (h : f.kennis.volstaat = true) :
+    ({ f with derde := d } : Verzekeringsfeit).meeTeDelen v g = (!f.alBekend && !f.nietOngunstiger && !f.keuringsverbod && f.straf.all (·.telt g)) ∧ ({ derde := d } : Verzekeringsfeit).meeTeDelen v g = true := by
+  constructor
+  · simp [Verzekeringsfeit.meeTeDelen, Verzekeringsfeit.alBekend, h]
+  · simp [Verzekeringsfeit.meeTeDelen, Feitenkennis.volstaat, Verzekeringsfeit.alBekend]
 
 /-- **Wat de verzekeraar al wist, hoeft niet, behalve na een verkeerd antwoord op een gerichte vraag.** Een feit dat niets had uitgemaakt en een feit dat bij een keuring verboden terrein is, hoeven nooit, ook niet na zo'n vraag. -/
 theorem art7_928_lid4_uitzonderingen : let g (f : Verzekeringsfeit) := (voorbeeldaanvraag f).geschonden
@@ -383,10 +392,10 @@ structure Verzwijgingsbrief where
   gevolgenVermeld : Bool := true
   deriving DecidableEq, Repr
 
-/-- Art. 7:929 lid 1: de dag waarop de verzekeraar overeenkomstig dit lid heeft gehandeld; `none`: dat deed hij niet of te laat. -/
+/-- Art. 7:929 lid 1: de dag waarop de verzekeraar overeenkomstig dit lid heeft gehandeld; `none`: dat deed hij niet, voor de ontdekking of te laat. -/
 @[artikel "7:929" 1]
 def art7_929_lid1_gewezenOp (ontdekt : Dag) (brief : Option Verzwijgingsbrief) : Option Dag :=
-  (brief.filter (·.gevolgenVermeld)).bind fun b => b.mededeling.werktOp.filter (· ≤ art7_929_laatsteDag ontdekt)
+  (brief.filter (·.gevolgenVermeld)).bind fun b => b.mededeling.werktOp.filter fun d => decide (ontdekt ≤ d) && decide (d ≤ art7_929_laatsteDag ontdekt)
 
 /-- Art. 7:929 lid 1: kan de verzekeraar de gevolgen van de niet-nakoming inroepen? -/
 @[artikel "7:929" 1]
@@ -432,7 +441,7 @@ def Verzwijgingsgrond.aanwezig (g : Verzwijgingsgrond) (a : Verzekeringsaanvraag
 /-- Art. 7:929 lid 2: de dag waarop de verzekering door opzegging van de verzekeraar "met dadelijke ingang" eindigt; `none`: hij kan zo niet opzeggen. `ontdekt`: de dag waarop hij deze grond ontdekte. -/
 @[artikel "7:929" 2]
 def art7_929_lid2_eindigt (a : Verzekeringsaanvraag) (w : WareStand) (g : Verzwijgingsgrond) (ontdekt : Dag) (opzegging : Verzekeraarsmededeling) : Option Dag :=
-  if g.aanwezig a w then opzegging.werktOp.filter (· ≤ art7_929_laatsteDag ontdekt) else none
+  if g.aanwezig a w then opzegging.werktOp.filter (fun d => decide (ontdekt ≤ d) && decide (d ≤ art7_929_laatsteDag ontdekt)) else none
 
 /-- **Had de verzekeraar alleen meer premie gevraagd, dan kan hij niet opzeggen.** Dat kan wel bij opzet van de verzekeringnemer, niet bij opzet van alleen de derde, en als hij helemaal niet had willen verzekeren. Na twee maanden is het te laat. -/
 theorem art7_929_lid2_gronden :
@@ -443,6 +452,10 @@ theorem art7_929_lid2_gronden :
     art7_929_lid2_eindigt opzet duurder .opzetNemer ontdekt op = some (Datum.nr ⟨2026, 3, 16⟩) ∧ art7_929_lid2_eindigt gewoon nooit .opzetNemer ontdekt op = none ∧
     art7_929_lid2_eindigt (voorbeeldaanvraag { opzetDerde := true }) duurder .opzetNemer ontdekt op = none ∧
     art7_929_lid2_eindigt (voorbeeldaanvraag { medegedeeldOp := some 0 }) nooit .zouNietSluiten ontdekt op = none := by decide +kernel
+
+/-- **De twee maanden zijn "na de ontdekking": een brief of opzegging van de dag ervoor telt niet.** Ontdekte de verzekeraar het op 28 februari 2026, dan heeft hij tot en met 30 april (lezing 5). -/
+theorem art7_929_naOntdekking : let o := Datum.nr ⟨2026, 2, 28⟩; let e := Datum.nr ⟨2026, 4, 30⟩; let kan (d : Dag) := art7_929_lid1_inroepbaar o (some { mededeling := .brief d }); let eindigt (d : Dag) := art7_929_lid2_eindigt (voorbeeldaanvraag {}) { zouSluiten := false } .zouNietSluiten o (.brief d)
+    [o - 1, o, e, e + 1].map kan = [false, true, true, false] ∧ [o - 1, o, e, e + 1].map eindigt = [none, some o, some e, none] := by decide +kernel
 
 /-- Wat de verzekeringnemer beëindigt (art. 7:929 lid 3, tweede zin). -/
 @[artikel "7:929" 3]
@@ -477,81 +490,90 @@ theorem art7_929_lid1_en_3 (v : Verzekering) (ontdekt op : Dag) (brief : Option 
 @[artikel "7:930" 3]
 def WareStand.verminderd (w : WareStand) (bedongen : Nat) : Nat :=
   let volgens := w.volgensAndereVoorwaarden.elim bedongen (min bedongen)
-  let naPremie := if w.premie < w.premieDan then volgens * w.premie / w.premieDan else volgens
-  if w.somDan < w.som then naPremie * w.somDan / w.som else naPremie
+  let teller := (if w.premie < w.premieDan then w.premie else 1) * (if w.somDan < w.som then w.somDan else 1)
+  let noemer := (if w.premie < w.premieDan then w.premieDan else 1) * (if w.somDan < w.som then w.som else 1)
+  volgens * teller / noemer
 
 /-- Aan wie wordt uitgekeerd (art. 7:930 lid 5). -/
 @[artikel "7:930" 5]
 inductive Uitkeringsontvanger where
   | nemer
-  /-- De derde, bedoeld in art. 7:928 lid 2 of lid 3. -/
-  | derde
+  /-- De derde, bedoeld in art. 7:928 lid 2 of lid 3; `nummer`: welke (`Verzekeringsderde.nummer`). -/
+  | derde (nummer : Nat := 0)
   /-- Iemand anders, zoals een begunstigde van wie belang noch risico is verzekerd. Lid 5 noemt hem niet. -/
   | ander
   deriving DecidableEq, Repr
 
-/-- Art. 7:930 lid 5: krijgt deze ontvanger niets omdat is gehandeld met het opzet de verzekeraar te misleiden? De verzekeringnemer door zijn eigen opzet; de derde door het zijne, en door opzet van de verzekeringnemer bij een feit dat de derde betreft. -/
+/-- Art. 7:930 lid 5: krijgt deze ontvanger niets omdat is gehandeld met het opzet de verzekeraar te misleiden? De verzekeringnemer door zijn eigen opzet; een derde door het zijne, en door opzet van de verzekeringnemer bij een feit dat deze derde betreft. `inroepbaar`: op welke feiten de verzekeraar zich kan beroepen. -/
 @[artikel "7:930" 5]
-def Verzekeringsaanvraag.opzetTreft (a : Verzekeringsaanvraag) : Uitkeringsontvanger → Bool
-  | .nemer => a.verzwegen.any (·.opzetNemer)
-  | .derde => a.verzwegen.any fun f => f.opzetDerde || (f.opzetNemer && f.derde.isSome)
+def Verzekeringsaanvraag.opzetTreft (a : Verzekeringsaanvraag) (inroepbaar : Verzekeringsfeit → Bool) : Uitkeringsontvanger → Bool
+  | .nemer => (a.verzwegen.filter inroepbaar).any (·.opzetNemer)
+  | .derde nummer => (a.verzwegen.filter inroepbaar).any fun f => (f.opzetDerde || f.opzetNemer) && f.derde.any (·.nummer == nummer)
   | .ander => false
 
-/-- Art. 7:930 met 7:929 lid 1: het bedrag dat de verzekeraar moet uitkeren. `inroepbaar`: hij wees op tijd op de niet-nakoming (`art7_929_lid1_inroepbaar`). Zonder schending of zonder die brief is dat de bedongen uitkering. -/
+/-- Art. 7:930 met 7:929 lid 1: het bedrag dat de verzekeraar moet uitkeren. `inroepbaar`: voor welke feiten hij op tijd op de niet-nakoming wees (`art7_929_lid1_inroepbaar`, lezing 11); alleen die tellen, en `w` zegt wat hij bij kennis van die feiten had gedaan. Zonder zo'n feit is het de bedongen uitkering. -/
 @[artikel "7:930" 1, artikel "7:930" 2, artikel "7:930" 3, artikel "7:930" 4, artikel "7:930" 5, artikel "7:929" 1]
-def Verzekeringsaanvraag.uitkering (a : Verzekeringsaanvraag) (w : WareStand) (inroepbaar : Bool) (voor : Uitkeringsontvanger) (bedongen : Nat) : Nat :=
-  if !a.geschonden || !inroepbaar then bedongen
-  else if !w.zouSluiten || a.opzetTreft voor then 0
-  else if a.verzwegen.all (!·.vanBelangVoorRisico) then bedongen
+def Verzekeringsaanvraag.uitkering (a : Verzekeringsaanvraag) (w : WareStand) (inroepbaar : Verzekeringsfeit → Bool) (voor : Uitkeringsontvanger) (bedongen : Nat) : Nat :=
+  let feiten := a.verzwegen.filter inroepbaar
+  if feiten.isEmpty then bedongen
+  else if !w.zouSluiten || a.opzetTreft inroepbaar voor then 0
+  else if feiten.all (!·.vanBelangVoorRisico) then bedongen
   else w.verminderd bedongen
 
 /-- **Wie te weinig premie betaalde, krijgt naar verhouding.** Bij een premie van 100 die 150 had moeten zijn, blijft van € 9.000 nog € 6.000 over; bij een som van 200 die 100 had moeten zijn, de helft; bij allebei een derde. Had de verzekeraar een eigen risico bedongen, dan gaat dat eraf. Was de premie juist lager geweest, dan verandert er niets. -/
-theorem art7_930_lid3_evenredig : let u (w : WareStand) := (voorbeeldaanvraag {}).uitkering w true .nemer 900000
+theorem art7_930_lid3_evenredig : let u (w : WareStand) := (voorbeeldaanvraag {}).uitkering w (fun _ => true) .nemer 900000
     u { premie := 100, premieDan := 150 } = 600000 ∧ u { som := 200, somDan := 100 } = 450000 ∧ u { premie := 100, premieDan := 150, som := 200, somDan := 100 } = 300000 ∧
     u { volgensAndereVoorwaarden := some 850000 } = 850000 ∧ u { volgensAndereVoorwaarden := some 850000, premie := 1, premieDan := 2 } = 425000 ∧ u { volgensAndereVoorwaarden := some 950000 } = 900000 ∧
     u { premie := 150, premieDan := 100 } = 900000 ∧ u { som := 100, somDan := 200 } = 900000 ∧ u {} = 900000 := by decide +kernel
 
 /-- **Verzwegen hartklachten kosten niets als het huis afbrandt, tenzij de verzekeraar met die kennis niet had verzekerd.** Dan komt er geen cent, ook al had het feit met de brand niets te maken. Staat daarnaast een feit open dat wel telde, dan volgt de vermindering. Wees de verzekeraar er niet op tijd op, dan betaalt hij alles. -/
 theorem art7_930_lid2_4_belang : let los : Verzekeringsfeit := { vanBelangVoorRisico := false }; let duurder : WareStand := { premie := 1, premieDan := 2 }
-    (voorbeeldaanvraag los).uitkering duurder true .nemer 1000 = 1000 ∧ (voorbeeldaanvraag los).uitkering { zouSluiten := false } true .nemer 1000 = 0 ∧
-    ({ voorbeeldaanvraag los with feiten := [los, {}] }).uitkering duurder true .nemer 1000 = 500 ∧ (voorbeeldaanvraag {}).uitkering duurder false .nemer 1000 = 1000 ∧ (voorbeeldaanvraag {}).uitkering { zouSluiten := false } false .nemer 1000 = 1000 ∧
-    (voorbeeldaanvraag { nietOngunstiger := true }).uitkering duurder true .nemer 1000 = 1000 := by decide +kernel
+    (voorbeeldaanvraag los).uitkering duurder (fun _ => true) .nemer 1000 = 1000 ∧ (voorbeeldaanvraag los).uitkering { zouSluiten := false } (fun _ => true) .nemer 1000 = 0 ∧
+    ({ voorbeeldaanvraag los with feiten := [los, {}] }).uitkering duurder (fun _ => true) .nemer 1000 = 500 ∧ (voorbeeldaanvraag {}).uitkering duurder (fun _ => false) .nemer 1000 = 1000 ∧ (voorbeeldaanvraag {}).uitkering { zouSluiten := false } (fun _ => false) .nemer 1000 = 1000 ∧
+    (voorbeeldaanvraag { nietOngunstiger := true }).uitkering duurder (fun _ => true) .nemer 1000 = 1000 := by decide +kernel
 
 /-- **Wie liegt om een polis te krijgen, krijgt niets, ook niet naar verhouding en ook niet als de leugen er niet toe deed.** Loog de verzekeringnemer over de derde, dan krijgt ook die niets; loog hij over zichzelf, dan de derde wel. Loog alleen de derde, dan houdt de verzekeringnemer zijn recht. -/
-theorem art7_930_lid5_opzet : let d : Verzekeringsderde := { geboren := ⟨1990, 1, 1⟩ }; let u (f : Verzekeringsfeit) := [Uitkeringsontvanger.nemer, .derde, .ander].map fun o => (voorbeeldaanvraag { f with vanBelangVoorRisico := false }).uitkering {} true o 1000
+theorem art7_930_lid5_opzet : let d : Verzekeringsderde := { geboren := ⟨1990, 1, 1⟩ }; let u (f : Verzekeringsfeit) := [Uitkeringsontvanger.nemer, .derde, .ander].map fun o => (voorbeeldaanvraag { f with vanBelangVoorRisico := false }).uitkering {} (fun _ => true) o 1000
     u { opzetNemer := true } = [0, 1000, 1000] ∧ u { opzetNemer := true, derde := some d } = [0, 0, 1000] ∧ u { opzetDerde := true, derde := some d } = [1000, 0, 1000] ∧ u { derde := some d } = [1000, 1000, 1000] := by decide +kernel
 
 /-- **Eén opzettelijke leugen tussen andere verzwegen feiten is genoeg**, voor het verlies van de uitkering en voor de opzegging door de verzekeraar. -/
 theorem art7_930_lid5_tweeFeiten : let d : Verzekeringsderde := { geboren := ⟨1990, 1, 1⟩ }; let a : Verzekeringsaanvraag := { voorbeeldaanvraag {} with feiten := [{}, { derde := some d, opzetNemer := true }] }
-    a.uitkering {} true .nemer 1000 = 0 ∧ a.uitkering {} true .derde 1000 = 0 ∧ Verzwijgingsgrond.opzetNemer.aanwezig a {} = true := by decide +kernel
+    a.uitkering {} (fun _ => true) .nemer 1000 = 0 ∧ a.uitkering {} (fun _ => true) .derde 1000 = 0 ∧ Verzwijgingsgrond.opzetNemer.aanwezig a {} = true := by decide +kernel
+
+/-- **Een leugen over de ene derde kost een andere derde niets.** Loog de verzekeringnemer over A, of loog A zelf, dan houdt B zijn uitkering. -/
+theorem art7_930_lid5_andereDerde : let a : Verzekeringsderde := { nummer := 1, geboren := ⟨1990, 1, 1⟩ }; let u (f : Verzekeringsfeit) := [Uitkeringsontvanger.derde 1, .derde 2].map fun o => (voorbeeldaanvraag { f with vanBelangVoorRisico := false }).uitkering {} (fun _ => true) o 1000
+    u { opzetNemer := true, derde := some a } = [0, 1000] ∧ u { opzetDerde := true, derde := some a } = [0, 1000] := by decide +kernel
+
+/-- **Er wordt één keer afgerond.** Had de premie 3 in plaats van 2 moeten zijn en de som 3 in plaats van 4, dan blijft van 100 cent precies de helft over, niet 49. -/
+theorem art7_930_lid3_eenmaalAfronden : ({ premie := 2, premieDan := 3, som := 4, somDan := 3 } : WareStand).verminderd 100 = 50 ∧ 100 * 2 / 3 * 3 / 4 = 49 := by decide
 
 /-- **De verzekeraar keert na verzwijging nooit meer uit dan was bedongen.** -/
-theorem art7_930_nooitMeer (a : Verzekeringsaanvraag) (w : WareStand) (i : Bool) (o : Uitkeringsontvanger) (b : Nat) : a.uitkering w i o b ≤ b := by
-  have deel (x p q : Nat) (h : p < q) : x * p / q ≤ x := by
-    rw [Nat.div_le_iff_le_mul_add_pred (by omega)]
-    have := Nat.mul_le_mul_left x (Nat.le_of_lt h)
-    rw [Nat.mul_comm q x]; omega
+theorem art7_930_nooitMeer (a : Verzekeringsaanvraag) (w : WareStand) (i : Verzekeringsfeit → Bool) (o : Uitkeringsontvanger) (b : Nat) : a.uitkering w i o b ≤ b := by
   have hv : w.volgensAndereVoorwaarden.elim b (min b) ≤ b := by cases w.volgensAndereVoorwaarden <;> simp [Nat.min_le_left]
   have h : w.verminderd b ≤ b := by
     simp only [WareStand.verminderd]
-    split <;> split
-    · exact Nat.le_trans (deel _ _ _ (by assumption)) (Nat.le_trans (deel _ _ _ (by assumption)) hv)
-    · exact Nat.le_trans (deel _ _ _ (by assumption)) hv
-    · exact Nat.le_trans (deel _ _ _ (by assumption)) hv
-    · exact hv
+    refine Nat.le_trans (Nat.div_le_of_le_mul ?_) hv
+    rw [Nat.mul_comm]
+    refine Nat.mul_le_mul (Nat.mul_le_mul ?_ ?_) (Nat.le_refl _) <;> split <;> omega
   simp only [Verzekeringsaanvraag.uitkering]
   repeat' split
   all_goals first | exact Nat.le_refl _ | exact Nat.zero_le _ | exact h
 
-/-- Art. 7:930 lid 4, tweede en derde zin: wat de verzekeringnemer nog betaalt als de verzekeraar met de ware kennis niet had verzekerd: (premie, vergoeding van kosten). Te goeder trouw is hij geen premie verschuldigd. De verzekeraar heeft recht op "een billijke vergoeding van de te zijnen laste gekomen kosten"; buiten dit geval niet. -/
+/-- Art. 7:930 lid 4, tweede en derde zin: wat de verzekeringnemer nog betaalt als de verzekeraar met de ware kennis niet had verzekerd: (premie, vergoeding van kosten). Te goeder trouw is hij geen premie verschuldigd. De verzekeraar heeft recht op "een billijke vergoeding van de te zijnen laste gekomen kosten"; buiten dit geval niet. `inroepbaar`: zoals bij `uitkering`. -/
 @[artikel "7:930" 4]
-def Verzekeringsaanvraag.nogTeBetalen (a : Verzekeringsaanvraag) (w : WareStand) (inroepbaar teGoederTrouw : Bool) (premie billijkeKosten : Nat) : Nat × Nat :=
-  if a.geschonden && inroepbaar && !w.zouSluiten then (if teGoederTrouw then 0 else premie, billijkeKosten) else (premie, 0)
+def Verzekeringsaanvraag.nogTeBetalen (a : Verzekeringsaanvraag) (w : WareStand) (inroepbaar : Verzekeringsfeit → Bool) (teGoederTrouw : Bool) (premie billijkeKosten : Nat) : Nat × Nat :=
+  if a.verzwegen.any inroepbaar && !w.zouSluiten then (if teGoederTrouw then 0 else premie, billijkeKosten) else (premie, 0)
 
 /-- **Geen dekking betekent voor wie te goeder trouw was ook geen premie, wel een redelijk deel van de kosten.** Wie niet te goeder trouw was, betaalt de premie gewoon. Alleen in dit geval: bij een hogere premie of zonder tijdige brief blijft de premie verschuldigd. -/
 theorem art7_930_lid4_premie : let a := voorbeeldaanvraag {}; let nooit : WareStand := { zouSluiten := false }
-    a.nogTeBetalen nooit true true 500 40 = (0, 40) ∧ a.nogTeBetalen nooit true false 500 40 = (500, 40) ∧ a.nogTeBetalen {} true true 500 40 = (500, 0) ∧ a.nogTeBetalen nooit false true 500 40 = (500, 0) ∧
-    (voorbeeldaanvraag { keuringsverbod := true }).nogTeBetalen nooit true true 500 40 = (500, 0) := by decide +kernel
+    a.nogTeBetalen nooit (fun _ => true) true 500 40 = (0, 40) ∧ a.nogTeBetalen nooit (fun _ => true) false 500 40 = (500, 40) ∧ a.nogTeBetalen {} (fun _ => true) true 500 40 = (500, 0) ∧ a.nogTeBetalen nooit (fun _ => false) true 500 40 = (500, 0) ∧
+    (voorbeeldaanvraag { keuringsverbod := true }).nogTeBetalen nooit (fun _ => true) true 500 40 = (500, 0) := by decide +kernel
+
+/-- **De verzekeraar moet op elk verzwegen feit zelf op tijd wijzen.** Wees hij wel op een onschuldig feit maar niet op de leugen, dan kan hij zich op die leugen niet beroepen; wees hij op de leugen, dan hoeft hij niets uit te keren. Ook of er premie verschuldigd blijft, volgt uit de feiten waarop hij wees. -/
+theorem art7_929_lid1_perFeit : let brief : Verzwijgingsbrief := { mededeling := .brief 110 }; let kan (leugen gewezen : Bool) (f : Verzekeringsfeit) := art7_929_lid1_inroepbaar 100 (if f.opzetNemer == leugen && gewezen then some brief else none)
+    let a : Verzekeringsaanvraag := { voorbeeldaanvraag {} with feiten := [{ vanBelangVoorRisico := false }, { opzetNemer := true }] }; let duurder : WareStand := { premie := 1, premieDan := 2 }
+    a.uitkering duurder (kan false true) .nemer 1000 = 1000 ∧ a.uitkering duurder (kan true true) .nemer 1000 = 0 ∧ a.uitkering duurder (kan true false) .nemer 1000 = 1000 ∧
+    a.nogTeBetalen { zouSluiten := false } (kan true true) true 500 40 = (0, 40) ∧ a.nogTeBetalen { zouSluiten := false } (kan true false) true 500 40 = (500, 0) := by decide +kernel
 
 /-! ## Geen vernietiging (art. 7:931) -/
 
@@ -601,9 +623,9 @@ structure Polisafgifte where
   nemerZonderBelang : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:932 lid 1: heeft de verzekeraar gedaan wat hij moet? Alleen als de aard dat rechtvaardigt én de verzekeringnemer geen belang heeft, hoeft er geen polis te komen. -/
+/-- Art. 7:932 lid 1: heeft de verzekeraar gedaan wat hij moet? Alleen als de aard dat rechtvaardigt én de verzekeringnemer geen belang heeft, hoeft er geen polis te komen. Komt er toch een, dan moet haar vorm kloppen (lezing 12). -/
 @[artikel "7:932" 1]
-def Polisafgifte.voldoet (p : Polisafgifte) : Bool := (p.aardRechtvaardigtAfwijking && p.nemerZonderBelang) || (p.afgegeven && p.zoSpoedigMogelijk && p.legtVast && p.vorm.geldig)
+def Polisafgifte.voldoet (p : Polisafgifte) : Bool := (p.aardRechtvaardigtAfwijking && p.nemerZonderBelang && (!p.afgegeven || p.vorm.geldig)) || (p.afgegeven && p.zoSpoedigMogelijk && p.legtVast && p.vorm.geldig)
 
 /-- Art. 7:932 lid 1 en 2: bij het sluiten en bij elke wijziging. -/
 @[artikel "7:932" 1, artikel "7:932" 2]
@@ -618,13 +640,17 @@ theorem art7_932_lid1_2_polis :
     ({ afgegeven := false, aardRechtvaardigtAfwijking := true, nemerZonderBelang := true } : Polisafgifte).voldoet = true ∧ ({ afgegeven := false, aardRechtvaardigtAfwijking := true } : Polisafgifte).voldoet = false ∧
     ({ afgegeven := false, nemerZonderBelang := true } : Polisafgifte).voldoet = false := by decide
 
+/-- **Ook een elektronische polis die niet hoefde, moet een gekwalificeerde handtekening hebben.** Helemaal geen polis is dan wel goed. -/
+theorem art7_932_lid1_onverplicht : let p (c : VerordeningEIDAS.Certificaat) : Polisafgifte := { aardRechtvaardigtAfwijking := true, nemerZonderBelang := true, zoSpoedigMogelijk := false, vorm := .elektronisch (VerordeningEIDAS.geavanceerdMet .bijlageII c) ⟨2026, 6, 1⟩ }
+    (p .geenOfAnder).voldoet = false ∧ (p .bijlageI).voldoet = true ∧ { p .geenOfAnder with afgegeven := false }.voldoet = true := by decide
+
 /-- Art. 7:932 lid 3, eerste zin: moet de verzekeraar een nieuw bewijsstuk afgeven? Alleen voor een stuk dat hij zelf afgaf en dat verloren is, op verlangen en tegen vergoeding van de kosten. -/
 @[artikel "7:932" 3]
 def art7_932_lid3_nieuwStuk (doorHemAfgegeven verloren verlangd kostenVergoed : Bool) : Bool := doorHemAfgegeven && verloren && verlangd && kostenVergoed
 
-/-- Art. 7:932 lid 3, tweede zin, ook voor 7:949: een bewijsstuk aan toonder of order, of een verzekering van zaken "die door middel van documenten plegen te worden verhandeld" (lezing 9). -/
-@[artikel "7:932" 3]
-def art7_932_lid3_verhandelbaar (v : Verzekering) (zakenViaDocumenten : Bool) : Bool := v.toonderOfOrder || zakenViaDocumenten
+/-- Art. 7:932 lid 3, tweede zin, ook voor 7:949: een bewijsstuk aan toonder of order, of een verzekering van zaken "die door middel van documenten plegen te worden verhandeld" (lezing 9). Herverzekering valt erbuiten. -/
+@[artikel "7:932" 3, artikel "7:927"]
+def art7_932_lid3_verhandelbaar (v : Verzekering) (zakenViaDocumenten : Bool) : Bool := v.onderTitel && (v.toonderOfOrder || zakenViaDocumenten)
 
 /-- Art. 7:932 lid 3, tweede zin: kan de verzekeraar op dag `op` zekerheid verlangen voordat hij uitkeert aan de houder van een nieuw bewijsstuk? Zolang hij tot betaling kan worden gedwongen: tot de vordering is verjaard (`laatsteDag`, zie 7:942). -/
 @[artikel "7:932" 3]
@@ -635,6 +661,10 @@ theorem art7_932_lid3_verloren : let t : Verzekering := { toonderOfOrder := true
     (∀ a b c d, art7_932_lid3_nieuwStuk a b c d = true ↔ a = true ∧ b = true ∧ c = true ∧ d = true) ∧
     art7_932_lid3_zekerheid t false true (some 100) 100 = true ∧ art7_932_lid3_zekerheid t false true (some 100) 101 = false ∧ art7_932_lid3_zekerheid t false true none 101 = true ∧ art7_932_lid3_zekerheid t false false (some 100) 100 = false ∧
     art7_932_lid3_zekerheid {} true true (some 100) 100 = true ∧ art7_932_lid3_zekerheid {} false true (some 100) 100 = false := by decide
+
+/-- **Een herverzekeraar kan op grond van 7:932 geen zekerheid vragen**, ook niet bij een polis aan toonder. -/
+theorem art7_932_lid3_en_927 (v : Verzekering) (z n : Bool) (l : Option Dag) (d : Dag) (h : v.herverzekering = true) : art7_932_lid3_zekerheid v z n l d = false := by
+  simp [art7_932_lid3_zekerheid, art7_932_lid3_verhandelbaar, Verzekering.onderTitel, h]
 
 /-- Art. 7:932 lid 3, derde zin: dekt een eerdere instemming met een elektronische akte (art. 156a lid 2 Rv) op dag `op` ook een nieuw bewijsstuk? "zolang zij niet is herroepen". -/
 @[artikel "7:932" 3]

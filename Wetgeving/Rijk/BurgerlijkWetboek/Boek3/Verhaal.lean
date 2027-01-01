@@ -305,20 +305,20 @@ theorem art3_287_lid1_tweeSlachtoffers (s p : Nat) : art3_287_opPolis 130 100 = 
 /-- Een recht van een derde op de vordering van de dader op zijn aansprakelijkheidsverzekeraar (art. 3:287 lid 2). -/
 @[artikel "3:287" 2]
 inductive Polisrecht where
-  /-- Het recht op afdracht van de tussenpersoon die de premie voorschoot (art. 7:936 lid 2). -/
-  | afdrachtTussenpersoon (verplichteVerzekering : Bool)
+  /-- Het recht op afdracht van de tussenpersoon die de premie voorschoot (art. 7:936 lid 2). `toonderVoorAnder`: de verzekering is aan toonder of order gesteld en de verzekeringnemer is niet tot de uitkering gerechtigd (lid 4 onder a). -/
+  | afdrachtTussenpersoon (verplichteVerzekering : Bool) (toonderVoorAnder : Bool := false)
   /-- Elk ander recht, zoals pand of beslag. -/
   | ander
   deriving DecidableEq, Repr
 
-/-- Art. 3:287 lid 2: kan de derde dit recht aan het slachtoffer tegenwerpen? Alleen het recht op afdracht, en dat bestaat niet bij een verplichte aansprakelijkheidsverzekering (art. 7:936 lid 4 onder b). Art. 7:936 staat nog niet in Lean; ook bij een polis aan toonder of order kan dat recht ontbreken (lid 4 onder a), en dat is hier niet uitgewerkt. -/
+/-- Art. 3:287 lid 2: kan de derde dit recht aan het slachtoffer tegenwerpen? Alleen het recht op afdracht, en dat bestaat niet bij een verplichte aansprakelijkheidsverzekering (art. 7:936 lid 4 onder b) en niet bij een polis aan toonder of order als de verzekeringnemer niet gerechtigd is (onder a). Art. 7:936 staat in `Boek7/VerzekeringUitkering.lean`; `art7_936_en_3_287` bewijst dat de twee overeenkomen. -/
 @[artikel "3:287" 2]
 def Polisrecht.tegenwerpbaar : Polisrecht → Bool
-  | .afdrachtTussenpersoon verplicht => !verplicht
+  | .afdrachtTussenpersoon verplicht toonderVoorAnder => !verplicht && !toonderVoorAnder
   | .ander => false
 
-/-- **Alleen de tussenpersoon die de premie voorschoot, gaat voor het slachtoffer**, en bij een verplichte verzekering, zoals die van een auto, ook hij niet. -/
-theorem art3_287_tussenpersoon (v : Bool) : (Polisrecht.afdrachtTussenpersoon v).tegenwerpbaar = !v ∧ Polisrecht.ander.tegenwerpbaar = false := ⟨rfl, rfl⟩
+/-- **Alleen de tussenpersoon die de premie voorschoot, gaat voor het slachtoffer**, en bij een verplichte verzekering, zoals die van een auto, ook hij niet. Ook niet bij een toonderpolis waarvan een ander dan de verzekeringnemer de uitkering krijgt. -/
+theorem art3_287_tussenpersoon (v t : Bool) : (Polisrecht.afdrachtTussenpersoon v).tegenwerpbaar = !v ∧ (Polisrecht.afdrachtTussenpersoon v t).tegenwerpbaar = (!v && !t) ∧ Polisrecht.ander.tegenwerpbaar = false := by cases v <;> cases t <;> decide
 
 /-! ## Retentierecht (art. 3:290–3:295) -/
 
