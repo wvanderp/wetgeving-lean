@@ -31,7 +31,7 @@ Bedragen in centen. Het concurrentiebeding en het verbod van nevenwerk (art. 7:6
 15. *Loon voor een halve dag (7:650 lid 5).* Voor het bedrag waarop een boete "wordt gesteld", telt het dagloon bij het aangaan van het beding; voor wat in een week wordt "opgelegd", het dagloon bij het opleggen. Wordt het bedrag per eenheid berekend, dan toetsen wij ook de uitkomst aan het dagloon bij het aangaan, zoals bij een vaste boete. Andere lezing: steeds het dagloon bij het opleggen, zodat een te hoog beding door een loonsverhoging geldig wordt.
 16. *Bij het aangaan (7:652 lid 3 en 4).* De proeftijd moet uiterlijk op de dag van het aangaan van de arbeidsovereenkomst schriftelijk zijn overeengekomen. Dat is de dag waarop partijen het eens worden, niet de eerste werkdag. Lid 5 noemt het aangaan niet; wij lezen het daar ook. Andere lezingen: afspreken kan nog tot het werk begint; en
    bij lid 5 ook daarna.
-17. *De vorige arbeidsovereenkomst (7:652 lid 6 onder b en c).* De laatst geëindigde in de reeks; een die nog loopt, geldt als laatste. Bij een gelijk einde tellen zij allemaal, en is één verbod genoeg. Andere lezing: de laatst begonnen overeenkomst.
+17. *De vorige arbeidsovereenkomst (7:652 lid 6 onder b en c).* De laatst geëindigde in de reeks waarop de nieuwe nog opvolgt; een die nog loopt, geldt als laatste, ook naast een lopende met een einddatum. Bij een gelijk einde tellen zij allemaal, en is één verbod genoeg. Andere lezing: de laatst begonnen overeenkomst.
 18. *Te hoog opgelegd (7:650 lid 5).* Een boete boven de grens is helemaal niet verschuldigd. Andere lezing: zij wordt verlaagd tot wat wel mocht.
 
 **Invoer.** Het minimumloon per uur, "bovenmatig", "duidelijk andere vaardigheden of verantwoordelijkheden" en of een werkgever "redelijkerwijze geacht moet worden de opvolger" te zijn. De grens van art. 7:661 aan de schadevergoeding hoort bij een latere afdeling. De Wet op de collectieve arbeidsovereenkomst staat nog niet in Lean.
@@ -420,7 +420,7 @@ def Proeftijdcontract.reeks (c : Proeftijdcontract) : List EerdereArbeid := c.ee
 
 /-- Art. 7:652 lid 6 onder b en c: "de vorige arbeidsovereenkomst": de laatst geëindigde uit de reeks, voor zover de nieuwe daarop opvolgt. Eindigden er meer op dezelfde dag, dan zijn het die allemaal (lezing 17). -/
 @[artikel "7:652" 6]
-def Proeftijdcontract.vorige (c : Proeftijdcontract) : List EerdereArbeid := c.reeks.filter fun e => c.reeks.all e.nietEerderGeeindigd && e.opvolgend
+def Proeftijdcontract.vorige (c : Proeftijdcontract) : List EerdereArbeid := let l := c.reeks.filter (·.opvolgend); l.filter fun e => l.all e.nietEerderGeeindigd
 
 /-- Waarom er geen proeftijd kan zijn (art. 7:652 lid 6). -/
 @[artikel "7:652" 6]
@@ -483,7 +483,8 @@ theorem art7_652_lid6_laatstGeeindigd : let e (w van : Nat) (tot : Option Nat) (
     let v (x y : EerdereArbeid) := [[x, y], [y, x]].map fun l => ({ van := 1000, duur := .onbepaald, opvolgerVan := [2], eerdere := l } : Proeftijdcontract).verboden
     v (e 1 500 (some 999) false) (e 1 600 (some 610) true) = [[.zelfdeWerkgever], [.zelfdeWerkgever]] ∧ v (e 1 500 (some 999) true) (e 1 600 (some 610) false) = [[], []] ∧ v (e 1 500 none true) (e 1 600 (some 999) false) = [[], []] ∧
     v (e 1 500 (some 999) true) (e 1 600 (some 999) false) = [[.zelfdeWerkgever], [.zelfdeWerkgever]] ∧ v (e 1 500 (some 999) true) (e 2 600 (some 999) true) = [[.opvolger], [.opvolger]] ∧ v (e 1 500 none true) (e 2 600 none false) = [[.opvolger], [.opvolger]] ∧
-    v (e 1 500 (some 999) false) (e 2 600 (some 999) false) = [[.zelfdeWerkgever, .opvolger], [.zelfdeWerkgever, .opvolger]] ∧ v (e 1 500 (some 998) false) (e 2 600 (some 999) false) = [[.opvolger], [.opvolger]] := by decide +kernel
+    v (e 1 500 (some 999) false) (e 2 600 (some 999) false) = [[.zelfdeWerkgever, .opvolger], [.zelfdeWerkgever, .opvolger]] ∧ v (e 1 500 (some 998) false) (e 2 600 (some 999) false) = [[.opvolger], [.opvolger]] ∧
+    v (e 1 500 (some 900) false) { e 2 600 (some 950) false with opvolgend := false } = [[.zelfdeWerkgever], [.zelfdeWerkgever]] := by decide +kernel
 
 /-- **Een cao kan de ene maand verlengen, maar geen proeftijd geven waar de wet die verbiedt.** Bij een contract van een jaar of een project zonder einddatum kan een cao of bestuursregeling meer toestaan; de werkgever en de werknemer zelf kunnen dat niet. Bij een half jaar, bij een vast contract, bij twee jaar en
 bij opvolging verandert ook de cao niets. -/

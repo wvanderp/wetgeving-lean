@@ -271,12 +271,12 @@ theorem art7_646_lid9_reactie (r : Intimidatiereactie) : let g : Onderscheidsged
     (art7_646_lid9_verboden g r true = true ↔ r = .afgewezen ∨ r = .lijdzaamOndergaan) ∧ art7_646_lid9_verboden g r false = false ∧ art7_646_lid9_verboden (.intimidatie true { doel := true } { doel := true }) .afgewezen true = true ∧
     art7_646_lid9_verboden voorbeeldOnderscheid r true = false ∧ art7_646_lid9_verboden (.opdracht g) r true = false ∧ Onderscheidsgeval.verboden { gedraging := .opdracht g, moment := .arbeidsomstandigheden } = true := by cases r <;> decide
 
-/-- Art. 7:646 lid 14: geen benadeling omdat de werknemer "in of buiten rechte een beroep heeft gedaan op lid 1 of ter zake bijstand heeft verleend". Het verbod van intimidatie (lid 6) hoort bij dat van lid 1, dus een beroep daarop is ook beschermd, net als een beroep op de nietigheid van lid 11, want die volgt uit strijd met lid 1 (lezing 4). -/
+/-- Art. 7:646 lid 14: geen benadeling omdat de werknemer "in of buiten rechte een beroep heeft gedaan op lid 1 of ter zake bijstand heeft verleend". Wat onderscheid en intimidatie is (lid 5 tot en met 8), hoort bij het verbod van lid 1, dus een beroep daarop is ook beschermd, net als een beroep op de nietigheid van lid 11, want die volgt uit strijd met lid 1 (lezing 4). -/
 @[artikel "7:646" 14]
-def art7_646_lid14 : Benadelingsverbod := ⟨some [1, 6, 11], [.beroep, .bijstand]⟩
+def art7_646_lid14 : Benadelingsverbod := ⟨some [1, 5, 6, 7, 8, 11], [.beroep, .bijstand]⟩
 
 /-- **Wie zich tegen seksuele intimidatie verweert met een beroep op het verbod, zegt dat een beding nietig is, of een collega daarbij bijstaat, mag daar geen nadeel van hebben.** Een beroep op een ander lid, zoals een uitzondering of het vermoeden van lid 12, noemt lid 14 niet. -/
-theorem art7_646_lid14_intimidatie (r : Bool) : (∀ w ∈ [Opkomwijze.beroep, .bijstand], ∀ lid ∈ [1, 6, 11], art7_646_lid14.overtreden true [⟨w, lid, r⟩] = true) ∧ art7_646_lid14.overtreden true [⟨.klacht, 6, r⟩] = false ∧ art7_646_lid14.overtreden true [⟨.beroep, 12, r⟩] = false := by cases r <;> decide
+theorem art7_646_lid14_intimidatie (r : Bool) : (∀ w ∈ [Opkomwijze.beroep, .bijstand], ∀ lid ∈ [1, 5, 6, 7, 8, 11], art7_646_lid14.overtreden true [⟨w, lid, r⟩] = true) ∧ art7_646_lid14.overtreden true [⟨.klacht, 6, r⟩] = false ∧ art7_646_lid14.overtreden true [⟨.beroep, 12, r⟩] = false := by cases r <;> decide
 
 /-! ## De bewijslast (art. 7:646 lid 12) -/
 
