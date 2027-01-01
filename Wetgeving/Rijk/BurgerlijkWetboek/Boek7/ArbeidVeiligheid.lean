@@ -227,9 +227,10 @@ theorem art7_658_lid3_beding (b : Afspraakbron) : let dienst := some voorbeelddi
     n val dienst false = 900 ∧ n collega dienst false = 900 ∧ n (.andereTitel3 true) dienst false = 900 ∧ n val none true = 900 ∧ n collega (some voorbeeldzzp) true = 900 ∧ n collega (some voorbeeldzzp) false = 0 ∧ n (.anders true) dienst false = 0 ∧
     val.metBeding dienst false 900 .uitsluiting b false = 0 ∧ (art7_614_grond (collega.dwang dienst false) b true none).map (·.laatsteDag) = some none := by cases b <;> decide
 
-/-- **Ook half uitsluiten kan niet**: geen maximum en geen omgekeerde bewijslast. Van € 9 schade blijft met een maximum van € 5 maar € 5 over, tot de werknemer het beding vernietigt. Een beding in zijn voordeel is geldig. -/
+/-- **Ook half uitsluiten kan niet**: geen maximum en geen omgekeerde bewijslast. Van € 9 schade blijft met een maximum van € 5 maar € 5 over, tot de werknemer het beding vernietigt. Een beding in zijn voordeel is geldig. Was de werkgever toch al niet aansprakelijk, dan levert vernietigen niets op. -/
 theorem art7_658_lid3_gedeeltelijk (b : Afspraakbron) : let val := Werkgeversgrond.werkschade voorbeeldval; let c := some voorbeelddienstverband; let n (x : Veiligheidsbeding) (v : Bool) := val.metBeding c false 900 x b v; let g (x : Veiligheidsbeding) := x.geldigheid val c false b
-    g (.maximum 500) = .vernietigbaar ∧ n (.maximum 500) false = 500 ∧ n (.maximum 500) true = 900 ∧ g (.bewijslastWerknemer false) = .vernietigbaar ∧ n (.bewijslastWerknemer false) false = 0 ∧ n (.bewijslastWerknemer false) true = 900 ∧ n (.bewijslastWerknemer true) false = 900 ∧ g .inVoordeel = .geldig := by cases b <;> decide
+    g (.maximum 500) = .vernietigbaar ∧ n (.maximum 500) false = 500 ∧ n (.maximum 500) true = 900 ∧ g (.bewijslastWerknemer false) = .vernietigbaar ∧ n (.bewijslastWerknemer false) false = 0 ∧ n (.bewijslastWerknemer false) true = 900 ∧ n (.bewijslastWerknemer true) false = 900 ∧ g .inVoordeel = .geldig ∧
+    (Werkgeversgrond.andereTitel3 false).metBeding c false 900 .uitsluiting b true = 0 := by cases b <;> decide
 
 /-- **Een werknemer zijn eigen veiligheidsschoenen laten betalen, kan niet worden afgesproken** (lezing 7): dat is de zorg van lid 1. Met een zzp'er mag dat wel (lezing 8), maar bij een ongeluk is het bedrijf toch aansprakelijk. -/
 theorem art7_658_lid3_schoenen (b : Afspraakbron) : let val := Werkgeversgrond.werkschade voorbeeldval; let g (c : Contract) := Veiligheidsbeding.zorgVoorWerknemer.geldigheid val (some c) true b

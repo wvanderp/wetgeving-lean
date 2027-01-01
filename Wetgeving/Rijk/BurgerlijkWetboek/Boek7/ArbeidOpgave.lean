@@ -11,6 +11,7 @@ Wijzigingen, schade, bedingen en benadeling (lid 3, laatste zin, en lid 4, 9 en 
 
 **Lezingen.**
 1. *Week en maand (7:655 lid 3 en 10).* Zij tellen vanaf de dag na de aanvang of het verzoek, en de Algemene termijnenwet verlengt ze als zij in een weekend of op een feestdag eindigen. Andere lezing: de dag van aanvang telt mee.
+   Voor welke overeenkomst is aangegaan (lid 6) noemt de wet geen eigen termijn; wij houden de maand aan. Andere lezing: dat moet al in de eerste opgave staan, na een week.
 2. *Zoveel eerder als de overeenkomst eindigt (7:655 lid 3).* Dit hoort alleen bij de maand. Andere lezing: ook bij de week.
    Eindigt de overeenkomst voordat het werk begint, dan is er geen aanvang en dus geen termijn. Andere lezing: de gegevens moeten er dan toch zijn op de dag waarop zij eindigt.
 3. *Buiten Nederland (7:655 lid 3, tweede zin).* Voor onderdeel k telt alleen "voor het vertrek", dus uiterlijk de dag ervoor. Andere lezing: ook de maand van de eerste zin.
@@ -325,7 +326,7 @@ theorem art7_655_lid6_soort : let g (o : Opgaveovereenkomst) := { voorbeeldopgav
 
 /-- **Regelt een raamafspraak uitzendwerk op oproep, dan moet de opgave dat zeggen, met de inlener zodra die bekend is** (lid 5 met lid 1 onder m en p). Zonder terbeschikkingstelling is het antwoord "nee". -/
 theorem art7_655_lid5_uitzendraam : let g : Opgavegeval := { voorbeeldopgave with overeenkomst := .vooraf true .onbepaald, terbeschikking := some ⟨true, true, true⟩, payroll := true, inlenerBekendOp := some 1 }
-    g.antwoord 1 .uitzendovereenkomst = some true ∧ g.antwoord 1 .payrollovereenkomst = some true ∧ g.nodig .inlener = true ∧ { g with terbeschikking := none }.antwoord 1 .uitzendovereenkomst = some false ∧ { g with terbeschikking := none }.nodig .inlener = false := by decide
+    g.antwoord 1 .uitzendovereenkomst = some true ∧ g.antwoord 1 .payrollovereenkomst = some true ∧ g.nodig .inlener = true ∧ { g with terbeschikking := none }.antwoord 1 .uitzendovereenkomst = some false ∧ { g with payroll := false }.antwoord 1 .payrollovereenkomst = some false ∧ { g with terbeschikking := none }.antwoord 1 .payrollovereenkomst = some false ∧ { g with terbeschikking := none }.nodig .inlener = false := by decide
 
 /-- **Bij een raamafspraak telt voor "vast of tijdelijk" de afspraak zelf, en voor "oproep" het werk dat volgt** (lid 5 met lid 1 onder e, n en o; lezing 9). Voor een raam van een jaar moet de einddatum erin, ook al staat nog niet vast hoe lang elke arbeidsovereenkomst duurt. -/
 theorem art7_655_lid5_raamvragen : let g (d : Werkduur) (w : Werktijdafspraak) : Opgavegeval := { voorbeeldopgave with overeenkomst := .vooraf true d, werktijd := w }
@@ -401,7 +402,7 @@ def Gegevensplaats.genoeg (v : Gegevensplaats) (o : Opgaveovereenkomst) (op : Da
 en sociale zekerheid (k, q, r en s) alleen via de cao. Welke cao geldt (l) en of het uitzenden of payroll is (m), moet altijd in de opgave zelf, net als het gegeven van lid 6. De verwijzing moet in een goede opgave staan, en de cao moet gelden en het gegeven noemen. -/
 theorem art7_655_lid2_reeksen : let via (v : Gegevensplaats) := String.ofList ((Opgavegegeven.alle.filter (v.genoeg (.arbeid .onbepaald) 1)).filterMap (·.letter)).eraseDups
     via (.overeenkomst true) = "abcdefghijnop" ∧ via (.overeenkomst false) = "" ∧ via (.verwijzing (.papier true) true true) = "fghikqrs" ∧ via (.verwijzing (.papier true) false true) = "" ∧ via (.verwijzing (.papier true) true false) = "" ∧ via (.verwijzing (.papier false) true true) = "" ∧
-    via (.opgave (.papier true)) = "abcdefghijklmnopqrs" ∧ (Gegevensplaats.overeenkomst true).genoeg (.vooraf true .onbepaald) 1 .soortOvereenkomst = false ∧ (Gegevensplaats.opgave (.papier true)).genoeg (.vooraf true .onbepaald) 1 .soortOvereenkomst = true := by decide +kernel
+    via (.opgave (.papier true)) = "abcdefghijklmnopqrs" ∧ (Gegevensplaats.overeenkomst true).genoeg (.vooraf true .onbepaald) 1 .soortOvereenkomst = false ∧ (Gegevensplaats.opgave (.papier true)).genoeg (.vooraf true .onbepaald) 1 .soortOvereenkomst = true ∧ (Gegevensplaats.verwijzing (.papier true) true true).genoeg (.vooraf true .onbepaald) 1 .soortOvereenkomst = false := by decide +kernel
 
 /-! ## Wanneer (art. 7:655 lid 3 en 10) -/
 
@@ -436,9 +437,9 @@ theorem art7_655_lid3_termijnen : let g (e : Option Datum) := { voorbeeldopgave 
     ((Opgavegegeven.alle.filter fun x => (g none).uiterlijk x == some (Datum.nr ⟨2026, 11, 9⟩)).filterMap (·.letter)).eraseDups = "abcdehiq".toList ∧ u none .aanvangsloon = some ⟨2026, 11, 9⟩ ∧ u none .verlof = some ⟨2026, 12, 2⟩ ∧
     u (some ⟨2026, 11, 20⟩) .verlof = some ⟨2026, 11, 20⟩ ∧ u (some ⟨2026, 12, 3⟩) .verlof = some ⟨2026, 12, 2⟩ ∧ u (some ⟨2026, 11, 6⟩) .verlof = some ⟨2026, 11, 6⟩ ∧ u (some ⟨2026, 11, 6⟩) .aanvangsloon = some ⟨2026, 11, 9⟩ := by decide +kernel
 
-/-- **Weekend, feestdag en korte maanden.** Wie op zaterdag 5 december 2026 begint, krijgt zijn loongegevens uiterlijk maandag 14 december. Een maand na 28 februari 2027 is 31 maart, en na 31 januari 2027 (28 februari is een zondag) maandag 1 maart. -/
+/-- **Weekend, feestdag en korte maanden.** Wie op zaterdag 5 december 2026 begint, krijgt zijn loongegevens uiterlijk maandag 14 december. Een maand na 28 februari 2027 is 31 maart, en na 31 januari 2027 (28 februari is een zondag) maandag 1 maart. Welke overeenkomst is aangegaan (lid 6), moet er binnen een maand zijn (lezing 1). -/
 theorem art7_655_lid3_kalender : let u (a : Datum) (x : Opgavegegeven) := (({ aangegaan := a.nr } : Opgavegeval).uiterlijk x).map Kalender.datumVan
-    u ⟨2026, 12, 5⟩ .aanvangsloon = some ⟨2026, 12, 14⟩ ∧ u ⟨2027, 2, 28⟩ .verlof = some ⟨2027, 3, 31⟩ ∧ u ⟨2027, 1, 31⟩ .verlof = some ⟨2027, 3, 1⟩ := by decide +kernel
+    u ⟨2026, 12, 5⟩ .aanvangsloon = some ⟨2026, 12, 14⟩ ∧ u ⟨2026, 11, 2⟩ .soortOvereenkomst = some ⟨2026, 12, 2⟩ ∧ u ⟨2027, 2, 28⟩ .verlof = some ⟨2027, 3, 31⟩ ∧ u ⟨2027, 1, 31⟩ .verlof = some ⟨2027, 3, 1⟩ := by decide +kernel
 
 /-- **Wat over het buitenland gaat, moet er voor het vertrek zijn**, al is dat de dag na het begin. De naam van de inlener moet er zijn zodra die bekend is, en hoeft niet eerder dan na een maand. -/
 theorem art7_655_lid3_vertrekEnInlener : let g := voorbeeldopgave; let d := g.aanvang; let i (b : Dag) := { g with terbeschikking := some ⟨true, true, true⟩, inlenerBekendOp := some b }
@@ -537,6 +538,10 @@ structure Opgaveverloop where
 def Opgaveverloop.toestand (v : Opgaveverloop) (dag : Dag) : Opgavegeval :=
   (v.wijzigingen.foldl (fun (l : Dag × Opgavegeval) w => if w.ingang ≤ dag && decide (l.1 ≤ w.ingang) then (w.ingang, w.na) else l) (0, v.begin_)).2
 
+/-- **Een wijziging geldt vanaf de dag zelf waarop zij ingaat**, en tot de volgende, in welke volgorde zij ook in de lijst staan. -/
+theorem Opgaveverloop.toestand_grens : let g (n : Nat) := { voorbeeldopgave with dagenBuitenNederland := n }; let w (dag n : Nat) : Gegevenswijziging := { gegeven := .landEnDuur, na := g n, ingang := dag }; let t (l : List Gegevenswijziging) (dag : Dag) := (({ begin_ := g 1, wijzigingen := l } : Opgaveverloop).toestand dag).dagenBuitenNederland
+    [9, 10, 19, 20].map (t [w 10 2, w 20 3]) = [1, 2, 2, 3] ∧ [9, 10, 19, 20].map (t [w 20 3, w 10 2]) = [1, 2, 2, 3] := by decide
+
 /-- De feiten waarmee dit stuk moet kloppen: die van de dag waarvoor het geldt, en niet eerder dan de aanvang (lezing 17). -/
 @[artikel "7:655" 3, artikel "7:655" 4]
 def Opgaveverloop.bij (v : Opgaveverloop) (s : Opgavestuk) : Opgavegeval := v.toestand (max s.vanaf v.begin_.aanvang)
@@ -559,7 +564,7 @@ theorem art7_655_lid1_tekort : let g := voorbeeldopgave; let d := g.aanvang; let
 /-- **Een verkeerd antwoord is geen opgave.** Staat er dat een nulurencontract geen oproepovereenkomst is, of dat een tijdelijk contract vast is, dan heeft de werknemer dat gegeven nog niet, tot een later stuk het herstelt. -/
 theorem art7_655_lid1_verkeerd : let g := { voorbeeldopgave with werktijd := {}, overeenkomst := .arbeid .bepaald }; let d := g.aanvang; let s (x : Opgavegegeven) (b : Bool) : Opgavestuk := { op := d, antwoorden := [(x, b)] }
     g.tekort [s .oproepovereenkomst false] (d + 31) = [.oproepovereenkomst] ∧ g.tekort [s .oproepovereenkomst true] (d + 31) = [] ∧ g.tekort [s .onbepaaldeTijd true] (d + 31) = [.onbepaaldeTijd] ∧ g.tekort [s .onbepaaldeTijd true, { op := d + 31 }] (d + 31) = [] ∧
-    g.tekort [{ op := d, onjuist := [.functie] }] (d + 8) = [.functie] ∧ g.tekort [s .uitzendovereenkomst true] (d + 31) = [.uitzendovereenkomst] ∧ g.tekort [s .pensioenregeling true] (d + 31) = [.pensioenregeling] ∧ { g with pensioenregeling := true }.tekort [s .pensioenregeling true] (d + 31) = [] ∧
+    g.tekort [{ op := d, onjuist := [.functie] }] (d + 8) = [.functie] ∧ (s .functie false).fout g .functie = false ∧ g.tekort [s .uitzendovereenkomst true] (d + 31) = [.uitzendovereenkomst] ∧ g.tekort [s .pensioenregeling true] (d + 31) = [.pensioenregeling] ∧ { g with pensioenregeling := true }.tekort [s .pensioenregeling true] (d + 31) = [] ∧
     { g with terbeschikking := some ⟨true, true, true⟩, payroll := true }.tekort [s .payrollovereenkomst false] (d + 31) = [.payrollovereenkomst] := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

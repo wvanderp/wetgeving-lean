@@ -57,10 +57,10 @@ theorem art7_655_lid3_cao : let v (b : Wijzigingsbron) (l : List Opgavestuk) := 
     v .cao [verwijst] = true ∧ v .cao [eigen] = false ∧ v .cao [] = false ∧ v .anders [verwijst] = false ∧ v .wet [] = true ∧ v (.regeling true) [] = true ∧ v (.regeling false) [] = false ∧ v (.regeling false) [verwijst] = true ∧
     (let w := { voorbeeldwijziging .cao with gegeven := .functie }; (metWijziging w [verwijst]).voldaan w = false) := by decide +kernel
 
-/-- **Wie na de verwijzing zelf een bedrag opgeeft, moet een cao-verhoging weer melden, ook als dat bedrag fout was of de handtekening ontbrak** (lezing 15). Alleen iets zeggen verandert niets. -/
+/-- **Wie na de verwijzing zelf een bedrag opgeeft, moet een cao-verhoging weer melden, ook als dat bedrag fout was of de handtekening ontbrak** (lezing 15). Alleen iets zeggen verandert niets. Een stuk over de wijziging zelf telt hier niet: het gaat om wat ervoor was opgegeven. -/
 theorem art7_655_lid3_laatsteStuk : let v (s : Opgavestuk) := let w := voorbeeldwijziging .cao; (metWijziging w [voorbeeldverwijzing 0, s]).vrijgesteld w; let eigen : Opgavestuk := { op := voorbeeldopgave.aanvang + 50 }
     v eigen = false ∧ v { eigen with onjuist := [.aanvangsloon] } = false ∧ v { eigen with waar := .opgave (.papier false) } = false ∧ v { eigen with waar := .overeenkomst true } = false ∧ v { eigen with waar := .opgave .mondeling } = true ∧ v { eigen with waar := .overeenkomst false } = true ∧
-    v { eigen with gegevens := [.functie] } = true ∧ v { eigen with op := voorbeeldopgave.aanvang + 101 } = true := by decide +kernel
+    v { eigen with gegevens := [.functie] } = true ∧ v { eigen with op := voorbeeldopgave.aanvang + 101 } = true ∧ v { eigen with op := voorbeeldopgave.aanvang + 100, vanaf := voorbeeldopgave.aanvang + 100, onjuist := [.aanvangsloon] } = true := by decide +kernel
 
 /-- **Gelden twee stukken vanaf dezelfde dag, dan telt het stuk dat de werknemer het laatst kreeg, hoe de lijst ook is geordend.** -/
 theorem art7_655_lid3_zelfdeVanaf : let d := voorbeeldopgave.aanvang; let w := voorbeeldwijziging .cao; let v (l : List Opgavestuk) := (metWijziging w l).vrijgesteld w; let verwijst (op : Nat) := { voorbeeldverwijzing op with vanaf := d + 60 }; let eigen (op : Nat) : Opgavestuk := { op := d + op, vanaf := d + 60 }
@@ -69,6 +69,16 @@ theorem art7_655_lid3_zelfdeVanaf : let d := voorbeeldopgave.aanvang; let w := v
 /-- **Alleen wat in de opgave hoort, hoeft te worden gemeld.** Wordt de huisvesting voor een reis van drie weken anders, dan niet; was de reis langer dan vier weken, of wordt zij dat, dan wel. -/
 theorem art7_655_lid3_alleenNodig : let m (voor na : Nat) := let g (n : Nat) := { voorbeeldopgave with dagenBuitenNederland := n, vertrek := some (voorbeeldopgave.aanvang + 50) }; let w := { voorbeeldwijziging .anders (g na) with gegeven := .huisvesting }; let v := metWijziging w [] (g voor); (v.moetMelden w, v.voldaan w, v.openstaand w (w.ingang + 1))
     m 21 21 = (false, true, false) ∧ m 60 60 = (true, false, true) ∧ m 60 21 = (true, false, true) ∧ m 21 60 = (true, false, true) := by decide +kernel
+
+/-- **Ook een gegeven dat maar een dag in de opgave hoorde, telt**: was de reis op de dag voor de wijziging langer dan vier weken, dan moet worden gemeld dat zij korter wordt. -/
+theorem art7_655_lid3_dagErvoor : let d := voorbeeldopgave.aanvang; let g (n : Nat) := { voorbeeldopgave with dagenBuitenNederland := n, vertrek := some (d + 50) }; let w (dag n : Nat) := { voorbeeldwijziging .anders (g n) with gegeven := .huisvesting, ingang := d + dag }
+    (Opgaveverloop.mk (g 21) [w 99 60, w 100 21] []).moetMelden (w 100 21) = true ∧ (Opgaveverloop.mk (g 21) [w 98 60, w 99 21, w 100 21] []).moetMelden (w 100 21) = false := by decide +kernel
+
+/-- **Wanneer de eerste opgave voorbij is** (lezing 16). Op de uiterste dag zelf kan het nieuwe gegeven nog in de eerste opgave; de dag erna niet meer. Een stuk over de oude toestand telt ook als het op de dag van de wijziging komt; een stuk over de nieuwe toestand, of over iets anders, is geen eerdere opgave. Is er nog geen dag van vertrek,
+dan hoeft over het buitenland nog niets. -/
+theorem art7_655_lid3_eersteVoorbij : let d := voorbeeldopgave.aanvang; let m (dag : Nat) (l : List Opgavestuk) := let w := { voorbeeldwijziging .anders with ingang := d + dag }; (metWijziging w l).eersteVoorbij w
+    m 7 [] = false ∧ m 8 [] = true ∧ m 3 [{ op := d + 3, vanaf := d }] = true ∧ m 3 [{ op := d + 4, vanaf := d }] = false ∧ m 3 [{ op := d + 3 }] = false ∧ m 3 [{ op := d, gegevens := [.functie] }] = false ∧
+    (let w := { voorbeeldwijziging .anders { voorbeeldopgave with dagenBuitenNederland := 60 } with gegeven := .huisvesting }; (metWijziging w []).eersteVoorbij w = false) := by decide +kernel
 
 /-- **Verandert het loon al op de derde dag, dan hoort het nieuwe loon in de eerste opgave, binnen de gewone week** (lezing 16). Was het loon al opgegeven, dan moet de wijziging er op de derde dag zijn. Na de week is de werkgever in beide gevallen in gebreke. Komt de eerste opgave pas na de wijziging, dan is het nieuwe antwoord goed en het oude fout (lezing 17). -/
 theorem art7_655_lid3_voorEersteOpgave : let d := voorbeeldopgave.aanvang; let w := { voorbeeldwijziging .anders with ingang := d + 3 }; let v (l : List Opgavestuk) := metWijziging w l
@@ -152,7 +162,7 @@ def Opgavegeval.kanVerplicht (g : Opgavegeval) (stukken : List Opgavestuk) (begi
 
 /-- **Zonder opgave van de dagen en uren hoeft wie onvoorspelbaar werkt, niet te komen.** Zijn donderdag 9 tot 17 uur opgegeven, dan kan hij daarbinnen worden verplicht. Mondeling telt niet, een schriftelijk contract wel. Nieuwe uren gelden vanaf hun dag. Dag 10 en 17 zijn een donderdag. Bij voorspelbare tijden zegt art. 7:628b niets. -/
 theorem art7_628b_lid2_opgave : let g : Opgavegeval := { aangegaan := 1, werktijd := { onvoorspelbaar := true } }; let s (w : Gegevensplaats) : Opgavestuk := { op := 2, waar := w, vensters := [⟨.donderdag, 540, 1020⟩] }; let k (l : List Opgavestuk) (d : Dag) := g.kanVerplicht l (tijdstip d 9) 240
-    k [] 10 = false ∧ k [s (.opgave (.papier true))] 10 = true ∧ k [s (.opgave .mondeling)] 10 = false ∧ k [s (.overeenkomst true)] 10 = true ∧ k [s (.overeenkomst false)] 10 = false ∧ k [{ s (.opgave (.papier true)) with op := 11 }] 10 = false ∧
+    k [] 10 = false ∧ k [s (.opgave (.papier true))] 10 = true ∧ k [s (.opgave .mondeling)] 10 = false ∧ k [s (.overeenkomst true)] 10 = true ∧ k [s (.overeenkomst false)] 10 = false ∧ k [{ s (.opgave (.papier true)) with op := 10, vanaf := 10 }] 10 = true ∧ k [{ s (.opgave (.papier true)) with op := 11 }] 10 = false ∧
     (let nieuw : Opgavestuk := { op := 3, vensters := [⟨.vrijdag, 540, 1020⟩], vanaf := 14 }; k [nieuw, s (.opgave (.papier true))] 10 = true ∧ k [nieuw, s (.opgave (.papier true))] 17 = false ∧ k [nieuw, s (.opgave (.papier true))] 18 = true) ∧
     { g with werktijd := {} }.kanVerplicht [] (tijdstip 10 9) 240 = true := by decide +kernel
 
