@@ -871,7 +871,7 @@ theorem art7_534_lid6_kosten : art7_534_lid6_kostenMogen true true 300 300 = tru
 
 /-- Wie iets op het overgemaakte bedrag kan inhouden (art. 7:535 lid 1). -/
 @[artikel "7:535" 1]
-inductive Ketenpartij where
+inductive Betaalketenpartij where
   | verlenerVanBetaler
   | verlenerVanBegunstigde
   | intermediair
@@ -882,7 +882,7 @@ inductive Ketenpartij where
 structure Betaalketen where
   transactie : Betalingstransactie
   /-- Wie hoeveel kosten inhield. -/
-  inhoudingen : List (Ketenpartij × Nat) := []
+  inhoudingen : List (Betaalketenpartij × Nat) := []
   /-- Lid 2: de begunstigde en zijn betaaldienstverlener spraken af dat die zijn kosten inhoudt voordat hij de rekening crediteert. -/
   afgesproken : Bool := false
   /-- Lid 2: "zijn kosten": hoeveel die betaaldienstverlener de begunstigde voor deze betaling mag rekenen. -/
@@ -895,7 +895,7 @@ structure Betaalketen where
 
 /-- Art. 7:535 lid 2: mag deze partij haar kosten inhouden? Alleen de betaaldienstverlener van de begunstigde, en alleen als het is afgesproken. Hoeveel, zegt `afgesprokenKosten`. -/
 @[artikel "7:535" 2]
-def Betaalketen.magInhouden (k : Betaalketen) (p : Ketenpartij) : Bool := p == .verlenerVanBegunstigde && k.afgesproken
+def Betaalketen.magInhouden (k : Betaalketen) (p : Betaalketenpartij) : Bool := p == .verlenerVanBegunstigde && k.afgesproken
 
 /-- Art. 7:535 lid 2: de kosten die volgens afspraak zijn ingehouden: wat de betaaldienstverlener van de begunstigde inhield, tot het bedrag van "zijn kosten". -/
 @[artikel "7:535" 2]
@@ -949,7 +949,7 @@ theorem art7_535_bereik :
 /-- **Geldt 7:535, dan krijgt de begunstigde altijd het hele bedrag, op de kosten na die hij zelf met zijn bank afsprak.** Ook als onderweg meer is ingehouden. -/
 theorem art7_535_lid3_volledig (k : Betaalketen) (hg : k.bereik.geldt { artikel := 535, lid := 3 } = true) (hi : k.transactie.initiatief ≠ .iemandAnders) (hb : (k.inhoudingen.map (·.2)).sum ≤ k.transactie.bedrag) :
     k.ontvangt = k.transactie.bedrag - k.afgesprokenKosten := by
-  have hs (l : List (Ketenpartij × Nat)) (p : Ketenpartij × Nat → Bool) : ((l.filter p).map (·.2)).sum ≤ (l.map (·.2)).sum := by
+  have hs (l : List (Betaalketenpartij × Nat)) (p : Betaalketenpartij × Nat → Bool) : ((l.filter p).map (·.2)).sum ≤ (l.map (·.2)).sum := by
     induction l with
     | nil => exact Nat.le_refl _
     | cons a l ih => cases h : p a <;> simp [h] <;> omega

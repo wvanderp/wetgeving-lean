@@ -108,7 +108,7 @@ def Titelgrond.laatToe (b : Betaalbepaling) : Titelgrond → Bool
   | .kleineBedragen k voor => k.opzij b voor
   | .elektronischGeld p => b.vanArtikel 521 (some 'a') && decide (1 ≤ b.lid ∧ b.lid ≤ 5) && !art7_521a_lid6_geldt true p b.lid
   | .geenTerugbetaling u x => b.vanLid 530 1 && u.werkt x
-  | .kostenInhouden k => b.vanLid 535 1 && k.magInhouden .verlenerVanBegunstigde && { k with inhoudingen := k.inhoudingen.filter (·.1 == Ketenpartij.verlenerVanBegunstigde) }.andereKosten == 0
+  | .kostenInhouden k => b.vanLid 535 1 && k.magInhouden .verlenerVanBegunstigde && { k with inhoudingen := k.inhoudingen.filter (·.1 == Betaalketenpartij.verlenerVanBegunstigde) }.andereKosten == 0
   | .uitvoering u z => z.eigenUitvoeringsregel b && (!u.verkeer.geldt z b || if b.vanLid 537 1 || b.vanArtikel 538 then (match u.termijnafspraak z with
       | .geen => false
       | .werkdagen n => u.termijnVan z == some n
