@@ -14,18 +14,20 @@ Bron: BWBR0005290, toestand 9 december 2026.
 De rest van de afdeling staat in `Schadeverzekering.lean`.
 
 **Lezingen.**
-1. *Al schadeloos gesteld (7:954 lid 7).* Het artikel geldt dan nog voor de schade die openstaat. Die kan de benadeelde laten betalen uit alles wat de verzekerde voor hem te vorderen heeft. Andere lezing: wat hij al kreeg, gaat van dat bedrag af.
+1. *Al schadeloos gesteld (7:954 lid 7).* Het artikel geldt dan nog voor de schade die openstaat. Die kan de benadeelde laten betalen uit alles wat de verzekerde voor hem te vorderen heeft. Andere lezing: wat hij al kreeg, gaat van dat bedrag af. Betaalde deze verzekeraar zelf al een deel, dan gaat dat in elk geval van beide af.
 2. *Vier weken (7:954 lid 3).* Zij beginnen op de dag na die waarop het schriftelijke verzoek (7:933) de benadeelde bereikt, en verschuiven naar een werkdag. Meldt hij op tijd dat hij wil uitoefenen, dan is het verzoek niet tevergeefs geweest.
 3. *Afstand (7:954 lid 3).* Wie afstand deed, kan niet meer tegenhouden dat de verzekeraar aan de verzekerde betaalt, ook niet als hij de bevoegdheid eerder had uitgeoefend.
 4. *Te veel betaald (7:954 lid 5).* Wat van de som overblijft, verdelen de anderen naar verhouding van wat hun toekwam.
 5. *Onverplicht vergoede schade (7:961 lid 2).* Het lid noemt alleen lid 1. Is door die gelijkstelling sprake van meer verzekeringen, dan telt het onverplicht vergoede bedrag ook mee bij het verhaal van lid 3. Andere lezing: wie onverplicht betaalt, kan "afzonderlijk" voor niets worden
    aangesproken en haalt alles terug bij de anderen.
+   Afronding bij lid 3: ieders deel wordt op hele centen bepaald door het oplopende totaal naar beneden af te ronden, zodat de delen samen precies het bedrag zijn. Van 100 over drie gelijke verzekeraars is dat 33, 33 en 34.
 6. *De verzekerde vooraan (7:962 lid 2).* Is op de derde niet genoeg te halen, of is hij maar voor een deel aansprakelijk, dan krijgt de verzekerde eerst de schade die de verzekeraar niet vergoedt. Andere lezing: dat geldt alleen als de derde te weinig heeft, en niet als zijn
    schuld zelf kleiner is dan de schade.
 7. *Ook door overdracht niet (7:962 lid 3).* "De verzekeraar krijgt geen vordering op" de genoemde personen: ook niet als de verzekerde haar overdraagt. Andere lezing: alleen niet door subrogatie.
 8. *Afbreuk aan de uitkering (7:962 lid 3, tweede zin).* Is de persoon aansprakelijk wegens zo'n omstandigheid, dan geldt de uitzondering voor die hele aansprakelijkheid. Andere lezing: alleen voor het bedrag waarmee de uitkering lager zou zijn geweest.
 9. *Afwijken (7:963).* Een beding in strijd met lid 1 is nietig; een beding in strijd met lid 2 tot en met 6 vernietigbaar, omdat die leden één kant beschermen (3:40 lid 2), zoals bij 7:943.
 10. *Lid 5 naast lid 6 (7:963).* Lid 5 beschermt voor iedereen dat de kosten van 7:957 worden vergoed; lid 6 beschermt alleen de particulier tegen een beding dat die vergoeding met de schade onder de som houdt. Andere lezing: lid 5 laat ook bij een bedrijf geen enkele grens toe.
+11. *Het hele lid of artikel (7:963).* Een beding dat van een heel lid of artikel afwijkt, raakt ook de beschermde zin of het beschermde lid, en wordt daarnaar beoordeeld.
 
 **Invoer.** Open normen zoals "te goeder trouw", "redelijke gronden" en "tijdig". Een eigen recht van de benadeelde jegens de verzekeraar "door de wet" (7:954 lid 7) is een bedrag dat wordt ingevuld; de Wet aansprakelijkheidsverzekering motorrijtuigen staat niet in Lean.
 Bedragen in centen, naar beneden afgerond.
@@ -71,19 +73,21 @@ structure Letselzaak where
   verplichtingOvergegaan : Bool := false
   /-- De schade door dood of letsel van deze benadeelde waarvoor de verzekerde aansprakelijk is. -/
   schade : Nat
-  /-- Wat de verzekerde voor die schade van de verzekeraar heeft te vorderen, bij een te lage som na de verdeling van lid 5. Is er geen uitkering verschuldigd, dan 0. -/
+  /-- Wat de verzekerde voor die schade in totaal van de verzekeraar heeft te vorderen, nog zonder aftrek van wat al is betaald, bij een te lage som na de verdeling van lid 5. Is er geen uitkering verschuldigd, dan 0. -/
   polis : Nat
-  /-- Lid 7: voor dit bedrag is hij al schadeloos gesteld. -/
+  /-- Lid 7: voor dit bedrag is hij al schadeloos gesteld door een ander dan deze verzekeraar, zoals de verzekerde zelf. Het gaat van de schade af en niet van `polis` (lezing 1). -/
   schadeloosGesteld : Nat := 0
+  /-- Lid 7: dit bedrag kreeg hij al van deze verzekeraar. Het gaat van de schade en van `polis` af. -/
+  alBetaald : Nat := 0
   /-- Lid 7: voor dit bedrag geeft de wet hem een eigen recht op schadevergoeding jegens de verzekeraar. -/
   eigenRecht : Nat := 0
   deriving DecidableEq, Repr
 
 namespace Letselzaak
 
-/-- Art. 7:954 lid 1 en 7: het bedrag waarvoor dit artikel geldt (lezing 1). -/
-@[artikel "7:954" 1, artikel "7:954" 7]
-def bedrag (z : Letselzaak) : Nat := if z.verzekering.soort.isAansprakelijkheid then min z.polis (z.schade - z.schadeloosGesteld - z.eigenRecht) else 0
+/-- Art. 7:954 lid 1 en 7: het bedrag waarvoor dit artikel geldt (lezing 1). Bij herverzekering geldt het niet (7:927). -/
+@[artikel "7:954" 1, artikel "7:954" 7, artikel "7:927"]
+def bedrag (z : Letselzaak) : Nat := if z.verzekering.onderTitel && z.verzekering.soort.isAansprakelijkheid then min (z.polis - z.alBetaald) (z.schade - z.schadeloosGesteld - z.alBetaald - z.eigenRecht) else 0
 
 /-- Art. 7:954 lid 2: kan het zonder melding? -/
 @[artikel "7:954" 2]
@@ -93,19 +97,19 @@ def zonderMelding (z : Letselzaak) : Bool := z.rechtspersoonVerdwenen && !z.verp
 @[artikel "7:954" 1, artikel "7:954" 2, artikel "7:954" 7, artikel "7:941" 1]
 def teVerlangen (z : Letselzaak) (d : Dag) : Nat := if z.melders.any (·.gemeldOp.any (· ≤ d)) || z.zonderMelding then z.bedrag else 0
 
-/-- Art. 7:954 lid 4, eerste deel: over hoeveel van zijn vordering op de verzekeraar kan de verzekerde beschikken? Niet ten nadele van de benadeelde over het deel voor dood of letsel. -/
-@[artikel "7:954" 4, artikel "7:954" 7]
-def beschikbaarVoorVerzekerde (z : Letselzaak) (vordering : Nat) (tenNadele : Bool) : Nat := if tenNadele then vordering - z.bedrag else vordering
-
-/-- Art. 7:954 lid 4, slot: op hoeveel van die vordering kan beslag worden gelegd? Op het deel voor dood of letsel alleen door de benadeelde. -/
-@[artikel "7:954" 4, artikel "7:954" 7]
-def vatbaarVoorBeslag (z : Letselzaak) (vordering : Nat) (doorBenadeelde : Bool) : Nat := if doorBenadeelde then vordering else vordering - z.bedrag
-
 /-- Art. 7:954 lid 6: staat dit lid in de weg aan een rechtsvordering tegen de verzekeraar? Ja als de benadeelde er niet voor zorgt dat de verzekerde tijdig in het geding wordt geroepen, behalve in het geval van lid 2. -/
 @[artikel "7:954" 6, artikel "7:954" 7]
 def nietBevoegdTotEis (z : Letselzaak) (verzekerdeTijdigGeroepen : Bool) : Bool := decide (0 < z.bedrag) && !z.zonderMelding && !verzekerdeTijdigGeroepen
 
 end Letselzaak
+
+/-- Art. 7:954 lid 4, eerste deel: over hoeveel van zijn vordering op de verzekeraar kan de verzekerde beschikken? Niet over het deel voor dood of letsel van de benadeelden ten nadele van wie dat zou zijn (`nadeligVoor`). -/
+@[artikel "7:954" 4, artikel "7:954" 7]
+def art7_954_lid4_beschikbaar (nadeligVoor : List Letselzaak) (vordering : Nat) : Nat := vordering - (nadeligVoor.map (·.bedrag)).sum
+
+/-- Art. 7:954 lid 4, slot: op hoeveel van die vordering kan beslag worden gelegd? Het deel voor dood of letsel van elke benadeelde is alleen voor hemzelf vatbaar voor beslag. `beslaglegger`: zijn plaats in de lijst `benadeelden`; `none`: een gewone schuldeiser. -/
+@[artikel "7:954" 4, artikel "7:954" 7]
+def art7_954_lid4_vatbaarVoorBeslag (benadeelden : List Letselzaak) (beslaglegger : Option Nat) (vordering : Nat) : Nat := vordering - ((benadeelden.zipIdx.filter fun (_, i) => beslaglegger != some i).map (·.1.bedrag)).sum
 
 /-- Wat de verzekeraar aan de benadeelde vroeg en wat die deed (art. 7:954 lid 3). -/
 @[artikel "7:954" 3]
@@ -146,7 +150,19 @@ theorem art7_954_lid3_vierWeken : let m (a b : Nat) := Datum.nr ⟨2026, a, b⟩
 
 /-- **De dader kan de uitkering voor het letsel niet weggeven, en zijn schuldeisers kunnen er geen beslag op leggen.** Voor het deel dat bijvoorbeeld de auto betreft, kan dat wel. -/
 theorem art7_954_lid4_beslag : let z : Letselzaak := { schade := 1000, polis := 800 }
-    z.beschikbaarVoorVerzekerde 1000 true = 200 ∧ z.beschikbaarVoorVerzekerde 1000 false = 1000 ∧ z.vatbaarVoorBeslag 1000 false = 200 ∧ z.vatbaarVoorBeslag 1000 true = 1000 ∧ { z with schadeloosGesteld := 1000 }.vatbaarVoorBeslag 1000 false = 1000 := by decide
+    art7_954_lid4_beschikbaar [z] 1000 = 200 ∧ art7_954_lid4_beschikbaar [] 1000 = 1000 ∧ art7_954_lid4_vatbaarVoorBeslag [z] none 1000 = 200 ∧ art7_954_lid4_vatbaarVoorBeslag [z] (some 0) 1000 = 1000 ∧ art7_954_lid4_vatbaarVoorBeslag [{ z with schadeloosGesteld := 1000 }] none 1000 = 1000 := by decide
+
+/-- **Zijn er twee gewonden, dan houden schuldeisers van de dader van beiden af, en de ene gewonde van de andere.** Van 1000 is 300 voor de eerste en 600 voor de tweede. Een gewone schuldeiser kan op 100 beslag leggen, de eerste gewonde op 400 en de tweede op 700. -/
+theorem art7_954_lid4_tweeBenadeelden : let l : List Letselzaak := [{ schade := 300, polis := 300 }, { schade := 600, polis := 600 }]
+    [none, some 0, some 1].map (art7_954_lid4_vatbaarVoorBeslag l · 1000) = [100, 400, 700] ∧ art7_954_lid4_beschikbaar l 1000 = 100 := by decide
+
+/-- **Wat de verzekeraar zelf al betaalde, betaalt hij niet nog eens; wat de dader betaalde, telt alleen bij de schade.** Van 1000 schade is 800 gedekt. Na 300 van de verzekeraar blijft 500 te verlangen, na 300 van de dader 700. -/
+theorem art7_954_lid7_alBetaald : let z : Letselzaak := { schade := 1000, polis := 800 }
+    z.bedrag = 800 ∧ { z with alBetaald := 300 }.bedrag = 500 ∧ { z with schadeloosGesteld := 300 }.bedrag = 700 ∧ { z with polis := 1500, alBetaald := 300 }.bedrag = 700 := by decide
+
+/-- **Het slachtoffer kan niet rechtstreeks bij de herverzekeraar terecht.** -/
+theorem art7_954_en_927 (z : Letselzaak) (d : Dag) (h : z.verzekering.herverzekering = true) : z.teVerlangen d = 0 := by
+  simp [Letselzaak.teVerlangen, Letselzaak.bedrag, Verzekering.onderTitel, h]
 
 /-- **Ook de ouders en de weduwe zijn benadeelden met schade door dood of letsel.** Zij kunnen de affectieschade en het gederfde levensonderhoud rechtstreeks laten betalen, maar kosten die een ander krachtens een verzekering maakte niet. Is de dader niet aansprakelijk, dan is er niets. -/
 theorem art7_954_en_6_107_108 : persoonsschade true [(.vanGekwetste, 100)] = 100 ∧ persoonsschade true [(.bijLetsel (.affectieschade .ouder true), 20), (.bijLetsel (.kostenDerde false true), 5)] = 25 ∧ persoonsschade true [(.bijLetsel (.kostenDerde true true), 5)] = 0 ∧
@@ -155,8 +171,8 @@ theorem art7_954_en_6_107_108 : persoonsschade true [(.vanGekwetste, 100)] = 100
 
 /-- **Bij faillissement van de dader heeft het slachtoffer op dit bedrag een voorrecht (3:287), en hij hoeft daar niet op te wachten.** Het rechtstreekse bedrag is gelijk aan het bevoorrechte deel. Een pandrecht op de polis helpt een ander bij geen van beide. -/
 theorem art7_954_en_3_287 (schade polis : Nat) (d : Dag) : let z : Letselzaak := { melders := [{ gemeldOp := some d }], schade := schade, polis := polis }
-    z.teVerlangen d = (art3_287_opPolis schade polis).1 ∧ z.beschikbaarVoorVerzekerde (art3_287_opPolis schade polis).1 true = 0 ∧ Polisrecht.ander.tegenwerpbaar = false := by
-  simp [Letselzaak.teVerlangen, Letselzaak.beschikbaarVoorVerzekerde, Letselzaak.bedrag, Verzekeringssoort.isAansprakelijkheid, art3_287_opPolis, Polisrecht.tegenwerpbaar, Nat.min_comm]
+    z.teVerlangen d = (art3_287_opPolis schade polis).1 ∧ art7_954_lid4_beschikbaar [z] (art3_287_opPolis schade polis).1 = 0 ∧ Polisrecht.ander.tegenwerpbaar = false := by
+  simp [Letselzaak.teVerlangen, art7_954_lid4_beschikbaar, Letselzaak.bedrag, Verzekering.onderTitel, Verzekeringssoort.isAansprakelijkheid, art3_287_opPolis, Polisrecht.tegenwerpbaar, Nat.min_comm]
 
 /-! ## Te weinig voor alle benadeelden (art. 7:954 lid 5) -/
 
@@ -189,16 +205,27 @@ theorem art7_954_lid5_verdeling : let b : List Benadeeldenschade := [{ doodOfLet
     art7_954_lid5_toerekening 100 b = [{ doodOfLetsel := 50, ander := 20 }, { ander := 30 }] ∧ art7_954_lid5_toerekening 200 b = b ∧
     (art7_954_lid5_toerekening 100 b).map (fun x => ({ melders := [{ gemeldOp := some 1 }], schade := 100, polis := x.doodOfLetsel } : Letselzaak).teVerlangen 1) = [50, 0] ∧ art7_954_lid5_toerekening 199 b = [{ doodOfLetsel := 99, ander := 39 }, { ander := 59 }] := by decide
 
-/-- **De verdeling is die tussen gelijke schuldeisers (3:277)**, met elke schadesoort als eigen vordering. Er gaat nooit meer uit dan de som. -/
-theorem art7_954_lid5_en_3_277 (som : Nat) (b : Benadeeldenschade) (c : Benadeeldenschade) : ((art7_954_lid5_toerekening som [b, c]).flatMap fun x => [x.doodOfLetsel, x.ander]) = verdeelGroep som [b.doodOfLetsel, b.ander, c.doodOfLetsel, c.ander] ∧
-    ((art7_954_lid5_toerekening som [b, c]).map (·.totaal)).sum ≤ som := by
-  have h : ((art7_954_lid5_toerekening som [b, c]).flatMap fun x => [x.doodOfLetsel, x.ander]) = verdeelGroep som [b.doodOfLetsel, b.ander, c.doodOfLetsel, c.ander] := by
-    by_cases h : b.doodOfLetsel + (b.ander + (c.doodOfLetsel + c.ander)) ≤ som <;> simp [art7_954_lid5_toerekening, verdeelGroep, evenredig, Benadeeldenschade.totaal, h, Nat.add_assoc]
+/-- De twee schadesoorten van elke benadeelde achter elkaar. -/
+def Benadeeldenschade.soorten (l : List Benadeeldenschade) : List Nat := l.flatMap fun b => [b.doodOfLetsel, b.ander]
+
+theorem Benadeeldenschade.soorten_som (l : List Benadeeldenschade) : (Benadeeldenschade.soorten l).sum = (l.map (·.totaal)).sum := by
+  induction l with
+  | nil => rfl
+  | cons b l ih =>
+    simp only [Benadeeldenschade.soorten] at ih
+    simp only [Benadeeldenschade.soorten, List.flatMap_cons, List.cons_append, List.nil_append, List.sum_cons, List.map_cons, Benadeeldenschade.totaal, ih]
+    omega
+
+/-- **De verdeling is die tussen gelijke schuldeisers (3:277)**, met elke schadesoort als eigen vordering. Hoeveel benadeelden er ook zijn, er gaat nooit meer uit dan de som. -/
+theorem art7_954_lid5_en_3_277 (som : Nat) (l : List Benadeeldenschade) : Benadeeldenschade.soorten (art7_954_lid5_toerekening som l) = verdeelGroep som (Benadeeldenschade.soorten l) ∧ ((art7_954_lid5_toerekening som l).map (·.totaal)).sum ≤ som := by
+  have h : Benadeeldenschade.soorten (art7_954_lid5_toerekening som l) = verdeelGroep som (Benadeeldenschade.soorten l) := by
+    by_cases h : (l.map (·.totaal)).sum ≤ som
+    · simp [art7_954_lid5_toerekening, verdeelGroep, Benadeeldenschade.soorten_som, h]
+    · simp [art7_954_lid5_toerekening, verdeelGroep, evenredig, Benadeeldenschade.soorten_som, h]
+      simp [Benadeeldenschade.soorten, List.flatMap_map, List.map_flatMap]
   refine ⟨h, ?_⟩
-  have h2 := verdeelGroep_nietMeer som [b.doodOfLetsel, b.ander, c.doodOfLetsel, c.ander]
-  rw [← h] at h2
-  simp only [art7_954_lid5_toerekening, List.map_cons, List.map_nil, List.flatMap_cons, List.flatMap_nil, List.sum_cons, List.sum_nil, List.append_nil, List.cons_append, List.nil_append, Benadeeldenschade.totaal] at h2 ⊢
-  omega
+  rw [← Benadeeldenschade.soorten_som, h]
+  exact verdeelGroep_nietMeer _ _
 
 /-- **Wist de verzekeraar niet van het tweede slachtoffer, dan hoeft hij niet meer te betalen dan de som.** Wist hij het wel, of was hij niet te goeder trouw, dan krijgt dat slachtoffer toch zijn volle deel. Twee anderen verdelen wat over is. -/
 theorem art7_954_lid5_goedeTrouw : art7_954_lid5_anderen 100 80 true true [50] = [20] ∧ art7_954_lid5_anderen 100 80 false true [50] = [50] ∧ art7_954_lid5_anderen 100 80 true false [50] = [50] ∧ art7_954_lid5_anderen 100 50 true true [50] = [50] ∧
@@ -240,17 +267,25 @@ def Medeverzekeraar.teVragen (v : Medeverzekeraar) (t : Taxatie) (grens schade o
 @[artikel "7:961" 1]
 def art7_961_magOpschorten (vs : List Medeverzekeraar) (andereGenoemd : Bool) : Bool := art7_961_samenloop vs && !andereGenoemd
 
-/-- Art. 7:961 lid 3: het onderling verhaal over wat ieder droeg. Ieder draagt een deel naar evenredigheid van `gewichten`. Uitkomst per verzekeraar: (wat hij van de anderen ontvangt, wat hij nog bijdraagt). -/
+/-- Verdeelt `bedrag` naar gewicht zonder rest: ieders deel is het verschil tussen twee oplopende totalen, elk naar beneden afgerond (lezing 5). `totaal`: alle gewichten samen; `voor`: de gewichten van wie al is geweest. -/
+def verdeelZonderRest (bedrag totaal : Nat) : Nat → List Nat → List Nat
+  | _, [] => []
+  | voor, g :: gs => (bedrag * (voor + g) / totaal - bedrag * voor / totaal) :: verdeelZonderRest bedrag totaal (voor + g) gs
+
+/-- Art. 7:961 lid 3: het onderling verhaal over een bedrag dat ieder droeg, zoals de betaalde schade. Alleen verzekeraars die de schade dekken doen mee, en ieder draagt naar evenredigheid. Uitkomst per verzekeraar: (wat hij van de anderen ontvangt, wat hij nog bijdraagt). -/
 @[artikel "7:961" 3]
-def art7_961_verhaal (gewichten gedragen : List Nat) : List (Nat × Nat) := List.zipWith (fun deel g => (g - deel, deel - g)) (evenredig gedragen.sum gewichten) gedragen
+def art7_961_verhaal (vs : List Medeverzekeraar) (droeg : Medeverzekeraar → Nat) : List (Nat × Nat) :=
+  let gedragen := vs.map fun v => if v.gewicht = 0 then 0 else droeg v
+  let gewichten := vs.map (·.gewicht)
+  List.zipWith (fun deel g => (g - deel, deel - g)) (verdeelZonderRest gedragen.sum gewichten.sum 0 gewichten) gedragen
 
 /-- Art. 7:961 lid 3, eerste zin: het verhaal over de betaalde schade. -/
 @[artikel "7:961" 3]
-def art7_961_schadeverhaal (vs : List Medeverzekeraar) : List (Nat × Nat) := art7_961_verhaal (vs.map (·.gewicht)) (vs.map (·.betaald))
+def art7_961_schadeverhaal (vs : List Medeverzekeraar) : List (Nat × Nat) := art7_961_verhaal vs (·.betaald)
 
 /-- Art. 7:961 lid 3, tweede zin: "op gelijke voet" het verhaal over de redelijke kosten van vaststelling en verweer. -/
 @[artikel "7:961" 3]
-def art7_961_kostenverhaal (vs : List Medeverzekeraar) : List (Nat × Nat) := art7_961_verhaal (vs.map (·.gewicht)) (vs.map fun v => v.vaststelling + v.verweer)
+def art7_961_kostenverhaal (vs : List Medeverzekeraar) : List (Nat × Nat) := art7_961_verhaal vs fun v => v.vaststelling + v.verweer
 
 /-- Art. 7:961 lid 3, derde zin: schendt de verzekerde met een gedraging zijn plicht tegenover een verzekeraar? Zij moet afbreuk doen aan het onderling verhaal, en dat ten koste van deze verzekeraar. -/
 @[artikel "7:961" 3]
@@ -268,19 +303,75 @@ theorem art7_961_lid1_koffer : let v : Medeverzekeraar := { aanspreekbaar := 80 
 theorem art7_961_lid1_2_opschorten : let v : Medeverzekeraar := { aanspreekbaar := 80 }
     art7_961_magOpschorten [v, v] false = true ∧ art7_961_magOpschorten [v, v] true = false ∧ art7_961_magOpschorten [v, {}] false = false ∧ art7_961_magOpschorten [v, { onverplicht := 1 }] false = true ∧ art7_961_magOpschorten [v] false = false := by decide
 
-/-- **De verzekeraar die alles betaalde, haalt bij de ander diens deel terug.** Kon de een voor 100 en de ander voor 50 worden aangesproken, dan draagt de ander een derde, ook van de kosten van de expert en van het verweer. Wie onverplicht meebetaalde, telt mee voor wat hij gaf. -/
+/-- **De verzekeraar die alles betaalde, haalt bij de ander diens deel terug.** Kon de een voor 100 en de ander voor 50 worden aangesproken, dan draagt de ander een derde, ook van de kosten van de expert en van het verweer. Wie onverplicht 30 gaf, telt voor 30 mee: van 100 draagt hij 24, en hij krijgt 6 terug. -/
 theorem art7_961_lid3_verhaal : let a : Medeverzekeraar := { aanspreekbaar := 100, betaald := 90, vaststelling := 20, verweer := 10 }; let b : Medeverzekeraar := { aanspreekbaar := 50 }
-    art7_961_schadeverhaal [a, b] = [(30, 0), (0, 30)] ∧ art7_961_kostenverhaal [a, b] = [(10, 0), (0, 10)] ∧ art7_961_schadeverhaal [a, { b with betaald := 15 }] = [(20, 0), (0, 20)] ∧ art7_961_schadeverhaal [a, { onverplicht := 50 }] = [(30, 0), (0, 30)] ∧
+    art7_961_schadeverhaal [a, b] = [(30, 0), (0, 30)] ∧ art7_961_kostenverhaal [a, b] = [(10, 0), (0, 10)] ∧ art7_961_schadeverhaal [a, { b with betaald := 15 }] = [(20, 0), (0, 20)] ∧ art7_961_schadeverhaal [{ a with betaald := 70 }, { onverplicht := 30, betaald := 30 }] = [(0, 6), (6, 0)] ∧
     art7_961_kostenverhaal [a, { b with verweer := 30 }] = [(0, 10), (10, 0)] ∧ art7_961_lid3_geschonden true true = true ∧ art7_961_lid3_geschonden true false = false ∧ art7_961_lid3_geschonden false true = false := by decide
 
-/-- **Het onderling verhaal is dat van hoofdelijke schuldenaren (6:10 en 6:12).** Betaalt de eerste alles, dan draagt de tweede precies bij wat een medeschuldenaar met dat aandeel zou bijdragen. -/
-theorem art7_961_lid3_en_6_10 (a c betaald : Nat) : let eigen := betaald * a / (a + c); let ander := betaald * c / (a + c)
-    (art7_961_verhaal [a, c] [betaald, 0])[1]? = some (0, (art6_10_bijdrage betaald eigen ander betaald 0 false).1) ∧ (art6_10_bijdrage betaald eigen ander betaald 0 false).1 = art6_12_subrogatie betaald eigen ander := by
-  have h := evenredig_nietMeer betaald [a, c]
-  simp only [evenredig, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero] at h
-  refine ⟨?_, rfl⟩
-  simp only [art7_961_verhaal, evenredig, art6_10_bijdrage, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero, List.zipWith_cons_cons, List.zipWith_nil_right, List.getElem?_cons_succ, List.getElem?_cons_zero, Option.some.injEq, Prod.mk.injEq, Nat.zero_sub, Nat.sub_zero, true_and]
+/-- **Een verzekeraar die de schade niet dekt, staat buiten het verhaal.** Hij draagt niets bij en krijgt ook zijn eigen kosten niet vergoed, want zijn er geen twee verzekeringen die dekken, dan is er geen onderling verhaal. -/
+theorem art7_961_lid3_alleenDekkend (a b : Medeverzekeraar) (ha : 0 < a.gewicht) (hb : b.gewicht = 0) : art7_961_samenloop [a, b] = false ∧ art7_961_schadeverhaal [a, b] = [(0, 0), (0, 0)] ∧ art7_961_kostenverhaal [a, b] = [(0, 0), (0, 0)] ∧
+    art7_961_kostenverhaal [{ aanspreekbaar := 100 }, { vaststelling := 50 }, { aanspreekbaar := 100, verweer := 20 }] = [(0, 10), (0, 0), (10, 0)] := by
+  have h0 : a.gewicht ≠ 0 := by omega
+  refine ⟨by simp [art7_961_samenloop, ha, hb], ?_, ?_, by decide⟩ <;> simp [art7_961_schadeverhaal, art7_961_kostenverhaal, art7_961_verhaal, verdeelZonderRest, hb, h0, Nat.mul_div_cancel _ ha]
+
+theorem verdeelZonderRest_som (b t : Nat) (gs : List Nat) (voor : Nat) : (verdeelZonderRest b t voor gs).sum + b * voor / t = b * (voor + gs.sum) / t := by
+  induction gs generalizing voor with
+  | nil => simp [verdeelZonderRest]
+  | cons g gs ih =>
+    have h := ih (voor + g)
+    have hm : b * voor / t ≤ b * (voor + g) / t := Nat.div_le_div_right (Nat.mul_le_mul_left b (Nat.le_add_right voor g))
+    simp only [verdeelZonderRest, List.sum_cons]
+    rw [← Nat.add_assoc voor g gs.sum, ← h]; omega
+
+theorem verdeelZonderRest_lengte (b t : Nat) (gs : List Nat) (voor : Nat) : (verdeelZonderRest b t voor gs).length = gs.length := by
+  induction gs generalizing voor with
+  | nil => rfl
+  | cons g gs ih => simp [verdeelZonderRest, ih]
+
+theorem verhaal_saldo (ds gs : List Nat) (h : ds.length = gs.length) : let l := List.zipWith (fun deel g => (g - deel, deel - g)) ds gs
+    (l.map (·.1)).sum + ds.sum = (l.map (·.2)).sum + gs.sum := by
+  induction ds generalizing gs with
+  | nil => cases gs with
+    | nil => rfl
+    | cons g gs => simp at h
+  | cons d ds ih => cases gs with
+    | nil => simp at h
+    | cons g gs =>
+      have := ih gs (by simpa using h)
+      simp only [List.zipWith_cons_cons, List.map_cons, List.sum_cons] at this ⊢
+      omega
+
+/-- **Wat de een ontvangt, is precies wat de anderen bijdragen**, hoeveel verzekeraars er ook zijn en wat er ook wordt verdeeld. Betaalt van drie gelijke verzekeraars de eerste 100, dan krijgt hij 67 terug: 33 van de een en 34 van de ander. -/
+theorem art7_961_lid3_sluitend (vs : List Medeverzekeraar) (f : Medeverzekeraar → Nat) : ((art7_961_verhaal vs f).map (·.1)).sum = ((art7_961_verhaal vs f).map (·.2)).sum ∧
+    (let v : Medeverzekeraar := { aanspreekbaar := 100 }; art7_961_schadeverhaal [{ v with betaald := 100 }, v, v] = [(67, 0), (0, 33), (0, 34)]) := by
+  refine ⟨?_, by decide⟩
+  have hs : ∀ l : List Medeverzekeraar, (l.map (·.gewicht)).sum = 0 → (l.map fun v => if v.gewicht = 0 then 0 else f v).sum = 0 := by
+    intro l
+    induction l with
+    | nil => intro _; rfl
+    | cons v l ih =>
+      intro h
+      simp only [List.map_cons, List.sum_cons] at h ⊢
+      have h1 : v.gewicht = 0 := by omega
+      simp [h1, ih (by omega)]
+  have hz := verhaal_saldo (verdeelZonderRest (vs.map fun v => if v.gewicht = 0 then 0 else f v).sum (vs.map (·.gewicht)).sum 0 (vs.map (·.gewicht))) (vs.map fun v => if v.gewicht = 0 then 0 else f v) (by simp [verdeelZonderRest_lengte])
+  have hd := verdeelZonderRest_som (vs.map fun v => if v.gewicht = 0 then 0 else f v).sum (vs.map (·.gewicht)).sum (vs.map (·.gewicht)) 0
+  have hv : (verdeelZonderRest (vs.map fun v => if v.gewicht = 0 then 0 else f v).sum (vs.map (·.gewicht)).sum 0 (vs.map (·.gewicht))).sum = (vs.map fun v => if v.gewicht = 0 then 0 else f v).sum := by
+    rcases Nat.eq_zero_or_pos (vs.map (·.gewicht)).sum with h | h
+    · have := hs vs h
+      simp only [this, Nat.zero_mul, Nat.zero_div, Nat.add_zero] at hd ⊢; exact hd
+    · simpa [Nat.mul_div_cancel _ h] using hd
+  simp only [art7_961_verhaal]
+  simp only at hz
   omega
+
+/-- **Het onderling verhaal is dat van hoofdelijke schuldenaren (6:10 en 6:12).** Betaalt de eerste alles, dan draagt de tweede precies bij wat een medeschuldenaar met dat aandeel zou bijdragen. -/
+theorem art7_961_lid3_en_6_10 (a c betaald : Nat) (ha : 0 < a) : let eigen := betaald * a / (a + c)
+    art7_961_schadeverhaal [{ aanspreekbaar := a, betaald := betaald }, { aanspreekbaar := c }] = [(betaald - eigen, 0), (0, (art6_10_bijdrage betaald eigen (betaald - eigen) betaald 0 false).1)] ∧ (art6_10_bijdrage betaald eigen (betaald - eigen) betaald 0 false).1 = art6_12_subrogatie betaald eigen (betaald - eigen) := by
+  have h1 : a ≠ 0 := by omega
+  have h2 : betaald * a / (a + c) ≤ betaald := Nat.div_le_of_le_mul (by rw [Nat.mul_comm]; exact Nat.mul_le_mul_right _ (Nat.le_add_right a c))
+  refine ⟨?_, rfl⟩
+  simp [art7_961_schadeverhaal, art7_961_verhaal, verdeelZonderRest, Medeverzekeraar.gewicht, art6_10_bijdrage, h1, Nat.mul_div_cancel _ (show 0 < a + c by omega), Nat.sub_eq_zero_of_le h2]
 
 /-- **Tekenen twee verzekeraars samen op één polis, dan moet de verzekerde bij allebei aankloppen.** Bij twee losse polissen kan hij er een voor de hele schade aanspreken. -/
 theorem art7_961_lid4_samenOpPolis (t : Nat) (l : List Nat) : art7_961_lid4_delen 100 [60, 40] = [60, 40] ∧ art7_961_lid4_delen 50 [60, 40] = [30, 20] ∧ (art7_961_lid4_delen t l).sum ≤ t ∧ ({ aanspreekbaar := 100 } : Medeverzekeraar).teVragen .geen 100 100 0 = 100 := by
@@ -433,24 +524,24 @@ theorem art7_962_en_6_101 : let v : Verzekeraarsverhaal := { schade := 1000, ver
 
 /-! ## Afwijken bij overeenkomst (art. 7:963) -/
 
-/-- Art. 7:963: hoe dwingend is deze bepaling van afdeling 2? Bij art. 7:959 lid 1 geldt dat alleen voor kosten tot het bedrag van de som; zie `art7_963_beding`. -/
+/-- Art. 7:963: hoe dwingend is deze bepaling van afdeling 2? Gaat het om een heel artikel of lid (lid of zin 0), dan telt de beschermde zin of het beschermde lid daarin (lezing 11). Bij art. 7:959 lid 1 geldt dat alleen voor kosten tot het bedrag van de som; zie `art7_963_beding`. -/
 @[artikel "7:963" 1, artikel "7:963" 2, artikel "7:963" 3, artikel "7:963" 4, artikel "7:963" 5, artikel "7:963" 6]
 def art7_963_dwang (b : Verzekeringsbepaling) : Verzekeringsdwang := match b.artikel, b.lid, b.zin with
-  | 960, _, _ | 962, 2, _ | 962, 3, 1 => .volledig
+  | 960, _, _ | 962, 0, _ | 962, 2, _ | 962, 3, 0 | 962, 3, 1 => .volledig
   | 953, _, _ => .tenGunsteVan [.verzekerde] false
-  | 947, _, 2 => .tenGunsteVan [.derde] false
+  | 947, _, 0 | 947, _, 2 => .tenGunsteVan [.derde] false
   | 954, _, _ => .tenGunsteVan [.benadeelde] false
-  | 957, 2, _ => .tenGunsteVan [.verzekeringnemer, .verzekerde] false
-  | 959, 1, _ => .tenGunsteVan [.verzekeringnemer, .verzekerde] true
+  | 957, 0, _ | 957, 2, _ => .tenGunsteVan [.verzekeringnemer, .verzekerde] false
+  | 959, 0, _ | 959, 1, _ => .tenGunsteVan [.verzekeringnemer, .verzekerde] true
   | _, _, _ => .regelend
 
 /-- Art. 7:963 met 7:927: het gevolg van een beding dat afwijkt van bepaling `b`. `kostenBovenSom`: bij art. 7:959 lid 1, voor zover de kosten hoger zijn dan de verzekerde som (lid 6); daarover kan altijd iets anders worden afgesproken. Bij herverzekering en sommenverzekering geldt deze afdeling niet. -/
 @[artikel "7:963" 1, artikel "7:963" 2, artikel "7:963" 3, artikel "7:963" 4, artikel "7:963" 5, artikel "7:963" 6, artikel "7:927"]
 def art7_963_beding (v : Verzekering) (b : Verzekeringsbepaling) (nadeelVoor : List Verzekeringsbetrokkene) (kostenBovenSom : Bool := false) : Geldigheid :=
-  if !v.onderTitel || !v.soort.isSchade || (b.artikel == 959 && b.lid == 1 && kostenBovenSom) then .geldig else (art7_963_dwang b).gevolg v.nemer nadeelVoor
+  if !v.onderTitel || !v.soort.isSchade || (b.artikel == 959 && kostenBovenSom) then .geldig else (art7_963_dwang b).gevolg v.nemer nadeelVoor
 
 /-- Art. 7:963 lid 6 met 7:959 lid 1: welke kosten van art. 7:957 en van vaststelling de verzekeraar vergoedt als de polis bepaalt dat schade en kosten samen nooit meer zijn dan de som (lezing 10). Is dat beding vernietigbaar en wordt het vernietigd, dan ten minste de kosten tot een bedrag gelijk
-aan de som. -/
+aan de som. Een beding dat de vergoeding van de bereddingskosten zelf beperkt, valt onder lid 5 en niet onder deze regel. -/
 @[artikel "7:963" 6, artikel "7:959" 1]
 def art7_963_lid6_kosten (v : Verzekering) (som schade kosten : Nat) : Nat :=
   let volgensPolis := min kosten (som - schade)
@@ -472,14 +563,19 @@ theorem art7_963_tabel : let lijst (d : Verzekeringsdwang) := (verzekeringsafdel
     lijst .regelend = [(944, 0, 0), (945, 0, 0), (946, 1, 0), (946, 2, 0), (947, 0, 1), (948, 1, 0), (948, 2, 0), (948, 3, 0), (948, 4, 0), (948, 5, 0), (949, 0, 0), (950, 0, 0), (951, 0, 0), (952, 0, 0), (955, 1, 0), (955, 2, 0), (956, 0, 0), (957, 1, 0), (957, 3, 0), (958, 1, 0), (958, 2, 0),
       (958, 3, 0), (958, 4, 0), (958, 5, 0), (959, 2, 0), (961, 1, 0), (961, 2, 0), (961, 3, 0), (961, 4, 0), (962, 1, 0), (962, 3, 2)] := by decide +kernel
 
-/-- **Ook een bedrijf kan de rechten van het slachtoffer niet wegcontracteren.** Nadeel voor een ander dan wie het lid beschermt, maakt een beding niet aantastbaar. Afspreken dat de verzekeraar op een broer geen verhaal neemt of dat de polis roekeloosheid dekt, mag; afspreken dat hij op een partner
-wel verhaal neemt, niet. -/
+/-- **Ook een bedrijf kan de rechten van het slachtoffer niet wegcontracteren.** Nadeel voor een ander dan wie het lid beschermt, maakt een beding niet aantastbaar. Afspreken dat de verzekeraar op een broer geen verhaal neemt (7:962 lid 1),
+dat hij ook na opzet van een partner geen verhaal neemt (lid 3, tweede zin) of dat de polis roekeloosheid dekt, mag; afspreken dat hij op een partner altijd verhaal neemt (lid 3, eerste zin), niet. -/
 theorem art7_963_bedrijf : let zaak : Verzekering := { nemer := ⟨true, true⟩, soort := .aansprakelijkheid false }; let g (a l z : Nat) (n : List Verzekeringsbetrokkene) := art7_963_beding zaak { artikel := a, lid := l, zin := z } n
     g 954 1 0 [.benadeelde] = .vernietigbaar ∧ g 954 1 0 [.verzekerde] = .geldig ∧ g 953 0 0 [.verzekerde] = .vernietigbaar ∧ g 953 0 0 [.verzekeraar] = .geldig ∧ g 947 0 2 [.derde] = .vernietigbaar ∧ g 947 0 1 [.derde] = .geldig ∧ g 957 2 0 [.verzekeringnemer] = .vernietigbaar ∧
-    g 957 2 0 [.verzekerde] = .vernietigbaar ∧ g 962 3 1 [] = .nietig ∧ g 962 3 2 [.verzekeraar] = .geldig ∧ g 952 0 0 [.verzekeraar] = .geldig ∧ g 960 0 0 [] = .nietig ∧ art7_963_beding { herverzekering := true } { artikel := 960 } [] = .geldig ∧ art7_963_beding { soort := .sommen } { artikel := 960 } [] = .geldig := by decide
+    g 957 2 0 [.verzekerde] = .vernietigbaar ∧ g 962 3 1 [] = .nietig ∧ g 962 3 2 [.verzekeraar] = .geldig ∧ g 962 1 0 [.verzekeraar] = .geldig ∧ g 952 0 0 [.verzekeraar] = .geldig ∧ g 960 0 0 [] = .nietig ∧ art7_963_beding { herverzekering := true } { artikel := 960 } [] = .geldig ∧ art7_963_beding { soort := .sommen } { artikel := 960 } [] = .geldig := by decide
 
-/-- **Is het huis van een particulier voor de hele som vergoed, dan krijgt hij het redden en blussen toch nog, tot nog eens de som**, ook als de polis alles samen tot de som beperkt. Bij een som van 1000 en 1500 kosten is dat 1000. Een bedrijf of een vereniging is aan die grens gebonden, maar de
-vergoeding voor redden en blussen zelf (7:957 lid 2) kan de polis ook van een bedrijf niet afnemen. -/
+/-- **Een beding dat een heel artikel of lid opzijzet, raakt ook de beschermde zin daarin** (lezing 11). Wie heel 7:962 of heel lid 3 uitsluit, heeft een nietig beding; wie heel 7:947 ten nadele van de derde uitsluit, een vernietigbaar beding. Voor kosten boven de som blijft afwijken van 7:959 mogelijk. -/
+theorem art7_963_heelArtikel : [(960, 0), (962, 0), (962, 3)].map (fun (a, l) => art7_963_beding {} { artikel := a, lid := l } []) = [.nietig, .nietig, .nietig] ∧
+    [(947, Verzekeringsbetrokkene.derde), (953, .verzekerde), (954, .benadeelde), (957, .verzekerde), (959, .verzekerde), (961, .verzekerde)].map (fun (a, w) => art7_963_beding { soort := .aansprakelijkheid false } { artikel := a } [w]) = [.vernietigbaar, .vernietigbaar, .vernietigbaar, .vernietigbaar, .vernietigbaar, .geldig] ∧
+    art7_963_beding {} { artikel := 959 } [.verzekerde] true = .geldig ∧ art7_963_beding { nemer := ⟨true, true⟩ } { artikel := 959 } [.verzekerde] = .geldig := by decide
+
+/-- **Is het huis van een particulier voor de hele som vergoed, dan krijgt hij het redden en blussen toch nog, tot nog eens de som**, ook als de polis alles samen tot de som beperkt. Bij een som van 1000 en 1500 kosten is dat 1000. Een bedrijf of een vereniging is aan die grens gebonden
+en krijgt dan alleen wat na de schade van de som over is, dus soms niets. Een beding dat de vergoeding voor redden en blussen zelf uitsluit (7:957 lid 2), is ook bij een bedrijf vernietigbaar. -/
 theorem art7_963_lid6_particulier : let bedrijf : Verzekering := { nemer := ⟨true, true⟩ }; let vereniging : Verzekering := { nemer := ⟨false, false⟩ }
     art7_963_lid6_kosten {} 1000 1000 1500 = 1000 ∧ art7_963_lid6_kosten {} 1000 1000 600 = 600 ∧ art7_963_lid6_kosten {} 1000 400 800 = 800 ∧ art7_963_lid6_kosten bedrijf 1000 1000 600 = 0 ∧ art7_963_lid6_kosten bedrijf 1000 400 800 = 600 ∧ art7_963_lid6_kosten bedrijf 1000 400 500 = 500 ∧
     art7_963_lid6_kosten vereniging 1000 1000 600 = 0 ∧ art7_963_beding bedrijf { artikel := 957, lid := 2 } [.verzekerde] = .vernietigbaar ∧

@@ -16,7 +16,7 @@ De rechten van en tegen anderen staan in `SchadeverzekeringVerhaal.lean`: de ben
 
 **Lezingen.**
 1. *De maand van 7:948 lid 2.* Zij begint na de dag van de overgang. Eindigt zij in een weekend of op een feestdag, dan loopt zij door tot en met de eerstvolgende werkdag (Algemene termijnenwet art. 1), en de verzekering dus ook, want het is één termijn. Andere lezing:
-   alleen de tijd om te verklaren wordt langer.
+   alleen de tijd om te verklaren wordt langer. Gaat het risico over op de laatste dag van een korte maand, dan telt de hele volgende maand mee: na 28 februari tot en met 31 maart (`termijnEindeMaanden`). Andere lezing: tot en met 28 maart.
 2. *"Binnen die termijn" (7:948 lid 2).* Een verklaring van vóór de overgang is niet binnen de termijn. Andere lezing: zij werkt vanaf de overgang.
 3. *Overgang met het risico (7:948 lid 1).* De rechten gaan over op de dag waarop het risico overgaat, ook als de overdracht op een andere dag valt.
 4. *Premie op de dag van de verklaring (7:948 lid 3).* "voordat": een premie die op die dag zelf verschijnt, is al voor de nieuwe verzekerde. De bepaling zegt alleen wie de eerdere premies niet verschuldigd is; de latere gaan volgens lid 1 mee over.
@@ -26,6 +26,10 @@ De rechten van en tegen anderen staan in `SchadeverzekeringVerhaal.lean`: de ben
 8. *Totaal verlies en onderverzekering (7:958 lid 5).* De waarde waarmee de som wordt vergeleken, is bij lid 2 de waarde van het verzekerde belang en bij lid 4 de waarde van de onbeschadigde zaak.
 9. *Som als grens (7:955 met 7:958).* Ook na de vermindering van lid 5 is de som het hoogste bedrag. Dat telt alleen als de kosten van herstel hoger zijn dan de waarde van de zaak.
 10. *Te veel (7:960).* Wat de verzekerde meer zou krijgen dan zonder "duidelijk voordeliger positie" kan, valt weg. Andere lezing: dan vervalt de hele vergoeding.
+11. *Wetenschap van één (7:957 lid 1).* "Zodra de verzekeringnemer of de verzekerde … op de hoogte is, of behoort te zijn, is elk hunner … verplicht": weet een van beiden het, dan zijn beiden verplicht. Wie zelf niets weet, zal meestal niet "in de gelegenheid" zijn. Andere lezing: ieder is pas
+   verplicht als hij het zelf weet of behoort te weten.
+12. *Een nalatige en een andere verzekerde (7:957 lid 3).* De verzekeraar kan alleen de uitkering aan de nalatige verzekerde zelf verminderen, zoals 7:952 alleen treft wie de schade veroorzaakte. Andere lezing: "de uitkering" is die aan alle verzekerden.
+13. *"Nimmer" (7:953).* Een verbod om feiten te erkennen heeft ook geen gevolg als de erkende feiten niet kloppen. De tweede zin geldt net als de eerste alleen bij een verzekering tegen aansprakelijkheid. Andere lezing: de tweede zin geldt bij elke verzekering.
 
 **Invoer.** Open normen zoals "redelijke grenzen", "duidelijk voordeliger", "roekeloosheid" en of herkrijging "te verwachten" is. Bedragen in centen, naar beneden afgerond.
 -/
@@ -84,16 +88,31 @@ inductive Verzekeringsstuk where
 /-- Art. 7:949: geldt de houder van het stuk als verzekerde? Alleen bij een verzekering van art. 7:932 lid 3, tweede zin, en als het verzekerde belang bij hem berust. -/
 @[artikel "7:949", artikel "7:932" 3]
 def art7_949_houderIsVerzekerde (v : Verzekering) (zakenViaDocumenten : Bool) (stuk : Verzekeringsstuk) (belangBijHem : Bool) : Bool :=
-  art7_932_lid3_verhandelbaar v zakenViaDocumenten && belangBijHem && match stuk with
+  v.onderTitel && art7_932_lid3_verhandelbaar v zakenViaDocumenten && belangBijHem && match stuk with
     | .polis => true
     | .anderBewijsstuk a => a
 
-/-- **Wie de toonderpolis én de lading heeft, is verzekerde; wie alleen het papier heeft, niet.** Bij een gewone polis op naam zegt het papier niets. -/
+/-- **Wie de toonderpolis én de lading heeft, is verzekerde; wie alleen het papier heeft, niet.** Bij een gewone polis op naam zegt het papier niets, en bij herverzekering geldt deze regel niet. -/
 theorem art7_949_toonder : let t : Verzekering := { toonderOfOrder := true }
     art7_949_houderIsVerzekerde t false .polis true = true ∧ art7_949_houderIsVerzekerde t false .polis false = false ∧ art7_949_houderIsVerzekerde {} false .polis true = false ∧ art7_949_houderIsVerzekerde {} true .polis true = true ∧
-    art7_949_houderIsVerzekerde t false (.anderBewijsstuk true) true = true ∧ art7_949_houderIsVerzekerde t false (.anderBewijsstuk false) true = false := by decide
+    art7_949_houderIsVerzekerde t false (.anderBewijsstuk true) true = true ∧ art7_949_houderIsVerzekerde t false (.anderBewijsstuk false) true = false ∧ art7_949_houderIsVerzekerde { t with herverzekering := true } false .polis true = false := by decide
 
 /-! ## Wiens belang is gedekt (art. 7:946) -/
+
+/-- Een zaak van echtgenoten of geregistreerde partners (art. 7:946 lid 2). -/
+@[artikel "7:946" 2, artikel "1:94" 2]
+inductive Partnerzaak where
+  /-- Zij hebben de gemeenschap van art. 1:94, zoals die geldt als zij sinds 1 januari 2018 is ontstaan. `voorwaardenOokErfenis`: huwelijkse voorwaarden brengen ook erfenissen en giften erin (lid 4). -/
+  | wettelijk (goed : Huwelijksgoed) (voorwaardenOokErfenis : Bool := false)
+  /-- Een andere gemeenschap: van voor die datum, of volgens huwelijkse voorwaarden. Of de zaak erin valt, is invoer: het overgangsrecht staat niet in Boek 1. -/
+  | andereGemeenschap (valtErin : Bool)
+  deriving DecidableEq, Repr
+
+/-- Valt de zaak in een gemeenschap? -/
+@[artikel "7:946" 2, artikel "1:94" 2]
+def Partnerzaak.gemeenschappelijk : Partnerzaak → Bool
+  | .wettelijk g v => g.inGemeenschap v
+  | .andereGemeenschap e => e
 
 /-- Een belang bij wat verzekerd is (art. 7:946). -/
 @[artikel "7:946" 1, artikel "7:946" 2]
@@ -101,22 +120,20 @@ structure Verzekerdbelang where
   /-- Het is een belang van de verzekeringnemer. -/
   vanNemer : Bool := false
   /-- Lid 2: het is het belang van een van beide echtgenoten of geregistreerde partners bij deze verzekerde zaak. -/
-  deelgenootIn : Option Huwelijksgoed := none
-  /-- Hun huwelijkse voorwaarden brengen ook erfenissen en giften in de gemeenschap (1:94 lid 4). -/
-  voorwaardenOokErfenis : Bool := false
+  partnerzaak : Option Partnerzaak := none
   /-- Wat partijen over dit belang zijn overeengekomen; `none`: niets. -/
   afgesproken : Option Bool := none
   deriving DecidableEq, Repr
 
-/-- Art. 7:946: is dit belang gedekt? Zonder afspraak alleen dat van de verzekeringnemer (lid 1), en bij een zaak in de huwelijksgemeenschap dat van beide deelgenoten (lid 2). -/
-@[artikel "7:946" 1, artikel "7:946" 2, artikel "1:94" 2]
-def Verzekerdbelang.gedekt (b : Verzekerdbelang) : Bool := b.afgesproken.getD (b.vanNemer || b.deelgenootIn.any (·.inGemeenschap b.voorwaardenOokErfenis))
+/-- Art. 7:946: is dit belang gedekt? Zonder afspraak alleen dat van de verzekeringnemer (lid 1), en bij een zaak die door huwelijk of geregistreerd partnerschap in een gemeenschap valt dat van beide deelgenoten (lid 2). -/
+@[artikel "7:946" 1, artikel "7:946" 2]
+def Verzekerdbelang.gedekt (b : Verzekerdbelang) : Bool := b.afgesproken.getD (b.vanNemer || b.partnerzaak.any (·.gemeenschappelijk))
 
-/-- **Verzekert één echtgenoot de auto die van beiden is, dan is ook de ander verzekerd.** De auto die zij al voor het huwelijk had, valt daar niet onder; het geërfde schilderij alleen als de huwelijkse voorwaarden dat in de gemeenschap brengen. De spullen van een huisgenoot zijn alleen
-verzekerd als dat is afgesproken. -/
-theorem art7_946_echtgenoot : let samen : Huwelijksgoed := { verkrijging := .tijdensTegenBetaling 0 20000 }; let g (b : Verzekerdbelang) := b.gedekt
-    g { vanNemer := true } = true ∧ g {} = false ∧ g { afgesproken := some true } = true ∧ g { vanNemer := true, afgesproken := some false } = false ∧ g { deelgenootIn := some samen } = true ∧ g { deelgenootIn := some { verkrijging := .voorafEigen } } = false ∧
-    g { deelgenootIn := some { verkrijging := .erfenisOfGift } } = false ∧ g { deelgenootIn := some { verkrijging := .erfenisOfGift }, voorwaardenOokErfenis := true } = true := by decide
+/-- **Verzekert één echtgenoot de auto die van beiden is, dan is ook de ander verzekerd.** In de gemeenschap van art. 1:94 valt de auto die zij al voor het huwelijk had daar niet onder, en het geërfde schilderij alleen als de huwelijkse voorwaarden dat regelen. In een oudere of algehele gemeenschap kan
+dat anders zijn. De spullen van een huisgenoot zijn alleen verzekerd als dat is afgesproken. -/
+theorem art7_946_echtgenoot : let samen : Huwelijksgoed := { verkrijging := .tijdensTegenBetaling 0 20000 }; let erfenis : Huwelijksgoed := { verkrijging := .erfenisOfGift }; let g (b : Verzekerdbelang) := b.gedekt; let p (z : Partnerzaak) := ({ partnerzaak := some z } : Verzekerdbelang).gedekt
+    g { vanNemer := true } = true ∧ g {} = false ∧ g { afgesproken := some true } = true ∧ g { vanNemer := true, afgesproken := some false } = false ∧ p (.wettelijk samen) = true ∧ p (.wettelijk { verkrijging := .voorafEigen }) = false ∧
+    p (.wettelijk erfenis) = false ∧ p (.wettelijk erfenis true) = true ∧ p (.andereGemeenschap true) = true ∧ p (.andereGemeenschap false) = false := by decide
 
 /-! ## Een derde aanwijzen en dat herroepen (art. 7:947) -/
 
@@ -209,9 +226,9 @@ def laatsteDag (p : Polisovergang) : Option Dag :=
   let anders := (p.andereOpzeggingen.filter (·.geldig)).foldr (fun o r => eerste (some o.tegen) r) p.contractseinde
   if p.gaatOver then eerste anders (if p.voortgezetOp.isSome then p.opgezegdTegen else some p.eindeMaand) else anders
 
-/-- Art. 7:948 lid 3: is de premie die op dag `verschenen` verschijnt voor de nieuwe verzekerde? Zo niet, dan "uitsluitend" voor de verzekeringnemer (lezing 4). -/
+/-- Art. 7:948 lid 3: is de premie die op dag `verschenen` verschijnt voor de nieuwe verzekerde? Zo niet, en verschijnt zij voor zijn verklaring, dan is zij "uitsluitend" voor de verzekeringnemer (lezing 4). Na het einde van de verzekering is er geen premie voor hem. -/
 @[artikel "7:948" 3]
-def premieVoorNieuwe (p : Polisovergang) (verschenen : Dag) : Bool := p.gaatOver && p.voortgezetOp.any (· ≤ verschenen)
+def premieVoorNieuwe (p : Polisovergang) (verschenen : Dag) : Bool := p.gaatOver && p.voortgezetOp.any (· ≤ verschenen) && p.laatsteDag.all (verschenen ≤ ·)
 
 end Polisovergang
 
@@ -227,6 +244,9 @@ theorem art7_948_lid2_maand : let m (a b : Nat) := Datum.nr ⟨2026, a, b⟩; le
     p.laatsteDag = some (m 4 10) ∧ { p with voortzetting := zet (m 4 10) }.laatsteDag = none ∧ { p with voortzetting := zet (m 4 11) }.laatsteDag = some (m 4 10) ∧ { p with voortzetting := zet (m 3 10) }.laatsteDag = none ∧ { p with voortzetting := zet (m 3 9) }.laatsteDag = some (m 4 10) ∧
     { p with voortzetting := some { bereikt := none, zouBereikt := m 3 20 } }.laatsteDag = some (m 4 10) ∧ { p with risicoOp := m 3 11 }.laatsteDag = some (m 4 13) ∧ { p with verkrijgerWilNiet := true }.laatsteDag = none := by decide +kernel
 
+/-- **Na een overgang op 28 februari loopt de maand tot en met 31 maart** (lezing 1), en na een overgang op 27 februari tot en met 27 maart. -/
+theorem art7_948_lid2_maandeinde : let m (a b : Nat) := Datum.nr ⟨2026, a, b⟩; [m 2 28, m 2 27].map (fun d => ({ risicoOp := d } : Polisovergang).laatsteDag) = [some (m 3 31), some (m 3 27)] := by decide +kernel
+
 /-- **Zet de koper voort, dan kan de verzekeraar nog twee maanden van hem af, met een maand opzegtermijn.** Na een verklaring op 20 maart 2026 kan dat tot en met 20 mei, tegen 20 juni of later. Opzeggen per telefoon werkt niet. -/
 theorem art7_948_lid2_opzeggen : let m (a b : Nat) := Datum.nr ⟨2026, a, b⟩
     let p (m' : Verzekeraarsmededeling) (tegen : Dag) : Option Dag := ({ risicoOp := m 3 10, voortzetting := some { bereikt := some (m 3 20), zouBereikt := m 3 20 }, opzegging := some (m', tegen) } : Polisovergang).laatsteDag
@@ -238,9 +258,10 @@ theorem art7_948_lid4_duur : let d (j a b : Nat) := Datum.nr ⟨j, a, b⟩; let 
     { p with contractseinde := some (d 2026 4 1) }.laatsteDag = some (d 2026 4 1) ∧ { p with contractseinde := some (d 2026 4 1), voortzetting := voort }.laatsteDag = some (d 2026 4 1) ∧
     { p with voortzetting := voort, andereOpzeggingen := [op (d 2026 10 31)] }.laatsteDag = some e ∧ { p with voortzetting := voort, andereOpzeggingen := [op (d 2026 11 1)] }.laatsteDag = none ∧ { p with andereOpzeggingen := [op (d 2026 10 31)] }.laatsteDag = some (d 2026 4 10) := by decide +kernel
 
-/-- **De premie van voor de verklaring blijft voor de verkoper, ook al was de koper toen al verzekerd.** Zet de koper niet voort, dan betaalt hij niets. -/
+/-- **De premie van voor de verklaring blijft voor de verkoper, ook al was de koper toen al verzekerd.** Zet de koper niet voort, dan betaalt hij niets. Ook na het einde van de polis betaalt hij niets. -/
 theorem art7_948_lid3_premie : let m (a b : Nat) := Datum.nr ⟨2026, a, b⟩; let p : Polisovergang := { risicoOp := m 3 10, voortzetting := some { bereikt := some (m 3 20), zouBereikt := m 3 20 } }
-    p.premieVoorNieuwe (m 3 19) = false ∧ p.premieVoorNieuwe (m 3 20) = true ∧ { p with voortzetting := none }.premieVoorNieuwe (m 4 1) = false ∧ { p with verkrijgerWilNiet := true }.premieVoorNieuwe (m 4 1) = false := by decide +kernel
+    p.premieVoorNieuwe (m 3 19) = false ∧ p.premieVoorNieuwe (m 3 20) = true ∧ { p with voortzetting := none }.premieVoorNieuwe (m 4 1) = false ∧ { p with verkrijgerWilNiet := true }.premieVoorNieuwe (m 4 1) = false ∧
+    { p with contractseinde := some (m 4 1) }.premieVoorNieuwe (m 4 1) = true ∧ { p with contractseinde := some (m 4 1) }.premieVoorNieuwe (m 4 2) = false := by decide +kernel
 
 /-- **Bij koop volgt de verzekering de aflevering (7:10).** Haalt de koper de kast op dag 10 op, dan begint zijn maand daar; komt hij niet opdagen, dan al op de dag van zijn verzuim. -/
 theorem art7_948_en_7_10 (r : Dag) (k : Koopverloop) (h : k.gaatOver = some r) : ({ risicoOp := r } : Polisovergang).laatsteDag = k.gaatOver.map (fun d => verschuif (termijnEindeMaanden d 1)) ∧
@@ -282,13 +303,17 @@ def Overlijdensopzegging.wettelijkVerdeeld (o : Overlijdensopzegging) : Bool := 
 /-- Art. 7:950 met 7:949: eindigt de verzekering door deze opzegging op dag `tegen`? Binnen negen maanden na de bekendheid (lezing 6), met een termijn van een maand. Bij de wettelijke verdeling komt de bevoegdheid van de erfgenamen toe aan de echtgenoot. -/
 @[artikel "7:950", artikel "7:949"]
 def Overlijdensopzegging.geldig (o : Overlijdensopzegging) : Bool :=
-  !o.verhandelbaar && (o.door.isVerzekeraar || o.doorEchtgenoot == o.wettelijkVerdeeld) && o.door.werktOp.any fun op => decide (op ≤ termijnEindeMaanden o.bekendOp 9) && decide (maandenLater op 1 ≤ o.tegen)
+  !o.verhandelbaar && (o.door.isVerzekeraar || o.doorEchtgenoot == o.wettelijkVerdeeld) && o.door.werktOp.any fun op => decide (o.bekendOp ≤ op) && decide (op ≤ termijnEindeMaanden o.bekendOp 9) && decide (maandenLater op 1 ≤ o.tegen)
 
 /-- **Na het overlijden kunnen de erfgenamen en de verzekeraar negen maanden lang met een maand termijn opzeggen.** Hoorden zij het op 15 januari 2026, dan kan het tot en met 15 oktober. Negen maanden verschuiven niet naar een werkdag: 17 januari geeft zaterdag 17 oktober. Een brief die niet aankomt, telt niet. -/
 theorem art7_950_negenMaanden : let m (a b : Nat) := Datum.nr ⟨2026, a, b⟩; let o (v : Bool) (op tegen : Dag) : Overlijdensopzegging := { door := voorbeeldopzegger v op, bekendOp := m 1 15, tegen := tegen }
     [true, false].all (fun v => (o v (m 10 15) (m 11 15)).geldig && !(o v (m 10 16) (m 11 30)).geldig && !(o v (m 10 15) (m 11 14)).geldig && !{ o v (m 10 15) (m 11 15) with verhandelbaar := true }.geldig && !{ o v (m 10 18) (m 11 30) with bekendOp := m 1 17 }.geldig &&
       { o v (m 10 17) (m 11 30) with bekendOp := m 1 17 }.geldig) = true ∧ art4_uitgesloten (.maanden 9) .overig = true ∧ art4_uitgesloten (.maanden 1) .overig = false ∧
     ({ door := .nemer { bezorging := { bereikt := none, zouBereikt := m 3 1 } }, bekendOp := m 1 15, tegen := m 11 30 } : Overlijdensopzegging).geldig = false := by decide +kernel
+
+/-- **Wie nog niet van het overlijden weet, kan niet op deze grond opzeggen.** Op de dag waarop hij het hoort wel. -/
+theorem art7_950_nietVoorBekendheid : let o (v : Bool) (op : Dag) : Overlijdensopzegging := { door := voorbeeldopzegger v op, bekendOp := 800000, tegen := 800100 }
+    [true, false].all (fun v => (o v 800000).geldig && !(o v 799999).geldig) = true := by decide +kernel
 
 /-- **Laat iemand een vrouw en kinderen achter, dan zegt zij op en niet de kinderen.** Is er geen kind dat erft, is de verdeling uitgesloten of erft zij niet, dan zijn het de erfgenamen. De verzekeraar kan het in beide gevallen. -/
 theorem art7_950_wettelijkeVerdeling : let d := Datum.nr ⟨2026, 3, 2⟩; let o (v e : Bool) : Overlijdensopzegging := { door := voorbeeldopzegger v d, doorEchtgenoot := e, bekendOp := d, tegen := d + 40, echtgenootErft := true, ervendeKinderen := 2 }
@@ -363,15 +388,15 @@ def Schulderkenning.teVeel : Schulderkenning → Nat
   | .vanFeiten => 0
   | .vanAansprakelijkheid erkend werkelijk => erkend - werkelijk
 
-/-- Art. 7:953: kan overtreding van een verbod in de polis om dit te erkennen gevolg hebben? Bij een verzekering tegen aansprakelijkheid alleen voor wat te veel is erkend (`teVeel`), en bij feiten "nimmer". Voor een andere verzekering geldt dit artikel niet. -/
+/-- Art. 7:953: kan overtreding van een verbod in de polis om dit te erkennen gevolg hebben? Bij een verzekering tegen aansprakelijkheid alleen voor wat te veel is erkend (`teVeel`), en bij feiten "nimmer" (lezing 13). Voor een andere verzekering en voor herverzekering geldt dit artikel niet. -/
 @[artikel "7:953"]
-def Schulderkenning.kanGevolgHebben (e : Schulderkenning) (v : Verzekering) : Bool := !v.soort.isAansprakelijkheid || decide (0 < e.teVeel)
+def Schulderkenning.kanGevolgHebben (e : Schulderkenning) (v : Verzekering) : Bool := !v.onderTitel || !v.soort.isAansprakelijkheid || decide (0 < e.teVeel)
 
 /-- **Wie eerlijk zegt dat hij door rood reed, kan dat niet worden tegengeworpen, en wie een juiste schuld erkent ook niet.** Erkent hij 500 te veel, dan telt alleen die 500. -/
 theorem art7_953_eerlijk (n : Nat) (b : Bool) : let v : Verzekering := { soort := .aansprakelijkheid b }; let meer := Schulderkenning.vanAansprakelijkheid (n + 500) n
     Schulderkenning.vanFeiten.kanGevolgHebben v = false ∧ (Schulderkenning.vanAansprakelijkheid n n).kanGevolgHebben v = false ∧ meer.kanGevolgHebben v = true ∧ meer.teVeel = 500 ∧ (Schulderkenning.vanAansprakelijkheid 3 5).kanGevolgHebben v = false ∧
-    (Schulderkenning.vanAansprakelijkheid (n + 1) n).kanGevolgHebben v = true ∧ (Schulderkenning.vanAansprakelijkheid n n).kanGevolgHebben {} = true := by
-  simp [Schulderkenning.kanGevolgHebben, Schulderkenning.teVeel, Verzekeringssoort.isAansprakelijkheid]
+    (Schulderkenning.vanAansprakelijkheid (n + 1) n).kanGevolgHebben v = true ∧ (Schulderkenning.vanAansprakelijkheid n n).kanGevolgHebben {} = true ∧ Schulderkenning.vanFeiten.kanGevolgHebben { v with herverzekering := true } = true := by
+  simp [Schulderkenning.kanGevolgHebben, Schulderkenning.teVeel, Verzekeringssoort.isAansprakelijkheid, Verzekering.onderTitel]
 
 /-! ## De verzekerde som en de waarde (art. 7:955 en 7:956) -/
 
@@ -428,6 +453,8 @@ theorem art7_956_huisEnFiets (g : Bool) (w : Waardegrondslag) : art7_956_grondsl
 /-- Een maatregel die schade kan voorkomen of verminderen, gezien vanuit iemand die haar kan nemen (art. 7:957). -/
 @[artikel "7:957" 1, artikel "7:957" 2]
 structure Beredding where
+  /-- Wie het is. -/
+  persoon : Nat := 0
   /-- Hij is de verzekeringnemer. -/
   nemer : Bool := true
   /-- Hij is verzekerde; vaak is hij beide. -/
@@ -436,6 +463,8 @@ structure Beredding where
   opDeHoogte : Option Dag := none
   /-- De dag waarop hij dat behoorde te weten. -/
   behoordeTeWeten : Option Dag := none
+  /-- De dag waarop de ander, dus de verzekerde of de verzekeringnemer, het wist of behoorde te weten (lezing 11). -/
+  anderWist : Option Dag := none
   /-- "naar mate hij daartoe in de gelegenheid is" -/
   gelegenheid : Bool := true
   /-- "binnen redelijke grenzen" -/
@@ -449,9 +478,9 @@ structure Beredding where
   schadeIngezet : Nat := 0
   deriving DecidableEq, Repr
 
-/-- Art. 7:957 lid 1: moet hij deze maatregel op dag `d` nemen? -/
+/-- Art. 7:957 lid 1: moet hij deze maatregel op dag `d` nemen? Genoeg is dat een van beiden, de verzekeringnemer of de verzekerde, het gevaar kent of behoort te kennen (lezing 11). -/
 @[artikel "7:957" 1]
-def Beredding.verplicht (b : Beredding) (d : Dag) : Bool := (b.nemer || b.verzekerde) && (eerste b.opDeHoogte b.behoordeTeWeten).any (· ≤ d) && b.gelegenheid && b.redelijk && b.kanHelpen
+def Beredding.verplicht (b : Beredding) (d : Dag) : Bool := (b.nemer || b.verzekerde) && (eerste (eerste b.opDeHoogte b.behoordeTeWeten) b.anderWist).any (· ≤ d) && b.gelegenheid && b.redelijk && b.kanHelpen
 
 vereist Zorgverzekeringswet art "15" lid 1 voor Beredding.verplicht omdat "bij een zorgverzekering geldt 7:957 niet"
 
@@ -459,14 +488,22 @@ vereist Zorgverzekeringswet art "15" lid 1 voor Beredding.verplicht omdat "bij e
 @[artikel "7:957" 2]
 def art7_957_lid2_vergoeding (maatregelen : List Beredding) (d : Dag) : Nat := ((maatregelen.filter fun b => b.verplicht d && b.genomen).map fun b => b.kosten + b.schadeIngezet).sum
 
-/-- Art. 7:957 lid 3: waartoe de verzekeraar de uitkering kan verminderen als "de verzekerde" een plicht van lid 1 niet nakwam. `schade`: wat de verzekeraar daardoor lijdt. Verzuim van alleen de verzekeringnemer telt hier niet. -/
+/-- Art. 7:957 lid 3: waartoe de verzekeraar de uitkering aan `ontvanger` kan verminderen als "de verzekerde" een plicht van lid 1 niet nakwam. `schade`: wat de verzekeraar daardoor lijdt. Verzuim van alleen de verzekeringnemer of van een andere verzekerde telt niet (lezing 12). -/
 @[artikel "7:957" 3]
-def art7_957_lid3_uitkering (maatregelen : List Beredding) (d : Dag) (uitkering schade : Nat) : Nat := if maatregelen.any fun b => b.verzekerde && b.verplicht d && !b.genomen then uitkering - schade else uitkering
+def art7_957_lid3_uitkering (maatregelen : List Beredding) (d : Dag) (uitkering schade : Nat) (ontvanger : Nat := 0) : Nat := if maatregelen.any fun b => b.persoon == ontvanger && b.verzekerde && b.verplicht d && !b.genomen then uitkering - schade else uitkering
 
 /-- **Wie weet of hoort te weten dat het dak lekt, moet er iets aan doen, als hij dat kan en het redelijk is.** Een buurman hoeft volgens dit artikel niets. -/
 theorem art7_957_lid1_wie : let b : Beredding := { opDeHoogte := some 10 }
     b.verplicht 10 = true ∧ b.verplicht 9 = false ∧ ({ behoordeTeWeten := some 10 } : Beredding).verplicht 10 = true ∧ ({} : Beredding).verplicht 10 = false ∧ { b with nemer := false }.verplicht 10 = true ∧ { b with verzekerde := false }.verplicht 10 = true ∧
     (∀ c ∈ [{ b with nemer := false, verzekerde := false }, { b with gelegenheid := false }, { b with redelijk := false }, { b with kanHelpen := false }], c.verplicht 10 = false) := by decide
+
+/-- **Weet de huurder van de lekkage, dan is ook de eigenaar verplicht iets te doen**, als hij daartoe de gelegenheid heeft (lezing 11). -/
+theorem art7_957_lid1_wetenschapVanEen : let eigenaar : Beredding := { anderWist := some 10 }
+    eigenaar.verplicht 10 = true ∧ eigenaar.verplicht 9 = false ∧ { eigenaar with gelegenheid := false }.verplicht 10 = false ∧ { eigenaar with opDeHoogte := some 12 }.verplicht 10 = true := by decide
+
+/-- **De nalatigheid van de ene verzekerde kost de andere niets** (lezing 12). -/
+theorem art7_957_lid3_andereVerzekerde : let b : Beredding := { persoon := 1, opDeHoogte := some 10, genomen := false }
+    [1, 2].map (art7_957_lid3_uitkering [b] 10 1000 300 ·) = [700, 1000] := by decide
 
 /-- **De verzekeraar betaalt het zeil en de bedorven tapijten waarmee het water is tegengehouden.** Kosten van voor het gevaar, zoals gewoon onderhoud, vergoedt hij niet. -/
 theorem art7_957_lid2_zeil : let b : Beredding := { opDeHoogte := some 10, kosten := 300, schadeIngezet := 200 }
