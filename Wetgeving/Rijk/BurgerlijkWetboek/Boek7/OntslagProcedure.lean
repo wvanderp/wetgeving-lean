@@ -483,8 +483,8 @@ theorem art7_686a_lid9_bestuurderNaOpzegging (b : Nat) : let k : Ontslagrechter 
 
 /-- **De extra vergoeding van art. 7:682 lid 7 telt mee voor de grens van € 25.000.** Wie alleen € 40.000 op grond van lid 7 vraagt, gaat naar de rechtbank; wie € 20.000 billijke vergoeding en € 10.000 op grond van lid 7 vraagt ook. Met € 5.000 erbij is het precies € 25.000 en dus de kantonrechter. Noemt hij bij lid 7 geen bedrag, dan is het onbepaald. Een bedrag waar hij niet om vraagt, telt niet. -/
 theorem art7_686a_lid9_lid7 : let rb : Ontslagrechter := { kantonrechter := false, rechtbank := 3, volgens := 100 }; let k : Ontslagrechter := { volgens := 100 }; let z (v : List Ontslaggevolg) (vraagt7 : Bool) (b l : Option Nat) := some (Bestuurdersontslagzaak.naOpzegging { vraagt := v, vraagtLid7 := vraagt7 } b l, 3); let b := [Ontslaggevolg.billijkeVergoeding]
-    [z [] true none (some 4000000), z b true (some 2000000) (some 1000000), z b true (some 2000000) (some 500000), z [] true none none, z b true (some 1) none, z b false (some 2000000) (some 1000000), z [] true (some 4000000) (some 1)].map (fun x => (rb.bevoegd x, k.bevoegd x)) =
-      [(true, false), (true, false), (false, true), (true, false), (true, false), (false, true), (false, true)] := by decide
+    [z [] true none (some 4000000), z b true (some 2000000) (some 1000000), z b true (some 2000000) (some 500000), z [] true none none, z b true (some 1) none, z b false (some 2000000) (some 1000000), z [] true (some 4000000) (some 1), z [] true none (some 2500000), z [] true none (some 2500001)].map (fun x => (rb.bevoegd x, k.bevoegd x)) =
+      [(true, false), (true, false), (false, true), (true, false), (true, false), (false, true), (false, true), (false, true), (true, false)] := by decide
 
 /-! ## Hoe alles samenhangt -/
 
