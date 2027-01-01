@@ -402,11 +402,11 @@ def Titel7Cijfers.stukken (c : Titel7Cijfers) (ookNietOpenbaar : Bool) : List Ti
   ((c.boekjaren.take 3).filter fun b => b.jaarverslag && (ookNietOpenbaar || b.verslagLigt || b.verslagMoet)).map (fun b => .jaarverslag c.partij b.jaar) ++
   (if c.stand.tussentijdsNodig && (ookNietOpenbaar || c.jaarrekeningMoetTerInzage) then [.tussentijds c.partij] else [])
 
-/-- Art. 2:313 lid 2: de cijfers van deze partij zijn vers genoeg: er zijn geen nieuwe nodig, of het bestuur maakte ze goed. `neergelegd`: de dag waarop het ze echt neerlegde, met het voorstel of als aanvulling daarna. Vanaf die dag
-wordt gerekend hoe oud zij mogen zijn. -/
+/-- Art. 2:313 lid 2: de cijfers van deze partij zijn vers genoeg: er zijn geen nieuwe nodig, of het bestuur maakte ze goed. `neergelegd`: de dag waarop het ze echt neerlegde, met het voorstel, ervoor of erna. Vanaf die dag
+wordt gerekend hoe oud zij mogen zijn: "de maand waarin zij wordt neergelegd". -/
 @[artikel "2:313" 2, artikel "2:314" 1]
 def Titel7Cijfers.versInOrde (c : Titel7Cijfers) (neergelegd : Dag) : Bool :=
-  !c.stand.tussentijdsNodig || c.tussenstand.any fun t => t.inOrde && t.neergelegd == neergelegd && decide (c.stand.voorstelNeergelegd ≤ t.neergelegd)
+  !c.stand.tussentijdsNodig || c.tussenstand.any fun t => t.inOrde && t.neergelegd == neergelegd
 
 /-- Art. 2:314 lid 1: wat "Elke te fuseren rechtspersoon" bij het handelsregister neerlegt of openbaar maakt: het voorstel en de stukken van alle partijen. -/
 @[artikel "2:314" 1]
@@ -434,11 +434,11 @@ theorem art2_314_lid1_verklaringApart : let j : Titel7Boekjaar := { jaar := 2025
     titel7RegisterStukken [c { j with verklaringLigt := true }] = [.voorstel, .jaarrekening 1 2025, .accountantsverklaring 1 2025] ∧
     titel7RegisterStukken [c { j with verklaringLigt := true, accountantsverklaring := false }] = [.voorstel, .jaarrekening 1 2025] := by decide +kernel
 
-/-- **Oude cijfers opnieuw neerleggen helpt niet.** Is het laatste boekjaar te lang voorbij, dan moet er een opstelling van de laatste maanden zijn, die met dit voorstel wordt neergelegd. Vergat het
-bestuur haar en legt het haar later neer, dan telt de maand van die dag: een opstelling per 1 juni is op 30 september nog goed en op 1 oktober te oud. -/
+/-- **Oude cijfers opnieuw neerleggen helpt niet.** Is het laatste boekjaar te lang voorbij, dan moet er een opstelling van de laatste maanden zijn. Vergat het
+bestuur haar en legt het haar later neer, dan telt de maand van die dag: een opstelling per 1 juni is op 30 september nog goed en op 1 oktober te oud. Lag zij er al een dag voor het voorstel, dan is dat ook goed. -/
 theorem art2_313_lid2_versInOrde : let d := Datum.nr ⟨2026, 9, 1⟩; let c : Titel7Cijfers := { partij := 1, boekjaren := [], stand := ⟨some (Datum.nr ⟨2025, 12, 31⟩), d, false⟩, jaarrekeningMoetTerInzage := true }
     let t (per op : Dag) : Titel7Cijfers := { c with tussenstand := some (titel7Voorbeeldstand per op) }
-    c.versInOrde d = false ∧ (t (Datum.nr ⟨2026, 6, 1⟩) d).versInOrde d = true ∧ (t (Datum.nr ⟨2026, 5, 31⟩) d).versInOrde d = false ∧ (t (Datum.nr ⟨2026, 6, 1⟩) (d - 1)).versInOrde (d - 1) = false ∧
+    c.versInOrde d = false ∧ (t (Datum.nr ⟨2026, 6, 1⟩) d).versInOrde d = true ∧ (t (Datum.nr ⟨2026, 5, 31⟩) d).versInOrde d = false ∧ (t (Datum.nr ⟨2026, 6, 1⟩) (d - 1)).versInOrde (d - 1) = true ∧
     (t (Datum.nr ⟨2026, 6, 1⟩) d).versInOrde (d + 1) = false ∧ (t (Datum.nr ⟨2026, 6, 1⟩) (d + 29)).versInOrde (d + 29) = true ∧ (t (Datum.nr ⟨2026, 6, 1⟩) (d + 30)).versInOrde (d + 30) = false ∧
     { c with stand := ⟨some (Datum.nr ⟨2026, 3, 31⟩), d, false⟩ }.versInOrde d = true := by decide +kernel
 
@@ -728,6 +728,16 @@ theorem art2_314_lid2_aanvullingZonderNieuweMaand : let d := Datum.nr ⟨2026, 9
     let toelichting : Titel7Neerlegging := { n with opKantoor := [.voorstel, .toelichting 1], aanvullingen := [⟨later, [], [.toelichting 2]⟩] }; let voorstel : Titel7Neerlegging := { n with bijRegister := [], aanvullingen := [⟨later, [.voorstel], []⟩] }
     met toelichting (later - 1) = (some d, false) ∧ met toelichting later = (some d, true) ∧ na (cijfers later) (later - 1) = (some d, false) ∧ na (cijfers later) later = (some d, true) ∧ na (cijfers d) later = (some d, false) ∧
     (met voorstel later).1 = none ∧ (na [r 1 d, { r 2 d with neerlegging := voorstel, aankondiging := some (titel7Goedeaankondiging later) }] later).1 = some later := by decide +kernel
+
+/-- **Verse cijfers mogen er al liggen voordat het voorstel er ligt.** Vergeten twee bv's op 1 september het voorstel en leggen zij het op 20 september alsnog neer, dan hoeven de cijfers van 1 september niet opnieuw. Waren die toen al te oud, dan zijn zij nog steeds
+niet goed. -/
+theorem art2_313_lid2_cijfersVoorVoorstel : let d := Datum.nr ⟨2026, 9, 1⟩; let later := Datum.nr ⟨2026, 9, 20⟩; let bvs := [(1, Rechtsvorm.beslotenVennootschap), (2, Rechtsvorm.beslotenVennootschap)]
+    let rs (per : Dag) : List Titel7Ronde := [1, 2].map fun p => let r := titel7Voorbeeldronde p d; { r with
+      cijfers := { r.cijfers with stand := ⟨some (Datum.nr ⟨2025, 12, 31⟩), later, false⟩, tussenstand := some (titel7Voorbeeldstand per d) }
+      neerlegging := { r.neerlegging with bijRegister := [.tussentijds 1, .tussentijds 2], opKantoor := [.toelichting 1, .toelichting 2, .tussentijds 1, .tussentijds 2], aanvullingen := [⟨later, [.voorstel], [.voorstel]⟩] }
+      aankondiging := some (titel7Goedeaankondiging later) }
+    let na (per op : Dag) := (titel7Aangekondigd bvs [rs per], titel7StukkenLiggen bvs (rs per) [1, 2] op)
+    na (Datum.nr ⟨2026, 6, 1⟩) later = (some later, true) ∧ na (Datum.nr ⟨2026, 6, 1⟩) (later - 1) = (some later, false) ∧ na (Datum.nr ⟨2026, 5, 31⟩) later = (some later, false) := by decide +kernel
 
 /-! ## Het advies van de werknemers (art. 2:314 lid 4) -/
 

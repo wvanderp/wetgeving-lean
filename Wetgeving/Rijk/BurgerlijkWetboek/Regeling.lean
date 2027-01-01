@@ -61,8 +61,14 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Cooperatie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.CooperatieToezicht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.EigenAandelen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Enquete
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Fusie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.FusieVennootschap
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.FusieVennootschapBesluit
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Fusiebesluit
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Geschillenregeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Groep
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Herstructurering
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.HerstructureringBesluit
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Jaarrekening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Kapitaalvennootschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvBestuur
@@ -311,6 +317,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.EIDAS
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.ErfrechtEnGemeenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Erftoegang
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.FoutVanVertegenwoordiger
+import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.FusieEnOvergang
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HandelaarCultuurgoed
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Handelsregister
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HoofdelijkeBestuurders

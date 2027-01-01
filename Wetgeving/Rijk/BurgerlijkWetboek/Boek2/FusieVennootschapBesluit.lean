@@ -744,14 +744,15 @@ def FusieVennootschapstraject.voorstelInOrde (t : FusieVennootschapstraject) (op
     (!f.afdeling3 t.toekenning t.concern .voorstel326 || (f.uittreedbaar t.toekenning t.concern).all fun b => ((titel7GroepVan t.aandelen.groepen b).bind (·.waarde)).any fun w =>
       (f.fuserend t.toekenning).all fun p => p.vorm == .stichting || t.basis.rondes.any fun ps => (titel7RondeVan ps p.nummer).any fun r => w.berichtLigt b.deskundigenbericht r.neerlegging op)
 
-/-- Art. 2:328 lid 5: de stukken van de accountants liggen op dag `op` bij elke fuserende rechtspersoon: in een van de rondes alles, en na een wijziging van het voorstel in de laatste ronde opnieuw de verklaringen. -/
+/-- Art. 2:328 lid 5: de stukken van de accountants liggen op dag `op` bij elke fuserende rechtspersoon. Per stuk: elk stuk in een van de rondes, en na een wijziging van het voorstel de verklaringen in de laatste ronde opnieuw.
+Een verslag hoeft niet opnieuw, want daarvoor geldt art. 2:314 lid 5 niet. -/
 @[artikel "2:328" 5, artikel "2:314" 5]
 def FusieVennootschapstraject.accountantsstukkenLiggen (t : FusieVennootschapstraject) (op : Dag) : Bool :=
   let f := t.basis.fusie; let rondes := t.basis.rondes
   let nodig := titel7Accountantsstukken ((f.vennootschappen t.toekenning).map fun n => (n, t.toelichtingNodig n)) (f.zonderRuilonderzoek t.toekenning t.zonderAccountant) (f.dekkingsverklaringNodig t.toekenning)
   (f.fuserend t.toekenning).all fun p =>
-    let ligt (gewijzigd : Bool) (ps : List Titel7Ronde) := (titel7RondeVan ps p.nummer).any fun r => (nodig gewijzigd).all (·.ligt r p.vorm op)
-    rondes.any (ligt false) && rondes.getLast?.any (ligt true)
+    let ligt (s : Titel7Accountantsstuk) (ps : List Titel7Ronde) := (titel7RondeVan ps p.nummer).any (s.ligt · p.vorm op)
+    (nodig false).all (rondes.any <| ligt ·) && (nodig true).all (rondes.getLast?.any <| ligt ·)
 
 /-- Art. 2:328: de accountants deden wat nodig is, mochten worden aangewezen, en hun stukken liggen er. Niet in de gevallen van art. 2:333. -/
 @[artikel "2:328" 1, artikel "2:328" 2, artikel "2:328" 3, artikel "2:328" 5, artikel "2:333" 1]
@@ -855,11 +856,13 @@ theorem art2_312_lid2_i_groepen : let twee := Datum.nr ⟨2026, 10, 2⟩; let v 
     met (statuten (w false)) [] = false ∧ met (statuten (w false)) [.goedkeurders] = true ∧ met (statuten (.bestuur (fusieBestuursbesluit twee))) [] = true := by decide +kernel
 
 /-- **Ligt een toelichting niet bij de stukken, dan telt zij niet.** En wijzigt het voorstel, dan moeten de verklaringen van de accountants opnieuw worden neergelegd, maar hun verslagen niet: art. 2:328 lid 5 noemt daarvoor alleen
-art. 2:314 lid 2 en 3. -/
+art. 2:314 lid 2 en 3. Lagen in de eerste ronde alleen de verslagen en in de tweede alleen de verklaringen, dan is alles er. Andersom niet: dan horen de verklaringen nog bij het oude voorstel. -/
 theorem art2_328_lid5_gewijzigdVoorstel : let een := Datum.nr ⟨2026, 9, 1⟩; let twintig := Datum.nr ⟨2026, 9, 20⟩; let laat := Datum.nr ⟨2026, 10, 21⟩; let v := fusieVennootschapsvoorbeeld; let r := titel7Voorbeeldronde; let e (n : Nat) := fusieAccountantsronde [1, 2] (r n een)
     let na (eerste : List Titel7Ronde) (tweede : List Titel7Accountantsstuk) : FusieVennootschapstraject := { v with basis := { v.basis with rondes := [eerste, [1, 2].map fun n => let s := tweede.map .accountant; (r n twintig).metStukken s s], besluit := fun n => { v.basis.besluit n with op := laat } } }
     let t := na [e 1, e 2]; (t [.verklaring 1, .verklaring 2]).akteMag laat = true ∧ (t []).akteMag laat = false ∧ (t [.verklaring 1]).akteMag laat = false ∧
     (na [r 1 een, r 2 een] [.verklaring 1, .verklaring 2]).akteMag laat = false ∧
+    (let los (s : List Titel7Accountantsstuk) := na ([1, 2].map fun n => let s := s.map .accountant; (r n een).metStukken s s); let verklaringen : List Titel7Accountantsstuk := [.verklaring 1, .verklaring 2]; let verslagen : List Titel7Accountantsstuk := [.verslag 1, .verslag 2]
+      (los verslagen verklaringen).akteMag laat = true ∧ (los [.verslag 1] verklaringen).akteMag laat = false ∧ (los verklaringen verslagen).akteMag laat = false) ∧
     { v with basis := { v.basis with rondes := [[e 1, { e 2 with neerlegging := { (e 2).neerlegging with opKantoor := (e 2).neerlegging.opKantoor.filter (· != Titel7Stuk.toelichting 2) } }]] } }.akteMag (Datum.nr ⟨2026, 10, 2⟩) = false := by decide +kernel
 
 /-- **Ieder bestuur en iedere vergadering besluit over hetzelfde voorstel.** Besluit de verkrijger bij bestuursbesluit over plan B terwijl plan A is neergelegd, dan kan de akte niet; dat geldt ook voor de moeder die de aandelen geeft. -/
@@ -952,5 +955,141 @@ theorem art2_333_heleWeg : let twee := Datum.nr ⟨2026, 10, 2⟩; let laag : St
     (let zuster (x : FusieVennootschapstraject) : FusieVennootschapstraject := { x with basis.toekenning := fusieMoeder bv, moeder := fusieGroepstraject.moeder }; let x := t .vereniging bv laag false
       let lid : FusieVennootschapstraject := { x with basis := { x.basis with fusie := { x.basis.fusie with partijen := [fusiePartij 1 .vereniging [5], fusiePartij 2 bv [1]] } } }
       lid.akteMag twee = true ∧ (zuster lid).akteMag twee = false ∧ lid.basis.fusie.groepVerschaftAlles (fusieMoeder bv) ⟨[], []⟩ (fun _ => some 1) 5 = true) := by decide +kernel
+
+/-! ## Vernietiging na een besluit van het bestuur (art. 2:323 lid 1 met 2:331) -/
+
+/-- Art. 2:323 lid 1 onder c met 2:331: wie moest besluiten: het bestuur als dat deze weg koos en zelf kon besluiten, en anders `gewoon`, het orgaan van art. 2:317 lid 1. -/
+@[artikel "2:323" 1, artikel "2:331" 1, artikel "2:331" 3]
+def Titel7Besluitweg.beslisser (weg : Titel7Besluitweg) (gewoon : Ontbindingsorgaan) (rol : Titel7Bestuursrol) (s : Titel7Besluitstand) : Ontbindingsorgaan := match weg with
+  | .vergadering _ => gewoon
+  | .bestuur d => if d.kan rol s then .bestuur else gewoon
+
+/-- Het besluit dat langs deze weg is genomen, zonder gebreken: door wie en wanneer. `b`: het besluit van de vergadering. -/
+@[artikel "2:323" 1, artikel "2:331" 1]
+def Titel7Besluitweg.beoordeeld (weg : Titel7Besluitweg) (van : Nat) (b : Titel7Besluit) : Titel7BeoordeeldBesluit := match weg with
+  | .vergadering _ => ⟨van, b.door, {}, false, b.op⟩
+  | .bestuur d => ⟨van, .bestuur, {}, false, d.op⟩
+
+/-- Art. 2:330 en 2:331 gelden voor het besluit van deze partij: zij is een nv of bv en art. 2:333 lid 3 zet die artikelen niet opzij. -/
+@[artikel "2:331" 1, artikel "2:333" 3]
+def FusieVennootschapstraject.metWeg (t : FusieVennootschapstraject) (p : Fusiepartij) : Bool := t.basis.fusie.afdeling3 t.toekenning t.concern .besluit330 && p.vennootschap
+
+/-- Art. 2:323 lid 1: alle fuserende rechtspersonen van dit traject, met wie er moest besluiten. Ook een groepsmaatschappij die de aandelen toekent, is er een (art. 2:333a lid 3). -/
+@[artikel "2:323" 1, artikel "2:331" 1, artikel "2:333a" 3]
+def FusieVennootschapstraject.gefuseerden (t : FusieVennootschapstraject) : List Titel7Gefuseerde :=
+  let f := t.basis.fusie
+  f.partijen.map (fun p => let x := t.basis.gefuseerde p; if t.metWeg p then { x with beslisser := (t.weg p.nummer).beslisser x.beslisser (f.bestuursrol p) (t.stand p.nummer) } else x) ++
+    (f.groep t.toekenning).toList.map fun g => { nummer := g.nummer, vorm := g.vorm, toestand := g.toestand, beslisser := t.moeder.elim .algemeneVergadering fun m => m.weg.beslisser .algemeneVergadering .verkrijgend (t.stand g.nummer) }
+
+/-- Art. 2:323 lid 1 onder c: de besluiten die in dit traject zijn genomen. Een gebrek dat niet uit het traject volgt, zoals strijd met een reglement, stelt de rechter vast en staat hier niet in. -/
+@[artikel "2:323" 1, artikel "2:331" 1, artikel "2:333a" 2]
+def FusieVennootschapstraject.besluiten (t : FusieVennootschapstraject) : List Titel7BeoordeeldBesluit :=
+  let f := t.basis.fusie
+  f.partijen.map (fun p => let b := t.basis.besluit p.nummer; if t.metWeg p then (t.weg p.nummer).beoordeeld p.nummer b else ⟨p.nummer, b.door, {}, false, b.op⟩) ++
+    (f.groep t.toekenning).toList.flatMap fun g => t.moeder.toList.map fun m => m.weg.beoordeeld g.nummer m.besluit
+
+/-- Besloot deze vennootschap goed (`titel7VennootschapBesloot`), dan deed het orgaan dat volgens `Titel7Besluitweg.beslisser` moest besluiten dat, op tijd voor de akte. -/
+theorem art2_331_besluitDoorBeslisser (vorm : Rechtsvorm) (hv : titel7NvOfBv vorm = true) (b : Titel7Besluit) (weg : Titel7Besluitweg) (rol : Titel7Bestuursrol) (s : Titel7Besluitstand) (icbe : Bool) (op : Dag) (van : Nat) (m : Option Ontbindingsorgaan)
+    (h : titel7VennootschapBesloot vorm b weg rol s icbe op = true) : (weg.beoordeeld van b).door = weg.beslisser (titel7Beslisser vorm m) rol s ∧ (weg.beoordeeld van b).op ≤ op := by
+  have hs : vorm ≠ .stichting := by rintro rfl; exact absurd hv (by decide)
+  cases weg with
+  | vergadering w =>
+    simp only [titel7VennootschapBesloot, titel7VergaderingBesloot, Titel7Besluit.inOrde, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+    obtain ⟨⟨⟨⟨⟨hvorm, _⟩, hop⟩, _⟩, ⟨⟨⟨⟨⟨hd, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩ := h
+    exact ⟨by simp [Titel7Besluitweg.beoordeeld, Titel7Besluitweg.beslisser, hd, hvorm, titel7Beslisser, hs], hop⟩
+  | bestuur d =>
+    simp only [titel7VennootschapBesloot, titel7BestuurBesloot, Bool.and_eq_true, decide_eq_true_eq] at h
+    exact ⟨by simp [Titel7Besluitweg.beoordeeld, Titel7Besluitweg.beslisser, h.2.1.1.1], h.1⟩
+
+/-- **Mocht de akte volgens alle eisen van afdeling 2 en 3 worden verleden, dan is er geen grond van art. 2:323 lid 1 die uit die weg volgt**, ook niet als het bestuur zelf besloot of een moeder de aandelen gaf. Over blijven alleen een gebrek in de akte zelf en in de
+verklaring van de notaris. Een gebrek in een besluit dat niet uit het traject blijkt, staat niet in `FusieVennootschapstraject.besluiten`. -/
+theorem art2_323_lid1_naGeldigeWegAfdeling3 (t : FusieVennootschapstraject) (v : Titel7Totstandkoming) (h : t.akteMag v.akteOp = true) (ha : v.aangekondigd = t.metGroep.aangekondigd) (hm : v.verzetmaanden = 1)
+    (hv : v.verzetten = t.basis.verzetten) (ht : v.partijen = t.gefuseerden) (hb : v.besluiten = t.besluiten) (g : Titel7Vernietigingsgrond) (hg : g ∈ v.gronden) : g = .geenAuthentiekeAkte ∨ g = .geenNotarisverklaring := by
+  simp only [FusieVennootschapstraject.akteMag, Bool.and_eq_true, List.all_eq_true] at h
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨htoe, hgroep⟩, _⟩, _⟩, _⟩, _⟩, _⟩, hbes⟩, _⟩, hakte⟩ := h
+  simp only [Fusie.toegestaan, Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true'] at htoe
+  have hp := htoe.1.2
+  -- De groepsmaatschappij: toestand, rechtsvorm en besluit.
+  have hmoeder : ∀ q, t.basis.fusie.groep t.toekenning = some q → ∃ m, t.moeder = some m ∧ q.vennootschap = true ∧ q.toestand.uitgekeerdNaOntbinding = false ∧ q.toestand.insolvent = false ∧
+      titel7VennootschapBesloot q.vorm m.besluit m.weg .verkrijgend (t.stand q.nummer) m.icbe v.akteOp = true := by
+    intro q hq
+    have hq' : t.toekenning.groep = some q := by
+      simp only [Fusie.groep] at hq; split at hq
+      · exact hq
+      · cases hq
+    simp only [FusieVennootschapstraject.groepInOrde, hq', Option.any_eq_true, Bool.and_eq_true, Fusie.viaGroepMag, hq, Option.some.injEq, Bool.not_eq_true'] at hgroep
+    obtain ⟨m, hmm, ⟨q', rfl, ⟨⟨⟨h1, _⟩, h2⟩, h3⟩, _⟩, h4⟩ := hgroep
+    exact ⟨m, hmm, h1, h2, h3, h4⟩
+  have hgaaf : ∀ b ∈ t.besluiten, b.gebrekkig = false := by
+    intro b hbm
+    simp only [FusieVennootschapstraject.besluiten, List.mem_append, List.mem_map, List.mem_flatMap] at hbm
+    rcases hbm with ⟨p, _, rfl⟩ | ⟨q, _, m, _, rfl⟩
+    · split
+      · cases t.weg p.nummer <;> rfl
+      · rfl
+    · cases m.weg <;> rfl
+  -- Per gefuseerde rechtspersoon doet geen van de gronden zich voor.
+  have hx : ∀ x ∈ v.partijen, x.toestand.uitgekeerdNaOntbinding = false ∧ x.toestand.insolvent = false ∧ x.besluitgebrek v.besluiten v.akteOp = false ∧
+      (titel7RechtbankNodig x.vorm x.alleBepalingenWijzigbaar && !x.rechtbankGoedgekeurdOp.any (· ≤ v.akteOp)) = false := by
+    rw [ht, hb]; intro x hx
+    simp only [FusieVennootschapstraject.gefuseerden, List.mem_append, List.mem_map, Option.mem_toList] at hx
+    rcases hx with ⟨p, hpm, rfl⟩ | ⟨q, hq, rfl⟩
+    · have hbp := hbes p hpm
+      have hmem : (if t.metWeg p then (t.weg p.nummer).beoordeeld p.nummer (t.basis.besluit p.nummer) else ⟨p.nummer, (t.basis.besluit p.nummer).door, {}, false, (t.basis.besluit p.nummer).op⟩) ∈ t.besluiten :=
+        List.mem_append_left _ (List.mem_map.2 ⟨p, hpm, rfl⟩)
+      cases hw : t.metWeg p with
+      | true =>
+        have hw' := hw
+        simp only [FusieVennootschapstraject.metWeg, Bool.and_eq_true] at hw'
+        simp only [FusieVennootschapstraject.besloten, hw'.1, hw'.2, ite_true] at hbp
+        obtain ⟨hd, ho⟩ := art2_331_besluitDoorBeslisser _ hw'.2 _ _ _ _ _ _ p.nummer (t.basis.besluit p.nummer).magStatutenWijzigen hbp
+        have hs : titel7RechtbankNodig p.vorm (t.basis.stichting p.nummer).alleBepalingenWijzigbaar = false := by
+          have := hw'.2; revert this; simp only [Fusiepartij.vennootschap, titel7RechtbankNodig]; cases p.vorm <;> simp +decide
+        simp only [hw, ite_true] at hmem
+        refine ⟨(hp p hpm).1.2, (hp p hpm).2, art2_323_lid1_goedBesluit _ _ _ hgaaf _ hmem ?_ hd ho, ?_⟩
+        · cases t.weg p.nummer <;> rfl
+        · simp [Fusietraject.gefuseerde, hs]
+      | false =>
+        have hbp : t.metGroep.besloten p v.akteOp = true := by
+          simp only [FusieVennootschapstraject.metWeg] at hw
+          simp only [FusieVennootschapstraject.besloten] at hbp
+          split at hbp
+          · next h3 => simp only [h3, Bool.true_and] at hw; simp only [hw, Bool.false_eq_true, ite_false, Bool.and_eq_true] at hbp; exact hbp.1
+          · exact hbp
+        simp only [Fusietraject.besloten, FusieVennootschapstraject.metGroep, Titel7Besluit.inOrde, Bool.and_eq_true, beq_iff_eq] at hbp
+        obtain ⟨⟨⟨⟨hvorm, ho⟩, _⟩, ⟨⟨⟨hd, _⟩, _⟩, _⟩, _⟩, hr⟩ := hbp
+        simp only [hw, Bool.false_eq_true, ite_false] at hmem
+        refine ⟨(hp p hpm).1.2, (hp p hpm).2, art2_323_lid1_goedBesluit _ _ _ hgaaf _ hmem rfl (by simp [Fusietraject.gefuseerde, hd, hvorm]) (of_decide_eq_true ho), ?_⟩
+        revert hr
+        cases hn : titel7RechtbankNodig p.vorm (t.basis.stichting p.nummer).alleBepalingenWijzigbaar <;> simp [Fusietraject.gefuseerde, hn]
+    · obtain ⟨m, hmm, h1, h2, h3, h4⟩ := hmoeder q hq
+      obtain ⟨hd, ho⟩ := art2_331_besluitDoorBeslisser _ h1 _ _ _ _ _ _ q.nummer none h4
+      have hs : q.vorm ≠ .stichting := by intro e; rw [Fusiepartij.vennootschap, e] at h1; exact absurd h1 (by decide)
+      have hmem : m.weg.beoordeeld q.nummer m.besluit ∈ t.besluiten := by
+        apply List.mem_append_right; simp only [List.mem_flatMap, List.mem_map, Option.mem_toList]; exact ⟨q, hq, m, hmm, rfl⟩
+      refine ⟨h2, h3, art2_323_lid1_goedBesluit _ _ _ hgaaf _ hmem ?_ ?_ ho, by simp [titel7RechtbankNodig, hs]⟩
+      · cases m.weg <;> rfl
+      · simpa [hmm, titel7Beslisser, hs] using hd
+  have h1 : v.partijen.any (·.toestand.uitgekeerdNaOntbinding) = false := by rw [List.any_eq_false]; intro x h; simp [(hx x h).1]
+  have h2 : v.partijen.any (·.toestand.insolvent) = false := by rw [List.any_eq_false]; intro x h; simp [(hx x h).2.1]
+  have h3 : v.partijen.any (·.besluitgebrek v.besluiten v.akteOp) = false := by rw [List.any_eq_false]; intro x h; simp [(hx x h).2.2.1]
+  have h4 : (v.partijen.any fun p => titel7RechtbankNodig p.vorm p.alleBepalingenWijzigbaar && !p.rechtbankGoedgekeurdOp.any (· ≤ v.akteOp)) = false := by
+    rw [List.any_eq_false]; intro x h; rw [(hx x h).2.2.2]; decide
+  have h5 : (titel7VerzetVoorbij v.aangekondigd v.verzetten v.verzetmaanden).any (· ≤ v.akteOp) = true := by
+    simp only [titel7AkteMag, Option.any_eq_true, Bool.and_eq_true] at hakte
+    obtain ⟨a, hta, ⟨_, hz⟩, _⟩ := hakte
+    rw [ha, hta, hv, hm]; simpa [Option.any_eq_true] using hz
+  simp only [Titel7Totstandkoming.gronden, h1, h2, h3, h4, h5, List.filterMap_cons, List.filterMap_nil] at hg
+  revert hg
+  cases v.akte.ondertekend && v.doorNotarisOndertekend && v.akte.akte != some .authentiek <;> cases v.verklaring.volledig <;> simp <;> intro hg <;> simp_all
+
+/-- **Besluit het bestuur van de verkrijger volgens de regels zelf, dan is de fusie niet te vernietigen omdat de algemene vergadering niet besloot.** Vroeg vijf procent van het kapitaal op tijd om een vergadering, dan kon het bestuur dat niet, en is er wel een grond. Dat is ook
+zo als het bestuur van de andere bv besluit terwijl die geen volle dochter is. Een te laat besluit van een bestuur dat zelf mocht besluiten, valt buiten onderdeel c: dat noemt het bestuur alleen bij een stichting (`Titel7Gefuseerde.orgaanTelt`). Bij een
+moeder die de aandelen geeft, telt haar besluit ook mee. -/
+theorem art2_323_lid1_bestuursbesluit : let twee := Datum.nr ⟨2026, 10, 2⟩; let v := fusieVennootschapsvoorbeeld; let b := fusieBestuursbesluit twee; let verzoek : Titel7Bestuursbesluit := { b with verzoeken := [⟨8, twee - 1, true⟩] }; let av := Titel7Besluitweg.vergadering fusieVergaderweg
+    let na (t : FusieVennootschapstraject) := ({ titel7Gaaf with partijen := t.gefuseerden, besluiten := t.besluiten } : Titel7Totstandkoming).gronden
+    let t (een ander : Titel7Besluitweg) : FusieVennootschapstraject := { v with weg := fun n => if n == 1 then een else ander }; let moeder (weg : Titel7Besluitweg) : FusieVennootschapstraject := { fusieGroepstraject with moeder := fusieGroepstraject.moeder.map ({ · with weg }) }
+    na (t av av) = [] ∧ na (t (.bestuur b) av) = [] ∧ na (t (.bestuur verzoek) av) = [.besluitgebrek] ∧ na (t av (.bestuur b)) = [.besluitgebrek] ∧ na (t (.bestuur { b with op := twee + 1 }) av) = [] ∧
+    na (moeder av) = [] ∧ na (moeder (.bestuur b)) = [] ∧ na (moeder (.bestuur { b with voornemenVermeld := false })) = [.besluitgebrek] ∧ na { fusieGroepstraject with moeder := none } = [.besluitgebrek] := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

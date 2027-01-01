@@ -348,10 +348,14 @@ theorem art2_323_lid7_leverancier (d : Dag) : let f := fusieVoorbeeld
     art2_323_lid7_hoofdelijk f 1 (d + 1) (.ingeschreven (d + 100)) d = [] ∧ art2_323_lid7_hoofdelijk f 1 d .nietVernietigd (d + 50) = [] ∧ art2_323_lid7_hoofdelijk f 1 d .nogNietIngeschreven (d + 50) = [1, 2] := by
   simp [art2_323_lid7_hoofdelijk, titel7Tussentijds, fusieVoorbeeld, fusiePartij, Fusieverkrijger.nummer]
 
-/-- De partijen van dit traject, voor de vraag of de fusie te vernietigen is (art. 2:323 lid 1). -/
+/-- Een partij van dit traject, voor de vraag of de fusie te vernietigen is (art. 2:323 lid 1). -/
 @[artikel "2:323" 1]
-def Fusietraject.gefuseerden (t : Fusietraject) : List Titel7Gefuseerde := t.fusie.partijen.map fun p =>
+def Fusietraject.gefuseerde (t : Fusietraject) (p : Fusiepartij) : Titel7Gefuseerde :=
   { nummer := p.nummer, vorm := p.vorm, toestand := p.toestand, beslisser := titel7Beslisser p.vorm (t.besluit p.nummer).magStatutenWijzigen, alleBepalingenWijzigbaar := (t.stichting p.nummer).alleBepalingenWijzigbaar, rechtbankGoedgekeurdOp := titel7GoedgekeurdOp (t.stichting p.nummer).verzoek }
+
+/-- Alle partijen van dit traject (art. 2:323 lid 1). Doet er een nv of bv mee, dan kan ook het bestuur hebben besloten: reken dan met `FusieVennootschapstraject.gefuseerden`. -/
+@[artikel "2:323" 1]
+def Fusietraject.gefuseerden (t : Fusietraject) : List Titel7Gefuseerde := t.fusie.partijen.map t.gefuseerde
 
 /-- **Wie zich aan art. 2:310, 2:316 en 2:317 houdt, hoeft voor die punten geen vernietiging te vrezen.** Mocht de akte op die dag worden verleden, dan doen de gronden "uitgekeerd na
 ontbinding", "insolventie" en "akte tijdens verzet" van art. 2:323 lid 1 onder b en "geen goedkeuring van de rechtbank" van onderdeel d zich niet voor. -/
@@ -362,16 +366,16 @@ theorem art2_323_lid1_naGeldigeWeg (t : Fusietraject) (v : Titel7Totstandkoming)
   obtain ⟨⟨⟨⟨⟨⟨⟨_, hp⟩, _⟩, _⟩, _⟩, _⟩, hb⟩, a, hta, ⟨_, hz⟩, _⟩ := h
   have hz : (titel7VerzetVoorbij v.aangekondigd t.verzetten 1).any (· ≤ v.akteOp) = true := by rw [ha, hta]; simpa [Option.any_eq_true] using hz
   have h1 : v.partijen.any (·.toestand.uitgekeerdNaOntbinding) = false := by
-    rw [ht, List.any_eq_false]; intro x hx; obtain ⟨p, hp', rfl⟩ := List.mem_map.1 hx; simp [(hp p hp').1.2]
+    rw [ht, List.any_eq_false]; intro x hx; obtain ⟨p, hp', rfl⟩ := List.mem_map.1 hx; simp [Fusietraject.gefuseerde, (hp p hp').1.2]
   have h2 : v.partijen.any (·.toestand.insolvent) = false := by
-    rw [ht, List.any_eq_false]; intro x hx; obtain ⟨p, hp', rfl⟩ := List.mem_map.1 hx; simp [(hp p hp').2]
+    rw [ht, List.any_eq_false]; intro x hx; obtain ⟨p, hp', rfl⟩ := List.mem_map.1 hx; simp [Fusietraject.gefuseerde, (hp p hp').2]
   have h3 : (v.partijen.any fun p => titel7RechtbankNodig p.vorm p.alleBepalingenWijzigbaar && !p.rechtbankGoedgekeurdOp.any (· ≤ v.akteOp)) = false := by
     rw [ht, List.any_eq_false]; intro x hx; obtain ⟨p, hp', rfl⟩ := List.mem_map.1 hx
     have := hb p hp'
     simp only [Fusietraject.besloten, Bool.and_eq_true] at this
     have := this.2
     revert this
-    cases titel7RechtbankNodig p.vorm (t.stichting p.nummer).alleBepalingenWijzigbaar <;> simp
+    cases h : titel7RechtbankNodig p.vorm (t.stichting p.nummer).alleBepalingenWijzigbaar <;> simp [Fusietraject.gefuseerde, h]
   simp [Titel7Totstandkoming.gronden, h1, h2, h3, hv, hm, hz]
 
 /-- **Een te late akte is verboden maar geen reden om de fusie te vernietigen.** De akte van 2 maart 2027 mag niet meer, en toch staat er geen grond in de lijst van

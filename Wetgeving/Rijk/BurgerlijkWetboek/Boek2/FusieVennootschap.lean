@@ -907,9 +907,9 @@ theorem art2_328_lid1_moeder : let f := fusieGroepsvoorbeeld; let g := fusieMoed
     f.accountantInOrde (g bv) l fusieAandelenKaal [c 1, c 2] [] [] [] = false ∧ f.accountantInOrde (g bv) l fusieAandelenKaal [c 1, c 2, c 5] [] [] [] = true ∧
     f.accountantInOrde (g bv) l fusieAandelenKaal [] [] [] [5, 9] = false ∧ f.accountantInOrde (g bv) l fusieAandelenKaal [] [] [] [5, 9, 4] = true ∧ f.accountantInOrde .verkrijger l fusieAandelenKaal [] [] [] [5, 9] = true := by decide
 
-/-- **Houdt de verkrijger zelf stemloze aandelen in de bv die verdwijnt, dan tellen die niet mee voor wat uitstappen hoogstens kost**: zij vervallen zonder vergoeding (art. 2:325 lid 4). Ook niet als een stroman ze voor haar houdt, of als zij van de
-moeder zijn die de aandelen geeft. Alleen de vier aandelen van 9 tellen: 200 euro. Heeft verder niemand zulke aandelen, dan hoeft er niets te zijn vastgesteld, en zegt het voorstel er niets over. Met 1.000 euro aan nieuwe aandelen verklaart de
-accountant over 1.200 euro. -/
+/-- **Houdt de verkrijger zelf stemloze aandelen in de bv die verdwijnt, dan tellen die niet mee voor de schadeloosstelling in het voorstel** (art. 2:326 onder e en f): zij vervallen zonder vergoeding (art. 2:325 lid 4). Ook niet als een stroman ze voor haar houdt, of als zij van de
+moeder zijn die de aandelen geeft. Alleen de vier aandelen van 9 tellen: 200 euro. Heeft verder niemand zulke aandelen, dan hoeft er geen schadeloosstelling te zijn vastgesteld, en noemt het voorstel er geen. Over de gevolgen voor
+stemloze aandelen (onder d) zegt deze stelling niets. Met 1.000 euro aan nieuwe aandelen verklaart de accountant over 1.200 euro. -/
 theorem art2_326_eigenStemloos (b : Bool) : let s := Titel7Aandeelsoort.stemrechtloos; let nv := Rechtsvorm.naamlozeVennootschap; let f : Fusie := { partijen := [fusiePartij 1 nv [8], fusiePartij 2 .beslotenVennootschap [1, 9, 6, 5]], verkrijger := .partij 1 }
     let eigen := fusieAandelen 1 s 10; let stroman := { fusieAandelen 6 s 5 with houding := .voorRekeningVan 1 b }; let negen := fusieAandelen 9 s 4; let vijf := fusieAandelen 5 s 3; let g := [fusieAandelengroep s 50]; let moeder := fusieMoeder nv
     let hoogstens (t : Fusietoekenning) (bs : List Belang) := titel7SchadeloosstellingHoogstens (f.uittreedgroepen t ⟨[], bs⟩ g); let bepaald (bs : List Belang) := f.schadeloosstellingBepaald .verkrijger ⟨[], bs⟩ fusieAandelenKaal

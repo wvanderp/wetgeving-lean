@@ -48,7 +48,7 @@ structure Fusiepartij where
   organisatie : Organisatie
   vanAppartementseigenaars : Bool
   toestand : Titel7Toestand
-  /-- De leden of aandeelhouders, ieder één keer. Leeg: zij zijn niet bekend, of het is een stichting. -/
+  /-- De leden of aandeelhouders, ieder één keer. Leeg: zij zijn niet bekend, zoals bij een beurs-nv, of het is een stichting. -/
   houders : List Nat
   /-- Wie "anders dan als lid of aandeelhouder" een bijzonder recht tegenover deze partij heeft (art. 2:312 lid 2 onder c, 2:313 lid 3 en 2:320 lid 1). Het voorstel en de toelichting halen het allebei hier. -/
   bijzonderGerechtigden : List Nat
@@ -290,7 +290,7 @@ inductive Fusieopvolging where
   | lidOfAandeelhouderVan (rechtspersoon : Nat)
   /-- Hij had een belang, en daar komt geen lidmaatschap of aandeel voor in de plaats. -/
   | niets
-  /-- Hij is geen lid of aandeelhouder van deze partij (`Fusiepartij.houders`), en krijgt dus ook niets. -/
+  /-- Hij is geen lid of aandeelhouder van deze partij (`Fusiepartij.zekerGeenHouder`), en krijgt dus ook niets. -/
   | geenBelang
   deriving DecidableEq, Repr
 
@@ -311,12 +311,17 @@ def Fusie.vervaltDoor325 (f : Fusie) (b : Fusiebelang) : Bool :=
 def Fusie.belangVervaltDoor325 (f : Fusie) (t : Fusietoekenning) (b : Belang) : Bool :=
   f.vervaltDoor325 { inRechtspersoon := b.van, houder := b.houder, houding := b.houding, uitkomst := { groepsmaatschappij333a := (f.groep t).map (·.nummer) } }
 
+/-- Deze persoon is zeker geen lid of aandeelhouder van deze partij: haar houders zijn bekend en hij staat er niet bij, of zij is een stichting en heeft er geen. Zijn de houders niet bekend, dan kan hij het wel zijn. -/
+@[artikel "2:311" 2]
+def Fusiepartij.zekerGeenHouder (p : Fusiepartij) (houder : Nat) : Bool := p.vorm == .stichting || (!p.houders.isEmpty && !p.houders.contains houder)
+
 /-- Art. 2:311 lid 2: leden of aandeelhouders van de verdwijnende rechtspersonen "worden door de fusie lid of aandeelhouder van de verkrijgende", behalve in de gevallen
-van art. 2:310 lid 4 en van afdeling 3 en 3A, "of wanneer krachtens de ruilverhouding … zelfs geen recht bestaat op een enkel aandeel". Wie lid of aandeelhouder is, zeggen alleen de `houders` van die partij. -/
+van art. 2:310 lid 4 en van afdeling 3 en 3A, "of wanneer krachtens de ruilverhouding … zelfs geen recht bestaat op een enkel aandeel". Wie lid of aandeelhouder is, zeggen de `houders` van die partij; zijn die niet bekend, dan
+geldt dit belang zoals het is opgegeven. -/
 @[artikel "2:311" 2]
 def Fusie.opvolging (f : Fusie) (b : Fusiebelang) : Fusieopvolging :=
   let u := b.uitkomst
-  if f.partijen.any (fun p => p.nummer == b.inRechtspersoon && !p.houders.contains b.houder) then .geenBelang
+  if f.partijen.any (fun p => p.nummer == b.inRechtspersoon && p.zekerGeenHouder b.houder) then .geenBelang
   else if !f.verdwijnend.any (·.nummer == b.inRechtspersoon) then .behoudt
   else if f.verdwijnend.any (fun p => p.nummer == b.inRechtspersoon && (f.viaLid4 p || f.eigenDochter p)) || f.vervaltDoor325 b || u.vervaltDoor330a || u.inEenHand333 || u.vervaltDoor333h ||
       b.aandelen.any (fun (aantal, nieuw, oud) => decide (aantal * nieuw < oud)) then .niets
@@ -608,6 +613,14 @@ theorem art2_319_bank : let f := fusieVoorbeeld; let na (b : Fusiebelang) (geld 
     na { inRechtspersoon := 2, houder := 9, aandelen := some (3, 1, 1) } 0 = some (.gaatOverOp [.lidmaatschapOfAandelen 1]) ∧ na { inRechtspersoon := 2, houder := 9, aandelen := some (3, 1, 1) } 50 = some (.gaatOverOp [.lidmaatschapOfAandelen 1, .geld 50]) ∧
     na { inRechtspersoon := 2, houder := 9, aandelen := some (1, 1, 3) } 0 = some .gelijkwaardigeVervanging ∧ na { inRechtspersoon := 2, houder := 9, aandelen := some (1, 1, 3) } 20 = some (.gaatOverOp [.geld 20]) ∧
     na { inRechtspersoon := 1, houder := 8 } 0 = none ∧ na { inRechtspersoon := 2, houder := 7 } 0 = none := by decide
+
+/-- **Kent een beurs-nv haar aandeelhouders niet, dan krijgt een aandeelhouder toch gewoon aandelen in de nv die blijft**, en gaat het pandrecht van zijn bank daarop over. Met te weinig aandelen voor een nieuw aandeel krijgt hij niets, en moet de bank
+een gelijkwaardige vervanging krijgen. Een aandeel in de nv die blijft, houdt hij. Zijn de houders wel bekend en staat hij er niet bij, of is het een stichting, dan is er geen belang. -/
+theorem art2_311_319_houdersOnbekend : let f (v : Rechtsvorm) (houders : List Nat) : Fusie := { partijen := [fusiePartij 1 v [], fusiePartij 2 v houders], verkrijger := .partij 1 }; let nv := Rechtsvorm.naamlozeVennootschap
+    let b (n : Nat) : Fusiebelang := { inRechtspersoon := 2, houder := 9, aandelen := some (n, 1, 3) }; let bank (f : Fusie) (n : Nat) := ((f.opvolging (b n)).inDePlaats 0).map art2_319_beperktRecht
+    (f nv []).opvolging (b 3) = .lidOfAandeelhouderVan 1 ∧ (f nv []).opvolging (b 2) = .niets ∧ (f nv []).opvolging { b 3 with inRechtspersoon := 1 } = .behoudt ∧
+    (f nv [7]).opvolging (b 3) = .geenBelang ∧ (f nv [7, 9]).opvolging (b 3) = .lidOfAandeelhouderVan 1 ∧ (f .stichting []).opvolging (b 3) = .geenBelang ∧
+    bank (f nv []) 3 = some (.gaatOverOp [.lidmaatschapOfAandelen 1]) ∧ bank (f nv []) 2 = some .gelijkwaardigeVervanging ∧ bank (f nv [7]) 3 = none := by decide
 
 /-- **Wie een recht op een deel van de winst van de verdwenen bv had, krijgt een even goed recht of geld.** Over het bedrag beslissen zij samen, en anders onafhankelijke
 deskundigen die de voorzieningenrechter benoemt. Een pandrecht op dat winstrecht gaat mee. Wie alleen aandeelhouder is, heeft hier niets aan. -/

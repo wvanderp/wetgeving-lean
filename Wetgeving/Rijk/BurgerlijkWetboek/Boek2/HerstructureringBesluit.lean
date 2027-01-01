@@ -37,6 +37,8 @@ Gekozen lezingen, één plek. De andere lezing staat erbij.
   lezing: vanaf de akte, zoals in lid 3.
 - Art. 2:323 lid 1 onder c: nam een partij het vereiste besluit helemaal niet, dan is er ook een grond: een besluit dat er niet is, is niet "van kracht". Anders was juist het ergste gebrek onaantastbaar. Andere lezing: lid 1 is een gesloten
   lijst ("alleen") en vraagt een besluit waar iets aan mankeert; zonder besluit is er dan hooguit een onjuiste verklaring van de notaris (onder b).
+- Art. 2:323 lid 1 onder c: "een voor de fusie vereist besluit" is het besluit waarop de fusie rust: het laatste dat het vereiste orgaan voor of op de dag van de akte nam. Is een gebrekkig besluit voor de akte foutloos overgedaan, dan is er geen
+  grond; een besluit van na de akte kan het verzuim alleen nog herstellen (lid 3 en 4). Andere lezing: elk gebrekkig besluit is een grond, ook als er daarna een goed besluit kwam.
 - Art. 2:323 lid 1 onder b met 2:316 lid 4: hebben niet alle partijen aangekondigd, dan liep de verzettermijn nooit af. Elk verzet is dan op tijd, en een akte terwijl dat nog loopt is een grond. Is er geen verzet, dan is het ontbreken van de
   aankondiging zelf geen grond.
 - Art. 2:323 lid 2: een fusie is pas vernietigd als de uitspraak onherroepelijk is; lid 8 maakt alleen die bindend voor ieder. Andere lezing: al met de uitspraak zelf, tenzij er beroep loopt.
@@ -748,6 +750,8 @@ structure Titel7BeoordeeldBesluit where
   gebreken : Besluitgebreken
   /-- Er ontbreekt iets waardoor het besluit nog niet werkt, zoals een vereiste goedkeuring. -/
   nogNietVanKracht : Bool
+  /-- De dag van het besluit. -/
+  op : Dag
 
 /-- Art. 2:323 lid 1 onder c: "nietigheid, het niet van kracht zijn of een grond tot vernietiging" (art. 2:14 en 2:15) van dit besluit. -/
 @[artikel "2:323" 1]
@@ -770,11 +774,15 @@ structure Titel7Gefuseerde where
 @[artikel "2:323" 1]
 def Titel7Gefuseerde.orgaanTelt (p : Titel7Gefuseerde) (door : Ontbindingsorgaan) : Bool := door == .algemeneVergadering || (p.vorm == .stichting && door == .bestuur)
 
-/-- Art. 2:323 lid 1 onder c: bij deze rechtspersoon is een besluit van zo'n orgaan gebrekkig, of ontbreekt het vereiste besluit: dan is het "niet van kracht". -/
+/-- Art. 2:323 lid 1 onder c: het besluit van deze rechtspersoon waarop de fusie rust: het laatste van het orgaan dat moest besluiten, voor of op de dag van de akte. Bij twee op een dag telt het besluit dat later in de lijst staat. `none`: dat is er niet. -/
 @[artikel "2:323" 1]
-def Titel7Gefuseerde.besluitgebrek (p : Titel7Gefuseerde) (besluiten : List Titel7BeoordeeldBesluit) : Bool :=
-  let eigen := besluiten.filter (·.van == p.nummer)
-  eigen.any (fun b => p.orgaanTelt b.door && b.gebrekkig) || (p.orgaanTelt p.beslisser && !eigen.any (·.door == p.beslisser))
+def Titel7Gefuseerde.rustOp (p : Titel7Gefuseerde) (besluiten : List Titel7BeoordeeldBesluit) (akteOp : Dag) : Option Titel7BeoordeeldBesluit :=
+  (besluiten.filter fun b => b.van == p.nummer && b.door == p.beslisser && decide (b.op ≤ akteOp)).foldl (fun m b => if m.any (b.op < ·.op) then m else some b) none
+
+/-- Art. 2:323 lid 1 onder c: het besluit waarop de fusie bij deze rechtspersoon rust, is gebrekkig, of het ontbreekt: dan is het "niet van kracht". -/
+@[artikel "2:323" 1]
+def Titel7Gefuseerde.besluitgebrek (p : Titel7Gefuseerde) (besluiten : List Titel7BeoordeeldBesluit) (akteOp : Dag) : Bool :=
+  p.orgaanTelt p.beslisser && (p.rustOp besluiten akteOp).all (·.gebrekkig)
 
 /-- Hoe de fusie tot stand kwam. -/
 @[artikel "2:323" 1]
@@ -804,12 +812,39 @@ def Titel7Totstandkoming.gronden (t : Titel7Totstandkoming) : List Titel7Verniet
    (.insolventie, t.partijen.any (·.toestand.insolvent)),
    (.akteTijdensVerzet, !(titel7VerzetVoorbij t.aangekondigd t.verzetten t.verzetmaanden).any (· ≤ t.akteOp)),
    (.geenNotarisverklaring, !t.verklaring.volledig),
-   (.besluitgebrek, t.partijen.any (·.besluitgebrek t.besluiten)),
+   (.besluitgebrek, t.partijen.any (·.besluitgebrek t.besluiten t.akteOp)),
    (.geenRechtbankgoedkeuring, t.partijen.any fun p => titel7RechtbankNodig p.vorm p.alleBepalingenWijzigbaar && !p.rechtbankGoedgekeurdOp.any (· ≤ t.akteOp))].filterMap
     fun (g, doetZichVoor) => if doetZichVoor then some g else none
 
-/-- Van elke rechtspersoon een besluit zonder gebreken, door het goede orgaan. -/
-def titel7GoedeBesluiten (partijen : List Titel7Gefuseerde) : List Titel7BeoordeeldBesluit := partijen.map fun p => ⟨p.nummer, p.beslisser, {}, false⟩
+/-- **Heeft geen enkel besluit een gebrek en besloot het vereiste orgaan op tijd voor de akte, dan is er geen grond.** -/
+theorem art2_323_lid1_goedBesluit (p : Titel7Gefuseerde) (bs : List Titel7BeoordeeldBesluit) (akteOp : Dag) (hg : ∀ b ∈ bs, b.gebrekkig = false)
+    (b : Titel7BeoordeeldBesluit) (hb : b ∈ bs) (hv : b.van = p.nummer) (hd : b.door = p.beslisser) (ho : b.op ≤ akteOp) : p.besluitgebrek bs akteOp = false := by
+  have vouw : ∀ (l : List Titel7BeoordeeldBesluit) (m : Option Titel7BeoordeeldBesluit), (∀ x ∈ l, x.gebrekkig = false) → (∀ x ∈ m, x.gebrekkig = false) → (m.isSome ∨ l ≠ []) →
+      (l.foldl (fun m b => if m.any (b.op < ·.op) then m else some b) m).all (·.gebrekkig) = false := by
+    intro l
+    induction l with
+    | nil => intro m _ hm hs; cases m with
+      | none => simp at hs
+      | some x => simpa using hm x rfl
+    | cons y l ih =>
+      intro m hl hm _
+      simp only [List.foldl_cons]
+      apply ih _ (fun x hx => hl x (List.mem_cons_of_mem _ hx))
+      · split
+        · exact hm
+        · intro x hx; cases hx; exact hl _ List.mem_cons_self
+      · left; split
+        · next h => cases m <;> simp_all
+        · rfl
+  have hr : (p.rustOp bs akteOp).all (·.gebrekkig) = false := by
+    apply vouw _ none
+    · intro x hx; exact hg x (List.mem_filter.1 hx).1
+    · intro x hx; cases hx
+    · right; exact List.ne_nil_of_mem (List.mem_filter.2 ⟨hb, by simp [hv, hd, ho]⟩)
+  simp [Titel7Gefuseerde.besluitgebrek, hr]
+
+/-- Van elke rechtspersoon een besluit van 2 oktober 2026 zonder gebreken, door het goede orgaan. -/
+def titel7GoedeBesluiten (partijen : List Titel7Gefuseerde) : List Titel7BeoordeeldBesluit := partijen.map fun p => ⟨p.nummer, p.beslisser, {}, false, Datum.nr ⟨2026, 10, 2⟩⟩
 
 /-- Een bv voor voorbeelden, waar de algemene vergadering moet besluiten. -/
 def titel7GefuseerdeBv (nummer : Nat) (toestand : Titel7Toestand) : Titel7Gefuseerde := { nummer, vorm := .beslotenVennootschap, toestand, beslisser := .algemeneVergadering }
@@ -825,7 +860,7 @@ niet in; een nietig, vernietigbaar of nog niet werkend besluit van de algemene v
 Keurt de rechtbank pas na de akte goed, dan is dat te laat. Is over de goedkeuring voor een stichting niets opgegeven, dan is die er niet. -/
 theorem art2_323_lid1_lijst : let t := titel7Gaaf; let d := Datum.nr ⟨2026, 9, 1⟩; let met (x : Titel7Toestand) : Titel7Totstandkoming := { t with partijen := [titel7GefuseerdeBv 1 {}, titel7GefuseerdeBv 2 x] }
     let st (ps : List (Bool × Option Dag)) : Titel7Totstandkoming := let ps : List Titel7Gefuseerde := ps.map fun (w, g) => { nummer := 1, vorm := .stichting, toestand := {}, beslisser := .bestuur, alleBepalingenWijzigbaar := w, rechtbankGoedgekeurdOp := g }; { t with partijen := ps, besluiten := titel7GoedeBesluiten ps }
-    let b (v : Rechtsvorm) (door : Ontbindingsorgaan) (g : Besluitgebreken) (n : Bool) : Titel7Totstandkoming := { t with partijen := [{ nummer := 1, vorm := v, toestand := {}, beslisser := door, alleBepalingenWijzigbaar := true }], besluiten := [⟨1, door, g, n⟩] }
+    let b (v : Rechtsvorm) (door : Ontbindingsorgaan) (g : Besluitgebreken) (n : Bool) : Titel7Totstandkoming := { t with partijen := [{ nummer := 1, vorm := v, toestand := {}, beslisser := door, alleBepalingenWijzigbaar := true }], besluiten := [⟨1, door, g, n, t.akteOp⟩] }
     t.gronden = [] ∧ { t with akteOp := Datum.nr ⟨2030, 1, 1⟩ }.gronden = [] ∧
     { t with akte := { t.akte with vereisteVorm := false } }.gronden = [.geenAuthentiekeAkte] ∧ { t with akte := { t.akte with bevoegdOpgemaakt := false } }.gronden = [.geenAuthentiekeAkte] ∧
     (met { ontbonden := true, uitkeringUitVereffening := true }).gronden = [.uitgekeerdNaOntbinding] ∧
@@ -836,7 +871,7 @@ theorem art2_323_lid1_lijst : let t := titel7Gaaf; let d := Datum.nr ⟨2026, 9,
     (b .vereniging .algemeneVergadering { totstandkomingsgebrek := true } false).gronden = [.besluitgebrek] ∧ (b .vereniging .algemeneVergadering { materieleStrijdMetWetOfStatuten := true } false).gronden = [.besluitgebrek] ∧
     (b .vereniging .algemeneVergadering {} true).gronden = [.besluitgebrek] ∧ (b .stichting .bestuur {} true).gronden = [.besluitgebrek] ∧
     (b .stichting .ander {} true).gronden = [] ∧ (b .beslotenVennootschap .bestuur {} true).gronden = [] ∧
-    { t with besluiten := t.besluiten ++ [Titel7BeoordeeldBesluit.mk 2 .algemeneVergadering {} true] }.gronden = [.besluitgebrek] ∧
+    { t with besluiten := t.besluiten ++ [Titel7BeoordeeldBesluit.mk 2 .algemeneVergadering {} true t.akteOp] }.gronden = [.besluitgebrek] ∧
     { t with akte := { t.akte with ondertekend := false } }.gronden = [] ∧ { t with akte := { t.akte with vereisteVorm := false }, doorNotarisOndertekend := false }.gronden = [] ∧
     { t with verzetten := [{ ingediend := d + 31 }] }.gronden = [] ∧ { t with verzetten := [{ ingediend := d + 31 }], verzetmaanden := 3 }.gronden = [.akteTijdensVerzet] ∧
     (st [(true, none), (false, some t.akteOp)]).gronden = [] ∧ (st [(true, none), (false, none)]).gronden = [.geenRechtbankgoedkeuring] ∧
@@ -844,11 +879,19 @@ theorem art2_323_lid1_lijst : let t := titel7Gaaf; let d := Datum.nr ⟨2026, 9,
 
 /-- **Besloot een van de twee bv's nooit, dan is de fusie te vernietigen**, ook al is het besluit van de ander goed. Een besluit van het bestuur vervangt dat van de algemene vergadering niet, behalve als de wet het bestuur zelf laat besluiten
 (art. 2:331). Bij een stichting telt het besluit van het bestuur; moest daar een ander orgaan besluiten, dan valt het buiten deze grond. -/
-theorem art2_323_lid1_geenBesluit : let t := titel7Gaaf; let av := Ontbindingsorgaan.algemeneVergadering; let g (ps : List Titel7Gefuseerde) (bs : List (Nat × Ontbindingsorgaan)) := ({ t with partijen := ps, besluiten := bs.map fun (n, door) => ⟨n, door, {}, false⟩ } : Titel7Totstandkoming).gronden
+theorem art2_323_lid1_geenBesluit : let t := titel7Gaaf; let av := Ontbindingsorgaan.algemeneVergadering; let g (ps : List Titel7Gefuseerde) (bs : List (Nat × Ontbindingsorgaan)) := ({ t with partijen := ps, besluiten := bs.map fun (n, door) => ⟨n, door, {}, false, t.akteOp⟩ } : Titel7Totstandkoming).gronden
     let st (beslisser : Ontbindingsorgaan) : Titel7Gefuseerde := { nummer := 2, vorm := .stichting, toestand := {}, beslisser, alleBepalingenWijzigbaar := true }; let bv := titel7GefuseerdeBv
     g [bv 1 {}, bv 2 {}] [(1, av), (2, av)] = [] ∧ g [bv 1 {}, bv 2 {}] [(1, av)] = [.besluitgebrek] ∧ g [bv 1 {}, bv 2 {}] [(1, av), (1, av)] = [.besluitgebrek] ∧ g [bv 1 {}, bv 2 {}] [] = [.besluitgebrek] ∧
     g [bv 1 {}, bv 2 {}] [(1, av), (2, .bestuur)] = [.besluitgebrek] ∧ g [bv 1 {}, { bv 2 {} with beslisser := .bestuur }] [(1, av), (2, .bestuur)] = [] ∧
     g [bv 1 {}, st .bestuur] [(1, av)] = [.besluitgebrek] ∧ g [bv 1 {}, st .bestuur] [(1, av), (2, .bestuur)] = [] ∧ g [bv 1 {}, st .ander] [(1, av)] = [] := by decide +kernel
+
+/-- **Een fout besluit dat voor de akte goed is overgedaan, maakt de fusie niet aantastbaar.** Stemt de vergadering op de dag van de akte opnieuw en nu zonder fouten, dan telt dat besluit. Komt het nieuwe besluit een dag na de akte, dan is de grond er nog. Is juist het
+laatste besluit voor de akte fout, dan helpt het eerdere goede niet; een fout besluit van na de akte doet geen kwaad. De volgorde van de lijst maakt alleen uit bij besluiten van dezelfde dag. -/
+theorem art2_323_lid1_overgedaan : let t := titel7Gaaf; let b (goed : Bool) (op : Dag) : Titel7BeoordeeldBesluit := ⟨2, .algemeneVergadering, { totstandkomingsgebrek := !goed }, false, op⟩; let a := t.akteOp
+    let g (bs : List Titel7BeoordeeldBesluit) := ({ t with besluiten := ⟨1, .algemeneVergadering, {}, false, a⟩ :: bs } : Titel7Totstandkoming).gronden
+    g [b false (a - 1), b true a] = [] ∧ g [b true a, b false (a - 1)] = [] ∧ g [b false a, b true a] = [] ∧ g [b true a, b false a] = [.besluitgebrek] ∧ g [b false (a - 1)] = [.besluitgebrek] ∧
+    g [b false a, b true (a + 1)] = [.besluitgebrek] ∧ g [b true (a + 1)] = [.besluitgebrek] ∧ g [b true (a - 1), b false a] = [.besluitgebrek] ∧ g [b true a, b false (a + 1)] = [] ∧
+    g [b false (a - 1), { b true a with door := .bestuur }] = [.besluitgebrek] ∧ g [b true (a - 1), { b false a with door := .bestuur }] = [] := by decide +kernel
 
 /-- **Is er nooit aangekondigd, dan is verzet altijd op tijd, en mag de akte niet zolang het loopt.** Ook een schuldeiser die pas een jaar later in verzet komt, houdt de akte dan tegen; na een aankondiging zou hij te laat zijn. Wordt het verzet voor de
 akte ingetrokken, of is er geen verzet, dan is er op dit punt geen grond. -/
@@ -923,7 +966,7 @@ def titel7Geldig (vorderingen : List Titel7Vernietigingsvordering) : Bool := vor
 
 /-- Een fusie met twee gebreken: een partij had surseance, en een besluit is nietig of vernietigbaar. -/
 def titel7Gebrekkig : Titel7Totstandkoming :=
-  { titel7Gaaf with partijen := [titel7GefuseerdeBv 1 { insolventie := .surseance }, titel7GefuseerdeBv 2 {}], besluiten := [⟨1, .algemeneVergadering, { totstandkomingsgebrek := true }, false⟩, ⟨2, .algemeneVergadering, {}, false⟩] }
+  { titel7Gaaf with partijen := [titel7GefuseerdeBv 1 { insolventie := .surseance }, titel7GefuseerdeBv 2 {}], besluiten := [⟨1, .algemeneVergadering, { totstandkomingsgebrek := true }, false, titel7Gaaf.akteOp⟩, ⟨2, .algemeneVergadering, {}, false, titel7Gaaf.akteOp⟩] }
 
 /-- **Na zes maanden kan niemand de fusie nog aanvechten**: is de akte op 31 augustus 2027 neergelegd, dan is 29 februari 2028 de laatste dag. Herstel voor de vordering, herstel in het tijdvak van de rechter en
 gevolgen die niet meer zijn terug te draaien, redden de fusie. Waren er twee fouten, dan moeten ze allebei zijn hersteld. -/
