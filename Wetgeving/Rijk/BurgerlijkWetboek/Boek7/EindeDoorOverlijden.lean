@@ -319,14 +319,14 @@ def Werkgeversoverlijden.bevoegden (w : Werkgeversoverlijden) : List Sterfopzegg
 /-- Art. 7:675: een opzegging van een contract voor bepaalde tijd "als ware zij aangegaan voor onbepaalde tijd": ieder kan tussentijds opzeggen met de termijn van art. 7:672. -/
 @[artikel "7:675", artikel "7:667" 3]
 def Opzegtermijngeval.alsOnbepaald (g : Opzegtermijngeval) : Opzegtermijngeval :=
-  let e := g.duur.geval g.op
+  let e := g.duurMetAow.geval g.op
   let d := { e.dienst with tussentijds := [.werkgever, .werknemer] }
-  if e.dienst.bepaaldeTijd then { g with duur := { g.duur with einde := { e with dienst := d }, keten := (g.duur.opDag g.op).keten.map fun k => { k with laatste := { k.laatste with dienst := d } } } } else g
+  if e.dienst.bepaaldeTijd then { g with duur := { g.duur with einde := { e with dienst := d }, keten := (g.duurMetAow.opDag g.op).keten.map fun k => { k with laatste := { k.laatste with dienst := d } } } } else g
 
 /-- Art. 7:675: kan deze opzegger op dag `g.op` opzeggen, en wat is dan de laatste dag? `none`: hij is niet bevoegd, een opzegverbod van art. 7:670 staat in de weg, of de overeenkomst is al geëindigd. Is de tijd om maar was opzegging nodig, dan is zij dat niet. Zij hoeft nog niet te zijn ingegaan. Het verbod bindt alleen de kant van de werkgever. Eindigt zij door de dood zelf, dan is er geen later einde. -/
 @[artikel "7:675", artikel "7:670" 1, artikel "7:672" 1]
 def Werkgeversoverlijden.eindeNaOpzegging (w : Werkgeversoverlijden) (door : Sterfopzegger) (g : Opzegtermijngeval) (geval : Opzeggeval) (feiten : Opzegfeiten) : Option Dag :=
-  let n := (g.duur.geval g.op).naDoodWerkgever w
+  let n := (g.duurMetAow.geval g.op).naDoodWerkgever w
   if w.bevoegden.contains door && decide (w.overleden ≤ g.op) && n.vaststaandEinde.all (g.op ≤ ·) && (door == .werknemer || (Opzeggeval.resterend { geval with op := g.op } feiten).isEmpty) then
     (Opzegtermijngeval.alsOnbepaald { g with door := door.alsPartij }).regelmatigEinde.map fun e => n.dienst.andersGeeindigd.elim e (min e)
   else none
@@ -361,15 +361,15 @@ theorem art7_675_opSterfdag (w : Werkgeversoverlijden) (door : Sterfopzegger) (g
     simp only [Bool.and_eq_true, decide_eq_true_eq] at c
     have l := c.1.2
     have o := c.1.1.2
-    cases u : (g.duur.geval g.op).vaststaandEinde.any (· < w.overleden) with
+    cases u : (g.duurMetAow.geval g.op).vaststaandEinde.any (· < w.overleden) with
     | true =>
-      have n := (art7_675_eindigtNiet (g.duur.geval g.op) w).2.2 u
+      have n := (art7_675_eindigtNiet (g.duurMetAow.geval g.op) w).2.2 u
       rw [n] at l
-      cases d : (g.duur.geval g.op).vaststaandEinde with
+      cases d : (g.duurMetAow.geval g.op).vaststaandEinde with
       | none => rw [d] at u; cases u
       | some x => rw [d] at u l; simp only [Option.any_some, Option.all_some, decide_eq_true_eq] at u l; exact absurd (Nat.lt_of_lt_of_le u o) (Nat.not_lt.2 l)
     | false =>
-      have n : (g.duur.geval g.op).naDoodWerkgever w = { g.duur.geval g.op with dienst := { (g.duur.geval g.op).dienst with andersGeeindigd := some w.overleden } } := by rw [Eindegeval.naDoodWerkgever, h, u]; rfl
+      have n : (g.duurMetAow.geval g.op).naDoodWerkgever w = { g.duurMetAow.geval g.op with dienst := { (g.duurMetAow.geval g.op).dienst with andersGeeindigd := some w.overleden } } := by rw [Eindegeval.naDoodWerkgever, h, u]; rfl
       rw [n] at k
       simp only [Option.elim_some, Option.map_eq_some_iff] at k
       obtain ⟨x, _, hx⟩ := k
@@ -390,7 +390,7 @@ theorem art7_675_tijdOm : let w : Werkgeversoverlijden := { overleden := Datum.n
     e w true true ⟨2026, 3, 15⟩ = some ⟨2026, 4, 30⟩ ∧ e w true false ⟨2026, 3, 15⟩ = some ⟨2026, 4, 30⟩ ∧ e w false true ⟨2026, 3, 15⟩ = none ∧ e { w with eindigtVolgensOvereenkomst := true } true true ⟨2026, 3, 15⟩ = none ∧ e { w with eindigtVolgensOvereenkomst := true } true true ⟨2026, 3, 1⟩ = some ⟨2026, 3, 1⟩ := by decide +kernel
 
 /-- **Voor een vast contract verandert art. 7:675 niets aan de opzegtermijn**, en ook niet voor een tijdelijk contract dat al tussentijds kon worden opgezegd. -/
-theorem art7_675_onbepaald (g : Opzegtermijngeval) (h : (g.duur.geval g.op).dienst.bepaaldeTijd = false) : g.alsOnbepaald = g ∧
+theorem art7_675_onbepaald (g : Opzegtermijngeval) (h : (g.duurMetAow.geval g.op).dienst.bepaaldeTijd = false) : g.alsOnbepaald = g ∧
     (let t : Opzegtermijngeval := { op := Datum.nr ⟨2026, 3, 15⟩, door := .werkgever, duur := { einde := { dienst := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2027, 12, 31⟩), tussentijds := [.werkgever, .werknemer] } } } }; t.alsOnbepaald.regelmatigEinde = t.regelmatigEinde) := by
   refine ⟨by simp [Opzegtermijngeval.alsOnbepaald, h], by decide +kernel⟩
 

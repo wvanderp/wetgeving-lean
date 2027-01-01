@@ -181,20 +181,20 @@ def Ontbindingszaak.opDagBeroep (z : Ontbindingszaak) (beslist : Dag) : Ontbindi
 /-- Art. 7:683 lid 5: kan de rechter in beroep op dag `beslist` zo ontbinden, als de kantonrechter het verzoek van de werkgever ten onrechte afwees? Of dat zo is, wordt beoordeeld naar de dag van de eerdere beslissing (lezing 2). De dag van het einde kiest hij zelf, maar er moet dan nog een overeenkomst zijn (`Ontbindingszaak.looptNog`) en niet na een einde van rechtswege. -/
 @[artikel "7:683" 5]
 def Werkgeversontbinding.inBeroep (v : Werkgeversontbinding) (beslist : Dag) (u : Ontbindingsuitspraak) : Bool :=
-  v.inwilligbaar && ({ beslist := beslist, eindigt := some u.eindigt } : Beroepsuitspraak).mogelijk .hogerBeroep (.ontbinding .werkgever false) beslist (v.zaak.opzegging.duur.geval beslist) &&
+  v.inwilligbaar && ({ beslist := beslist, eindigt := some u.eindigt } : Beroepsuitspraak).mogelijk .hogerBeroep (.ontbinding .werkgever false) beslist (v.zaak.opzegging.duurMetAow.geval beslist) &&
     (v.zaak.opDagBeroep beslist).eindeMogelijk u.eindigt && { v with zaak := v.zaak.opDagBeroep beslist }.vergoedingenMogelijk u
 
 /-- Art. 7:683 lid 5: hetzelfde bij een verzoek van de werknemer. -/
 @[artikel "7:683" 5]
 def Werknemersontbinding.inBeroep (v : Werknemersontbinding) (beslist : Dag) (u : Ontbindingsuitspraak) : Bool :=
-  v.moetSnelEindigen && ({ beslist := beslist, eindigt := some u.eindigt } : Beroepsuitspraak).mogelijk .hogerBeroep (.ontbinding .werknemer false) beslist (v.zaak.opzegging.duur.geval beslist) &&
+  v.moetSnelEindigen && ({ beslist := beslist, eindigt := some u.eindigt } : Beroepsuitspraak).mogelijk .hogerBeroep (.ontbinding .werknemer false) beslist (v.zaak.opzegging.duurMetAow.geval beslist) &&
     (v.zaak.opDagBeroep beslist).eindeMogelijk u.eindigt && { v with zaak := v.zaak.opDagBeroep beslist }.vergoedingenMogelijk u
 
 /-- **Het hof hoeft geen opzegtermijn te rekenen**: loopt het contract nog en loopt het niet vanzelf af, dan kan het hof de dag van zijn beslissing kiezen of elke latere dag, en nooit een eerdere. Dat geldt voor beide verzoeken. -/
 theorem art7_683_lid5_elkeDag (v : Werkgeversontbinding) (w : Werknemersontbinding) (b n : Nat) (u : Ontbindingsuitspraak) (hv : v.inwilligbaar = true) (hw : w.moetSnelEindigen = true) (lv : (v.zaak.opDagBeroep b).looptNog = true) (lw : (w.zaak.opDagBeroep b).looptNog = true)
     (ev : (v.zaak.opDagBeroep b).uiterlijkEinde = none) (ew : (w.zaak.opDagBeroep b).uiterlijkEinde = none) : v.inBeroep b { eindigt := b + n } = true ∧ w.inBeroep b { eindigt := b + n } = true ∧ (u.eindigt < b → v.inBeroep b u = false ∧ w.inBeroep b u = false) := by
-  have gv : (v.zaak.opzegging.duur.geval b).vaststaandEinde = none := ev
-  have gw : (w.zaak.opzegging.duur.geval b).vaststaandEinde = none := ew
+  have gv : (v.zaak.opzegging.duurMetAow.geval b).vaststaandEinde = none := ev
+  have gw : (w.zaak.opzegging.duurMetAow.geval b).vaststaandEinde = none := ew
   refine ⟨?_, ?_, fun h => ?_⟩
   · simp [Werkgeversontbinding.inBeroep, Werkgeversontbinding.vergoedingenMogelijk, Beroepsuitspraak.mogelijk, Beroepsoordeel.lid, Ontbindingszaak.eindeMogelijk, Ontbindingszaak.billijkMogelijk, art7_671b_lid8_mogelijk, hv, lv, ev, gv, show (v.zaak.opDagBeroep b).dagtekening = b from rfl]
   · simp [Werknemersontbinding.inBeroep, Werknemersontbinding.vergoedingenMogelijk, Beroepsuitspraak.mogelijk, Beroepsoordeel.lid, Ontbindingszaak.eindeMogelijk, Ontbindingszaak.billijkMogelijk, hw, lw, ew, gw, show (w.zaak.opDagBeroep b).dagtekening = b from rfl]

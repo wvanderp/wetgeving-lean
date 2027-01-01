@@ -122,11 +122,11 @@ def Staandevoetzaak.doodseinde (z : Staandevoetzaak) : Option Dag := (z.naDood.f
 
 /-- Dezelfde opzegging van een overeenkomst die op dag `dag` toch al eindigde. -/
 @[artikel "7:675"]
-def Opzegtermijngeval.eindigendOp (g : Opzegtermijngeval) (dag : Dag) : Opzegtermijngeval := { g with duur := { einde := { dienst := { (g.duur.geval g.op).dienst with duur := .totEnMet dag, andersGeeindigd := none } } } }
+def Opzegtermijngeval.eindigendOp (g : Opzegtermijngeval) (dag : Dag) : Opzegtermijngeval := { g with duur := { einde := { dienst := { (g.duurMetAow.geval g.op).dienst with duur := .totEnMet dag, andersGeeindigd := none } } } }
 
 /-- De laatste dag van een overeenkomst die door de opzegging niet meer eindigde: omdat zij al voorbij was voor de dag van de opzegging of de dag waartegen is opgezegd, of omdat zij uiterlijk op die laatste dag eindigde door de dood van de werkgever. De vroegste dag telt. `none`: zo'n dag is er niet. -/
 @[artikel "7:677" 2, artikel "7:677" 4, artikel "7:675"]
-def Staandevoetzaak.alGeeindigd (z : Staandevoetzaak) : Option Dag := (z.doodseinde.toList ++ ((z.handeling.ervoor.duur.geval z.handeling.geval.op).geeindigdVoor (max z.handeling.geval.op z.handeling.tegen)).toList).min?
+def Staandevoetzaak.alGeeindigd (z : Staandevoetzaak) : Option Dag := (z.doodseinde.toList ++ ((z.handeling.ervoor.duurMetAow.geval z.handeling.geval.op).geeindigdVoor (max z.handeling.geval.op z.handeling.tegen)).toList).min?
 
 /-- De opzegging met het contract zoals het voor haar geldt: soms is het al geëindigd, en anders kan het volgens art. 7:675 tussentijds worden opgezegd. -/
 @[artikel "7:675", artikel "7:677" 3, artikel "7:677" 4]
@@ -137,7 +137,7 @@ def Staandevoetzaak.geldendeHandeling (z : Staandevoetzaak) : Opzeghandeling := 
 
 /-- De overeenkomst zoals zij op de dag van de opzegging geldt. -/
 @[artikel "7:677" 3, artikel "7:668a" 1]
-def Staandevoetzaak.dienst (z : Staandevoetzaak) : Arbeidscontract := (z.geldendeHandeling.ervoor.duur.geval z.geldendeHandeling.geval.op).dienst
+def Staandevoetzaak.dienst (z : Staandevoetzaak) : Arbeidscontract := (z.geldendeHandeling.ervoor.duurMetAow.geval z.geldendeHandeling.geval.op).dienst
 
 /-- Art. 7:677 lid 2: is er een vergoeding verschuldigd door de partij die de dringende reden gaf? De ander moet van zijn bevoegdheid "gebruik hebben gemaakt", dus terecht onverwijld hebben opgezegd, en toen moest er nog een overeenkomst zijn. -/
 @[artikel "7:677" 2]
@@ -285,8 +285,8 @@ theorem art7_677_lid5a : let lang (z : Staandevoetzaak) := { z with handeling :=
     (voorbeeldStaandeVoet .werkgever (voorbeeldTijdcontract ⟨2026, 12, 31⟩ []) true).vergoedingLid2 (some 0) = some 0 := by decide +kernel
 
 /-- Kan een contract tussentijds worden opgezegd, dan is de dag van regelmatige opzegging altijd bekend. -/
-theorem Opzegtermijngeval.regelmatigEinde_bekend (g : Opzegtermijngeval) (h : (g.duur.geval g.op).dienst.tussentijdsOpzegbaar = true) : g.regelmatigEinde.isSome = true := by
-  have o (d : Dag) : (g.duur.geval g.op).dienst.opzegbaarTegen d = true := by
+theorem Opzegtermijngeval.regelmatigEinde_bekend (g : Opzegtermijngeval) (h : (g.duurMetAow.geval g.op).dienst.tussentijdsOpzegbaar = true) : g.regelmatigEinde.isSome = true := by
+  have o (d : Dag) : (g.duurMetAow.geval g.op).dienst.opzegbaarTegen d = true := by
     rw [Arbeidscontract.opzegbaarTegen, ← Arbeidscontract.tussentijdsOpzegbaar, h, Bool.true_or]
   simp only [Opzegtermijngeval.regelmatigEinde, Opzegtermijngeval.regelmatigEindeNa, o, ite_true, Option.isSome_some]
 
@@ -349,13 +349,13 @@ theorem art7_677_lid4_en_7_675 : let o : Sterfopzegging := { overlijden := { ove
     (z .werkgever (some o) feb).inStrijd = true := by decide +kernel
 
 /-- Een contract dat hier een vaste laatste dag krijgt, rekent verder met die dag: er is geen opzegging nodig, dus lid 5 van art. 7:668 zet het niet voort. Over een voortzetting volgens lid 4 zegt dit niets. -/
-theorem Opzegtermijngeval.eindigendOp_geval (g : Opzegtermijngeval) (dag : Dag) : (g.eindigendOp dag).duur.geval (g.eindigendOp dag).op = (g.eindigendOp dag).duur.einde := by
-  rw [Opzegduur.geval, Opzegduur.opDag_zelf _ _ (.inl rfl) rfl]; rfl
+theorem Opzegtermijngeval.eindigendOp_geval (g : Opzegtermijngeval) (dag : Dag) : (g.eindigendOp dag).duurMetAow.geval (g.eindigendOp dag).op = (g.eindigendOp dag).duur.einde := by
+  rw [Opzegduur.geval, Opzegduur.opDag_zelf _ _ (.inl rfl) rfl rfl]; rfl
 
 /-- Eindigde de overeenkomst al op dag `dag`, dan geeft een opzegging nooit een later einde. -/
 theorem Opzegtermijngeval.eindigendOp_einde (g : Opzegtermijngeval) (dag : Dag) : ∃ e, (g.eindigendOp dag).regelmatigEinde = some e ∧ e ≤ dag := by
-  have v : ((g.eindigendOp dag).duur.geval (g.eindigendOp dag).op).opzeggingNodig = false := by rw [g.eindigendOp_geval]; rfl
-  have l : ((g.eindigendOp dag).duur.geval (g.eindigendOp dag).op).dienst.duur.laatste = some dag := by rw [g.eindigendOp_geval]; rfl
+  have v : ((g.eindigendOp dag).duurMetAow.geval (g.eindigendOp dag).op).opzeggingNodig = false := by rw [g.eindigendOp_geval]; rfl
+  have l : ((g.eindigendOp dag).duurMetAow.geval (g.eindigendOp dag).op).dienst.duur.laatste = some dag := by rw [g.eindigendOp_geval]; rfl
   simp only [Opzegtermijngeval.regelmatigEinde, Opzegtermijngeval.regelmatigEindeNa, v, l, Bool.false_eq_true, ite_false, Option.getD_some]
   repeat' split
   all_goals first | exact ⟨_, rfl, Nat.min_le_right ..⟩ | exact ⟨_, rfl, Nat.le_refl _⟩
@@ -365,7 +365,7 @@ theorem art7_677_alGeeindigd (z : Staandevoetzaak) (d : Dag) (h : z.alGeeindigd 
     (d < z.handeling.geval.op → z.betaler = none ∧ ∀ b, z.vergoedingLid2 b = some 0) := by
   have g : z.geldendeHandeling.geval = z.handeling.ervoor.eindigendOp d := by simp only [Staandevoetzaak.geldendeHandeling, h]
   have gv : z.geldendeHandeling.ervoor = z.handeling.ervoor.eindigendOp d := by rw [Opzeghandeling.ervoor, g]; rfl
-  have gd : (z.geldendeHandeling.ervoor.duur.geval z.geldendeHandeling.geval.op) = (z.handeling.ervoor.eindigendOp d).duur.einde := by rw [gv, g]; exact Opzegtermijngeval.eindigendOp_geval _ _
+  have gd : (z.geldendeHandeling.ervoor.duurMetAow.geval z.geldendeHandeling.geval.op) = (z.handeling.ervoor.eindigendOp d).duur.einde := by rw [gv, g]; exact Opzegtermijngeval.eindigendOp_geval _ _
   have g' : z.geldendeHandeling.tegen = z.handeling.tegen := rfl
   obtain ⟨e, he, hd⟩ := Opzegtermijngeval.eindigendOp_einde z.handeling.ervoor d
   have l : z.dienst.duur = .totEnMet d := by rw [Staandevoetzaak.dienst, gd]; rfl
@@ -381,7 +381,7 @@ theorem art7_677_alGeeindigd (z : Staandevoetzaak) (d : Dag) (h : z.alGeeindigd 
     split <;> simp [nul _ _ hd, nul _ _ (Nat.le_refl d)]
   refine ⟨i, ?_, fun b => by simp [Staandevoetzaak.vergoedingLid4, i], ?_, fun k => ?_⟩
   · have n : ¬ z.handeling.tegen < e := Nat.not_lt.2 (Nat.le_trans hd t)
-    have a' : (z.geldendeHandeling.ervoor.duur.geval z.geldendeHandeling.geval.op).dienst.andersGeeindigd = none := a
+    have a' : (z.geldendeHandeling.ervoor.duurMetAow.geval z.geldendeHandeling.geval.op).dienst.andersGeeindigd = none := a
     have he' : z.geldendeHandeling.ervoor.regelmatigEinde = some e := by rw [gv]; exact he
     simp [Opzeghandeling.teVroegVoor, Arbeidscontract.tenLaatste, a', he', g', n, Option.filter]
   · obtain ⟨n, hn⟩ := Option.isSome_iff_exists.1 z.bodemLid5_bekend
@@ -403,6 +403,11 @@ theorem art7_677_geenOvereenkomst : let vast (e : Datum) : Arbeidscontract := { 
 theorem art7_677_lid4_alBeeindigd : let z (e : Datum) : Staandevoetzaak := let z := voorbeeldStaandeVoet .werkgever { voorbeeldTijdcontract ⟨2026, 12, 31⟩ [] with andersGeeindigd := some e.nr } false; { z with handeling := { z.handeling with tegen := Datum.nr ⟨2026, 1, 31⟩ } }
     let v (e : Datum) := ((z e).inStrijd, (z e).betaler, (z e).vernietigbaar, (z e).vergoedingLid4 none)
     v ⟨2026, 1, 20⟩ = (false, none, false, some 0) ∧ v ⟨2026, 1, 30⟩ = (false, none, false, some 0) ∧ v ⟨2026, 2, 28⟩ = (true, some .werkgever, true, some (310000 * loonnoemer)) := by decide +kernel
+
+/-- **Wie na zijn AOW-leeftijd is aangenomen en zijn voortgezette contract voortijdig opzegt, betaalt het loon tot het einde van dat contract.** Het liep van 2023 tot en met 2025 en is een jaar voortgezet. De werknemer zegt op 15 maart 2026 op tegen 30 april: acht maanden loon, € 24.800. Had hij de AOW-leeftijd niet, dan was het contract vast, zegde hij op tijd op en betaalde hij niets. -/
+theorem art7_677_lid4_naAow : let e : Eindegeval := { dienst := { ingang := Datum.nr ⟨2023, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2025, 12, 31⟩) } }
+    let z (aow : Option Dag) : Staandevoetzaak := { handeling := { geval := { op := Datum.nr ⟨2026, 3, 15⟩, door := .werknemer, duur := { einde := (e.naVoortzetting [] {}).getD e }, aow := aow }, tegen := Datum.nr ⟨2026, 4, 30⟩ }, loon := [(.geld, 310000)] }; let na := z (some (Datum.nr ⟨2022, 6, 1⟩))
+    na.betaler = some .werknemer ∧ na.vergoedingLid4 none = some (2480000 * loonnoemer) ∧ (z none).betaler = none ∧ (z none).vergoedingLid4 none = some 0 ∧ (z none).geldendeHandeling.vergoeding 310000 = 0 := by decide +kernel
 
 /-- **Was het contract al voorbij toen de werkgever stierf, dan telt het eerste einde.** Het liep af op 31 december; de werkgever stierf op 15 januari en diezelfde dag wordt opgezegd. Dan valt er niets op te zeggen, ook al eindigt het contract volgens afspraak door zijn dood. Andersom telt de sterfdag van 10 januari, als het contract op 12 januari was geëindigd. -/
 theorem art7_677_lid2_vroegsteEinde : let z (einde : Datum) (dag : Nat) : Staandevoetzaak := { voorbeeldStaandeVoet .werknemer (voorbeeldTijdcontract einde []) true with naDood := some { overlijden := { overleden := Datum.nr ⟨2026, 1, dag⟩, eindigtVolgensOvereenkomst := true }, door := .werknemer, geval := { op := Datum.nr ⟨2026, 1, 15⟩ } } }
@@ -444,7 +449,7 @@ theorem art7_675_geenVergoeding (z : Staandevoetzaak) (d : Dag) (h : z.doodseind
     obtain ⟨s, ⟨_, _, k⟩, rfl⟩ := k; exact k
   obtain ⟨d', h', le⟩ : ∃ d', z.alGeeindigd = some d' ∧ d' ≤ d := by
     simp only [Staandevoetzaak.alGeeindigd, h]
-    cases (z.handeling.ervoor.duur.geval z.handeling.geval.op).geeindigdVoor (max z.handeling.geval.op z.handeling.tegen) with
+    cases (z.handeling.ervoor.duurMetAow.geval z.handeling.geval.op).geeindigdVoor (max z.handeling.geval.op z.handeling.tegen) with
     | none => exact ⟨d, rfl, Nat.le_refl d⟩
     | some x => exact ⟨min d x, rfl, Nat.min_le_left ..⟩
   obtain ⟨a, b, c, e, f⟩ := art7_677_alGeeindigd z d' h' (Nat.le_trans le t)
