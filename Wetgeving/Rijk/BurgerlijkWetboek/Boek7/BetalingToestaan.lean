@@ -39,7 +39,10 @@ Bron: BWBR0005290, toestand 9 december 2026.
 20. *Risico van het zenden (7:525 lid 2).* Raakt een instrument of pincode onderweg in verkeerde handen, dan draagt de betaaldienstverlener het hele verlies en de betaler niets, tenzij het verlies door fraude van de betaler ontstond. Andere lezing: ook bij
     opzet of grove nalatigheid van de betaler gaat 7:529 lid 1 voor.
 21. *Een lid van 7:530 of 7:531 uitgesloten (7:550 lid 2).* Wat dat lid regelt, valt weg en de andere leden blijven. Zonder 7:530 lid 5 zijn ook de eisen a en b weg, zodat elke afspraak dat de betaler geen recht heeft, werkt. Andere lezing: dan is er
-    juist geen grondslag meer voor zo'n afspraak. Zonder 7:531 lid 1 is er geen termijn van acht weken meer waarop een weigering kan steunen. De regels kijken naar hele leden, niet naar een uitgesloten onderdeel a of b.
+    juist geen grondslag meer voor zo'n afspraak. Zonder 7:531 lid 1 is er geen termijn meer: hij kan de terugbetaling van 7:530 vragen zolang 7:530 lid 1 geldt, en de bank kan niet
+    weigeren omdat het te laat is. Andere lezing: dan kan hij er helemaal niet meer om vragen. Het volledige bedrag staat in 7:530 lid 3 en in 7:531 lid 2; het blijft verschuldigd zolang een van beide geldt. De regels kijken naar hele leden, niet naar een uitgesloten onderdeel a of b.
+22. *Bevestigen zonder instemming (7:522a lid 1).* "mits" stelt de voorwaarden voor het bevestigen zelf. Is er een niet vervuld, dan geeft de bank op een verzoek van lid 1 geen antwoord, ook geen ja of nee. Andere lezing: zij hoeft dan niet, maar mag wel,
+    als het antwoord maar juist is. Vraagt een ander iets, of gaat het niet om een kaartbetaling, dan zegt art. 7:522a er niets over; een rekeninginformatiedienst (7:522c) kan het saldo dus wel krijgen.
 
 **Zinsdelen.** "onmiddellijk" (7:522a lid 1) is invoer bij het antwoord van de bank. "zodra" (7:523 lid 4 en 7): vanaf het tijdstip waarop de redenen weg zijn, mag de blokkering of weigering niet meer duren. "onverminderd … artikel 543" (7:526 lid 2): de
 aansprakelijkheid voor een onjuiste uitvoering blijft daarnaast bestaan. Zij staat in afdeling 3, die op dit bestand steunt, en heeft hier dus geen regel.
@@ -208,15 +211,19 @@ structure Saldoverzoek where
   /-- Lid 6: op de kaart staat elektronisch geld. -/
   elektronischGeldOpKaart : Bool := false
 
+/-- Art. 7:522a lid 1 en 6: is dit een verzoek om "de in het eerste lid bedoelde bevestiging": van een betaaldienstverlener die kaarten uitgeeft, aan een rekeninghoudende betaaldienstverlener, voor een kaartbetaling, en zonder elektronisch geld op de kaart? -/
+@[artikel "7:522a" 1, artikel "7:522a" 6]
+def Saldoverzoek.bedoeld (s : Saldoverzoek) : Bool := !s.elektronischGeldOpKaart && s.bank.isRekeninghoudend && s.vrager.isVerlener && s.vragerGeeftKaartenUit && s.voorKaartbetaling
+
 /-- Art. 7:522a lid 1 en 6: moet de bank onmiddellijk antwoorden? a, b "en" c. De instemming is er "voordat" het eerste verzoek is gedaan. -/
 @[artikel "7:522a" 1, artikel "7:522a" 6]
 def Saldoverzoek.moetAntwoorden (s : Saldoverzoek) : Bool :=
-  !s.elektronischGeldOpKaart && s.bank.isRekeninghoudend && s.vrager.isVerlener && s.vragerGeeftKaartenUit && s.voorKaartbetaling && s.online && s.instemmingBank.any (· < s.eersteVerzoek)
+  s.bedoeld && s.online && s.instemmingBank.any (· < s.eersteVerzoek)
 
 /-- Art. 7:522a lid 2 en 6: mag "de betaaldienstverlener" van lid 1, die kaarten uitgeeft, "de in het eerste lid bedoelde bevestiging" vragen? a, b "en" c. Het gaat dus om dezelfde vrager, dezelfde soort bank en een kaartbetaling. -/
 @[artikel "7:522a" 2, artikel "7:522a" 6]
 def Saldoverzoek.magVragen (s : Saldoverzoek) : Bool :=
-  !s.elektronischGeldOpKaart && s.bank.isRekeninghoudend && s.vrager.isVerlener && s.vragerGeeftKaartenUit && s.voorKaartbetaling && s.instemmingVrager && s.doorBetalerGeinitieerd && s.metKaartVanVrager && s.geauthenticeerd && s.veilig
+  s.bedoeld && s.instemmingVrager && s.doorBetalerGeinitieerd && s.metKaartVanVrager && s.geauthenticeerd && s.veilig
 
 /-- Wat de bank kan antwoorden (art. 7:522a lid 3). -/
 @[artikel "7:522a" 3]
@@ -231,11 +238,11 @@ inductive Saldoantwoord where
 @[artikel "7:522a" 1, artikel "7:522a" 3]
 def art7_522a_lid3_antwoord (beschikbaar bedrag : Nat) : Saldoantwoord := if bedrag ≤ beschikbaar then .ja else .nee
 
-/-- Art. 7:522a lid 1, 3 en 6: houdt de bank zich aan haar plicht? Moet zij antwoorden, dan geeft zij onmiddellijk het juiste "ja" of "nee". Hoeft dat niet, dan mag zij zwijgen, maar ook dan bestaat een bevestiging
-"uitsluitend" uit ja of nee en nooit uit een saldo. Alleen bij elektronisch geld op de kaart geldt het artikel niet. `gegeven`: haar antwoord; `none`: zij zwijgt. Of het onmiddellijk was, is invoer. -/
+/-- Art. 7:522a lid 1, 3 en 6: houdt de bank zich aan dit artikel? Op een verzoek van lid 1 geeft zij onmiddellijk het juiste "ja" of "nee" als aan de voorwaarden is voldaan, en anders geen antwoord (lezing 22). Het saldo zelf geeft zij op zo'n verzoek nooit. Over een ander
+verzoek zegt dit artikel niets. `gegeven`: haar antwoord; `none`: zij zwijgt. Of het onmiddellijk was, is invoer. -/
 @[artikel "7:522a" 1, artikel "7:522a" 3, artikel "7:522a" 6]
 def Saldoverzoek.bankVoldoet (s : Saldoverzoek) (beschikbaar bedrag : Nat) (gegeven : Option Saldoantwoord) (onmiddellijk : Bool) : Bool :=
-  s.elektronischGeldOpKaart || (if s.moetAntwoorden then onmiddellijk && gegeven == some (art7_522a_lid3_antwoord beschikbaar bedrag) else gegeven.all fun a => a == .ja || a == .nee)
+  !s.bedoeld || (if s.moetAntwoorden then onmiddellijk && gegeven == some (art7_522a_lid3_antwoord beschikbaar bedrag) else gegeven.isNone)
 
 /-- Wat iemand met het antwoord doet (art. 7:522a lid 3). -/
 @[artikel "7:522a" 3]
@@ -280,23 +287,23 @@ theorem art7_522a_lid2_vragen (o : Dag → Bool) :
 /-- **De betaler moet twee keer instemmen: bij zijn bank en bij de uitgever van de kaart.** Alleen bij de bank instemmen geeft de uitgever geen recht om te vragen. Alleen bij de uitgever instemmen verplicht de bank niet om te antwoorden. -/
 theorem art7_522a_tweeInstemmingen (s : Saldoverzoek) :
     { s with instemmingVrager := false }.magVragen = false ∧ { s with instemmingBank := none }.moetAntwoorden = false ∧ { s with instemmingVrager := false }.moetAntwoorden = s.moetAntwoorden ∧ { s with instemmingBank := none }.magVragen = s.magVragen := by
-  simp [Saldoverzoek.magVragen, Saldoverzoek.moetAntwoorden]
+  simp [Saldoverzoek.magVragen, Saldoverzoek.moetAntwoorden, Saldoverzoek.bedoeld]
 
-/-- **Een bank die moet antwoorden, doet dat onmiddellijk en juist.** Zwijgen, treuzelen of een verkeerd antwoord is niet goed. Hoeft zij niet te antwoorden, dan schendt zwijgen niets. -/
+/-- **Een bank die moet antwoorden, doet dat onmiddellijk en juist.** Zwijgen, treuzelen of een verkeerd antwoord is niet goed. Is de rekening niet online, dan zwijgt zij. -/
 theorem art7_522a_lid1_onmiddellijk (o : Dag → Bool) :
     let b : Betaaldienstverlener := { openOp := o }
     let s : Saldoverzoek := { bank := b, vrager := b, instemmingBank := some 9, eersteVerzoek := 10 }
     s.bankVoldoet 100 50 (some .ja) true = true ∧ s.bankVoldoet 100 50 (some .ja) false = false ∧ s.bankVoldoet 100 50 (some .nee) true = false ∧ s.bankVoldoet 100 50 none true = false ∧ s.bankVoldoet 100 50 (some (.saldo 100)) true = false ∧
     { s with online := false }.bankVoldoet 100 50 none false = true := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- **Ook een bank die niet hoeft te antwoorden, geeft nooit het saldo.** Zonder instemming van de betaler mag zij zwijgen, of ja of nee zeggen. Alleen bij een kaart met elektronisch geld zegt dit artikel er niets over. -/
-theorem art7_522a_lid3_nooitSaldo (s : Saldoverzoek) (h : s.elektronischGeldOpKaart = false) (n x y : Nat) (o : Bool) :
-    s.bankVoldoet x y (some (.saldo n)) o = false ∧ { s with instemmingBank := none }.bankVoldoet x y none o = true ∧ { s with instemmingBank := none }.bankVoldoet x y (some .ja) o = true ∧ { s with instemmingBank := none }.bankVoldoet x y (some .nee) o = true ∧
-    { s with elektronischGeldOpKaart := true }.bankVoldoet x y (some (.saldo n)) o = true := by
-  refine ⟨?_, ?_, ?_, ?_, by simp [Saldoverzoek.bankVoldoet]⟩
-  · have : (Saldoantwoord.saldo n == art7_522a_lid3_antwoord x y) = false := by unfold art7_522a_lid3_antwoord; split <;> rfl
-    cases hm : s.moetAntwoorden <;> simp_all [Saldoverzoek.bankVoldoet]
-  all_goals simp [Saldoverzoek.bankVoldoet, Saldoverzoek.moetAntwoorden, h]
+/-- **Een kaartuitgever die vraagt of er genoeg saldo is, krijgt nooit het saldo zelf.** Stemde de betaler niet in, dan krijgt hij helemaal geen antwoord, dus ook geen ja, juist of onjuist. -/
+theorem art7_522a_lid3_nooitSaldo (s : Saldoverzoek) (h : s.bedoeld = true) (n x y : Nat) (o : Bool) (a : Saldoantwoord) :
+    s.bankVoldoet x y (some (.saldo n)) o = false ∧ { s with instemmingBank := none }.bankVoldoet x y none o = true ∧ { s with instemmingBank := none }.bankVoldoet x y (some a) o = false := by
+  have hb : ({ s with instemmingBank := none } : Saldoverzoek).bedoeld = true := h
+  have hm : ({ s with instemmingBank := none } : Saldoverzoek).moetAntwoorden = false := by simp [Saldoverzoek.moetAntwoorden]
+  refine ⟨?_, by simp [Saldoverzoek.bankVoldoet, hb, hm], by simp [Saldoverzoek.bankVoldoet, hb, hm]⟩
+  have : (Saldoantwoord.saldo n == art7_522a_lid3_antwoord x y) = false := by unfold art7_522a_lid3_antwoord; split <;> rfl
+  cases hm : s.moetAntwoorden <;> simp [Saldoverzoek.bankVoldoet, h, hm, this]
 
 /-- **De betaaldienstverlener die de kaart uitgaf, hoort ja of nee, nooit het saldo.** Precies genoeg is ja. Het antwoord mag niet worden bewaard, en de betaler kan opvragen wie het vroeg. -/
 theorem art7_522a_lid3_5_jaOfNee (s b n : Nat) : art7_522a_lid3_antwoord s b ≠ .saldo n ∧ art7_522a_lid3_antwoord 5000 5000 = .ja ∧ art7_522a_lid3_antwoord 4999 5000 = .nee ∧
@@ -321,6 +328,15 @@ theorem art7_522b_c_recht (o : Dag → Bool) :
     let ontvanger : Betaaldeelnemer := { houder := false, beoogdeOntvanger := true }
     art7_522b_recht {} start true = true ∧ art7_522b_recht {} start false = false ∧ art7_522b_recht {} info true = false ∧ art7_522b_recht ontvanger start true = false ∧
     art7_522c_recht {} info true = true ∧ art7_522c_recht {} info false = false ∧ art7_522c_recht {} start true = false ∧ art7_522c_recht ontvanger info true = true ∧ art7_522c_recht { houder := false } info true = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **Een huishoudboekje waar de klant recht op heeft, mag het saldo wel krijgen.** Het vraagt niet om een bevestiging voor een kaartbetaling, dus 7:522a verbiedt het niet. Hetzelfde geldt voor elk ander verzoek waar lid 1 niet over gaat, ook bij elektronisch geld op de kaart. -/
+theorem art7_522a_lid3_anderVerzoek (o : Dag → Bool) (n x y : Nat) (t : Bool) :
+    let bank : Betaaldienstverlener := { openOp := o }
+    let app : Betaaldienstverlener := { punten := [8], openOp := o }
+    let s : Saldoverzoek := { bank, vrager := app, instemmingBank := none, eersteVerzoek := 10 }
+    let geeft (s : Saldoverzoek) := s.bankVoldoet x y (some (.saldo n)) t
+    art7_522c_recht {} app true = true ∧ geeft { s with vragerGeeftKaartenUit := false, voorKaartbetaling := false } = true ∧ geeft { s with vragerGeeftKaartenUit := false } = true ∧ geeft { s with voorKaartbetaling := false } = true ∧
+    geeft { s with elektronischGeldOpKaart := true } = true ∧ geeft { s with vrager := { app with volgensRichtlijn := false } } = true ∧ geeft { s with bank := { bank with beheertRekening := false } } = true ∧ geeft s = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ## Limieten, blokkeren en toegang weigeren (art. 7:523) -/
 
@@ -1134,7 +1150,7 @@ def Kaartreservering.teLaatVrij (k : Kaartreservering) (marge t : Nat) : Bool :=
 /-- **Staat er elektronisch geld op de kaart, dan legt art. 7:522a niemand iets op.** Het verbiedt dan niet om het antwoord te bewaren of geld te blokkeren, en geeft de betaler geen recht op inzage. -/
 theorem art7_522a_lid6_elektronischGeld (s : Saldoverzoek) (h : s.elektronischGeldOpKaart = true) (n : Nat) (g : Antwoordgebruik) (i : Saldoinzage) (v : Bool) :
     s.moetAntwoorden = false ∧ s.magVragen = false ∧ g.mag true = true ∧ i.meedelen v true = false ∧ (Reserveringsgrond.saldobevestiging true).magBlokkeren n = none ∧ (Reserveringsgrond.saldobevestiging false).magBlokkeren n = some false := by
-  simp [Saldoverzoek.moetAntwoorden, Saldoverzoek.magVragen, Antwoordgebruik.mag, Saldoinzage.meedelen, Reserveringsgrond.magBlokkeren, h]
+  simp [Saldoverzoek.moetAntwoorden, Saldoverzoek.magVragen, Saldoverzoek.bedoeld, Antwoordgebruik.mag, Saldoinzage.meedelen, Reserveringsgrond.magBlokkeren, h]
 
 /-- **Een tankstation kan alleen het bedrag laten reserveren waar de klant ja tegen zei.** Een cent meer of minder mag niet. Een bevestigd saldo geeft nooit een reden om te blokkeren. Was het bedrag al bekend, dan gaat dit lid er niet over. -/
 theorem art7_529a_lid1_reserveren (n : Nat) :
@@ -1201,21 +1217,28 @@ def Terugvraag.recht (t : Terugvraag) (r : Betaalregime := {}) : Bool :=
   r.geldt { artikel := 530, lid := 1 } && (t.uitvoering.onder r).toegestaan && t.viaBegunstigde && t.uitgevoerd && !t.bedragGespecificeerd && t.onverwachtHoog r &&
     (!r.geldt { artikel := 530, lid := 2 } || !t.bewijsGevraagd || t.aangetoond) && !t.uitsluiting.any fun u => !r.geldt { artikel := 530, lid := 5 } || u.werkt t.uitvoering
 
-/-- Art. 7:530 lid 3: wat hij terugkrijgt: "het volledige bedrag", en niet alleen wat boven de verwachting lag. `none`: hij heeft recht op terugbetaling, maar lid 3 is uitgesloten en bepaalt dus niet hoeveel. -/
-@[artikel "7:530" 3]
-def Terugvraag.terug (t : Terugvraag) (r : Betaalregime := {}) : Option Nat := if !t.recht r then some 0 else if r.geldt { artikel := 530, lid := 3 } then some t.bedrag else none
+/-- Art. 7:530 lid 3 en 7:531 lid 2: moet het volledige bedrag terug? Beide leden zeggen dat, dus het geldt zolang een van de twee niet is uitgesloten (lezing 21). -/
+@[artikel "7:530" 3, artikel "7:531" 2]
+def Betaalregime.volledigTerug (r : Betaalregime) : Bool := r.geldt { artikel := 530, lid := 3 } || r.geldt { artikel := 531, lid := 2 }
 
-/-- Art. 7:530 lid 3: is de afschrijving `af` goed teruggeboekt met `terug`: het volledige bedrag, met een valutadatum niet later dan de afschrijving? Is lid 3 uitgesloten, dan stelt het geen eis. -/
-@[artikel "7:530" 3]
-def Terugvraag.goedTeruggeboekt (t : Terugvraag) (af terug : Betaalboeking) (r : Betaalregime := {}) : Bool := !r.geldt { artikel := 530, lid := 3 } || (terug.bedrag == t.bedrag && valutaTeruggezet af terug)
+/-- Art. 7:530 lid 3: wat hij terugkrijgt: "het volledige bedrag", en niet alleen wat boven de verwachting lag. `none`: hij heeft recht op terugbetaling, maar 7:530 lid 3 en 7:531 lid 2 zijn allebei uitgesloten, zodat de titel niet bepaalt hoeveel. -/
+@[artikel "7:530" 3, artikel "7:531" 2]
+def Terugvraag.terug (t : Terugvraag) (r : Betaalregime := {}) : Option Nat := if !t.recht r then some 0 else if r.volledigTerug then some t.bedrag else none
+
+/-- Art. 7:530 lid 3: is de afschrijving `af` goed teruggeboekt met `terug`: het volledige bedrag, met een valutadatum niet later dan de afschrijving? Is lid 3 uitgesloten, dan is er geen eis aan de valutadatum. -/
+@[artikel "7:530" 3, artikel "7:531" 2]
+def Terugvraag.goedTeruggeboekt (t : Terugvraag) (af terug : Betaalboeking) (r : Betaalregime := {}) : Bool :=
+  (!r.volledigTerug || terug.bedrag == t.bedrag) && (!r.geldt { artikel := 530, lid := 3 } || valutaTeruggezet af terug)
 
 /-- Art. 7:531 lid 1: de laatste dag om terugbetaling te vragen: acht weken na de dag waarop het geld is gedebiteerd (lezing 18). -/
 @[artikel "7:531" 1]
 def art7_531_lid1_verzoekenTot (gedebiteerd : Dag) : Option Dag := einddag gedebiteerd (.weken 8)
 
-/-- Art. 7:531 lid 1: kan de betaler op dag `d` om terugbetaling verzoeken? Het recht om te vragen kent geen andere voorwaarde dan de termijn (lezing 17): "na de datum waarop de geldmiddelen zijn gedebiteerd", dus vanaf de dag erna (lezing 19). -/
+/-- Art. 7:531 lid 1: kan de betaler op dag `d` om terugbetaling verzoeken? Het recht om te vragen kent geen andere voorwaarde dan de termijn (lezing 17): "na de datum waarop de geldmiddelen zijn gedebiteerd", dus vanaf de dag erna (lezing 19). Is dit lid uitgesloten, dan is er geen
+termijn en kan hij vragen zolang 7:530 lid 1 geldt (lezing 21). -/
 @[artikel "7:531" 1]
-def art7_531_lid1_kanVerzoeken (gedebiteerd d : Dag) (r : Betaalregime := {}) : Bool := r.geldt { artikel := 531, lid := 1 } && decide (gedebiteerd < d) && (art7_531_lid1_verzoekenTot gedebiteerd).any (d ≤ ·)
+def art7_531_lid1_kanVerzoeken (gedebiteerd d : Dag) (r : Betaalregime := {}) : Bool :=
+  if r.geldt { artikel := 531, lid := 1 } then decide (gedebiteerd < d) && (art7_531_lid1_verzoekenTot gedebiteerd).any (d ≤ ·) else r.geldt { artikel := 530, lid := 1 }
 
 /-- Art. 7:531 lid 2: de laatste dag voor een reactie: tien werkdagen van de betaaldienstverlener na de ontvangst. -/
 @[artikel "7:531" 2]
@@ -1232,20 +1255,21 @@ inductive Terugbetaalreactie where
 
 vereist WetOpHetFinancieelToezicht art "4:17" lid 1 voor Terugbetaalreactie omdat "art. 7:531 lid 3: de geschilleninstantie"
 
-/-- Art. 7:531 lid 2 en 3: is dit een goede reactie? Binnen tien werkdagen het volledige bedrag, of een weigering met redenen "en" de geschilleninstantie. Of de weigering terecht is, volgt uit art. 7:530. Is lid 2 uitgesloten, dan hoeft hij niet te reageren en is er geen termijn; is lid 3
+/-- Art. 7:531 lid 2 en 3: is dit een goede reactie? Binnen tien werkdagen het volledige bedrag, of een weigering met redenen "en" de geschilleninstantie. Of de weigering terecht is, volgt uit art. 7:530. Is lid 2 uitgesloten, dan hoeft hij niet te reageren en is er geen termijn,
+maar betaalt hij, dan nog steeds alles zolang 7:530 lid 3 geldt. Is lid 3
 uitgesloten, dan hoeft een weigering geen redenen en geen geschilleninstantie te noemen. -/
-@[artikel "7:531" 2, artikel "7:531" 3]
+@[artikel "7:531" 2, artikel "7:531" 3, artikel "7:530" 3]
 def Terugbetaalreactie.voldoet (x : Terugbetaalreactie) (v : Betaaldienstverlener) (t : Terugvraag) (ontvangen : Dag) (r : Betaalregime := {}) : Bool :=
   let vrij2 := !r.geldt { artikel := 531, lid := 2 }
   let tijdig (op : Dag) := vrij2 || (art7_531_lid2_reactieVoor v ontvangen).any (op ≤ ·)
   match x with
-  | .betaalt b op => (vrij2 || b == t.bedrag) && tijdig op
+  | .betaalt b op => (!r.volledigTerug || b == t.bedrag) && tijdig op
   | .weigert op redenen instantie => (!r.geldt { artikel := 531, lid := 3 } || (redenen && instantie)) && tijdig op
   | .zwijgt => vrij2
 
-/-- Art. 7:530 en 7:531 samen: is de weigering ook terecht? Het verzoek kwam te vroeg of te laat, of er was geen recht op terugbetaling. Is 7:531 lid 1 uitgesloten, dan is er geen termijn en telt alleen het recht (lezing 21). -/
+/-- Art. 7:530 en 7:531 samen: is de weigering ook terecht? Het verzoek kwam te vroeg of te laat, of er was geen recht op terugbetaling. Of hij kon verzoeken, zegt `art7_531_lid1_kanVerzoeken`, ook als 7:531 lid 1 is uitgesloten. -/
 @[artikel "7:530" 1, artikel "7:531" 1, artikel "7:531" 2]
-def Terugvraag.weigeringTerecht (t : Terugvraag) (gedebiteerd ontvangen : Dag) (r : Betaalregime := {}) : Bool := (r.geldt { artikel := 531, lid := 1 } && !art7_531_lid1_kanVerzoeken gedebiteerd ontvangen r) || !t.recht r
+def Terugvraag.weigeringTerecht (t : Terugvraag) (gedebiteerd ontvangen : Dag) (r : Betaalregime := {}) : Bool := !art7_531_lid1_kanVerzoeken gedebiteerd ontvangen r || !t.recht r
 
 /-- Een toegestane incasso van € 90 waar € 60 te verwachten was. Alleen voor voorbeelden. -/
 def voorbeeldincasso : Terugvraag := { uitvoering := { instemming := some { op := 0 }, onherroepelijkOp := 1, uitgevoerdOp := 1 }, bedrag := 9000, verwacht := 6000 }
@@ -1282,10 +1306,10 @@ theorem art7_531_lid1_achtWeken :
     art7_531_lid1_kanVerzoeken ma (ma + 1) { bereik := .eenBinnen } = false := by decide +kernel
 
 /-- **Terugvragen kan vanaf de dag na de afschrijving, niet eerder.** -/
-theorem art7_531_lid1_nietEerder (g d : Dag) (r : Betaalregime) (h : d ≤ g) : art7_531_lid1_kanVerzoeken g d r = false ∧ art7_531_lid1_kanVerzoeken (Datum.nr ⟨2027, 3, 15⟩) (Datum.nr ⟨2027, 3, 16⟩) = true := by
+theorem art7_531_lid1_nietEerder (g d : Dag) (r : Betaalregime) (hr : r.geldt { artikel := 531, lid := 1 } = true) (h : d ≤ g) : art7_531_lid1_kanVerzoeken g d r = false ∧ art7_531_lid1_kanVerzoeken (Datum.nr ⟨2027, 3, 15⟩) (Datum.nr ⟨2027, 3, 16⟩) = true := by
   refine ⟨?_, by decide +kernel⟩
   have : ¬ g < d := Nat.not_lt.2 h
-  simp [art7_531_lid1_kanVerzoeken, this]
+  simp [art7_531_lid1_kanVerzoeken, hr, this]
 
 /-- **De bank heeft tien van haar eigen werkdagen om te betalen of met redenen te weigeren.** Op een verzoek van vrijdag 5 juni 2026 is vrijdag 19 juni de laatste dag. Een deel betalen, zwijgen of weigeren zonder de geschilleninstantie te noemen is niet goed. Van een bank die nooit open is, valt geen laatste dag te
 berekenen; dan zegt deze regel van geen reactie dat zij op tijd is. -/
@@ -1303,26 +1327,43 @@ theorem art7_531_vragenIsNietKrijgen :
     let t := voorbeeldincasso
     art7_531_lid1_kanVerzoeken ma l = true ∧ { t with bedragGespecificeerd := true }.weigeringTerecht ma l = true ∧ t.weigeringTerecht ma l = false ∧ t.weigeringTerecht ma (l + 1) = true := by decide +kernel
 
-/-- **Sluit een zakelijke klant één lid van 7:530 uit, dan valt precies dat lid weg.** Zonder lid 1 is er geen recht. Zonder lid 2 hoeft hij niets aan te tonen, zonder lid 3 is het bedrag niet bepaald, zonder lid 4 telt de wisselkoers mee, en zonder lid 5 gelden de eisen aan
+/-- **Sluit een zakelijke klant één lid van 7:530 uit, dan valt precies dat lid weg.** Zonder lid 1 is er geen recht. Zonder lid 2 hoeft hij niets aan te tonen, zonder lid 3 is er geen eis aan de valutadatum (het volledige bedrag volgt dan nog uit 7:531 lid 2), zonder lid 4 telt de wisselkoers mee, en zonder lid 5 gelden de eisen aan
 een uitsluiting niet (lezing 21). De rijtjes lopen van lid 1 tot en met 5. -/
 theorem art7_530_ledenUitgesloten :
     let per (f : Betaalregime → Bool) := [1, 2, 3, 4, 5].map fun l => f { opzij550 := [{ artikel := 530, lid := l }] }
     let t := voorbeeldincasso
     let af : Betaalboeking := { bij := false, bedrag := 9000, geboektOp := 10, valutadatum := 10 }
     let terug : Betaalboeking := { bij := true, bedrag := 9000, geboektOp := 14, valutadatum := 10 }
-    per (fun r => t.recht r) = [false, true, true, true, true] ∧ per (fun r => { t with bewijsGevraagd := true }.recht r) = [false, true, false, false, false] ∧ per (fun r => (t.terug r).isNone) = [false, false, true, false, false] ∧
+    per (fun r => t.recht r) = [false, true, true, true, true] ∧ per (fun r => { t with bewijsGevraagd := true }.recht r) = [false, true, false, false, false] ∧ per (fun r => t.terug r == some 9000) = [false, true, true, true, true] ∧
     per (fun r => { t with doorWisselkoers := 3000, afgesprokenKoers := some {}, koersVolgensMaatregel := true }.recht r) = [false, false, false, true, false] ∧ per (fun r => { t with uitsluiting := some { vervaldag := 0 } }.recht r) = [false, true, true, true, false] ∧
-    t.goedTeruggeboekt af terug = true ∧ per (fun r => t.goedTeruggeboekt af { terug with bedrag := 8999 } r) = [false, false, true, false, false] ∧ per (fun r => t.goedTeruggeboekt af { terug with valutadatum := 11 } r) = [false, false, true, false, false] := by decide +kernel
+    t.goedTeruggeboekt af terug = true ∧ per (fun r => t.goedTeruggeboekt af { terug with bedrag := 8999 } r) = [false, false, false, false, false] ∧ per (fun r => t.goedTeruggeboekt af { terug with valutadatum := 11 } r) = [false, false, true, false, false] := by decide +kernel
 
-/-- **Sluit een zakelijke klant één lid van 7:531 uit, dan valt precies dat lid weg.** Zonder lid 1 kan de bank zich niet meer op de acht weken beroepen. Zonder lid 2 is er geen termijn en geen plicht om te reageren, zonder lid 3 hoeft een weigering geen uitleg. De rijtjes lopen van lid 1
+/-- **Sluit een zakelijke klant één lid van 7:531 uit, dan valt precies dat lid weg.** Zonder lid 1 kan de bank zich niet meer op de acht weken beroepen. Zonder lid 2 is er geen termijn en geen plicht om te reageren, maar een deel terugbetalen blijft fout. Zonder lid 3 hoeft een weigering geen uitleg. De rijtjes lopen van lid 1
 tot en met 3. -/
 theorem art7_531_ledenUitgesloten :
     let per (f : Betaalregime → Bool) := [1, 2, 3].map fun l => f { opzij550 := [{ artikel := 531, lid := l }] }
     let vr := Datum.nr ⟨2026, 6, 5⟩
     let ok (x : Terugbetaalreactie) := per fun r => x.voldoet voorbeeldbank voorbeeldincasso vr r
     per (fun r => voorbeeldincasso.weigeringTerecht vr (vr + 100) r) = [false, true, true] ∧ per (fun r => { voorbeeldincasso with bedragGespecificeerd := true }.weigeringTerecht vr (vr + 1) r) = [true, true, true] ∧
-    ok (.betaalt 9000 (vr + 15)) = [false, true, false] ∧ ok (.betaalt 3000 vr) = [false, true, false] ∧ ok .zwijgt = [false, true, false] ∧ ok (.weigert (vr + 15) true true) = [false, true, false] ∧ ok (.weigert vr false true) = [false, false, true] ∧
+    ok (.betaalt 9000 (vr + 15)) = [false, true, false] ∧ ok (.betaalt 3000 vr) = [false, false, false] ∧ ok .zwijgt = [false, true, false] ∧ ok (.weigert (vr + 15) true true) = [false, true, false] ∧ ok (.weigert vr false true) = [false, false, true] ∧
     ok (.weigert vr true false) = [false, false, true] ∧ ok (.weigert (vr + 15) false false) = [false, false, false] := by decide +kernel
+
+/-- **Het volledige bedrag moet terug zolang 7:530 lid 3 of 7:531 lid 2 geldt.** Wie € 30 van € 90 terugbetaalt, doet het pas niet meer fout als beide leden zijn uitgesloten. Dan bepaalt de titel ook niet meer hoeveel hij krijgt. -/
+theorem art7_530_531_volledigBedrag :
+    let a : Betaalbepaling := { artikel := 530, lid := 3 }
+    let b : Betaalbepaling := { artikel := 531, lid := 2 }
+    let per (f : Betaalregime → Bool) := [[], [a], [b], [a, b]].map fun l => f { opzij550 := l }
+    let af : Betaalboeking := { bij := false, bedrag := 9000, geboektOp := 10, valutadatum := 10 }
+    per (fun r => Terugbetaalreactie.voldoet (.betaalt 3000 1001) voorbeeldbank voorbeeldincasso 1000 r) = [false, false, false, true] ∧ per (fun r => Terugbetaalreactie.voldoet (.betaalt 9000 1001) voorbeeldbank voorbeeldincasso 1000 r) = [true, true, true, true] ∧
+    per (fun r => (voorbeeldincasso.terug r).isNone) = [false, false, false, true] ∧ per (fun r => voorbeeldincasso.goedTeruggeboekt af { af with bij := true, bedrag := 3000 } r) = [false, false, false, true] := by decide +kernel
+
+/-- **Een weigering aan wie recht op terugbetaling heeft, is precies terecht als hij niet meer kon verzoeken.** Dat klopt onder elk regime, dus ook als 7:531 lid 1 is uitgesloten. -/
+theorem art7_531_weigeringEnVerzoek (t : Terugvraag) (g d : Dag) (r : Betaalregime) (h : t.recht r = true) : t.weigeringTerecht g d r = !art7_531_lid1_kanVerzoeken g d r := by simp [Terugvraag.weigeringTerecht, h]
+
+/-- **Sluiten partijen de termijn van 7:531 lid 1 uit, dan kan de betaler ook na acht weken nog vragen.** Is ook 7:530 lid 1 uitgesloten, dan valt er niets te vragen. -/
+theorem art7_531_lid1_uitgesloten :
+    let a : Betaalbepaling := { artikel := 531, lid := 1 }
+    [[], [a], [a, { artikel := 530, lid := 1 }], [a, { artikel := 530, lid := 2 }], [a, { artikel := 531, lid := 2 }]].map (fun l => art7_531_lid1_kanVerzoeken 1000 1100 { opzij550 := l }) = [false, true, false, true, true] := by decide +kernel
 
 /-- **Elke regel kijkt of zijn eigen lid nog geldt, en niet naar een ander lid of artikel.** Voor 7:530 en 7:531 staat dat per lid in `art7_530_ledenUitgesloten` en `art7_531_ledenUitgesloten`. De stelling toetst alleen die verwijzing. Of partijen het lid ook opzij mogen zetten, beslist art. 7:550; bij 7:525 en 7:528 noemt dat artikel het niet. -/
 theorem regels_eigenLid :
@@ -1335,6 +1376,6 @@ theorem regels_eigenLid :
     [(525, 2), (525, 3), (526, 2)].map (fun (a, l) => Betaalverlies.zendrisico { m with doorZending := true } (zonder a l)) = [false, true, true] ∧
     [3, 4, 5].map (fun l => m.betalerDraagt (zonder 529 l)) = [some 0, some 5, some 0] ∧
     [(530, 1), (530, 2), (531, 1)].map (fun (a, l) => voorbeeldincasso.recht (zonder a l)) = [false, true, true] ∧
-    [(531, 1), (531, 2), (530, 1)].map (fun (a, l) => art7_531_lid1_kanVerzoeken 1000 1001 (zonder a l)) = [false, true, true] := by decide +kernel
+    [(531, 1), (531, 2), (530, 1)].map (fun (a, l) => art7_531_lid1_kanVerzoeken 1000 1100 (zonder a l)) = [true, false, false] := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek
