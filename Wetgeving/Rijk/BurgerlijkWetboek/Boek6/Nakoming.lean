@@ -71,27 +71,82 @@ def BeschermingBetaling.geldt : BeschermingBetaling → Bool
   | .onbevoegdeOntvanger redelijk => redelijk
   | .verliesMetTerugwerkendeKracht voorzienbaar => !voorzienbaar
 
-/-- Art. 6:35 lid 1 en 2 en 6:36: bescherming van de betalende derde en van de
-schuldenaar wordt afzonderlijk getoetst. In de beschermde gevallen heeft de ware
-gerechtigde verhaal op wie zonder recht ontving. -/
+/-- Gaan beide over hetzelfde lid van art. 6:34? Of de ontvanger onbevoegd was of een ander met terugwerkende kracht
+gerechtigd werd, is een feit van de betaling, en dus voor de derde en de schuldenaar gelijk ("die vereisten", art. 6:35 lid 2). -/
+@[artikel "6:35" 2]
+def BeschermingBetaling.zelfdeLid : BeschermingBetaling → BeschermingBetaling → Bool
+  | .onbevoegdeOntvanger _, .onbevoegdeOntvanger _ | .verliesMetTerugwerkendeKracht _, .verliesMetTerugwerkendeKracht _ => true
+  | _, _ => false
+
+/-- Art. 6:34, 6:35 en 6:36: wie aan de verkeerde betaalde. Bij betaling door een derde
+wordt voor hem en voor de schuldenaar nagegaan of aan de vereisten van art. 6:34 is
+voldaan; voor de schuldenaar alsof hij zelf had betaald. -/
 @[artikel "6:35" 1, artikel "6:35" 2, artikel "6:36"]
-def art6_35_en_36_bescherming (voorDerde voorSchuldenaar : BeschermingBetaling)
-    (ontvangenZonderRecht : Nat) : Bool × Bool × Nat :=
-  (voorDerde.geldt, voorSchuldenaar.geldt,
-    if voorDerde.geldt || voorSchuldenaar.geldt then ontvangenZonderRecht else 0)
+inductive BetalingAanVerkeerde where
+  | doorSchuldenaar (b : BeschermingBetaling)
+  | doorDerde (voorDerde voorSchuldenaar : BeschermingBetaling)
+
+/-- Art. 6:35 lid 1: kan de derde die betaalde, de bevrijdende werking inroepen? -/
+@[artikel "6:35" 1]
+def BetalingAanVerkeerde.derdeBeschermd : BetalingAanVerkeerde → Bool
+  | .doorSchuldenaar _ => false
+  | .doorDerde voorDerde _ => voorDerde.geldt
+
+/-- Art. 6:34 en 6:35 lid 2: kan de schuldenaar de bevrijdende werking inroepen? Bij
+betaling door een derde alleen als aan de vereisten is voldaan voor de derde en "ook wat
+hem betreft" voor de schuldenaar. Leeskeuze: "ook" en "die betaling" verwijzen naar lid 1,
+dus beiden moeten eraan voldoen. Andere lezing: alleen de schuldenaar telt, ook als de
+derde beter wist. -/
+@[artikel "6:34" 1, artikel "6:34" 2, artikel "6:35" 2]
+def BetalingAanVerkeerde.schuldenaarBeschermd : BetalingAanVerkeerde → Bool
+  | .doorSchuldenaar b => b.geldt
+  | .doorDerde voorDerde voorSchuldenaar => voorDerde.zelfdeLid voorSchuldenaar && voorDerde.geldt && voorSchuldenaar.geldt
+
+/-- Art. 6:36: "In de gevallen, bedoeld in de twee voorgaande artikelen" heeft de ware
+gerechtigde verhaal op wie de betaling zonder recht ontving. Dat is zo als de schuldenaar
+of de derde de betaling aan hem kan tegenwerpen. -/
+@[artikel "6:36"]
+def BetalingAanVerkeerde.verhaalWareGerechtigde (b : BetalingAanVerkeerde) (ontvangenZonderRecht : Nat) : Nat :=
+  if b.derdeBeschermd || b.schuldenaarBeschermd then ontvangenZonderRecht else 0
 
 /-- Art. 6:37 naast art. 6:52: ook zonder tegenvordering kan de schuldenaar
 opschorten bij gegronde twijfel aan wie moet worden betaald. -/
 @[artikel "6:37"]
 def art6_37_magOpschorten (redelijkeTwijfel : Bool) : Bool := redelijkeTwijfel
 
-/-- De derde kan worden beschermd terwijl de schuldenaar dat zelf niet is.
-De ware gerechtigde kan de onbevoegde ontvanger aanspreken. Gegronde twijfel
-biedt vóór betaling een eigen opschortingsgrond. -/
-theorem art6_34_tot_37_werkelijkeGerechtigde :
-    art6_35_en_36_bescherming (.onbevoegdeOntvanger true) (.onbevoegdeOntvanger false) 700 = (true, false, 700) ∧
-    art6_35_en_36_bescherming (.verliesMetTerugwerkendeKracht true) (.onbevoegdeOntvanger false) 700 = (false, false, 0) ∧
-    art6_37_magOpschorten true = true ∧
+/-- De derde kan worden beschermd terwijl de schuldenaar dat zelf niet is, maar niet
+andersom: wist de derde dat hij aan de verkeerde betaalde, dan is ook de schuldenaar
+niet bevrijd. -/
+theorem art6_35_ookWatHemBetreft (derde schuldenaar : BeschermingBetaling) :
+    let goed := BeschermingBetaling.onbevoegdeOntvanger true
+    let fout := BeschermingBetaling.onbevoegdeOntvanger false
+    let uitkomst (b : BetalingAanVerkeerde) := (b.derdeBeschermd, b.schuldenaarBeschermd)
+    uitkomst (.doorDerde goed fout) = (true, false) ∧ uitkomst (.doorDerde fout goed) = (false, false) ∧
+    uitkomst (.doorDerde goed goed) = (true, true) ∧ uitkomst (.doorDerde goed (.verliesMetTerugwerkendeKracht false)) = (true, false) ∧
+    uitkomst (.doorDerde (.verliesMetTerugwerkendeKracht false) (.verliesMetTerugwerkendeKracht false)) = (true, true) ∧
+    uitkomst (.doorDerde (.verliesMetTerugwerkendeKracht false) (.verliesMetTerugwerkendeKracht true)) = (true, false) ∧
+    ((BetalingAanVerkeerde.doorDerde derde schuldenaar).schuldenaarBeschermd = true →
+      (BetalingAanVerkeerde.doorDerde derde schuldenaar).derdeBeschermd = true) := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, fun h => ?_⟩
+  simp only [BetalingAanVerkeerde.schuldenaarBeschermd, Bool.and_eq_true] at h
+  exact h.1.2
+
+/-- Betaalde de schuldenaar zelf op redelijke gronden 700 aan de verkeerde, dan haalt de
+ware gerechtigde die 700 bij de ontvanger. Dat kan ook als een derde betaalde en alleen
+die is beschermd. Is niemand beschermd, dan geeft art. 6:36 geen verhaal. -/
+theorem art6_36_verhaal :
+    let goed := BeschermingBetaling.onbevoegdeOntvanger true
+    let fout := BeschermingBetaling.onbevoegdeOntvanger false
+    (BetalingAanVerkeerde.doorSchuldenaar goed).verhaalWareGerechtigde 700 = 700 ∧
+    (BetalingAanVerkeerde.doorSchuldenaar goed).derdeBeschermd = false ∧
+    (BetalingAanVerkeerde.doorSchuldenaar fout).verhaalWareGerechtigde 700 = 0 ∧
+    (BetalingAanVerkeerde.doorDerde goed fout).verhaalWareGerechtigde 700 = 700 ∧
+    (BetalingAanVerkeerde.doorDerde fout goed).verhaalWareGerechtigde 700 = 0 := by decide
+
+/-- Gegronde twijfel aan wie moet worden betaald, geeft vóór betaling een eigen
+opschortingsgrond, ook zonder opeisbare tegenvordering. -/
+theorem art6_37_twijfel :
+    art6_37_magOpschorten true = true ∧ art6_37_magOpschorten false = false ∧
     (Opschortingsgrond.algemeen false true).magOpschorten {} = false := by decide
 
 /-- Art. 6:40: een tijdsbepaling kan door faillissement, schuldsanering, het
@@ -103,30 +158,58 @@ def art6_40_tijdsbepalingVervalt (faillissementOfSchuldsanering zekerheidToegeze
   faillissementOfSchuldsanering || zekerheidToegezegdMaarNietVerschaft ||
     (zekerheidToerekenbaarVerminderd && !nogVoldoende)
 
-/-- Art. 6:38, 6:39 en 6:40: zonder tijdsbepaling zijn geven en vorderen direct
-mogelijk. Met tijdsbepaling mag de schuldenaar behoudens een afwijkende regeling
-eerder nakomen. Het verval uit art. 6:40 vervroegt de opeisbaarheid. -/
-@[artikel "6:38", artikel "6:39" 1, artikel "6:39" 2, artikel "6:40"]
+/-- Art. 6:38, 6:39 lid 1 en 6:40: kan nakoming worden gevorderd, en mag de schuldenaar
+nakomen? Zonder tijdsbepaling kan beide direct. Met tijdsbepaling mag de schuldenaar
+behoudens een afwijkende regeling eerder nakomen. Het verval uit art. 6:40 vervroegt
+alleen de opeisbaarheid: "De schuldenaar" kan de tijdsbepaling niet meer inroepen, de
+schuldeiser nog wel. Was vroeg voldoen uitgesloten, dan blijft dat zo. -/
+@[artikel "6:38", artikel "6:39" 1, artikel "6:40"]
 def art6_38_en_39_tijd (bepaald : Option Dag) (d : Dag)
     (vroegVoldoenUitgesloten vervallen : Bool) : Bool × Bool :=
-  let opeisbaar := vervallen || bepaald.all (· ≤ d)
-  (opeisbaar, opeisbaar || !vroegVoldoenUitgesloten)
+  let tijdGekomen := bepaald.all (· ≤ d)
+  (vervallen || tijdGekomen, tijdGekomen || !vroegVoldoenUitgesloten)
 
-/-- Een aflossing vóór de vervaldag wordt niet wegens haar tijdstip onverschuldigd.
-Wordt de zekerheid toerekenbaar ontoereikend, dan mag ook al worden gevorderd. -/
-theorem art6_38_tot_40_tijd (d : Dag) :
-    art6_38_en_39_tijd none d true false = (true, true) ∧
+/-- Voor de vervaldag mag de schuldenaar in de regel al betalen, maar kan de schuldeiser
+nog niet vorderen. Wordt de zekerheid toerekenbaar ontoereikend, dan kan de schuldeiser
+wel al vorderen; was vroeg aflossen uitgesloten, dan krijgt de schuldenaar door zijn eigen
+verval niet het recht dat alsnog te doen. -/
+theorem art6_38_tot_40_tijd (d : Dag) (uitgesloten vervallen : Bool) :
+    art6_38_en_39_tijd none d uitgesloten vervallen = (true, true) ∧
+    art6_38_en_39_tijd (some d) d uitgesloten vervallen = (true, true) ∧
     art6_38_en_39_tijd (some (d + 1)) d false false = (false, true) ∧
-    art6_38_en_39_tijd (some (d + 1)) d true (art6_40_tijdsbepalingVervalt false false true false) = (true, true) ∧
+    art6_38_en_39_tijd (some (d + 1)) d true (art6_40_tijdsbepalingVervalt false false true false) = (true, false) ∧
+    art6_38_en_39_tijd (some (d + 1)) d false (art6_40_tijdsbepalingVervalt false false true false) = (true, true) ∧
     art6_38_en_39_tijd (some (d + 1)) d true (art6_40_tijdsbepalingVervalt false false true true) = (false, false) := by
   simp [art6_38_en_39_tijd, art6_40_tijdsbepalingVervalt]
 
-/-- Art. 6:39 lid 2 met art. 6:203: een betaling voor de vervaldag
-kan op die enkele grond niet als onverschuldigd worden teruggevraagd. -/
-theorem art6_39_lid2_geenTerugvordering (d : Dag) (bedrag : Nat) :
-    art6_203_terugvordering (art6_38_en_39_tijd (some (d + 1)) d false false).2
-      (.geldsom bedrag) = none := by
-  simp [art6_203_terugvordering, art6_38_en_39_tijd]
+/-- Elk van de drie gronden van art. 6:40 is op zichzelf genoeg. Verminderde zekerheid
+telt alleen als dat aan de schuldenaar is toe te rekenen en de rest niet volstaat. -/
+theorem art6_40_gronden (toegezegd verminderd voldoende : Bool) :
+    art6_40_tijdsbepalingVervalt true toegezegd verminderd voldoende = true ∧
+    art6_40_tijdsbepalingVervalt false true verminderd voldoende = true ∧
+    art6_40_tijdsbepalingVervalt false false true false = true ∧
+    art6_40_tijdsbepalingVervalt false false verminderd true = false ∧
+    art6_40_tijdsbepalingVervalt false false false voldoende = false := by
+  cases toegezegd <;> cases verminderd <;> cases voldoende <;> decide
+
+/-- Art. 6:39 lid 2 met art. 6:203: wat na een betaling voor de vervaldag kan worden
+teruggevorderd. "Betaling vóór de vervaldag geldt niet als onverschuldigd": de rechtsgrond
+is de verbintenis zelf, niet de bevoegdheid om nu al te betalen. -/
+@[artikel "6:39" 2]
+def art6_39_lid2_terugvordering (verbintenisBestaat : Bool) (prestatie : PrestatieZonderRechtsgrond) :
+    Option PrestatieZonderRechtsgrond :=
+  art6_203_terugvordering verbintenisBestaat prestatie
+
+/-- Wie voor de vervaldag betaalt, krijgt het niet terug, ook niet als hij nog niet
+mocht betalen. Dat is anders als er geen verbintenis was, en ook als hij betaalde
+voordat een opschortende voorwaarde was vervuld (art. 6:25). -/
+theorem art6_39_lid2_geenTerugvordering (d : Dag) (prestatie : PrestatieZonderRechtsgrond) (uitgesloten : Bool) :
+    art6_38_en_39_tijd (some (d + 1)) d uitgesloten false = (false, !uitgesloten) ∧
+    art6_39_lid2_terugvordering true prestatie = none ∧
+    art6_39_lid2_terugvordering false prestatie = some prestatie ∧
+    art6_25_terugvordering (some (d + 1)) d d prestatie = some prestatie := by
+  simp [art6_39_lid2_terugvordering, art6_203_terugvordering, art6_38_en_39_tijd, art6_25_terugvordering, Voorwaarde.werkt,
+    Nat.not_succ_le_self]
 
 /-- Art. 6:41: bij een individueel bepaalde zaak telt de plaats bij het
 ontstaan van de verbintenis; bij een soortzaak de bedrijfsplaats of woonplaats,
@@ -173,7 +256,10 @@ def SchuldVoorToerekening.heeftVoorrangOfGelijkeRang (a b : SchuldVoorToerekenin
 /-- Art. 6:43: wijs aan op de bij betaling bepaalde verbintenis. Zonder
 aanwijzing komen opeisbare, daarna bezwarender en daarna oudere schulden eerst.
 Binnen één rang wordt evenredig verdeeld. Afrondingsresten in centen en niet
-aan een schuld toe te rekenen bedragen worden afzonderlijk teruggegeven. -/
+aan een schuld toe te rekenen bedragen worden afzonderlijk teruggegeven.
+Leeskeuze: wat na de aangewezen schuld overblijft, wordt niet vanzelf op andere schulden
+toegerekend, want de aanwijzing gold voor de hele betaling. Andere lezing: voor de rest
+ontbreekt een aanwijzing, zodat lid 2 geldt; reken de rest dan nog eens toe zonder aanwijzing. -/
 @[artikel "6:43" 1, artikel "6:43" 2]
 def art6_43_toerekenen (betaald : Nat) (schulden : List SchuldVoorToerekening)
     (aanwijzing : Option Nat) : List (Nat × Nat) × Nat :=
@@ -206,6 +292,19 @@ theorem art6_43_evenredigOfAanwijzing :
     art6_43_toerekenen 300 [a, b, c] none = ([(1, 100), (2, 200)], 0) ∧
     art6_43_toerekenen 650 [a, b, c] none = ([(1, 200), (2, 400), (3, 50)], 0) ∧
     art6_43_toerekenen 300 [a, b, c] (some 3) = ([(3, 100)], 200) := by decide +kernel
+
+/-- Ook een schuld van één cent telt mee: zij wordt voldaan voordat een jongere aan de beurt is. -/
+theorem art6_43_eenCent :
+    art6_43_toerekenen 3 [⟨1, 1, true, 1, 1⟩, ⟨2, 5, true, 1, 2⟩] none = ([(1, 1), (2, 2)], 0) := by decide +kernel
+
+/-- Van 300 op een aangewezen schuld van 100 blijft 200 over, ook al staan er nog twee
+schulden open. Volgens de andere lezing van art. 6:43 gaat die 200 naar rang over deze twee. -/
+theorem art6_43_overschotNaAanwijzing :
+    let a : SchuldVoorToerekening := ⟨1, 200, true, 1, 1⟩
+    let b : SchuldVoorToerekening := ⟨2, 400, true, 2, 1⟩
+    let c : SchuldVoorToerekening := ⟨3, 100, false, 9, 0⟩
+    let rest := (art6_43_toerekenen 300 [a, b, c] (some 3)).2
+    rest = 200 ∧ art6_43_toerekenen rest [a, b] none = ([(2, 200)], 0) := by decide +kernel
 
 /-- Art. 6:44 lid 1: geld komt eerst in mindering op de kosten, daarna op
 verschenen rente en vervolgens op de hoofdsom met lopende rente. -/
@@ -250,6 +349,12 @@ theorem art6_45_en_46_betaalpapier :
     art6_46_betaalpapier true false g {} false = (true, true) ∧
     art6_46_betaalpapier true false g {} true = (true, false) := by decide
 
+/-- Wie het betaalpapier niet aanneemt, ontvangt niets onder voorbehoud. Is bij het aannemen
+anders bedongen, dan geldt het vermoeden van voorbehoud niet. -/
+theorem art6_46_lid1_voorbehoud (g : Opschortingsgrond) (b : Opschortingsbeletsel) (anders zekerheid : Bool) :
+    art6_46_betaalpapier false anders g b zekerheid = (false, false) ∧
+    (art6_46_betaalpapier true true g b zekerheid).1 = false := by simp [art6_46_betaalpapier]
+
 /-- Art. 6:47 lid 1 en 2: de betaler draagt de kosten van betaling, degene die
 baat heeft bij afgifte van de kwitantie de kosten daarvan. -/
 @[artikel "6:47" 1, artikel "6:47" 2]
@@ -279,27 +384,86 @@ de kortere wettelijk relevante duur van de verwachte blootstelling aan een vorde
 def art6_49_zekerheidsduur (verwachteJaren aangebodenJaren : Nat) : Bool :=
   decide (min verwachteJaren 20 ≤ aangebodenJaren)
 
-/-- Art. 6:49 lid 1–4: het waardepapier moet met kwijting worden afgegeven.
-Behouden mag bij deelvoldoening of bij belang voor andere rechten, steeds met
-aparte kwijting. Een losse kwijting volstaat alleen bij aantoonbaar waardeloos
-of vernietigd papier of toereikende zekerheid. -/
-@[artikel "6:49" 1, artikel "6:49" 2, artikel "6:49" 3, artikel "6:49" 4]
-def art6_49_magOpschorten (vorm : Vorderingsvorm) (geheelVoldaan nodigVoorAndereRechten
-    papierAfgegeven opPapierKwijting losseKwijting papierVernietigdOfWaardeloos : Bool)
-    (verwachteJaren : Nat) (aangebodenJaren : Option Nat) : Bool :=
-  vorm != .opNaam && !((papierAfgegeven && opPapierKwijting) ||
-    ((!geheelVoldaan || nodigVoorAndereRechten) && opPapierKwijting && losseKwijting) ||
-    (losseKwijting && (papierVernietigdOfWaardeloos ||
-      aangebodenJaren.any (art6_49_zekerheidsduur verwachteJaren))))
+/-- Hoe bij de voldoening van een vordering aan toonder of order kwijting is gegeven
+(art. 6:49). -/
+@[artikel "6:49" 1, artikel "6:49" 2, artikel "6:49" 3]
+structure Papierkwijting where
+  /-- Lid 1: de schuldenaar eiste een kwijting op het papier. -/
+  opPapierGeeist : Bool := true
+  /-- Lid 1: de schuldenaar eiste afgifte van het papier. -/
+  afgifteGeeist : Bool := true
+  opPapierKwijting : Bool := false
+  papierAfgegeven : Bool := false
+  /-- Een afzonderlijke kwijting. -/
+  losseKwijting : Bool := false
+  /-- Lid 2: de hele vordering is voldaan. -/
+  geheelVoldaan : Bool := true
+  /-- Lid 2: de schuldeiser heeft het papier nog nodig om andere rechten uit te oefenen. -/
+  nodigVoorAndereRechten : Bool := false
+  /-- Lid 3: de schuldenaar verlangt bewijs of zekerheid bij een enkele losse kwijting. -/
+  bewijsOfZekerheidVerlangd : Bool := true
+  /-- Lid 3: aangetoond is dat het papier vernietigd of waardeloos is geworden. -/
+  vernietigdOfWaardeloosAangetoond : Bool := false
+  /-- Lid 3: het aantal jaren zekerheid, en hoe lang de schuldenaar nog aan een vordering blootstaat. -/
+  zekerheidsjaren : Option Nat := none
+  verwachteJaren : Nat := 20
+  deriving DecidableEq, Repr
 
-/-- Bij deelbetaling van orderpapier moet de schuldenaar zonder afgifte nog
-steeds een aparte kwijting krijgen. Bij losse kwijting is voor acht jaren
-blootstelling zeven jaar zekerheid onvoldoende. -/
+/-- Art. 6:49 lid 1–3: gaf de schuldeiser de kwijting die deze leden vragen? Lid 1: wat de
+schuldenaar eiste, kwijting op het papier en afgifte. Lid 2: bij deelvoldoening of eigen
+belang mag hij het papier houden, met een kwijting op het papier en een losse. Lid 3: een
+losse kwijting is altijd genoeg, tenzij de schuldenaar bewijs of zekerheid verlangt en
+geen van beide krijgt. Leeskeuze: vroeg hij alleen een kwijting op het papier en niet het
+papier zelf, dan is die genoeg, ook bij deelvoldoening. Andere lezing: wie het papier houdt,
+geeft altijd ook een losse kwijting (lid 2, "mits"). -/
+@[artikel "6:49" 1, artikel "6:49" 2, artikel "6:49" 3]
+def Papierkwijting.voldoende (p : Papierkwijting) : Bool :=
+  ((!p.opPapierGeeist || p.opPapierKwijting) && (!p.afgifteGeeist || p.papierAfgegeven)) ||
+    ((!p.geheelVoldaan || p.nodigVoorAndereRechten) && p.opPapierKwijting && p.losseKwijting) ||
+    (p.losseKwijting && (!p.bewijsOfZekerheidVerlangd || p.vernietigdOfWaardeloosAangetoond ||
+      p.zekerheidsjaren.any (art6_49_zekerheidsduur p.verwachteJaren)))
+
+/-- Art. 6:49 lid 4: de schuldenaar kan opschorten "indien de schuldeiser niet aan de
+vorige leden voldoet". Voor een vordering op naam geldt dit artikel niet. -/
+@[artikel "6:49" 4]
+def art6_49_magOpschorten (vorm : Vorderingsvorm) (p : Papierkwijting) : Bool :=
+  vorm != .opNaam && !p.voldoende
+
+/-- Bij deelbetaling van orderpapier moet de schuldenaar zonder afgifte nog steeds een
+aparte kwijting krijgen naast die op het papier; na volledige betaling moet hij het papier
+krijgen, tenzij de schuldeiser het nog nodig heeft. Op naam geldt dit alles niet. -/
 theorem art6_49_orderpapier :
-    art6_49_magOpschorten .aanOrder false false false true false false 8 none = true ∧
-    art6_49_magOpschorten .aanOrder false false false true true false 8 none = false ∧
-    art6_49_magOpschorten .aanOrder true false false false true false 8 (some 7) = true ∧
-    art6_49_magOpschorten .aanOrder true false false false true false 8 (some 8) = false := by decide
+    let mag := art6_49_magOpschorten .aanOrder
+    let deel : Papierkwijting := { geheelVoldaan := false, opPapierKwijting := true }
+    mag deel = true ∧ mag { deel with losseKwijting := true } = false ∧
+    mag { deel with opPapierKwijting := false, losseKwijting := true } = true ∧
+    mag { opPapierKwijting := true, losseKwijting := true } = true ∧
+    mag { opPapierKwijting := true, losseKwijting := true, nodigVoorAndereRechten := true } = false ∧
+    mag { opPapierKwijting := true, papierAfgegeven := true } = false ∧ mag { papierAfgegeven := true } = true ∧
+    art6_49_magOpschorten .aanToonder {} = true ∧ art6_49_magOpschorten .opNaam {} = false := by decide
+
+/-- Een losse kwijting is genoeg als de schuldenaar geen bewijs of zekerheid verlangt.
+Verlangt hij dat wel, dan helpt alleen aangetoond verlies of genoeg zekerheid: voor acht
+jaren blootstelling is zeven jaar te kort, en meer dan twintig jaar hoeft nooit. -/
+theorem art6_49_lid3_opVerlangen :
+    let mag := art6_49_magOpschorten .aanOrder
+    let los : Papierkwijting := { losseKwijting := true }
+    mag { los with bewijsOfZekerheidVerlangd := false } = false ∧ mag los = true ∧
+    mag { bewijsOfZekerheidVerlangd := false } = true ∧
+    mag { los with vernietigdOfWaardeloosAangetoond := true } = false ∧
+    mag { vernietigdOfWaardeloosAangetoond := true } = true ∧
+    mag { los with verwachteJaren := 8, zekerheidsjaren := some 7 } = true ∧
+    mag { los with verwachteJaren := 8, zekerheidsjaren := some 8 } = false ∧
+    mag { los with verwachteJaren := 30, zekerheidsjaren := some 19 } = true ∧
+    mag { los with verwachteJaren := 30, zekerheidsjaren := some 20 } = false := by decide
+
+/-- Wie niets eist, kan niet opschorten omdat hij niets kreeg. Eist hij alleen een
+kwijting op het papier, dan is die genoeg; hetzelfde geldt voor de afgifte. -/
+theorem art6_49_lid1_eisen :
+    let mag := art6_49_magOpschorten .aanOrder
+    mag { opPapierGeeist := false, afgifteGeeist := false } = false ∧ mag {} = true ∧
+    mag { afgifteGeeist := false } = true ∧ mag { afgifteGeeist := false, opPapierKwijting := true } = false ∧
+    mag { opPapierGeeist := false } = true ∧ mag { opPapierGeeist := false, papierAfgegeven := true } = false := by decide
 
 /-- Art. 6:50: twee aangrenzende kwitanties voor gelijksoortige termijnen geven
 een vermoeden voor de eerdere termijnen. Een kwitantie van de hoofdsom geeft
@@ -308,10 +472,35 @@ vermoeden van betaling van de rente en kosten. -/
 def art6_50_vermoedens (gelijksoortig tweeAchtereen hoofdkwitantie : Bool) : Bool × Bool :=
   (gelijksoortig && tweeAchtereen, hoofdkwitantie)
 
-/-- Art. 6:51 lid 1 en 2: persoonlijke of zakelijke zekerheid is mogelijk.
-De gekozen zekerheid moet de vordering en zo nodig rente en kosten behoorlijk
-dekken en gemakkelijk uitwinbaar zijn. -/
-@[artikel "6:51" 1, artikel "6:51" 2]
+/-- Art. 6:51 lid 1: de soort zekerheid: persoonlijk, zoals borgtocht, of zakelijk, zoals
+pand of hypotheek. -/
+@[artikel "6:51" 1]
+inductive Zekerheidssoort where
+  | persoonlijk | zakelijk
+  deriving DecidableEq, Repr
+
+/-- Art. 6:51 lid 1: waarom iemand zekerheid stelt. -/
+@[artikel "6:51" 1]
+inductive Zekerheidsgrond where
+  /-- Uit de wet vloeit voort dat hij verplicht is zekerheid te stellen. -/
+  | wettelijkePlicht
+  /-- Uit de wet vloeit voort dat zekerheid voorwaarde is voor een rechtsgevolg. -/
+  | wettelijkeVoorwaarde
+  /-- Een rechtshandeling, die deze soorten toelaat. Lid 1 geeft dan geen keuze. -/
+  | rechtshandeling (toegelaten : List Zekerheidssoort)
+  deriving DecidableEq, Repr
+
+/-- Art. 6:51 lid 1: mag hij deze soort zekerheid aanbieden? Bij zekerheid uit de wet heeft
+"hij die daartoe overgaat, de keuze". Laat een bijzondere bepaling de rechter de soort vaststellen,
+zoals art. 1:363, dan gaat die voor; dat staat hier niet. -/
+@[artikel "6:51" 1]
+def Zekerheidsgrond.magAanbieden : Zekerheidsgrond → Zekerheidssoort → Bool
+  | .wettelijkePlicht, _ | .wettelijkeVoorwaarde, _ => true
+  | .rechtshandeling toegelaten, soort => toegelaten.contains soort
+
+/-- Art. 6:51 lid 2: de aangeboden zekerheid moet de vordering en zo nodig rente en
+kosten behoorlijk dekken en gemakkelijk uitwinbaar zijn. -/
+@[artikel "6:51" 2]
 def art6_51_dekking (schuld renteEnKosten waarde : Nat) (grondVoorNevendekking gemakkelijkVerhaalbaar : Bool) : Bool :=
   gemakkelijkVerhaalbaar && decide (schuld + (if grondVoorNevendekking then renteEnKosten else 0) ≤ waarde)
 
@@ -320,6 +509,20 @@ of vervangt haar, tenzij de oorzaak aan de schuldeiser is toe te rekenen. -/
 @[artikel "6:51" 3]
 def art6_51_aanvullen (vroegerVoldoende nuVoldoende toegerekendAanSchuldeiser : Bool) : Bool :=
   vroegerVoldoende && !nuVoldoende && !toegerekendAanSchuldeiser
+
+/-- Wie volgens de wet een opschorting kan afwenden door zekerheid te stellen (art. 6:55),
+mag een borg aanbieden in plaats van een pand; de wederpartij kan dat niet weigeren als de
+dekking genoeg is. Is een zakelijke zekerheid afgesproken, dan volstaat een borg niet. -/
+theorem art6_51_lid1_borgOfPand (soort : Zekerheidssoort) :
+    let naAanbod (g : Zekerheidsgrond) (s : Zekerheidssoort) (waarde : Nat) :=
+      (Opschortingsgrond.algemeen true true).magOpschorten
+        { zekerheidGesteld := g.magAanbieden s && art6_51_dekking 1000 50 waarde true true }
+    naAanbod .wettelijkeVoorwaarde soort 1050 = false ∧ naAanbod .wettelijkeVoorwaarde soort 1049 = true ∧
+    Zekerheidsgrond.wettelijkePlicht.magAanbieden soort = true ∧
+    (Zekerheidsgrond.rechtshandeling [.zakelijk]).magAanbieden .persoonlijk = false ∧
+    (Zekerheidsgrond.rechtshandeling [.zakelijk]).magAanbieden .zakelijk = true ∧
+    art6_51_dekking 1000 50 1000 false true = true ∧ art6_51_dekking 1000 50 1050 true false = false := by
+  cases soort <;> decide
 
 /-- Een kwitantie van alleen de hoofdsom dekt het bewijsvermoeden voor rente en
 kosten. Als die posten door zekerheid gedekt moeten zijn, is een zekerheidsbedrag

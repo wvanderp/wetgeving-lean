@@ -28,11 +28,13 @@ structure Dader where
   doen : Bool := true
   /-- Zij is verricht onder invloed van een geestelijke of lichamelijke tekortkoming. -/
   tekortkoming : Bool := false
+  /-- De tekortkoming neemt de schuld weg (oordeel). Telt alleen bij een nalaten: bij een doen is zij volgens art. 6:165 lid 1 geen beletsel. -/
+  neemtSchuldWeg : Bool := true
   deriving DecidableEq, Repr
 
-/-- Art. 6:165 lid 1: toerekening, nog zonder te letten op de leeftijd. De tekortkoming is alleen bij een doen geen beletsel. -/
+/-- Art. 6:165 lid 1: toerekening, nog zonder te letten op de leeftijd. Bij een doen is de tekortkoming geen beletsel. Over een nalaten zegt de tekst niets: daar beslist het oordeel of zij de schuld wegneemt. -/
 @[artikel "6:165" 1]
-def Dader.toerekenbaarLosVanLeeftijd (d : Dader) : Bool := art6_162_lid3_toerekenbaar (d.schuld && (!d.tekortkoming || d.doen)) d.voorZijnRekening
+def Dader.toerekenbaarLosVanLeeftijd (d : Dader) : Bool := art6_162_lid3_toerekenbaar (d.schuld && (!d.tekortkoming || d.doen || !d.neemtSchuldWeg)) d.voorZijnRekening
 
 /-- Art. 6:164: een kind dat nog geen veertien is, kan een gedraging niet als onrechtmatige daad worden toegerekend. -/
 @[artikel "6:164", artikel "6:165" 1]
@@ -47,13 +49,31 @@ theorem art6_165_psychose (g op : Datum) (h : g.leeftijdBereikt op 14 = true) : 
     ({ geboren := g, tekortkoming := true, doen := false } : Dader).toerekenbaar op = false ∧ ({ geboren := g, doen := false } : Dader).toerekenbaar op = true := by
   simp [Dader.toerekenbaar, h, Dader.toerekenbaarLosVanLeeftijd, art6_162_lid3_toerekenbaar]
 
-/-- Art. 6:165 lid 2: is ook een derde aansprakelijk wegens onvoldoende toezicht, dan draagt die in de onderlinge verhouding zijn hele aansprakelijkheid. Uitkomst: het deel van de dader en dat van de derde. -/
-@[artikel "6:165" 2]
-def art6_165_lid2_onderling (schade aansprakelijkheidDerde : Nat) : List Nat := art6_102_onderling schade [] (some [schade - aansprakelijkheidDerde, min schade aansprakelijkheidDerde])
+/-- **Een tekortkoming is bij een nalaten geen vrijbrief.** Wie licht aangeschoten vergeet te waarschuwen, kan nog steeds schuld hebben. Bij een doen maakt dat oordeel niets uit. -/
+theorem art6_165_nalaten (g : Datum) (n : Bool) : ({ geboren := g, tekortkoming := true, doen := false, neemtSchuldWeg := n } : Dader).toerekenbaarLosVanLeeftijd = !n ∧
+    ({ geboren := g, tekortkoming := true, neemtSchuldWeg := n } : Dader).toerekenbaarLosVanLeeftijd = true := by cases n <;> exact ⟨rfl, rfl⟩
 
-/-- **De instelling die niet oplette, draagt de schade uiteindelijk alleen**, ook al had de patiënt zelf ook moeten betalen. Zonder die regel zouden zij naar schuld delen. -/
-theorem art6_165_lid2_instelling (s : Nat) : art6_165_lid2_onderling s s = [0, s] ∧ art6_102_onderling 90000 [1, 1] = [45000, 45000] := by
-  simp [art6_165_lid2_onderling, art6_102_onderling, evenredig]
+/-- Art. 6:165 lid 2: is ook een derde aansprakelijk wegens onvoldoende toezicht, dan draagt die in de onderlinge verhouding zijn hele aansprakelijkheid. Uitkomst: het deel van de dader en dat van de derde. Zij delen alleen de schade waarvoor beiden aansprakelijk zijn
+(art. 6:102 lid 1: "dezelfde schade"); wat daarboven komt, is voor de dader.
+Leeskeuze: "de dader" is die van lid 1, die onder invloed van een geestelijke of lichamelijke tekortkoming iets deed. Voor een ander, zoals een gezonde vijftienjarige naast zijn ouder (art. 6:169 lid 2) of wie iets naliet, blijft het bij art. 6:102, met de gewichten van de dader en de
+derde. Andere lezing: lid 2 geldt voor elke dader op wie onvoldoende toezicht was. -/
+@[artikel "6:165" 2, artikel "6:102" 1]
+def art6_165_lid2_onderling (dader : Dader) (schade aansprakelijkheidDerde gewichtDader gewichtDerde : Nat) : List Nat :=
+  let samen := min schade aansprakelijkheidDerde
+  match art6_102_onderling samen [gewichtDader, gewichtDerde] (if dader.tekortkoming && dader.doen then some [0, samen] else none) with
+  | deelDader :: derde => (schade - samen + deelDader) :: derde
+  | [] => []
+
+/-- **De instelling die niet oplette, draagt de schade uiteindelijk alleen**, ook al had de patiënt zelf ook moeten betalen. Is zij maar voor een deel aansprakelijk, dan draagt zij dat deel. -/
+theorem art6_165_lid2_instelling (d : Dader) (s v w : Nat) : let ziek : Dader := { d with tekortkoming := true, doen := true }
+    art6_165_lid2_onderling ziek s s v w = [0, s] ∧ art6_165_lid2_onderling ziek 90000 60000 v w = [30000, 60000] ∧ art6_165_lid2_onderling ziek 90000 100000 v w = [0, 90000] := by
+  simp [art6_165_lid2_onderling, art6_102_onderling]
+
+/-- **Een gezonde dader deelt met de toezichthouder naar schuld, maar alleen de schade waarvoor zij allebei aansprakelijk zijn.** Moet de toezichthouder € 100 van de € 900 vergoeden, dan draagt die bij gelijke schuld € 50; is hij nergens voor aansprakelijk, dan niets. Voor wie door een
+tekortkoming iets naliet, geldt hetzelfde. -/
+theorem art6_165_lid2_gezond (d : Dader) (h : (d.tekortkoming && d.doen) = false) (s a v w : Nat) : art6_165_lid2_onderling d 90000 90000 1 1 = [45000, 45000] ∧ art6_165_lid2_onderling d 90000 10000 1 1 = [85000, 5000] ∧
+    art6_165_lid2_onderling d s 0 v w = [s, 0] ∧ art6_165_lid2_onderling d s a v w = [s - min s a + min s a * v / (v + w), min s a * w / (v + w)] := by
+  simp [art6_165_lid2_onderling, art6_102_onderling, evenredig, h]
 
 /-! ## De hele vergoedingsplicht (art. 6:163) -/
 
@@ -130,7 +150,7 @@ structure Groepslid where
 @[artikel "6:166" 1]
 def Groepslid.aansprakelijk (g : Groepslid) (eenLidBrachtSchadeToe : Bool) (op : Datum) : Bool := eenLidBrachtSchadeToe && g.hadZichMoetenOnthouden && g.dader.toerekenbaar op
 
-/-- Art. 6:166 lid 2: onderling dragen zij gelijke delen bij, tenzij de billijkheid een andere verdeling vordert. -/
+/-- Art. 6:166 lid 2: onderling dragen zij gelijke delen bij, tenzij de billijkheid een andere verdeling vordert. Elk deel is naar beneden afgerond op hele centen (`evenredig`): van 100 cent over drie draagt ieder er 33, en de wet zegt niet wie de laatste draagt. -/
 @[artikel "6:166" 2]
 def art6_166_lid2_onderling (schade aantal : Nat) (billijk : Option (List Nat) := none) : List Nat := art6_102_onderling schade (billijk.getD (List.replicate aantal 1))
 
@@ -157,7 +177,7 @@ structure Publicatie where
 @[artikel "6:167" 1, artikel "6:167" 2]
 def Publicatie.rectificatie (p : Publicatie) : Bool := p.feitelijk && p.onjuistOfMisleidend && (p.aansprakelijk || p.alleenOnbekendheid)
 
-/-- Art. 6:167 lid 3: het deel van de kosten van geding en openbaarmaking dat de rechter de eiser kan laten dragen. Alleen in het geval van lid 2; ieder kan zijn deel verhalen op wie voor de schade aansprakelijk is. `deel`: wat de rechter bepaalt. -/
+/-- Art. 6:167 lid 3: het deel van de kosten van geding en openbaarmaking dat de rechter de eiser kan laten dragen. Alleen in het geval van lid 2. `deel`: wat de rechter bepaalt. -/
 @[artikel "6:167" 3]
 def Publicatie.kostenVoorEiser (p : Publicatie) (kosten deel : Nat) : Nat := if !p.aansprakelijk && p.rectificatie then min kosten deel else 0
 
@@ -165,6 +185,18 @@ def Publicatie.kostenVoorEiser (p : Publicatie) (kosten deel : Nat) : Nat := if 
 theorem art6_167_krant (k : Nat) : let p : Publicatie := { feitelijk := true, onjuistOfMisleidend := true, aansprakelijk := false, alleenOnbekendheid := true }
     p.rectificatie = true ∧ p.kostenVoorEiser k k = k ∧ ({ p with aansprakelijk := true } : Publicatie).kostenVoorEiser k k = 0 ∧ ({ p with feitelijk := false } : Publicatie).rectificatie = false := by
   simp [Publicatie.rectificatie, Publicatie.kostenVoorEiser]
+
+/-- Art. 6:167 lid 3, tweede zin: wat de eiser en wat de gedaagde van de kosten kan verhalen op iemand die voor de schade door de publicatie aansprakelijk is: ieder het deel dat hij volgens de uitspraak draagt. `aansprakelijkeDerde`: zo iemand is er.
+Leeskeuze: ook deze zin gaat alleen over het geval van lid 2, waarmee het lid begint. -/
+@[artikel "6:167" 3]
+def Publicatie.verhaal (p : Publicatie) (kosten deel : Nat) (aansprakelijkeDerde : Bool) : Nat × Nat :=
+  if aansprakelijkeDerde && !p.aansprakelijk && p.rectificatie then (p.kostenVoorEiser kosten deel, kosten - p.kostenVoorEiser kosten deel) else (0, 0)
+
+/-- **Wie de krant bewust verkeerd inlichtte, draait uiteindelijk op voor alle kosten**, hoe de rechter ze ook tussen de krant en de eiser verdeelde. Is er niemand aansprakelijk, dan houdt ieder zijn eigen deel. -/
+theorem art6_167_lid3_verhaal (k d : Nat) : let p : Publicatie := { feitelijk := true, onjuistOfMisleidend := true, aansprakelijk := false, alleenOnbekendheid := true }
+    (p.verhaal k d true).1 = min k d ∧ (p.verhaal k d true).1 + (p.verhaal k d true).2 = k ∧ p.verhaal k d false = (0, 0) ∧ ({ p with aansprakelijk := true } : Publicatie).verhaal k d true = (0, 0) ∧
+    ({ p with feitelijk := false } : Publicatie).verhaal k d true = (0, 0) := by
+  simp [Publicatie.verhaal, Publicatie.rectificatie, Publicatie.kostenVoorEiser]; omega
 
 /-! ## Moet de benadeelde het dulden? (art. 6:168) -/
 
@@ -176,21 +208,28 @@ structure Verbodsvordering where
   voldoendeBelang : Bool
   /-- Lid 1: zwaarwegende maatschappelijke belangen brengen mee dat de gedraging behoort te worden geduld (oordeel). -/
   behoortGeduld : Bool := false
+  /-- De rechter wees een verbod al eerder af op de grond van lid 1. -/
+  eerderAfgewezen : Bool := false
   /-- Lid 3: aan een veroordeling tot schadevergoeding of zekerheid is niet voldaan. -/
   vergoedingNietVoldaan : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 6:168 lid 1 en 3: kan de rechter het verbod weigeren? Wordt de vergoeding niet betaald, dan kan hij het verbod alsnog opleggen. -/
+/-- Art. 6:168 lid 1 en 3: is een verbod nog mogelijk als de gedraging behoort te worden geduld? Lid 1: de rechter "kan" de vordering afwijzen, dus ook toewijzen. Heeft hij haar op die grond afgewezen, dan "kan" hij het verbod "alsnog" opleggen als de vergoeding of
+zekerheid uitblijft. Leeskeuze: zolang wel wordt betaald en de gedraging nog behoort te worden geduld, blijft het bij de afwijzing. -/
 @[artikel "6:168" 1, artikel "6:168" 3]
-def Verbodsvordering.weigerbaar (v : Verbodsvordering) : Bool := v.behoortGeduld && !v.vergoedingNietVoldaan
+def Verbodsvordering.verbodMogelijk (v : Verbodsvordering) : Bool := !v.eerderAfgewezen || v.vergoedingNietVoldaan
 
-/-- Het verbod als veroordeling volgens art. 3:296: de wet laat hier een uitzondering toe. -/
-@[artikel "6:168" 1]
-def Verbodsvordering.verbod (v : Verbodsvordering) : Bool := art3_296_lid1_veroordeling { verplicht := art6_162_lid2_onrechtmatig v.gedraging, gevorderdDoorGerechtigde := true, voldoendeBelang := v.voldoendeBelang, andersVolgt := v.weigerbaar }
+/-- Legt de rechter het verbod op? Behoort de gedraging niet te worden geduld, dan volgt het verbod uit art. 3:296. Anders beslist de rechter, voor zover art. 6:168 hem die keuze geeft. `rechterVerbiedt`: wat hij dan kiest. -/
+@[artikel "6:168" 1, artikel "6:168" 3]
+def Verbodsvordering.verbod (v : Verbodsvordering) (rechterVerbiedt : Bool) : Bool :=
+  art3_296_lid1_veroordeling { verplicht := art6_162_lid2_onrechtmatig v.gedraging, gevorderdDoorGerechtigde := true, voldoendeBelang := v.voldoendeBelang, andersVolgt := v.behoortGeduld && !(v.verbodMogelijk && rechterVerbiedt) }
 
-/-- **De omwonenden van een gemaal moeten het lawaai dulden, maar krijgen hun schade vergoed.** Betaalt het gemaal niet, dan kan het alsnog stil moeten. Wie er zelf geen last van heeft, krijgt geen verbod (art. 3:303). -/
-theorem art6_168_gemaal (d : Dader) (op : Datum) (h : d.toerekenbaar op = true) : let g : Gedraging := { strijdMetOngeschrevenRecht := true }
-    (Verbodsvordering.mk g true true false).verbod = false ∧ (OnrechtmatigeDaad.mk g d op true true).vergoedingsplicht = true ∧ (Verbodsvordering.mk g true true true).verbod = true ∧ (Verbodsvordering.mk g false true true).verbod = false ∧ (Verbodsvordering.mk g true false false).verbod = true := by
-  simp [Verbodsvordering.verbod, Verbodsvordering.weigerbaar, art3_296_lid1_veroordeling, Nakomingsvordering.toewijsbaar, art3_303_komtToe, art6_162_lid2_onrechtmatig, OnrechtmatigeDaad.vergoedingsplicht, art6_162_lid1_schadevergoeding, h]
+/-- **De omwonenden van een gemaal moeten het lawaai misschien dulden, maar krijgen hun schade vergoed.** Of het gemaal door mag gaan, beslist de rechter (`r`). Heeft hij het verbod afgewezen, dan kan hij het alleen alsnog opleggen als het gemaal niet betaalt; verplicht is hij
+daartoe niet. Hoeft niemand het lawaai te dulden, dan heeft de rechter geen keuze. Wie er zelf geen last van heeft, krijgt geen verbod (art. 3:303). -/
+theorem art6_168_gemaal (d : Dader) (op : Datum) (h : d.toerekenbaar op = true) (r : Bool) : let g : Gedraging := { strijdMetOngeschrevenRecht := true }
+    let v : Verbodsvordering := { gedraging := g, voldoendeBelang := true, behoortGeduld := true }
+    v.verbod r = r ∧ (OnrechtmatigeDaad.mk g d op true true).vergoedingsplicht = true ∧ ({ v with eerderAfgewezen := true } : Verbodsvordering).verbod r = false ∧
+    ({ v with eerderAfgewezen := true, vergoedingNietVoldaan := true } : Verbodsvordering).verbod r = r ∧ ({ v with behoortGeduld := false } : Verbodsvordering).verbod r = true ∧ ({ v with voldoendeBelang := false } : Verbodsvordering).verbod r = false := by
+  simp [Verbodsvordering.verbod, Verbodsvordering.verbodMogelijk, art3_296_lid1_veroordeling, Nakomingsvordering.toewijsbaar, art3_303_komtToe, art6_162_lid2_onrechtmatig, OnrechtmatigeDaad.vergoedingsplicht, art6_162_lid1_schadevergoeding, h]
 
 end Wetgeving.BurgerlijkWetboek

@@ -32,7 +32,7 @@ def Zaaklevering.beginpunt : Zaaklevering → Dag
   | .enkel d | .geregeld d _ => d
   | .losseZaken _ l | .inDelen _ l => l
 
-/-- De feiten die de bedenktijd bepalen. -/
+/-- De feiten die de bedenktijd bepalen. Hoort er een `Consumentencontract` bij, dan telt de soort van dat contract. -/
 @[artikel "6:230o" 1, artikel "6:230o" 2]
 structure Bedenktijd where
   soort : Contractsoort
@@ -62,6 +62,10 @@ theorem art6_230o_begin (g e l : Dag) (h : g ≤ e) (hl : g ≤ l) (h12 : g ≤ 
 /-- **Verzwijgt de winkel de bedenktijd, dan duurt die een jaar en veertien dagen.** Levering op 1 maart 2026: tot en met 15 maart 2027. Vertelt hij het alsnog op 1 juni, dan tot en met 15 juni. -/
 theorem art6_230o_lid2_verzwegen : let b (i : Option Dag) : Bedenktijd := ⟨.koop, Datum.nr ⟨2026, 2, 20⟩, some (.enkel (Datum.nr ⟨2026, 3, 1⟩)), i⟩
     (b none).laatsteDag = some (Datum.nr ⟨2027, 3, 15⟩) ∧ (b (some (Datum.nr ⟨2026, 6, 1⟩))).laatsteDag = some (Datum.nr ⟨2026, 6, 15⟩) ∧ (b (some (Datum.nr ⟨2026, 2, 20⟩))).laatsteDag = some (Datum.nr ⟨2026, 3, 15⟩) := by decide +kernel
+
+/-- **Bij een keuken met montage begint de bedenktijd pas bij de levering, bij alleen montage al bij het tekenen** (art. 6:230g lid 2 en 6:230o lid 1). -/
+theorem art6_230g_lid2_bedenktijd (g l : Dag) (i : Option Dag) : let start (metZaken : Bool) := (art6_230g_lid2_soort metZaken true).bind fun s => (Bedenktijd.mk s g (some (.enkel l)) i).beginpunt
+    start true = some l ∧ start false = some g := ⟨rfl, rfl⟩
 
 /-! ## Uitzonderingen (art. 6:230p) -/
 
@@ -125,19 +129,33 @@ def Herroeping.op : Herroeping → Option Dag
   | .verklaring d o => if o then some d else none
   | .zwijgendTeruggestuurd _ => none
 
+/-- Heeft de consument bij dit contract een recht van ontbinding? Alleen op afstand of buiten de verkoopruimte, en niet als een uitzondering van art. 6:230p geldt. Of het nog op tijd is, staat hier los van. -/
+@[artikel "6:230o" 1, artikel "6:230p"]
+def Consumentencontract.heeftOntbindingsrecht (c : Consumentencontract) (uitzonderingen : List GeenBedenktijd) : Bool :=
+  c.regelGeldt ("o", 1) && (c.sluiting.opAfstand || c.sluiting.buitenVerkoopruimte) && !uitzonderingen.any (·.geldt)
+
+/-- De laatste dag van de bedenktijd bij dit contract. De soort komt van het contract, niet van `b`. -/
+@[artikel "6:230o" 1, artikel "6:230o" 2]
+def Consumentencontract.laatsteBedenkdag (c : Consumentencontract) (b : Bedenktijd) (verschuif : Dag → Dag := id) : Option Dag := ({ b with soort := c.soort } : Bedenktijd).laatsteDag verschuif
+
 /-- Is het contract op deze wijze op tijd ontbonden? De consument moet dat bewijzen (lid 5). Zolang de levering niet rond is, loopt de termijn nog niet en kan het ook. -/
 @[artikel "6:230o" 1, artikel "6:230o" 3, artikel "6:230o" 5, artikel "6:230p"]
 def Consumentencontract.ontbonden (c : Consumentencontract) (b : Bedenktijd) (uitzonderingen : List GeenBedenktijd) (h : Herroeping) (consumentBewijst : Bool := true) (verschuif : Dag → Dag := id) : Bool :=
-  c.regelGeldt ("o", 1) && (c.sluiting.opAfstand || c.sluiting.buitenVerkoopruimte) && !uitzonderingen.any (·.geldt) && consumentBewijst && h.op.any fun d => (b.laatsteDag verschuif).all (d ≤ ·)
+  c.heeftOntbindingsrecht uitzonderingen && consumentBewijst && h.op.any fun d => (c.laatsteBedenkdag b verschuif).all (d ≤ ·)
 
 /-- **Gekocht in de winkel is gekocht.** Bedenktijd is er alleen op afstand of buiten de verkoopruimte; ruilen in de winkel is beleefdheid. -/
 theorem art6_230o_winkel (p : Consumentenprestatie) (b : Bedenktijd) (u : List GeenBedenktijd) (h : Herroeping) : ({ sluiting := { samenAanwezig := true, inVerkoopruimte := true }, prestatie := p } : Consumentencontract).ontbonden b u h = false := by
-  simp [Consumentencontract.ontbonden, Sluiting.opAfstand, Sluiting.buitenVerkoopruimte]
+  simp [Consumentencontract.ontbonden, Consumentencontract.heeftOntbindingsrecht, Sluiting.opAfstand, Sluiting.buitenVerkoopruimte]
 
 /-- **Op dag veertien mailen is op tijd, op dag vijftien niet, en alleen het pakket terugsturen telt niet.** -/
 theorem art6_230o_dagVeertien : let c : Consumentencontract := { sluiting := { afstandssysteem := true, opAfstandGesloten := true }, prestatie := .prijs 5000 }
     let b : Bedenktijd := ⟨.koop, 100, some (.enkel 103), some 100⟩
     c.ontbonden b [] (.verklaring 117 true) = true ∧ c.ontbonden b [] (.verklaring 118 true) = false ∧ c.ontbonden b [] (.zwijgendTeruggestuurd 104) = false ∧ c.ontbonden b [] (.verklaring 101 true) = true ∧ c.ontbonden b [.maatwerk] (.functie 104) = false := by decide +kernel
+
+/-- **Bij een dienst eindigt de bedenktijd veertien dagen na het tekenen, ook als iemand bij de dagen "koop" invulde**: het contract bepaalt de soort. -/
+theorem art6_230o_soortVanContract : let c (s : Contractsoort) : Consumentencontract := { soort := s, sluiting := { afstandssysteem := true, opAfstandGesloten := true }, prestatie := .prijs 5000 }
+    let b (s : Contractsoort) : Bedenktijd := ⟨s, 100, none, some 100⟩
+    (c .dienst).ontbonden (b .koop) [] (.verklaring 500 true) = false ∧ (c .dienst).ontbonden (b .koop) [] (.verklaring 114 true) = true ∧ (c .koop).ontbonden (b .dienst) [] (.verklaring 500 true) = true := by decide +kernel
 
 /-- De ontbindingsfunctie op een site of in een app (art. 6:230oa). -/
 @[artikel "6:230oa" 1, artikel "6:230oa" 2, artikel "6:230oa" 3, artikel "6:230oa" 4, artikel "6:230oa" 5]
@@ -154,18 +172,24 @@ structure Ontbindingsfunctie where
   steedsBeschikbaar : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 6:230oa: moet de handelaar deze functie bieden, en doet hij dat goed? Zij hoort bij contracten op afstand die via een online-interface zijn gesloten. -/
+/-- Art. 6:230oa lid 1–5: heeft de functie alles wat de wet vraagt? -/
 @[artikel "6:230oa" 1, artikel "6:230oa" 2, artikel "6:230oa" 3, artikel "6:230oa" 4, artikel "6:230oa" 5]
-def art6_230oa_voldoet (s : Sluiting) (viaOnlineInterface : Bool) (f : Option Ontbindingsfunctie) : Bool :=
-  !(s.opAfstand && viaOnlineInterface) || f.any fun f => f.zichtbaarEnDuidelijk && f.gegevens && f.bevestigknop && f.ontvangstbevestiging && f.steedsBeschikbaar
+def Ontbindingsfunctie.compleet (f : Ontbindingsfunctie) : Bool := f.zichtbaarEnDuidelijk && f.gegevens && f.bevestigknop && f.ontvangstbevestiging && f.steedsBeschikbaar
+
+/-- Art. 6:230oa: moet de handelaar deze functie bieden, en doet hij dat goed? Zij hoort bij contracten op afstand die via een online-interface zijn gesloten, en alleen als de consument een recht van ontbinding heeft: de functie dient om "het recht van ontbinding" uit te
+oefenen, en art. 6:230m lid 1 onder h noemt haar alleen "wanneer een recht van ontbinding van de overeenkomst bestaat". Voor financiële contracten: `art6_230w_lid2_functie`. -/
+@[artikel "6:230oa" 1, artikel "6:230oa" 2, artikel "6:230oa" 3, artikel "6:230oa" 4, artikel "6:230oa" 5]
+def art6_230oa_voldoet (c : Consumentencontract) (uitzonderingen : List GeenBedenktijd) (f : Option Ontbindingsfunctie) : Bool :=
+  !(c.sluiting.opAfstand && c.sluiting.viaOnlineInterface && c.heeftOntbindingsrecht uitzonderingen) || f.any (·.compleet)
 
 /-- Art. 6:230o lid 4: moet de handelaar de ontvangst onverwijld op een duurzame drager bevestigen? Bij elke elektronische ontbinding via zijn site, ook zonder de knop. -/
 @[artikel "6:230o" 4]
 def art6_230o_lid4_bevestigen (elektronischViaWebsite : Bool) : Bool := elektronischViaWebsite
 
-/-- **Bestellen met één klik betekent ook opzeggen met een knop.** Wie telefonisch verkoopt, hoeft die knop niet te hebben. -/
-theorem art6_230oa_knop : art6_230oa_voldoet { afstandssysteem := true, opAfstandGesloten := true } true none = false ∧ art6_230oa_voldoet { afstandssysteem := true, opAfstandGesloten := true } false none = true ∧
-    art6_230oa_voldoet { afstandssysteem := true, opAfstandGesloten := true } true (some ⟨true, true, true, false, true⟩) = false ∧ art6_230o_lid4_bevestigen true = true := by decide
+/-- **Bestellen met één klik betekent ook opzeggen met een knop.** Wie telefonisch verkoopt, hoeft die knop niet te hebben, en een site die alleen hotelkamers voor een vaste datum verhuurt ook niet: daar valt niets te ontbinden. -/
+theorem art6_230oa_knop (z g k o b : Bool) : let c (online : Bool) : Consumentencontract := { soort := .dienst, sluiting := { afstandssysteem := true, opAfstandGesloten := true, viaOnlineInterface := online }, prestatie := .prijs 10000 }
+    art6_230oa_voldoet (c true) [] none = false ∧ art6_230oa_voldoet (c false) [] none = true ∧ art6_230oa_voldoet (c true) [.vrijetijd true] none = true ∧ art6_230oa_voldoet (c true) [.vrijetijd false] none = false ∧
+    art6_230oa_voldoet (c true) [] (some ⟨z, g, k, o, b⟩) = (z && g && k && o && b) ∧ art6_230o_lid4_bevestigen true = true := by cases z <;> cases g <;> cases k <;> cases o <;> cases b <;> decide
 
 /-- Art. 6:230q lid 1: kan de consument zijn aanbod herroepen? In afwijking van art. 6:219 ook als het onherroepelijk was, op de wijze en binnen de termijn van art. 6:230o. `gewoon`: de uitkomst volgens art. 6:219. -/
 @[artikel "6:230q" 1]
@@ -271,7 +295,8 @@ structure Retourkosten where
   overRechtGeinformeerd : Bool := true
   deriving DecidableEq, Repr
 
-/-- Art. 6:230s lid 2, 3 en 6: wat het terugsturen de consument kost. Andere kosten of aansprakelijkheid zijn er niet (lid 6). -/
+/-- Art. 6:230s lid 2, 3 en 6: wat het terugsturen de consument kost. Andere kosten of aansprakelijkheid zijn er niet (lid 6). Leeskeuze: lid 6 behoudt met zoveel woorden alleen lid 3 en art. 6:230r lid 3 voor,
+maar lid 2 (terugzenden) en lid 4 (het geleverde deel) leggen de consument zelf een betaling op en gelden dus ook. Letterlijk gelezen zou lid 6 ze opheffen. -/
 @[artikel "6:230s" 2, artikel "6:230s" 3, artikel "6:230s" 6]
 def Retourkosten.voorConsument (r : Retourkosten) : Nat := (if r.verzendkostenGemeld then r.verzendkosten else 0) + (if r.verderDanNodig && r.overRechtGeinformeerd then r.waardevermindering else 0)
 
@@ -283,10 +308,11 @@ theorem art6_230s_jas (v w : Nat) : (Retourkosten.mk v true w false true).voorCo
 @[artikel "6:230s" 4, artikel "6:230s" 5, artikel "6:230t" 3, artikel "6:230v" 8]
 structure Vroegbegin where
   soort : Contractsoort
-  /-- De totale prijs, en of die excessief is; dan telt de marktwaarde. -/
+  /-- De totale prijs, en of die excessief is. -/
   totalePrijs : Nat
   excessief : Bool := false
-  marktwaarde : Nat := 0
+  /-- Lid 4, laatste zin: "de marktwaarde van het gedeelte van de overeenkomst dat is uitgevoerd", dus niet van het geheel. Telt alleen bij een excessieve prijs. -/
+  marktwaardeUitgevoerd : Nat := 0
   /-- Hoeveel van hoeveel delen was geleverd op het moment van de ontbinding. -/
   geleverd : Nat
   delen : Nat
@@ -302,32 +328,47 @@ structure Vroegbegin where
 @[artikel "6:230t" 3, artikel "6:230v" 8]
 def art6_230t_lid3_magBeginnen (s : Sluiting) (uitdrukkelijkVerzoek afstandNaVoltooiing opDuurzameDrager : Bool) : Bool := uitdrukkelijkVerzoek && afstandNaVoltooiing && (!s.buitenVerkoopruimte || opDuurzameDrager)
 
-/-- Art. 6:230s lid 4 en 5: wat de consument voor het geleverde deel betaalt. Bij een dienst of nutslevering een evenredig deel, maar niets als de handelaar niet informeerde of zonder verzoek begon. Bij digitale inhoud niets, omdat het recht alleen
+/-- Art. 6:230s lid 4 en 5: wat de consument voor het geleverde deel betaalt. Bij een dienst of nutslevering een evenredig deel van de totale prijs, of bij een excessieve prijs de marktwaarde van wat is uitgevoerd, maar niets als de handelaar niet informeerde of zonder verzoek begon. Bij digitale inhoud niets, omdat het recht alleen
 bestaat als aan art. 6:230p onder g niet is voldaan. -/
 @[artikel "6:230s" 4, artikel "6:230s" 5]
 def Vroegbegin.vergoeding (v : Vroegbegin) : Nat := match v.soort with
   | .digitaleInhoud => if v.uitdrukkelijkVerzoek && v.afstandEnBevestiging then v.totalePrijs * v.geleverd / v.delen else 0
-  | _ => if v.uitdrukkelijkVerzoek && v.geinformeerd then (if v.excessief then v.marktwaarde else v.totalePrijs) * v.geleverd / v.delen else 0
+  | _ => if v.uitdrukkelijkVerzoek && v.geinformeerd then (if v.excessief then v.marktwaardeUitgevoerd else v.totalePrijs * v.geleverd / v.delen) else 0
 
-/-- **De schilder die op jouw verzoek meteen begon, krijgt zijn werk tot dat moment betaald; begon hij uit zichzelf, dan niets.** Eén van de vier muren voor € 400: € 100. -/
+/-- **De schilder die op jouw verzoek meteen begon, krijgt zijn werk tot dat moment betaald; begon hij uit zichzelf, dan niets.** Eén van de vier muren voor € 400: € 100. Is die prijs excessief, dan telt wat die ene muur op de markt waard is, met het voorwerk erbij: € 80. -/
 theorem art6_230s_schilder : let v : Vroegbegin := { soort := .dienst, totalePrijs := 40000, geleverd := 1, delen := 4, uitdrukkelijkVerzoek := true }
-    v.vergoeding = 10000 ∧ ({ v with uitdrukkelijkVerzoek := false } : Vroegbegin).vergoeding = 0 ∧ ({ v with geinformeerd := false } : Vroegbegin).vergoeding = 0 ∧ ({ v with excessief := true, marktwaarde := 20000 } : Vroegbegin).vergoeding = 5000 ∧
+    v.vergoeding = 10000 ∧ ({ v with uitdrukkelijkVerzoek := false } : Vroegbegin).vergoeding = 0 ∧ ({ v with geinformeerd := false } : Vroegbegin).vergoeding = 0 ∧ ({ v with excessief := true, marktwaardeUitgevoerd := 8000 } : Vroegbegin).vergoeding = 8000 ∧
     art6_230t_lid3_magBeginnen { samenAanwezig := true } true true false = false ∧ art6_230t_lid3_magBeginnen { afstandssysteem := true, opAfstandGesloten := true } true true false = true := by decide
 
 /-- **Een half gekeken film die je nog mag ontbinden, is gratis**: ontbreekt een van de drie eisen van art. 6:230p onder g, dan is er bedenktijd en geen vergoeding; zijn zij alle drie vervuld, dan is er geen bedenktijd. -/
 theorem art6_230s_lid5_film (t a k : Bool) (p g n : Nat) (h : (GeenBedenktijd.digitaalBegonnen true t a k).geldt = false) : (Vroegbegin.mk .digitaleInhoud p false 0 g n t true (a && k)).vergoeding = 0 := by
   cases t <;> cases a <;> cases k <;> simp_all [GeenBedenktijd.geldt, Vroegbegin.vergoeding]
 
-/-- Art. 6:230t lid 5: vanaf wanneer kan de handelaar bij een contract buiten de verkoopruimte betaling vorderen? Pas na de bedenktijd, behalve de vergoeding van art. 6:230s lid 4. `none`: de termijn loopt nog niet. -/
+/-- Art. 6:230t lid 5: vanaf wanneer kan de handelaar bij een contract buiten de verkoopruimte betaling vorderen? Pas na de bedenktijd, behalve in "het in artikel 230s lid 4 bedoelde geval": de consument heeft
+ontbonden nadat de handelaar op zijn verzoek was begonnen; dan gaat het om de vergoeding van dat lid. Beginnen op verzoek alleen is niet genoeg. Heeft de consument geen recht van ontbinding, zoals bij maatwerk, dan is er
+geen ontbindingstermijn (art. 6:230g lid 1 onder s) en houdt lid 5 niets tegen. `none`: de termijn loopt nog niet. `vandaag`: lid 5 staat niet in de weg; wanneer er dan betaald moet worden, volgt uit het contract. -/
 @[artikel "6:230t" 5]
-def art6_230t_lid5_betalingVanaf (b : Bedenktijd) (vergoedingVoorGeleverdDeel : Bool) (vandaag : Dag) (verschuif : Dag → Dag := id) : Option Dag := if vergoedingVoorGeleverdDeel then some vandaag else (b.laatsteDag verschuif).map (· + 1)
+def art6_230t_lid5_betalingVanaf (c : Consumentencontract) (b : Bedenktijd) (uitzonderingen : List GeenBedenktijd) (opVerzoekBegonnen ontbonden : Bool) (vandaag : Dag) (verschuif : Dag → Dag := id) : Option Dag :=
+  if (opVerzoekBegonnen && ontbonden) || !(c.sluiting.buitenVerkoopruimte && c.heeftOntbindingsrecht uitzonderingen) then some vandaag else (c.laatsteBedenkdag b verschuif).map (· + 1)
 
 /-- **Aan de deur hoef je niet meteen te betalen.** De verkoper moet de veertien dagen uitzitten, en een zware kast haalt hij zelf weer op. -/
-theorem art6_230t_deur (v : Dag) : art6_230t_lid5_betalingVanaf ⟨.dienst, 100, none, some 100⟩ false v = some 115 ∧ art6_230t_lid4_ophalen { samenAanwezig := true } true true = true ∧ art6_230t_lid4_ophalen { afstandssysteem := true, opAfstandGesloten := true } true true = false ∧
+theorem art6_230t_deur : art6_230t_lid5_betalingVanaf { soort := .dienst, sluiting := { samenAanwezig := true }, prestatie := .prijs 10000 } ⟨.dienst, 100, none, some 100⟩ [] false false 101 = some 115 ∧ art6_230t_lid4_ophalen { samenAanwezig := true } true true = true ∧ art6_230t_lid4_ophalen { afstandssysteem := true, opAfstandGesloten := true } true true = false ∧
     art6_230s_lid1_uiterlijk 110 true = none ∧ art6_230s_lid1_uiterlijk 110 false = some 124 := by
-  refine ⟨?_, by decide, by decide, rfl, rfl⟩
-  have : (Bedenktijd.mk .dienst 100 none (some 100)).laatsteDag = some 114 := by decide +kernel
-  simp [art6_230t_lid5_betalingVanaf, this]
+  refine ⟨by decide +kernel, by decide, by decide, rfl, rfl⟩
+
+/-- **Gordijnen op maat kun je niet terugsturen, dus hoeft de verkoper op zijn geld niet te wachten.** Bij gewone gordijnen, verkocht op dag 100 en geleverd op dag 130, wel tot dag 145. Voor een webwinkel geldt lid 5 niet. -/
+theorem art6_230t_lid5_maatwerk : let c (s : Sluiting) : Consumentencontract := { sluiting := s, prestatie := .prijs 50000 }; let deur : Sluiting := { samenAanwezig := true }; let b : Bedenktijd := ⟨.koop, 100, some (.enkel 130), some 100⟩
+    art6_230t_lid5_betalingVanaf (c deur) b [.maatwerk] false false 131 = some 131 ∧ art6_230t_lid5_betalingVanaf (c deur) b [] false false 131 = some 145 ∧
+    art6_230t_lid5_betalingVanaf (c deur) { b with levering := none } [] false false 131 = none ∧ art6_230t_lid5_betalingVanaf (c { afstandssysteem := true, opAfstandGesloten := true }) b [] false false 131 = some 131 := by decide +kernel
+
+/-- **De schilder die op verzoek meteen begon, moet toch de bedenktijd uitzitten, tenzij de klant ontbindt**: dan kan hij de vergoeding voor het werk tot dan toe meteen vorderen (art. 6:230t lid 5 en 6:230s lid 4). Begon hij
+uit zichzelf, dan geldt die uitzondering niet; na de ontbinding heeft hij dan ook later niets te vorderen (art. 6:230s lid 5 onder a 2°). -/
+theorem art6_230t_lid5_schilder : let vanaf (opVerzoek ontbonden : Bool) := art6_230t_lid5_betalingVanaf { soort := .dienst, sluiting := { samenAanwezig := true }, prestatie := .prijs 40000 } ⟨.dienst, 100, none, some 100⟩ [] opVerzoek ontbonden 105
+    vanaf true false = some 115 ∧ vanaf true true = some 105 ∧ vanaf false true = some 115 := by decide +kernel
+
+/-- **Zonder bevestiging op papier houdt wie aan de deur een download kocht zijn bedenktijd**, ook als hij er afstand van deed (art. 6:230p onder g 3° en 6:230t lid 2). -/
+theorem art6_230p_zonderBevestiging : let g (stuk : Option Contractstuk) (afstand : Bool) := (GeenBedenktijd.digitaalBegonnen true true true (art6_230t_lid2_voldoet .papier stuk (some afstand))).geldt
+    g (some .bevestiging) true = true ∧ g (some .bevestiging) false = false ∧ g none true = false := by decide
 
 /-! ## Grenzen -/
 

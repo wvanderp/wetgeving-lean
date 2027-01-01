@@ -87,16 +87,22 @@ structure Sluiting where
   netAangesproken : Bool := false
   /-- Onder f 3°: tijdens een verkoopexcursie van de handelaar. -/
   excursie : Bool := false
+  /-- Onder e, "tot en met het moment van het sluiten": ook daarvoor is niet uitsluitend op afstand gehandeld, zoals bij onderhandelen in de winkel. Of rondkijken in de winkel al telt, is een oordeel. -/
+  eerderPersoonlijk : Bool := false
+  /-- Onder f 1°, slot: de consument deed zijn aanbod buiten de verkoopruimte terwijl beiden er persoonlijk waren, ook als het sluiten later en anders gebeurde. -/
+  aanbodSamenBuiten : Bool := false
+  /-- Het sluiten gebeurt via een online-interface, zoals een website of app (art. 6:230oa lid 1 en 6:230w lid 2). -/
+  viaOnlineInterface : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 6:230g lid 1 onder e: een overeenkomst op afstand: "tot en met het moment van het sluiten" is "uitsluitend" gebruikgemaakt van communicatie op afstand. -/
+/-- Art. 6:230g lid 1 onder e: een overeenkomst op afstand: "tot en met het moment van het sluiten" is "uitsluitend" gebruikgemaakt van communicatie op afstand, dus ook bij het onderhandelen en het aanbod. -/
 @[artikel "6:230g" 1]
-def Sluiting.opAfstand (s : Sluiting) : Bool := s.afstandssysteem && !s.samenAanwezig && s.opAfstandGesloten && !s.netAangesproken
+def Sluiting.opAfstand (s : Sluiting) : Bool := s.afstandssysteem && !s.samenAanwezig && s.opAfstandGesloten && !s.netAangesproken && !s.eerderPersoonlijk && !s.aanbodSamenBuiten
 
-/-- Art. 6:230g lid 1 onder f: een overeenkomst buiten de verkoopruimte. -/
+/-- Art. 6:230g lid 1 onder f: een overeenkomst buiten de verkoopruimte: daar gesloten of door de consument aangeboden (1°), gesloten vlak nadat hij daar is aangesproken (2°), of tijdens een excursie (3°). -/
 @[artikel "6:230g" 1]
 def Sluiting.buitenVerkoopruimte (s : Sluiting) : Bool :=
-  (s.samenAanwezig && !s.inVerkoopruimte) || ((s.inVerkoopruimte || s.opAfstandGesloten) && s.netAangesproken) || s.excursie
+  (s.samenAanwezig && !s.inVerkoopruimte) || s.aanbodSamenBuiten || ((s.inVerkoopruimte || s.opAfstandGesloten) && s.netAangesproken) || s.excursie
 
 /-- **Aan de deur, in de webwinkel en in de winkel zijn drie verschillende dingen.** Wie op straat is aangesproken en daarna op zijn telefoon tekent, kocht niet op
 afstand maar buiten de verkoopruimte. -/
@@ -106,9 +112,15 @@ theorem art6_230g_drieWegen : let deur : Sluiting := { samenAanwezig := true }
     (winkel.opAfstand, winkel.buitenVerkoopruimte) = (false, false) ∧
     ({ web with netAangesproken := true }.opAfstand, { web with netAangesproken := true }.buitenVerkoopruimte) = (false, true) := by decide
 
+/-- **Wie in de showroom over een keuken onderhandelt en thuis online tekent, kocht niet op afstand. Wie in zijn eigen huis, met de verkoper aan tafel, een bestelformulier tekent dat het bedrijf een week later per brief aanvaardt, kocht buiten de verkoopruimte.** -/
+theorem art6_230g_vooraf : let web : Sluiting := { afstandssysteem := true, opAfstandGesloten := true }
+    ({ web with eerderPersoonlijk := true }.opAfstand, { web with eerderPersoonlijk := true }.buitenVerkoopruimte) = (false, false) ∧
+    (({ opAfstandGesloten := true, aanbodSamenBuiten := true } : Sluiting).opAfstand, ({ opAfstandGesloten := true, aanbodSamenBuiten := true } : Sluiting).buitenVerkoopruimte) = (false, true) ∧
+    ({ web with aanbodSamenBuiten := true }.opAfstand, { web with aanbodSamenBuiten := true }.buitenVerkoopruimte) = (false, true) := by decide
+
 /-- Buiten een verkoopexcursie kan een overeenkomst niet allebei tegelijk zijn. -/
 theorem art6_230g_nietBeide (s : Sluiting) (h : s.excursie = false) : (s.opAfstand && s.buitenVerkoopruimte) = false := by
-  obtain ⟨a, b, c, d, e, f⟩ := s
-  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> simp_all [Sluiting.opAfstand, Sluiting.buitenVerkoopruimte]
+  obtain ⟨a, b, c, d, e, f, g, i, j⟩ := s
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases i <;> simp_all [Sluiting.opAfstand, Sluiting.buitenVerkoopruimte]
 
 end Wetgeving.BurgerlijkWetboek

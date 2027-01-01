@@ -45,4 +45,13 @@ theorem art6_212_lid3_uitgaven :
     art6_212_vergoeding 1200 1000 none [{ uitgave with hoefdeNogGeenVergoedingTeVerwachten := false }] = 1000 ∧
     art6_212_vergoeding 600 1000 (some 500) [uitgave] = 500 := by decide
 
+/-- **Ging de verrijking buiten zijn schuld verloren, dan telt dat deel niet mee** (lid 2), ook nadat hij met vergoeding rekening moest houden. Is het verlies hem wel toe te rekenen, dan blijft hij het hele bedrag schuldig. Uitgaven tellen
+alleen bij lid 3. -/
+theorem art6_212_lid2_verloren :
+    let verlies : VerminderingVerrijking :=
+      { bedrag := 400, nietToerekenbaar := true, hoefdeNogGeenVergoedingTeVerwachten := false, zonderVerrijkingNietGemaakteUitgaven := 100 }
+    art6_212_vergoeding 1200 1000 none [verlies] = 600 ∧
+    art6_212_vergoeding 1200 1000 none [{ verlies with nietToerekenbaar := false }] = 1000 ∧
+    art6_212_vergoeding 1200 1000 none [{ verlies with nietToerekenbaar := false, hoefdeNogGeenVergoedingTeVerwachten := true }] = 500 := by decide
+
 end Wetgeving.BurgerlijkWetboek

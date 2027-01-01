@@ -22,17 +22,19 @@ structure Dienstpartij where
   /-- Onderdaan van een lidstaat van de EU of de EER, of (alleen als afnemer) iemand met rechten uit Europese besluiten. -/
   onderdaanLidstaat : Bool := true
   rechtenUitUniebesluit : Bool := false
-  /-- Een rechtspersoon: volgens art. 48 van het Verdrag, en in een lidstaat gevestigd. -/
-  rechtspersoonInLidstaat : Bool := false
+  /-- Een rechtspersoon in de zin van art. 48 van het Verdrag. -/
+  rechtspersoonArt48 : Bool := false
+  /-- In een lidstaat gevestigd. Bij een dienstverrichter telt dat ook voor een natuurlijke persoon, bij een afnemer alleen voor een rechtspersoon. -/
+  gevestigdInLidstaat : Bool := true
   deriving DecidableEq, Repr
 
-/-- Art. 6:230a: hij kan dienstverrichter zijn. -/
+/-- Art. 6:230a: hij kan dienstverrichter zijn. "Die in een lidstaat is gevestigd" slaat op de natuurlijke persoon én de rechtspersoon, net als "die een dienst aanbiedt of verricht". -/
 @[artikel "6:230a"]
-def Dienstpartij.dienstverrichter (p : Dienstpartij) : Bool := if p.natuurlijkPersoon then p.onderdaanLidstaat else p.rechtspersoonInLidstaat
+def Dienstpartij.dienstverrichter (p : Dienstpartij) : Bool := (if p.natuurlijkPersoon then p.onderdaanLidstaat else p.rechtspersoonArt48) && p.gevestigdInLidstaat
 
 /-- Art. 6:230a: hij kan afnemer zijn, al dan niet voor zijn beroep. -/
 @[artikel "6:230a"]
-def Dienstpartij.afnemer (p : Dienstpartij) : Bool := if p.natuurlijkPersoon then p.onderdaanLidstaat || p.rechtenUitUniebesluit else p.rechtspersoonInLidstaat
+def Dienstpartij.afnemer (p : Dienstpartij) : Bool := if p.natuurlijkPersoon then p.onderdaanLidstaat || p.rechtenUitUniebesluit else p.rechtspersoonArt48 && p.gevestigdInLidstaat
 
 /-- Art. 6:230a en 6:230b, aanhef: geldt de informatieplicht voor deze activiteit? De richtlijn moet erop van toepassing zijn. -/
 @[artikel "6:230a", artikel "6:230b"]
@@ -41,7 +43,13 @@ def art6_230b_geldt (a : Dienstenrichtlijn.Activiteit) (verrichter afnemer : Die
 /-- **Een kapper moet zijn gegevens geven, een huisarts en een casino volgens deze afdeling niet**, want hun diensten vallen buiten de richtlijn. Ook een bedrijf dat de dienst afneemt heeft er recht op. -/
 theorem art6_230b_kapper : let nl : Dienstpartij := { natuurlijkPersoon := true }
     art6_230b_geldt ⟨true, false, true, none⟩ nl nl = true ∧ art6_230b_geldt ⟨true, false, true, some .gezondheidszorg⟩ nl nl = false ∧ art6_230b_geldt ⟨true, false, true, some .gokactiviteit⟩ nl nl = false ∧
-    art6_230b_geldt ⟨true, false, true, none⟩ nl { natuurlijkPersoon := false, rechtspersoonInLidstaat := true } = true := by decide
+    art6_230b_geldt ⟨true, false, true, none⟩ nl { natuurlijkPersoon := false, rechtspersoonArt48 := true } = true := by decide
+
+/-- **Een Nederlandse adviseur die alleen in Dubai is gevestigd, is geen dienstverrichter, maar kan wel afnemer zijn.** Voor een bedrijf telt de vestiging in beide rollen. -/
+theorem art6_230a_vestiging : let dubai : Dienstpartij := { natuurlijkPersoon := true, gevestigdInLidstaat := false }; let bv : Dienstpartij := { natuurlijkPersoon := false, rechtspersoonArt48 := true }
+    dubai.dienstverrichter = false ∧ dubai.afnemer = true ∧ art6_230b_geldt ⟨true, false, true, none⟩ dubai bv = false ∧ art6_230b_geldt ⟨true, false, true, none⟩ bv dubai = true ∧
+    ({ bv with gevestigdInLidstaat := false }.dienstverrichter, { bv with gevestigdInLidstaat := false }.afnemer) = (false, false) ∧ ({ bv with rechtspersoonArt48 := false }.dienstverrichter, { bv with rechtspersoonArt48 := false }.afnemer) = (false, false) ∧
+    ({ natuurlijkPersoon := true, onderdaanLidstaat := false, rechtenUitUniebesluit := true } : Dienstpartij).dienstverrichter = false ∧ ({ natuurlijkPersoon := true, onderdaanLidstaat := false, rechtenUitUniebesluit := true } : Dienstpartij).afnemer = true := by decide
 
 /-! ## Welke informatie (art. 6:230b en 6:230d) -/
 
@@ -59,7 +67,8 @@ inductive Dienstinformatie where
   /-- 9 -/ | prijs (vastVooraf : Bool)
   /-- 10 -/ | kenmerken (blijktAlUitContext : Bool)
   /-- 11 -/ | verzekeringOfWaarborg (voorgeschreven : Bool)
-  /-- 12 -/ | klachtadres
+  /-- 12, eerste zin -/ | klachtadres
+  /-- 12, tweede zin -/ | wettelijkAdres (klachtadresIsGebruikelijk : Bool)
   /-- 13 -/ | geschilbeslechting (gebondenAanCodeOfVereniging : Bool)
   deriving DecidableEq, Repr
 
@@ -67,10 +76,34 @@ inductive Dienstinformatie where
 @[artikel "6:230b"]
 def Dienstinformatie.verplicht : Dienstinformatie → Bool
   | .naamRechtsvormAdres | .klachtadres => true
-  | .kenmerken b => !b
+  | .kenmerken b | .wettelijkAdres b => !b
   | .registerEnNummer b | .bevoegdeInstantieOfLoket b | .btwNummer b | .beroepsordeEnTitel b | .algemeneVoorwaarden b | .rechtskeuzeOfForum b | .garantieNaVerkoop b | .prijs b | .verzekeringOfWaarborg b | .geschilbeslechting b => b
 
-/-- Wat de dienstverrichter alleen op verzoek hoeft te geven (art. 6:230d). -/
+/-- Hoe de dienstverrichter met een klacht omgaat (art. 6:230b onder 12, derde zin). Beide zijn een oordeel over het geval. -/
+@[artikel "6:230b"]
+structure Klachtbehandeling where
+  /-- "zo snel mogelijk gereageerd" -/
+  snelGereageerd : Bool
+  /-- "alles wordt in het werk gesteld om een bevredigende oplossing te vinden": een inspanning, geen resultaat. -/
+  allesGedaan : Bool
+  opgelost : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 6:230b onder 12, derde zin: is elke klacht behandeld zoals het moet? Of zij is opgelost, telt niet. -/
+@[artikel "6:230b"]
+def art6_230b_klachtenBehandeld (klachten : List Klachtbehandeling) : Bool := klachten.all fun k => k.snelGereageerd && k.allesGedaan
+
+/-- Art. 6:230b onder 13, tweede zin: staat de geschillenregeling zoals het moet in dit document? Dat hoeft alleen als de dienstverrichter aan zo'n regeling is gebonden, en in elk document dat zijn diensten in detail beschrijft: dat de regeling er is, en hoe
+men aan de details ervan komt. -/
+@[artikel "6:230b"]
+def art6_230b_regelingInDocument (gebondenAanCodeOfVereniging beschrijftInDetail vermeldtRegeling wijstWegNaarDetails : Bool) : Bool := !(gebondenAanCodeOfVereniging && beschrijftInDetail) || (vermeldtRegeling && wijstWegNaarDetails)
+
+/-- **Wie klachten via een callcenter laat lopen, geeft ook zijn wettelijke adres.** Een klacht hoeft niet te worden opgelost, wel snel beantwoord en serieus genomen. De brochure met alle diensten noemt de geschillencommissie en de weg erheen; een visitekaartje niet. -/
+theorem art6_230b_klacht (o m w : Bool) : (Dienstinformatie.wettelijkAdres false).verplicht = true ∧ (Dienstinformatie.wettelijkAdres true).verplicht = false ∧ Dienstinformatie.klachtadres.verplicht = true ∧
+    art6_230b_klachtenBehandeld [⟨true, true, o⟩] = true ∧ art6_230b_klachtenBehandeld [⟨true, true, o⟩, ⟨false, true, true⟩] = false ∧ art6_230b_klachtenBehandeld [⟨true, false, true⟩] = false ∧
+    art6_230b_regelingInDocument true true m w = (m && w) ∧ art6_230b_regelingInDocument true false m w = true ∧ art6_230b_regelingInDocument false true m w = true := by cases o <;> cases m <;> cases w <;> decide
+
+/-- Aanvullende informatie: op verzoek van de afnemer, en onder 3 ook in elk document dat de diensten in detail beschrijft (art. 6:230d). -/
 @[artikel "6:230d"]
 inductive AanvullendeDienstinformatie where
   /-- 1: de prijs, de berekening of een kostenraming, als de prijs niet vooraf vaststaat. -/
@@ -81,14 +114,22 @@ inductive AanvullendeDienstinformatie where
   /-- 4 -/ | gedragscodes (vanToepassing : Bool)
   deriving DecidableEq, Repr
 
+/-- Art. 6:230d: moet de dienstverrichter dit geven? `inDetaildocument`: het gaat om een informatiedocument waarin hij zijn diensten in detail beschrijft; daarin staat onder 3 ook als niemand erom vraagt. -/
 @[artikel "6:230d"]
-def AanvullendeDienstinformatie.verplicht (i : AanvullendeDienstinformatie) (gevraagd : Bool) : Bool := gevraagd && match i with
+def AanvullendeDienstinformatie.verplicht (i : AanvullendeDienstinformatie) (gevraagd : Bool) (inDetaildocument : Bool := false) : Bool := (gevraagd || (inDetaildocument && i == .belangenconflicten)) && match i with
   | .prijsOfRaming vast => !vast
   | .beroepsregels b | .gedragscodes b => b
   | .belangenconflicten => true
 
 /-- **Heeft de klusser een vast tarief, dan moet dat er staan; heeft hij dat niet, dan moet de klant naar een raming vragen.** Precies een van de twee geldt. -/
 theorem art6_230d_prijs (vast : Bool) : (Dienstinformatie.prijs vast).verplicht = !(AanvullendeDienstinformatie.prijsOfRaming vast).verplicht true ∧ (AanvullendeDienstinformatie.prijsOfRaming vast).verplicht false = false := by cases vast <;> decide
+
+/-- **Een advocatenkantoor met belastingadviseurs zet in zijn brochure hoe het belangenconflicten voorkomt, ook als niemand dat vraagt.** Beroepsregels en gedragscodes geeft het alleen op verzoek. Een notaris is geen voorbeeld: zijn dienst valt buiten de
+richtlijn, en art. 6:230d geldt alleen voor de dienstverrichters van art. 6:230b, aanhef. -/
+theorem art6_230d_brochure (b : Bool) : AanvullendeDienstinformatie.belangenconflicten.verplicht false true = true ∧ AanvullendeDienstinformatie.belangenconflicten.verplicht false = false ∧ AanvullendeDienstinformatie.belangenconflicten.verplicht true = true ∧
+    (AanvullendeDienstinformatie.beroepsregels b).verplicht false true = false ∧ (AanvullendeDienstinformatie.gedragscodes b).verplicht false true = false ∧ (AanvullendeDienstinformatie.prijsOfRaming b).verplicht false true = false ∧
+    (AanvullendeDienstinformatie.beroepsregels b).verplicht true = b ∧ (AanvullendeDienstinformatie.gedragscodes b).verplicht true = b ∧
+    art6_230b_geldt ⟨true, false, true, some .notarisOfDeurwaarder⟩ { natuurlijkPersoon := true } { natuurlijkPersoon := true } = false ∧ art6_230b_geldt ⟨true, false, true, none⟩ { natuurlijkPersoon := true } { natuurlijkPersoon := true } = true := by cases b <;> decide
 
 /-! ## Hoe en wanneer (art. 6:230c, 6:230e en 6:230f) -/
 
@@ -123,6 +164,9 @@ def art6_230f_nadereRegels (voertBesluitArt22Lid6Uit : Bool) : Bool := voertBesl
 theorem art6_230e_factuur (s d : Dag) (h : s < d) : art6_230e_voldoet true d (some s) d = false ∧ art6_230e_voldoet true d none d = true ∧ (Verstrekkingswijze.elektronisch true false).voldoet = false ∧ art6_230f_nadereRegels false = false := by
   simp [art6_230e_voldoet, Verstrekkingswijze.voldoet, art6_230f_nadereRegels, Nat.not_le.2 h]
 
+/-- **De dienstverrichter kiest zelf hoe hij informeert.** Uit zichzelf vertellen is altijd goed; ophangen, op een site zetten of in de brochures drukken alleen als de klant er gemakkelijk bij kan of het in alle brochures staat. -/
+theorem art6_230c_keuze (g a : Bool) : Verstrekkingswijze.eigenInitiatief.voldoet = true ∧ (Verstrekkingswijze.opDePlaats g).voldoet = g ∧ (Verstrekkingswijze.elektronisch g a).voldoet = (g && a) ∧ (Verstrekkingswijze.inDocumenten a).voldoet = a := ⟨rfl, rfl, rfl, rfl⟩
+
 /-! ## Toegankelijkheid voor mensen met een handicap (art. 6:230fa–6:230fd) -/
 
 /-- Een onderneming die e-handelsdiensten aan consumenten verleent (art. 6:230fa en 6:230fc lid 1). Bedragen in hele euro's. -/
@@ -151,7 +195,8 @@ structure Toegankelijkheidsbezwaar where
   externGefinancierd : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 6:230fc lid 2 en 3: is hij van deze eis vrij? De tekst verbindt a en b met "of": elk bezwaar is genoeg. -/
+/-- Art. 6:230fc lid 2 en 3: is hij van deze eis vrij? Leeskeuze: elk bezwaar is op zichzelf genoeg. Letterlijk staat er iets anders: de eisen gelden "uitsluitend … voor zover" naleving a geen ingrijpende wijziging
+vereist "of" b geen onevenredige last oplevert, zodat zij al gelden als een van beide ontbreekt en alleen wie beide bezwaren heeft, vrij is. Dan zou een onevenredige last alleen nooit helpen, terwijl lid 3 dat beroep apart regelt. -/
 @[artikel "6:230fc" 2, artikel "6:230fc" 3]
 def Toegankelijkheidsbezwaar.slaagt (b : Toegankelijkheidsbezwaar) : Bool := b.fundamenteleWijziging || (b.onevenredigeLast && !b.externGefinancierd)
 
@@ -203,7 +248,7 @@ theorem art6_230fc_klein (n : Toegankelijkheidsnaleving) (b : Toegankelijkheidsb
     (Webwinkel.mk 10 o t true true).toegankelijkGenoeg { n with dienstVoldoet := false } {} = false := by
   refine ⟨by simp [Webwinkel.toegankelijkGenoeg, Webwinkel.micro, h], by simp [Webwinkel.micro], by simp [Webwinkel.toegankelijkGenoeg, Webwinkel.micro, Toegankelijkheidsbezwaar.slaagt]⟩
 
-/-- **Wie subsidie kreeg om zijn site aan te passen, kan niet zeggen dat dat te duur is.** Wel dat zijn dienst dan iets heel anders wordt. -/
+/-- **Een onevenredige last is op zichzelf genoeg, maar wie subsidie kreeg om zijn site aan te passen, kan niet zeggen dat dat te duur is.** Wel dat zijn dienst dan iets heel anders wordt. -/
 theorem art6_230fc_subsidie (l : Bool) : (Toegankelijkheidsbezwaar.mk false l true).slaagt = false ∧ (Toegankelijkheidsbezwaar.mk true l true).slaagt = true ∧ (Toegankelijkheidsbezwaar.mk false true false).slaagt = true := by cases l <;> decide
 
 /-- **Een norm die nog niet is bekendgemaakt, geeft geen vermoeden.** Het vermoeden vervangt het bewijs dat de dienst aan lid 1 van art. 6:230fb voldoet. -/

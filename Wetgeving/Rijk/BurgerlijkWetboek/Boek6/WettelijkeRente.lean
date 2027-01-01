@@ -27,6 +27,9 @@ oudste vooraan. -/
 @[artikel "6:120" 1]
 def art6_120_voet (besluiten : List Rentebesluit) (op : Dag) : Nat := besluiten.foldl (fun v b => if b.vanaf ≤ op then b.voet else v) 0
 
+/-- **Zonder vastgestelde voet loopt er geen rente**, en een besluit telt vanaf de dag zelf, niet eerder. -/
+theorem art6_120_vanafDeDag (d : Nat) : art6_120_voet [] d = 0 ∧ art6_120_voet [⟨d, 400⟩] d = 400 ∧ art6_120_voet [⟨d + 1, 400⟩] d = 0 := by simp [art6_120_voet, Nat.not_succ_le_self]
+
 /-! ## Rente en rente op rente (art. 6:119) -/
 
 /-- De som van de rentevoeten over `n` dagen vanaf `van`. -/
@@ -77,7 +80,8 @@ theorem art6_119_schrikkeldag : let r := fun tot => art6_119_rente (fun _ => 600
 theorem art6_120_lopend : let besluiten : List Rentebesluit := [⟨0, 400⟩, ⟨Datum.nr ⟨2025, 9, 1⟩, 200⟩]
     art6_119_rente (art6_120_voet besluiten) 100000 (Datum.nr ⟨2025, 3, 1⟩) (Datum.nr ⟨2026, 3, 1⟩) = 3008 := by decide +kernel
 
-/-- Art. 6:119 lid 3: een afgesproken rente loopt door in plaats van de wettelijke als zij hoger is. -/
+/-- Art. 6:119 lid 3: een afgesproken rente loopt door in plaats van de wettelijke als zij hoger is. Leeskeuze: beide zijn bedragen over hetzelfde tijdvak, want de wet vergelijkt met wat "krachtens de vorige leden verschuldigd zou zijn", dus met rente op rente (lid 2).
+Andere lezing: vergelijk de rentevoeten. -/
 @[artikel "6:119" 3]
 def art6_119_lid3_verschuldigd (wettelijk : Nat) (bedongen : Option Nat) : Nat := bedongen.elim wettelijk (max wettelijk)
 
@@ -86,6 +90,10 @@ theorem art6_119_lid3_minstens (w : Nat) (b : Option Nat) : w ≤ art6_119_lid3_
   cases b with
   | none => exact Nat.le_refl w
   | some b => exact Nat.le_max_left w b
+
+/-- **Een iets hogere afgesproken voet wint het niet altijd.** € 1.000, tien jaar: 4% met rente op rente geeft € 480,21, een afgesproken 4,1% zonder rente op rente € 410. Dan is de wettelijke rente verschuldigd; bij 5%, dus € 500, de afgesproken. -/
+theorem art6_119_lid3_renteOpRente : let wettelijk := art6_119_rente (fun _ => 400) 100000 (Datum.nr ⟨2025, 3, 1⟩) (Datum.nr ⟨2035, 3, 1⟩)
+    wettelijk = 48021 ∧ art6_119_lid3_verschuldigd wettelijk (some 41000) = wettelijk ∧ art6_119_lid3_verschuldigd wettelijk (some 50000) = 50000 := by decide +kernel
 
 /-! ## Koersverlies (art. 6:125) -/
 
@@ -98,10 +106,11 @@ structure Betaalplaats where
   schuldeiserWoondeInNederland : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 6:125: naast de rente is er recht op vergoeding van koersverlies na het verzuim. Is alles Nederlands, dan niet. -/
+/-- Art. 6:125: naast de rente is er recht op vergoeding van koersverlies na het verzuim. Is alles Nederlands, dan niet. `schadeDoorKoers`: na het intreden van het verzuim veranderde de koers "ten opzichte van die van het geld van een of meer andere landen", en daardoor leed
+de schuldeiser schade; een koers die in zijn voordeel verandert, geeft geen recht. -/
 @[artikel "6:125" 1, artikel "6:125" 2]
-def art6_125_koersverlies (koersGewijzigdNaVerzuim : Bool) (b : Betaalplaats) : Bool :=
-  koersGewijzigdNaVerzuim && !(b.nederlandsGeld && b.inNederland && b.schuldeiserWoondeInNederland)
+def art6_125_koersverlies (schadeDoorKoers : Bool) (b : Betaalplaats) : Bool :=
+  schadeDoorKoers && !(b.nederlandsGeld && b.inNederland && b.schuldeiserWoondeInNederland)
 
 /-- **Eén buitenlands element is genoeg.** -/
 theorem art6_125_buitenland (b : Betaalplaats) : art6_125_koersverlies true b = false ↔ b = ⟨true, true, true⟩ := by
@@ -141,16 +150,85 @@ def art6_119a_renteVanaf (uiterstedag factuur : Option Dag) (prestatie : Dag) (a
         | none => max f prestatie
     basis + 1 + 30
 
+/-- De cijfers van beide partijen op één balansdatum, met die van hun groepsmaatschappijen (`Jaarcijfers.metGroep`, art. 2:397 lid 2). -/
+@[artikel "6:119a" 6]
+structure Balansdatum where
+  op : Dag
+  schuldenaar : Jaarcijfers
+  schuldeiser : Jaarcijfers
+  deriving DecidableEq, Repr
+
+/-- De partijen bij een handelsovereenkomst, voor art. 6:119a lid 6. -/
+@[artikel "6:119a" 6]
+structure Handelspartijen where
+  schuldenaar : Partij
+  schuldeiser : Partij
+  /-- De dag waarop de betaaltermijn is overeengekomen. -/
+  geslotenOp : Dag
+  /-- De opeenvolgende balansdata, de oudste vooraan. -/
+  balansdata : List Balansdatum := []
+  deriving DecidableEq, Repr
+
+/-- De balansdata die meetellen: tot en met de dag waarop de termijn is overeengekomen. Lid 6 zegt wat partijen niet "kunnen" overeenkomen en maakt een beding daartegen nietig; dat wijst op dat moment. Groei of krimp daarna verandert het beding niet. -/
+@[artikel "6:119a" 6]
+def Handelspartijen.totSluiten (p : Handelspartijen) : List Balansdatum := p.balansdata.filter (·.op ≤ p.geslotenOp)
+
+/-- Het laatste paar opeenvolgende balansdata waarop de schuldenaar beide keren niet voldeed aan twee van de drie vereisten van art. 2:397 lid 1. -/
+@[artikel "6:119a" 6]
+def laatstePaarGroot : List Balansdatum → Option (Balansdatum × Balansdatum)
+  | a :: b :: rest => (laatstePaarGroot (b :: rest)).or (if !a.schuldenaar.hooguitMiddelgroot && !b.schuldenaar.hooguitMiddelgroot then some (a, b) else none)
+  | _ => none
+
+/-- Art. 6:119a lid 6: een grote rechtspersoon als schuldenaar tegenover een kleinere schuldeiser. De schuldenaar voldeed op twee opeenvolgende balansdata niet aan twee van de vereisten van art. 2:397, en daarna niet twee keer op rij weer wel; art. 2:398, over het eerste en tweede boekjaar en over
+organisaties van openbaar belang, noemt lid 6 niet. De schuldeiser voldeed "gedurende die periode" wel. Leeskeuzes: het gaat om de stand bij het overeenkomen van de termijn (`totSluiten`), die periode is het laatste paar balansdata waarop de schuldenaar te groot was, en de eis geldt ook voor een schuldeiser die natuurlijk persoon is. -/
+@[artikel "6:119a" 6]
+def Handelspartijen.grootTegenKlein (p : Handelspartijen) : Bool :=
+  !p.schuldenaar.natuurlijkPersoon && p.schuldeiser.handeltZakelijk && tweeJaarOpRij false (p.totSluiten.map (!·.schuldenaar.hooguitMiddelgroot)) &&
+    (laatstePaarGroot p.totSluiten).any fun (a, b) => a.schuldeiser.hooguitMiddelgroot && b.schuldeiser.hooguitMiddelgroot
+
 /-- Art. 6:119a lid 5 en 6: de langste betaaltermijn die partijen kunnen afspreken, in dagen. `none`: geen vast maximum, omdat zij uitdrukkelijk een langere termijn
-kozen die niet kennelijk onbillijk is. Een grote rechtspersoon kan tegenover een kleinere schuldeiser nooit verder dan dertig dagen. Lid 6 kijkt alleen naar de cijfers van
-art. 2:397 lid 1 en 2: reken de `Grootte` hier dus uit zonder de uitzondering voor organisaties van openbaar belang. -/
+kozen die niet kennelijk onbillijk is. Een grote rechtspersoon kan tegenover een kleinere schuldeiser nooit verder dan dertig dagen. -/
 @[artikel "6:119a" 5, artikel "6:119a" 6]
-def art6_119a_langsteTermijn (schuldenaar schuldeiser : Grootte) (langerUitdrukkelijkEnBillijk : Bool) : Option Nat :=
-  if schuldenaar == .groot && schuldeiser != .groot then some 30 else if langerUitdrukkelijkEnBillijk then none else some 60
+def art6_119a_langsteTermijn (p : Handelspartijen) (langerUitdrukkelijkEnBillijk : Bool) : Option Nat :=
+  if p.grootTegenKlein then some 30 else if langerUitdrukkelijkEnBillijk then none else some 60
+
+/-- Cijfers voor de voorbeelden: onder en boven de grenzen van art. 2:397 lid 1. -/
+def voorbeeldcijfersKlein : Jaarcijfers := ⟨1000000, 2000000, 10⟩
+def voorbeeldcijfersGroot : Jaarcijfers := ⟨30000000, 60000000, 300⟩
+
+/-- Twee partijen met hun cijfers op dezelfde balansdata; `true` is groot. Beide zijn rechtspersonen, tenzij anders gezegd. De balansdata zijn dag 0, 1, 2 enzovoort; de overeenkomst is van daarna, tenzij anders gezegd. -/
+def Handelspartijen.voorbeeld (cijfers : List (Bool × Bool)) (schuldenaar schuldeiser : Partij := ⟨false, false⟩) (geslotenOp : Dag := cijfers.length) : Handelspartijen :=
+  let c (groot : Bool) : Jaarcijfers := if groot then voorbeeldcijfersGroot else voorbeeldcijfersKlein
+  { schuldenaar, schuldeiser, geslotenOp, balansdata := cijfers.zipIdx.map fun (x, dag) => ⟨dag, c x.1, c x.2⟩ }
 
 /-- **Een grootbedrijf kan zijn kleine leverancier niet laten wachten, ook niet als die ermee instemt.** Andersom kan het wel, en tussen twee grote bedrijven ook. -/
-theorem art6_119a_grootbedrijf (b : Bool) : art6_119a_langsteTermijn .groot .klein b = some 30 ∧ art6_119a_langsteTermijn .groot .middelgroot b = some 30 ∧
-    art6_119a_langsteTermijn .klein .groot true = none ∧ art6_119a_langsteTermijn .groot .groot false = some 60 := by cases b <;> decide
+theorem art6_119a_grootbedrijf (b : Bool) : art6_119a_langsteTermijn (.voorbeeld [(true, false), (true, false)]) b = some 30 ∧
+    art6_119a_langsteTermijn (.voorbeeld [(false, true), (false, true)]) true = none ∧ art6_119a_langsteTermijn (.voorbeeld [(true, true), (true, true)]) false = some 60 := by cases b <;> decide
+
+/-- **Twee balansdata zijn nodig, en beide partijen tellen over dezelfde periode.** Een nieuwe bv met één balansdatum boven de grenzen valt nog onder lid 5. Was de leverancier op een van de twee balansdata zelf groot, dan ook. Een klein jaar daarvoor of een enkel klein jaar daarna redt
+de schuldenaar niet, twee kleine jaren op rij wel; groeit de leverancier pas in dat ene kleine jaar, dan verandert dat ook niets. -/
+theorem art6_119a_lid6_balansdata : let geldt (l : List (Bool × Bool)) := (Handelspartijen.voorbeeld l).grootTegenKlein
+    geldt [(true, false)] = false ∧ geldt [(false, false), (true, false)] = false ∧ geldt [(false, false), (true, true), (true, false)] = false ∧ geldt [(true, false), (true, true)] = false ∧
+    geldt [(false, true), (true, false), (true, false)] = true ∧ geldt [(true, false), (true, false), (false, false)] = true ∧ geldt [(true, false), (true, false), (false, false), (false, false)] = false ∧
+    geldt [(true, true), (true, false), (true, false)] = true ∧ geldt [(true, false), (true, false), (true, true)] = false ∧ geldt [(true, false), (true, false), (false, true)] = true := by decide
+
+/-- **Wat twee kleine bedrijven geldig afspreken, blijft gelden als de schuldenaar later groot wordt.** Een beding dat na de tweede balansdatum als groot bedrijf wordt gemaakt, valt wel onder lid 6, ook op die dag zelf. Omgekeerd redt latere krimp een nietig beding niet. -/
+theorem art6_119a_lid6_peilmoment : let groeit (gesloten : Dag) := art6_119a_langsteTermijn (.voorbeeld [(false, false), (true, false), (true, false)] (geslotenOp := gesloten)) true
+    let krimpt (gesloten : Dag) := art6_119a_langsteTermijn (.voorbeeld [(true, false), (true, false), (false, false), (false, false)] (geslotenOp := gesloten)) true
+    groeit 0 = none ∧ groeit 1 = none ∧ groeit 2 = some 30 ∧ krimpt 1 = some 30 ∧ krimpt 3 = none := by decide
+
+/-- **Een eenmanszaak kan niet onder lid 6 vallen, hoe groot zij ook is**: de schuldenaar moet een rechtspersoon zijn. De schuldeiser mag wel een natuurlijk persoon zijn, als hij handelt in beroep of bedrijf. -/
+theorem art6_119a_lid6_wie : let l := [(true, false), (true, false)]
+    (Handelspartijen.voorbeeld l ⟨true, true⟩).grootTegenKlein = false ∧ (Handelspartijen.voorbeeld l ⟨false, false⟩ ⟨true, true⟩).grootTegenKlein = true ∧ (Handelspartijen.voorbeeld l ⟨false, false⟩ ⟨true, false⟩).grootTegenKlein = false := by decide
+
+/-- Art. 6:119a lid 5 en 6 en 6:119b lid 5: de afgesproken uiterste dag, als die geldt. `begin_`: de dag vanaf welke partijen de termijn rekenen, zoals die van de factuur; `hoogstens`: de langste termijn die zij kunnen afspreken. Een te lang beding is volgens lid 6 nietig. Leeskeuze: ook
+bij lid 5 en 6:119b lid 5, die geen gevolg noemen, telt een te lang beding niet. In beide gevallen is er geen uiterste dag en geldt lid 2. Andere lezing bij lid 5: de termijn wordt ingekort tot het maximum. -/
+@[artikel "6:119a" 5, artikel "6:119a" 6, artikel "6:119b" 5]
+def geldigeUiterstedag (begin_ : Dag) (termijn : Nat) (hoogstens : Option Nat) : Option Dag := if hoogstens.all (termijn ≤ ·) then some (begin_ + termijn) else none
+
+/-- **Precies het maximum mag, een dag meer maakt het hele beding ongeldig.** Zonder maximum geldt elke afgesproken termijn. -/
+theorem geldigeUiterstedag_grens (f n m : Nat) : geldigeUiterstedag f 30 (some 30) = some (f + 30) ∧ geldigeUiterstedag f (m + 1) (some m) = none ∧ geldigeUiterstedag f n none = some (f + n) := by
+  simp [geldigeUiterstedag, Nat.not_succ_le_self]
 
 /-- **Een particuliere klant betaalt nooit handelsrente**, een stichting wel. -/
 theorem art6_119a_particulier (b d : Bool) (v : Partij) : art6_119a_handelsovereenkomst b d v ⟨true, false⟩ = false ∧

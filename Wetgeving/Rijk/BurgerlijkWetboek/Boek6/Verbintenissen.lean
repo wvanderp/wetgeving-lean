@@ -2,6 +2,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtsvorderingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Evenredig
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Schuldeisersverzuim
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Verrekening
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
 
 /-!
 # Burgerlijk Wetboek Boek 6: verbintenissen en hoofdelijke schuldenaren
@@ -43,11 +44,18 @@ def AfdwingbaarheidVerbintenis.regelGeldt (strekkingOfWetSluitUit : Bool) : Afdw
   | .natuurlijk => !strekkingOfWetSluitUit
   | .geen => false
 
+/-- Een afdwingbare verbintenis volgt altijd de regels voor verbintenissen; art. 6:4 maakt
+alleen voor de natuurlijke een uitzondering. Zonder verbintenis gelden zij niet. -/
+theorem art6_4_alleenNatuurlijk (uitgesloten : Bool) :
+    AfdwingbaarheidVerbintenis.afdwingbaar.regelGeldt uitgesloten = true ∧
+    AfdwingbaarheidVerbintenis.natuurlijk.regelGeldt uitgesloten = !uitgesloten ∧
+    AfdwingbaarheidVerbintenis.geen.regelGeldt uitgesloten = false := ⟨rfl, rfl, rfl⟩
+
 /-- Art. 6:5 lid 1–3: een natuurlijke verbintenis wordt afdwingbaar door een
 overeenkomst. Een aanbod om niet van de schuldenaar geldt bij kennisname als
-aanvaard zolang de schuldeiser het niet onverwijld afwijst. De schenkingsregels
-gelden voor de omzettingsovereenkomst niet. De tweede uitkomst geeft aan of
-een omzettingsovereenkomst tot stand kwam waarop die uitzondering werkt. -/
+aanvaard zolang de schuldeiser het niet onverwijld afwijst. De tweede uitkomst
+geeft aan of een omzettingsovereenkomst tot stand kwam; daarvoor gelden de
+schenkingsregels niet (`art6_5_lid3_schenkingOfGift`). -/
 @[artikel "6:5" 1, artikel "6:5" 2, artikel "6:5" 3]
 def AfdwingbaarheidVerbintenis.naOmzettingsaanbod (v : AfdwingbaarheidVerbintenis)
     (overeenkomstGesloten aanbodVanSchuldenaarOmNiet terKennis onverwijldAfgewezen : Bool) :
@@ -67,6 +75,25 @@ theorem art6_3_tot_5_morelePlicht :
     v.naOmzettingsaanbod false true true true = (.natuurlijk, false) ∧
     v.naOmzettingsaanbod false true true false = (.afdwingbaar, true) := by decide
 
+/-- Art. 6:5 lid 3: gelden voor deze handeling de bepalingen over schenkingen, en die
+over giften? Dat volgt uit art. 7:175 lid 1 en 7:186 lid 2, maar niet voor de
+overeenkomst die een natuurlijke verbintenis omzet. `omgezet`: de tweede uitkomst
+van `naOmzettingsaanbod`. -/
+@[artikel "6:5" 3]
+def art6_5_lid3_schenkingOfGift (handeling : Bevoordeling) (omgezet : Bool) : Bool × Bool :=
+  (!omgezet && art7_175_schenking handeling, !omgezet && art7_186_gift handeling)
+
+/-- Wie om niet belooft een dringende morele plicht na te komen, schenkt niet, ook al
+wint de ander erbij. Dezelfde belofte zonder zo'n plicht is wel een schenking en,
+eenmaal opeisbaar, een gift. Zwijgen geldt in beide gevallen als aanvaarding. -/
+theorem art6_5_lid3_geenSchenking :
+    let belofte : Bevoordeling := ⟨true, .geen, true, true⟩
+    let omgezet (g : GrondslagVerbintenis) := (g.gevolg.naOmzettingsaanbod false true true false).2
+    art6_5_lid3_schenkingOfGift belofte (omgezet (.dringendeMorelePlicht true)) = (false, false) ∧
+    art6_5_lid3_schenkingOfGift belofte (omgezet .geenGrondslag) = (true, true) ∧
+    art6_5_lid3_schenkingOfGift { belofte with ontvangenOfOpeisbaar := false } false = (true, false) ∧
+    art7_175_lid2_aangenomen true true false false = omgezet (.dringendeMorelePlicht true) := by decide
+
 /-- Art. 6:2 lid 1 en 6:8: schuldeiser en schuldenaar en hoofdelijke schuldenaren
 onderling moeten zich naar de eisen van redelijkheid en billijkheid gedragen. -/
 @[artikel "6:2" 1, artikel "6:8"]
@@ -82,7 +109,8 @@ def art6_2_regelGeldt (regelGeldt onderlingeVerhouding toepassingOnaanvaardbaar 
 /-- Bij hoofdelijke schuldenaren kan een gedragsplicht zijn geschonden terwijl een
 tussen hen geldende regel in het geval wel toepasbaar blijft. -/
 theorem art6_8_hoofdelijkeSchuldenaren :
-    art6_2_gedragNageleefd true false = false ∧
+    art6_2_gedragNageleefd true false = false ∧ art6_2_gedragNageleefd true true = true ∧
+    art6_2_gedragNageleefd false false = true ∧
     art6_2_regelGeldt true true false = true ∧ art6_2_regelGeldt true true true = false := by decide
 
 /-- Art. 6:6: verdeling van aansprakelijkheid tegenover de schuldeiser. Bij de
@@ -119,6 +147,12 @@ theorem art6_6_geheelOfDeel (schuld : Nat) :
     (art6_6_verdeling false none (some .hoofdelijk) false).teVorderen schuld 3 = (schuld, 3) := by
   simp [art6_6_verdeling, VerdelingAansprakelijkheid.teVorderen]
 
+/-- Een enige schuldenaar is voor het geheel verbonden. Wie voor een ongelijk deel is
+verbonden, kan voor dat hele deel worden aangesproken. -/
+theorem art6_6_enigeOfOngelijk (schuld deel : Nat) :
+    VerdelingAansprakelijkheid.gelijk.teVorderen schuld 1 = (schuld, 1) ∧
+    (art6_6_verdeling false (some (.ongelijk deel)) none false).teVorderen schuld 3 = (deel, 1) := ⟨rfl, rfl⟩
+
 /-- Art. 6:7 lid 2: wie tegenover de schuldeiser heeft voldaan, bevrijdt mede-
 schuldenaren voor het voldane. Naast nakoming telt delging door inbetalinggeving
 of verrekening mee. Bij toepassing van art. 6:60 kan de rechter anders bepalen. -/
@@ -137,6 +171,13 @@ theorem art6_7_lid2_bevrijding (s : Schuldeisersverzuim) (d : Dag) (h : s.op d =
     art6_7_restMedeschuld 900 0 0 none bevrijd true = 900 ∧
     art6_7_restMedeschuld 900 300 100 none false false = 500 := by
   simp [art6_7_restMedeschuld, Schuldeisersverzuim.bevrijd, h]
+
+/-- Verrekent een hoofdelijke schuldenaar 400, dan is van de 900 ook voor de anderen nog
+500 over. Was hij niet bevoegd te verrekenen, dan verandert er niets. -/
+theorem art6_7_lid2_verrekening :
+    let t : Tegenvordering := ⟨true, true, true, true, false⟩
+    art6_7_restMedeschuld 900 0 0 (some (t, 400)) false false = 500 ∧
+    art6_7_restMedeschuld 900 0 0 (some ({ t with afdwingbaar := false }, 400)) false false = 900 := by decide
 
 /-- Art. 6:9 lid 1 en 2: afstand om niet kan een hoofdelijk schuldenaar namens de
 medeschuldenaren aanvaarden voor zover de afstand hen omvat. Uitstel werkt voor
@@ -160,9 +201,22 @@ def art6_10_bijdrage (gedelgd eigenDeel deelMedeschuldenaar totaleSchuld redelij
   (min (gedelgd - eigenDeel) deelMedeschuldenaar,
     if kostenPersoonlijk then 0 else redelijkeKosten * deelMedeschuldenaar / totaleSchuld)
 
+/-- Art. 6:11 lid 3 met art. 3:322: had deze schuldenaar de voltooiing van de verjaring
+jegens de schuldeiser kunnen inroepen toen de verplichting tot bijdragen ontstond?
+Beslissend is of hij het kon, niet of hij het deed. Het kan als zijn verjaring toen
+was voltooid en hij er toen geen afstand van had gedaan. `laatsteDag`: de laatste dag
+van de verjaringstermijn die tegenover hem loopt. -/
+@[artikel "6:11" 3]
+def art6_11_lid3_konVerjaringInroepen (laatsteDag afstandOp : Option Dag) (bijdrageOntstaan : Dag) : Bool :=
+  laatsteDag.any fun laatste =>
+    art3_322_afgewezen (isVerjaard (some laatste) bijdrageOntstaan) true
+      (afstandOp.filter (· ≤ bijdrageOntstaan)) (laatste + 1)
+
 /-- Art. 6:11 lid 1–4: het op het moment van bijdragen beschikbare verweer gaat mee.
 Een uit een latere handeling van de schuldeiser ontstaan persoonlijk verweer gaat
-niet mee. Verjaring kan alleen als beide schuldenaren haar konden inroepen. -/
+niet mee. Verjaring kan alleen als beide schuldenaren haar konden inroepen
+(`art6_11_lid3_konVerjaringInroepen`): de aangesprokene volgens `bijOntstaanBeschikbaar`,
+de betaler volgens `betalerKonVerjaringInroepen`. -/
 @[artikel "6:11" 1, artikel "6:11" 2, artikel "6:11" 3, artikel "6:11" 4]
 def art6_11_verweer (afwijkendeOnderlingeRegel : Option Bool)
     (bijOntstaanBeschikbaar laterDoorHandelingMetOfJegensAangesprokene verjaring betalerKonVerjaringInroepen : Bool) : Bool :=
@@ -171,40 +225,110 @@ def art6_11_verweer (afwijkendeOnderlingeRegel : Option Bool)
       (!verjaring || betalerKonVerjaringInroepen))
 
 /-- Een medeschuldenaar draagt hoogstens zijn eigen deel bij en draagt niets bij
-aan persoonlijke kosten. Zijn beroep op verjaring strandt als de betaler geen
-beroep kon doen volgens art. 3:322. -/
-theorem art6_10_en_11_bijdrageEnVerweer (d : Dag) :
+aan persoonlijke kosten. -/
+theorem art6_10_bijdrageEnKosten :
     art6_10_bijdrage 1000 300 200 1000 150 false = (200, 30) ∧
-    art6_10_bijdrage 1000 300 200 1000 150 true = (200, 0) ∧
-    art6_11_verweer none true false true (art3_322_afgewezen true false none d) = false ∧
-    art6_11_verweer none true false true (art3_322_afgewezen true true none d) = true := by
-  simp [art6_10_bijdrage, art6_11_verweer, art3_322_afgewezen]
+    art6_10_bijdrage 1000 300 900 1000 0 false = (700, 0) ∧
+    art6_10_bijdrage 1000 300 200 1000 150 true = (200, 0) := by decide
+
+/-- Wie een verjaarde schuld toch betaalt, kan de bijdrage niet halen bij een
+medeschuldenaar voor wie zij ook verjaard was: de betaler had de verjaring kunnen
+inroepen, ook al deed hij dat niet. Was zij voor een van beiden nog niet voltooid, of
+had een van beiden er al afstand van gedaan, dan strandt het beroep. Afstand van na het
+ontstaan van de bijdrageplicht verandert niets. -/
+theorem art6_11_lid3_verjaring :
+    let beroep (aangesprokene betaler : Option Dag × Option Dag) :=
+      art6_11_verweer none (art6_11_lid3_konVerjaringInroepen aangesprokene.1 aangesprokene.2 20) false true
+        (art6_11_lid3_konVerjaringInroepen betaler.1 betaler.2 20)
+    beroep (some 10, none) (some 10, none) = true ∧
+    beroep (some 10, none) (some 20, none) = false ∧ beroep (some 20, none) (some 10, none) = false ∧
+    beroep (some 10, none) (some 19, none) = true ∧ beroep (some 10, none) (none, none) = false ∧
+    beroep (some 10, none) (some 10, some 15) = false ∧ beroep (some 10, some 15) (some 10, none) = false ∧
+    beroep (some 10, none) (some 10, some 11) = false ∧ beroep (some 10, none) (some 10, some 20) = false ∧ beroep (some 10, none) (some 10, some 21) = true ∧
+    beroep (some 10, none) (some 10, some 5) = true := by decide
+
+/-- Een ander verweer dan verjaring hangt niet af van wat de betaler kon. Een verweer
+uit een latere handeling van de schuldeiser met de aangesprokene, zoals kwijtschelding,
+gaat niet mee. De verhouding tussen de schuldenaren kan anders bepalen. -/
+theorem art6_11_overigeVerweren (kon : Bool) :
+    art6_11_verweer none true false false kon = true ∧ art6_11_verweer none true true false kon = false ∧
+    art6_11_verweer none false false false kon = false ∧
+    art6_11_verweer (some true) false true true false = true ∧
+    art6_11_verweer (some false) true false false kon = false := by
+  cases kon <;> decide
 
 /-- Art. 6:12: de rechten van de schuldeiser gaan over voor het boven het eigen deel
 gedelgde bedrag, ten hoogste voor het deel dat de aangesproken derde of medeschuldenaar
-intern aangaat. Bij een andere prestatie wordt haar geldwaarde gebruikt. -/
-@[artikel "6:12" 1, artikel "6:12" 2]
+intern aangaat. Voor een andere prestatie dan geld: `art6_12_lid2_omgezet`. -/
+@[artikel "6:12" 1]
 def art6_12_subrogatie (waardeGedelgd eigenDeel deelDerdeOfMedeschuldenaar : Nat) : Nat :=
   min (waardeGedelgd - eigenDeel) deelDerdeOfMedeschuldenaar
 
 /-- De subrogatie en bijdrage uit art. 6:10 strekken voor een medeschuldenaar
-tot hetzelfde gedeelte van de gedelgde hoofdschuld. Zonder betaling boven het
-eigen deel gaan geen rechten over. -/
-theorem art6_12_zelfdeBovengrens (waarde eigen ander : Nat) (h : waarde ≤ eigen) :
+tot hetzelfde gedeelte van de gedelgde hoofdschuld, ook als meer dan het eigen deel
+is gedelgd. Zonder betaling boven het eigen deel gaan geen rechten over. -/
+theorem art6_12_zelfdeBovengrens (waarde eigen ander : Nat) :
     art6_12_subrogatie waarde eigen ander = (art6_10_bijdrage waarde eigen ander 0 0 true).1 ∧
-    art6_12_subrogatie waarde eigen ander = 0 := by
-  simp [art6_12_subrogatie, art6_10_bijdrage, Nat.sub_eq_zero_of_le h]
+    (waarde ≤ eigen → art6_12_subrogatie waarde eigen ander = 0) ∧
+    art6_12_subrogatie 1000 300 200 = 200 ∧ art6_12_subrogatie 1000 300 900 = 700 := by
+  refine ⟨rfl, fun h => ?_, by decide, by decide⟩
+  simp [art6_12_subrogatie, Nat.sub_eq_zero_of_le h]
 
-/-- Art. 6:13 lid 1–3: de onverhaalbare bijdrage slaat om over de andere
-schuldenaren naar hun interne aandelen. Betaalde een schuldenaar zonder eigen
-aandeel en biedt geen intern draagplichtige verhaal, dan gelden de externe
-bedragen van de overige niet-draagplichtigen. De omgeslagen bijdragen zijn
-zowel ten laste van hen als later verhaalbaar op de oorspronkelijke schuldenaar. -/
-@[artikel "6:13" 1, artikel "6:13" 2, artikel "6:13" 3]
+/-- Art. 6:12 lid 2: waarop de vordering is gericht: een geldsom, of een andere
+prestatie met haar waarde in geld. -/
+@[artikel "6:12" 2]
+inductive Vorderingsinhoud where
+  | geld (bedrag : Nat)
+  | anders (waarde : Nat)
+  deriving DecidableEq, Repr
+
+/-- Art. 6:12 lid 2: de vordering die door de subrogatie overgaat. Betrof zij een andere
+prestatie dan geld, dan wordt zij "omgezet in een geldvordering van gelijke waarde". -/
+@[artikel "6:12" 2]
+def art6_12_lid2_omgezet (gedelgd : Vorderingsinhoud) (eigenDeel deelDerdeOfMedeschuldenaar : Nat) : Vorderingsinhoud :=
+  match gedelgd with
+  | .geld waarde | .anders waarde => .geld (art6_12_subrogatie waarde eigenDeel deelDerdeOfMedeschuldenaar)
+
+/-- Wie met een ander een auto van 10.000 moest leveren en dat alleen doet, kan van die
+ander geen halve auto vragen maar wel 5.000. Dat is evenveel als bij een geldschuld van
+gelijke waarde. -/
+theorem art6_12_lid2_auto (waarde eigen ander : Nat) :
+    art6_12_lid2_omgezet (.anders 10000) 5000 5000 = .geld 5000 ∧
+    art6_12_lid2_omgezet (.anders waarde) eigen ander = art6_12_lid2_omgezet (.geld waarde) eigen ander :=
+  ⟨by decide, rfl⟩
+
+/-- Art. 6:13 lid 1 en 2: de onverhaalbare bijdrage slaat om over alle
+medeschuldenaren van wie geen verhaal bood, ook over de betaler zelf, naar hun interne
+aandelen. Betaalde een schuldenaar wie de schuld niet aanging en biedt geen intern
+draagplichtige verhaal, dan gaat de omslag over alle schuldenaren wie de schuld niet
+aanging, naar de bedragen waarvoor ieder bij de delging jegens de schuldeiser
+aansprakelijk was. De betaler hoort dus in beide lijsten; wie geen verhaal bood in geen
+van beide. Er wordt naar beneden afgerond op hele centen; de rest wordt niet omgeslagen. -/
+@[artikel "6:13" 1, artikel "6:13" 2]
 def art6_13_omslag (onverhaalbaar : Nat) (interneAandelen externeBedragen : List Nat)
     (betalerGeenEigenAandeel geenDraagplichtigeBiedtVerhaal : Bool) : List Nat :=
   evenredig onverhaalbaar
     (if betalerGeenEigenAandeel && geenDraagplichtigeBiedtVerhaal then externeBedragen else interneAandelen)
+
+/-- Art. 6:13 lid 3: wat een in de omslag betrokkene nog kan terugvorderen van hem die
+geen verhaal bood: wat hij in de omslag bijdroeg, voor zover hij het nog niet terugkreeg. -/
+@[artikel "6:13" 3]
+def art6_13_lid3_terugvordering (bijgedragen alTeruggekregen : Nat) : Nat := bijgedragen - alTeruggekregen
+
+/-- Drie schuldenaren, onder wie de betaler, wie de schuld niet aanging en die ieder voor
+het geheel aansprakelijk waren, delen het verlies: van 90 draagt ieder 30. Van 100
+draagt ieder 33 en blijft er 1 cent over. Komt degene die geen verhaal bood weer aan
+geld, dan vordert ieder zijn bijdrage terug, samen nooit meer dan het omgeslagen bedrag. -/
+theorem art6_13_betalerDeeltMee (onverhaalbaar : Nat) (intern extern : List Nat) (a b : Bool) :
+    art6_13_omslag 90 [] [90, 90, 90] true true = [30, 30, 30] ∧
+    art6_13_omslag 100 [1, 1, 1] [] false false = [33, 33, 33] ∧
+    (art6_13_omslag 60 [1, 2] [] false false).map (art6_13_lid3_terugvordering · 0) = [20, 40] ∧
+    (art6_13_omslag 60 [1, 2] [] false false).map (art6_13_lid3_terugvordering · 15) = [5, 25] ∧
+    ((art6_13_omslag onverhaalbaar intern extern a b).map (art6_13_lid3_terugvordering · 0)).sum ≤ onverhaalbaar := by
+  refine ⟨by decide, by decide, by decide, by decide, ?_⟩
+  have h : (art6_13_lid3_terugvordering · 0) = id := rfl
+  rw [h, List.map_id]
+  exact evenredig_nietMeer _ _
 
 /-- Art. 6:14: afstand van de vordering raakt de bijdrage niet zonder toezegging
 aan de medeschuldenaar die door de afstand zijn bijdrage zou verliezen. Bij die
@@ -221,6 +345,7 @@ omslag naar externe bedragen. Afstand in de verhouding tot de schuldeiser
 bevrijdt een medeschuldenaar alleen na toezegging van vermindering. -/
 theorem art6_13_en_14_draagplicht :
     art6_13_omslag 60 [1, 2] [1, 1] true false = [20, 40] ∧
+    art6_13_omslag 60 [1, 2] [1, 1] false true = [20, 40] ∧
     art6_13_omslag 60 [1, 2] [1, 1] true true = [30, 30] ∧
     art6_14_bijdrageNaAfstand 30 200 true false = (30, 200) ∧
     art6_14_bijdrageNaAfstand 30 200 true true = (0, 170) := by decide

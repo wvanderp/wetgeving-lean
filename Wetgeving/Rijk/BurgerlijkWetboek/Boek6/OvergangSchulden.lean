@@ -43,7 +43,7 @@ def Schuldoverneming.werktVanaf (s : Schuldoverneming) : Option Dag := s.kennisg
   let dag := max s.overeengekomenOp k
   if schriftelijk && s.vooraf.any (·.geldt dag) then some dag else s.toestemmingOp.bind fun t => if k ≤ t then some (max t s.overeengekomenOp) else none
 
-/-- **De schuldeiser hoeft niet te accepteren dat een ander zijn schuldenaar wordt.** Zonder toestemming werkt de afspraak alleen tussen de oude en de nieuwe schuldenaar. -/
+/-- **De schuldeiser hoeft niet te accepteren dat een ander zijn schuldenaar wordt.** Zonder toestemming werkt de afspraak alleen tussen de oude en de nieuwe schuldenaar (`art6_155_onderling`). -/
 theorem art6_155_toestemming (s : Schuldoverneming) (h1 : s.toestemmingOp = none) (h2 : s.vooraf = none) : s.werktVanaf = none := by
   cases hk : s.kennisgeving <;> simp [Schuldoverneming.werktVanaf, hk, h1, h2]
 
@@ -51,6 +51,9 @@ theorem art6_155_toestemming (s : Schuldoverneming) (h1 : s.toestemmingOp = none
 theorem art6_156_vooraf : let s : Schuldoverneming := { overeengekomenOp := 10, kennisgeving := some (12, true), vooraf := some { op := 1, herroepenOp := some 5 } }
     s.werktVanaf = some 12 ∧ ({ s with vooraf := some { op := 1, herroepingVoorbehouden := true, herroepenOp := some 5 } } : Schuldoverneming).werktVanaf = none ∧
     ({ s with kennisgeving := some (12, false) } : Schuldoverneming).werktVanaf = none := by decide
+
+/-- **Een voorbehoud om te herroepen doet niets zolang niemand herroept** (art. 6:156 lid 2). -/
+theorem art6_156_lid2_nietHerroepen (op d : Dag) (h : op ≤ d) : (ToestemmingVooraf.mk op true none).geldt d = true := by simp [ToestemmingVooraf.geldt, h]
 
 /-- Zekerheden en voorrechten bij een schuld die overgaat (art. 6:157 lid 2 en 3). -/
 @[artikel "6:157" 2, artikel "6:157" 3]
@@ -83,13 +86,34 @@ inductive Schuldenaarswissel where
   deriving DecidableEq, Repr
 
 /-- Art. 6:157 lid 1 en 4: tegen wie een nevenrecht na de overgang wordt uitgeoefend. Rente, boete en dwangsom die al opeisbaar of verbeurd waren, blijven bij de oude schuldenaar. De tekst van lid 4 schrijft "bedongen rechten"; gelezen als "bedongen
-renten", zoals in art. 6:142 lid 2. -/
+renten", zoals in art. 6:142 lid 2. Een dwangsom van de oude schuldenaar gaat alleen over als zij "vóór de overgang aan de schuldenaar" is opgelegd. Een dwangsom die aan de nieuwe schuldenaar zelf is opgelegd, valt buiten lid 4 en is altijd van hem. Of een zekerheid zoals borgtocht de overgang overleeft, zegt `ZekerheidBijSchuld.blijft` (lid 2 en 3). -/
 @[artikel "6:157" 1, artikel "6:157" 4]
-def Nevenrecht.schuldigNaOverneming (n : Nevenrecht) (overgang : Dag) : Schuldenaarswissel := if n.gaatMee overgang then .nieuwe else .oude
+def Nevenrecht.schuldigNaOverneming (n : Nevenrecht) (overgang : Dag) : Schuldenaarswissel := match n with
+  | .dwangsom opgelegd _ aanNieuwe => if aanNieuwe || (decide (opgelegd < overgang) && n.gaatMee overgang) then .nieuwe else .oude
+  | _ => if n.gaatMee overgang then .nieuwe else .oude
 
-/-- **Dezelfde grens aan beide kanten.** De oude schuldenaar houdt precies de rente en boetes waarvan ook de oude schuldeiser ze bij een cessie zou houden. -/
-theorem art6_157_lid4_spiegel (n : Nevenrecht) (d : Dag) : n.schuldigNaOverneming d = .oude ↔ n.gaatMee d = false := by
-  cases h : n.gaatMee d <;> simp [Nevenrecht.schuldigNaOverneming, h]
+/-- **Een dwangsom verhuist alleen mee als zij voor de overgang is opgelegd en erna is verbeurd.** Kreeg de oude schuldenaar haar pas op of na de dag van de overgang opgelegd, dan betaalt hij haar zelf. Legt de rechter haar na de overgang aan de nieuwe op, dan betaalt de nieuwe. -/
+theorem art6_157_lid4_dwangsom : let wie (opgelegd verbeurd : Dag) := (Nevenrecht.dwangsom opgelegd verbeurd).schuldigNaOverneming 60
+    wie 59 80 = .nieuwe ∧ wie 60 80 = .oude ∧ wie 70 80 = .oude ∧ wie 50 60 = .oude ∧ wie 50 61 = .nieuwe ∧ (Nevenrecht.dwangsom 70 80 true).schuldigNaOverneming 60 = .nieuwe := by decide
+
+/-- Art. 6:155: wie draagt de schuld op dag `d`? Zin 1: tussen de oude en de nieuwe schuldenaar gaat zij over zodra zij het eens zijn. Zin 2: tegenover de schuldeiser pas als de overneming jegens hem werkt.
+Leeskeuze: ook bij toestemming vooraf bindt de afspraak de twee onderling al voor de kennisgeving. Andere lezing: art. 6:156 lid 1 stelt dan de hele overgang uit tot de schuldeiser schriftelijk bericht heeft. -/
+@[artikel "6:155"]
+def Schuldoverneming.schuldenaarOp (s : Schuldoverneming) (tegenoverSchuldeiser : Bool) (d : Dag) : Schuldenaarswissel :=
+  if (if tegenoverSchuldeiser then s.werktVanaf else some s.overeengekomenOp).any (· ≤ d) then .nieuwe else .oude
+
+/-- **Zonder toestemming houdt de schuldeiser zijn oude schuldenaar, maar die kan bij de nieuwe terecht.** Stemt de schuldeiser later in, dan spreekt hij vanaf die dag de nieuwe aan. -/
+theorem art6_155_onderling (s : Schuldoverneming) (d : Dag) (h1 : s.toestemmingOp = none) (h2 : s.vooraf = none) (h : s.overeengekomenOp ≤ d) : s.schuldenaarOp false d = .nieuwe ∧ s.schuldenaarOp true d = .oude ∧
+    (let t : Schuldoverneming := { overeengekomenOp := 10, kennisgeving := some (12, false), toestemmingOp := some 15 }
+     t.schuldenaarOp false 9 = .oude ∧ t.schuldenaarOp false 10 = .nieuwe ∧ t.schuldenaarOp true 14 = .oude ∧ t.schuldenaarOp true 15 = .nieuwe) := by
+  refine ⟨by simp [Schuldoverneming.schuldenaarOp, h], ?_, by decide⟩
+  simp [Schuldoverneming.schuldenaarOp, art6_155_toestemming s h1 h2]
+
+/-- **Dezelfde grens aan beide kanten.** De oude schuldenaar houdt precies de rente en boetes waarvan ook de oude schuldeiser ze bij een cessie zou houden. Voor een dwangsom geldt dat als zij voor de overgang aan de oude schuldenaar is opgelegd. -/
+theorem art6_157_lid4_spiegel (n : Nevenrecht) (d : Dag) (ho : ∀ o v b, n = .dwangsom o v b → o < d ∧ b = false) : n.schuldigNaOverneming d = .oude ↔ n.gaatMee d = false := by
+  cases n with
+  | dwangsom o v b => obtain ⟨h1, rfl⟩ := ho o v b rfl; simp [Nevenrecht.schuldigNaOverneming, h1]
+  | _ => simp [Nevenrecht.schuldigNaOverneming]
 
 /-- Art. 6:158: kan de schuldeiser de schuld weer op de vorige schuldenaar doen overgaan? `aanBeiden`: hij geeft aan de oude en de nieuwe kennis. `termijnTot`: een van hen stelde hem een redelijke termijn. -/
 @[artikel "6:158"]
@@ -106,22 +130,24 @@ theorem art6_158_keuze (u op : Dag) (h : u < op) : art6_158_terug .nietig false 
 structure Contractsoverneming where
   /-- De dag van de akte tussen de vertrekkende partij en de derde; `none`: er is geen akte. -/
   akteOp : Option Dag
-  /-- De dag waarop de wederpartij meewerkte. -/
+  /-- De dag waarop de wederpartij meewerkte, op of na de dag van de akte. Medewerking van daarvoor is er een bij voorbaat en hoort in `vooraf`. -/
   medewerkingOp : Option Dag := none
   /-- Lid 3 met art. 6:156: medewerking bij voorbaat, bijvoorbeeld in algemene voorwaarden, en de schriftelijke kennisgeving. -/
   vooraf : Option ToestemmingVooraf := none
   schriftelijkeKennisgevingOp : Option Dag := none
   deriving DecidableEq, Repr
 
-/-- Art. 6:159 lid 1 en 3: de dag waarop het contract overgaat. -/
+/-- Art. 6:159 lid 1 en 3: de dag waarop het contract overgaat. Leeskeuze: wie voor de akte al meewerkt, geeft zijn medewerking "bij voorbaat", en dan vraagt art. 6:156 lid 1 een schriftelijke kennisgeving. Andere lezing: lid 1 noemt geen volgorde, dus wie voor precies deze overdracht al tekende, werkte gewoon mee, en het contract gaat over op de dag van de akte. -/
 @[artikel "6:159" 1, artikel "6:159" 3]
 def Contractsoverneming.overgegaanOp (c : Contractsoverneming) : Option Dag := c.akteOp.bind fun a =>
   let viaVooraf := c.schriftelijkeKennisgevingOp.bind fun k => if c.vooraf.any (·.geldt (max a k)) then some (max a k) else none
-  eerste viaVooraf (c.medewerkingOp.map (max a))
+  eerste viaVooraf (c.medewerkingOp.bind fun m => if a ≤ m then some m else none)
 
 /-- Een recht of verplichting uit het contract. -/
 @[artikel "6:159" 2]
 structure Contractpost where
+  /-- Een recht van de vertrekkende partij tegen de wederpartij, zoals de huur voor de verhuurder. Anders is het een verplichting van de vertrekkende partij, zoals de huur voor de huurder. -/
+  recht : Bool := false
   bijkomstig : Bool := false
   /-- De dag waarop zij opeisbaar werd. -/
   opeisbaarOp : Option Dag := none
@@ -144,6 +170,47 @@ theorem art6_159_akte (d : Dag) : ({ akteOp := none, medewerkingOp := some d } :
     ({ overeengekomenOp := d, kennisgeving := some (d, false), toestemmingOp := some d } : Schuldoverneming).werktVanaf = some d := by
   simp [Contractsoverneming.overgegaanOp, Schuldoverneming.werktVanaf, eerste]
 
+/-- **Een handtekening van de wederpartij van voor de akte is niet genoeg: zij moet nog horen dat het zover is** (lid 3 met art. 6:156 lid 1). Met een schriftelijke kennisgeving gaat het contract dan over op de dag daarvan. Werkt zij na de akte mee, dan op die dag. -/
+theorem art6_159_medewerkingVooraf : let c : Contractsoverneming := { akteOp := some 10 }
+    ({ c with medewerkingOp := some 5 } : Contractsoverneming).overgegaanOp = none ∧ ({ c with vooraf := some { op := 5 } } : Contractsoverneming).overgegaanOp = none ∧
+    ({ c with vooraf := some { op := 5 }, schriftelijkeKennisgevingOp := some 12 } : Contractsoverneming).overgegaanOp = some 12 ∧ ({ c with vooraf := some { op := 5 }, schriftelijkeKennisgevingOp := some 8 } : Contractsoverneming).overgegaanOp = some 10 ∧
+    ({ c with medewerkingOp := some 15 } : Contractsoverneming).overgegaanOp = some 15 := by decide
+
+/-- **Een brief alleen draagt geen contract over.** Zonder medewerking of toestemming vooraf gebeurt er niets, en ook niet als een voorbehouden herroeping de kennisgeving voor was. -/
+theorem art6_159_kennisgevingAlleen : let c : Contractsoverneming := { akteOp := some 10, schriftelijkeKennisgevingOp := some 12 }
+    let v (herroepenOp : Dag) : ToestemmingVooraf := { op := 5, herroepingVoorbehouden := true, herroepenOp := some herroepenOp }
+    c.overgegaanOp = none ∧ ({ c with vooraf := some (v 11) } : Contractsoverneming).overgegaanOp = none ∧ ({ c with vooraf := some (v 13) } : Contractsoverneming).overgegaanOp = some 12 := by decide
+
+/-- Art. 6:159 lid 3 met art. 6:157 lid 1: tegen wie de nevenrechten bij post `p` op dag `d` worden uitgeoefend: bij een verplichting van de vertrekkende partij na de overgang tegen de derde (`.nieuwe`). Bij een recht van de vertrekkende partij wisselt de schuldeiser, niet de schuldenaar: de wederpartij blijft de schuldenaar (`.oude`), en de derde verkrijgt de nevenrechten volgens art. 6:142 lid 1. Is voor de post anders bepaald (lid 2), dan gaat zij niet over en verandert er niets. Lid 4 van art. 6:157 geldt hier niet; ook voor rente en boetes die al opeisbaar waren, beslist `Contractpost.gaatOver`. -/
+@[artikel "6:159" 2, artikel "6:159" 3]
+def Contractsoverneming.nevenrechtenTegen (c : Contractsoverneming) (p : Contractpost) (d : Dag) : Schuldenaarswissel :=
+  if !p.recht && c.overgegaanOp.any fun o => decide (o ≤ d) && p.gaatOver o then .nieuwe else .oude
+
+/-- Art. 6:159 lid 3 met art. 6:157 lid 2 en 3: bestaat de zekerheid of het voorrecht voor post `p` op dag `d` nog? Is de post een verplichting die is overgegaan, dan alleen als de zekerheid ook een schuldoverneming overleeft: art. 6:157 lid 2 gaat over zekerheid voor "de overgegane schuld". Bij een recht blijft zij bestaan en gaat zij met de vordering mee (art. 6:142 lid 1). -/
+@[artikel "6:159" 2, artikel "6:159" 3]
+def Contractsoverneming.zekerheidBestaat (c : Contractsoverneming) (z : ZekerheidBijSchuld) (p : Contractpost) (d : Dag) : Bool := c.nevenrechtenTegen p d == .oude || z.blijft
+
+/-- **Neemt een ander het contract van de huurder over, dan is diens borg vrij voor de verplichtingen die overgaan**, tenzij hij tevoren met handhaving instemde. Tot de dag van de overgang staat hij nog in. Een hypotheek op een goed van een van de partijen blijft. -/
+theorem art6_159_lid3_borg (c : Contractsoverneming) (p : Contractpost) (o d : Dag) (vooraf : Bool) (h : c.overgegaanOp = some o) (hp : p.gaatOver o = true) (hr : p.recht = false) : c.zekerheidBestaat (.borgtocht vooraf) p d = (decide (d < o) || vooraf) ∧
+    c.zekerheidBestaat (.pandOfHypotheek true false) p d = true ∧ c.nevenrechtenTegen p o = .nieuwe ∧ (d < o → c.nevenrechtenTegen p d = .oude) := by
+  rcases Nat.lt_or_ge d o with hd | hd
+  · simp [Contractsoverneming.zekerheidBestaat, Contractsoverneming.nevenrechtenTegen, h, hp, hr, hd, Nat.not_le.2 hd]
+  · simp [Contractsoverneming.zekerheidBestaat, Contractsoverneming.nevenrechtenTegen, h, hp, hr, hd, Nat.not_lt.2 hd, ZekerheidBijSchuld.blijft]
+
+/-- **Wisselt de huurder, dan is zijn borg vrij; wisselt de verhuurder, dan blijft dezelfde borg gebonden**, nu aan de nieuwe verhuurder (lid 3 met art. 6:157 lid 2, en art. 6:142 lid 1). Het gaat om de huur van dag 90; het contract gaat over op dag 60. Voor een achterstand die met het contract meegaat, geldt hetzelfde. -/
+theorem art6_159_lid3_verhuurderWisselt : let c : Contractsoverneming := { akteOp := some 60, medewerkingOp := some 60 }
+    let borg (p : Contractpost) := (p.gaatOver 60, c.nevenrechtenTegen p 60, c.zekerheidBestaat (.borgtocht false) p 60)
+    borg { opeisbaarOp := some 90 } = (true, .nieuwe, false) ∧ borg { recht := true, opeisbaarOp := some 90 } = (true, .oude, true) ∧ borg { recht := true, opeisbaarOp := some 31 } = (true, .oude, true) ∧ Nevenrecht.borgtocht.gaatMee 60 = true := by decide
+
+/-- **Blijft de huurachterstand volgens afspraak bij de oude huurder, dan blijft ook zijn borg daarvoor staan** (lid 2 en 3). De achterstand was opeisbaar op dag 31, het contract gaat over op dag 60. Voor de huur van daarna is de borg vrij, en ook voor de achterstand als daarover niets is bepaald. -/
+theorem art6_159_lid3_achterstandBlijft : let c : Contractsoverneming := { akteOp := some 60, medewerkingOp := some 60 }
+    let borg (p : Contractpost) := (c.nevenrechtenTegen p 60, c.zekerheidBestaat (.borgtocht false) p 60)
+    borg { opeisbaarOp := some 31, uitgezonderd := true } = (.oude, true) ∧ borg { opeisbaarOp := some 31 } = (.nieuwe, false) ∧ borg { opeisbaarOp := some 90 } = (.nieuwe, false) ∧ borg { opeisbaarOp := some 90, uitgezonderd := true } = (.nieuwe, false) := by decide
+
+/-- **Zonder overgang verandert er voor de zekerheden niets**, en een voorrecht op het hele vermogen overleeft de overgang altijd (art. 6:157 lid 3). -/
+theorem art6_159_lid3_geenOvergang (c : Contractsoverneming) (z : ZekerheidBijSchuld) (p : Contractpost) (d : Dag) (h : c.overgegaanOp = none) : c.nevenrechtenTegen p d = .oude ∧ c.zekerheidBestaat z p d = true ∧ ZekerheidBijSchuld.voorrechtOpVermogen.blijft = true := by
+  simp [Contractsoverneming.zekerheidBestaat, Contractsoverneming.nevenrechtenTegen, h, ZekerheidBijSchuld.blijft]
+
 /-! ## Afstand en vermenging (art. 6:160 en 6:161) -/
 
 /-- Hoe een schuldeiser zijn vorderingsrecht opgeeft (art. 6:160). -/
@@ -165,7 +232,7 @@ def Kwijtschelding.gaatTeniet : Kwijtschelding → Bool
 theorem art6_160_zwijgen (k a : Bool) : (Kwijtschelding.aanbod true k a false).gaatTeniet = (AfdwingbaarheidVerbintenis.natuurlijk.naOmzettingsaanbod false true k a).2 ∧ (Kwijtschelding.aanbod false true false false).gaatTeniet = false := by
   cases k <;> cases a <;> decide
 
-/-- Art. 6:160 lid 3: na afstand gelden art. 6:48 lid 1 en 2 en art. 6:49 lid 1–3 overeenkomstig: recht op een kwitantie en op teruggave van het bewijsstuk of het toonderpapier. -/
+/-- Art. 6:160 lid 3: na afstand geldt art. 6:48 lid 1 en 2 overeenkomstig: recht op een kwitantie en op teruggave van het bewijsstuk. Voor toonder- en orderpapier: `Kwijtschelding.papierNogTeEisen`. -/
 @[artikel "6:160" 3]
 def Kwijtschelding.kwitantie (a : Kwijtschelding) (afwijking bestaatBewijsstuk belangBijBehoud aantekening : Bool) : Bool × Bool :=
   let k := art6_48_kwitantie afwijking false bestaatBewijsstuk belangBijBehoud aantekening
@@ -173,6 +240,15 @@ def Kwijtschelding.kwitantie (a : Kwijtschelding) (afwijking bestaatBewijsstuk b
 
 /-- **Ook wie zijn schuld kwijtgescholden krijgt, heeft recht op bewijs daarvan en op zijn schuldbekentenis.** -/
 theorem art6_160_lid3_bewijs : Kwijtschelding.overeenkomst.kwitantie false true false false = (true, true) ∧ (Kwijtschelding.aanbod true true true false).kwitantie false true false false = (false, false) := by decide
+
+/-- Art. 6:160 lid 3 met art. 6:49 lid 1–3: kan de schuldenaar na afstand van een vordering aan toonder of order nog een kwijting of afgifte van het papier eisen? Zolang de schuldeiser niet deed wat die leden vragen. Lid 4 van art. 6:49, over opschorting, is niet genoemd: de schuld is al weg. -/
+@[artikel "6:160" 3]
+def Kwijtschelding.papierNogTeEisen (a : Kwijtschelding) (vorm : Vorderingsvorm) (p : Papierkwijting) : Bool := a.gaatTeniet && vorm != .opNaam && !p.voldoende
+
+/-- **Wie een wissel krijgt kwijtgescholden, kan hem met een kwijting erop terugvragen**, anders betaalt hij straks een latere houder. Is het papier weg, dan is een losse kwijting met twintig jaar zekerheid genoeg, negentien niet. Is er geen afstand of geen papier, dan valt er niets te eisen. -/
+theorem art6_160_lid3_wissel : let a := Kwijtschelding.overeenkomst
+    a.papierNogTeEisen .aanOrder {} = true ∧ a.papierNogTeEisen .aanToonder { opPapierKwijting := true, papierAfgegeven := true } = false ∧ a.papierNogTeEisen .aanOrder { losseKwijting := true, zekerheidsjaren := some 20 } = false ∧
+    a.papierNogTeEisen .aanOrder { losseKwijting := true, zekerheidsjaren := some 19 } = true ∧ a.papierNogTeEisen .opNaam {} = false ∧ (Kwijtschelding.aanbod true true true false).papierNogTeEisen .aanOrder {} = false := by decide
 
 /-- Schuldeiser en schuldenaar worden één persoon (art. 6:161). -/
 @[artikel "6:161" 1, artikel "6:161" 2]

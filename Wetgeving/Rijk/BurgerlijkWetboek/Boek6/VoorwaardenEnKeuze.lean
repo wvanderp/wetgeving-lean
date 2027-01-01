@@ -35,25 +35,41 @@ def art6_15_gemeenschapTegenwerpelijk (rechtInGemeenschap overeenkomstMetDeelgen
     kendeOfBehoordeTeKennen : Bool) : Bool :=
   rechtInGemeenschap && (!overeenkomstMetDeelgenoten || kendeOfBehoordeTeKennen)
 
-/-- Art. 6:16: als ieder het geheel kan vorderen en voldoening aan één schuldeiser
-ook tegenover de anderen bevrijdt, gelden de gemeenschapsregels overeenkomstig
-jegens de schuldenaar, ook wanneer de prestatie intern niet gezamenlijk toekomt. -/
+/-- Art. 6:16: mogen deze schuldeisers samen de handeling tegenover de schuldenaar
+verrichten volgens de regels van de gemeenschap (art. 3:170 en 3:171)? Komt de prestatie
+hun onderling gezamenlijk toe, dan is er een gemeenschap en gelden die regels
+rechtstreeks. Zo niet, dan gelden zij jegens de schuldenaar overeenkomstig als met hem is
+overeengekomen dat ieder het geheel kan vorderen en voldoening aan de een hem ook jegens
+de anderen bevrijdt. `none`: de gemeenschapsregels gelden niet; dat zegt niet dat de
+handeling niet mag. Aan een schuldenaar die de gemeenschap niet kende, kan zij niet worden
+tegengeworpen (art. 6:15 lid 3); dat telt hier niet mee. -/
 @[artikel "6:16"]
 def Deelgenootschap.magJegensSchuldenaar (g : Deelgenootschap)
-    (bedongenIederKanGeheelVorderen voldoeningAanEenBevrijdt : Bool) (regeling : Beheersregeling)
-    (wie : List String) (handeling : Gemeenschapshandeling) : Bool :=
-  bedongenIederKanGeheelVorderen && voldoeningAanEenBevrijdt && g.magHandelen regeling wie handeling
+    (onderlingGezamenlijk bedongenIederKanGeheelVorderen voldoeningAanEenBevrijdt : Bool) (regeling : Beheersregeling)
+    (wie : List String) (handeling : Gemeenschapshandeling) : Option Bool :=
+  if onderlingGezamenlijk || (bedongenIederKanGeheelVorderen && voldoeningAanEenBevrijdt) then
+    some (g.magHandelen regeling wie handeling)
+  else none
 
 /-- Een gemeenschappelijk recht is nog niet zonder meer tegenwerpelijk aan de
-onkundige contractuele schuldenaar. Bij het beding dat art. 6:16 beschrijft kan een
-minderheid de handeling ook tegenover de schuldenaar niet zelfstandig verrichten. -/
-theorem art6_15_en_16_schuldeisers :
+onkundige contractuele schuldenaar. -/
+theorem art6_15_schuldeisers :
     art6_15_verdeling false true none = .gezamenlijk ∧
     art6_15_gemeenschapTegenwerpelijk true true false = false ∧
-    art6_15_gemeenschapTegenwerpelijk true true true = true ∧
-    voorbeeldBoedel.magJegensSchuldenaar true true .geen ["A", "B"] .beheer =
-      voorbeeldBoedel.magHandelen .geen ["A", "B"] .beheer ∧
-    voorbeeldBoedel.magJegensSchuldenaar true true .geen ["A", "B"] .beheer = false := by decide
+    art6_15_gemeenschapTegenwerpelijk true true true = true := by decide
+
+/-- Bij het beding dat art. 6:16 beschrijft, kunnen twee van de drie het beheer tegenover
+de schuldenaar niet zonder de derde voeren; de verjaring stuiten kan ieder alleen, ook al is er onderling geen gemeenschap.
+Is er wel een gemeenschap, dan is het beding niet nodig. Zonder gemeenschap en zonder
+het volledige beding gelden de regels niet. -/
+theorem art6_16_beding (g : Deelgenootschap) (r : Beheersregeling) (wie : List String) (h : Gemeenschapshandeling) (beding bevrijdt : Bool) :
+    g.magJegensSchuldenaar false true true r wie h = some (g.magHandelen r wie h) ∧
+    g.magJegensSchuldenaar true beding bevrijdt r wie h = some (g.magHandelen r wie h) ∧
+    g.magJegensSchuldenaar false true false r wie h = none ∧ g.magJegensSchuldenaar false false true r wie h = none ∧
+    voorbeeldBoedel.magJegensSchuldenaar false true true .geen ["A", "B"] .beheer = some false ∧
+    voorbeeldBoedel.magJegensSchuldenaar true false false .geen ["A", "B", "C"] .beheer = some true ∧
+    voorbeeldBoedel.magJegensSchuldenaar false true true .geen ["A"] .verjaringStuiten = some true := by
+  refine ⟨rfl, rfl, rfl, rfl, by decide, by decide, by decide⟩
 
 /-- Art. 6:17 en 6:19 lid 3: degene die de prestatie mag kiezen. -/
 @[artikel "6:17" 1, artikel "6:17" 2, artikel "6:19" 3]
@@ -80,14 +96,21 @@ def Keuzegerechtigde.naTermijn (k : Keuzegerechtigde) (laatsteDag vandaag : Dag)
     | _ => k
 
 /-- Art. 6:19 lid 3: bij pand of beslag en al aangevangen executie die bij gebrek
-aan een keuze stilligt, kan de pandhouder of beslaglegger na een vergeefse
-redelijke termijn aan beide partijen zelf kiezen, voor zover dat nodig is. -/
+aan een keuze stilligt, gaat de keuze na een vergeefse redelijke termijn aan beide
+partijen over op de pandhouder of beslaglegger. Of hij haar nodeloos gebruikt, doet voor
+de overgang niet ter zake: `art6_19_lid3_plichtNageleefd`. -/
 @[artikel "6:19" 3]
 def Keuzegerechtigde.bijExecutie (k : Keuzegerechtigde) (pandOfBeslag executieVastgelopen
-    termijnBeidePartijenVerstreken nietNodeloos : Bool) : Keuzegerechtigde :=
-  if pandOfBeslag && executieVastgelopen && termijnBeidePartijenVerstreken && nietNodeloos then
+    termijnBeidePartijenVerstreken : Bool) : Keuzegerechtigde :=
+  if pandOfBeslag && executieVastgelopen && termijnBeidePartijenVerstreken then
     .pandhouderOfBeslaglegger
   else k
+
+/-- Art. 6:19 lid 3, slot: komt de pandhouder of beslaglegger zijn plicht na om "niet
+nodeloos van deze bevoegdheid gebruik te maken"? Voor de andere kiezers geldt die plicht niet. -/
+@[artikel "6:19" 3]
+def art6_19_lid3_plichtNageleefd (kiezer : Keuzegerechtigde) (gebruiktBevoegdheid nodeloos : Bool) : Bool :=
+  !(kiezer == .pandhouderOfBeslaglegger && gebruiktBevoegdheid && nodeloos)
 
 /-- Art. 6:20: onmogelijkheid ontneemt de keuze niet. De schuldenaar mag een
 onmogelijke prestatie uitsluitend kiezen bij een aan de schuldeiser toe te rekenen
@@ -114,11 +137,40 @@ theorem art6_17_tot_20_keuze (d : Dag) :
     art6_18_enkelvoudig k k false false false (some 1) = none ∧
     k.naTermijn d (d + 1) false false false = k ∧
     k.naTermijn d (d + 1) false true false = .schuldeiser ∧
-    art6_18_enkelvoudig (k.naTermijn d (d + 1) false true false) .schuldeiser false false false (some 1) = some 1 ∧
-    k.bijExecutie true true true false = k ∧
-    k.bijExecutie true true true true = .pandhouderOfBeslaglegger := by
+    art6_18_enkelvoudig (k.naTermijn d (d + 1) false true false) .schuldeiser false false false (some 1) = some 1 := by
   simp [art6_17_keuzerecht, art6_18_enkelvoudig, Keuzegerechtigde.naTermijn,
-    Keuzegerechtigde.magKiezen, Keuzegerechtigde.bijExecutie]
+    Keuzegerechtigde.magKiezen]
+
+/-- Op de laatste dag van de termijn kan de schuldenaar nog kiezen, en na een keuze op tijd
+gaat de bevoegdheid niet over. De schuldenaar krijgt de keuze van de schuldeiser pas als
+hij mag voldoen. -/
+theorem art6_19_termijn (d : Dag) (mag : Bool) :
+    Keuzegerechtigde.schuldenaar.naTermijn d d false true mag = .schuldenaar ∧
+    Keuzegerechtigde.schuldenaar.naTermijn d (d + 1) true true mag = .schuldenaar ∧
+    Keuzegerechtigde.schuldeiser.naTermijn d (d + 1) false mag true = .schuldenaar ∧
+    Keuzegerechtigde.schuldeiser.naTermijn d (d + 1) false mag false = .schuldeiser := by
+  simp [Keuzegerechtigde.naTermijn]
+
+/-- De schuldenaar mag een mogelijke prestatie altijd kiezen. Voor een onmogelijke is een
+oorzaak aan de kant van de schuldeiser genoeg, en diens instemming ook. -/
+theorem art6_20_onmogelijk (oorzaak instemming : Bool) :
+    let mag := Keuzegerechtigde.schuldenaar.magKiezen
+    mag true oorzaak instemming = true ∧ mag false true false = true ∧ mag false false true = true ∧
+    mag false false false = false ∧ Keuzegerechtigde.schuldeiser.magKiezen false oorzaak instemming = true := by
+  cases oorzaak <;> cases instemming <;> decide
+
+/-- Ligt de executie stil en laten beide partijen de termijn verlopen, dan kiest de
+beslaglegger, en zijn keuze geldt. Kiest hij nodeloos, dan schendt hij zijn plicht, maar
+hij blijft bevoegd. Loopt de termijn nog, ligt de executie niet stil of is er geen pand
+of beslag, dan blijft de schuldenaar bevoegd. -/
+theorem art6_19_lid3_beslaglegger :
+    let k := Keuzegerechtigde.schuldenaar
+    let na := k.bijExecutie true true true
+    na = .pandhouderOfBeslaglegger ∧
+    art6_18_enkelvoudig na .pandhouderOfBeslaglegger true false false (some 1) = some 1 ∧
+    art6_19_lid3_plichtNageleefd na true true = false ∧ art6_19_lid3_plichtNageleefd na true false = true ∧
+    art6_19_lid3_plichtNageleefd na false true = true ∧ art6_19_lid3_plichtNageleefd k true true = true ∧
+    k.bijExecutie false true true = k ∧ k.bijExecutie true false true = k ∧ k.bijExecutie true true false = k := by decide
 
 /-- Art. 6:21 en 6:22: afhankelijkheid van een toekomstige onzekere gebeurtenis
 is een voorwaarde. De werking volgt uit art. 3:38: bij opschorting begint zij met
@@ -145,9 +197,17 @@ inhoud of strekking van de rechtshandeling. -/
 def art6_24_ongedaanmaken (vervuld : Option Dag) (d : Dag) (prestatieOntvangen inhoudOfStrekkingAnders : Bool) : Bool :=
   prestatieOntvangen && !inhoudOfStrekkingAnders && !Voorwaarde.ontbindend.werkt vervuld d
 
+/-- Zonder ontvangen prestatie, bij een afwijkende strekking en zolang de voorwaarde niet
+is vervuld, valt er niets ongedaan te maken. -/
+theorem art6_24_lid1_vereisten (d : Dag) :
+    art6_24_ongedaanmaken (some d) d true false = true ∧ art6_24_ongedaanmaken (some d) d false false = false ∧
+    art6_24_ongedaanmaken (some d) d true true = false ∧ art6_24_ongedaanmaken none d true false = false := by
+  simp [art6_24_ongedaanmaken, Voorwaarde.werkt]
+
 /-- Art. 6:24 lid 2: na vervulling geeft de ontvanger de afgescheiden natuurlijke
 en opeisbare burgerlijke vruchten af. Voor de kosten en schade die na de vervulling
 ontstonden gelden art. 3:120–3:124 overeenkomstig, ook de beperking door de rechter.
+Opschorten, wegnemen en overdragen staan in `art6_24_lid2_afwikkeling`.
 De vruchten uit die tijd komen aan de schuldenaar toe; de ontvanger heeft ze dus niet genoten, en zij gaan niet
 van zijn vergoeding af (art. 3:120 lid 2). Kosten tot winning van die vruchten horen in `kostenVruchtenNaInroepen`,
 want ook hier moet hij de vruchten afgeven. In de rekening horen alleen kosten die na de vervulling zijn ontstaan, ook bij
@@ -159,6 +219,20 @@ def art6_24_afrekenen (vrucht : Vruchtsoort) (afgescheiden opeisbaar : Bool)
     (beperking : Option Vergoedingsbeperking := none) : Bool × Nat :=
   (decide (vervulling < ontstaan) && vrucht.zelfstandig afgescheiden opeisbaar,
     ({ rekeningNaVervulling with vruchtenVoorInroepen := 0 }.vergoedingenVan teGoederTrouw houder beperking).totaal)
+
+/-- Art. 6:24 lid 2 met art. 3:120 lid 3, 3:122 en 3:123: hoe het met de vergoeding en de
+teruggave afloopt. De schuldeiser te goeder trouw mag de teruggave opschorten zolang hij de
+vergoeding van art. 3:120 niet heeft, mag wat hij aanbracht wegnemen in plaats van de
+vergoeding daarvoor, en moet meewerken als de schuldenaar hem het goed op eigen kosten
+wil overdragen. Dezelfde afwikkeling als bij ontbinding (art. 6:275), maar alleen over
+kosten en schade van na de vervulling, en zonder aftrek van de vruchten. -/
+@[artikel "6:24" 2]
+def art6_24_lid2_afwikkeling (rekeningNaVervulling : Bezitsrekening) (teGoederTrouw : Bool)
+    (veranderingen : List AangebrachteVerandering) (overdrachtAangeboden : Bool) (overdracht : Option Overdracht)
+    (houder : Option Houdersverhouding := none) (beperking : Option Vergoedingsbeperking := none) : Ongedaanmakingsafrekening :=
+  art6_275_afwikkeling teGoederTrouw
+    ({ rekeningNaVervulling with vruchtenVoorInroepen := 0 }.vergoedingenVan teGoederTrouw houder beperking)
+    veranderingen overdrachtAangeboden overdracht
 
 /-- Art. 6:25 met art. 6:203: een betaalde prestatie onder opschortende voorwaarde
 kan worden teruggevorderd zolang de voorwaarde nog niet in vervulling is gegaan. -/
@@ -209,11 +283,37 @@ theorem art6_24_vruchten (r : Bezitsrekening) (h : Houdersverhouding) (hr : r.vr
   simp [h0, hr, art6_24_afrekenen, Vruchtsoort.zelfstandig, Bezitsrekening.vergoedingenVan, Bezitsrekening.vergoeding,
     Bezitsrekening.vergoedingen, Bezittersvergoeding.totaal, art3_124_vergoedingHouder, Vergoedingsbeperking.toegepast]
 
-/-- Art. 6:27: wie een bepaalde zaak moet afleveren, moet daarop tot aflevering
-passen zoals een zorgvuldig schuldenaar in die omstandigheden zou doen. -/
+/-- Wie na de vervulling 100 aan het goed besteedde, houdt het vast tot hij die 100
+heeft, ook als het goed intussen 60 aan vruchten gaf. Neemt hij de keuken van 40 mee en
+herstelt hij de oude toestand, dan krijgt hij nog 60; zonder herstel mag hij haar niet
+meenemen. Te kwader trouw mag hij niet opschorten. Draagt de schuldenaar hem het goed op
+eigen kosten over, dan vervalt de vergoeding. Zonder wegnemen of overdracht is de
+vergoeding die van `art6_24_afrekenen`. -/
+theorem art6_24_lid2_opschortenEnWegnemen (r : Bezitsrekening) (goed : Bool) (h : Option Houdersverhouding) (b : Option Vergoedingsbeperking) :
+    let kosten : Bezitsrekening := { kosten := 100, vruchtenVoorInroepen := 60 }
+    let keuken (herstelt : Bool) : AangebrachteVerandering := ⟨40, true, herstelt, false⟩
+    let o : Overdracht := { goed := voorbeeldFiets, levering := .bezitsverschaffing }
+    art6_24_lid2_afwikkeling kosten true [] false none = ⟨⟨100, 0⟩, true, false⟩ ∧
+    art6_24_lid2_afwikkeling kosten true [keuken true] false none = ⟨⟨60, 0⟩, true, false⟩ ∧
+    art6_24_lid2_afwikkeling kosten true [keuken false] false none = ⟨⟨100, 0⟩, true, false⟩ ∧
+    art6_24_lid2_afwikkeling { kosten := 40 } true [keuken true] false none = ⟨⟨0, 0⟩, false, false⟩ ∧
+    art6_24_lid2_afwikkeling (({ kosten := 100 } : Bezitsrekening).metVerrijking 100) false [] false none = ⟨⟨0, 100⟩, false, false⟩ ∧
+    art6_24_lid2_afwikkeling kosten true [] true none = ⟨⟨100, 0⟩, true, true⟩ ∧
+    art6_24_lid2_afwikkeling kosten true [] true (some o) = ⟨⟨0, 0⟩, false, true⟩ ∧
+    (art6_24_lid2_afwikkeling r goed [] false none h b).vergoeding.totaal = (art6_24_afrekenen .natuurlijk true false 5 6 r goed h b).2 := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, ?_⟩
+  simp [art6_24_lid2_afwikkeling, art6_275_afwikkeling, art3_122_overdracht, art3_123_vergoeding, art6_24_afrekenen]
+
+/-- Art. 6:27: wie een individueel bepaalde zaak moet afleveren, moet daarvoor "tot de
+aflevering" zorgen zoals een zorgvuldig schuldenaar in die omstandigheden zou doen.
+`onzorgvuldigOp`: de dagen waarop hij dat niet deed. De plicht loopt van `verplichtVanaf`
+tot de aflevering. Die maakt een eerdere schending niet ongedaan. Een onzorgvuldigheid op
+de dag van aflevering telt als gebeurd voor de aflevering; gebeurde zij erna, dan hoort zij
+niet in de lijst. -/
 @[artikel "6:27"]
-def art6_27_zorgNageleefd (individueelBepaald reedsAfgeleverd zorgvuldigBewaard : Bool) : Bool :=
-  !individueelBepaald || reedsAfgeleverd || zorgvuldigBewaard
+def art6_27_zorgNageleefd (individueelBepaald : Bool) (verplichtVanaf : Dag) (afgeleverdOp : Option Dag)
+    (onzorgvuldigOp : List Dag) : Bool :=
+  !individueelBepaald || onzorgvuldigOp.all fun d => decide (d < verplichtVanaf) || afgeleverdOp.any (· < d)
 
 /-- Art. 6:28: bij soortzaken die in kwaliteit verschillen, geldt goede
 gemiddelde kwaliteit als ondergrens. -/
@@ -226,14 +326,22 @@ def art6_28_kwaliteitVoldoet (soortzaak kwaliteitVerschilt tenMinsteGoedGemiddel
 def art6_29_magInDelenVoldoen (inDelen toestemmingSchuldeiser : Bool) : Bool :=
   !inDelen || toestemmingSchuldeiser
 
-/-- Een zorgvuldig bewaarde zaak kan nog steeds niet zonder toestemming in delen
-worden afgeleverd. Voor ondermaatse soortzaken helpt toestemming tot deelbetaling
-niet om aan de kwaliteitseis te voldoen. -/
-theorem art6_27_tot_29_aflevering :
-    art6_27_zorgNageleefd true false false = false ∧
-    art6_27_zorgNageleefd true false true = true ∧
-    art6_29_magInDelenVoldoen true false = false ∧
-    art6_29_magInDelenVoldoen true true = true ∧ art6_28_kwaliteitVoldoet true true false = false := by decide
+/-- Een schilderij dat voor de levering in een lekke schuur stond, is niet met zorg
+bewaard, ook niet nadat het is afgeleverd. Wat er voor het ontstaan van de plicht of na de
+aflevering gebeurt, valt er niet onder, en voor soortzaken geldt het artikel niet. -/
+theorem art6_27_lekkeSchuur :
+    art6_27_zorgNageleefd true 10 none [15] = false ∧ art6_27_zorgNageleefd true 10 (some 20) [15] = false ∧
+    art6_27_zorgNageleefd true 10 (some 20) [10] = false ∧ art6_27_zorgNageleefd true 10 (some 20) [20] = false ∧
+    art6_27_zorgNageleefd true 10 (some 20) [9, 21] = true ∧ art6_27_zorgNageleefd true 10 (some 20) [21, 15] = false ∧
+    art6_27_zorgNageleefd true 10 none [] = true ∧ art6_27_zorgNageleefd false 10 none [15] = true := by decide
+
+/-- Zonder toestemming mag niet in delen worden afgeleverd. Voor ondermaatse soortzaken
+helpt toestemming tot deelbetaling niet om aan de kwaliteitseis te voldoen. -/
+theorem art6_28_en_29_aflevering :
+    art6_29_magInDelenVoldoen true false = false ∧ art6_29_magInDelenVoldoen false false = true ∧
+    art6_29_magInDelenVoldoen true true = true ∧ art6_28_kwaliteitVoldoet true true false = false ∧
+    art6_28_kwaliteitVoldoet true true true = true ∧ art6_28_kwaliteitVoldoet true false false = true ∧
+    art6_28_kwaliteitVoldoet false true false = true := by decide
 
 /-- De opschortende voorwaarde werkt voor de verbintenis en het voorwaardelijk
 verkregen recht vanaf dezelfde dag, volgens art. 3:84 lid 4 en 6:22. -/

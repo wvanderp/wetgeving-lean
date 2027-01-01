@@ -27,13 +27,16 @@ inductive Nevenrecht where
   | bedongenRente (opeisbaarOp : Dag)
   /-- Een boete die op deze dag is verbeurd. -/
   | boete (verbeurdOp : Dag)
-  | dwangsom (verbeurdOp : Dag)
+  /-- `opgelegdOp`: de dag waarop de rechter haar oplegde; `aanNieuweSchuldenaar`: aan wie de schuld overnam, niet aan de oude schuldenaar. Die twee tellen alleen bij schuldoverneming (art. 6:157 lid 4). -/
+  | dwangsom (opgelegdOp verbeurdOp : Dag) (aanNieuweSchuldenaar : Bool := false)
+  /-- Lid 1 geeft met "zoals" voorbeelden: een ander recht dat bij de vordering hoort. -/
+  | ander
   deriving DecidableEq, Repr
 
 /-- Art. 6:142: krijgt de nieuwe schuldeiser het nevenrecht bij een overgang op deze dag? Rente die dan al opeisbaar is, en een boete of dwangsom die al is verbeurd, blijven bij de oude. -/
 @[artikel "6:142" 1, artikel "6:142" 2]
 def Nevenrecht.gaatMee (n : Nevenrecht) (overgang : Dag) : Bool := match n with
-  | .bedongenRente d | .boete d | .dwangsom d => decide (overgang < d)
+  | .bedongenRente d | .boete d | .dwangsom _ d _ => decide (overgang < d)
   | _ => true
 
 /-- **Het pandrecht reist mee, net als art. 3:82 zegt; de rente van vorig jaar niet.** -/
@@ -42,6 +45,10 @@ theorem art6_142_metOud (overgang d : Dag) (h : d ≤ overgang) : Nevenrecht.pan
   refine ⟨rfl, rfl, ?_, ?_⟩
   · simp [Nevenrecht.gaatMee]; exact h
   · simp [Nevenrecht.gaatMee]
+
+/-- **Een dwangsom volgt de dag waarop zij is verbeurd, niet die waarop de rechter haar oplegde**; voor een boete geldt hetzelfde. Een nevenrecht dat de wet niet noemt, gaat gewoon mee. -/
+theorem art6_142_lid2_dwangsom (opgelegd overgang : Dag) : (Nevenrecht.dwangsom opgelegd overgang).gaatMee overgang = false ∧ (Nevenrecht.dwangsom opgelegd (overgang + 1)).gaatMee overgang = true ∧ (Nevenrecht.boete overgang).gaatMee overgang = false ∧
+    (Nevenrecht.boete (overgang + 1)).gaatMee overgang = true ∧ Nevenrecht.ander.gaatMee overgang = true := by simp [Nevenrecht.gaatMee]
 
 /-- Wat de vorige schuldeiser bij de overgang onder zich heeft (art. 6:143). -/
 @[artikel "6:143" 1, artikel "6:143" 2, artikel "6:143" 3, artikel "6:143" 4]
@@ -103,11 +110,11 @@ inductive Verweermiddel where
   | onbekwaamOfOnbevoegd (bekendAanVerkrijger kenbaarUitPapier kenbaarUitRegister : Bool)
   /-- Art. 6:147: het papier is tegen zijn wil in omloop, zijn handtekening is vals of het papier is vervalst. `toeTeRekenen`: dat is aan de schuldenaar toe te rekenen. -/
   | valsOfTegenWil (toeTeRekenen : Bool) (verkrijger : Wetenschap)
-  /-- Een verweer dat uit de vordering of het papier zelf volgt, zoals dat zij nog niet opeisbaar is. -/
+  /-- Een verweer dat uit de vordering of het papier zelf volgt, zoals dat zij nog niet opeisbaar is. Art. 6:146 en 6:147 noemen het niet, dus het blijft (art. 6:145). -/
   | uitVorderingZelf
   deriving DecidableEq, Repr
 
-/-- Art. 6:145–6:148: kan de schuldenaar het verweer tegen de nieuwe rechthebbende voeren? `papier`: de vordering is overgedragen volgens art. 3:93, of er is een beperkt recht op toonder- of orderpapier gevestigd (art. 6:148). Anders blijft elk verweer
+/-- Art. 6:145–6:148: kan de schuldenaar het verweer voeren tegen wie de vordering van de vorige schuldeiser kreeg? Voor diens rechtsopvolgers: `art6_146_inKeten`. `papier`: de vordering is overgedragen volgens art. 3:93, of er is een beperkt recht op toonder- of orderpapier gevestigd (art. 6:148). Anders blijft elk verweer
 staan (art. 6:145). -/
 @[artikel "6:145", artikel "6:146" 1, artikel "6:146" 2, artikel "6:147", artikel "6:148"]
 def Verweermiddel.tegenwerpbaar (v : Verweermiddel) (papier : Bool) : Bool := !papier || match v with
@@ -128,6 +135,20 @@ theorem art6_146_lid2_curatele (r : Bool) : (Verweermiddel.onbekwaamOfOnbevoegd 
 /-- **Een valse handtekening is ook tegenover een goedgelovige koper een verweer, tenzij de schuldenaar haar mogelijk maakte**, bijvoorbeeld door zijn chequeboek te laten slingeren. Een koper die twijfelde, heeft daar niets aan. -/
 theorem art6_147_chequeboek : (Verweermiddel.valsOfTegenWil false {}).tegenwerpbaar true = true ∧ (Verweermiddel.valsOfTegenWil true {}).tegenwerpbaar true = false ∧
     (Verweermiddel.valsOfTegenWil true { redenTotTwijfel := true }).tegenwerpbaar true = true := by decide
+
+/-- **Dat een wissel nog niet opeisbaar is, kan de schuldenaar tegen iedere houder zeggen**, ook tegen wie van niets wist. -/
+theorem art6_145_uitVorderingZelf (papier : Bool) : Verweermiddel.uitVorderingZelf.tegenwerpbaar papier = true := by cases papier <;> rfl
+
+/-- Art. 6:146 lid 1 en 6:147: "de verkrijger en diens rechtsopvolgers". Elke schakel is een overgang sinds het verweer ontstond: het verweer met wat díe verkrijger ervan wist, en of het papier volgens art. 3:93 overging. Kon de schuldenaar het tegen een van hen niet voeren, dan ook niet tegen wie daarna komt.
+Leeskeuze: dat geldt ook als een latere verkrijger het verweer wel kende, want hij is rechtsopvolger. -/
+@[artikel "6:146" 1, artikel "6:147"]
+def art6_146_inKeten (schakels : List (Verweermiddel × Bool)) : Bool := schakels.all fun (v, papier) => v.tegenwerpbaar papier
+
+/-- **Is een wissel eenmaal in handen van iemand die van niets wist, dan is het verweer voorgoed weg**, ook tegen een latere houder die het wel kende. Kende de eerste het en de tweede niet, dan is het bij de tweede weg. Alleen als elke houder het kende, blijft het staan. Een goedgelovige houder van een vals papier dekt zijn opvolgers net zo (art. 6:147). -/
+theorem art6_146_rechtsopvolgers (eerder later : List (Verweermiddel × Bool)) (v : Verweermiddel) (h : v.tegenwerpbaar true = false) : art6_146_inKeten (eerder ++ (v, true) :: later) = false ∧
+    art6_146_inKeten [(.uitVerhouding false false, true), (.uitVerhouding true false, true)] = false ∧ art6_146_inKeten [(.uitVerhouding true false, true), (.uitVerhouding false false, true)] = false ∧
+    art6_146_inKeten [(.uitVerhouding true false, true), (.uitVerhouding true false, true)] = true ∧ art6_146_inKeten [(.valsOfTegenWil true {}, true), (.valsOfTegenWil true { redenTotTwijfel := true }, true)] = false := by
+  refine ⟨by simp [art6_146_inKeten, h], by decide, by decide, by decide, by decide⟩
 
 /-! ## Vernietigen en ontbinden na de overgang (art. 6:149) -/
 
@@ -234,7 +255,7 @@ def art6_153_rente (rente : Nat) (van tot overgang : Dag) : Nat := rente * (tot 
 /-- **Wie de vordering koopt, krijgt de hele lopende rentetermijn; wie door betaling wordt gesubrogeerd alleen het deel na zijn betaling.** Rente over honderd dagen, overgang na dertig dagen. -/
 theorem art6_153_verschilMetKoop : (Nevenrecht.bedongenRente 100).gaatMee 30 = true ∧ art6_153_rente 10000 1 100 30 = 7000 ∧ art6_153_rente 10000 1 100 0 = 10000 ∧ art6_153_rente 10000 1 100 100 = 0 := by decide
 
-/-- Art. 6:154: schendt de schuldeiser zijn plicht tegenover wie gesubrogeerd zal worden? Hij onthoudt zich van elke gedraging die ten koste van deze afbreuk doet aan de rechten waarin hij mag verwachten te treden. `gaatOver`: het bedrag dat "zo hij de vordering voldoet" op hem overgaat, volgens art. 6:150 (`Subrogatiegrond.overgegaan`) of bij een borg of hoofdelijk schuldenaar volgens art. 6:12 (`art6_12_subrogatie`). -/
+/-- Art. 6:154: schendt de schuldeiser zijn plicht tegenover wie gesubrogeerd zal worden? Hij onthoudt zich van elke gedraging die ten koste van deze afbreuk doet aan de rechten waarin hij mag verwachten te treden. `gaatOver`: het bedrag dat "zo hij de vordering voldoet" op hem overgaat, volgens art. 6:150 en 6:151 lid 1 (`Subrogatiegrond.overgegaan`) of bij een borg of hoofdelijk schuldenaar volgens art. 6:12 (`art6_12_subrogatie`). -/
 @[artikel "6:154"]
 def art6_154_geschonden (gaatOver : Nat) (doetAfbreuk mochtRechtVerwachten : Bool) : Bool := decide (0 < gaatOver) && doetAfbreuk && mochtRechtVerwachten
 
