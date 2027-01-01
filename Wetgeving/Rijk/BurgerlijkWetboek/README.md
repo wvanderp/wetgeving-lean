@@ -2481,7 +2481,7 @@ Elk lid met een norm heeft een regel.
 - 7:600: "toevertrouwt of zal toevertrouwen" is niet gemodelleerd. Het object is de zaak die bewaard wordt; of die al is overgedragen, staat er niet.
 - 7:603 lid 3: hoeveel de aansprakelijkheid is, is niet gemodelleerd.
 - 7:605 lid 1: de teruggave-dag is niet gekoppeld aan verzuim (6:82). De regel rekent met de vordering als tijdstip, zonder ingebrekestelling.
-- 7:610 lid 2: wanneer 7:600 tot en met 7:609 botsen met de arbeidsovereenkomst van titel 10, en die dan voorgaat, wordt niet beslist. Deze regels gelden naast 7:610.
+- 7:610 lid 2: of een bepaling van titel 9 botst met een van titel 10, blijft per punt invoer. Wat er bij een botsing geldt, beslist `art7_610_lid2_bepalingen` in `ArbeidAlgemeen.lean`; `art7_610_lid2_bewaarneming` rekent dat voor de bewaker in loondienst uit.
 - De bevoegde rechter (de kantonrechter van het arrondissement waar de zaak is) en de procedure. "Gerechtelijke bewaring" in 7:605 lid 2 is invoer; de tekst geeft geen artikelnummer, en `WetboekVanBurgerlijkeRechtsvordering` is niet nagegaan.
 - Gedeeltelijke bedragen, "voor zover": 7:601 lid 3 rekent met een getal, 7:603 lid 1 met een Bool. Een deel dat over de grens valt, is niet uitgewerkt.
 - 7:607: een ceel of ander stuk aan toonder of order is een Bool, geen eigen soort.
@@ -2492,7 +2492,7 @@ Elk lid met een norm heeft een regel.
 ### Gekozen lezingen
 
 - **7:600 en dieren**: een dier is een zaak in de zin van 7:600 via 3:2a lid 2. Andere lezing: alleen zaken in de zin van 3:2. De stelling `art7_600_dier` laat het verschil zien.
-- **7:600 en 7:610 lid 2**: bewaren in dienst tegen loon voor zekere tijd voldoet aan beide omschrijvingen. Volgens 7:610 lid 2 gelden de bepalingen naast elkaar, en bij strijd gaat 7:610 voor. Deze regel blijft dus gelden; de strijd zelf is niet beslist. Andere lezing: de in-dienst-bewaring is alleen een arbeidsovereenkomst en valt dan buiten 7:600.
+- **7:600 en 7:610 lid 2**: bewaren in dienst tegen loon voor zekere tijd voldoet aan beide omschrijvingen. Volgens 7:610 lid 2 gelden de bepalingen naast elkaar, en bij strijd gaan de bepalingen van titel 10 voor (`art7_610_lid2_bepalingen`). Deze regel blijft dus gelden. Andere lezing: de in-dienst-bewaring is alleen een arbeidsovereenkomst en valt dan buiten 7:600.
 - **7:601 lid 1 en bewaarloon** (`bewaarloonBedongen`): lid 1 noemt alleen het beroep. Dat bedongen loon, de tegenprestatie die niet `geen` is, is een eigen lezing: geen van de teksten zegt het uitdrukkelijk. 7:617 lid 1 geldt niet hier; dat artikel regelt alleen de vorm van loon in de arbeidsovereenkomst van titel 10. De lezing is gekozen omdat 7:603 lid 3 de bewaring "niet tegen bewaarloon" onderscheidt van de bewaring tegen vergoeding, en een tegenprestatie in natura is ook een vergoeding. Andere lezing: alleen geld is bewaarloon (`bewaarloonGeldLezing`). De twee lezingen verschillen alleen bij `.anders` (`art7_601_lezingen_verschil_alleen_anders`); `art7_603_lid3_lezingGeld` laat zien wat dat voor 7:603 lid 3 betekent.
 - **7:601 lid 2**: het gebruikelijke loon gaat voor het redelijke loon, en is geen gebruikelijk loon, dan geldt het redelijke. Andere lezing: de rechter bepaalt beide.
 - **7:602**: het niet in acht nemen van de zorg is schuld in de zin van 6:75 (`art7_602_oorzaak`). Andere lezing: schuld is een afzonderlijk oordeel over verwijtbaarheid, en het niet nemen van de zorg is daarvan één feit.
@@ -2541,6 +2541,30 @@ voor vier feiten, en niet per band), 10:32 onder b (elke verbreking hielp), 10:3
 van 10:31 en 10:32 als invoer), 10:34 lid 2 (de diplomaat van een buitenlandse staat) en 10:34 lid 3 (rekende niet met 10:30).
 
 Breekproef: 78 veranderingen, 76 gevangen. De overige 2 veranderen de betekenis niet.
+
+## Boek 7, titel 10, afdeling 1 tot en met 6: arbeidsovereenkomst (art. 7:610 tot en met 7:658b)
+
+| Afdeling | Artikelen | Bestand in `Boek7/` |
+|---|---|---|
+| 1 Algemeen | 7:610–7:614 | `Overeenkomsten.lean` (7:610 lid 1), `ArbeidAlgemeen.lean`; 7:612 lid 1 deels in `Boek3/Handelingsbekwaamheid.lean` |
+
+Vervallen zijn 7:613a tot en met 7:613c, 7:615, 7:627, 7:629b, 7:644 en 7:647. De gekozen lezingen staan met de andere lezing in de kop van elk bestand.
+
+**Dwingend recht.** `ArbeidAfwijken.lean` geeft de vorm: mag er ten nadele van de werknemer worden afgeweken, in welke bron (schriftelijk, cao, regeling van een bestuursorgaan) en wat is het gevolg (`Arbeidsdwang.beding`)? Elk artikel vult dat per lid in.
+
+### Om te hergebruiken bij arbeid
+
+- `Arbeidsdwang`, `Afspraakbron` en `collectieveBronnen`: afwijken van titel 10. `art7_614_grond`: het begin van de drie jaar om zo'n beding te vernietigen.
+- `Benadelingsverbod`: de werkgever mag wie voor een recht opkomt niet benadelen; elk artikel vult zijn eigen leden en woorden in.
+- `Huishoudwerk.valtOnderUitzondering`: huishoudelijk werk op minder dan vier dagen per week.
+- `Arbeidsbeurt` en `minutenArbeid`: gewerkte tijd over een tijdvak.
+
+### Nagekeken bij arbeid
+
+Elk lid is gelezen door een agent die de regels niet schreef, en de herstelde regels daarna door een andere.
+
+- **7:610–7:614** (1 januari 2027), twee echte fouten, hersteld met een stelling: bij 7:612 lid 2 telde werk van vóór het aangaan mee voor de vier weken (`art7_612_lid2_vervolgens`), en bij 7:610a kon de wederpartij niet bewijzen dat de
+  werkende zich nergens toe verbond (`art7_610a_tegenbewijs`).
 
 ## Interpretatiekeuzes
 

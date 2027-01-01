@@ -15,16 +15,19 @@ Bron: BWBR0005290, toestand 9 december 2026.
 Art. 7:610 lid 1 staat in `Overeenkomsten.lean`, art. 7:612 lid 1, eerste zin, in `Boek3/Handelingsbekwaamheid.lean`. Art. 7:613a tot en met 7:613c en 7:615 zijn vervallen.
 
 **Lezingen.**
-1. *Maand (7:610a en 7:610b).* Een maand loopt van een dag tot dezelfde dag in de volgende maand, zodat de drie maanden op elke dag kunnen beginnen. Andere lezing: alleen kalendermaanden.
+1. *Maand (7:610a en 7:610b).* Een maand loopt van een dag tot dezelfde dag in de volgende maand, zodat de drie maanden op elke dag kunnen beginnen. Een maand die op een dag begint die drie maanden eerder niet bestaat (29 tot en met 31 mei na een gewone februari), heeft bij 7:610b geen eigen berekening. Andere lezing: alleen kalendermaanden.
 2. *Wekelijks (7:610a).* In elke volle week van zeven dagen, geteld vanaf de eerste dag van de drie maanden. De laatste dagen die geen hele week vormen, tellen niet. Andere lezing: in elke kalenderweek.
 3. *Twintig uren per maand (7:610a).* In elk van de drie maanden. Andere lezing: gemiddeld.
 4. *Vermoed (7:610a en 7:610b).* De wederpartij moet het tegendeel bewijzen; twijfel is niet genoeg.
-5. *Omvang (7:610b).* De drie voorafgaande maanden vallen helemaal binnen de arbeidsovereenkomst. Alle verrichte arbeid telt, ook overwerk.
+5. *Omvang (7:610b).* De drie voorafgaande maanden vallen helemaal binnen de arbeidsovereenkomst. Alle verrichte arbeid telt, ook overwerk. Alleen een andere bewezen omvang weerlegt het vermoeden; dat de drie maanden ongewoon druk waren, is op zichzelf niet genoeg.
 6. *Verplicht scholing te verstrekken (7:611a lid 2).* De plicht van lid 1 zelf telt niet als zo'n verplichting; anders zou lid 2 voor alle scholing van lid 1 gelden. Een individuele afspraak noemt lid 2 niet.
 7. *Scholing als bedoeld in lid 2 (7:611a lid 4).* Geldt lid 2 niet, ook door lid 3, dan is het beding niet volgens lid 4 nietig. Andere lezing: lid 4 geldt ook voor de huishoudelijke hulp, want lid 3 noemt alleen lid 2.
 8. *Vier weken (7:612 lid 2).* Achtentwintig dagen achtereen in dienst, vanaf de eerste werkdag; dat de jongere niet elke dag werkt, doet er niet toe. Na afloop van de laatste dag is de toestemming er.
 9. *Zestien jaar (7:612).* Voor het aangaan telt de leeftijd op die dag. Voor latere handelingen en voor een geding telt de leeftijd op dat moment. Andere lezing: wie met vijftien begon, blijft voor die overeenkomst onder lid 3 en 4 vallen.
 10. *Beroep op het beding (7:614).* Het eerste beroep. Andere lezing: elk nieuw beroep laat een nieuwe termijn beginnen.
+11. *Ten behoeve van een ander (7:610a).* Degene voor wie het werk wordt gedaan. Wie via een bureau werkt, werkt ten behoeve van de inlener. Andere lezing: ook ten behoeve van het bureau, dat dan als betaler wel onder het vermoeden valt.
+12. *Verhaald op (7:611a lid 4).* Elk verhaal van de kosten op de werknemer, uit welk geld hij ook betaalt. Andere lezing: alleen verhaal op en verrekening met "geldelijke inkomsten uit hoofde van de dienstbetrekking".
+13. *Toegekende rechten (7:611a lid 5).* Het verbod beschermt wie een beroep op lid 2 of 4 doet, ook als later blijkt dat dit lid voor hem niet gold. Andere lezing: alleen wie het recht werkelijk heeft.
 
 **Invoer.** Open normen: goed werkgever en goed werknemer, noodzakelijke scholing, "redelijkerwijs", "nagenoeg uitsluitend" en het zwaarwichtige belang.
 -/
@@ -43,11 +46,15 @@ def art7_610_lid2_bepalingen {α : Type} (c : Contract) (andereSoort : Bool) (st
   let andere := if andereSoort then uitAndere.toList else []
   titel10 ++ andere.filter fun a => !titel10.any (strijd · a)
 
-/-- **Naast elkaar, tot het botst.** Zwijgt titel 10, dan geldt de andere bepaling; gaan beide samen, dan gelden zij allebei; botsen zij, dan alleen titel 10. Is er geen arbeidsovereenkomst, dan doet titel 10 niet mee. -/
+/-- **Naast elkaar, tot het botst.** Zwijgt titel 10, dan geldt de andere bepaling; gaan beide samen, dan gelden zij allebei; botsen zij, dan alleen titel 10. Is er geen andere bijzondere overeenkomst, dan geldt ook alleen titel 10. -/
 theorem art7_610_lid2_voorrang {α : Type} (c : Contract) (strijd : α → α → Bool) (a b : α) (h : art7_610_arbeidsovereenkomst c = true) :
     art7_610_lid2_bepalingen c true strijd none (some b) = [b] ∧ art7_610_lid2_bepalingen c true strijd (some a) (some b) = (if strijd a b then [a] else [a, b]) ∧
     art7_610_lid2_bepalingen c false strijd (some a) (some b) = [a] := by
   cases hs : strijd a b <;> simp [art7_610_lid2_bepalingen, h, hs]
+
+/-- **Zonder arbeidsovereenkomst doet titel 10 niet mee**, ook niet als zij met de andere bepaling zou botsen. -/
+theorem art7_610_lid2_geenArbeidsovereenkomst {α : Type} (c : Contract) (strijd : α → α → Bool) (a : Option α) (b : α) (h : art7_610_arbeidsovereenkomst c = false) :
+    art7_610_lid2_bepalingen c true strijd a (some b) = [b] := by simp [art7_610_lid2_bepalingen, h]
 
 /-- **Een bewaker in loondienst die even niet oplet, betaalt de schade niet; een zelfstandige bewaarnemer wel.** Volgens titel 9 is wie de zorg van een goed bewaarder niet neemt, aansprakelijk (art. 7:602 met 6:74). Titel 10 zegt in de hoofdregel van art. 7:661 lid 1
 dat een werknemer dat tegenover de werkgever alleen is bij opzet of bewuste roekeloosheid (`opzet`; die regel staat in afdeling 7). Zonder opzet botst dat, dus titel 10 beslist; met opzet zeggen beide titels hetzelfde. De vruchten van art. 7:604 draagt ook de werknemer af: daarover zwijgt titel 10. -/
@@ -123,25 +130,28 @@ theorem art7_610a_beloningDoorAnder : let van := Datum.nr ⟨2026, 1, 5⟩
 /-- Wat over de onderdelen van art. 7:610 lid 1 is bewezen: `some true` het onderdeel zelf, `some false` het tegendeel, `none` geen van beide. -/
 @[artikel "7:610" 1, artikel "7:610a"]
 structure Arbeidsbewijs where
+  /-- De werkende "verbindt" zich arbeid te verrichten. Hoefde hij nooit te komen, dan is dit weerlegd. -/
+  verbondenTotArbeid : Option Bool := none
   inDienst : Option Bool := none
   loon : Option Bool := none
   zekereTijd : Option Bool := none
   deriving DecidableEq, Repr
 
-/-- De overeenkomst waarvan de rechter uitgaat. Het vermoeden vult in wat niet is bewezen; zonder vermoeden telt een onbewezen onderdeel niet mee. -/
+/-- De overeenkomst waarvan de rechter uitgaat, als de werkende zich tot arbeid verbond. Het vermoeden vult in wat niet is bewezen; zonder vermoeden telt een onbewezen onderdeel niet mee. -/
 @[artikel "7:610a"]
 def Arbeidsbewijs.contract (b : Arbeidsbewijs) (vermoeden : Bool) (soort : Werksoort) : Contract :=
   ⟨.werk soort (b.inDienst.getD vermoeden) (if b.zekereTijd.getD vermoeden then .onbepaald else .geen), if b.loon.getD vermoeden then .geld else .geen⟩
 
 /-- Art. 7:610a met 7:610 lid 1: wordt de arbeid krachtens arbeidsovereenkomst verricht? Het is een vermoeden: blijkt het tegendeel van één onderdeel, dan is er geen arbeidsovereenkomst. -/
 @[artikel "7:610" 1, artikel "7:610a"]
-def art7_610a_krachtensArbeidsovereenkomst (b : Arbeidsbewijs) (vermoeden : Bool) (soort : Werksoort) : Bool := art7_610_arbeidsovereenkomst (b.contract vermoeden soort)
+def art7_610a_krachtensArbeidsovereenkomst (b : Arbeidsbewijs) (vermoeden : Bool) (soort : Werksoort) : Bool :=
+  b.verbondenTotArbeid.getD vermoeden && art7_610_arbeidsovereenkomst (b.contract vermoeden soort)
 
 /-- **Met het vermoeden wint de werkende, tenzij het tegendeel van een onderdeel is bewezen; zonder vermoeden moet hij elk onderdeel zelf bewijzen.** -/
 theorem art7_610a_tegenbewijs (b : Arbeidsbewijs) (s : Werksoort) :
-    (art7_610a_krachtensArbeidsovereenkomst b true s = false ↔ b.inDienst = some false ∨ b.loon = some false ∨ b.zekereTijd = some false) ∧
-    (art7_610a_krachtensArbeidsovereenkomst b false s = true ↔ b.inDienst = some true ∧ b.loon = some true ∧ b.zekereTijd = some true) := by
-  rcases b with ⟨_ | _ | _, _ | _ | _, _ | _ | _⟩ <;> cases s <;> decide
+    (art7_610a_krachtensArbeidsovereenkomst b true s = false ↔ b.verbondenTotArbeid = some false ∨ b.inDienst = some false ∨ b.loon = some false ∨ b.zekereTijd = some false) ∧
+    (art7_610a_krachtensArbeidsovereenkomst b false s = true ↔ b.verbondenTotArbeid = some true ∧ b.inDienst = some true ∧ b.loon = some true ∧ b.zekereTijd = some true) := by
+  rcases b with ⟨_ | _ | _, _ | _ | _, _ | _ | _, _ | _ | _⟩ <;> cases s <;> decide
 
 open WetboekVanBurgerlijkeRechtsvordering (Procespartij art150_bewijslast art150_wintOpDitPunt) in
 /-- **Het vermoeden draait de bewijslast van art. 150 Rv om.** Staat er niets vast en is alles betwist, dan verliest de werkende die zich op een arbeidsovereenkomst beroept, behalve als art. 7:610a geldt. -/
@@ -162,7 +172,7 @@ def art7_610b_driemaalVermoed (begonnen van : Dag) (beurten : List Arbeidsbeurt)
 def art7_610b_driemaalOmvang (bewezen : Option Nat) (begonnen van : Dag) (beurten : List Arbeidsbeurt) : Option Nat :=
   (bewezen.map (3 * ·)).or (art7_610b_driemaalVermoed begonnen van beurten)
 
-/-- **Wie een nulurencontract heeft en drie maanden lang 100, 100 en 101 uur werkte, heeft de maand erna recht op een derde van 301 uur, zonder afronding.** De eerste dag van de drie maanden telt mee, die van de vierde maand niet, en de dag vóór de drie maanden ook niet. Begon de overeenkomst een dag
+/-- **Wie een nulurencontract heeft en drie maanden lang 100, 100 en 101 uur werkte, wordt vermoed de maand erna een derde van 301 uur te hebben, zonder afronding.** De eerste dag van de drie maanden telt mee, die van de vierde maand niet, en de dag vóór de drie maanden ook niet. Begon de overeenkomst een dag
 later, dan is er nog geen vermoeden. Is een omvang van 40 uur bewezen, dan geldt die. -/
 theorem art7_610b_gemiddelde : let d (m dag : Nat) := Datum.nr ⟨2026, m, dag⟩; let uren (op : Dag) (u : Nat) : Arbeidsbeurt := { op := op, minuten := 60 * u }
     let beurten := [uren (d 1 31) 50, uren (d 2 1) 100, uren (d 3 1) 100, uren (d 4 30) 101, uren (d 5 1) 80]
@@ -318,7 +328,7 @@ inductive Studiekostenbeding where
 def art7_611a_lid4_beding (s : Scholing) (huis : Option Huishoudwerk) (b : Studiekostenbeding) (bron : Afspraakbron) : Geldigheid :=
   (if s.onderLid2 huis && b != .geen then Arbeidsdwang.dwingend (some .nietig) else .regelend).beding bron true
 
-/-- **Een studiekostenbeding voor verplichte scholing is nietig, ook in een cao, en de rest van de arbeidsovereenkomst blijft staan** (art. 3:41). Voor een opleiding die de werkgever niet hoeft te geven, mag het. -/
+/-- **Een studiekostenbeding voor verplichte scholing is nietig, ook in een cao, en de rest van de arbeidsovereenkomst blijft staan** (art. 3:41). Voor een opleiding die geen van de bronnen van lid 2 verplicht stelt, mag het. -/
 theorem art7_611a_lid4_nietig (bron : Afspraakbron) : let s : Scholing := { nodigVoorFunctie := true, verplichtDoor := [.nationaalRecht] }
     art7_611a_lid4_beding s none .verhaal bron = .nietig ∧ art7_611a_lid4_beding s none .verrekening bron = .nietig ∧ art7_611a_lid4_beding s none .geen bron = .geldig ∧
     art7_611a_lid4_beding { s with verplichtDoor := [] } none .verhaal bron = .geldig ∧
@@ -399,10 +409,11 @@ structure Jeugdcontract where
   beroepOp : Option Dag := none
   deriving DecidableEq, Repr
 
-/-- Art. 7:612 lid 2: zijn er op dag `op` vier weken arbeid voorbij "zonder dat" de vertegenwoordiger een beroep op de vernietigingsgrond deed? Een beroep op de laatste dag van die vier weken is nog op tijd. -/
+/-- Art. 7:612 lid 2: zijn er op dag `op` vier weken arbeid voorbij "zonder dat" de vertegenwoordiger een beroep op de vernietigingsgrond deed? De vier weken beginnen op de eerste werkdag, maar niet voor het aangaan: de jongere heeft de overeenkomst aangegaan "en vervolgens" gewerkt. Een beroep op de laatste dag van die vier weken is nog op tijd. -/
 @[artikel "7:612" 2]
 def Jeugdcontract.vierWekenGewerkt (j : Jeugdcontract) (op : Dag) : Bool :=
-  j.arbeid.any fun a => decide (a.van + 28 ≤ op) && a.totEnMet.all (a.van + 27 ≤ ·) && j.beroepOp.all (a.van + 28 ≤ ·)
+  j.arbeid.any fun a => let begin_ := max a.van j.aangegaan.nr
+    decide (begin_ + 28 ≤ op) && a.totEnMet.all (begin_ + 27 ≤ ·) && j.beroepOp.all (begin_ + 28 ≤ ·)
 
 /-- Art. 7:612 lid 2: de toestemming die op dag `op` geldt. Na de vier weken "wordt hij geacht de toestemming … te hebben verkregen", ook als zij was geweigerd. -/
 @[artikel "7:612" 2]
@@ -417,7 +428,7 @@ def Jeugdcontract.handelende (j : Jeugdcontract) (op : Dag) : Handelende :=
 @[artikel "7:612" 1, artikel "7:612" 2, artikel "3:32" 2]
 def Jeugdcontract.gebreken (j : Jeugdcontract) (op : Dag) : List Gebrek := (j.handelende op).gebreken .overig (art7_612_bekwaam j.geboren j.aangegaan)
 
-/-- Hoe de arbeidsovereenkomst op dag `op` ervoor staat, zolang niemand haar heeft vernietigd. -/
+/-- Hoe de arbeidsovereenkomst op dag `op` ervoor staat, los van de vernietiging zelf: `.vernietigbaar` zegt dat een tijdig beroep op de onbekwaamheid slaagt of is geslaagd. -/
 @[artikel "7:612" 1, artikel "7:612" 2, artikel "3:32" 2]
 def Jeugdcontract.geldigheid (j : Jeugdcontract) (op : Dag) : Geldigheid := Rechtshandeling.geldigheid { zijdigheid := .meerzijdig, gebreken := j.gebreken op }
 
@@ -429,6 +440,10 @@ theorem art7_612_lid2_vierWeken : let juni (d : Nat) := Datum.nr ⟨2026, 6, d�
     { j with beroepOp := some (juni 28) }.geldigheid (juni 29) = .vernietigbaar ∧ { j with beroepOp := some (juni 29) }.geldigheid (juni 30) = .geldig ∧
     { j with arbeid := some ⟨juni 1, some (juni 27)⟩ }.geldigheid (juni 30) = .vernietigbaar ∧ { j with arbeid := some ⟨juni 1, some (juni 28)⟩ }.geldigheid (juni 30) = .geldig ∧
     { j with arbeid := none }.geldigheid (juni 30) = .vernietigbaar := by decide +kernel
+
+/-- **Wie al proefdraaide voordat hij tekende, telt de vier weken vanaf het tekenen.** Hij werkt vanaf 1 mei 2026 en gaat de overeenkomst op 1 juni aan: pas op 29 juni wordt hij geacht toestemming te hebben, niet al in mei of op 1 juni. -/
+theorem art7_612_lid2_vervolgens : let j : Jeugdcontract := { geboren := ⟨2011, 1, 1⟩, aangegaan := ⟨2026, 6, 1⟩, arbeid := some ⟨Datum.nr ⟨2026, 5, 1⟩, none⟩ }
+    j.geldigheid (Datum.nr ⟨2026, 6, 1⟩) = .vernietigbaar ∧ j.geldigheid (Datum.nr ⟨2026, 6, 28⟩) = .vernietigbaar ∧ j.geldigheid (Datum.nr ⟨2026, 6, 29⟩) = .geldig := by decide +kernel
 
 /-- **Met zestien is toestemming niet nodig, met vijftien wel, tenzij jongeren van die leeftijd zulk werk gewoonlijk zelf aannemen.** -/
 theorem art7_612_lid1_zestien (op : Dag) : let j : Jeugdcontract := { geboren := ⟨2010, 6, 1⟩, aangegaan := ⟨2026, 6, 1⟩ }
@@ -516,7 +531,7 @@ theorem art7_614_drieJaar : let poging (w : Vernietigingsweg) (op : Datum) : Opt
 /-- **Voor een werknemer begint de termijn net als voor wie algemene voorwaarden bestrijdt** (art. 6:235 lid 4): beide bepalingen rekenen vanaf de dag na het beroep op het beding. -/
 theorem art7_614_alsAlgemeneVoorwaarden (bron : Afspraakbron) (b : Option Dag) : art7_614_grond .nooitTenNadele bron true b = some (art6_235_lid4_grond b) := by cases bron <;> rfl
 
-/-- **Het beding goedkeuren voordat de werkgever zich erop beroept, kost de werknemer niets** (art. 3:55 lid 1). De termijn begint pas de dag na het beroep: een bevestiging op de dag van het beroep zelf telt dus nog niet, een dag later wel. Bij dwaling, waar art. 3:52 zelf het begin bepaalt, telt zij al op de dag van de ontdekking. -/
+/-- **Het beding goedkeuren voordat de werkgever zich erop beroept, kost de werknemer niets** (art. 3:55 lid 1). De termijn begint pas de dag na het beroep: een bevestiging op de dag van het beroep zelf telt dus nog niet, een dag later wel. Bij dwaling, waar art. 3:52 zelf het begin bepaalt, telt zij al op de dag van de ontdekking (een lezing van `Vernietigingspoging.vervallen`). -/
 theorem art7_614_bevestigen : let v (g : Vernietigingsgrond) (bevestigd : Dag) : Bool := Vernietigingspoging.vervallen { weg := .verweer, grond := g, op := 20, bevestigdOp := some bevestigd }
     (art7_614_grond .nooitTenNadele .schriftelijk true (some 10)).map (v · 10) = some false ∧ (art7_614_grond .nooitTenNadele .schriftelijk true (some 10)).map (v · 11) = some true ∧
     (art7_614_grond .nooitTenNadele .schriftelijk true none).map (v · 11) = some false ∧ v (.bedrogDwalingOfBenadeling (some 10)) 10 = true := by decide
