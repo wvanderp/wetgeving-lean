@@ -12,12 +12,14 @@ Een tijdstip is een aantal minuten (`tijdstip`), een arbeidsomvang een aantal mi
 1. *Vier dagen (7:628a lid 2 en 3).* Vier maal 24 uur, geteld vanaf het tijdstip van de bekendmaking, omdat lid 4 de termijn tot 24 uur laat verkorten. Precies vier dagen ervoor is op tijd, ook om in te trekken. Andere lezing: vier hele kalenderdagen tussen de dag
    van de oproep en de dag van het werk.
 2. *De vorm van intrekken (lid 3, tweede zin).* Een mondelinge intrekking of wijziging bevrijdt de werkgever niet: het loon van de oproep blijft verschuldigd, ook als zij op tijd was. De werknemer hoeft dan wel niet te komen, want de vorm beschermt hem. De wet noemt geen gevolg. Andere lezing: dan telt alleen of zij op tijd was.
-3. *Twaalf maanden (lid 5).* Alleen de tijd waarin een arbeidsovereenkomst liep, telt; de tussenpozen niet ("samengeteld"). Zij tellen in hele maanden en losse dagen, zoals in `ArbeidNietWerken.lean` (lezing 2): zes en zes maanden zijn er twaalf.
+3. *Twaalf maanden (lid 5).* Alleen de tijd waarin een arbeidsovereenkomst liep, telt; de tussenpozen niet ("samengeteld"). Geteld wordt zoals in `ArbeidNietWerken.lean` (lezing 2): zes en zes maanden zijn er twaalf. Overlappende overeenkomsten tellen de dagen maar een keer.
    Andere lezing: de tussenpozen tellen mee, zoals in 7:668a lid 1 onder a, maar daar staat dat erbij.
 4. *Gemiddelde omvang (lid 5).* De minuten van de twaalf maanden gedeeld door de dagen van de arbeidsovereenkomst in die tijd, per week, naar boven op hele minuten. Een aanbod haalt het gemiddelde precies als het dat aantal haalt (`gemiddeldeWeek_grens`).
 5. *Vaste arbeidsomvang (lid 5).* Een omvang die volgens lid 9 onder a geen oproepovereenkomst oplevert. Andere lezing: elk vast aantal uren, ook per jaar zonder gespreid loon.
 6. *Niet nagekomen (lid 8).* "Gedurende de periode waarin de werkgever de verplichting … niet is nagekomen": de plicht van elk jaar staat op zichzelf en blijft open tot er een aanbod is dat haar vervult. Het recht begint op de dag na de maand van lid 5. Staan er meer jaren open, dan telt het hoogste gemiddelde; een later jaar met
-   minder uren verlaagt dus niets. Een aanbod voor een later jaar vervult ook de oudere plicht als de omvang daarvoor groot genoeg is. Andere lezingen: alleen het laatste jaar telt; of het recht begint op de uiterste ingangsdag. De uiterste ingang blijft staan, dus een aanbod van daarna moet terugwerken.
+   minder uren verlaagt dus niets. Een aanbod voor een later jaar vervult ook de oudere plicht als de omvang daarvoor groot genoeg is. Andere lezingen: alleen het laatste jaar telt; of het recht begint op de uiterste ingangsdag. 
+   Een aanbod vervult de plicht vanaf de dag waarop het is gedaan, ook als het te laat komt. Gaat de vaste omvang later in dan lid 5 toelaat, dan vervult het de plicht pas vanaf die ingang: tot dan heeft de werknemer nog niet wat hij had moeten hebben. Dat geldt voor elk jaar gelijk. Andere lezingen: zo'n aanbod telt nooit, of
+   juist meteen.
    Er is alleen recht op dagen waarop een arbeidsovereenkomst loopt. Wat de werknemer in een week meer werkt dan het gemiddelde, blijft gewoon verschuldigd.
 7. *Ten hoogste een maand of een jaar (lid 9).* In dagen: 31 en 366.
 8. *Seizoenswerk (lid 11).* De cao zet lid 2, 3 en 5 alle drie opzij. Andere lezing: zij mag ook een deel kiezen. De verwijzing in 7:628b lid 3 naar lid 11 raakt daar alleen lid 2 en 3.
@@ -25,6 +27,8 @@ Een tijdstip is een aantal minuten (`tijdstip`), een arbeidsomvang een aantal mi
 10. *Langer de tijd om te aanvaarden (lid 5).* De werkgever mag meer dan een maand geven, want lid 12 verbiedt alleen nadeel. Andere lezing: de maand is vast.
 11. *Afwijken van 7:628b.* Lid 3 noemt art. 7:628a lid 12 niet en het artikel zegt zelf niets over afwijken. Wij houden het voor dwingend ten gunste van de werknemer, omdat lid 2 zegt dat hij "slechts" op de opgegeven dagen en uren kan worden verplicht; zie `BEVINDINGEN.md`. Andere lezing: regelend recht.
 12. *De loonstrook (7:626 lid 2).* Of het een oproepovereenkomst is, wordt beoordeeld op de dag van de voldoening, want de opgave hoort "bij elke voldoening". Andere lezing: op de dagen waarover het loon is berekend.
+13. *Deels buiten de opgegeven uren (7:628b lid 2).* Valt een oproep niet geheel binnen de opgegeven dagen en uren, dan hoeft de werknemer aan die oproep geen gehoor te geven. Andere lezing: alleen niet voor de uren die erbuiten vallen.
+14. *Gedeeltelijk intrekken (7:628a lid 3).* Voor het deel dat blijft staan, geldt de oproep nog. Andere tijdstippen zijn een nieuwe oproep, die zelf op tijd moet zijn.
 
 **Invoer.** Of de tijdstippen "geheel of grotendeels onvoorspelbaar" zijn, of de werkgevers elkaars opvolger zijn, tot wanneer het loon van een uitzendkracht is uitgesloten (7:691 lid 7), en wat een maatregel van bestuur volgens lid 10 zegt (niet gezocht). De dagen en uren van 7:655 lid 1 onder i
 staan in `Referentievenster`; de opgave zelf hoort bij 7:655.
@@ -170,6 +174,16 @@ inductive Berichtvorm where
   | mondeling | schriftelijk | elektronisch
   deriving DecidableEq, Repr
 
+/-- Wat de werkgever aan een oproep verandert: "ten dele dan wel volledig intrekt of de tijdstippen wijzigt". -/
+@[artikel "7:628a" 3]
+inductive Oproepwijziging where
+  | geheelIngetrokken
+  /-- Alleen dit deel van de oproep blijft staan: vanaf dit tijdstip, zoveel minuten. -/
+  | ingekort (aanvang duur : Nat)
+  /-- Het werk is op een andere tijd. Die nieuwe tijd is een nieuwe `Oproep`. -/
+  | verplaatst
+  deriving DecidableEq, Repr
+
 /-- Art. 7:628a lid 4 en 12: hoe staat een beding over de oproeptermijn ervoor? Korter dan vier dagen mag alleen in een cao of regeling, en nooit korter dan 24 uur, ook niet in een cao (lezing 9). -/
 @[artikel "7:628a" 4, artikel "7:628a" 12]
 def art7_628a_lid4_beding (minuten : Nat) (bron : Afspraakbron) : Geldigheid :=
@@ -191,8 +205,8 @@ structure Oproep where
   aanvang : Nat
   /-- Hoe lang de arbeid volgens de oproep duurt, in minuten. -/
   duur : Nat
-  /-- Een intrekking of wijziging van de tijdstippen, geheel of ten dele: wanneer en hoe. -/
-  gewijzigd : Option (Nat × Berichtvorm) := none
+  /-- Een intrekking of wijziging: wanneer, hoe en wat. -/
+  gewijzigd : Option (Nat × Berichtvorm × Oproepwijziging) := none
   deriving DecidableEq, Repr
 
 /-- Art. 7:628a lid 2: is de oproep "ten minste vier dagen van tevoren schriftelijk of elektronisch" bekendgemaakt? -/
@@ -206,7 +220,7 @@ def Oproep.magWeigeren (o : Oproep) (w : Werktijdafspraak) : Bool := w.geldt 2 (
 /-- Art. 7:628a lid 3: moet de werkgever na deze intrekking of wijziging het loon van de oproep betalen? Ja als zij "binnen vier dagen voor de aanvang" kwam, en ook als zij niet schriftelijk of elektronisch was (lezing 2). -/
 @[artikel "7:628a" 3, artikel "7:628a" 4, artikel "7:628b" 3]
 def Oproep.loonNaWijziging (o : Oproep) (w : Werktijdafspraak) : Bool :=
-  w.geldt 3 (o.aanvang / 1440) && o.gewijzigd.any fun (op, vorm) => decide (o.aanvang < op + w.oproeptermijn) || vorm == .mondeling
+  w.geldt 3 (o.aanvang / 1440) && o.gewijzigd.any fun (op, vorm, _) => decide (o.aanvang < op + w.oproeptermijn) || vorm == .mondeling
 
 /-- Art. 7:628a lid 3 met lid 1: het loon waarop hij door de gewijzigde oproep recht heeft: dat wat hij zou hebben "indien hij de arbeid overeenkomstig de oproep zou hebben verricht". Wat hij op andere tijden werkte, staat hierbuiten. -/
 @[artikel "7:628a" 1, artikel "7:628a" 3]
@@ -221,14 +235,14 @@ theorem art7_628a_lid2_vierDagen : let o := voorbeeldoproep
     { o with bekendOp := tijdstip 9 9 }.magWeigeren { uren := .eenAantal (.dagen 7) false } = false ∧ { o with bekendOp := tijdstip 9 9 }.magWeigeren { uren := .eenAantal (.dagen 7) false, onvoorspelbaar := true } = true := by decide
 
 /-- **Wie te laat wordt afgebeld, krijgt zijn loon, en dat is ten minste drie uur.** Precies vier dagen ervoor afzeggen kost niets, een minuut later wel. Een telefoontje telt niet, hoe vroeg ook. Bij een vast contract met onvoorspelbare tijden is er geen minimum van drie uur. -/
-theorem art7_628a_lid3_afbellen : let na (op : Nat) (v : Berichtvorm) (w : Werktijdafspraak) := ({ voorbeeldoproep with bekendOp := tijdstip 1 9, gewijzigd := some (op, v) } : Oproep).loon w (· * 25)
+theorem art7_628a_lid3_afbellen : let na (op : Nat) (v : Berichtvorm) (w : Werktijdafspraak) := ({ voorbeeldoproep with bekendOp := tijdstip 1 9, gewijzigd := some (op, v, .geheelIngetrokken) } : Oproep).loon w (· * 25)
     na (tijdstip 6 9) .elektronisch {} = 0 ∧ na (tijdstip 6 9 1) .elektronisch {} = 180 * 25 ∧ na (tijdstip 6 9 1) .schriftelijk {} = 180 * 25 ∧ na (tijdstip 3 9) .mondeling {} = 180 * 25 ∧ voorbeeldoproep.loon {} (· * 25) = 0 ∧
     na (tijdstip 9 9) .schriftelijk { uren := .eenAantal (.dagen 7) false, onvoorspelbaar := true } = 120 * 25 ∧ na (tijdstip 9 9) .schriftelijk { uren := .eenAantal (.dagen 7) false } = 0 := by decide
 
 /-- **Of er een oproepovereenkomst is, hangt af van de dag van het werk.** Was het loon zes maanden uitgesloten, dan mag de werknemer een late oproep voor 30 juni weigeren en krijgt hij bij afbellen drie uur loon; voor 1 juli geldt art. 7:628a niet meer. Bij seizoenswerk uit de cao
 mag late oproepen en afbellen wel. -/
 theorem art7_628a_lid2_lid3_dag : let w : Werktijdafspraak := { uren := .eenAantal (.dagen 7) false, uitsluiting := some (.gewoon { contract := { van := Datum.nr ⟨2026, 1, 1⟩ } }) }
-    let o (d : Datum) : Oproep := { bekendOp := tijdstip (d.nr - 1) 9, aanvang := tijdstip d.nr 9, duur := 120, gewijzigd := some (tijdstip (d.nr - 1) 9, .elektronisch) }; let strand : Werktijdafspraak := { seizoen := some { maandenPerJaar := 8 } }
+    let o (d : Datum) : Oproep := { bekendOp := tijdstip (d.nr - 1) 9, aanvang := tijdstip d.nr 9, duur := 120, gewijzigd := some (tijdstip (d.nr - 1) 9, .elektronisch, .verplaatst) }; let strand : Werktijdafspraak := { seizoen := some { maandenPerJaar := 8 } }
     (o ⟨2026, 6, 30⟩).magWeigeren w = true ∧ (o ⟨2026, 7, 1⟩).magWeigeren w = false ∧ (o ⟨2026, 6, 30⟩).loon w (· * 25) = 180 * 25 ∧ (o ⟨2026, 7, 1⟩).loon w (· * 25) = 0 ∧
     (o ⟨2026, 6, 30⟩).magWeigeren strand = false ∧ (o ⟨2026, 6, 30⟩).loon strand (· * 25) = 0 := by decide +kernel
 
@@ -247,20 +261,19 @@ structure Oproepjaar where
   dagen : Nat
   deriving DecidableEq, Repr
 
-/-- De dag waarop in een reeks overeenkomsten, de oudste eerst, `maanden` maanden zijn verstreken, met het aantal dagen waarop tot dan een overeenkomst liep. `gebruikt` en `dagen`: wat de overeenkomsten daarvoor al telden. `none`: zover is het nog niet. -/
+/-- De tijd waarin in een reeks overeenkomsten, de oudste eerst, een overeenkomst liep. -/
 @[artikel "7:628a" 5]
-def naMaandenIn (maanden : Nat) : (gebruikt : Nat × Nat) → (dagen : Nat) → List Dienstverband → Option Oproepjaar
-  | _, _, [] => none
-  | gebruikt, dagen, e :: rest =>
-    let einde := eindeNaGebruik e.van maanden gebruikt
-    match e.totEnMet.filter (· < einde) with
-    | some t => let stuk := maandenEnDagen e.van t; naMaandenIn maanden (gebruikt.1 + stuk.1, gebruikt.2 + stuk.2) (dagen + (t + 1 - e.van)) rest
-    | none => some ⟨einde, dagen + (einde + 1 - e.van)⟩
+def contracttijd (reeks : List Dienstverband) : List Tijdstuk := samengevoegd (reeks.map fun d => ⟨d.van, d.totEnMet⟩)
 
-/-- Art. 7:628a lid 5, laatste zin: de `jaar`-de twaalf maanden in een reeks overeenkomsten, de oudste eerst. -/
+/-- Op hoeveel dagen tot en met dag `tot` er een overeenkomst liep. -/
+@[artikel "7:628a" 5]
+def contractdagen (stukken : List Tijdstuk) (tot : Dag) : Nat := (stukken.map fun s => min (s.totEnMet.getD tot) tot + 1 - s.van).sum
+
+/-- Art. 7:628a lid 5, laatste zin: de `jaar`-de twaalf maanden in een reeks overeenkomsten, de oudste eerst. `none`: zover is het nog niet. -/
 @[artikel "7:628a" 5]
 def oproepjaarIn (jaar : Nat) (reeks : List Dienstverband) : Option Oproepjaar :=
-  (naMaandenIn (12 * jaar) (0, 0) 0 reeks).map fun j => { j with dagen := j.dagen - ((naMaandenIn (12 * (jaar - 1)) (0, 0) 0 reeks).elim 0 (·.dagen)) }
+  let stukken := contracttijd reeks
+  (eindeInStukken (12 * jaar, 0) stukken).map fun einde => ⟨einde, contractdagen stukken einde - ((eindeInStukken (12 * (jaar - 1), 0) stukken).elim 0 (contractdagen stukken))⟩
 
 /-- De gemiddelde omvang in minuten per week, naar boven op hele minuten (lezing 4). -/
 @[artikel "7:628a" 5]
@@ -295,10 +308,19 @@ def Oproepjaar.aanbodUiterlijk (j : Oproepjaar) : Dag := termijnEindeMaanden j.e
 @[artikel "7:628a" 5]
 def Oproepjaar.ingangUiterlijk (j : Oproepjaar) : Dag := termijnEindeMaanden j.einde 2 + 1
 
-/-- Art. 7:628a lid 5: voldoet het aanbod, afgezien van de maand waarin het moet zijn gedaan? -/
+/-- Art. 7:628a lid 5: is het aanbod goed en groot genoeg voor dit jaar, afgezien van de dagen waarop het is gedaan en ingaat? -/
 @[artikel "7:628a" 5]
-def Vasturenaanbod.voldoet (a : Vasturenaanbod) (j : Oproepjaar) (gewerkt : Nat) : Bool :=
-  decide (j.einde < a.op) && a.vorm != .mondeling && a.uren.vast && decide (j.gemiddeldeWeek gewerkt ≤ a.weekminuten) && decide (a.ingang ≤ j.ingangUiterlijk) && !a.loonUitgesloten
+def Vasturenaanbod.grootGenoeg (a : Vasturenaanbod) (j : Oproepjaar) (gewerkt : Nat) : Bool :=
+  decide (j.einde < a.op) && a.vorm != .mondeling && a.uren.vast && decide (j.gemiddeldeWeek gewerkt ≤ a.weekminuten) && !a.loonUitgesloten
+
+/-- Art. 7:628a lid 5: voldoet het aanbod, met een ingang die niet te laat is, afgezien van de maand waarin het moet zijn gedaan? -/
+@[artikel "7:628a" 5]
+def Vasturenaanbod.voldoet (a : Vasturenaanbod) (j : Oproepjaar) (gewerkt : Nat) : Bool := a.grootGenoeg j gewerkt && decide (a.ingang ≤ j.ingangUiterlijk)
+
+/-- Art. 7:628a lid 5 en 8: vanaf welke dag dit aanbod de verplichting van dit jaar vervult; `none`: niet. Vanaf de dag van het aanbod, maar gaat de vaste omvang te laat in, pas vanaf die ingang (lezing 6). -/
+@[artikel "7:628a" 5, artikel "7:628a" 8]
+def Vasturenaanbod.vervultVanaf (a : Vasturenaanbod) (j : Oproepjaar) (gewerkt : Nat) : Option Dag :=
+  if a.voldoet j gewerkt then some a.op else if a.grootGenoeg j gewerkt then some (max a.op a.ingang) else none
 
 /-- Art. 7:628a lid 5, derde zin: de werknemer kan het aanbod een maand lang aanvaarden. Noemt het aanbod een kortere tijd, dan helpt dat de werkgever niet (lid 12); een langere tijd telt wel. -/
 @[artikel "7:628a" 5, artikel "7:628a" 12]
@@ -334,11 +356,9 @@ def Oproepverleden.laatsteJaar (v : Oproepverleden) (op : Dag) : Nat :=
 @[artikel "7:628a" 5]
 def Oproepverleden.minuten (v : Oproepverleden) (jaar : Nat) : Nat := v.gewerkt.getD (jaar - 1) 0
 
-/-- Art. 7:628a lid 5 en 6: heeft de werkgever op dag `op` de verplichting van dit jaar vervuld? Met een aanbod voor dat jaar, of met een goed aanbod voor een later jaar dat ook voor dit jaar groot genoeg is. Een aanbod uit een eerdere overeenkomst in de keten blijft gelden. -/
+/-- Art. 7:628a lid 5 en 6: heeft de werkgever op dag `op` de verplichting van dit jaar vervuld? Elk aanbod dat voor dit jaar groot genoeg is, telt, ook als het voor een later jaar is gedaan of uit een eerdere overeenkomst in de keten komt. -/
 @[artikel "7:628a" 5, artikel "7:628a" 6, artikel "7:628a" 7]
-def Oproepverleden.vervuld (v : Oproepverleden) (jaar : Nat) (op : Dag) : Bool :=
-  (v.jaar jaar).any fun j => v.aanbod.any fun a => decide (a.op ≤ op) && decide (j.gemiddeldeWeek (v.minuten jaar) ≤ a.weekminuten) &&
-    (List.range (v.laatsteJaar op + 2 - jaar)).any fun i => (v.jaar (jaar + i)).any fun later => a.voldoet later (v.minuten (jaar + i))
+def Oproepverleden.vervuld (v : Oproepverleden) (jaar : Nat) (op : Dag) : Bool := (v.jaar jaar).any fun j => v.aanbod.any fun a => (a.vervultVanaf j (v.minuten jaar)).any (· ≤ op)
 
 /-- Art. 7:628a lid 8: over welke omvang heeft hij op dag `op` recht op loon omdat de werkgever geen goed aanbod deed? In minuten per week, het hoogste gemiddelde van de jaren waarvan de verplichting openstaat; `none`: er staat niets open, of er loopt op die dag geen arbeidsovereenkomst. -/
 @[artikel "7:628a" 5, artikel "7:628a" 6, artikel "7:628a" 8]
@@ -383,11 +403,19 @@ theorem art7_628a_lid5_steeds : let k : Oproepverleden := { voorbeeldoproepkrach
     { voorbeeldoproepkracht with nu := { van := Datum.nr ⟨2026, 1, 1⟩, totEnMet := some (Datum.nr ⟨2027, 6, 30⟩) } }.nietNagekomen (Datum.nr ⟨2027, 6, 15⟩) = some 601 := by decide +kernel
 
 /-- **Een later jaar met minder uren verlaagt het oude recht niet** (lid 8). Werkte hij in 2026 gemiddeld tien uur en in 2027 vijf (15.643 minuten, 301 per week), en kwam er nooit een aanbod, dan blijft het tien uur. Een aanbod voor vijf uur vervult alleen de plicht van het tweede jaar; een voor tien uur die van
-beide. Was er wel een aanbod na het eerste jaar, dan telt het tweede. -/
+beide, voor het eerste jaar vanaf de ingang op 1 maart. Was er wel een aanbod na het eerste jaar, dan telt het tweede. -/
 theorem art7_628a_lid8_ouderJaar : let k (a : List Vasturenaanbod) := ({ voorbeeldoproepkracht with gewerkt := [31286, 15643], aanbod := a } : Oproepverleden).nietNagekomen (Datum.nr ⟨2028, 2, 1⟩)
     let a (m : Nat) : Vasturenaanbod := { op := Datum.nr ⟨2028, 1, 15⟩, weekminuten := m, ingang := Datum.nr ⟨2028, 3, 1⟩ }
-    k [] = some 601 ∧ k [a 301] = some 601 ∧ k [a 601] = none ∧ k [voorbeeldaanbod] = some 301 ∧ k [voorbeeldaanbod, a 301] = none ∧
-    ({ voorbeeldoproepkracht with aanbod := [{ a 959 with op := Datum.nr ⟨2028, 1, 1⟩ }] } : Oproepverleden).nietNagekomen (Datum.nr ⟨2028, 1, 1⟩) = none := by decide +kernel
+    k [] = some 601 ∧ k [a 301] = some 601 ∧ k [a 601] = some 601 ∧ k [{ a 601 with ingang := Datum.nr ⟨2028, 2, 1⟩ }] = none ∧
+    ({ voorbeeldoproepkracht with gewerkt := [31286, 15643], aanbod := [a 601] } : Oproepverleden).nietNagekomen (Datum.nr ⟨2028, 3, 1⟩) = none ∧ k [voorbeeldaanbod] = some 301 ∧ k [voorbeeldaanbod, a 301] = none ∧
+    ({ voorbeeldoproepkracht with aanbod := [{ a 959 with op := Datum.nr ⟨2028, 1, 1⟩, ingang := Datum.nr ⟨2028, 1, 1⟩ }] } : Oproepverleden).nietNagekomen (Datum.nr ⟨2028, 1, 1⟩) = none := by decide +kernel
+
+/-- **Een te laat aanbod telt vanaf de dag waarop het komt, welk jaar het ook dekt** (lid 8). Een aanbod van 1 juni 2027, maanden te laat, maakt op die dag een eind aan het recht als de vaste uren meteen ingaan. Gaan zij pas op 1 juli in, dan loopt het recht tot die dag door. Een te klein of mondeling
+aanbod helpt niet, hoe vroeg het ook ingaat. -/
+theorem art7_628a_lid8_teLaat : let juni := Datum.nr ⟨2027, 6, 1⟩; let juli := Datum.nr ⟨2027, 7, 1⟩; let a (ingang : Dag) : Vasturenaanbod := { op := juni, weekminuten := 601, ingang := ingang }
+    let k (a : Vasturenaanbod) (op : Dag) := ({ voorbeeldoproepkracht with aanbod := [a] } : Oproepverleden).nietNagekomen op
+    k (a juni) (juni - 1) = some 601 ∧ k (a juni) juni = none ∧ k (a juli) (juli - 1) = some 601 ∧ k (a juli) juli = none ∧ k { a juni with weekminuten := 600 } juli = some 601 ∧ k { a juni with vorm := .mondeling } juli = some 601 ∧
+    k { a juni with op := Datum.nr ⟨2026, 12, 31⟩ } juli = some 601 ∧ k { a (juni - 200) with op := juni } juni = none := by decide +kernel
 
 /-- **Zonder arbeidsovereenkomst geen loon** (lid 8): niet na het einde, niet in de tijd tussen twee contracten, en niet na een contract van precies een jaar, waar de maand voor het aanbod pas daarna afloopt. Een mondeling aanbod helpt de werkgever ook dan niet. In het volgende contract is het recht er weer. -/
 theorem art7_628a_lid8_alleenTijdensContract : let eerst (tot : Datum) : Dienstverband := { van := Datum.nr ⟨2026, 1, 1⟩, totEnMet := some tot.nr }
@@ -400,7 +428,8 @@ werkgever, dan loopt het ook door; bij een ander niet. -/
 theorem art7_628a_lid5_lid7_keten : let eerst (a b : Datum) : Dienstverband := { van := a.nr, totEnMet := some b.nr }
     let einde (e : Dienstverband) (van : Datum) (w : Nat) (o : List Nat) := ((({ nu := { van := van.nr, werkgever := w, opvolgerVan := o }, eerdere := [e], gewerkt := [] } : Oproepverleden).jaar 1).map fun j => (Kalender.datumVan j.einde, j.dagen)); let jan := eerst ⟨2026, 1, 1⟩ ⟨2026, 6, 30⟩
     einde jan ⟨2026, 10, 1⟩ 1 [] = some (⟨2027, 3, 31⟩, 363) ∧ einde (eerst ⟨2026, 2, 1⟩ ⟨2026, 7, 31⟩) ⟨2026, 9, 1⟩ 1 [] = some (⟨2027, 2, 28⟩, 362) ∧ einde jan ⟨2027, 1, 2⟩ 1 [] = some (⟨2028, 1, 1⟩, 365) ∧
-    einde jan ⟨2026, 10, 1⟩ 2 [] = some (⟨2027, 9, 30⟩, 365) ∧ einde jan ⟨2026, 10, 1⟩ 2 [1] = some (⟨2027, 3, 31⟩, 363) ∧ einde (eerst ⟨2026, 1, 1⟩ ⟨2026, 1, 10⟩) ⟨2026, 3, 1⟩ 1 [] = some (⟨2027, 2, 18⟩, 365) := by decide +kernel
+    einde jan ⟨2026, 10, 1⟩ 2 [] = some (⟨2027, 9, 30⟩, 365) ∧ einde jan ⟨2026, 10, 1⟩ 2 [1] = some (⟨2027, 3, 31⟩, 363) ∧ einde (eerst ⟨2026, 1, 1⟩ ⟨2026, 1, 10⟩) ⟨2026, 3, 1⟩ 1 [] = some (⟨2027, 2, 21⟩, 368) ∧
+    einde (eerst ⟨2026, 1, 1⟩ ⟨2026, 12, 30⟩) ⟨2027, 2, 1⟩ 1 [] = some (⟨2027, 2, 1⟩, 365) ∧ einde (eerst ⟨2026, 1, 15⟩ ⟨2026, 2, 28⟩) ⟨2026, 3, 1⟩ 1 [] = some (⟨2027, 1, 14⟩, 365) := by decide +kernel
 
 /-- **Na een aanbod in het eerste contract hoeft de werkgever het in het volgende niet te herhalen.** Zonder dat aanbod is er vanaf de eerste dag van het nieuwe contract loon over het gemiddelde. Bij een te lange tussenpoos begint alles opnieuw en is er nog niets verschuldigd. -/
 theorem art7_628a_lid6_eerder : let eerst : Dienstverband := { van := Datum.nr ⟨2026, 1, 1⟩, totEnMet := some (Datum.nr ⟨2027, 3, 31⟩) }
@@ -416,7 +445,7 @@ theorem art7_628a_lid12_dwang (b : Afspraakbron) : art7_628a_dwang.beding b true
 
 /-! ## Onvoorspelbare werktijden (art. 7:628b) -/
 
-/-- Dagen en uren waarop de werknemer kan worden verplicht om te werken, zoals art. 7:655 lid 1 onder i, onder 2°, ii ze laat opgeven. -/
+/-- Dagen en uren waarop de werknemer kan worden verplicht om te werken, zoals art. 7:655 lid 1 onder i, onder 2°, ii ze laat opgeven. Is `tot` niet later dan `van`, dan loopt het venster door tot de volgende dag; zijn zij gelijk, dan duurt het 24 uur. -/
 @[artikel "7:628b" 2, artikel "7:655" 1]
 structure Referentievenster where
   dag : Weekdag
@@ -425,23 +454,45 @@ structure Referentievenster where
   tot : Nat
   deriving DecidableEq, Repr
 
-/-- Valt deze minuut in het venster? -/
+/-- Valt deze minuut in het venster, dat eventueel over middernacht loopt? -/
 @[artikel "7:628b" 2]
-def Referentievenster.bevat (v : Referentievenster) (minuut : Nat) : Bool := v.dag == Kalender.weekdag (minuut / 1440) && decide (v.van ≤ minuut % 1440) && decide (minuut % 1440 < v.tot)
+def Referentievenster.bevat (v : Referentievenster) (minuut : Nat) : Bool :=
+  let opDag (d : Dag) : Bool := v.dag == Kalender.weekdag d; let d := minuut / 1440; let m := minuut % 1440
+  if v.van < v.tot then opDag d && decide (v.van ≤ m) && decide (m < v.tot) else (opDag d && decide (v.van ≤ m)) || (decide (0 < d) && opDag (d - 1) && decide (m < v.tot))
 
 /-- Art. 7:628b lid 2: kan de werknemer worden verplicht vanaf tijdstip `begin_` zoveel minuten te werken? Alleen als elke minuut binnen de opgegeven dagen en uren valt; die mogen op elkaar aansluiten, ook over middernacht. Bij een andere arbeidsovereenkomst dan die van lid 1 zegt dit lid niets. -/
 @[artikel "7:628b" 1, artikel "7:628b" 2]
 def art7_628b_lid2_kanVerplicht (w : Werktijdafspraak) (vensters : List Referentievenster) (begin_ duur : Nat) : Bool :=
   !w.onvoorspelbaar || (List.range duur).all fun i => vensters.any (·.bevat (begin_ + i))
 
-/-- Moet de werknemer aan een oproep gehoor geven, voor zover het van art. 7:628a lid 2 en 3 en 7:628b lid 2 afhangt? Na een intrekking of wijziging niet meer, ook niet als die te laat of mondeling was: dat kost de werkgever alleen het loon. Voor nieuwe tijden is er een nieuwe oproep. -/
+/-- Art. 7:628a lid 3: welk deel van de oproep na een wijziging nog staat: het tijdstip en de duur. Bij inkorten alleen wat ook al in de oproep zat. -/
+@[artikel "7:628a" 3]
+def Oproep.blijftStaan (o : Oproep) : Option (Nat × Nat) := match o.gewijzigd with
+  | none => some (o.aanvang, o.duur)
+  | some (_, _, .ingekort a d) => let van := max o.aanvang a; let tot := min (o.aanvang + o.duur) (a + d); if van < tot then some (van, tot - van) else none
+  | some (_, _, .geheelIngetrokken) | some (_, _, .verplaatst) => none
+
+/-- Moet de werknemer aan een oproep gehoor geven, voor zover het van art. 7:628a lid 2 en 3 en 7:628b lid 2 afhangt? Voor wat is ingetrokken of verplaatst niet meer, ook niet als dat te laat of mondeling gebeurde: dat kost de werkgever alleen het loon. Voor het deel dat blijft staan wel. -/
 @[artikel "7:628a" 2, artikel "7:628a" 3, artikel "7:628b" 2, artikel "7:628b" 3]
 def Oproep.moetKomen (o : Oproep) (w : Werktijdafspraak) (vensters : List Referentievenster) : Bool :=
-  o.gewijzigd.isNone && !o.magWeigeren w && art7_628b_lid2_kanVerplicht w vensters o.aanvang o.duur
+  o.blijftStaan.any fun (aanvang, duur) => !o.magWeigeren w && art7_628b_lid2_kanVerplicht w vensters aanvang duur
 
-/-- **Wie is afgebeld, hoeft niet te komen**, hoe het hem ook is verteld. Is het op tijd en op papier gebeurd, dan krijgt hij ook geen loon. -/
-theorem art7_628a_lid3_nietKomen : let o (op : Nat) (v : Berichtvorm) : Oproep := { voorbeeldoproep with bekendOp := tijdstip 1 9, gewijzigd := some (op, v) }
-    { voorbeeldoproep with bekendOp := tijdstip 1 9 }.moetKomen {} [] = true ∧ (o (tijdstip 3 9) .schriftelijk).moetKomen {} [] = false ∧ (o (tijdstip 3 9) .schriftelijk).loon {} (· * 25) = 0 ∧ (o (tijdstip 3 9) .mondeling).moetKomen {} [] = false ∧ (o (tijdstip 9 9) .schriftelijk).moetKomen {} [] = false := by decide
+/-- **Wie is afgebeld, hoeft niet te komen**, hoe het hem ook is verteld. Is het op tijd en op papier gebeurd, dan krijgt hij ook geen loon. Is het werk verplaatst, dan is de oude oproep van de baan. -/
+theorem art7_628a_lid3_nietKomen : let o (op : Nat) (v : Berichtvorm) : Oproep := { voorbeeldoproep with bekendOp := tijdstip 1 9, gewijzigd := some (op, v, .geheelIngetrokken) }
+    { voorbeeldoproep with bekendOp := tijdstip 1 9 }.moetKomen {} [] = true ∧ (o (tijdstip 3 9) .schriftelijk).moetKomen {} [] = false ∧ (o (tijdstip 3 9) .schriftelijk).loon {} (· * 25) = 0 ∧ (o (tijdstip 3 9) .mondeling).moetKomen {} [] = false ∧ (o (tijdstip 9 9) .schriftelijk).moetKomen {} [] = false ∧
+    { voorbeeldoproep with gewijzigd := some (tijdstip 9 9, .schriftelijk, .verplaatst) }.moetKomen {} [] = false := by decide
+
+/-- **Wordt een dienst van acht uur een dag van tevoren ingekort tot vier, dan moet de werknemer die vier uur komen en krijgt hij er acht betaald** (lid 3). Kwam de oproep zelf te laat, dan hoeft hij ook voor die vier uur niet. Uren die niet in de oproep zaten, horen er niet bij. Bij onvoorspelbare werktijden telt alleen
+of het deel dat blijft staan binnen de opgegeven uren valt. -/
+theorem art7_628a_lid3_ingekort : let o (bekend a d : Nat) : Oproep := { bekendOp := bekend, aanvang := tijdstip 10 9, duur := 480, gewijzigd := some (tijdstip 9 9, .schriftelijk, .ingekort a d) }
+    let goed := o (tijdstip 1 9) (tijdstip 10 9) 240
+    goed.moetKomen {} [] = true ∧ goed.loon {} (· * 25) = 480 * 25 ∧ (o (tijdstip 8 9) (tijdstip 10 9) 240).moetKomen {} [] = false ∧ (o (tijdstip 1 9) (tijdstip 10 8) 120).blijftStaan = some (tijdstip 10 9, 60) ∧ (o (tijdstip 1 9) (tijdstip 10 16) 120).blijftStaan = some (tijdstip 10 16, 60) ∧
+    (o (tijdstip 1 9) (tijdstip 10 17) 60).moetKomen {} [] = false ∧ goed.moetKomen { onvoorspelbaar := true } [⟨.donderdag, 540, 780⟩] = true ∧ goed.moetKomen { onvoorspelbaar := true } [⟨.donderdag, 540, 779⟩] = false := by decide +kernel
+
+/-- **Een venster van donderdag 22 tot 2 uur loopt door in de vrijdag**, en is hetzelfde als twee losse vensters. Van 9 tot 9 uur is een heel etmaal. -/
+theorem Referentievenster.overMiddernacht : let n : Referentievenster := ⟨.donderdag, 1320, 120⟩
+    [tijdstip 10 21 59, tijdstip 10 22, tijdstip 10 23 59, tijdstip 11 0, tijdstip 11 1 59, tijdstip 11 2, tijdstip 10 1, tijdstip 11 22].map n.bevat = [false, true, true, true, true, false, false, false] ∧ [tijdstip 10 8 59, tijdstip 10 9, tijdstip 11 8 59, tijdstip 11 9].map (Referentievenster.mk .donderdag 540 540).bevat = [false, true, true, false] ∧
+    art7_628b_lid2_kanVerplicht { onvoorspelbaar := true } [n] (tijdstip 10 22) 240 = true ∧ art7_628b_lid2_kanVerplicht { onvoorspelbaar := true } [n] (tijdstip 10 22) 241 = false := by decide +kernel
 
 /-- **De opgegeven uren tellen samen.** Werk van 10 tot 14 uur past in 9 tot 12 en 12 tot 17 uur, en nachtwerk van 22 tot 2 uur in donderdag 22 tot 24 en vrijdag 0 tot 2. Zit er een gat van een minuut tussen, dan niet. -/
 theorem art7_628b_lid2_samen : let kan := art7_628b_lid2_kanVerplicht { onvoorspelbaar := true }
