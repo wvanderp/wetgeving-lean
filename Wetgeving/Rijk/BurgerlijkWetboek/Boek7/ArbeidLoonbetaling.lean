@@ -25,7 +25,7 @@ Art. 7:627 is vervallen. Bedragen in centen.
 10. *Andere termijnen (7:624 lid 1).* "Met inachtneming van artikel 623": ook een kortere termijn dan bij vergelijkbare arbeid mag, in elke vorm, als zij niet korter is dan een week. Langer mag alleen zoals 7:623 lid 2 zegt, dus schriftelijk.
 11. *Elektronische opgave zonder plicht (7:626 lid 3 en 4).* Die eisen gelden voor elke elektronische opgave, ook als er niets was gewijzigd. Andere lezing: alleen voor de opgave die lid 1 verplicht. Wat lid 2 wil zien, geldt wel alleen voor de verplichte opgave: "de opgave vermeldt voorts" vult lid 1 aan.
 
-**Invoer.** Of de late betaling aan de werkgever is toe te rekenen, wat billijk is, en wat mag worden verrekend (art. 7:632) of aan derden toekomt (art. 7:633). Of er een oproepovereenkomst is, zegt art. 7:628a lid 9 en 10; dat artikel staat nog niet in Lean.
+**Invoer.** Of de late betaling aan de werkgever is toe te rekenen, wat billijk is, en wat mag worden verrekend (art. 7:632, `Loonverrekening.totaal`) of aan derden toekomt (art. 7:633, `art7_633_lid1_geldig`), beide in `ArbeidInhouden.lean`. Of er een oproepovereenkomst is, zegt art. 7:628a lid 9 en 10 (`Werktijdafspraak.oproep`, in `ArbeidOproep.lean`).
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
