@@ -25,7 +25,7 @@ Arbeidsomstandighedenwet, staat in `Arbeidsomstandighedenwet/Samenhang/Burgerlij
    Arbeidsomstandighedenwet. Zie `BEVINDINGEN.md`.
 11. *Niet betwist (7:658b lid 2).* Betwist de werkgever niet dat hij tekortschoot, dan staat vast dat hij de nodige stappen niet op tijd zette (art. 149 Rv). Of een stap bij zijn plicht hoort, is een vraag van recht: die beantwoordt de rechter zelf. Andere lezing: wat hij niet betwist, wordt zonder meer toegewezen.
 
-**Invoer.** Wat "redelijkerwijs nodig", "zo tijdig mogelijk", "regelmatig" en "noodzakelijk" is. Binnen welke termijn het plan er moet zijn, staat niet in dit artikel maar in een ministeriële regeling (art. 25 lid 2 WIA), die niet is gezocht. De medewerking van de werknemer (art. 7:660a) hoort bij een latere afdeling.
+**Invoer.** Wat "redelijkerwijs nodig", "zo tijdig mogelijk", "regelmatig" en "noodzakelijk" is. Binnen welke termijn het plan er moet zijn, staat niet in dit artikel maar in een ministeriële regeling (art. 25 lid 2 WIA), die niet is gezocht. De medewerking van de werknemer (art. 7:660a) staat in `ArbeidWerknemer.lean`.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek

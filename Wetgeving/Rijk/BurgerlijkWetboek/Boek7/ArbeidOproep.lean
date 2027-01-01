@@ -30,7 +30,7 @@ Een tijdstip is een aantal minuten (`tijdstip`), een arbeidsomvang een aantal mi
 13. *Deels buiten de opgegeven uren (7:628b lid 2).* Valt een oproep niet geheel binnen de opgegeven dagen en uren, dan hoeft de werknemer aan die oproep geen gehoor te geven. Andere lezing: alleen niet voor de uren die erbuiten vallen.
 14. *Gedeeltelijk intrekken (7:628a lid 3).* Wat blijft staan, is vanaf dan de oproep. Lezing 13 geldt dus voor die delen samen: vielen alleen de ingetrokken uren buiten de opgegeven uren, dan moet hij komen; valt een van de delen erbuiten, dan niet. Andere tijdstippen zijn een nieuwe oproep, die zelf op tijd moet zijn.
 
-**Invoer.** Of de tijdstippen "geheel of grotendeels onvoorspelbaar" zijn, of de werkgevers elkaars opvolger zijn, tot wanneer het loon van een uitzendkracht is uitgesloten (7:691 lid 7), en wat een maatregel van bestuur volgens lid 10 zegt (niet gezocht). De dagen en uren van 7:655 lid 1 onder i
+**Invoer.** Of de tijdstippen "geheel of grotendeels onvoorspelbaar" zijn, of de werkgevers elkaars opvolger zijn, en wat een maatregel van bestuur volgens lid 10 zegt (niet gezocht). Tot wanneer het loon van een uitzendkracht is uitgesloten (7:691 lid 7), volgt uit `Uitzendgeval.uitzendweg` in `Uitzendovereenkomst.lean`. De dagen en uren van 7:655 lid 1 onder i
 staan in `Referentievenster`; de opgave zelf hoort bij 7:655.
 -/
 

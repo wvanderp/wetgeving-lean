@@ -21,7 +21,7 @@ Bedragen in centen. Wat de Arbeidsomstandighedenwet hierover zegt, staat in `Arb
 8. *De plicht zelf bij lid 4.* Lid 4 geeft alleen de aansprakelijkheid aan wie geen arbeidsovereenkomst heeft. Dat een zzp'er zijn eigen schoenen koopt, mag dus worden afgesproken, maar de aansprakelijkheid kan niet worden uitgesloten. Andere lezing: via lid 3 is ook lid 1 zelf dwingend.
    Een uitzendkracht heeft geen arbeidsovereenkomst met de inlener, maar is voor de Arbeidsomstandighedenwet wel diens werknemer. Hij hoeft de schoenen dus niet te betalen door art. 44 van die wet, en niet door lid 3 (`art44_uitzendkracht`).
 
-**Invoer.** Wat "redelijkerwijs nodig" is, of de schade "in de uitoefening van zijn werkzaamheden" is geleden, en wat is bewezen. De aansprakelijkheid van de werknemer tegenover de werkgever (art. 7:661) hoort bij een latere afdeling.
+**Invoer.** Wat "redelijkerwijs nodig" is, of de schade "in de uitoefening van zijn werkzaamheden" is geleden, en wat is bewezen. De aansprakelijkheid van de werknemer tegenover de werkgever (art. 7:661) staat in `ArbeidWerknemer.lean`.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek

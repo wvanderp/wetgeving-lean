@@ -39,7 +39,7 @@ Wijzigingen, schade, bedingen en benadeling (lid 3, laatste zin, en lid 4, 9 en 
 17. *Een late eerste opgave (7:655 lid 3).* Een stuk moet kloppen met de toestand op de dag waarvoor het geldt. Wie pas na een wijziging voor het eerst iets opgeeft, geeft dus het nieuwe gegeven, en hoeft niet te noemen wat intussen niet meer nodig is. Andere lezing: ook het oude gegeven moet er dan nog in.
 18. *Nieuwe overeenkomst (7:655 lid 3 en 5).* Wordt iemand zonder dienstverband werknemer, of een ondernemer iemand die onder lid 5 valt, dan is dat een nieuwe overeenkomst met een eigen opgave, en geen wijziging in de gegevens. Andere lezing: de oude overeenkomst loopt door en alleen de gewijzigde gegevens hoeven te worden opgegeven.
 
-**Invoer.** Feiten over het werk, en of een tijdstip voorspelbaar is. De wet zegt niet of van art. 7:654 mag worden afgeweken; daarover staat hier niets. De Wet allocatie arbeidskrachten door intermediairs (onderdeel l) staat nog niet in Lean. Art. 7:692 (payroll) hoort bij een latere afdeling.
+**Invoer.** Feiten over het werk, en of een tijdstip voorspelbaar is. De wet zegt niet of van art. 7:654 mag worden afgeweken; daarover staat hier niets. De Wet allocatie arbeidskrachten door intermediairs (onderdeel l) staat nog niet in Lean. Wat een payrollovereenkomst is, staat in `art7_692_payrollovereenkomst` (`Uitzendovereenkomst.lean`).
 -/
 
 namespace Wetgeving.BurgerlijkWetboek

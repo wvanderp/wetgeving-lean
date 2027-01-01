@@ -536,22 +536,22 @@ theorem art7_628_lid8_bedrijfstak : let eerst : Dienstverband := { van := Datum.
 inductive Loonuitsluitingsweg where
   /-- Art. 7:628 lid 5 tot en met 7. -/
   | gewoon (u : Loonuitsluiting)
-  /-- Art. 7:691 lid 7. `totEnMet`: een dag tot en met welke het loon volgens dat lid is uitgesloten (`Uitzendgeval.uitzendweg`). -/
-  | uitzendkracht (totEnMet : Dag)
-  /-- Art. 7:692a lid 2. `totEnMet`: de laatste dag waarop het loon volgens dat lid is uitgesloten (`Payrollgeval.weg`). -/
-  | payroll (totEnMet : Dag)
+  /-- Art. 7:691 lid 7. `totEnMet`: een dag tot en met welke het loon volgens dat lid is uitgesloten; `van`: de ingang van de overeenkomst. Beide vallen binnen haar looptijd (`Uitzendgeval.uitzendweg`). -/
+  | uitzendkracht (totEnMet : Dag) (van : Dag := 0)
+  /-- Art. 7:692a lid 2. De eerste en de laatste dag waarop het loon volgens dat lid is uitgesloten (`Payrollgeval.weg`). -/
+  | payroll (van totEnMet : Dag)
   deriving DecidableEq, Repr
 
 /-- Is het loon op dag `op` langs deze weg uitgesloten? -/
 @[artikel "7:628" 5, artikel "7:691" 7, artikel "7:692a" 2]
 def Loonuitsluitingsweg.sluitLoonUit (op : Dag) : Loonuitsluitingsweg → Bool
   | .gewoon u => u.werkt op
-  | .uitzendkracht tot | .payroll tot => decide (op ≤ tot)
+  | .uitzendkracht tot van | .payroll van tot => decide (van ≤ op) && decide (op ≤ tot)
 
 /-- Art. 7:628a lid 9 onder b: is het loon op dag `op` uitgesloten "op grond van artikel 628, lid 5 of lid 7, of artikel 691, lid 7"? Art. 7:692a lid 2 staat daar niet bij. -/
 @[artikel "7:628a" 9]
 def Loonuitsluitingsweg.werkt (op : Dag) : Loonuitsluitingsweg → Bool
-  | .payroll _ => false
+  | .payroll .. => false
   | w => w.sluitLoonUit op
 
 /-! ## Hoeveel loon er is verschuldigd (art. 7:628 lid 1 tot en met 4 en lid 9) -/
