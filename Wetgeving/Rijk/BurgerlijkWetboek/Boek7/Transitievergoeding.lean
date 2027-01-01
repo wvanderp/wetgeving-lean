@@ -108,11 +108,13 @@ structure Transitiedeel where
 @[artikel "7:673" 4, artikel "7:673" 6, artikel "7:668" 4]
 def Transitiedeel.geheel (d : Transitiedeel) : Arbeidscontract := { d.dienst with ingang := d.oorsprong.elim d.dienst.ingang fun o => min o.ingang d.dienst.ingang }
 
-/-- De overeenkomst zoals partijen haar sloten: met de duur en de opzegbaarheid van toen, maar met de laatste dag waarop zij na elke voortzetting echt eindigde (lezing 18). -/
+/-- De overeenkomst zoals partijen haar sloten: met de duur en de opzegbaarheid van toen, maar met de laatste dag waarop zij na elke voortzetting echt eindigde (lezing 18). Is dat einde nog niet bekend, dan blijft het onbekend: de afgesproken dag van toen is al voorbij. -/
 @[artikel "7:673" 1, artikel "7:668" 4]
 def Transitiedeel.zoalsGesloten (d : Transitiedeel) : Arbeidscontract := match d.oorsprong with
   | none => d.dienst
-  | some o => { o with andersGeeindigd := d.dienst.laatsteDag }
+  | some o => match d.dienst.laatsteDag with
+    | some e => { o with andersGeeindigd := some e }
+    | none => { o with duur := if o.bepaaldeTijd then .nietKalender false none else .onbepaald, andersGeeindigd := none }
 
 /-- Zijn dit twee delen van dezelfde overeenkomst? Dan hebben zij dezelfde oorsprong, of is het ene zelf de oorsprong van het andere. Die is te herkennen aan de werkgever, de eerste en de laatste dag. -/
 @[artikel "7:673" 1, artikel "7:668" 4]
@@ -234,7 +236,7 @@ structure Transitiekosten where
 @[artikel "7:673" 1, artikel "7:673" 2, artikel "7:673" 4, artikel "7:673" 5, artikel "7:673" 6, artikel "7:673" 7]
 structure Transitiegeval where
   laatste : Transitiedeel
-  /-- De eerdere arbeidsovereenkomsten, op volgorde van ingang. -/
+  /-- De eerdere arbeidsovereenkomsten, op volgorde van ingang. Is een overeenkomst vaker dan een keer stilzwijgend voortgezet en staat een eerder deel hier apart, zet dan ook elk deel daartussen erbij. -/
   eerdere : List Transitiedeel := []
   geboren : Datum
   /-- De dag waarop hij de AOW-leeftijd bereikt; `none`: voorlopig niet. -/
@@ -602,6 +604,12 @@ theorem art7_673_lid5_a_zoalsGesloten : let beiden : List Arbeidspartij := [.wer
     let eind := Datum.nr ⟨2026, 12, 31⟩; let vast : Arbeidscontract := { ingang := Datum.nr ⟨2026, 7, 1⟩, andersGeeindigd := some eind }; let star : Arbeidscontract := { ingang := Datum.nr ⟨2025, 10, 1⟩, duur := .totEnMet eind }
     (g vast (b jaar [])).duur = (39, 1) ∧ (g vast (b jaar [])).verschuldigd = some (270000, 1) ∧ (g vast (b jaar [.werkgever])).verschuldigd = some (270000, 1) ∧ (g { star with tussentijds := beiden } (b jaar [])).verschuldigd = some (270000, 1) ∧
     (g vast (b jaar beiden)).verschuldigd = some (390000, 1) ∧ (g vast (b .onbepaald [])).verschuldigd = some (390000, 1) ∧ (g star (b jaar beiden)).verschuldigd = some (390000, 1) := by decide +kernel
+
+/-- **Loopt de voortzetting nog, dan telt de einddatum van toen niet meer.** Naast een jaarcontract dat op 30 juni 2026 eindigt, liep B, gesloten tot en met 31 maart en daarna zonder bekend einde voortgezet. De werknemer is dus voortgezet en er is niets verschuldigd, net als wanneer B een latere einddag heeft. Eindigde B echt op 31 maart, dan wel. Of B bij het sluiten tussentijds opzegbaar was, blijft gelijk. -/
+theorem Transitiedeel.zoalsGesloten_looptNog : let a : Transitiedeel := { voorbeeldJaarNietVoortgezet with dienst := { ingang := Datum.nr ⟨2025, 7, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, 6, 30⟩) } }; let b : Arbeidscontract := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, 3, 31⟩) }
+    let na (duur : Dienstduur) : Transitiedeel := { voorbeeldTransitiedeel with dienst := { ingang := Datum.nr ⟨2026, 4, 1⟩, duur := duur }, oorsprong := some b }; let recht (e : Transitiedeel) := a.lid1 ({ voorbeeldTransitie a with eerdere := [e] }.dienstenVoor a)
+    recht (na .onbepaald) = false ∧ recht (na (.totEnMet (Datum.nr ⟨2026, 12, 31⟩))) = false ∧ recht { voorbeeldTransitiedeel with dienst := b } = true ∧
+    (na .onbepaald).zoalsGesloten.laatsteDag = none ∧ (na .onbepaald).zoalsGesloten.tussentijdsOpzegbaar = false ∧ { na .onbepaald with oorsprong := some { b with duur := .onbepaald } }.zoalsGesloten.tussentijdsOpzegbaar = true := by decide +kernel
 
 /-- **Een ander contract dat op dezelfde dag begon als B en eerder eindigde, is geen deel van B.** B liep een jaar en werd een jaar voortgezet. Het eerste jaar van B is wel voortgezet, en ook het tweede als er nog een derde volgt; het andere contract niet, want B liep er al naast. -/
 theorem Transitiedeel.zelfdeOvereenkomst_grenzen : let jaar (j : Nat) : Arbeidscontract := { ingang := Datum.nr ⟨j, 7, 1⟩, duur := .totEnMet (Datum.nr ⟨j + 1, 6, 30⟩) }; let deel (c : Arbeidscontract) (o : Option Arbeidscontract) : Transitiedeel := { voorbeeldJaarNietVoortgezet with dienst := c, oorsprong := o }

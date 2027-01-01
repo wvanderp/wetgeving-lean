@@ -2735,7 +2735,7 @@ De gekozen lezingen staan, met de andere lezing erbij, in de kop van elk bestand
 - **7:673 lid 4**: tussenpozen tellen niet mee voor de duur. **7:673 lid 2**: het bedrag in de tekst geldt alleen voor 2026; voor een ander jaar is het maximum invoer, en zonder invoer onbekend.
 - **7:674 lid 2**: wie op 30 april overlijdt, laat een uitkering na tot en met 30 mei.
 - **7:681 lid 1 onder c met 7:649**: opzeggen omdat iemand tijdelijk werkt, valt onder 7:649, anders had de verwijzing geen betekenis. `ArbeidGelijkeBehandeling.lean` leest 7:649 voor andere gevallen smaller.
-- **7:691 lid 1, 3 en 4**: op de ingangsdag van een overeenkomst staat vast of eerder werk meetelt: de laatste werkdag is dan hoogstens zes maanden terug. Een vast contract of een krachteloos beding slaat daarna niet terug.
+- **7:691 lid 1, 3 en 4**: op de ingangsdag van een overeenkomst staat vast of eerder werk meetelt: de laatste werkdag is dan hoogstens zes maanden terug. Een vast contract of een krachteloos beding slaat daarna niet terug. Voor de ingang geldt voor het beding de stand van de dag zelf.
 - **7:686a lid 4**: de vervaltermijnen tellen als die van Boek 3, en de Algemene termijnenwet verlengt ze.
 
 ### Invoer en ontbrekende regelingen bij ontslag
@@ -2754,10 +2754,10 @@ Elk lid is gelezen door een agent die de regels niet schreef, en elk herstel daa
 | 7:667–7:668a | 8 | 10 | voortgezet voordat de tijd om was (`art7_668_lid4_eerderGeeindigd`); een cao die de grens voor AOW'ers verlaagde (`art7_668a_lid12_bodem`); verlengd contract van een AOW'er te vroeg vast (`Opzegduur.metKeten_aow`) |
 | 7:669–7:671 | 7 | 11 | herroepen voordat er iets te herroepen was (`art7_671_lid2_nietVooraf`); ziekte na het verlof die nooit meetelde (`art7_670_lid1_zwangerNaVerlof`) |
 | 7:671a–7:672 | 7 | 8 | een oud verzoek bij het UWV nam het opzegverbod weg (`art7_671b_lid2_anderVerzoek`); ontbinden na een einde dat al vaststond (`art7_671b_en_7_671c_alOpgezegd`) |
-| 7:673–7:673e | 4 | 7 | aftrek van vergoedingen die nooit verschuldigd waren (`art7_673_lid5_a_voortgezet`) |
+| 7:673–7:673e | 7 | 10 | aftrek van vergoedingen die nooit verschuldigd waren (`art7_673_lid5_a_voortgezet`) |
 | 7:674–7:680a | 7 | 13 | vergoeding na opzegging van een contract dat al voorbij was (`art7_677_alGeeindigd`); in de Wiv 2017 het aangaan zonder koninklijk besluit (`secretariaat_aangaan`) |
 | 7:681–7:686a | 4 | 9 | herstel voor een bestuurder (`art7_682_en_2_134`); achterstallig loon dat kon worden gematigd (`art7_680a_en_7_681`) |
-| 7:687–7:693 | 4 | 9 | de zes maanden bij payrolling (`art7_692a_lid3_totaal`); de verkeerde werkgever bij uitzenden (`art7_691_werkgever`) |
+| 7:687–7:693 | 6 | 9 | de zes maanden bij payrolling (`art7_692a_lid3_totaal`); de verkeerde werkgever bij uitzenden (`art7_691_werkgever`) |
 
 De eerste lezingen vonden ontbrekende voorwaarden en verkeerde grensdagen; de latere bijna alleen samenlopen: een contract dat al was opgezegd, voortgezet of afgelopen, twee zwangerschappen kort na elkaar, of een onbekend maximum.
 
