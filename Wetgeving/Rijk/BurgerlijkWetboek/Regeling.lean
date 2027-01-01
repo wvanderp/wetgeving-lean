@@ -296,6 +296,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Pakketreis
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PakketreisUitvoering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PakketreisWijziging
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Pandbelening
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Payrollovereenkomst
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Schadeverzekering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.SchadeverzekeringVerhaal
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Schenking
