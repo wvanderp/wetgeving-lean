@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidBedingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.OpzegverbodZiekte
 
 /-!
@@ -109,7 +110,7 @@ theorem art7_669_lid3_a (z : Ziekteverloop) (op : Dag) (n : Nat) : let r (b d k 
 /-- **Ontslag wegens langdurige ziekte kan pas na twee jaar, en alleen als herstel binnen 26 weken niet is te verwachten.** Kan hij binnen die tijd aangepast werk doen, dan ook niet. Legde het UWV de werkgever een verlenging op, dan moet hij die eerst uitzitten. Na de AOW-leeftijd is het zes weken ziek en zes weken vooruitkijken. -/
 theorem art7_669_lid3_b : let z := voorbeeldZiek ⟨2024, 1, 1⟩
     let r (z : Ziekteverloop) (op : Datum) (h a : Nat) := (Ontslagomstandigheden.langdurigZiek true ⟨h, a⟩).redelijk z op.nr
-    r z ⟨2025, 12, 31⟩ 26 26 = false ∧ r z ⟨2026, 1, 1⟩ 26 26 = true ∧ r z ⟨2026, 1, 1⟩ 25 26 = false ∧ r z ⟨2026, 1, 1⟩ 26 25 = false ∧ r { z with verlenging := { tekortkomingWia := 364 } } ⟨2026, 1, 1⟩ 26 26 = false ∧
+    r z ⟨2025, 12, 31⟩ 26 26 = false ∧ r z ⟨2026, 1, 1⟩ 26 26 = true ∧ r z ⟨2026, 1, 1⟩ 25 26 = false ∧ r z ⟨2026, 1, 1⟩ 26 25 = false ∧ r { z with verlengingen := [{ eersteDag := Datum.nr ⟨2024, 1, 1⟩, wiaTekortWerkgever := 364 }] } ⟨2026, 1, 1⟩ 26 26 = false ∧
     (Ontslagomstandigheden.langdurigZiek false ⟨26, 26⟩).redelijk z (Datum.nr ⟨2026, 1, 1⟩) = false ∧
     (let z := { voorbeeldZiek ⟨2026, 3, 1⟩ with aow := some (Datum.nr ⟨2026, 3, 1⟩) }; r z ⟨2026, 4, 11⟩ 6 6 = false ∧ r z ⟨2026, 4, 12⟩ 6 6 = true ∧ r z ⟨2026, 4, 12⟩ 5 6 = false ∧ r z ⟨2026, 4, 12⟩ 6 5 = false) := by decide +kernel
 
@@ -227,7 +228,7 @@ theorem art7_669_lid4_leeftijd : let l (ingang : Datum) : Leeftijdsontslag := { 
 
 /-! ## Het hele artikel -/
 
-/-- Valt dag `op` in de proeftijd? `laatste`: de laatste dag van een geldig bedongen proeftijd (art. 7:652); `none`: er is geen proeftijd. Ook een dag voor de eerste werkdag telt (lezing 9). -/
+/-- Valt dag `op` in de proeftijd? `laatste`: de laatste dag van een geldig bedongen proeftijd; art. 7:652 geeft die met `Proeftijdbeding.overgebleven`. `none`: er is geen proeftijd. Ook een dag voor de eerste werkdag telt (lezing 9). -/
 @[artikel "7:669" 7, artikel "7:670a" 2, artikel "7:671" 1]
 def tijdensProeftijd (laatste : Option Dag) (op : Dag) : Bool := laatste.any (op ≤ ·)
 
@@ -246,6 +247,16 @@ theorem art7_669_lid7_voorEersteWerkdag (d : Arbeidscontract) (laatste op : Dag)
   have a : op ≤ laatste := Nat.le_of_lt (Nat.lt_of_lt_of_le h k)
   have b : ¬ d.ingang ≤ op := Nat.not_le.2 h
   simp [Arbeidscontract.loopt, art7_669_toegestaan, tijdensProeftijd, a, b]
+
+/-- **Een proeftijd die een dag te lang is, geeft de werkgever helemaal geen vrije hand.** Zij is volgens art. 7:652 lid 8 nietig, en dan heeft hij vanaf de eerste dag een redelijke grond nodig. Een geldige proeftijd telt vanaf de eerste werkdag op dezelfde dagen als bij art. 7:652, en daarvoor ook al (lezing 9). -/
+theorem art7_669_lid7_en_7_652 (p : Proeftijdbeding) (op : Dag) : (p.contract.van ≤ op → tijdensProeftijd p.overgebleven op = p.loopt op) ∧ (p.geldigheid = .nietig → art7_669_toegestaan none none p.overgebleven op = false) ∧
+    (op < p.contract.van → tijdensProeftijd p.overgebleven op = p.overgebleven.isSome) := by
+  refine ⟨fun h => by simp [tijdensProeftijd, Proeftijdbeding.loopt, h], fun h => ?_, fun h => ?_⟩
+  · have n : p.overgebleven = none := by simp [Proeftijdbeding.overgebleven, h]
+    simp [art7_669_toegestaan, tijdensProeftijd, n]
+  · by_cases k : p.geldigheid = .geldig ∧ p.contract.van ≤ p.totEnMet .werknemer
+    · simp [tijdensProeftijd, Proeftijdbeding.overgebleven, k, Nat.le_trans (Nat.le_of_lt h) k.2]
+    · simp [tijdensProeftijd, Proeftijdbeding.overgebleven, k]
 
 /-! ## De volgorde van opzegging (art. 7:669 lid 5 en 6) -/
 

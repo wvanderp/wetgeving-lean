@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidWerknemer
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidZiekteloon
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.OntslagBegrippen
 
 /-!
@@ -10,16 +11,16 @@ Bron: BWBR0005290, toestand 9 december 2026.
 De andere opzegverboden staan in `Opzegverboden.lean`. Art. 7:669 lid 3 onder b rekent met dezelfde termijn (`Ziekteverloop.termijnVerstreken`).
 
 **Lezingen.**
-1. *Twee jaren en zes weken.* Wat is verstreken, blijkt uit de dagen ongeschiktheid vóór de dag van opzegging. De twee jaren zijn zoveel dagen als er in de twee jaar vanaf de eerste ongeschikte dag zitten; een onderbreking of dagen die niet meetellen, schuiven het einde op. Zes weken zijn 42 dagen. Andere lezing: 104 weken, zoals in art. 7:629.
-2. *Zes weken na de AOW-leeftijd.* Wie al eerder ziek was, krijgt vanaf die leeftijd nog zes weken, maar niet meer dan twee jaren in totaal. De dag waarop hij de leeftijd bereikt, telt mee. Andere lezing: ook de weken van voor die dag tellen voor de zes mee, zodat de werkgever meestal meteen kan opzeggen.
+1. *Twee jaren en zes weken.* Wat is verstreken, blijkt uit de dagen ongeschiktheid vóór de dag van opzegging. De twee jaren zijn zoveel dagen als er in de twee jaar vanaf de eerste ongeschikte dag zitten; een onderbreking of dagen die niet meetellen, schuiven het einde op. Zes weken zijn 42 dagen. Andere lezing: 104 weken, zoals in art. 7:629; dat scheelt twee of drie dagen (`art7_670_en_629_duur`).
+2. *Zes weken na de AOW-leeftijd.* Wie al eerder ziek was, krijgt vanaf die leeftijd nog zes weken, maar niet meer dan twee jaren in totaal. De dag waarop hij de leeftijd bereikt, telt mee. Wordt hij daarna door een andere oorzaak ziek, dan gelden de gewone zes weken, met samentelling van wat kort ervoor lag; zo is ook art. 7:629 lid 2 gelezen, dat dezelfde zin heeft (`art7_670_en_629_aow`). Andere lezing: ook de weken van voor die dag tellen voor de zes mee, zodat de werkgever meestal meteen kan opzeggen.
 3. *Het totale tijdvak van twee jaren.* De verlenging van lid 11 werkt daarin niet door: zij geldt voor "de termijn van twee jaren, bedoeld in lid 1, onderdeel a". Andere lezing: wel.
 4. *Dezelfde oorzaak.* De zin die begint met "tenzij" hoort bij ziekte rond het verlof, zoals art. 23 lid 3 WIA het uitschrijft. Bij een onderbreking van minder dan vier weken doet de oorzaak er niet toe. Andere lezing: ook dan telt een andere oorzaak niet mee.
-5. *Dagen die niet meetellen.* Ongeschiktheid door zwangerschap vóór het verlof en ongeschiktheid tijdens het verlof tellen niet mee en vormen ook geen schakel tussen twee ziekteperioden. Ongeschiktheid door de zwangerschap of de bevalling na het verlof telt wel mee. Bij welke zwangerschap de klachten horen, is een feit dat de invoer noemt (`zwangerschapVoorVerlof` of `zwangerschapNaVerlof`); de regel leidt het niet af uit de data.
+5. *Dagen die niet meetellen.* Ongeschiktheid door zwangerschap vóór het verlof en ongeschiktheid tijdens het verlof tellen niet mee en vormen ook geen schakel tussen twee ziekteperioden. Ongeschiktheid door de zwangerschap of de bevalling na het verlof telt wel mee. Bij welke zwangerschap de klachten horen, is een feit dat de invoer noemt (`zwangerschapVoorVerlof` of `zwangerschapNaVerlof`); de regel leidt het niet af uit de data. Klachten van twee verschillende bevallingen hebben niet dezelfde oorzaak.
 6. *Nadat het verzoek is ontvangen (onder b).* Vanaf de dag na de ontvangst. Het gaat om de ononderbroken ongeschiktheid van nu: het samentellen is alleen voor "de termijn, bedoeld in onderdeel a". Andere lezing: wie binnen vier weken opnieuw ziek wordt, was al ziek.
-7. *Verlenging (lid 11).* De onderdelen a, b en c tellen bij elkaar op. Zolang de aanvraag nog niet is gedaan, loopt de vertraging door.
+7. *Verlenging (lid 11).* De onderdelen a, b en c tellen bij elkaar op. Zolang de aanvraag nog niet is gedaan, loopt de vertraging door. Een verlenging hoort bij één tijdvak en geldt niet voor een latere ziekte, net als bij art. 7:629 lid 11.
 8. *Zonder deugdelijke grond weigeren (7:670a lid 1).* De tekst zet alleen onderdeel a buiten toepassing, en dat is juist de uitzondering op het verbod. Bedoeld is het verbod zelf (`art7_670a_lid1_verkeerdOnderdeel`). Of de weigeraar de AOW-leeftijd heeft, volgt uit zijn ziekteverloop en de dag van opzegging, niet uit wat bij de weigering is ingevuld.
 
-**Invoer.** De dag waarop de werknemer de AOW-leeftijd bereikt. De dagen van het zwangerschaps- en bevallingsverlof: de Wet arbeid en zorg staat niet in Lean. De uiterste dag voor de WIA-aanvraag en de tijdvakken die het UWV vaststelt. Of de werkgever de loonstop op tijd meldde (art. 7:629 lid 7).
+**Invoer.** De dag waarop de werknemer de AOW-leeftijd bereikt. De dagen van het zwangerschaps- en bevallingsverlof: de Wet arbeid en zorg staat niet in Lean. De uiterste dag voor de WIA-aanvraag en de tijdvakken die het UWV vaststelt. Of de werkgever de loonstop op tijd meldde, is een feit; `Herstelweigering.naLoonstop` neemt het over van de loonstop van art. 7:629 lid 3 en 7.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -57,8 +58,8 @@ def Kraamverlof.tijdvakken (v : Kraamverlof) (op : Dag) : List (Dag × Dag) := (
 inductive Ongeschiktheidsoorzaak where
   /-- "ten gevolge van zwangerschap voorafgaand aan het zwangerschapsverlof": door een zwangerschap waarvan het verlof nog moet komen, ook als dat nog geen datum heeft. Loopt de ziekte door tot na dat verlof, dan rekent `Ziektestuk.knip` haar vanaf dan zelf bij `zwangerschapNaVerlof`. -/
   | zwangerschapVoorVerlof
-  /-- Door een zwangerschap die al met verlof is geëindigd: zij "haar oorzaak vindt in de bevalling of de daaraan voorafgaande zwangerschap". -/
-  | zwangerschapNaVerlof
+  /-- Door een zwangerschap die al met verlof is geëindigd: zij "haar oorzaak vindt in de bevalling of de daaraan voorafgaande zwangerschap". `verlofVan`: de eerste dag van dat verlof (`Kraamverlof.van`), zodat blijkt om welke bevalling het gaat. -/
+  | zwangerschapNaVerlof (verlofVan : Dag)
   /-- Iets anders. Hetzelfde nummer: zij kan redelijkerwijs geacht worden voort te vloeien uit dezelfde oorzaak. -/
   | ander (nummer : Nat)
   deriving DecidableEq, Repr
@@ -72,33 +73,11 @@ structure Ongeschiktheidsperiode where
   oorzaak : Ongeschiktheidsoorzaak := .ander 0
   deriving DecidableEq, Repr
 
-/-- Waarmee de termijn van twee jaren wordt verlengd (art. 7:670 lid 11). Aantallen in dagen. -/
+/-- Art. 7:670 lid 11 onder a: "de duur van de vertraging" in dagen, zoals het er op dag `op` voor staat: voor `Ziekteverlenging.lateAanvraag`. `uiterlijk`: tot en met welke dag de aanvraag volgens art. 64 WIA kon worden gedaan; `gedaan`: wanneer zij is gedaan, `none`: nog niet. -/
 @[artikel "7:670" 11]
-structure Opzegverbodverlenging where
-  /-- a: tot en met welke dag de WIA-aanvraag volgens art. 64 WIA kon worden gedaan; `none`: er hoefde geen aanvraag te komen. -/
-  aanvraagUiterlijk : Option Dag := none
-  /-- a: de dag waarop zij is gedaan; `none`: nog niet. -/
-  aanvraagGedaan : Option Dag := none
-  /-- b: de verlenging van de wachttijd op grond van art. 19 lid 7 WAO. -/
-  wachttijdWao : Nat := 0
-  /-- c: het tijdvak van art. 24 lid 1 WIA, op gezamenlijk verzoek. -/
-  gezamenlijkWia : Nat := 0
-  /-- c: het tijdvak van art. 25 lid 9 WIA, omdat de werkgever tekortschoot. -/
-  tekortkomingWia : Nat := 0
-  /-- c: het tijdvak van art. 71a lid 9 WAO, omdat de werkgever tekortschoot. -/
-  tekortkomingWao : Nat := 0
-  deriving DecidableEq, Repr
+def vertragingWiaAanvraag (uiterlijk : Dag) (gedaan : Option Dag) (op : Dag) : Nat := gedaan.getD op - uiterlijk
 
-vereist WetWerkEnInkomenNaarArbeidsvermogen art "64" lid 3 voor Opzegverbodverlenging omdat "art. 7:670 lid 11 onder a: wanneer de aanvraag uiterlijk moet worden gedaan"
-vereist WetWerkEnInkomenNaarArbeidsvermogen art "24" lid 1 voor Opzegverbodverlenging omdat "art. 7:670 lid 11 onder c: het verlengde tijdvak op gezamenlijk verzoek"
-vereist WetWerkEnInkomenNaarArbeidsvermogen art "25" lid 9 voor Opzegverbodverlenging omdat "art. 7:670 lid 11 onder c: het verlengde tijdvak als de werkgever tekortschoot"
-vereist WetOpDeArbeidsongeschiktheidsverzekering art "19" lid 7 voor Opzegverbodverlenging omdat "art. 7:670 lid 11 onder b: de verlengde wachttijd"
-vereist WetOpDeArbeidsongeschiktheidsverzekering art "71a" lid 9 voor Opzegverbodverlenging omdat "art. 7:670 lid 11 onder c: het tijdvak als de werkgever tekortschoot"
-
-/-- Art. 7:670 lid 11: met hoeveel dagen de twee jaren zijn verlengd, zoals het er op dag `op` voor staat. -/
-@[artikel "7:670" 11]
-def Opzegverbodverlenging.dagen (v : Opzegverbodverlenging) (op : Dag) : Nat :=
-  (v.aanvraagUiterlijk.elim 0 fun u => v.aanvraagGedaan.getD op - u) + v.wachttijdWao + v.gezamenlijkWia + v.tekortkomingWia + v.tekortkomingWao
+vereist WetWerkEnInkomenNaarArbeidsvermogen art "64" lid 3 voor vertragingWiaAanvraag omdat "art. 7:670 lid 11 onder a: wanneer de aanvraag uiterlijk moet worden gedaan"
 
 /-- Het ziekteverloop van een werknemer. De perioden staan op volgorde en overlappen niet. -/
 @[artikel "7:670" 1, artikel "7:670" 11]
@@ -107,9 +86,14 @@ structure Ziekteverloop where
   verloven : List Kraamverlof := []
   /-- De dag waarop hij de AOW-leeftijd bereikt of bereikte; `none`: voorlopig niet. -/
   aow : Option Dag := none
-  verlenging : Opzegverbodverlenging := {}
+  /-- Lid 11: de verlengingen, elk voor een tijdvak; het type is dat van art. 7:629 lid 11, dat dezelfde verlengingen noemt. -/
+  verlengingen : List Ziekteverlenging := []
   deriving DecidableEq, Repr
 
+vereist WetWerkEnInkomenNaarArbeidsvermogen art "24" lid 1 voor Ziekteverloop omdat "art. 7:670 lid 11 onder c: het verlengde tijdvak op gezamenlijk verzoek"
+vereist WetWerkEnInkomenNaarArbeidsvermogen art "25" lid 9 voor Ziekteverloop omdat "art. 7:670 lid 11 onder c: het verlengde tijdvak als de werkgever tekortschoot"
+vereist WetOpDeArbeidsongeschiktheidsverzekering art "19" lid 7 voor Ziekteverloop omdat "art. 7:670 lid 11 onder b: de verlengde wachttijd"
+vereist WetOpDeArbeidsongeschiktheidsverzekering art "71a" lid 9 voor Ziekteverloop omdat "art. 7:670 lid 11 onder c: het tijdvak als de werkgever tekortschoot"
 vereist AlgemeneOuderdomswet art "7a" lid 1 voor Ziekteverloop omdat "art. 7:670 lid 1 onder a: de pensioengerechtigde leeftijd"
 
 /-! ## Perioden samentellen (art. 7:670 lid 1, derde en vierde zin) -/
@@ -124,7 +108,7 @@ structure Ziektestuk where
   telt : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 7:670 lid 1, derde zin: knip een stuk langs de tijdvakken van verlof. Wat tijdens verlof valt, telt niet; ongeschiktheid door zwangerschap die na het verlof doorloopt, heet vanaf dan `zwangerschapNaVerlof`. -/
+/-- Art. 7:670 lid 1, derde zin: knip een stuk langs de tijdvakken van verlof. Wat tijdens verlof valt, telt niet; ongeschiktheid door zwangerschap die na het verlof doorloopt, heet vanaf dan `zwangerschapNaVerlof`, met de eerste dag van dat verlof. -/
 @[artikel "7:670" 1]
 def Ziektestuk.knip : List (Dag × Dag) → Ziektestuk → List Ziektestuk
   | [], s => [s]
@@ -133,7 +117,7 @@ def Ziektestuk.knip : List (Dag × Dag) → Ziektestuk → List Ziektestuk
       (if s.van < a then Ziektestuk.knip rest { s with tot := a - 1 } else []) ++
       { s with van := max a s.van, tot := min b s.tot, telt := false } ::
       (if b < s.tot then
-        Ziektestuk.knip rest { s with van := b + 1, telt := true, oorzaak := if s.oorzaak == .zwangerschapVoorVerlof then .zwangerschapNaVerlof else s.oorzaak } else [])
+        Ziektestuk.knip rest { s with van := b + 1, telt := true, oorzaak := if s.oorzaak == .zwangerschapVoorVerlof then .zwangerschapNaVerlof a else s.oorzaak } else [])
 
 /-- De ziekte tot en met dag `op`, in stukken. -/
 @[artikel "7:670" 1]
@@ -173,6 +157,15 @@ def tweeJarenInDagen (van : Dag) : Nat := termijnEinde (van - 1) 2 + 1 - van
 @[artikel "7:670" 1]
 def zesWekenInDagen : Nat := 42
 
+/-- Hoeveel dagen ongeschiktheid op dag `op` voorbij zijn. -/
+@[artikel "7:670" 1]
+def Ziekteverloop.ziektedagen (z : Ziekteverloop) (op : Dag) : Nat := geteldeZiektedagen (z.reeks op) 0 op
+
+/-- Art. 7:670 lid 11: met hoeveel dagen de twee jaren zijn verlengd waarin dag `op` valt. Een verlenging hoort bij het tijdvak met de eerste ziektedag op of na `eersteDag`. -/
+@[artikel "7:670" 11]
+def Ziekteverloop.verlengd (z : Ziekteverloop) (op : Dag) : Nat :=
+  ((z.verlengingen.filter fun v => ((z.stukken op).find? fun s => s.telt && decide (v.eersteDag ≤ s.tot)).any (z.reeks op).contains).map (·.dagen)).sum
+
 /-- Art. 7:670 lid 1 onder a, tweede zin, en lid 11: heeft de ongeschiktheid van dag `op` lang genoeg geduurd? Ook "de periode, bedoeld in artikel 670, leden 1 en 11", van art. 7:669 lid 3 onder b. -/
 @[artikel "7:670" 1, artikel "7:670" 11, artikel "7:669" 3]
 def Ziekteverloop.termijnVerstreken (z : Ziekteverloop) (op : Dag) : Bool :=
@@ -180,11 +173,13 @@ def Ziekteverloop.termijnVerstreken (z : Ziekteverloop) (op : Dag) : Bool :=
   match reeks.head? with
   | none => false
   | some eerste =>
-    let totaal := geteldeZiektedagen reeks 0 op
+    let totaal := z.ziektedagen op
     let tweeJaar := tweeJarenInDagen eerste.van
     match z.aow.filter (· ≤ op) with
-    | none => decide (tweeJaar + z.verlenging.dagen op ≤ totaal)
-    | some aow => decide (zesWekenInDagen ≤ geteldeZiektedagen reeks aow op) || (decide (eerste.van < aow) && decide (tweeJaar ≤ totaal))
+    | none => decide (tweeJaar + z.verlengd op ≤ totaal)
+    | some aow =>
+      if reeks.any fun s => decide (s.van < aow) && reeks.getLast?.any (·.oorzaak == s.oorzaak) then decide (zesWekenInDagen ≤ geteldeZiektedagen reeks aow op) || decide (tweeJaar ≤ totaal)
+      else decide (zesWekenInDagen ≤ totaal)
 
 /-! ## Het verbod (art. 7:670 lid 1) -/
 
@@ -254,7 +249,7 @@ theorem art7_670_lid1_zwangerschap : let v (z : Ziekteverloop) (op : Datum) := a
 /-- **Klachten van een zwangerschap die al met verlof is geëindigd, geven twee jaren bescherming en niet meer, ook als er later weer een verlof komt.** Horen de klachten bij het komende verlof, dan tellen zij niet mee, ook als de datum van dat verlof nog niet bekend is. -/
 theorem art7_670_lid1_zwangerNaVerlof : let verlof : Kraamverlof := { van := Datum.nr ⟨2024, 4, 1⟩, bevallen := some (Datum.nr ⟨2024, 5, 12⟩), totEnMet := some (Datum.nr ⟨2024, 7, 21⟩) }
     let v (o : Ongeschiktheidsoorzaak) (l : List Kraamverlof) (op : Datum) := art7_670_lid1_verbod { perioden := [{ van := Datum.nr ⟨2024, 7, 22⟩, oorzaak := o }], verloven := verlof :: l } op.nr none
-    v .zwangerschapNaVerlof [] ⟨2026, 7, 21⟩ = true ∧ v .zwangerschapNaVerlof [] ⟨2026, 7, 22⟩ = false ∧ v .zwangerschapNaVerlof [{ van := Datum.nr ⟨2026, 9, 1⟩ }] ⟨2026, 7, 21⟩ = true ∧ v .zwangerschapNaVerlof [{ van := Datum.nr ⟨2026, 9, 1⟩ }] ⟨2026, 7, 22⟩ = false ∧
+    v (.zwangerschapNaVerlof (Datum.nr ⟨2024, 4, 1⟩)) [] ⟨2026, 7, 21⟩ = true ∧ v (.zwangerschapNaVerlof (Datum.nr ⟨2024, 4, 1⟩)) [] ⟨2026, 7, 22⟩ = false ∧ v (.zwangerschapNaVerlof (Datum.nr ⟨2024, 4, 1⟩)) [{ van := Datum.nr ⟨2026, 9, 1⟩ }] ⟨2026, 7, 21⟩ = true ∧ v (.zwangerschapNaVerlof (Datum.nr ⟨2024, 4, 1⟩)) [{ van := Datum.nr ⟨2026, 9, 1⟩ }] ⟨2026, 7, 22⟩ = false ∧
     v .zwangerschapVoorVerlof [] ⟨2026, 7, 22⟩ = true ∧ v .zwangerschapVoorVerlof [{ van := Datum.nr ⟨2026, 9, 1⟩ }] ⟨2026, 7, 22⟩ = true := by decide +kernel
 
 /-- **Zwangerschapsklachten van vier weken breken een oudere ziekte af, want zij tellen zelf niet mee.** Duren zij 27 dagen, dan loopt de oude telling door. -/
@@ -277,19 +272,110 @@ theorem Kraamverlof.dagen : let v : Kraamverlof := { van := 10, bevallen := some
     [10, 20, 21, 30, 31, 40, 45, 46].map v.genietBevallingsverlof = [false, false, true, true, false, true, true, false] ∧
     ({ van := 10 } : Kraamverlof).genietBevallingsverlof 99 = false ∧ ({ van := 10 } : Kraamverlof).geniet 99 = true ∧ { v with later := [] }.geniet 31 = false := by decide
 
+/-- **Ziek van de tweede bevalling is iets anders dan ziek van de eerste.** Zij was na haar eerste verlof ziek tot aan het tweede, en is dat erna weer. Komt dat door de tweede bevalling, dan begint de termijn na het tweede verlof opnieuw: twee jaren, tot en met 20 september 2027. Is het nog steeds de eerste, dan tellen
+de 314 dagen van ervoor mee. Werd zij voor het tweede verlof ziek door die zwangerschap en loopt dat erna door, dan is het ook de tweede. -/
+theorem art7_670_lid1_tweeBevallingen : let een := Datum.nr ⟨2024, 4, 1⟩; let twee := Datum.nr ⟨2025, 6, 1⟩
+    let verloven : List Kraamverlof := [{ van := een, bevallen := some (Datum.nr ⟨2024, 5, 12⟩), totEnMet := some (Datum.nr ⟨2024, 7, 21⟩) }, { van := twee, bevallen := some (Datum.nr ⟨2025, 7, 12⟩), totEnMet := some (Datum.nr ⟨2025, 9, 20⟩) }]
+    let eerst : Ongeschiktheidsperiode := { van := Datum.nr ⟨2024, 7, 22⟩, totEnMet := some (Datum.nr ⟨2025, 5, 31⟩), oorzaak := .zwangerschapNaVerlof een }
+    let v (o : Ongeschiktheidsoorzaak) (op : Datum) := art7_670_lid1_verbod { perioden := [eerst, { van := Datum.nr ⟨2025, 9, 21⟩, oorzaak := o }], verloven := verloven } op.nr none
+    v (.zwangerschapNaVerlof twee) ⟨2027, 9, 20⟩ = true ∧ v (.zwangerschapNaVerlof twee) ⟨2027, 9, 21⟩ = false ∧ v (.zwangerschapNaVerlof een) ⟨2026, 11, 10⟩ = true ∧ v (.zwangerschapNaVerlof een) ⟨2026, 11, 11⟩ = false ∧
+    (({ perioden := [{ van := Datum.nr ⟨2025, 5, 1⟩, oorzaak := .zwangerschapVoorVerlof }], verloven := verloven } : Ziekteverloop).reeks (Datum.nr ⟨2025, 10, 1⟩)).map (·.oorzaak) = [.zwangerschapNaVerlof twee] := by decide +kernel
+
+/-! ## Naast het loon bij ziekte (art. 7:629 lid 2 en 10) -/
+
+/-- De oorzaak als nummer, zoals art. 7:629 die in Lean heeft. -/
+@[artikel "7:670" 1, artikel "7:629" 10]
+def Ongeschiktheidsoorzaak.nummer : Ongeschiktheidsoorzaak → Nat
+  | .zwangerschapVoorVerlof => 0
+  | .zwangerschapNaVerlof verlofVan => 2 * verlofVan + 1
+  | .ander n => 2 * n + 2
+
+/-- **Twee oorzaken krijgen alleen hetzelfde nummer als zij dezelfde zijn.** Zo kan de vertaling naar art. 7:629 geen ziekten samenvoegen. -/
+theorem Ongeschiktheidsoorzaak.nummer_uniek (a b : Ongeschiktheidsoorzaak) : a.nummer = b.nummer ↔ a = b := by
+  have nul (d : Nat) : ¬ 0 = 2 * d + 1 := by omega
+  have nul' (n : Nat) : ¬ 0 = 2 * n + 2 := by omega
+  have oneven (d n : Nat) : ¬ 2 * d + 1 = 2 * n + 2 := by omega
+  have gelijk (d e : Nat) : 2 * d + 1 = 2 * e + 1 ↔ d = e := by omega
+  have gelijk' (d e : Nat) : 2 * d + 2 = 2 * e + 2 ↔ d = e := by omega
+  cases a <;> cases b <;> simp only [Ongeschiktheidsoorzaak.nummer, reduceCtorEq, iff_false, Ongeschiktheidsoorzaak.zwangerschapNaVerlof.injEq, Ongeschiktheidsoorzaak.ander.injEq] <;>
+    first | exact nul _ | exact nul' _ | exact gelijk _ _ | exact gelijk' _ _ | exact oneven _ _ | exact fun h => nul _ h.symm | exact fun h => nul' _ h.symm | exact fun h => oneven _ _ h.symm
+
+/-- De ziekteperioden van dit verloop zoals art. 7:629 ze ziet, tot en met dag `op`. -/
+@[artikel "7:670" 1, artikel "7:629" 10]
+def Ziekteverloop.voorLoon (z : Ziekteverloop) (op : Dag) : List Ziekteperiode := z.perioden.map fun p => { van := p.van, totEnMet := p.totEnMet.getD (max p.van op), oorzaak := p.oorzaak.nummer }
+
+/-- Het verlof van dit verloop zoals art. 7:629 het ziet. -/
+@[artikel "7:670" 1, artikel "7:629" 10]
+def Ziekteverloop.verlofVoorLoon (z : Ziekteverloop) (op : Dag) : List Geboorteverlof := (z.verloven.flatMap (·.tijdvakken op)).map fun (a, b) => ⟨a, b⟩
+
+/-- Hoeveel dagen op dag `op` voorbij zijn volgens de telling van art. 7:629 lid 10. -/
+@[artikel "7:670" 1, artikel "7:629" 10]
+def Ziekteverloop.dagenVoorLoon (z : Ziekteverloop) (op : Dag) : Nat := ziektedagenVoor (samengeteldePerioden (z.verlofVoorLoon op) (z.voorLoon op) op) op
+
+/-- **Zonder verlof tellen het loon bij ziekte en het opzegverbod twee ziekteperioden gelijk**, hoe lang de onderbreking ook is en wat de oorzaken ook zijn. Is hij op of voor de 28e dag na zijn eerste ziekte weer ziek, dan tellen de dagen van ervoor mee. -/
+theorem art7_670_en_629_onderbreking (a b c op m n : Nat) (h1 : a ≤ b) (h2 : b < c) (h3 : c ≤ op) : let z : Ziekteverloop := { perioden := [{ van := a, totEnMet := some b, oorzaak := .ander m }, { van := c, oorzaak := .ander n }] }
+    z.ziektedagen op = z.dagenVoorLoon op ∧ z.ziektedagen op = if c ≤ b + 28 then b + 1 - a + (op - c) else op - c := by
+  have e1 : a ≤ op := by omega
+  have e2 : ¬ b = op := by omega
+  have e3 : min op b = b := by omega
+  have e4 : ¬ op < c := by omega
+  have e5 : min (b + 1) op = b + 1 := by omega
+  have e6 : min (op + 1) op = op := by omega
+  have e7 : a ≤ c := by omega
+  have e8 : max c op = op := by omega
+  have e9 : min op (b + 1) = b + 1 := by omega
+  have e10 : min op (op + 1) = op := by omega
+  have e11 : max c (b + 1) = c := by omega
+  have hz (k : Nat) : (Ongeschiktheidsoorzaak.ander k != .zwangerschapVoorVerlof) = true := rfl
+  have verbod : Ziekteverloop.ziektedagen { perioden := [{ van := a, totEnMet := some b, oorzaak := .ander m }, { van := c, oorzaak := .ander n }] } op = if c ≤ b + 28 then b + 1 - a + (op - c) else op - c := by
+    by_cases k : c ≤ b + 1 + 27 <;>
+      simp [Ziekteverloop.ziektedagen, Ziekteverloop.reeks, Ziekteverloop.stukken, Ziektestuk.knip, Ziektestuk.sluitAan, geteldeZiektedagen, langsteZiekteonderbreking, hz, e1, e2, e3, e4, e5, e6, h2, h3, k, List.filter]
+  have loon : Ziekteverloop.dagenVoorLoon { perioden := [{ van := a, totEnMet := some b, oorzaak := .ander m }, { van := c, oorzaak := .ander n }] } op = if c ≤ b + 28 then b + 1 - a + (op - c) else op - c := by
+    by_cases k : c ≤ b + 28
+    · have k' : c < b + 1 + 28 := by omega
+      simp [Ziekteverloop.dagenVoorLoon, Ziekteverloop.voorLoon, Ziekteverloop.verlofVoorLoon, samengeteldePerioden, ziekteOpVolgorde, ziekteBuitenVerlof, aaneengeslotenVerlof, Ziekteperiode.invoegen, art7_629_lid10_samen, ziektedagenVoor,
+        e1, e7, e8, e9, e10, e11, h3, k, k', List.filter]
+    · have k' : ¬ c < b + 1 + 28 := by omega
+      simp [Ziekteverloop.dagenVoorLoon, Ziekteverloop.voorLoon, Ziekteverloop.verlofVoorLoon, samengeteldePerioden, ziekteOpVolgorde, ziekteBuitenVerlof, aaneengeslotenVerlof, Ziekteperiode.invoegen, art7_629_lid10_samen, ziektedagenVoor,
+        e1, e7, e8, e10, h3, k, k', List.filter]
+  exact ⟨verbod.trans loon.symm, verbod⟩
+
+/-- **Ook rond het verlof tellen zij gelijk.** Zij was ziek van dag 1 tot en met `tot`, had verlof van dag 51 tot en met `eindeVerlof` en was weer ziek vanaf dag `weer`. Elk van deze gevallen geeft op dag 400 hetzelfde aantal dagen, met dezelfde of een andere oorzaak. -/
+theorem art7_670_en_629_rondVerlof : ∀ tot ∈ [49, 50, 60], ∀ eindeVerlof ∈ [77, 78, 162], ∀ weer ∈ [150, 162, 163, 164], ∀ n ∈ [0, 1], let z : Ziekteverloop := { perioden := [{ van := 1, totEnMet := some tot }, { van := weer, oorzaak := .ander n }], verloven := [{ van := 51, bevallen := some 70, totEnMet := some eindeVerlof }] }
+    z.ziektedagen 400 = z.dagenVoorLoon 400 := by decide +kernel
+
+/-- **Ziek door de zwangerschap voor het verlof telt voor het loon wel mee, voor het opzegverbod niet.** Art. 7:629 lid 10 noemt "ziekte, zwangerschap of bevalling"; art. 7:670 lid 1 laat juist die dagen "niet in aanmerking". Wie dag 1 tot en met 50 zo ziek was, heeft na dertig dagen ziekte na het verlof voor het loon tachtig dagen gebruikt en voor het opzegverbod dertig. -/
+theorem art7_670_en_629_zwangerschap : let z : Ziekteverloop := { perioden := [{ van := 1, oorzaak := .zwangerschapVoorVerlof }], verloven := [{ van := 51, bevallen := some 92, totEnMet := some 162 }] }
+    z.ziektedagen 193 = 30 ∧ z.dagenVoorLoon 193 = 80 := by decide +kernel
+
+/-- **Het loon stopt na 104 weken, het opzegverbod pas na twee jaren.** Wie op 1 januari 2024 ziek werd, heeft tot en met 28 december 2025 recht op loon en is tot en met 31 december beschermd tegen opzegging. -/
+theorem art7_670_en_629_duur : let z := voorbeeldZiek ⟨2024, 1, 1⟩; let loon (op : Datum) := ({ voorbeeldverzuim with perioden := z.voorLoon op.nr } : Ziekteverzuim).binnenTijdvak op.nr; let verbod (op : Datum) := art7_670_lid1_verbod z op.nr none
+    loon ⟨2025, 12, 28⟩ = true ∧ loon ⟨2025, 12, 29⟩ = false ∧ verbod ⟨2025, 12, 29⟩ = true ∧ verbod ⟨2025, 12, 31⟩ = true ∧ verbod ⟨2026, 1, 1⟩ = false := by decide +kernel
+
+/-- **Na de AOW-leeftijd eindigen loon en opzegverbod op dezelfde dag.** Hij was dertig dagen ziek, werd op dag 40 AOW'er en is vanaf dag 45 weer ziek. Komt dezelfde kwaal terug, dan heeft hij tot en met dag 86; is het iets nieuws, dan tot en met dag 56, want de dertig dagen van ervoor tellen mee. Dat is ook zo als de nieuwe ziekte begint op de dag zelf waarop hij AOW'er wordt. -/
+theorem art7_670_en_629_aow : let z (n : Nat) : Ziekteverloop := { perioden := [{ van := 1, totEnMet := some 30 }, { van := 45, oorzaak := .ander n }], aow := some 40 }
+    let beide (n : Nat) (op : Dag) := (({ voorbeeldverzuim with perioden := (z n).voorLoon op, aowOp := some 40 } : Ziekteverzuim).binnenTijdvak op, art7_670_lid1_verbod (z n) op none)
+    beide 0 86 = (true, true) ∧ beide 0 87 = (false, false) ∧ beide 1 56 = (true, true) ∧ beide 1 57 = (false, false) ∧ art7_670_lid1_verbod { z 1 with aow := some 45 } 56 none = true ∧ art7_670_lid1_verbod { z 1 with aow := some 45 } 57 none = false := by decide +kernel
+
 /-! ## Langer dan twee jaren (art. 7:670 lid 11) -/
 
 /-- **Tien dagen te laat met de WIA-aanvraag is tien dagen langer bescherming**, en een straf van het UWV van een jaar komt daar nog bij. Is de aanvraag nog niet gedaan, dan loopt de vertraging op. Een vroege aanvraag verkort niets. -/
-theorem art7_670_lid11_verlenging (g w a b : Nat) : let z : Opzegverbodverlenging := { aanvraagUiterlijk := some 100 }
-    { z with aanvraagGedaan := some 110 }.dagen 500 = 10 ∧ { z with aanvraagGedaan := some 110, tekortkomingWia := 364 }.dagen 500 = 374 ∧ z.dagen 150 = 50 ∧ { z with aanvraagGedaan := some 90 }.dagen 500 = 0 ∧
-    ({ wachttijdWao := w, gezamenlijkWia := g, tekortkomingWia := a, tekortkomingWao := b } : Opzegverbodverlenging).dagen 7 = w + g + a + b := by
-  simp [Opzegverbodverlenging.dagen]
+theorem art7_670_lid11_verlenging : let ziek := voorbeeldZiek ⟨2024, 1, 1⟩; let begin_ := Datum.nr ⟨2024, 1, 1⟩; let uiterlijk := Datum.nr ⟨2025, 10, 12⟩
+    let v (gedaan : Option Dag) (straf : Nat) (op : Datum) := art7_670_lid1_verbod { ziek with verlengingen := [{ eersteDag := begin_, lateAanvraag := vertragingWiaAanvraag uiterlijk gedaan op.nr, wiaTekortWerkgever := straf }] } op.nr none
+    v (some (uiterlijk + 10)) 0 ⟨2026, 1, 10⟩ = true ∧ v (some (uiterlijk + 10)) 0 ⟨2026, 1, 11⟩ = false ∧ v (some (uiterlijk + 10)) 364 ⟨2027, 1, 9⟩ = true ∧ v (some (uiterlijk + 10)) 364 ⟨2027, 1, 10⟩ = false ∧
+    v none 0 ⟨2026, 6, 1⟩ = true ∧ v (some (uiterlijk - 30)) 0 ⟨2025, 12, 31⟩ = true ∧ v (some (uiterlijk - 30)) 0 ⟨2026, 1, 1⟩ = false := by decide +kernel
 
 /-- **De verlenging schuift de twee jaren op, maar niet de zes weken na de AOW-leeftijd.** Wie in het verlengde deel die leeftijd bereikt, is al langer dan twee jaren beschermd geweest en verliest de bescherming meteen. -/
-theorem art7_670_lid11_opzeggen : let z (aow : Option Dag) : Ziekteverloop := { voorbeeldZiek ⟨2024, 1, 1⟩ with verlenging := { tekortkomingWia := 364 }, aow := aow }
+theorem art7_670_lid11_opzeggen : let z (aow : Option Dag) : Ziekteverloop := { voorbeeldZiek ⟨2024, 1, 1⟩ with verlengingen := [{ eersteDag := Datum.nr ⟨2024, 1, 1⟩, wiaTekortWerkgever := 364 }], aow := aow }
     let v (z : Ziekteverloop) (op : Datum) := art7_670_lid1_verbod z op.nr none
     v (z none) ⟨2026, 12, 30⟩ = true ∧ v (z none) ⟨2026, 12, 31⟩ = false ∧ v (z (some (Datum.nr ⟨2026, 3, 1⟩))) ⟨2026, 2, 28⟩ = true ∧ v (z (some (Datum.nr ⟨2026, 3, 1⟩))) ⟨2026, 3, 1⟩ = false ∧
     v (z (some (Datum.nr ⟨2023, 3, 1⟩))) ⟨2024, 2, 11⟩ = true ∧ v (z (some (Datum.nr ⟨2023, 3, 1⟩))) ⟨2024, 2, 12⟩ = false := by decide +kernel
+
+/-- **Een verlenging geldt alleen voor de ziekte waarbij zij is vastgesteld.** Was hij daarna een half jaar beter en wordt hij dan weer ziek, dan heeft hij gewoon twee jaren. Valt de opgegeven eerste dag net voor de ziekte, dan telt de eerste ziektedag erna. -/
+theorem art7_670_lid11_eenTijdvak : let z (eerste : Datum) : Ziekteverloop := { perioden := [{ van := Datum.nr ⟨2022, 1, 1⟩, totEnMet := some (Datum.nr ⟨2023, 6, 30⟩) }, { van := Datum.nr ⟨2024, 1, 1⟩ }], verlengingen := [{ eersteDag := eerste.nr, wiaTekortWerkgever := 364 }] }
+    let v (eerste op : Datum) := art7_670_lid1_verbod (z eerste) op.nr none
+    v ⟨2022, 1, 1⟩ ⟨2025, 12, 31⟩ = true ∧ v ⟨2022, 1, 1⟩ ⟨2026, 1, 1⟩ = false ∧ v ⟨2024, 1, 1⟩ ⟨2026, 1, 1⟩ = true ∧ v ⟨2023, 12, 20⟩ ⟨2026, 12, 30⟩ = true ∧ v ⟨2023, 12, 20⟩ ⟨2026, 12, 31⟩ = false ∧
+    (z ⟨2023, 6, 30⟩).verlengd (Datum.nr ⟨2024, 6, 1⟩) = 0 ∧ (z ⟨2023, 6, 30⟩).verlengd (Datum.nr ⟨2023, 6, 30⟩) = 364 ∧ (z ⟨2024, 1, 1⟩).verlengd (Datum.nr ⟨2023, 6, 1⟩) = 0 := by decide +kernel
 
 /-! ## Niet meewerken aan herstel (art. 7:670a lid 1) -/
 
@@ -317,6 +403,10 @@ def art7_670a_lid1_vervalt (w : Herstelweigering) : Bool :=
 @[artikel "7:670a" 1]
 def Herstelweigering.opDag (w : Herstelweigering) (z : Ziekteverloop) (op : Dag) : Herstelweigering := { w with geval := { w.geval with aowLeeftijd := z.aow.any (· ≤ op) } }
 
+/-- De weigering nadat de werkgever het loon stopte op grond `l` van art. 7:629 lid 3. Of hij dat op tijd meldde, staat bij die loonstop (lid 7). -/
+@[artikel "7:670a" 1, artikel "7:629" 7]
+def Herstelweigering.naLoonstop (w : Herstelweigering) (l : Loonverlies) : Herstelweigering := { w with loonGestaakt := true, loonstopGemeld := l.onverwijldGemeld }
+
 /-- Art. 7:670 lid 1 met 7:670a lid 1: het opzegverbod bij ziekte, als de werknemer misschien iets weigert. -/
 @[artikel "7:670" 1, artikel "7:670a" 1]
 def opzegverbodBijZiekte (z : Ziekteverloop) (op : Dag) (verzoekOntvangen : Option Dag) (weigering : Option Herstelweigering) : Bool :=
@@ -328,6 +418,13 @@ theorem art7_670a_lid1_gevallen : let w : Herstelweigering := { geval := { ziekV
     opzegverbodBijZiekte (voorbeeldZiek ⟨2026, 1, 1⟩) (Datum.nr ⟨2026, 6, 1⟩) none none = true ∧ v w = true ∧ v { w with schriftelijkGemaand := true } = false ∧ v { w with loonGestaakt := true } = false ∧ v { w with loonGestaakt := true, loonstopGemeld := false } = true ∧
     v { w with schriftelijkGemaand := true, deugdelijkeGrond := true } = true ∧ v { w with schriftelijkGemaand := true, vraag := .arbeid false false true } = true ∧
     v { w with schriftelijkGemaand := true, vraag := .planVanAanpak .evalueren } = false := by decide +kernel
+
+/-- **Een loonstop wegens geweigerd passend werk kost de ontslagbescherming precies als hij ook het loon kost.** Meldde de werkgever hem te laat, dan moet hij het loon doorbetalen (art. 7:629 lid 7) en blijft ook het opzegverbod. Was het werk niet passend of had de werknemer een goede reden, dan gebeurt geen van beide. -/
+theorem art7_670a_lid1_en_629_lid7 (d : Dag) (berekend nietTeVergen gelegenheid reden gemeld geenPlan : Bool) : let l : Loonverlies := { grond := .passendeArbeid true berekend nietTeVergen gelegenheid reden, van := d, onverwijldGemeld := gemeld }
+    let w : Herstelweigering := { geval := { ziekVoorEigenWerk := true }, vraag := .arbeid berekend nietTeVergen gelegenheid, deugdelijkeGrond := reden }
+    art7_670a_lid1_vervalt (w.naLoonstop l) = l.treft geenPlan d := by
+  cases berekend <;> cases nietTeVergen <;> cases gelegenheid <;> cases reden <;> cases gemeld <;>
+    simp [Herstelweigering.naLoonstop, art7_670a_lid1_vervalt, art7_660a_verplicht, art7_658a_lid4_passend, Loonverlies.treft, Loonverliesgrond.vervuld, Loonverliesgrond.geheel]
 
 /-- **Na de AOW-leeftijd hoeft hij niet aan een plan van aanpak mee te werken, en kost weigeren hem dus geen bescherming.** Beslissend is of hij die leeftijd op de dag van opzegging heeft; wat bij de weigering is ingevuld, doet er niet toe. -/
 theorem art7_670a_lid1_aow (ingevuld : Bool) : let w : Herstelweigering := { geval := { ziekVoorEigenWerk := true, aowLeeftijd := ingevuld }, vraag := .planVanAanpak .evalueren, schriftelijkGemaand := true }; let op := Datum.nr ⟨2026, 6, 1⟩

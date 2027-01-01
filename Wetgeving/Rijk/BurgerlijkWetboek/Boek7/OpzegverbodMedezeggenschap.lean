@@ -19,6 +19,7 @@ De andere opzegverboden staan in `OpzegverbodZiekte.lean` en `Opzegverboden.lean
    de woorden "ingesteld krachtens deze wet" van art. 5, en art. 23 noemt zo'n raad uit een andere staat. Andere lezing: lid 12 en 13 breiden alleen de andere twee uit, zodat een raad naar buitenlands recht hier niet meetelt.
 5. *Nog geen lid (WOR 21).* Wie op de dag van opzegging nog moet aantreden, heeft nog geen rol als lid. Stond hij op een kandidatenlijst, dan is dat een eigen band.
 6. *De gewezen secretaris (WOR 21).* De eerste volzin van dat artikel, die ook gewezen leden beschermt, is op de secretaris "van overeenkomstige toepassing"; ook een gewezen secretaris mag dus geen nadeel hebben. Andere lezing: hij is alleen beschermd zolang hij secretaris is, want over een gewezen secretaris zwijgt de tekst. Art. 7:670 lid 10 noemt hem in elk geval niet.
+7. *Een commissie van de personeelsvertegenwoordiging.* Art. 7:670 lid 4 en 10 noemen alleen commissies "van die raden", dus wie alleen in zo'n commissie zit, heeft geen opzegverbod. Art. 21 Wet op de ondernemingsraden is via art. 35c lid 3 van overeenkomstige toepassing en beschermt ook commissieleden. Andere lezing: "vaste commissie … van een personeelsvertegenwoordiging" in lid 4 onder 1° omvat hen wel.
 
 **Invoer.** Of iemand lid, kandidaat of secretaris is. De Wet rol werknemers bij Europese rechtspersonen staat niet in Lean, en van de Wet op de Europese ondernemingsraden nog geen regels.
 -/
@@ -96,6 +97,8 @@ inductive Medezeggenschapsplaats where
   /-- Een commissie van een raad; de soorten zijn die van art. 15 Wet op de ondernemingsraden. -/
   | commissie (van : Medezeggenschapsraad) (soort : Commissiesoort)
   | personeelsvertegenwoordiging
+  /-- Een commissie die de personeelsvertegenwoordiging "met toestemming van de ondernemer" instelde (art. 35c lid 5 en 35d lid 3 Wet op de ondernemingsraden). -/
+  | commissieVanPersoneelsvertegenwoordiging
   | europees (regeling : EuropeseMedezeggenschap) (rol : Europeserol)
   deriving DecidableEq, Repr
 
@@ -106,12 +109,14 @@ vereist WetOpDeEuropeseOndernemingsraden art "4" lid 1 voor Medezeggenschapsplaa
 def Medezeggenschapsplaats.onderLid4 : Medezeggenschapsplaats → Bool
   | .raad _ | .personeelsvertegenwoordiging => true
   | .commissie van soort => soort == .vast || (soort == .onderdeel && van == .ondernemingsraad)
+  | .commissieVanPersoneelsvertegenwoordiging => false
   | .europees g rol => rol.genoemd g
 
 /-- Art. 7:670 lid 10 onder a: blijft wie hier lid van was, nog twee jaar beschermd? Wie in het toezichthoudend of bestuursorgaan zat, staat er niet bij. -/
 @[artikel "7:670" 10]
 def Medezeggenschapsplaats.gewezenOnderLid10 : Medezeggenschapsplaats → Bool
   | .raad _ | .commissie .. | .personeelsvertegenwoordiging => true
+  | .commissieVanPersoneelsvertegenwoordiging => false
   | .europees g rol => rol.genoemd g && rol != .inVennootschapsorgaan
 
 /-- Art. 7:670 lid 10 onder b: is het "een voorbereidingscommissie" van een van de drie raden? -/
@@ -231,7 +236,7 @@ def Medezeggenschapsplaats.onderWor21 : Medezeggenschapsplaats → Bool
   | .raad .ondernemingsraad | .commissie .ondernemingsraad _ => true
   | .raad .centraleOndernemingsraad | .commissie .centraleOndernemingsraad _ => Orgaan.centraleRaad.geldt nr!"21"
   | .raad .groepsondernemingsraad | .commissie .groepsondernemingsraad _ => Orgaan.groepsraad.geldt nr!"21"
-  | .personeelsvertegenwoordiging => Orgaan.personeelsvertegenwoordiging.geldt nr!"21" && Orgaan.kleinePersoneelsvertegenwoordiging.geldt nr!"21"
+  | .personeelsvertegenwoordiging | .commissieVanPersoneelsvertegenwoordiging => Orgaan.personeelsvertegenwoordiging.geldt nr!"21" && Orgaan.kleinePersoneelsvertegenwoordiging.geldt nr!"21"
   | .europees .. => false
 
 /-- De rol van art. 21 Wet op de ondernemingsraden die bij deze band hoort, op dag `op`. Wie nog moet aantreden, heeft nog geen rol; een gewezen secretaris houdt haar (lezing 6). Voor Europese medezeggenschap geldt dat artikel niet. -/
@@ -239,7 +244,7 @@ def Medezeggenschapsplaats.onderWor21 : Medezeggenschapsplaats → Bool
 def Medezeggenschapsband.rolInWor (b : Medezeggenschapsband) (op : Dag) : Medezeggenschapsrol :=
   let gewezen := !b.tijd.omvat op
   if op < b.tijd.van || !b.plaats.onderWor21 then .geen else match b.als, b.plaats with
-  | .lid, .commissie .. => .commissielid gewezen
+  | .lid, .commissie .. | .lid, .commissieVanPersoneelsvertegenwoordiging => .commissielid gewezen
   | .lid, _ => .raadslid gewezen
   | .kandidaat, p => if p.metKandidatenlijst then .kandidaat gewezen else .geen
   | .secretaris true, .raad _ | .secretaris true, .personeelsvertegenwoordiging => .secretaris
@@ -255,6 +260,14 @@ theorem Medezeggenschapsband.rolInWor_organen (r : Medezeggenschapsraad) (s : Co
     b (.raad r) .lid 15 = .raadslid false ∧ b (.raad r) .lid 21 = .raadslid true ∧ b (.commissie r s) .lid 15 = .commissielid false ∧ b .personeelsvertegenwoordiging .lid 21 = .raadslid true ∧ b .personeelsvertegenwoordiging .kandidaat 15 = .kandidaat false ∧
     b (.raad .centraleOndernemingsraad) .kandidaat 15 = .geen ∧ b (.raad r) (.secretaris true) 21 = .secretaris ∧ b .personeelsvertegenwoordiging (.secretaris true) 21 = .secretaris ∧ b (.raad r) (.secretaris false) 15 = .geen ∧
     b (.commissie r s) (.secretaris true) 15 = .geen ∧ b (.europees g .onderhandelaar) .lid 15 = .geen := by cases r <;> cases s <;> cases g <;> decide +kernel
+
+/-- **Wie in een commissie van de personeelsvertegenwoordiging zit zonder zelf gekozen te zijn, kan worden opgezegd, maar niet om dat commissiewerk.** Voor een lid van een vaste commissie van de ondernemingsraad geldt ook het opzegverbod. -/
+theorem art7_670_commissieVanPvt (d : Dag) : let b (p : Medezeggenschapsplaats) : Medezeggenschapsband := { plaats := p, tijd := ⟨d, some d⟩ }; let c := b .commissieVanPersoneelsvertegenwoordiging
+    c.lid4 d = false ∧ c.lid10 d = false ∧ c.lid10 (d + 1) = false ∧ c.rolInWor d = .commissielid false ∧ c.rolInWor (d + 1) = .commissielid true ∧ (b (.commissie .ondernemingsraad .vast)).lid4 d = true := by
+  have w : Medezeggenschapsplaats.commissieVanPersoneelsvertegenwoordiging.onderWor21 = true := by decide +kernel
+  have n : ¬ d + 1 ≤ d := Nat.not_succ_le_self d
+  have m : ¬ d + 1 < d := fun h => n (Nat.le_of_lt h)
+  simp [Medezeggenschapsband.lid4, Medezeggenschapsband.lid10, Medezeggenschapsband.rolInWor, Medezeggenschapsplaats.onderLid4, Medezeggenschapsplaats.gewezenOnderLid10, Medezeggenschapsplaats.voorbereidend, Beschermingstijd.omvat, w, n, m]
 
 /-- **Wie het BW bij een ondernemingsraad, een personeelsvertegenwoordiging of een commissie tegen opzegging beschermt, beschermt de Wet op de ondernemingsraden ook tegen ander nadeel.** Andersom niet: een oud-kandidaat en wie de raad wil oprichten, mogen volgens art. 21 van die wet geen nadeel hebben, maar art. 7:670 verbiedt hun opzegging niet. `hg`: de laatste dag ligt niet voor de eerste. -/
 theorem art7_670_en_wor21 (b : Medezeggenschapsband) (op : Dag) (hp : ∀ g r, b.plaats ≠ .europees g r) (hg : b.tijd.totEnMet.all (b.tijd.van ≤ ·) = true)
@@ -282,6 +295,7 @@ theorem art7_670_en_wor21 (b : Medezeggenschapsband) (op : Dag) (hp : ∀ g r, b
     | raad r => cases r <;> decide +kernel
     | commissie r s => cases r <;> cases s <;> decide +kernel
     | personeelsvertegenwoordiging => decide +kernel
+    | commissieVanPersoneelsvertegenwoordiging => decide +kernel
     | europees g r => exact absurd hq (hp g r)
   obtain ⟨p, a, t⟩ := b
   simp only at hv hw hp

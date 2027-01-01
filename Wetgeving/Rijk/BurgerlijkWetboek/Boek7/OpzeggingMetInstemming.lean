@@ -27,7 +27,7 @@ de werkgever zich hier niet aan houdt, staat in art. 7:681 en 7:682.
 8. *Een mondelinge beëindiging (7:670b lid 1)* is nietig (art. 3:39).
 9. *Bedingen (7:670a lid 8, 7:670b lid 6 en 7:671 lid 6).* Nietig is wat het recht uitsluit of beperkt; een langere bedenktijd mag.
 
-**Invoer.** Of toestemming is verleend als bedoeld in art. 7:671a; dat artikel rekent verder met dit bestand. Of handelen onverenigbaar is met de grondslag van een school. De laatste dag van de proeftijd (art. 7:652). De Wet voortgezet onderwijs 2020 en de Wet op de expertisecentra staan niet in Lean.
+**Invoer.** Of toestemming is verleend als bedoeld in art. 7:671a; dat artikel rekent verder met dit bestand. Of handelen onverenigbaar is met de grondslag van een school. De Wet voortgezet onderwijs 2020 en de Wet op de expertisecentra staan niet in Lean.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
