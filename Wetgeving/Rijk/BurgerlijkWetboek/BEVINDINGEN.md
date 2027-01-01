@@ -427,6 +427,13 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
   als dwingend (`art7_628b_dwang_als628a`).
 - Redactie: 7:629 lid 5 "enige wettelijke voorgeschreven verzekering" (7:628 lid 2 heeft "wettelijk"); 7:629 lid 6 "het in het lid 1 bedoelde loon".
 
+### Arbeidsovereenkomst: vakantie en verlof (titel 10, afdeling 3)
+
+- **Wie tijdens zijn vakantie ziek wordt en ermee instemt dat de dagen vakantie blijven, kan ook het minimum kwijtraken; wie eerder ziek wordt niet.** 7:636 lid 1 en 7:637 lid 1 zeggen bij instemming "met dien verstande dat de werknemer ten minste recht houdt op het in artikel 634 bedoelde minimum".
+  In 7:638 lid 8, eerste zin, ontbreken die woorden (`art7_637_art7_638_ziek`).
+- **De verklaring van 7:641 lid 2 hoeft niet te zeggen welk deel van de vakantie tot het minimum hoort**, alleen "over welk tijdvak" er nog aanspraak is. Voor de afspraak met een nieuwe werkgever (lid 4) hangt daar wel van af hoeveel er ten minste overblijft (`art7_641_lid3_lid4`).
+- **Van een dagelijks bestuurder van een waterschap zegt niemand wanneer zijn functie als volledig bezoldigd geldt.** 7:643 lid 3 noemt hem naast gedeputeerden en wethouders, maar de maatregel van bestuur uit de tweede zin gaat alleen over "gedeputeerdenfuncties en wethoudersfuncties" (`art7_643_lid1_lid3`).
+
 ### Arbeidsovereenkomst: gelijke behandeling en bedingen (titel 10, afdeling 4 en 5)
 
 - **7:646 lid 13 sluit bij intimidatie lid 2 en 3 uit, maar niet lid 4.** Lid 4 laat bedingen toe die vrouwelijke werknemers bevoordelen. Art. 1a lid 5 van de Wet gelijke behandeling van mannen en vrouwen zet bij intimidatie ook het voorkeursbeleid van
