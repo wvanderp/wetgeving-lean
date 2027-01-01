@@ -65,7 +65,7 @@ structure Gevaarsaanpak where
   /-- Welke maatregelen kunnen worden gevergd. -/
   tevergen : Maatregel → Bool
   maatregel : Maatregel
-  /-- De maatregel is "doeltreffend" (oordeel). -/
+  /-- De maatregel is "doeltreffend"; een persoonlijk beschermingsmiddel moet "doeltreffend en passend" zijn, dus een masker dat deze werknemer niet past, telt hier niet (oordeel). -/
   doeltreffend : Bool := true
 
 /-- Art. 3 lid 1 onder b: voldoet de aanpak van dit gevaar? -/

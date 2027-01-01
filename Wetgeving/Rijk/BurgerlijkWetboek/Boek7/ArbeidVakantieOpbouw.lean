@@ -430,64 +430,66 @@ theorem art7_635_lid5_onderdelen : let a : Opbouwafspraak := { zonder := [.zonde
 
 /-! ## Ziekte: met en zonder loon (art. 7:629 en 7:635 lid 1 onder d en lid 2) -/
 
-/-- Welk deel van zijn werk de werknemer op dag `op` mist: het grootste van de perioden die dan lopen. `alleenZiekte`: zonder wat alleen door zwangerschap of bevalling komt. -/
+/-- Welk deel van zijn werk de werknemer op dag `op` mist: het grootste van de perioden die dan lopen. `alleenZiekte`: zonder wat alleen door zwangerschap of bevalling komt. `zonder`: oorzaken die niet meetellen. -/
 @[artikel "7:629" 1]
-def Ziekteverzuim.ziekdeel (z : Ziekteverzuim) (op : Dag) (alleenZiekte : Bool := false) : Rat := ((z.perioden.filter fun p => p.bevat op && !(alleenZiekte && p.zonderZiekte)).map fun p => (p.gemist.1 : Rat) / p.gemist.2).foldl max 0
+def Ziekteverzuim.ziekdeel (z : Ziekteverzuim) (op : Dag) (alleenZiekte : Bool := false) (zonder : List Nat := []) : Rat := ((z.perioden.filter fun p => p.bevat op && !(alleenZiekte && p.zonderZiekte) && !zonder.contains p.oorzaak).map fun p => (p.gemist.1 : Rat) / p.gemist.2).foldl max 0
 
-/-- Dag `op` van een werknemer die ziek is of was, voor de opbouw. Tijdens zwangerschaps- of bevallingsverlof geldt art. 7:635 lid 2; `uitkering`: zij heeft dan recht op de uitkering van de Wet arbeid en zorg. Over wat hij mist zonder recht op loon, geldt lid 1 onder d, als hij `tegenZijnWil` niet kan werken.
+/-- Dag `op` van een werknemer die ziek is of was, voor de opbouw. Tijdens zwangerschaps- of bevallingsverlof geldt art. 7:635 lid 2; `uitkering`: zij heeft dan recht op de uitkering van de Wet arbeid en zorg. Over wat hij mist zonder recht op loon, geldt lid 1 onder d, voor zover hij "tegen zijn wil" niet kan werken. `eigenWil`: de oorzaken waarvoor dat niet zo is, zoals een ziekte die hij met opzet veroorzaakte.
 Over de rest heeft hij loon: omdat art. 7:629 dat geeft (`gemistOp`), of omdat hij gewoon werkt.
 Wat zij buiten het verlof alleen door zwangerschap of bevalling mist, valt niet onder lid 1 onder d (lezing 10). -/
 @[artikel "7:635" 1, artikel "7:635" 2, artikel "7:629" 1, artikel "7:629" 4]
-def Ziekteverzuim.opbouwdag (z : Ziekteverzuim) (duur : Arbeidsduur) (bovenwettelijk : Nat) (tegenZijnWil uitkering : Bool) (op : Dag) : Opbouwtijdvak :=
+def Ziekteverzuim.opbouwdag (z : Ziekteverzuim) (duur : Arbeidsduur) (bovenwettelijk : Nat) (eigenWil : List Nat) (uitkering : Bool) (op : Dag) : Opbouwtijdvak :=
   let t : Opbouwtijdvak := { van := op, totEnMet := op, duur, bovenwettelijk }
   if z.verlof.any fun v => decide (v.van ≤ op) && decide (op ≤ v.totEnMet) then { t with metLoon := 0, zonderLoon := [(.zwangerschapOfBevalling uitkering, 1)] }
   else if z.ziek op then
     let metLoon : Rat := if z.recht op then ((z.gemistOp op).1 : Rat) / (z.gemistOp op).2 else 0
-    let rest (alleenZiekte : Bool) := max 0 (z.ziekdeel op alleenZiekte - metLoon)
-    { t with metLoon := 1 - rest false, zonderLoon := [(.nietInStaat tegenZijnWil false, rest true), (.nietInStaat tegenZijnWil true, rest false - rest true)] } else t
+    let rest (alleenZiekte : Bool) (zonder : List Nat) := max 0 (z.ziekdeel op alleenZiekte zonder - metLoon)
+    { t with metLoon := 1 - rest false [], zonderLoon := [(.nietInStaat true false, rest true eigenWil), (.nietInStaat true true, rest false eigenWil - rest true eigenWil), (.nietInStaat false false, rest false [] - rest false eigenWil)] } else t
 
 /-- **Gewone ziekte en verlof kosten geen vakantie, met of zonder loon.** Dat geldt voor elke werknemer die door gewone ziekte tegen zijn wil niet kan werken en voor verlof met een uitkering, op elke dag, voor het minimum en voor de extra dagen. -/
-theorem art7_635_ziekteVol (z : Ziekteverzuim) (a : Arbeidsduur) (n : Nat) (op : Dag) (d : Vakantiedeel) (gewoon : ∀ p ∈ z.perioden, p.zonderZiekte = false) : let t := z.opbouwdag a n true true op
+theorem art7_635_ziekteVol (z : Ziekteverzuim) (a : Arbeidsduur) (n : Nat) (op : Dag) (d : Vakantiedeel) (gewoon : ∀ p ∈ z.perioden, p.zonderZiekte = false) : let t := z.opbouwdag a n [] true op
     t.deel [] d = 1 ∧ t.deel [] d * t.perJaar d = (if d = .wettelijk then art7_634_lid1_minimum a else (n : Rat)) := by
   have k : ∀ (b : Nat) (l : Rat) (v : List (Geenloonreden × Rat)), ({ van := op, totEnMet := op, duur := a, bovenwettelijk := b, metLoon := l, zonderLoon := v } : Opbouwtijdvak).deel [] d = ({ van := 0, totEnMet := 0, duur := .perWeek 0, metLoon := l, zonderLoon := v } : Opbouwtijdvak).deel [] d := fun _ _ _ => rfl
   have gelijk : z.ziekdeel op true = z.ziekdeel op := by
-    have : z.perioden.filter (fun p => p.bevat op && !(true && p.zonderZiekte)) = z.perioden.filter fun p => p.bevat op && !(false && p.zonderZiekte) := List.filter_congr fun p hp => by simp [gewoon p hp]
+    have : z.perioden.filter (fun p => p.bevat op && !(true && p.zonderZiekte) && !([] : List Nat).contains p.oorzaak) = z.perioden.filter fun p => p.bevat op && !(false && p.zonderZiekte) && !([] : List Nat).contains p.oorzaak := List.filter_congr fun p hp => by simp [gewoon p hp]
     simp only [Ziekteverzuim.ziekdeel, this]
-  have half (q r : Rat) : ({ van := 0, totEnMet := 0, duur := .perWeek 0, metLoon := 1 - q, zonderLoon := [(.nietInStaat true false, q), (.nietInStaat true true, r)] } : Opbouwtijdvak).deel [] d = 1 := by
+  have half (q r r' : Rat) : ({ van := 0, totEnMet := 0, duur := .perWeek 0, metLoon := 1 - q, zonderLoon := [(.nietInStaat true false, q), (.nietInStaat true true, r), (.nietInStaat false false, r')] } : Opbouwtijdvak).deel [] d = 1 := by
     have e0 : (Geenloonreden.nietInStaat true true).telt [] d = false := by cases d <;> decide
+    have e0' : (Geenloonreden.nietInStaat false false).telt [] d = false := by cases d <;> decide
     have e : (Geenloonreden.nietInStaat true false).telt [] d = true := by cases d <;> decide
     have e1 : ((Geenloonreden.nietInStaat true false).regel == some Vakantieregel.zwangerschap || (Geenloonreden.nietInStaat true false).regel == some Vakantieregel.adoptie) = false := by decide
     have e2 : ((Geenloonreden.nietInStaat true false).regel == some Vakantieregel.zonderLoon) = true := by decide
     have e3 : ((Geenloonreden.nietInStaat true false).regel == some Vakantieregel.onderricht) = false := by decide
-    simp [Opbouwtijdvak.deel, e, e0, e1, e2, e3]
+    simp [Opbouwtijdvak.deel, e, e0, e0', e1, e2, e3]
     grind
-  have vol : (z.opbouwdag a n true true op).deel [] d = 1 := by
+  have vol : (z.opbouwdag a n [] true op).deel [] d = 1 := by
     unfold Ziekteverzuim.opbouwdag
     simp only
     split
     · rw [k]; cases d <;> decide +kernel
     · split
-      · rw [k, gelijk]; exact half _ _
+      · rw [k, gelijk]; exact half _ _ _
       · rw [k]; cases d <;> decide +kernel
   refine ⟨vol, ?_⟩
   rw [vol, Rat.one_mul]
   unfold Ziekteverzuim.opbouwdag
   cases d <;> simp only [Opbouwtijdvak.perJaar] <;> split <;> (try split) <;> simp_all
 
-/-- **Na 104 weken stopt het loon, maar niet de opbouw.** Ligt het aan hemzelf dat hij geen loon krijgt, dan bouwt hij over het deel dat hij ziek is niets op. Voor de eerste ziektedag is hij niet ziek en heeft hij loon. Verlof zonder uitkering geeft geen opbouw, en valt ook niet terug op de regel voor ziekte. -/
+/-- **Na 104 weken stopt het loon, maar niet de opbouw.** Is hij niet tegen zijn wil ziek, dan bouwt hij over het deel dat hij ziek is niets op. Voor de eerste ziektedag is hij niet ziek en heeft hij loon. Verlof zonder uitkering geeft geen opbouw, en valt ook niet terug op de regel voor ziekte. -/
 theorem art7_635_lid1_naHetLoon (d : Vakantiedeel) : let z := voorbeeldverzuim; let half := { z with perioden := [{ van := 1, totEnMet := 2000, gemist := (1, 2) }] }; let verlof := { z with verlof := [⟨10, 20⟩] }
-    let f (z : Ziekteverzuim) (wil uitkering : Bool) (op : Dag) := (z.opbouwdag (.perWeek 2400) 0 wil uitkering op).deel [] d
-    z.recht 728 = true ∧ z.recht 729 = false ∧ f z true true 729 = 1 ∧ f z false true 728 = 1 ∧ f z false true 729 = 0 ∧ f half false true 729 = 1 / 2 ∧ f half true true 729 = 1 ∧ f z false true 0 = 1 ∧ (z.opbouwdag (.perWeek 2400) 0 true true 0).zonderLoon = [] ∧
-    (verlof.opbouwdag (.perWeek 2400) 0 true true 10).zonderLoon = [(.zwangerschapOfBevalling true, 1)] ∧ f verlof true false 10 = 0 ∧ f verlof true false 20 = 0 ∧ f verlof true false 21 = 1 ∧ f verlof true false 9 = 1 := by cases d <;> decide +kernel
+    let f (z : Ziekteverzuim) (wil uitkering : Bool) (op : Dag) := (z.opbouwdag (.perWeek 2400) 0 (if wil then [] else [1]) uitkering op).deel [] d
+    z.recht 728 = true ∧ z.recht 729 = false ∧ f z true true 729 = 1 ∧ f z false true 728 = 1 ∧ f z false true 729 = 0 ∧ f half false true 729 = 1 / 2 ∧ f half true true 729 = 1 ∧ f z false true 0 = 1 ∧ (z.opbouwdag (.perWeek 2400) 0 [] true 0).zonderLoon = [] ∧
+    (verlof.opbouwdag (.perWeek 2400) 0 [] true 10).zonderLoon = [(.zwangerschapOfBevalling true, 1)] ∧ f verlof true false 10 = 0 ∧ f verlof true false 20 = 0 ∧ f verlof true false 21 = 1 ∧ f verlof true false 9 = 1 := by cases d <;> decide +kernel
 
-/-- **Wie door eigen opzet helemaal niet kan werken, krijgt door een tweede oorzaak geen volle dag opbouw.** Zij is ziek door opzet en mist ook de helft door haar zwangerschap: over die helft houdt zij loon en bouwt zij op, over de andere helft niet. -/
+/-- **Wie door eigen opzet helemaal niet kan werken, krijgt door een tweede oorzaak geen volle dag opbouw.** Zij is ziek door opzet en mist ook de helft door haar zwangerschap: over die helft houdt zij loon en bouwt zij op, over de andere helft niet. Wie daarnaast half door zijn rug uitvalt, houdt die helft opbouw ook na 104 weken, als het loon stopt. -/
 theorem art7_635_lid1_tweeOorzaken (d : Vakantiedeel) : let opzet : Ziekteperiode := { van := 1, totEnMet := 2000, oorzaak := 2 }; let zwanger : Ziekteperiode := { van := 1, totEnMet := 2000, gemist := (1, 2), zonderZiekte := true }
-    let t (l : List Ziekteperiode) := ({ voorbeeldverzuim with perioden := l, verlies := [{ grond := .opzet, oorzaak := 2 }] } : Ziekteverzuim).opbouwdag (.perWeek 2400) 0 false true 10
-    (t [opzet]).deel [] d = 0 ∧ (t [opzet, zwanger]).metLoon = 1 / 2 ∧ (t [opzet, zwanger]).deel [] d = 1 / 2 ∧ (t [zwanger]).deel [] d = 1 := by cases d <;> decide +kernel
+    let t (l : List Ziekteperiode) := ({ voorbeeldverzuim with perioden := l, verlies := [{ grond := .opzet, oorzaak := 2 }] } : Ziekteverzuim).opbouwdag (.perWeek 2400) 0 [2] true 10
+    (t [opzet]).deel [] d = 0 ∧ (t [opzet, zwanger]).metLoon = 1 / 2 ∧ (t [opzet, zwanger]).deel [] d = 1 / 2 ∧ (t [zwanger]).deel [] d = 1 ∧
+    (∀ op ∈ [728, 729], (({ voorbeeldverzuim with perioden := [{ van := 1, totEnMet := 2000, gemist := (1, 2) }, opzet], verlies := [{ grond := .opzet, oorzaak := 2 }] } : Ziekteverzuim).opbouwdag (.perWeek 2400) 0 [2] true op).deel [] d = 1 / 2) := by cases d <;> decide +kernel
 
 /-- **Mist zij buiten het verlof haar werk alleen door haar zwangerschap, dan valt dat niet onder onderdeel d.** Zolang zij loon krijgt, bouwt zij gewoon op; stopt dat na 104 weken, dan niet meer. Is zij daarnaast voor de helft ziek, dan telt die helft wel. -/
-theorem art7_635_lid1_zwangerschapBuitenVerlof (d : Vakantiedeel) : let p : Ziekteperiode := { van := 1, totEnMet := 2000, zonderZiekte := true }; let f (l : List Ziekteperiode) (op : Dag) := (({ voorbeeldverzuim with perioden := l } : Ziekteverzuim).opbouwdag (.perWeek 2400) 0 true true op).deel [] d
+theorem art7_635_lid1_zwangerschapBuitenVerlof (d : Vakantiedeel) : let p : Ziekteperiode := { van := 1, totEnMet := 2000, zonderZiekte := true }; let f (l : List Ziekteperiode) (op : Dag) := (({ voorbeeldverzuim with perioden := l } : Ziekteverzuim).opbouwdag (.perWeek 2400) 0 [] true op).deel [] d
     f [p] 728 = 1 ∧ f [p] 729 = 0 ∧ f [{ p with zonderZiekte := false }] 729 = 1 ∧ f [p, { van := 1, totEnMet := 2000, gemist := (1, 2) }] 729 = 1 / 2 ∧ f [{ p with gemist := (1, 2) }] 729 = 1 / 2 ∧
-    (({ voorbeeldverzuim with perioden := [p, { van := 1, totEnMet := 2000, gemist := (1, 2) }] } : Ziekteverzuim).opbouwdag (.perWeek 2400) 0 true true 729).zonderLoon = [(.nietInStaat true false, 1 / 2), (.nietInStaat true true, 1 / 2)] := by cases d <;> decide +kernel
+    (({ voorbeeldverzuim with perioden := [p, { van := 1, totEnMet := 2000, gemist := (1, 2) }] } : Ziekteverzuim).opbouwdag (.perWeek 2400) 0 [] true 729).zonderLoon = [(.nietInStaat true false, 1 / 2), (.nietInStaat true true, 1 / 2), (.nietInStaat false false, 0)] := by cases d <;> decide +kernel
 
 end Wetgeving.BurgerlijkWetboek
