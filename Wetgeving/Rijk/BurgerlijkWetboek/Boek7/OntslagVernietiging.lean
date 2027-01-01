@@ -588,7 +588,7 @@ def art7_684_lid2_dwang : Arbeidsdwang := .nooitTenNadele
 @[artikel "7:684" 1, artikel "7:677" 4, artikel "7:672" 11, artikel "7:672" 12]
 def Staandevoetzaak.vergoedingMet684 (z : Staandevoetzaak) (voorLeven : Bool) (billijk : Option Nat) : Option Nat :=
   let g := z.geldendeHandeling.geval
-  match (g.duur.geval g.op).eindeVolgens684 voorLeven z.handeling.geval.door z.handeling.geval.op z.handeling.geval.dag (some z.handeling.tegen) with
+  match (g.duurMetAow.geval g.op).eindeVolgens684 voorLeven z.handeling.geval.door z.handeling.geval.op z.handeling.geval.dag (some z.handeling.tegen) with
   | some e => if z.inStrijd then
       (z.loonTot (some e)).map fun v => let n := billijk.elim v (gematigdTot v (z.handeling.bodem (inGeldVastgesteld z.loon))); (z.vergoedingLid4 billijk).elim n (min n)
     else some 0
