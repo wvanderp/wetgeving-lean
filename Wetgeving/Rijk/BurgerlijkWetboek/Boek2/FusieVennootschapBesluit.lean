@@ -345,11 +345,12 @@ inductive Titel7Besluitweg where
   deriving DecidableEq, Repr
 
 /-- Art. 2:317, 2:330 en 2:331: deze nv of bv besloot op dag `op` of eerder goed, over het voorstel dat voor alle partijen hetzelfde is (art. 2:317 lid 1, slotzin). Is er meer kapitaal vertegenwoordigd dan er is, dan klopt de opgave niet. Kan het bestuur niet zelf besluiten, dan blijft alleen
-de vergadering over: "De artikelen 317 en 330 zijn dan van toepassing" (art. 2:331 lid 3). -/
+de vergadering over: "De artikelen 317 en 330 zijn dan van toepassing" (art. 2:331 lid 3). `vergadering`: wat het besluit van de vergadering moet halen; over de grens is dat `grensVergaderingBesloot` (art. 2:333gb). -/
 @[artikel "2:317" 1, artikel "2:330" 1, artikel "2:330" 2, artikel "2:330" 3, artikel "2:331" 3]
-def titel7VennootschapBesloot (vorm : Rechtsvorm) (b : Titel7Besluit) (weg : Titel7Besluitweg) (rol : Titel7Bestuursrol) (s : Titel7Besluitstand) (icbe : Bool) (op : Dag) : Bool := match weg with
+def titel7VennootschapBesloot (vorm : Rechtsvorm) (b : Titel7Besluit) (weg : Titel7Besluitweg) (rol : Titel7Bestuursrol) (s : Titel7Besluitstand) (icbe : Bool) (op : Dag)
+    (vergadering : Titel7Besluit → Titel7Vergaderweg → Bool := fun b w => titel7VergaderingBesloot b w s.aangekondigd icbe) : Bool := match weg with
   | .vergadering w => b.vorm == vorm && b.voorstel == s.voorstel && decide (b.op ≤ op) && decide (b.stemming.vertegenwoordigd ≤ (s.stemming b.stemming).geplaatst) &&
-      titel7VergaderingBesloot { b with stemming := s.stemming b.stemming } w s.aangekondigd icbe && w.notulenInOrde
+      vergadering { b with stemming := s.stemming b.stemming } w && w.notulenInOrde
   | .bestuur d => decide (d.op ≤ op) && titel7BestuurBesloot d rol s
 
 /-- **Of de helft van het kapitaal er is, hangt niet af van aandelen die toch niet kunnen stemmen.** Van de 100 aandelen heeft de bv er 20 zelf. Zijn er 40 in de vergadering, dan is dat de helft, en is een gewone
@@ -751,7 +752,7 @@ def FusieVennootschapstraject.accountantsstukkenLiggen (t : FusieVennootschapstr
   let f := t.basis.fusie; let rondes := t.basis.rondes
   let nodig := titel7Accountantsstukken ((f.vennootschappen t.toekenning).map fun n => (n, t.toelichtingNodig n)) (f.zonderRuilonderzoek t.toekenning t.zonderAccountant) (f.dekkingsverklaringNodig t.toekenning)
   (f.fuserend t.toekenning).all fun p =>
-    let ligt (s : Titel7Accountantsstuk) (ps : List Titel7Ronde) := (titel7RondeVan ps p.nummer).any (s.ligt · p.vorm op)
+    let ligt (s : Titel7Accountantsstuk) (ps : List Titel7Ronde) := (titel7RondeVan ps p.nummer).any (s.ligt · p.vorm op f.blad)
     (nodig false).all (rondes.any <| ligt ·) && (nodig true).all (rondes.getLast?.any <| ligt ·)
 
 /-- Art. 2:328: de accountants deden wat nodig is, mochten worden aangewezen, en hun stukken liggen er. Niet in de gevallen van art. 2:333. -/

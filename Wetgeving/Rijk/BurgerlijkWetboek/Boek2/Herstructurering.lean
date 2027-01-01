@@ -376,6 +376,8 @@ inductive Titel7Stuk where
   | accountant (stuk : Titel7Accountantsstuk)
   /-- Art. 2:330a lid 2: het bericht van de deskundigen over de waarde van deze aandelen in een verdwijnende vennootschap. -/
   | deskundigenbericht (vennootschap : Nat) (soort : Titel7Aandeelsoort) (aanduiding : String)
+  /-- Art. 2:333e lid 2: de kennisgeving van het bestuur van deze partij bij een fusie (en straks splitsing of omzetting) over de grens. -/
+  | kennisgeving (partij : Nat)
   deriving DecidableEq, Repr
 
 /-- De cijfers van één partij. -/

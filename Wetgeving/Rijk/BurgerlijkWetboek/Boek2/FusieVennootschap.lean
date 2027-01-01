@@ -60,11 +60,12 @@ inductive FusieAfdeling3 where
   | ruilverhouding325 | voorstel326 | toelichting327 | accountant328 | inzage329 | besluit330 | schadeloosstelling330a | bestuursbesluit331 | groepsmaatschappij333a
   deriving DecidableEq, Repr
 
-/-- Art. 2:324 en 2:333: dit artikel geldt voor deze fusie. Lid 1 en 2 zetten art. 2:326–2:328 opzij; bij lid 3 is "slechts van toepassing artikel 329". -/
-@[artikel "2:324", artikel "2:333" 1, artikel "2:333" 2, artikel "2:333" 3]
+/-- Art. 2:324 en 2:333: dit artikel geldt voor deze fusie. Lid 1 en 2 zetten art. 2:326–2:328 opzij; bij lid 3 is "slechts van toepassing artikel 329".
+Gaat de fusie naar een andere lidstaat, dan blijft art. 2:330a buiten toepassing (art. 2:333h lid 1, laatste zin). -/
+@[artikel "2:324", artikel "2:333" 1, artikel "2:333" 2, artikel "2:333" 3, artikel "2:333h" 1]
 def Fusie.afdeling3 (f : Fusie) (t : Fusietoekenning) (c : Concern) (a : FusieAfdeling3) : Bool :=
   art2_324_geldt f && if f.alleenInzage then a == .inzage329
-    else !(f.verdwijnend.all (f.geval333 t c) && [FusieAfdeling3.voorstel326, .toelichting327, .accountant328].contains a)
+    else !(f.naarAndereLidstaat && a == .schadeloosstelling330a) && !(f.verdwijnend.all (f.geval333 t c) && [FusieAfdeling3.voorstel326, .toelichting327, .accountant328].contains a)
 
 /-- Alle artikelen van afdeling 3. -/
 def FusieAfdeling3.alle : List FusieAfdeling3 :=
@@ -446,10 +447,11 @@ structure Titel7Uittreedgroep where
   deriving DecidableEq, Repr
 
 /-- De aandelen in verdwijnende vennootschappen waarvoor iemand schadeloosstelling kan vragen, als hij zo nodig ook tegenstemt. Alleen een bv heeft stemrechtloze en winstrechtloze aandelen (art. 2:216 lid 7 en 2:228 lid 5). Aandelen van
-of voor een fuserende vennootschap vervallen al door art. 2:325 lid 4; daarvoor is er niets schadeloos te stellen. -/
-@[artikel "2:330a" 1, artikel "2:333a" 3, artikel "2:325" 4]
+of voor een fuserende vennootschap vervallen al door art. 2:325 lid 4; daarvoor is er niets schadeloos te stellen. Is de verkrijger een vennootschap in een andere lidstaat, dan geldt art. 2:330a niet
+(art. 2:333h lid 1). -/
+@[artikel "2:333h" 1, artikel "2:330a" 1, artikel "2:333a" 3, artikel "2:325" 4]
 def Fusie.uittreedbaar (f : Fusie) (t : Fusietoekenning) (c : Concern) : List Belang := (f.alleBezit c).filter fun b =>
-  f.verdwijnend.any (fun p => p.nummer == b.van && p.vorm == .beslotenVennootschap) && !f.belangVervaltDoor325 t b && (f.toekennersvorm t).any (b.titel7Soort.kanUittreden · true)
+  !f.naarAndereLidstaat && f.verdwijnend.any (fun p => p.nummer == b.van && p.vorm == .beslotenVennootschap) && !f.belangVervaltDoor325 t b && (f.toekennersvorm t).any (b.titel7Soort.kanUittreden · true)
 
 /-- Art. 2:326 onder e en f en 2:330a lid 1 en 2: die aandelen per vennootschap, soort en aanduiding. -/
 @[artikel "2:326", artikel "2:330a" 1, artikel "2:330a" 2]
@@ -574,11 +576,11 @@ vennootschap, de houder vroeg schadeloosstelling, of hij heeft te weinig voor é
 def Fusie.niemandKrijgtAandelen (f : Fusie) (t : Fusietoekenning) (c : Concern) (groepen : List Titel7Aandelengroep) (vervallen : Belang → Nat) : Bool :=
   f.verdwijnend.all (!·.houders.isEmpty) && (f.alleBezit c).all fun b => !f.verdwijnend.any (·.nummer == b.van) || f.opvolging (f.fusiebelang t c groepen vervallen b) == .niets
 
-/-- Art. 2:330a lid 3 met 2:325 lid 2 en 3: het nominale bedrag van de nieuwe aandelen die niet worden toegekend omdat oude aandelen door een verzoek om schadeloosstelling vervallen. Per houder: de nieuwe aandelen waarop hij met al zijn
+/-- Art. 2:330a lid 3 (en over de grens art. 2:333h lid 2) met 2:325 lid 2 en 3: het nominale bedrag van de nieuwe aandelen die niet worden toegekend omdat oude aandelen door een verzoek om schadeloosstelling vervallen. Per houder: de nieuwe aandelen waarop hij met al zijn
 aandelen recht had, min die voor wat hij overhoudt. `none`: van aandelen die vervallen is het aantal, de ruilverhouding of het nominale bedrag van een nieuw aandeel niet bekend. -/
 @[artikel "2:330a" 3, artikel "2:325" 2, artikel "2:325" 3]
 def Fusie.nietToegekendDoor330a (f : Fusie) (t : Fusietoekenning) (c : Concern) (groepen : List Titel7Aandelengroep) (vervallen : Belang → Nat) : Option Nat :=
-  (titel7PerHouder ((f.uittreedbaar t c).filter fun b => decide (0 < vervallen b))).foldr (fun b som => (titel7GroepVan groepen b).bind fun g => g.verhouding.bind fun (nieuw, oud) =>
+  (titel7PerHouder ((f.alleBezit c).filter fun b => f.verdwijnend.any (·.nummer == b.van) && !f.belangVervaltDoor325 t b && decide (0 < vervallen b))).foldr (fun b som => (titel7GroepVan groepen b).bind fun g => g.verhouding.bind fun (nieuw, oud) =>
     g.nominaalNieuw.bind fun nominaal => (titel7AantalVan (f.zelfdeAandelen t c b)).bind fun heeft => som.map ((heeft * nieuw / oud - (heeft - vervallen b) * nieuw / oud) * nominaal + ·)) (some 0)
 
 /-- Art. 2:325 lid 2 en 3 en 2:328 lid 1: het nominale bedrag van "de toegekende aandelen". Wordt niemand aandeelhouder (`Fusie.niemandKrijgtAandelen`), dan is dat nul, wat er ook is opgegeven. Anders is het de opgave, min de nieuwe aandelen die
@@ -970,11 +972,11 @@ def Titel7Ronde.metStukken (r : Titel7Ronde) (register kantoor : List Titel7Stuk
   { r with neerlegging := { r.neerlegging with bijRegister := r.neerlegging.bijRegister ++ register, opKantoor := r.neerlegging.opKantoor ++ kantoor } }
 
 /-- Art. 2:328 lid 5: dit stuk ligt op dag `op` bij één vennootschap zoals art. 2:314 vraagt: bij het register (lid 1), op kantoor (lid 2), en met een goede aankondiging (lid 3). Een stuk dat eerst ontbrak, mag net als de andere stukken later
-worden aangevuld (`Titel7Aanvulling`) en telt vanaf die dag. -/
+worden aangevuld (`Titel7Aanvulling`) en telt vanaf die dag. `blad`: over de grens de Staatscourant (art. 2:333e lid 3). -/
 @[artikel "2:328" 5]
-def Titel7Accountantsstuk.ligt (s : Titel7Accountantsstuk) (r : Titel7Ronde) (vorm : Rechtsvorm) (op : Dag) : Bool :=
+def Titel7Accountantsstuk.ligt (s : Titel7Accountantsstuk) (r : Titel7Ronde) (vorm : Rechtsvorm) (op : Dag) (blad : Titel7Blad := .landelijkDagblad) : Bool :=
   (!s.volgt314 1 || (r.neerlegging.registerdag (.accountant s)).any (· ≤ op)) && (!s.volgt314 2 || r.neerlegging.ligtOpKantoor (.accountant s) op) &&
-    (!s.volgt314 3 || (r.voorstelAangekondigdOp (titel7AdresNodig [vorm])).isSome)
+    (!s.volgt314 3 || (r.voorstelAangekondigdOp (titel7AdresNodig [vorm]) blad).isSome)
 
 /-- **De verklaring van de accountant is openbaar, zijn verslag ligt alleen op kantoor.** De aandeelhouders kunnen allebei lezen, een buitenstaander alleen de verklaring. Zien de aandeelhouders
 van het onderzoek af, dan blijft bij een nv de verklaring over de dekking over. Geeft een bestuur geen toelichting, dan is er over zijn mededelingen geen verslag.

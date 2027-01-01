@@ -71,12 +71,32 @@ inductive Fusieverkrijger where
 def Fusieverkrijger.nummer : Fusieverkrijger → Nat
   | .partij n | .nieuw n _ => n
 
+/-- Of de fusie de grens over gaat (afdeling 3A). -/
+@[artikel "2:333b" 1, artikel "2:333h" 1]
+inductive Fusierichting where
+  | binnenNederland
+  /-- Er fuseert een vennootschap uit een andere lidstaat mee, en de verkrijger is Nederlands. -/
+  | naarNederland
+  /-- De verkrijger is een vennootschap naar het recht van een andere lidstaat (art. 2:333h lid 1). -/
+  | naarAndereLidstaat
+  deriving DecidableEq, Repr
+
 /-- Een (voorgenomen) fusie. -/
 @[artikel "2:309"]
 structure Fusie where
   partijen : List Fusiepartij
   verkrijger : Fusieverkrijger
+  /-- Zonder opgave een fusie binnen Nederland. Een fusie over de grens leidt dit af uit de partijen (`Grensfusie.alsFusie`). -/
+  richting : Fusierichting := .binnenNederland
   deriving DecidableEq, Repr
+
+/-- De verkrijger is een vennootschap naar het recht van een andere lidstaat: dan "blijft" art. 2:330a "buiten toepassing" en geldt art. 2:333h. -/
+@[artikel "2:333h" 1]
+def Fusie.naarAndereLidstaat (f : Fusie) : Bool := f.richting == .naarAndereLidstaat
+
+/-- Art. 2:314 lid 3 en 2:333e lid 3: waarin de partijen aankondigen: een landelijk dagblad, en bij een fusie over de grens de Staatscourant. -/
+@[artikel "2:314" 3, artikel "2:333e" 3]
+def Fusie.blad (f : Fusie) : Titel7Blad := if f.richting == .binnenNederland then .landelijkDagblad else .staatscourant
 
 /-- Art. 2:309: een rechtshandeling "van twee of meer rechtspersonen", waarbij een van hen of een nieuwe rechtspersoon verkrijgt. -/
 @[artikel "2:309"]
@@ -276,11 +296,10 @@ structure Fusiebelang where
   deriving DecidableEq, Repr
 
 /-- De uitkomst van art. 2:330a lid 3, 2:333 lid 2 en 2:333a lid 1 voor de aandelen van één houder in een verdwijnende vennootschap. Hiermee rekent `Fusie.opvolging` (art. 2:311 lid 2), ook voor
-het voorstel (`Fusie.belangGaatOver`). `vervaltDoor330a`: hij vroeg voor al deze aandelen schadeloosstelling. Dat zijn aandelen volgens art. 2:325 lid 4 vervallen, volgt daar uit wie hij is (`Fusie.vervaltDoor325`). Art. 2:333h lid 2
-hoort bij afdeling 3A. -/
-@[artikel "2:311" 2, artikel "2:330a" 3, artikel "2:333" 2, artikel "2:333a" 1]
-def Fusie.uitkomst (f : Fusie) (t : Fusietoekenning) (c : Concern) (vervaltDoor330a : Bool) : FusieBijzondereUitkomst :=
-  { vervaltDoor330a, inEenHand333 := f.inEenHand t c, groepsmaatschappij333a := (f.groep t).map (·.nummer) }
+het voorstel (`Fusie.belangGaatOver`). `vervalt`: hij vroeg voor al deze aandelen schadeloosstelling, volgens art. 2:330a, of bij een verkrijger in een andere lidstaat volgens art. 2:333h lid 2. Dat zijn aandelen volgens art. 2:325 lid 4 vervallen, volgt daar uit wie hij is (`Fusie.vervaltDoor325`). -/
+@[artikel "2:311" 2, artikel "2:330a" 3, artikel "2:333" 2, artikel "2:333a" 1, artikel "2:333h" 2]
+def Fusie.uitkomst (f : Fusie) (t : Fusietoekenning) (c : Concern) (vervalt : Bool) : FusieBijzondereUitkomst :=
+  { vervaltDoor330a := vervalt && !f.naarAndereLidstaat, vervaltDoor333h := vervalt && f.naarAndereLidstaat, inEenHand333 := f.inEenHand t c, groepsmaatschappij333a := (f.groep t).map (·.nummer) }
 
 /-- Wat er van een lidmaatschap of aandelen wordt. -/
 @[artikel "2:311" 2]

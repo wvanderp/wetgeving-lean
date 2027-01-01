@@ -148,7 +148,7 @@ structure Fusietraject where
 
 /-- De dag waarop alle partijen van deze fusie hebben aangekondigd (art. 2:314 lid 3 en 5). -/
 @[artikel "2:314" 3, artikel "2:314" 5]
-def Fusietraject.aangekondigd (t : Fusietraject) : Option Dag := titel7Aangekondigd t.fusie.partijvormen t.rondes
+def Fusietraject.aangekondigd (t : Fusietraject) : Option Dag := titel7Aangekondigd t.fusie.partijvormen t.rondes t.fusie.blad
 
 /-- Art. 2:317 lid 1–6: deze partij besloot op dag `op` of eerder goed tot de fusie, over het voorstel dat voor alle partijen hetzelfde is, en de rechtbank keurde dat zo nodig op dag `op` of eerder goed. -/
 @[artikel "2:317" 1, artikel "2:317" 2, artikel "2:317" 3, artikel "2:317" 5, artikel "2:317" 6]
