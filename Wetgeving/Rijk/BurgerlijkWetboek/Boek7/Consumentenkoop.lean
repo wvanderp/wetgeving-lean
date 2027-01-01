@@ -97,7 +97,7 @@ theorem art7_5_printer (z : Bool) : samenwerking true false = none ∧ samenwerk
 def art7_5_producent (fabrikant importeurNaarUnie zetNaamErop : Bool) : Bool := fabrikant || importeurNaarUnie || zetNaamErop
 
 /-- **Een huismerk maakt de supermarkt producent**, net als bij productaansprakelijkheid. De importeur is het bij koop ook, terwijl hij daar een aparte rol heeft. -/
-theorem art7_5_huismerk (m i : Bool) : art7_5_producent false false true = true ∧ ({ maakt := false, ontwierpOfZetteNaamErop := true, ingrijpendGewijzigdBuitenFabrikant := false } : Makersrol).fabrikant = true ∧ art7_5_producent false true false = true ∧
+theorem art7_5_huismerk (m i : Bool) : art7_5_producent false false true = true ∧ ({ ontwierpOfZetteNaamErop := true } : Makersrol).fabrikant = true ∧ art7_5_producent false true false = true ∧
     art7_5_producent false false false = false ∧ art7_5_producent true m i = true := by cases m <;> cases i <;> decide
 
 /-! ## Wat ook als consumentenkoop geldt (art. 7:5 lid 4–6) -/
@@ -147,7 +147,7 @@ theorem art7_5_gasfles : (Consumentenkoopweg.koop { contract := ⟨.zaakGeven, .
 @[artikel "7:5" 4]
 def art7_5_lid4_regels {α : Type} (koop aanneming : α) (strijd : Bool) : List α := art6_230i_lid4_plichten koop aanneming strijd
 
-/-- **Bij strijd wint de koop**, dus de regel die de consument het meest beschermt. -/
+/-- **Bij strijd wint de koop; anders gelden beide regels.** Welke van de twee de klant beter beschermt, doet er naar de tekst niet toe. -/
 theorem art7_5_lid4_strijd : art7_5_lid4_regels "koop" "aanneming" true = ["koop"] ∧ art7_5_lid4_regels "koop" "aanneming" false = ["koop", "aanneming"] := ⟨rfl, rfl⟩
 
 /-! ## Wat partijen niet mogen afspreken (art. 7:6) -/
@@ -174,15 +174,21 @@ def Koopbeding.vrij (b : Koopbeding) : Bool := match b.artikel with
 @[artikel "7:6" 1, artikel "7:6" 2]
 def Koopbeding.geldigheid (b : Koopbeding) : Geldigheid := if b.consumentenkoop then halfdwingend b.tenNadeleKoper b.vrij else .geldig
 
-/-- Art. 7:6 lid 2, slot: hoe het beding wordt getoetst als het in algemene voorwaarden staat (art. 6:233). Wijkt het ten nadele van de koper af van een van die vier artikelen, dan staat vast dat het onredelijk bezwarend is. `anders`: het gewone oordeel. -/
+/-- Art. 7:6 lid 2, slot: hoe het beding wordt getoetst als het in algemene voorwaarden staat (art. 6:233). Wijkt het ten nadele van de koper af van een van die vier artikelen, dan merkt de wet zelf het als onredelijk bezwarend aan. `anders`: het gewone oordeel. Dat een beding in strijd met een ander artikel dwingend recht schendt, zegt `Koopbeding.geldigheid`. -/
 @[artikel "7:6" 2]
-def Koopbeding.toets (b : Koopbeding) (anders : Bedingtoets) : Bedingtoets := if b.consumentenkoop && b.tenNadeleKoper && b.vrij then .openNorm true else anders
+def Koopbeding.toets (b : Koopbeding) (anders : Bedingtoets) : Bedingtoets := if b.consumentenkoop && b.tenNadeleKoper && b.vrij then .andereWet else anders
 
 /-- **"Geen garantie, geen geld terug" is bij een winkelaankoop altijd vernietigbaar; "bezorging voor uw rekening" alleen in de kleine letters.** Een particuliere verkoper mag zijn aansprakelijkheid wel uitsluiten. -/
 theorem art7_6_geenGarantie : let kleineLetters (b : Koopbeding) : Voorwaardengeval := { beding := ⟨true, false, true⟩, wederpartij := { partij := ⟨true, false⟩ }, toets := b.toets (.openNorm false) }
     ({ artikel := some "21" } : Koopbeding).geldigheid = .vernietigbaar ∧ ({ artikel := none } : Koopbeding).geldigheid = .vernietigbaar ∧ ["12", "13", "26", "35"].map (fun a => ({ artikel := some a } : Koopbeding).geldigheid) = [.geldig, .geldig, .geldig, .geldig] ∧
     ["12", "13", "26", "35"].map (fun a => (kleineLetters { artikel := some a }).vernietigbaar) = [true, true, true, true] ∧ ({ artikel := some "13", derdeZin13 := true } : Koopbeding).geldigheid = .vernietigbaar ∧ ({ artikel := some "21", consumentenkoop := false } : Koopbeding).geldigheid = .geldig ∧
     (kleineLetters { artikel := some "12", tenNadeleKoper := false }).vernietigbaar = false ∧ ({ artikel := some "21", tenNadeleKoper := false } : Koopbeding).geldigheid = .geldig ∧ (kleineLetters { artikel := some "12", consumentenkoop := false }).vernietigbaar = false := by decide
+
+/-- **Een verbod op kleine letters die een consument bij een koop benadelen, is voorgoed.** Bij art. 7:12, 7:13 (eerste en tweede zin), 7:26 en 7:35 merkt art. 7:6 lid 2 het beding zelf als onredelijk bezwarend aan. Bij de andere artikelen, zoals 7:21, is het beding in strijd met dwingend recht (lid 1), en dan doet art. 6:240 lid 1, tweede zin, dat. In beide gevallen helpen gewijzigde omstandigheden de winkel niet (art. 6:242 lid 4). Is er geen consumentenkoop of geen nadeel voor de koper, dan beslist het gewone oordeel. -/
+theorem art7_6_verbodBlijft (b : Koopbeding) (w : Bool) : let herzien (b : Koopbeding) (strijd : Bool) := art6_242_wijzigen { omstandighedenGewijzigd := true, daardoorNietMeerGerechtvaardigd := true, toets := b.toets (.openNorm w), strijdMetDwingendRecht := strijd }
+    herzien b (b.geldigheid != .geldig) = !(b.consumentenkoop && b.tenNadeleKoper) ∧ herzien { artikel := some "12" } false = false ∧ ({ artikel := some "21" } : Koopbeding).geldigheid = .vernietigbaar := by
+  refine ⟨?_, by cases w <;> decide, by decide⟩
+  cases h1 : b.consumentenkoop <;> cases h2 : b.tenNadeleKoper <;> cases h3 : b.vrij <;> simp [Koopbeding.geldigheid, Koopbeding.toets, h1, h2, h3, halfdwingend, Wetsstrijd.gevolg, art6_242_wijzigen, Bedingtoets.doorWetAangemerkt]
 
 /-! ## Ongevraagd toegezonden (art. 7:7) -/
 
@@ -198,6 +204,8 @@ structure Toezending where
   aanOntvangerToeTeRekenen : Bool := false
   /-- Lid 2: ongevraagd geleverd of verricht, zoals bedoeld in art. 6:193i onder f. -/
   ongevraagd : AgressieveLijst := .f_ongevraagd false
+  /-- Lid 2, slot: de verzender wordt vertegenwoordigd. Dat maakt voor geen enkele regel uit (`art7_7_lid2_vertegenwoordigd`). -/
+  verzenderVertegenwoordigd : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 7:7 lid 2: gaat het om een ongevraagde levering aan een consument, als bedoeld in art. 6:193i onder f? -/
@@ -210,20 +218,29 @@ def Toezending.lid2 (t : Toezending) : Bool := t.ontvanger.consument && match t.
 @[artikel "7:7" 1, artikel "7:7" 2]
 def Toezending.magHouden (t : Toezending) : Bool := t.zaak && (t.lijktVerkoop || t.lid2) && !t.aanOntvangerToeTeRekenen
 
-/-- Art. 7:7 lid 1 en 2: ontstaat een plicht om te betalen? Bij een zaak die hij mag houden niet, en bij een consument na een ongevraagde levering nooit; zwijgen is dan geen aanvaarding. Anders alleen door een gewone aanvaarding. -/
+/-- Art. 7:7 lid 1 en 2: ontstaat een plicht om te betalen? De levering zelf geeft die nooit. Zwijgen ook niet als de ontvanger de zaak gratis mag houden, consument of bedrijf (lid 1: "ongeacht enige andersluidende mededeling van de verzender"), en bij een consument evenmin als er geen zaak is of de toezending
+hem is toe te rekenen (lid 2). Buiten die gevallen beslist het gewone recht of zwijgen aanvaarding is (`aanvaard`). Leeskeuze: wie uitdrukkelijk ja zegt, sluit alsnog een overeenkomst en betaalt daarom. Andere lezing: "geen verplichting tot betaling ontstaat" geldt dan voor een consument ook. -/
 @[artikel "7:7" 1, artikel "7:7" 2]
-def Toezending.moetBetalen (t : Toezending) (aanvaard alleenGezwegen : Bool) : Bool := aanvaard && !(alleenGezwegen && t.lid2)
+def Toezending.moetBetalen (t : Toezending) (aanvaard alleenGezwegen : Bool) : Bool := aanvaard && !(alleenGezwegen && (t.lid2 || t.magHouden))
 
-/-- Art. 7:7 lid 3: wat de verzender aan terugzendkosten draagt als de ontvanger de zaak toch terugstuurt. -/
+/-- Art. 7:7 lid 3: wat de verzender aan terugzendkosten draagt als de ontvanger de zaak terugstuurt, "in de gevallen, bedoeld in de leden 1–2". Leeskeuze: bij een consument is dat elke ongevraagde levering van een zaak (lid 2, eerste zin), ook als die hem is toe te rekenen en hij haar dus niet mag houden.
+Andere lezing: alleen wie de zaak mag houden, stuurt haar op kosten van de verzender terug. -/
 @[artikel "7:7" 3]
-def Toezending.terugzendkosten (t : Toezending) (kosten : Nat) : Nat := if t.magHouden then kosten else 0
+def Toezending.terugzendkosten (t : Toezending) (kosten : Nat) : Nat := if t.magHouden || (t.zaak && t.lid2) then kosten else 0
 
-/-- **Een pakje sokken dat je niet bestelde, mag je houden, en een factuur erbij verandert dat niet.** Zwijgen is geen ja. Wie zelf een proefabonnement aanvroeg, valt er niet onder; een bedrijf mag het pakje ook houden, maar mist de regel over zwijgen. -/
+/-- **Een pakje sokken dat je niet bestelde, mag je houden, en een factuur erbij verandert dat niet.** Zwijgen is geen ja, ook niet voor een bedrijf, dat het pakje net zo goed mag houden. Wie zelf een proefabonnement aanvroeg, valt er niet onder. Alleen een consument is ook beschermd als er geen zaak is, zoals bij een dienst: daar beslist voor een bedrijf het gewone recht. -/
 theorem art7_7_sokken (k : Nat) (a : Bool) : let sokken : Toezending := {}; let bedrijf : Toezending := { ontvanger := ⟨false, true⟩ }
     sokken.magHouden = true ∧ sokken.moetBetalen a true = false ∧ sokken.moetBetalen true false = true ∧ sokken.terugzendkosten k = k ∧ ({ aanOntvangerToeTeRekenen := true, ongevraagd := .f_ongevraagd true } : Toezending).magHouden = false ∧
-    ({ aanOntvangerToeTeRekenen := true, ongevraagd := .f_ongevraagd true } : Toezending).terugzendkosten k = 0 ∧ bedrijf.magHouden = true ∧ bedrijf.moetBetalen true true = true ∧ ({ zaak := false } : Toezending).magHouden = false ∧ ({ zaak := false } : Toezending).moetBetalen true true = false ∧
+    ({ aanOntvangerToeTeRekenen := true, ongevraagd := .f_ongevraagd true } : Toezending).terugzendkosten k = 0 ∧ bedrijf.magHouden = true ∧ bedrijf.moetBetalen true true = false ∧ bedrijf.moetBetalen true false = true ∧ { bedrijf with zaak := false }.moetBetalen true true = true ∧ { bedrijf with aanOntvangerToeTeRekenen := true }.moetBetalen true true = true ∧ ({ aanOntvangerToeTeRekenen := true } : Toezending).moetBetalen true true = false ∧ ({ zaak := false } : Toezending).magHouden = false ∧ ({ zaak := false } : Toezending).moetBetalen true true = false ∧
     ({ lijktVerkoop := false } : Toezending).magHouden = true ∧ ({ lijktVerkoop := false, ontvanger := ⟨false, true⟩ } : Toezending).magHouden = false := by
-  cases a <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  cases a <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **Kwam het pakje door de klant zelf, dan mag hij het niet houden, maar het terugsturen kost hem niets** (art. 7:7 lid 3). Een bedrijf in dat geval betaalt het terugsturen zelf, en zonder zaak valt er niets terug te sturen. -/
+theorem art7_7_lid3_terugsturen (k : Nat) : let t : Toezending := { aanOntvangerToeTeRekenen := true }
+    t.magHouden = false ∧ t.terugzendkosten k = k ∧ { t with ontvanger := ⟨false, true⟩ }.terugzendkosten k = 0 ∧ { t with zaak := false }.terugzendkosten k = 0 ∧ ({ ontvanger := ⟨false, true⟩ } : Toezending).terugzendkosten k = k := ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **Dat een incassobureau of agent namens de verzender schrijft, verandert niets** (art. 7:7 lid 2, slot): houden, niet betalen en de terugzendkosten blijven gelijk. -/
+theorem art7_7_lid2_vertegenwoordigd (t : Toezending) (v a z : Bool) (k : Nat) : { t with verzenderVertegenwoordigd := v }.magHouden = t.magHouden ∧ { t with verzenderVertegenwoordigd := v }.moetBetalen a z = t.moetBetalen a z ∧ { t with verzenderVertegenwoordigd := v }.terugzendkosten k = t.terugzendkosten k := ⟨rfl, rfl, rfl⟩
 
 /-- **Wat de ontvanger mag houden, is ook een oneerlijke handelspraktijk als de verzender er geld voor vraagt** (art. 6:193b lid 3 en 6:193i onder f). -/
 theorem art7_7_oneerlijk (t : Toezending) (h : t.lid2 = true) : (Oneerlijkheidsgrond.agressieveLijst t.ongevraagd).oneerlijk = true := by

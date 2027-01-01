@@ -29,7 +29,8 @@ def Doodsschenking.alsLegaat (s : Doodsschenking) : Bool := s.blijftBestaan && G
 
 /-- **Een belofte op een briefje komt niet eens aan de legitieme toe: zij is vervallen.** Staat zij bij de notaris, dan geldt zij als legaat; is het geld al gegeven, dan is het een gewone gift, die vijf jaar meetelt (art. 4:67). -/
 theorem art7_177_art4_126 : ({ akte := .onderhands true true true } : Doodsschenking).alsLegaat = false ∧ ({ akte := .notarieel } : Doodsschenking).alsLegaat = true ∧ ({ akte := .notarieel, alUitgevoerd := true } : Doodsschenking).alsLegaat = false ∧
-    ({ akte := .onderhands true true true, inhoud := .klerenOfSieraden } : Doodsschenking).alsLegaat = true := by decide
+    ({ akte := .onderhands true true true, inhoud := .klerenOfSieraden } : Doodsschenking).alsLegaat = true ∧
+    let gift : Gift := { vorm := .gewoon 50000, prestatie := Datum.nr ⟨2020, 4, 1⟩ }; gift.inAanmerking (Datum.nr ⟨2025, 4, 1⟩) = true ∧ gift.inAanmerking (Datum.nr ⟨2025, 4, 2⟩) = false := by decide +kernel
 
 /-- **Wat de verzekeraar aan de begunstigde uitkeert, kan de onterfde dochter drie jaar lang gedeeltelijk terugvragen**, tot hoogstens de waarde van de gift (art. 4:127 en 7:188). Diende de polis om een schuld te betalen, dan is die waarde nul. -/
 theorem art7_188_art4_127 : let b : Begunstiging := { uitkering := 10000000, ingehouden := 1000000 }; let u := Datum.nr ⟨2026, 3, 1⟩

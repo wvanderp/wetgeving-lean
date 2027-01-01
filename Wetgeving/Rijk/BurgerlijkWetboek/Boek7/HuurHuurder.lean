@@ -75,6 +75,8 @@ structure Huurverandering where
   toestemming : Option Verklaringsvorm := none
   /-- Lid 3: de rechter heeft de huurder gemachtigd. -/
   machtiging : Bool := false
+  /-- Lid 5: aan de voorwaarden die de rechter aan de machtiging verbond, is voldaan. -/
+  voorwaardenVervuld : Bool := true
   schaadtVerhuurbaarheid : Bool := false
   waardedaling : Bool := false
   noodzakelijkVoorDoelmatigGebruik : Bool := false
@@ -95,9 +97,9 @@ def toestemmingUiterlijk (gevraagd : Dag) : Dag := huurtermijnEinde gevraagd (.w
 def Huurverandering.rechterMachtigt (v : Huurverandering) : Bool :=
   v.toestemmingVerplicht || ((v.noodzakelijkVoorDoelmatigGebruik || v.verhoogtWoongenot) && !v.zwaarwichtigBezwaarVerhuurder)
 
-/-- Art. 7:215 lid 1 en 3: is de verandering geoorloofd? Toestemming moet schriftelijk zijn. -/
-@[artikel "7:215" 1, artikel "7:215" 3]
-def Huurverandering.geoorloofd (v : Huurverandering) : Bool := v.makkelijkOngedaan || v.toestemming.any (·.voldoet true) || v.machtiging
+/-- Art. 7:215 lid 1, 3 en 5: is de verandering geoorloofd? Toestemming moet schriftelijk zijn, en een machtiging onder voorwaarden helpt alleen als die zijn vervuld. -/
+@[artikel "7:215" 1, artikel "7:215" 3, artikel "7:215" 5]
+def Huurverandering.geoorloofd (v : Huurverandering) : Bool := v.makkelijkOngedaan || v.toestemming.any (·.voldoet true) || (v.machtiging && v.voorwaardenVervuld)
 
 /-- **"Doe maar" aan de telefoon is geen toestemming voor een nieuwe keuken.** Een likje verf of een ophangrek mag altijd. -/
 theorem art7_215_keuken : ({ toestemming := some .mondeling } : Huurverandering).geoorloofd = false ∧ ({ toestemming := some .schriftelijk } : Huurverandering).geoorloofd = true ∧
@@ -128,7 +130,7 @@ where
 theorem art7_215_onderverhuurder : art7_215_oproepen .huur [.eigendom, .hypotheek, .huur] = [.eigendom, .hypotheek] ∧ art7_215_oproepen .eigendom [.eigendom, .hypotheek] = [.hypotheek] ∧
     art7_215_oproepen .erfpacht [.eigendom, .erfpacht] = [] := by decide
 
-/-- Wat de rechter bij de machtiging bepaalt (art. 7:215 lid 5). -/
+/-- Wat de rechter bij de machtiging bepaalt (art. 7:215 lid 5). Voorwaarden staan bij `Huurverandering.voorwaardenVervuld`; een andere last dan ongedaan maken verandert niets aan wat hier wordt berekend. -/
 @[artikel "7:215" 5]
 structure Machtigingsvoorwaarden where
   /-- Een last om de verandering vóór de ontruiming ongedaan te maken (art. 7:216 lid 2). -/
@@ -165,6 +167,10 @@ theorem art7_215_lid5_last (h : Nat) (a : Bool) : ({ machtiging := true } : Huur
     ({ toestemming := some .schriftelijk } : Huurverandering).moetOngedaan { ongedaanmaken := true } = false ∧
     ({ aanleiding := a } : Machtigingsvoorwaarden).huurprijs h = h ∧ ({ aanleiding := true, verhogingGevorderd := some 2500 } : Machtigingsvoorwaarden).huurprijs h = h + 2500 := by
   cases a <;> refine ⟨by decide, by decide, by decide, ?_, rfl⟩ <;> rfl
+
+/-- **Mag de serre er van de rechter komen als een aannemer haar bouwt, dan is een zelfgebouwde serre niet geoorloofd**: zij moet weg en levert geen vergoeding op. Wie een brief van de verhuurder heeft, heeft met die voorwaarde niets te maken. -/
+theorem art7_215_lid5_voorwaarde (k v : Nat) (r : Option Nat) : let serre : Huurverandering := { machtiging := true, voorwaardenVervuld := false }
+    serre.geoorloofd = false ∧ serre.moetOngedaan = true ∧ serre.vergoeding true k v r = 0 ∧ { serre with voorwaardenVervuld := true }.geoorloofd = true ∧ { serre with toestemming := some .schriftelijk }.geoorloofd = true := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **De huurder moet zijn spullen vóór de ontruiming meenemen; de erfpachter kan dat ook daarna nog** (art. 5:89 lid 3 zegt "zowel tijdens de duur van de erfpacht als bij het einde daarvan"). -/
 theorem art7_216_opTijd : art7_216_magWegnemen true true true = false ∧ art7_216_magWegnemen true false true = true ∧ art7_216_magWegnemen true false false = false ∧ art7_216_magWegnemen false false true = false ∧
@@ -231,7 +237,7 @@ inductive Huurwerk where
   | uitstelbaar
   deriving DecidableEq, Repr
 
-/-- Art. 7:220 lid 1: moet de huurder er gelegenheid voor geven? Zijn recht op huurvermindering, ontbinding en schadevergoeding houdt hij. -/
+/-- Art. 7:220 lid 1: moet de huurder er gelegenheid voor geven? Zijn recht op huurvermindering, ontbinding en schadevergoeding houdt hij (`art7_220_onverminderd`). -/
 @[artikel "7:220" 1]
 def Huurwerk.gedogen : Huurwerk → Bool
   | .dringend => true
@@ -242,9 +248,23 @@ def Huurwerk.gedogen : Huurwerk → Bool
 theorem art7_220_ladder (w : Werkgebruik) (h : w.behoorlijkeKennisgeving = false) : (Huurwerk.naburigErf w).gedogen = false ∧ (Huurwerk.naburigErf ⟨true, true, true, false⟩).gedogen = true ∧ Huurwerk.dringend.gedogen = true ∧
     Huurwerk.uitstelbaar.gedogen = false := by simp [Huurwerk.gedogen, Werkgebruik.moetToestaan, h]
 
-/-- Een voorstel tot renovatie, met behoud van de huur (art. 7:220 lid 2 en 3). Renovatie is ook sloop met vervangende nieuwbouw. -/
+/-- Wat er met het gebouw gebeurt (art. 7:220 lid 2, laatste zin). -/
+@[artikel "7:220" 2]
+inductive Renovatiewerk where
+  | sloopMetNieuwbouw
+  /-- "Gedeeltelijke vernieuwing door verandering of toevoeging". -/
+  | gedeeltelijkeVernieuwing
+  /-- Bijvoorbeeld sloop zonder nieuwbouw, of onderhoud dat niets vernieuwt. -/
+  | anders
+  deriving DecidableEq, Repr
+
+/-- Een voorstel tot renovatie (art. 7:220 lid 2 en 3). -/
 @[artikel "7:220" 2, artikel "7:220" 3]
 structure Renovatievoorstel where
+  zaak : Object := voorbeeldWoning
+  werk : Renovatiewerk := .gedeeltelijkeVernieuwing
+  /-- De verhuurder wil de huur laten doorlopen. -/
+  metVoortzetting : Bool := true
   schriftelijk : Bool := true
   /-- Het oordeel over de redelijkheid, gelet op de belangen van verhuurder, huurder en onderhuurders. -/
   redelijk : Bool
@@ -266,10 +286,14 @@ def Renovatievoorstel.vermoedRedelijk (r : Renovatievoorstel) : Bool := decide (
 @[artikel "7:220" 3]
 def Renovatievoorstel.opTijd (r : Renovatievoorstel) : Bool := r.gevorderd.any fun g => r.kennisgegeven.all fun k => decide (g ≤ huurtermijnEinde k (.weken 8))
 
+/-- Art. 7:220 lid 2: is dit een renovatie van een gebouwde onroerende zaak, met voortzetting van de huur? -/
+@[artikel "7:220" 2]
+def Renovatievoorstel.onderLid2 (r : Renovatievoorstel) : Bool := art3_3_onroerend r.zaak && r.zaak.gebouwOfWerk && r.metVoortzetting && r.werk != .anders
+
 /-- Art. 7:220 lid 2 en 3: moet een huurder die niet instemde, de renovatie dulden? Bij 70% instemming wel, tenzij hij op tijd naar de rechter gaat en die het voorstel onredelijk vindt. -/
 @[artikel "7:220" 2, artikel "7:220" 3]
 def Renovatievoorstel.gedogen (r : Renovatievoorstel) : Bool :=
-  r.schriftelijk && (r.redelijk || (r.vermoedRedelijk && r.kennisgegeven.isSome && !r.opTijd))
+  r.onderLid2 && r.schriftelijk && (r.redelijk || (r.vermoedRedelijk && r.kennisgegeven.isSome && !r.opTijd))
 
 /-- **Zeven van de tien buren stemmen in: wie dan acht weken zwijgt, moet een onredelijke renovatie dulden.** Gaat hij op de laatste dag naar de rechter, dan niet. Zes van de tien is te weinig, en bij negen woningen telt geen meerderheid. -/
 theorem art7_220_zeventig : let k := Datum.nr ⟨2026, 3, 12⟩; let r : Renovatievoorstel := { redelijk := false, eenheden := 10, huurders := 10, ingestemd := 7, kennisgegeven := some k }
@@ -278,6 +302,11 @@ theorem art7_220_zeventig : let k := Datum.nr ⟨2026, 3, 12⟩; let r : Renovat
 
 /-- **Een voorstel dat niet op papier staat, bindt niemand**, hoe redelijk ook en hoeveel buren ook instemden. -/
 theorem art7_220_schriftelijk (r : Renovatievoorstel) (h : r.schriftelijk = false) : r.gedogen = false := by simp [Renovatievoorstel.gedogen, h]
+
+/-- **Ook sloop met nieuwbouw is renovatie; slopen zonder iets terug te bouwen niet.** Wil de verhuurder van de huurder af, dan helpt een redelijk voorstel hem niet, en bij een stuk grond, een auto of een kraam die niet vaststaat, bestaat deze regel niet. -/
+theorem art7_220_watRenovatieIs (r : Renovatievoorstel) : let v : Renovatievoorstel := { redelijk := true }
+    v.gedogen = true ∧ { v with werk := .sloopMetNieuwbouw }.gedogen = true ∧ { v with werk := .anders }.gedogen = false ∧ { r with metVoortzetting := false }.gedogen = false ∧ { v with zaak := voorbeeldPerceel }.gedogen = false ∧ { v with zaak := {} }.gedogen = false ∧ { v with zaak := voorbeeldKraam }.gedogen = false := by
+  refine ⟨by decide, by decide, by decide, by simp [Renovatievoorstel.gedogen, Renovatievoorstel.onderLid2], by decide, by decide, by decide⟩
 
 /-- Art. 7:220 lid 5: draagt de verhuurder bij in de verhuiskosten? Alleen bij woonruimte en als verhuizen voor de renovatie nodig is. -/
 @[artikel "7:220" 5]
@@ -290,11 +319,25 @@ def Verhuurobject.minimumBijRenovatie : Verhuurobject → Bool
   | .woonwagen | .standplaats => true
   | _ => false
 
-/-- Art. 7:220 lid 6: een bedrag van `teller / noemer` euro afgerond op hele euro's. -/
+/-- Art. 7:220 lid 6: een bedrag in centen, afgerond op hele euro's. -/
 @[artikel "7:220" 6, artikel "7:275" 4]
 def heleEuros (centen : Nat) : Nat := (centen + 50) / 100
 
-/-- Art. 7:220 lid 5–7: wat de verhuurder ten minste betaalt, in euro. `minimum`: het bedrag uit de ministeriële regeling, in centen vóór afronding. `gemeente`: wat de gemeente aan de huurder geeft, gaat eraf. -/
+/-- Art. 7:220 lid 6: het nieuwe minimumbedrag in hele euro's, na de jaarlijkse wijziging "voor zover de consumentenprijsindex daartoe aanleiding geeft". `vorig`: het vorige bedrag in centen. Leeskeuze: het bedrag volgt de index evenredig; welke twee indexcijfers tellen, zegt het lid niet. -/
+@[artikel "7:220" 6]
+def art7_220_lid6_gewijzigd (vorig indexOud indexNieuw : Nat) : Nat := heleEuros (vorig * indexNieuw / indexOud)
+
+/-- Art. 7:220 lid 6: is de wijziging voor jaar `jaar` op tijd? "Jaarlijks voor 1 maart". Leeskeuze: "jaarlijks" vraagt een wijziging in het jaar zelf, dus vanaf 1 januari. Andere lezing: het lid noemt alleen een laatste dag, dus een wijziging van december ervoor is ook op tijd. -/
+@[artikel "7:220" 6]
+def art7_220_lid6_opTijd (jaar : Nat) (gewijzigd : Dag) : Bool := decide (Datum.nr ⟨jaar, 1, 1⟩ ≤ gewijzigd) && decide (gewijzigd < Datum.nr ⟨jaar, 3, 1⟩)
+
+/-- **Stijgen de prijzen 3,3%, dan stijgt de bijdrage mee, op hele euro's**; blijven zij gelijk, dan verandert er niets. De minister moet dat voor 1 maart regelen: 28 februari is op tijd, 1 maart niet. -/
+theorem art7_220_lid6_index (e : Nat) : art7_220_lid6_gewijzigd 750000 1000 1033 = 7748 ∧ art7_220_lid6_gewijzigd 750000 1000 990 = 7425 ∧ art7_220_lid6_gewijzigd (100 * e) 1000 1000 = e ∧
+    art7_220_lid6_opTijd 2026 (Datum.nr ⟨2026, 2, 28⟩) = true ∧ art7_220_lid6_opTijd 2026 (Datum.nr ⟨2026, 3, 1⟩) = false ∧ art7_220_lid6_opTijd 2026 (Datum.nr ⟨2025, 12, 31⟩) = false := by
+  refine ⟨by decide, by decide, ?_, by decide +kernel, by decide +kernel, by decide +kernel⟩
+  simp only [art7_220_lid6_gewijzigd, heleEuros]; omega
+
+/-- Art. 7:220 lid 5–7: wat de verhuurder ten minste betaalt, in hele euro's. `minimum`: het bedrag uit de ministeriële regeling, in centen vóór afronding. `gemeente`: wat de gemeente aan de huurder geeft, in hele euro's; dat gaat eraf. -/
 @[artikel "7:220" 5, artikel "7:220" 6, artikel "7:220" 7]
 def art7_220_minimum (v : Verhuurobject) (verhuizingNodig : Bool) (minimum gemeente : Nat) : Nat :=
   if art7_220_bijdrage v verhuizingNodig && v.minimumBijRenovatie then heleEuros minimum - gemeente else 0
@@ -329,6 +372,10 @@ def Verhuurobject.zelfstandigeWoning : Verhuurobject → Bool
 @[artikel "7:221", artikel "7:244"]
 def Ingebruikgeving.bevoegd (i : Ingebruikgeving) : Bool :=
   if i.object.woonruimte then i.object.zelfstandigeWoning && i.hoofdverblijf && i.deel else !i.redelijkeBezwarenVerwacht
+
+/-- Art. 7:221, 7:232 lid 2 en 7:244: dezelfde vraag als het gehuurde naar zijn aard maar kort als woning wordt gebruikt (`naarAardKort`), zoals een vakantiehuis. Afdeling 5, en dus art. 7:244, geldt dan niet, en art. 7:221 beslist. -/
+@[artikel "7:221", artikel "7:232" 2, artikel "7:244"]
+def Ingebruikgeving.bevoegdBij (i : Ingebruikgeving) (naarAardKort : Bool) : Bool := if naarAardKort then !i.redelijkeBezwarenVerwacht else i.bevoegd
 
 /-- **Een kamer verhuren mag, je hele huis niet; en wie een kantoor huurt, mag het wél helemaal doorverhuren.** Een kamerhuurder mag zijn kamer niet delen tegen huur. -/
 theorem art7_244_onderverhuur (b : Bool) : let huis : Verhuurobject := .zaak voorbeeldWoning (.wonen ⟨true, false⟩) false; let kamer : Verhuurobject := .zaak voorbeeldWoning (.wonen ⟨false, true⟩) false

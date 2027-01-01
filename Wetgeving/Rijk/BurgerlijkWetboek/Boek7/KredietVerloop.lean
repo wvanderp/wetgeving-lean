@@ -88,6 +88,8 @@ structure Kredietcontract where
   duurzameDrager : Bool := true
   /-- Lid 1: de dag waarop de consument zijn exemplaar kreeg. -/
   exemplaarConsument : Option Dag
+  /-- Lid 1: de kredietgever "behoudt zelf ook een exemplaar". -/
+  exemplaarKredietgever : Bool := true
   /-- Lid 5: bij kapitaalvorming staat erin dat terugbetaling van het hele krediet niet is gegarandeerd. -/
   waarschuwtGeenGarantie : Bool := false
   deriving DecidableEq, Repr
@@ -103,6 +105,15 @@ def Kredietcontract.garantiewaarschuwingOntbreekt (c : Kredietcontract) : Bool :
 /-- Art. 7:61: de dag waarop de consument de voorwaarden en informatie volledig had; `none`: nog niet. Dan begint de bedenktijd van art. 7:66 niet. Leeskeuze: elk ontbrekend onderdeel telt. -/
 @[artikel "7:61" 1, artikel "7:61" 2, artikel "7:61" 5]
 def Kredietcontract.volledigOp (c : Kredietcontract) : Option Dag := if c.duurzameDrager && c.ontbreekt.isEmpty && !c.garantiewaarschuwingOntbreekt then c.exemplaarConsument else none
+
+/-- Art. 7:61 lid 1: is het contract op papier of een andere duurzame drager aangegaan en hebben beide partijen een exemplaar? Wat erin moet staan, beslist `ontbreekt`. -/
+@[artikel "7:61" 1]
+def Kredietcontract.vastgelegd (c : Kredietcontract) : Bool := c.duurzameDrager && c.exemplaarConsument.isSome && c.exemplaarKredietgever
+
+/-- **Bewaart de bank zelf geen exemplaar, dan schendt zij art. 7:61 lid 1, maar de bedenktijd van de klant begint gewoon**: die hangt alleen af van wat hij zelf kreeg. Kreeg de klant niets, dan geldt geen van beide. -/
+theorem art7_61_lid1_exemplaren (d : Dag) : let c : Kredietcontract := { vermeldt := ({} : Kredietkenmerken).vereist .gewoon false, exemplaarConsument := some d }
+    c.vastgelegd = true ∧ { c with exemplaarKredietgever := false }.vastgelegd = false ∧ { c with exemplaarKredietgever := false }.volledigOp = some d ∧ { c with exemplaarConsument := none }.vastgelegd = false ∧ { c with exemplaarConsument := none }.volledigOp = none ∧
+    { c with duurzameDrager := false }.vastgelegd = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **Een contract zonder kostenpercentage is niet volledig, en bij een spaarlening hoort de waarschuwing dat de pot tegen kan vallen.** Bij effectenkrediet hoeft het percentage er niet in, maar wel dat er geen bedenktijd is. -/
 theorem art7_61_volledig (d : Dag) : let alles := ({} : Kredietkenmerken).vereist .gewoon false
@@ -199,7 +210,7 @@ structure Referentieafspraak where
   inGebouwen : Bool := true
   deriving DecidableEq, Repr
 
-/-- Is de afspraak geldig, zodat een bericht vooraf niet nodig is? -/
+/-- Is de afspraak geldig, zodat het bericht niet vooraf hoeft? Zij verschuift alleen het tijdstip: de informatie moet daarna wel periodiek komen (`Rentewijziging.gemeldOpTijd`). -/
 @[artikel "7:62" 2, artikel "7:63" 3, artikel "7:128" 2]
 def Referentieafspraak.werkt (a : Referentieafspraak) : Bool := a.overeengekomen && a.volgtReferentierente && a.publiekBekend && a.inGebouwen
 
@@ -215,31 +226,43 @@ structure Rentewijziging where
   schemaWijzigt : Bool := false
   schemaVermeld : Bool := false
   afspraak : Option Referentieafspraak := none
+  /-- Bij zo'n afspraak: de informatie stond in het periodieke bericht, bij kort rood staan in het rekeningafschrift. -/
+  periodiekGemeld : Bool := false
   deriving DecidableEq, Repr
 
 /-- Is vooraf bericht op papier of een andere duurzame drager? -/
 @[artikel "7:62" 1, artikel "7:63" 2, artikel "7:128" 1]
 def Rentewijziging.vooraf (r : Rentewijziging) : Bool := r.duurzameDrager && r.gemeld.any (· < r.ingang)
 
-/-- Art. 7:62: is de consument goed ingelicht over deze wijziging? -/
+/-- Art. 7:62 lid 2, 7:63 lid 3 en 7:128 lid 2: is het bericht er vooraf, of volgens een geldige afspraak in een periodiek bericht? Leeskeuze: ook dat komt op papier of een andere duurzame drager, want de afspraak gaat over "de informatie, bedoeld in lid 1", en verandert alleen wanneer die komt. -/
+@[artikel "7:62" 2, artikel "7:63" 3, artikel "7:128" 2]
+def Rentewijziging.gemeldOpTijd (r : Rentewijziging) : Bool := r.vooraf || (r.afspraak.any (·.werkt) && r.periodiekGemeld && r.duurzameDrager)
+
+/-- Art. 7:62: is de consument goed ingelicht over deze wijziging? Ook een periodiek bericht noemt de nieuwe betalingen. -/
 @[artikel "7:62" 1, artikel "7:62" 2]
-def Rentewijziging.goedGemeld (r : Rentewijziging) : Bool := r.afspraak.any (·.werkt) || (r.vooraf && r.bedragVermeld && (!r.schemaWijzigt || r.schemaVermeld))
+def Rentewijziging.goedGemeld (r : Rentewijziging) : Bool := r.gemeldOpTijd && r.bedragVermeld && (!r.schemaWijzigt || r.schemaVermeld)
 
-/-- Art. 7:63 lid 2 en 3: bij kort rood staan hoeft alleen een verhoging van de rente of de kosten vooraf te worden gemeld. De afspraak van lid 3 geldt alleen voor de rente. -/
+/-- Art. 7:63 lid 2 en 3: bij kort rood staan hoeft alleen een verhoging van de rente of de kosten vooraf te worden gemeld. De afspraak van lid 3 geldt alleen voor de rente, en dan staat de verhoging op het rekeningafschrift. -/
 @[artikel "7:63" 2, artikel "7:63" 3]
-def Rentewijziging.goedGemeldRood (r : Rentewijziging) (verhoging gaatOverKosten : Bool) : Bool := !verhoging || r.vooraf || (!gaatOverKosten && r.afspraak.any (·.werkt))
+def Rentewijziging.goedGemeldRood (r : Rentewijziging) (verhoging gaatOverKosten : Bool) : Bool := !verhoging || r.vooraf || (!gaatOverKosten && r.gemeldOpTijd)
 
-/-- **De bank mag een rente die Euribor volgt later melden, een eigen verhoging niet.** Een bericht zonder het nieuwe maandbedrag telt niet. -/
-theorem art7_62_euribor (d : Dag) : ({ ingang := d + 1, gemeld := some d } : Rentewijziging).goedGemeld = true ∧ ({ ingang := d, gemeld := some d } : Rentewijziging).goedGemeld = false ∧ ({ ingang := d, gemeld := none, afspraak := some {} } : Rentewijziging).goedGemeld = true ∧
-    ({ ingang := d, gemeld := none, afspraak := some { volgtReferentierente := false } } : Rentewijziging).goedGemeld = false ∧ ({ ingang := d + 1, gemeld := some d, bedragVermeld := false } : Rentewijziging).goedGemeld = false ∧
+/-- **De bank mag een rente die Euribor volgt later melden, een eigen verhoging niet.** Een bericht zonder het nieuwe maandbedrag telt niet. Dat het later mag, betekent niet dat het weg mag blijven: zie `art7_62_lid2_nooitGemeld`. -/
+theorem art7_62_euribor (d : Dag) : ({ ingang := d + 1, gemeld := some d } : Rentewijziging).goedGemeld = true ∧ ({ ingang := d, gemeld := some d } : Rentewijziging).goedGemeld = false ∧ ({ ingang := d, gemeld := none, afspraak := some {}, periodiekGemeld := true } : Rentewijziging).goedGemeld = true ∧
+    ({ ingang := d, gemeld := none, afspraak := some { volgtReferentierente := false }, periodiekGemeld := true } : Rentewijziging).goedGemeld = false ∧ ({ ingang := d + 1, gemeld := some d, bedragVermeld := false } : Rentewijziging).goedGemeld = false ∧
     ({ ingang := d + 1, gemeld := some d, schemaWijzigt := true } : Rentewijziging).goedGemeld = false ∧ ({ ingang := d + 1, gemeld := some d, schemaWijzigt := true, schemaVermeld := true } : Rentewijziging).goedGemeld = true ∧ ({ ingang := d + 1, gemeld := some d, duurzameDrager := false } : Rentewijziging).goedGemeld = false ∧
     [({ overeengekomen := false } : Referentieafspraak), { publiekBekend := false }, { inGebouwen := false }].any (·.werkt) = false := by
-  simp [Rentewijziging.goedGemeld, Rentewijziging.vooraf, Referentieafspraak.werkt]
+  simp [Rentewijziging.goedGemeld, Rentewijziging.gemeldOpTijd, Rentewijziging.vooraf, Referentieafspraak.werkt]
+
+/-- **Een afspraak over Euribor ontslaat de bank niet van het bericht zelf.** Hoort de klant ook later niets, dan is hij niet goed ingelicht, ook niet bij rood staan. Het periodieke bericht noemt net zo goed de nieuwe betalingen; op een rekeningafschrift is de nieuwe rente genoeg. Zonder afspraak helpt een periodiek bericht niet. -/
+theorem art7_62_lid2_nooitGemeld (d : Dag) : let r : Rentewijziging := { ingang := d, gemeld := none, afspraak := some {} }
+    r.goedGemeld = false ∧ r.goedGemeldRood true false = false ∧ { r with periodiekGemeld := true }.goedGemeld = true ∧ { r with periodiekGemeld := true, bedragVermeld := false }.goedGemeld = false ∧ { r with periodiekGemeld := true, bedragVermeld := false }.goedGemeldRood true false = true ∧
+    { r with periodiekGemeld := true, schemaWijzigt := true }.goedGemeld = false ∧ { r with periodiekGemeld := true, duurzameDrager := false }.goedGemeld = false ∧ { r with periodiekGemeld := true, afspraak := none }.goedGemeld = false := by
+  simp [Rentewijziging.goedGemeld, Rentewijziging.goedGemeldRood, Rentewijziging.gemeldOpTijd, Rentewijziging.vooraf, Referentieafspraak.werkt]
 
 /-- **Bij rood staan hoeft de bank een verlaging niet vooraf te melden.** Hogere kosten altijd wel, wat er over de referentierente ook is afgesproken. -/
-theorem art7_63_verlaging (r : Rentewijziging) (k : Bool) (d : Dag) : r.goedGemeldRood false k = true ∧ ({ ingang := d, gemeld := none, afspraak := some {} } : Rentewijziging).goedGemeldRood true false = true ∧ ({ ingang := d, gemeld := none, afspraak := some {} } : Rentewijziging).goedGemeldRood true true = false ∧
+theorem art7_63_verlaging (r : Rentewijziging) (k : Bool) (d : Dag) : r.goedGemeldRood false k = true ∧ ({ ingang := d, gemeld := none, afspraak := some {}, periodiekGemeld := true } : Rentewijziging).goedGemeldRood true false = true ∧ ({ ingang := d, gemeld := none, afspraak := some {}, periodiekGemeld := true } : Rentewijziging).goedGemeldRood true true = false ∧
     ({ ingang := d, gemeld := none } : Rentewijziging).goedGemeldRood true false = false ∧ ({ ingang := d + 1, gemeld := some d } : Rentewijziging).goedGemeldRood true true = true := by
-  simp [Rentewijziging.goedGemeldRood, Rentewijziging.vooraf, Referentieafspraak.werkt]
+  simp [Rentewijziging.goedGemeldRood, Rentewijziging.gemeldOpTijd, Rentewijziging.vooraf, Referentieafspraak.werkt]
 
 /-- Een rekeningafschrift bij kort rood staan (art. 7:63 lid 1); de onderdelen naar hun letter. -/
 @[artikel "7:63" 1]
@@ -268,13 +291,13 @@ def art7_64_gemeld (ingang gemeld : Dag) (afgesprokenWijze : Bool) : Bool := gem
 
 /-- **Bij beleggen met geleend geld hoor je het pas op de dag zelf.** Een rentewijziging moet daarentegen vooraf worden gemeld, ook bij effectenkrediet. -/
 theorem art7_64_zelfdeDag (d : Dag) : art7_64_gemeld d d true = true ∧ art7_64_gemeld d (d + 1) true = false ∧ art7_64_gemeld d d false = false ∧ ({ ingang := d, gemeld := some d } : Rentewijziging).goedGemeld = false := by
-  simp [art7_64_gemeld, Rentewijziging.goedGemeld, Rentewijziging.vooraf]
+  simp [art7_64_gemeld, Rentewijziging.goedGemeld, Rentewijziging.gemeldOpTijd, Rentewijziging.vooraf]
 
 /-! ## Opzeggen (art. 7:65) -/
 
-/-- Art. 7:65 lid 1: de dag waarop een krediet voor onbepaalde tijd eindigt als de consument opzegt. Zonder afspraak meteen; een langere termijn dan een maand telt voor een maand. Leeskeuze: het beding blijft voor het toegestane deel staan. -/
+/-- Art. 7:65 lid 1: de dag waarop een krediet eindigt als de consument opzegt. `none`: het heeft een bepaalde looptijd, en dan geeft dit lid geen recht om op te zeggen. Zonder afspraak meteen; een langere termijn dan een maand telt voor een maand. Leeskeuze: het beding blijft voor het toegestane deel staan. -/
 @[artikel "7:65" 1]
-def art7_65_lid1_einde (opgezegd : Dag) (bedongenTot : Option Dag) : Dag := bedongenTot.elim opgezegd fun t => min t (maandenLater opgezegd 1)
+def art7_65_lid1_einde (onbepaaldeTijd : Bool) (opgezegd : Dag) (bedongenTot : Option Dag) : Option Dag := if onbepaaldeTijd then some (bedongenTot.elim opgezegd fun t => min t (maandenLater opgezegd 1)) else none
 
 /-- Art. 7:65 lid 1: wat de consument voor het opzeggen betaalt, als er kosten zijn bedongen. -/
 @[artikel "7:65" 1]
@@ -296,14 +319,16 @@ def Kredietopzegging.werkt (o : Kredietopzegging) : Bool := o.onbepaaldeTijd && 
 
 /-- **De klant kan meteen weg, de bank pas na twee maanden.** Opgezegd op 2 maart 2026: de klant is uiterlijk 2 april vrij, wat er ook is bedongen; de bank kan niet eerder dan tegen 2 mei. -/
 theorem art7_65_ongelijk (k : Nat) : let d := Datum.nr ⟨2026, 3, 2⟩
-    art7_65_lid1_einde d none = d ∧ art7_65_lid1_einde d (some (Datum.nr ⟨2026, 6, 2⟩)) = Datum.nr ⟨2026, 4, 2⟩ ∧ art7_65_lid1_einde d (some (Datum.nr ⟨2026, 3, 9⟩)) = Datum.nr ⟨2026, 3, 9⟩ ∧ art7_65_lid1_kosten k = 0 ∧
+    art7_65_lid1_einde true d none = some d ∧ art7_65_lid1_einde true d (some (Datum.nr ⟨2026, 6, 2⟩)) = some (Datum.nr ⟨2026, 4, 2⟩) ∧ art7_65_lid1_einde true d (some (Datum.nr ⟨2026, 3, 9⟩)) = some (Datum.nr ⟨2026, 3, 9⟩) ∧ art7_65_lid1_kosten k = 0 ∧
     ({ ontvangen := d, tegen := Datum.nr ⟨2026, 5, 2⟩ } : Kredietopzegging).werkt = true ∧ ({ ontvangen := d, tegen := Datum.nr ⟨2026, 5, 1⟩ } : Kredietopzegging).werkt = false ∧ ({ ontvangen := d, tegen := Datum.nr ⟨2027, 5, 1⟩, overeengekomen := false } : Kredietopzegging).werkt = false ∧
     ({ ontvangen := d, tegen := Datum.nr ⟨2027, 5, 1⟩, duurzameDrager := false } : Kredietopzegging).werkt = false ∧ ({ ontvangen := d, tegen := Datum.nr ⟨2027, 5, 1⟩, onbepaaldeTijd := false } : Kredietopzegging).werkt = false := by
   refine ⟨rfl, by decide +kernel, by decide +kernel, rfl, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-/-- Het bevriezen van een doorlopend krediet (art. 7:65 lid 3). -/
+/-- Het bevriezen van een krediet: de consument mag niets meer opnemen (art. 7:65 lid 3). -/
 @[artikel "7:65" 3]
 structure Kredietbevriezing where
+  /-- De kredietovereenkomst heeft een onbepaalde looptijd. Doorlopend krediet kan ook voor een vaste tijd zijn gesloten. -/
+  onbepaaldeTijd : Bool := true
   overeengekomen : Bool := true
   /-- Op objectieve gronden, zoals een vermoeden van misbruik of een sterk verhoogd risico (oordeel). -/
   objectieveGronden : Bool := true
@@ -316,9 +341,10 @@ structure Kredietbevriezing where
   meldenVerboden : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:65 lid 3: mag de kredietgever nieuwe opnemingen blokkeren? -/
+/-- Art. 7:65 lid 3: mag de kredietgever nieuwe opnemingen blokkeren? Alleen bij een krediet met onbepaalde looptijd.
+Leeskeuze: een beding dat hem dit bij een vaste looptijd toestaat, wijkt ten nadele van de consument af (art. 7:73 lid 1), want het lid geeft de bevoegdheid alleen bij een onbepaalde looptijd. Andere lezing: het lid regelt een vaste looptijd niet, dus is er niets om van af te wijken en mag het beding. -/
 @[artikel "7:65" 3]
-def Kredietbevriezing.mag (b : Kredietbevriezing) : Bool := b.overeengekomen && b.objectieveGronden
+def Kredietbevriezing.mag (b : Kredietbevriezing) : Bool := b.onbepaaldeTijd && b.overeengekomen && b.objectieveGronden
 
 /-- Art. 7:65 lid 3: is de consument op tijd ingelicht? Als het kan vooraf, en anders uiterlijk onmiddellijk daarna, hier op de dag zelf. -/
 @[artikel "7:65" 3]
@@ -329,6 +355,10 @@ theorem art7_65_lid3_witwassen (d : Dag) : ({ op := d, gemeld := none } : Kredie
     ({ op := d, gemeld := some d } : Kredietbevriezing).opTijdGemeld = false ∧ ({ op := d, gemeld := some d, voorafMogelijk := false } : Kredietbevriezing).opTijdGemeld = true ∧ ({ op := d, gemeld := some (d + 1), voorafMogelijk := false } : Kredietbevriezing).opTijdGemeld = false ∧
     ({ op := d + 1, gemeld := some d } : Kredietbevriezing).opTijdGemeld = true ∧ ({ op := d, gemeld := none, objectieveGronden := false } : Kredietbevriezing).mag = false ∧ ({ op := d, gemeld := none, overeengekomen := false } : Kredietbevriezing).mag = false := by
   simp [Kredietbevriezing.mag, Kredietbevriezing.opTijdGemeld]
+
+/-- **Een doorlopend krediet voor vijf jaar kan de bank niet met een beroep op art. 7:65 dichtzetten of opzeggen, en de klant kan het zelf ook niet volgens dat artikel opzeggen**: alle drie de leden gaan over een onbepaalde looptijd. Een beding dat de bank die macht bij een krediet van 2026 tot 2031 toch geeft, is volgens de gekozen lezing vernietigbaar (zie `Kredietbevriezing.mag`). -/
+theorem art7_65_vasteLooptijd (o t : Dag) (b : Option Dag) : ({ onbepaaldeTijd := false, op := o, gemeld := b } : Kredietbevriezing).mag = false ∧ ({ op := o, gemeld := b } : Kredietbevriezing).mag = true ∧ art7_65_lid1_einde false o b = none ∧
+    ({ onbepaaldeTijd := false, ontvangen := o, tegen := t } : Kredietopzegging).werkt = false ∧ ({ gesloten := Datum.nr ⟨2026, 3, 2⟩, terugUiterlijk := some (Datum.nr ⟨2031, 3, 2⟩) } : Krediet).beding "65" 3 = .vernietigbaar := ⟨rfl, rfl, rfl, rfl, by decide +kernel⟩
 
 /-! ## Rood staan en achterstand (art. 7:70 en 7:70a) -/
 
@@ -395,7 +425,7 @@ structure Invordering where
   op : Dag
   deriving DecidableEq, Repr
 
-/-- Art. 7:70a en 7:128aa: mag de kredietgever op deze dag een incasso- of invorderingsprocedure beginnen? Alleen na een poging tot respijt, tenzij die niet passend is; wijzigt de maatregel het contract, dan met het bericht van art. 7:61a. -/
+/-- Art. 7:70a en 7:128aa: mag de kredietgever op deze dag een incasso- of invorderingsprocedure beginnen, of bij woningkrediet een procedure tot executoriale verkoop (art. 7:128aa lid 1)? Alleen na een poging tot respijt, tenzij die niet passend is; wijzigt de maatregel het contract, dan met het bericht van art. 7:61a. -/
 @[artikel "7:70a" 1, artikel "7:70a" 2, artikel "7:128aa" 1, artikel "7:128aa" 2]
 def Invordering.magBeginnen (i : Invordering) : Bool := i.omstandighedenMeegewogen && (!i.passend || i.getroffen.any fun (m, b) => !m.wijzigtVoorwaarden || b.any (·.voldoet i.op))
 

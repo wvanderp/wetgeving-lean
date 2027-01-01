@@ -194,33 +194,115 @@ def Huurgebrek.schadevergoeding (g : Huurgebrek) (h : Gebrekherkomst) : Bool := 
   | .later toe => toe
   | .bijAangaan _ _ toegezegd => toegezegd)
 
-/-- **Een verborgen gebrek uit de bouwtijd kost de verhuurder huur, maar geen schadevergoeding**, tenzij hij het had moeten kennen of zei dat alles in orde was. -/
+/-- **Een verborgen gebrek uit de bouwtijd kost de verhuurder huur (art. 7:207), maar geen schadevergoeding**, tenzij hij het had moeten kennen of zei dat alles in orde was. -/
 theorem art7_208_verborgen : let g : Huurgebrek := {}
-    g.verhelpen = true ∧ g.schadevergoeding (.bijAangaan false false false) = false ∧ g.schadevergoeding (.bijAangaan false false true) = true ∧ g.schadevergoeding (.bijAangaan false true false) = true ∧
+    g.verhelpen = true ∧ g.vermindering { gemeld := some 100 } 130 3000 50 = 45000 ∧ g.schadevergoeding (.bijAangaan false false false) = false ∧ g.schadevergoeding (.bijAangaan false false true) = true ∧ g.schadevergoeding (.bijAangaan false true false) = true ∧
     g.schadevergoeding (.bijAangaan true false false) = true ∧ g.schadevergoeding (.later false) = false ∧ g.schadevergoeding (.later true) = true := by decide
+
+/-- Is dit voor art. 7:210 een gebrek? Ook als de huurder ervoor aansprakelijk is. Leeskeuze: art. 7:206 lid 2 en 7:207 lid 2 spreken van "gebreken voor het ontstaan waarvan de huurder jegens de verhuurder aansprakelijk is", en art. 7:210 lid 2 van de schadeplicht "van een der partijen ter zake van een gebrek".
+Andere lezing: wat aan de huurder is toe te rekenen, is volgens art. 7:204 lid 2 nooit een gebrek (`isGebrek`); dan kan na een brand door de huurder niemand op grond van art. 7:210 ontbinden en heeft "een der partijen" weinig betekenis. -/
+@[artikel "7:210" 1, artikel "7:210" 2]
+def Huurgebrek.gebrekVoor210 (g : Huurgebrek) : Bool := g.isGebrek || (g.schade.any (·.aansprakelijk) && { g with aanHuurderToeTeRekenen := false }.isGebrek)
 
 /-- Art. 7:210 lid 1: mogen huurder én verhuurder de huur buiten de rechter om ontbinden (art. 6:267)? Alleen als de verhuurder het gebrek niet hoeft te verhelpen en er van het genot niets over is. -/
 @[artikel "7:210" 1]
-def Huurgebrek.beidenOntbinden (g : Huurgebrek) (genotGeheelOnmogelijk : Bool) : Bool := g.isGebrek && !g.verhelpen && genotGeheelOnmogelijk
+def Huurgebrek.beidenOntbinden (g : Huurgebrek) (genotGeheelOnmogelijk : Bool) : Bool := g.gebrekVoor210 && !g.verhelpen && genotGeheelOnmogelijk
 
-/-- Art. 7:208, 7:210 lid 2 en 7:279 lid 3: de schadevergoeding, met de schade doordat de huur eindigt. -/
+/-- Waardoor de huur na een gebrek eindigde. -/
+@[artikel "7:210" 1, artikel "7:210" 2, artikel "7:279" 3]
+inductive Gebreksontbinding where
+  | geen
+  /-- Een van beiden ontbond volgens art. 7:210 lid 1. -/
+  | art210 (genotGeheelOnmogelijk : Bool)
+  /-- De huurder van woonruimte ontbond volgens art. 7:279 (`art7_279_ontbinden`). -/
+  | art279
+  /-- Bijvoorbeeld wegens een tekortkoming; dan geldt art. 6:277 en niet dit lid. -/
+  | anders
+  deriving DecidableEq, Repr
+
+/-- Art. 7:210 lid 2 en 7:279 lid 3: de schade door "het eindigen van de huur ingevolge lid 1" die bij de schadevergoeding hoort. -/
+@[artikel "7:210" 2, artikel "7:279" 3]
+def Huurgebrek.eindeschade (g : Huurgebrek) (o : Gebreksontbinding) (doorEinde : Nat) : Nat := match o with
+  | .art210 genot => if g.beidenOntbinden genot then doorEinde else 0
+  | .art279 => doorEinde
+  | .geen | .anders => 0
+
+/-- Art. 7:208, 7:210 lid 2 en 7:279 lid 3: wat de verhuurder vergoedt, met de schade doordat de huur eindigt. -/
 @[artikel "7:208", artikel "7:210" 2, artikel "7:279" 3]
-def Huurgebrek.schadebedrag (g : Huurgebrek) (h : Gebrekherkomst) (doorGebrek doorEinde : Nat) (ontbonden : Bool) : Nat := if g.schadevergoeding h then doorGebrek + (if ontbonden then doorEinde else 0) else 0
+def Huurgebrek.schadebedrag (g : Huurgebrek) (h : Gebrekherkomst) (doorGebrek doorEinde : Nat) (o : Gebreksontbinding) : Nat := if g.schadevergoeding h then doorGebrek + g.eindeschade o doorEinde else 0
+
+/-- Art. 7:210 lid 2 en 7:279 lid 3: wat de huurder vergoedt, met de schade doordat de huur eindigt: "een der partijen" kan ook de huurder zijn. Hij is aansprakelijk voor het ontstaan (art. 7:218 en 7:219), of hij meldde het gebrek niet onverwijld (art. 7:222); in dat laatste geval zijn de bedragen de schade door dat zwijgen. -/
+@[artikel "7:210" 2, artikel "7:218" 1, artikel "7:222", artikel "7:279" 3]
+def Huurgebrek.schadebedragHuurder (g : Huurgebrek) (doorGebrek doorEinde : Nat) (o : Gebreksontbinding) (onverwijldGemeld : Bool := true) : Nat :=
+  if g.schade.any (·.aansprakelijk) then doorGebrek + g.eindeschade o doorEinde else art7_222_vergoeding onverwijldGemeld (doorGebrek + g.eindeschade o doorEinde)
 
 /-- **Brandt het huis buiten ieders schuld af, dan kan ook de verhuurder van de huur af, zonder verhuiskosten te betalen.** Is de brand aan hem te wijten, dan betaalt hij die wel. Zolang hij het gebrek moet verhelpen, mag hij dit artikel niet gebruiken. -/
 theorem art7_210_brand (s e : Nat) (g : Huurgebrek) (hv : g.verhelpen = true) : let weg : Huurgebrek := { onmogelijk := true }
-    weg.beidenOntbinden true = true ∧ weg.beidenOntbinden false = false ∧ weg.schadebedrag (.later false) s e true = 0 ∧ weg.schadebedrag (.later true) s e true = s + e ∧ weg.schadebedrag (.later true) s e false = s ∧ g.beidenOntbinden true = false := by
+    weg.beidenOntbinden true = true ∧ weg.beidenOntbinden false = false ∧ weg.schadebedrag (.later false) s e (.art210 true) = 0 ∧ weg.schadebedrag (.later true) s e (.art210 true) = s + e ∧ weg.schadebedrag (.later true) s e .geen = s ∧ g.beidenOntbinden true = false := by
   refine ⟨by decide, by decide, rfl, rfl, rfl, ?_⟩
   simp [Huurgebrek.beidenOntbinden, hv]
 
-/-- Art. 7:205: de rechten bij een gebrek komen naast de gewone rechten uit Boek 6: ontbinding wegens tekortkoming op dag `op`. `herstel`: de verbintenis tot herstel (art. 7:206). -/
-@[artikel "7:205"]
-def art7_205_ontbinden (g : Huurgebrek) (herstel : Tekortkoming) (op : Dag) (gerechtvaardigd : Bool) : Bool := g.verhelpen && herstel.magOntbinden op gerechtvaardigd
+/-- **Brandt de huurder het huis af, dan kan de verhuurder van de huur af, en betaalt de huurder ook de huur die de verhuurder daardoor misloopt.** De verhuurder betaalt dan niets. Weet niemand hoe de brand ontstond, dan betaalt de huurder ook niets, tenzij hij het gevaar kende en zweeg. Schade die het genot niet mindert, is geen gebrek. -/
+theorem art7_210_lid2_huurder (s e : Nat) (m : Bool) (h : Gebrekherkomst) : let brand : Huurgebrek := { onmogelijk := true, aanHuurderToeTeRekenen := true, schade := some { brand := true, toedracht := some (.huurder, true) } }
+    let raadsel : Huurgebrek := { onmogelijk := true, schade := some { brand := true } }
+    brand.beidenOntbinden true = true ∧ brand.schadebedragHuurder s e (.art210 true) m = s + e ∧ brand.schadebedrag h s e (.art210 true) = 0 ∧ raadsel.beidenOntbinden true = true ∧
+    raadsel.schadebedragHuurder s e (.art210 true) = 0 ∧ raadsel.schadebedragHuurder s e (.art210 true) false = s + e ∧ ({ onmogelijk := true, aanHuurderToeTeRekenen := true } : Huurgebrek).beidenOntbinden true = false ∧ { brand with minderGenot := false }.beidenOntbinden true = false := by
+  refine ⟨by decide, rfl, ?_, by decide, rfl, rfl, by decide, by decide⟩
+  simp [Huurgebrek.schadebedrag, Huurgebrek.schadevergoeding, Huurgebrek.isGebrek]
 
-/-- **Een huurder met een lek hoeft niet te kiezen**: na een maand verzuim krijgt hij huurvermindering, mag hij zelf herstellen én kan hij ontbinden. Is herstel te duur, dan is er geen tekortkoming en blijft alleen de lagere huur. -/
+/-- **De schade door het einde van de huur telt alleen mee als de huur door het gebrek zelf eindigde**: volgens art. 7:210, en dus alleen als er van het genot niets over was, of volgens art. 7:279. Ontbindt iemand om een andere reden, dan geldt art. 6:277. -/
+theorem art7_210_lid2_anderEinde (s e : Nat) : let weg : Huurgebrek := { onmogelijk := true }
+    weg.schadebedrag (.later true) s e (.art210 false) = s ∧ weg.schadebedrag (.later true) s e .anders = s ∧ weg.schadebedrag (.later true) s e .art279 = s + e ∧ ({} : Huurgebrek).schadebedrag (.later true) s e (.art210 true) = s := ⟨rfl, rfl, rfl, rfl⟩
+
+/-- Welke plicht van de verhuurder in het geding is, als de huurder op grond van Boek 6 wil ontbinden. -/
+@[artikel "7:205"]
+inductive Verhuurdersplicht where
+  /-- Art. 7:206 lid 1: het gebrek verhelpen. `teDuurSinds`: de dag waarop herstel te duur werd; `none`: als het te duur is, was het dat van het begin af. -/
+  | herstel (teDuurSinds : Option Dag := none)
+  /-- Art. 7:203: de zaak ter beschikking stellen en laten. `gebeurt`: dat is op de dag van ontbinden zo; of het te laat was, zegt `Tekortkoming.nagekomen`. -/
+  | terBeschikking (gebeurt nodigVoorGebruik : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 7:205: de rechten bij een gebrek komen "onverminderd alle andere rechten en vorderingen", dus naast de gewone rechten uit Boek 6: ontbinding wegens tekortkoming op dag `op`. `t`: wat er met de verbintenis `plicht` gebeurde. Hoeft de verhuurder het gebrek niet te verhelpen, dan is dat geen
+tekortkoming; dat hij de zaak niet meer ter beschikking kan stellen, kan het wel zijn. Werd herstel pas onmogelijk of te duur toen hij al in verzuim was, dan schoot hij al tekort en blijft het recht. Andere lezing: art. 7:206 lid 1 noemt beide als grens van de plicht, dus vanaf die dag is er geen plicht meer waarop de huurder zich kan beroepen. Ook wie de zaak te laat krijgt, houdt het (leeskeuze van `Tekortkoming.magOntbinden`, met de andere lezing daar). Zijn schadeplicht volgt dan ook uit `Tekortkoming.schadeplichtig`.
+`tijdelijk`: hij kan de zaak een tijd niet ter beschikking stellen, zoals bij een overstroming; dan is geen verzuim nodig (art. 6:265 lid 2). Bij herstel telt dat niet: zolang herstel onmogelijk is, hoeft hij niet te herstellen (art. 7:206 lid 1).
+Is herstel volgens `g` of volgens `t` onmogelijk, dan geldt het als onmogelijk; de dag staat in `t.onmogelijk`, en zonder dag was het dat van het begin af. Wat er na het herstel gebeurt, telt niet. -/
+@[artikel "7:203", artikel "7:205"]
+def art7_205_ontbinden (g : Huurgebrek) (plicht : Verhuurdersplicht) (t : Tekortkoming) (op : Dag) (gerechtvaardigd : Bool) (tijdelijk : Option TijdelijkeOnmogelijkheid := none) : Bool :=
+  match plicht with
+    | .herstel teDuurSinds => { g with onmogelijk := false, teDuur := false }.verhelpen && (!(g.onmogelijk || t.zonderLevering.isOnmogelijk op) || t.onmogelijk.any (t.verzuimLoopt ·.sinds)) && (!g.teDuur || teDuurSinds.any t.verzuimLoopt) && t.magOntbinden op gerechtvaardigd
+    | .terBeschikking gebeurt nodig => art7_203_tekort (gebeurt && !t.nagekomen.any (t.opeisbaar < ·)) nodig && t.magOntbinden op gerechtvaardigd tijdelijk
+
+/-- **Brandt het huis af door schuld van de verhuurder, dan kan de huurder ook gewoon ontbinden wegens tekortkoming en schade vragen** (art. 6:74 en 6:265), zonder aanmaning: herstellen hoeft niet meer, maar een huis leveren kan de verhuurder ook niet meer. -/
+theorem art7_205_afgebrand : let weg : Huurgebrek := { onmogelijk := true }; let t : Tekortkoming := { opeisbaar := 90, onmogelijk := some { sinds := 100, oorzaak := { schuld := true } } }
+    art7_205_ontbinden weg (.terBeschikking false true) t 100 true = true ∧ t.schadeplichtig 100 = true ∧ art7_205_ontbinden weg .herstel t 100 true = false ∧ art7_205_ontbinden weg (.terBeschikking false false) t 100 true = false ∧
+    art7_205_ontbinden weg (.terBeschikking true true) t 100 true = false ∧ art7_205_ontbinden weg (.terBeschikking false true) t 100 false = false := by decide
+
+/-- **Kreeg de huurder de sleutels op 20 maart in plaats van 1 maart, dan kan hij op 25 maart nog ontbinden**, als de vertraging daarvoor zwaar genoeg is (`gerechtvaardigd`). Kwamen zij op tijd, of is het te late deel niet nodig voor het gebruik, dan niet. -/
+theorem art7_205_teLaat : let maart (n : Nat) := Datum.nr ⟨2026, 3, n⟩; let t : Tekortkoming := { opeisbaar := maart 1, nagekomen := some (maart 20), oorzaak := { schuld := true }, gronden := [.termijn (maart 1)] }
+    art7_205_ontbinden {} (.terBeschikking true true) t (maart 25) true = true ∧ art7_205_ontbinden {} (.terBeschikking true true) t (maart 25) false = false ∧ art7_205_ontbinden {} (.terBeschikking true false) t (maart 25) true = false ∧
+    art7_205_ontbinden {} (.terBeschikking true true) { t with nagekomen := some (maart 1) } (maart 25) true = false := by decide +kernel
+
+/-- **Staat de woning drie maanden onder water, dan kan de huurder ontbinden zonder eerst aan te manen** (art. 6:265 lid 2), ook al heeft de verhuurder geen schuld, als het zwaar genoeg weegt. Zonder zo'n beletsel is er verzuim nodig. Dat de verhuurder zolang niet herstelt, is geen tekortkoming. -/
+theorem art7_205_overstroming : let t : Tekortkoming := { opeisbaar := 60 }; let water : Option TijdelijkeOnmogelijkheid := some { sinds := 100 }; let weg : Verhuurdersplicht := .terBeschikking false true
+    art7_205_ontbinden {} weg t 130 true water = true ∧ art7_205_ontbinden {} weg t 130 true = false ∧ art7_205_ontbinden {} weg t 130 false water = false ∧ art7_205_ontbinden {} (.terBeschikking false false) t 130 true water = false ∧ art7_205_ontbinden {} weg t 99 true water = false ∧
+    art7_205_ontbinden {} .herstel t 130 true water = false := by decide
+
+/-- **Stort het dak in terwijl de verhuurder al te laat was met het lek, dan kan de huurder nog steeds ontbinden omdat er niet is hersteld.** Stortte het in voordat hij in verzuim was, dan hoefde hij niet meer te herstellen. Hetzelfde geldt als herstel door de instorting niet onmogelijk maar te duur wordt; was het onmogelijk of te duur van het begin af, dan had hij het nooit hoeven doen. Was het lek al te laat hersteld voordat het dak instortte, dan blijft het recht ook. -/
+theorem art7_205_dakIngestort : let weg : Huurgebrek := { onmogelijk := true }; let t (dag : Dag) : Tekortkoming := { opeisbaar := 100, oorzaak := { schuld := true }, gronden := [.termijn 114], onmogelijk := some { sinds := dag } }
+    art7_205_ontbinden weg .herstel (t 120) 130 true = true ∧ art7_205_ontbinden weg .herstel (t 110) 130 true = false ∧ art7_205_ontbinden {} .herstel (t 120) 130 true = true ∧ art7_205_ontbinden {} .herstel (t 110) 130 true = false ∧ art7_205_ontbinden {} .herstel { t 120 with nagekomen := some 118 } 130 true = true ∧ art7_205_ontbinden weg .herstel { t 120 with onmogelijk := none } 130 true = false ∧ art7_205_ontbinden { weg with teDuur := true } .herstel (t 120) 130 true = false ∧
+    (let duur : Huurgebrek := { teDuur := true }; let lek := { t 120 with onmogelijk := none }
+     art7_205_ontbinden duur (.herstel (some 120)) lek 130 true = true ∧ art7_205_ontbinden duur (.herstel (some 110)) lek 130 true = false ∧ art7_205_ontbinden duur .herstel lek 130 true = false) := by decide
+
+/-- **Een huurder met een lek hoeft niet te kiezen**: dertig dagen na de melding, als de termijn voor herstel om is, krijgt hij huurvermindering, mag hij zelf herstellen én kan hij ontbinden. Is herstel te duur, dan hoeft de verhuurder het niet te doen en is dat geen reden om te ontbinden; de lagere huur blijft, en de schadevergoeding van art. 7:208 ook als het gebrek aan hem is toe te rekenen. -/
 theorem art7_205_naastElkaar : let herstel : Tekortkoming := { opeisbaar := 100, oorzaak := { schuld := true }, gronden := [.termijn 114] }
-    ({} : Huurgebrek).vermindering { gemeld := some 100 } 130 3000 50 = 45000 ∧ art7_206_verhaal {} herstel 130 60000 60000 = 60000 ∧ art7_205_ontbinden {} herstel 130 true = true ∧ art7_205_ontbinden {} herstel 114 true = false ∧
-    art7_205_ontbinden { teDuur := true } herstel 130 true = false := by decide
+    ({} : Huurgebrek).vermindering { gemeld := some 100 } 130 3000 50 = 45000 ∧ art7_206_verhaal {} herstel 130 60000 60000 = 60000 ∧ art7_205_ontbinden {} .herstel herstel 130 true = true ∧ art7_205_ontbinden {} .herstel herstel 114 true = false ∧
+    art7_205_ontbinden { teDuur := true } .herstel herstel 130 true = false ∧ ({ teDuur := true } : Huurgebrek).vermindering { gemeld := some 100 } 130 3000 50 = 45000 ∧ ({ teDuur := true } : Huurgebrek).schadebedrag (.later true) 20000 0 .geen = 20000 ∧
+    ({ teDuur := true } : Huurgebrek).schadebedrag (.later false) 20000 0 .geen = 0 := by decide
+
+/-- **Wie de loodgieter binnen moet laten, houdt al zijn rechten** (art. 7:220 lid 1, slot): is de badkamer dertig dagen half bruikbaar door dringend werk dat aan de verhuurder is te wijten, dan betaalt de huurder minder huur, krijgt hij zijn schade vergoed en kan hij ontbinden als herstel uitblijft. -/
+theorem art7_220_onverminderd : let badkamer : Huurgebrek := {}; let herstel : Tekortkoming := { opeisbaar := 100, oorzaak := { schuld := true }, gronden := [.termijn 114] }
+    Huurwerk.dringend.gedogen = true ∧ badkamer.vermindering { gemeld := some 100 } 130 3000 50 = 45000 ∧ badkamer.schadebedrag (.later true) 20000 0 .geen = 20000 ∧ art7_205_ontbinden badkamer .herstel herstel 130 true = true := by decide
 
 /-! ## Een derde procedeert tegen de huurder (art. 7:211) -/
 

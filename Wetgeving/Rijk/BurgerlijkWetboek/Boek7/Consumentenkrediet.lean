@@ -74,7 +74,8 @@ namespace Krediet
 @[artikel "7:57" 1]
 def kredietovereenkomst (k : Krediet) : Bool := k.kredietgever.inBeroepOfBedrijf && k.nemer.consument && !k.doorlopendeLevering
 
-/-- Moet het krediet binnen dit aantal maanden zijn terugbetaald? -/
+/-- Moet het krediet binnen dit aantal maanden zijn terugbetaald?
+Leeskeuze: de maanden lopen van datum tot datum, dus drie maanden na 28 februari eindigen op 28 mei. Zo telt ook het spiegelbeeld, "langer is dan drie maanden nadat" in art. 7:84 lid 1 (`Goederenkrediet.langerDanDrieMaanden`), en een uitzondering op de bescherming van de consument wordt zo niet ruimer. Andere lezing: de maanden beginnen de dag erna en lopen dan tot en met 31 mei, zoals bij art. 7:229 en 7:230a (`termijnEindeMaanden`). Het verschil bestaat alleen na de laatste dag van een korte maand. -/
 @[artikel "7:58" 2, artikel "7:58" 3]
 def binnenMaanden (k : Krediet) (n : Nat) : Bool := k.terugUiterlijk.any (· ≤ maandenLater k.gesloten n)
 
@@ -347,15 +348,17 @@ structure Bemiddelaarsplichten where
   bedragKenbaar : Bool := true
   /-- Lid 2: het bedrag is op papier of een andere duurzame drager afgesproken, op deze dag. -/
   afgesprokenOp : Option Dag
+  /-- Lid 2: gebeurde dat op de dag waarop het krediet is gesloten, dan toch eerder op die dag. -/
+  dezelfdeDagEerder : Bool := false
   /-- Lid 3: hij deelde de vergoeding aan de kredietgever mee, voor het jaarlijks kostenpercentage. -/
   aanKredietgeverGemeld : Bool := true
   deriving DecidableEq, Repr
 
 vereist WetOpHetFinancieelToezicht art "4:74" voor Bemiddelaarsplichten omdat "art. 7:72 lid 2: of een bemiddelaar de consument een vergoeding mag vragen"
 
-/-- Art. 7:72 lid 1–3: heeft hij aan al zijn plichten voldaan? Het bedrag moet vóór het sluiten van de kredietovereenkomst zijn afgesproken; het model rekent in dagen en telt daarom alleen een eerdere dag. -/
+/-- Art. 7:72 lid 1–3: heeft hij aan al zijn plichten voldaan? Het bedrag moet "voor sluiting van de kredietovereenkomst" zijn afgesproken: op een eerdere dag, of eerder op dezelfde dag. -/
 @[artikel "7:72" 1, artikel "7:72" 2, artikel "7:72" 3]
-def Bemiddelaarsplichten.voldaan (p : Bemiddelaarsplichten) (kredietGesloten : Dag) : Bool := p.volmachtVermeld && p.bindingVermeld && p.bedragKenbaar && p.afgesprokenOp.any (· < kredietGesloten) && p.aanKredietgeverGemeld
+def Bemiddelaarsplichten.voldaan (p : Bemiddelaarsplichten) (kredietGesloten : Dag) : Bool := p.volmachtVermeld && p.bindingVermeld && p.bedragKenbaar && p.afgesprokenOp.any (fun d => decide (d < kredietGesloten) || (d == kredietGesloten && p.dezelfdeDagEerder)) && p.aanKredietgeverGemeld
 
 /-- Art. 7:72 lid 4: wat de consument de bemiddelaar schuldig is. -/
 @[artikel "7:72" 4]
@@ -365,6 +368,12 @@ def Bemiddelaarsplichten.verschuldigd (p : Bemiddelaarsplichten) (kredietGeslote
 theorem art7_72_nota (v : Nat) : let goed : Bemiddelaarsplichten := { afgesprokenOp := some 99 }
     goed.verschuldigd 100 v = v ∧ ({ afgesprokenOp := some 100 } : Bemiddelaarsplichten).verschuldigd 100 v = 0 ∧ ({ afgesprokenOp := none } : Bemiddelaarsplichten).verschuldigd 100 v = 0 ∧ { goed with volmachtVermeld := false }.verschuldigd 100 v = 0 ∧ { goed with bindingVermeld := false }.verschuldigd 100 v = 0 ∧
     { goed with bedragKenbaar := false }.verschuldigd 100 v = 0 ∧ { goed with aanKredietgeverGemeld := false }.verschuldigd 100 v = 0 := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **'s Ochtends de vergoeding afspreken en 's middags de lening tekenen is op tijd; andersom niet.** Een afspraak van een dag later is nooit op tijd. -/
+theorem art7_72_lid2_zelfdeDag (d : Dag) (v : Nat) (e : Bool) : ({ afgesprokenOp := some d, dezelfdeDagEerder := true } : Bemiddelaarsplichten).verschuldigd d v = v ∧ ({ afgesprokenOp := some d } : Bemiddelaarsplichten).verschuldigd d v = 0 ∧
+    ({ afgesprokenOp := some (d + 1), dezelfdeDagEerder := e } : Bemiddelaarsplichten).verschuldigd d v = 0 := by
+  have h1 : ¬ d + 1 < d := Nat.not_lt.2 (Nat.le_succ d)
+  simp [Bemiddelaarsplichten.verschuldigd, Bemiddelaarsplichten.voldaan, h1]
 
 /-- **Een vergelijkingssite met commissie is kredietbemiddelaar, een behulpzame buurman niet.** -/
 theorem art7_57_f_buurman : ({ biedtAan := true } : Kredietbemiddeling).isBemiddelaar = true ∧ ({ helptVoorbereiden := true } : Kredietbemiddeling).isBemiddelaar = true ∧ ({ sluitNamens := true } : Kredietbemiddeling).isBemiddelaar = true ∧ ({} : Kredietbemiddeling).isBemiddelaar = false ∧

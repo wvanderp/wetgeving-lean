@@ -322,7 +322,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 ### Koop en ruil
 
 - **7:22 lid 6 zoekt de grond voor ontbinding in 7:21, waar zij niet staat.** Bedoeld is 7:22 lid 1 en 5 (`art7_22_lid6_geenGrond21`). Art. 16 lid 2 van Richtlijn (EU) 2019/771 wijst naar art. 13, dat hier over 7:21 en 7:22 is verdeeld.
-- **7:22 lid 5 onder a noemt een weigering "overeenkomstig artikel 21 lid 3", maar dat lid geeft geen recht om te weigeren.** Bedoeld is lid 4 en 5 (`art7_22_lid5_weigeren`); de richtlijn wijst naar lid 3 van haar eigen art. 13, en dat nummer is overgenomen.
+- **Staat alleen een recht van een derde het gebruik in de weg, dan verwijst 7:20 lid 2 naar herstel en vervanging (7:21 lid 1), niet naar prijsvermindering en ontbinding (7:22)** (`art7_20_lid2_alleenHerstel`). Vaak helpt 7:17 lid 2: een zaak die niet normaal is te gebruiken, beantwoordt zelf niet aan de overeenkomst. Art. 9 van Richtlijn (EU) 2019/771 geeft alle rechten van haar art. 13, tenzij het nationale recht al in nietigheid of ontbinding voorziet. Bij digitale inhoud wijst 7:50af lid 2 wel naar het hele 7:50ai.
 - **Een consument die een gebrek zag, is naar 7:17 lid 5 te laat en naar 7:18 lid 6 niet**: het tweede eist dat hij de afwijking uitdrukkelijk en apart aanvaardt (`art7_18_lid6_botst`).
 - **7:18 lid 3 zegt niet of de verweren a, b en c samen nodig zijn.** Ook 7:50ae lid 3 niet.
 - **Een afgesproken leverdag geeft bij consumentenkoop op zichzelf geen verzuim, bij een andere koop in beginsel wel** (7:19a en 6:83 onder a, `art7_19a_trouwjurk`): juist de consument moet nog aanmanen, tenzij de verkoper weigerde te leveren of de termijn of datum essentieel is (7:19a lid 2). Bij een andere koop geldt dat niet als de termijn een andere strekking heeft.
@@ -332,14 +332,14 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 ### Digitale inhoud en digitale diensten
 
-- **Wie na tien goede maanden ontbindt, krijgt naar 7:50aj lid 1 het hele jaar terug.** Art. 16 lid 1 van Richtlijn (EU) 2019/770 laat het deel voor de goede maanden bij de handelaar; die zin is niet overgenomen (`art7_50aj_heleJaar`).
+- **Wie na tien goede maanden ontbindt, krijgt naar 7:50aj lid 1 het hele jaar terug.** Art. 16 lid 1 van Richtlijn (EU) 2019/770 laat het deel voor de goede maanden bij de handelaar; die zin is niet overgenomen (`art7_50aj_heleJaar`). 7:50ao lid 3 zegt alleen dat voor de slechte maanden niets is verschuldigd. Of de handelaar over de goede maanden een waardevergoeding kan vragen (6:272, via 7:50ai lid 8), blijft open (`art7_50ao_lid3_geenVordering`).
 - **Voor een film op dvd zegt geen van beide titels wanneer zij geleverd moet zijn**: 7:50ab lid 1 onder c sluit 7:50ac en 7:50ah uit, en 7:5a lid 2 onder b sluit de hele kooptitel uit, dus ook 7:9 lid 4 en 7:19a (`art7_50ab_dvd`).
 - **7:50ag lid 2 zegt niet hoe lang een consument heeft die het gebrek bij de levering niet kon kennen**: "tenzij" neemt de twee jaar na de levering weg en zet er niets voor in de plaats (`art7_50ag_verborgen`).
 - Redactie: 7:50aa onder m noemt voor de AVG "PbEU 1995, L 119"; dat is PbEU 2016, L 119.
 
 ### Gebruik in deeltijd
 
-- **De enkele termijn bij timeshare met een ruilsysteem kan de consument een jaar kosten**: naar de letter vallen de verlengingen van 7:50d lid 2 en 3 dan weg (`art7_50h_enkeleTermijn`).
+- **De enkele termijn bij timeshare met een ruilsysteem kan de consument een jaar kosten**: naar de letter vallen de verlengingen van 7:50d lid 2 en 3 dan weg (`art7_50h_enkeleTermijn`), en het verbod van vooruitbetaling eindigt dan ook eerder (`art7_50h_enkelVerbod`).
 - **Een ruilsysteem mag "een investering" heten, een timeshare niet**: 7:50h slaat 7:50b lid 6 over (`art7_50b_investering`).
 
 ### Financiële zekerheid
@@ -359,7 +359,8 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 ### Huurkoop, woningkrediet, pandbelening en schenking
 
-- **Wie privé leent met een hypotheek op iets anders dan een woning, heeft geen consumentenbescherming**: titel 2A sluit elke zekerheid op een registergoed uit (7:58 lid 2 onder a), titel 2B afdeling 3 neemt alleen woningen op (7:119 lid 1 onder a) (`art7_119_tussenWalEnSchip`).
+- **Wie privé leent met een hypotheek op iets anders dan een woning, en niet om grond of een gebouw te krijgen of te houden, heeft geen consumentenbescherming**: titel 2A sluit elke zekerheid op een registergoed uit (7:58 lid 2 onder a), titel 2B afdeling 3 neemt onder a alleen woningen op (7:119 lid 1) (`art7_119_tussenWalEnSchip`). Koopt hij met het krediet zelf een winkelpand, dan geldt de afdeling wel, onder b (`art7_119_winkelpandKopen`).
+- **Met een lening die ook voor andere dingen dient, staat een consument er bij goederenkrediet slechter voor dan een bedrijf**: 7:99 geeft een zakelijke koper verhaal op de kredietgever bij elke commerciële eenheid, 7:67 lid 2 een consument alleen bij een krediet dat uitsluitend voor die zaak dient (`art7_99_nietVoorConsument`). Betaalt hij rente noch kosten, dan geldt titel 2A niet en heeft hij geen van beide (`art7_99_renteloos`).
 - **7:114 lid 2 laat "de huurovereenkomst" inschrijven; bedoeld is de huurkoopovereenkomst**, zoals in 7:102 lid 1 (`art7_114_lid2_huurovereenkomst`).
 - **Een huurkoper is beter beschermd dan een koper**: hij wint ook als hij wist dat het huis al aan een ander was verkocht, en zijn bescherming vervalt niet na zes maanden (7:104 lid 1 tegenover 7:3 lid 3 en 4, `art7_104_failliet`). Of dat verschil is bedoeld, is niet uitgezocht.
 - **De verrekening na ontbinding geldt bij goederenkrediet voor beide partijen, bij huurkoop van een huis alleen voor de verkoper** (7:92 lid 1 en 7:108 lid 1, `art7_108_winst`).
@@ -374,7 +375,6 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Zonder opnamestaat draait het vermoeden bij het einde van de huur om**: 7:218 lid 3 neemt aan dat de huurder alles gaaf kreeg, 7:224 lid 2 dat het al zo was (`art7_224_opnamestaat`).
 - **De ligplaats ontbreekt bij de minimumbijdrage in de verhuiskosten na renovatie** (7:220 lid 6), maar staat wel in de verder gelijke bepaling bij het einde van de huur (7:275 lid 4).
 - **7:215 lid 2 zegt "de verhuurbaarheid … niet schaden, dan wel niet leiden tot een waardedaling"**: naar de letter is een van de twee genoeg, zodat een verandering die de waarde drukt toch moet worden toegestaan (`art7_215_danWel`).
-- **Alleen de overdracht door een schuldeiser telt als overdracht door de verhuurder** (7:226 lid 2); over een erfpacht of vruchtgebruik dat een schuldeiser verkoopt, zegt het lid niets.
 - **7:230a lid 6**: "stelt rechter deze som vast"; er ontbreekt "de".
 
 ### Huurprijzen en servicekosten
@@ -392,7 +392,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 ### Medehuur, opzegging en bedrijfsruimte
 
 - **7:266 lid 4 verwijst naar art. 826 lid 1 onder a Rv; bedoeld is art. 822 lid 1 onder a** (`art7_266_scheiding`). Art. 826 zegt alleen hoe lang die voorziening haar kracht houdt.
-- **7:267 lid 1 spreekt van "verzoeken dat de rechter zal bepalen", lid 3 en 6 van een "vordering"** voor dezelfde stap.
+- **7:267 lid 1 spreekt van "verzoeken dat de rechter zal bepalen", lid 3 en 7 van een "vordering"** voor dezelfde stap. De vordering van lid 6 is een andere: die om de huur te mogen voortzetten.
 - **7:270a noemt 7:267 niet**: wie op verzoek medehuurder was en huurder wordt, hoeft dat niet te melden (`art7_270a_weduwe`).
 - **7:271 lid 7 geneest naar de letter ook een opzegging per app** (het noemt lid 4), maar niet een opzegging van een huur voor onbepaalde tijd tegen een verkeerde dag (het noemt lid 3 niet) (`art7_271_lid7_vorm`).
 - **7:274 lid 1 onder g verwijst naar art. 5.36 lid 2 Omgevingswet**, over herstel na een termijn; dat een vergunning zelf na een termijn vervalt, staat in lid 1. Of lid 2 een vergissing is, is niet uitgezocht.

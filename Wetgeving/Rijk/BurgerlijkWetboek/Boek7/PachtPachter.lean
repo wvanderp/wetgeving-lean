@@ -348,8 +348,14 @@ def art7_361_voorVerkrijger (isRecht : Bool) (v : Huurverplichting) (overgang : 
 /-- Art. 7:362: moet de houder van een beperkt recht dat niet onder art. 7:361 lid 1 valt, een uitoefening nalaten die de pachter belemmert? -/
 @[artikel "7:362"]
 def art7_362_moetNalaten (h : Huurhandeling) (door : Vervreemder) (belemmertPachter : Bool) : Bool := match h with
-  | .beperktRecht r _ => art3_8_beperkt r && !art7_361_pachtGaatOver h door && belemmertPachter
+  | .beperktRecht r _ _ => art3_8_beperkt r && !art7_361_pachtGaatOver h door && belemmertPachter
   | .overdracht => false
+
+/-- **Verkoopt de bank een bestaande erfpacht op verpacht land, dan gaat de pacht mee; vestigt zij er zelf een, dan niet.** Lid 2 stelt alleen "overdracht" door een schuldeiser gelijk; zonder overgang blijft art. 7:362 over. -/
+theorem art7_361_lid2_bestaandRecht (belemmert : Bool) :
+    art7_361_pachtGaatOver (.beperktRecht .erfpacht true true) .schuldeiserVanVerhuurder = true ∧ art7_361_pachtGaatOver (.beperktRecht .erfpacht true false) .schuldeiserVanVerhuurder = false ∧
+    art7_362_moetNalaten (.beperktRecht .erfpacht true true) .schuldeiserVanVerhuurder belemmert = false ∧ art7_362_moetNalaten (.beperktRecht .erfpacht true false) .schuldeiserVanVerhuurder belemmert = belemmert := by
+  cases belemmert <;> decide
 
 /-- **Koop breekt geen pacht.** De nieuwe eigenaar krijgt de pacht van na de levering en is gebonden aan wat bij het gebruik van het land hoort. Een nieuw recht van overpad moet om de pachter heen, en
 een opstalrecht van een eigenaar die zelf niet de verpachter is ook. -/

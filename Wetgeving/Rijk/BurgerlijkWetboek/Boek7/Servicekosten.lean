@@ -52,6 +52,18 @@ theorem art7_258_allIn (o n : Nat) : let s : Splitsingsvoorstel := { gedaan := D
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_, ?_⟩ <;>
     simp [Splitsingsvoorstel.prijsNaInstemming, Splitsingsvoorstel.gebrekkig]
 
+/-- Art. 7:258 lid 3: wat de huurcommissie vaststelt als de verhuurder niet instemt: de huurprijs, en het voorschot voor zover dat nodig is. `none`: het verzoek kan niet, omdat het geen all-inprijs is, de verhuurder al instemde of de zes weken om zijn. -/
+@[artikel "7:258" 3]
+def Splitsingsvoorstel.naHuurcommissie (s : Splitsingsvoorstel) (ingestemd : Bool) (verzocht : Dag) (huurprijs voorschot : Nat) (voorschotNodig : Bool) : Option (Nat × Option Nat) :=
+  if s.allIn && !ingestemd && Huurcommissieverzoek.allInPrijs.opTijd s.ingang verzocht then some (huurprijs, if voorschotNodig then some voorschot else none) else none
+
+/-- **Weigert de verhuurder te splitsen, dan doet de huurcommissie het**, als de huurder binnen zes weken na de voorgestelde dag komt. Voorgesteld per 1 mei 2026: tot en met 12 juni. -/
+theorem art7_258_lid3_commissie (d : Dag) (h v : Nat) : let s : Splitsingsvoorstel := { gedaan := Datum.nr ⟨2026, 3, 1⟩, ingang := Datum.nr ⟨2026, 5, 1⟩ }; let juni := Datum.nr ⟨2026, 6, 12⟩
+    s.naHuurcommissie false juni h v true = some (h, some v) ∧ s.naHuurcommissie false juni h v false = some (h, none) ∧ s.naHuurcommissie false (juni + 1) h v true = none ∧ s.naHuurcommissie true d h v true = none ∧ Splitsingsvoorstel.naHuurcommissie { s with allIn := false } false d h v true = none := by
+  have h1 : Huurcommissieverzoek.allInPrijs.opTijd (Datum.nr ⟨2026, 5, 1⟩) (Datum.nr ⟨2026, 6, 12⟩) = true := by decide +kernel
+  have h2 : Huurcommissieverzoek.allInPrijs.opTijd (Datum.nr ⟨2026, 5, 1⟩) (Datum.nr ⟨2026, 6, 12⟩ + 1) = false := by decide +kernel
+  simp [Splitsingsvoorstel.naHuurcommissie, h1, h2]
+
 /-! ## Wat de huurder voor energie en diensten betaalt (art. 7:259 en 7:260) -/
 
 /-- Art. 7:259 lid 1: de betalingsverplichting voor een kostensoort. `afgesproken`: het bedrag waarover huurder en verhuurder het eens zijn. Anders bij een eigen meter het wettelijke tarief of een redelijke vergoeding (`redelijk`), en bij servicekosten het bedrag uit de
@@ -65,6 +77,34 @@ theorem art7_259_geenAfspraak (r m a : Nat) (s : Huurkosten) : art7_259_verschul
 /-- Art. 7:259 lid 2: de laatste dag voor het jaaroverzicht over kalenderjaar `jaar`, zes maanden na afloop. -/
 @[artikel "7:259" 2]
 def overzichtUiterlijk (jaar : Nat) : Dag := huurtermijnEinde (Datum.nr ⟨jaar, 12, 31⟩) (.maanden 6)
+
+/-- Art. 7:259 lid 2 en 7:261a lid 2: moet de verhuurder over deze kosten elk jaar een overzicht geven? Niet over de huurprijs. Voor de energieprestatievergoeding is de regel van overeenkomstige toepassing, waar art. 7:261a geldt. -/
+@[artikel "7:259" 2, artikel "7:261a" 2]
+def Huurkosten.inJaaroverzicht (k : Huurkosten) (r : Huurprijsregime) : Bool := match k with
+  | .huurprijs => false
+  | .nutsvoorzieningen | .servicekosten => Huurprijsbepaling.servicekosten.geldt r
+  | .energieprestatievergoeding => Huurprijsbepaling.energieprestatie.geldt r
+
+/-- Een jaaroverzicht van de kosten (art. 7:259 lid 2). -/
+@[artikel "7:259" 2]
+structure Kostenoverzicht where
+  /-- De dag waarop de huurder het kreeg. -/
+  verstrekt : Option Dag
+  /-- De kosten staan er naar soort uitgesplitst in, dus niet alleen als één totaal. -/
+  naarSoort : Bool := true
+  /-- Er staat in hoe zij zijn berekend. -/
+  berekening : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 7:259 lid 2: kwam de verhuurder zijn plicht over kalenderjaar `jaar` op tijd en volledig na? -/
+@[artikel "7:259" 2, artikel "7:261a" 2]
+def Kostenoverzicht.volledigOpTijd (o : Kostenoverzicht) (jaar : Nat) : Bool := o.verstrekt.any (· ≤ overzichtUiterlijk jaar) && o.naarSoort && o.berekening
+
+/-- **"Servicekosten 2025: € 1.200" zonder uitleg is geen afrekening**, en een nette afrekening op 1 juli 2026 is een dag te laat. Ook over de energieprestatievergoeding moet er een jaaroverzicht komen (art. 7:261a lid 2), maar in de vrije sector geldt dat artikel niet. -/
+theorem art7_259_lid2_totaal : let o : Kostenoverzicht := { verstrekt := some (Datum.nr ⟨2026, 6, 30⟩) }
+    o.volledigOpTijd 2025 = true ∧ Kostenoverzicht.volledigOpTijd { o with verstrekt := some (Datum.nr ⟨2026, 7, 1⟩) } 2025 = false ∧ Kostenoverzicht.volledigOpTijd { o with verstrekt := none } 2025 = false ∧ Kostenoverzicht.volledigOpTijd { o with naarSoort := false } 2025 = false ∧
+    Kostenoverzicht.volledigOpTijd { o with berekening := false } 2025 = false ∧ Huurkosten.energieprestatievergoeding.inJaaroverzicht .gereguleerd = true ∧ Huurkosten.energieprestatievergoeding.inJaaroverzicht .vrij = false ∧ Huurkosten.servicekosten.inJaaroverzicht .vrij = true ∧
+    Huurkosten.nutsvoorzieningen.inJaaroverzicht .ligplaats = true ∧ Huurkosten.huurprijs.inJaaroverzicht .gereguleerd = false := by decide +kernel
 
 /-- Kosten die de verhuurder zelf in rekening kreeg (art. 7:259 lid 2). -/
 @[artikel "7:259" 2]
@@ -105,17 +145,18 @@ structure Servicekostenverzoek where
   eens : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:260: kan de huurcommissie dit verzoek behandelen? Per kostensoort hoogstens één tijdvak van hoogstens twaalf maanden. Leeskeuze: het formulier van lid 3 is alleen nodig bij een verzoek van de verhuurder. -/
+/-- Art. 7:260: kan de huurcommissie dit verzoek behandelen? Per kostensoort hoogstens één tijdvak van hoogstens twaalf maanden, ook als dezelfde soort twee keer in de lijst staat. Leeskeuze: het formulier van lid 3 is alleen nodig bij een verzoek van de verhuurder. -/
 @[artikel "7:260" 1, artikel "7:260" 2, artikel "7:260" 3]
-def Servicekostenverzoek.ontvankelijk (s : Servicekostenverzoek) : Bool := !s.eens && s.tijdvakken.all (fun t => decide (t.2.length ≤ 1) && t.2.all (· ≤ 12)) && (!s.doorVerhuurder || s.formulier)
+def Servicekostenverzoek.ontvankelijk (s : Servicekostenverzoek) : Bool := !s.eens && s.tijdvakken.all (fun t => decide (((s.tijdvakken.filter (·.1 == t.1)).flatMap (·.2)).length ≤ 1) && t.2.all (· ≤ 12)) && (!s.doorVerhuurder || s.formulier)
 
 /-- **Drie jaar servicekosten in één keer laten toetsen kan niet**: per jaar een verzoek. Gas en servicekosten over hetzelfde jaar kunnen wel samen. -/
 theorem art7_260_drieJaar : Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12, 12, 12])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12]), (.nutsvoorzieningen, [12])] } = true ∧
     Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [13])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12])], doorVerhuurder := true } = false ∧
     Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12])], doorVerhuurder := true, formulier := true } = true ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12])], eens := true } = false := by decide
 
-/-- Twee halve jaren zijn ook twee tijdvakken, en één soort met een te lang tijdvak bederft het hele verzoek. -/
-theorem art7_260_tweeHalven : Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [6, 6])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(.nutsvoorzieningen, [12]), (.servicekosten, [13])] } = false := by decide
+/-- Twee halve jaren zijn ook twee tijdvakken, en één soort met een te lang tijdvak bederft het hele verzoek. Wie dezelfde soort op twee regels zet, vraagt nog steeds twee tijdvakken. -/
+theorem art7_260_tweeHalven : Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [6, 6])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(.nutsvoorzieningen, [12]), (.servicekosten, [13])] } = false ∧
+    Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12]), (.servicekosten, [12])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12]), (.servicekosten, [])] } = true := by decide
 
 /-! ## Het voorschot (art. 7:261) -/
 
@@ -159,7 +200,7 @@ structure Leveringswijziging where
   rechter : Option (Dag × Bool) := none
   deriving DecidableEq, Repr
 
-/-- Art. 7:261 lid 2: is deze huurder aan de wijziging en het nieuwe voorschot gebonden? Bij 70% instemming ook als hij tegen was, tenzij hij binnen acht weken na de kennisgeving naar de rechter ging en die het voorstel onredelijk vond. -/
+/-- Art. 7:261 lid 2: is deze huurder aan de wijziging en het nieuwe voorschot gebonden? Bij 70% instemming ook als hij tegen was, tenzij hij binnen acht weken na de kennisgeving naar de rechter ging en die het voorstel onredelijk vond. Leeskeuze: wie al vóór de kennisgeving naar de rechter ging, is ook op tijd, want het oordeel over de redelijkheid is er dan al. Andere lezing, naar de letter: de acht weken beginnen pas "na de schriftelijke kennisgeving", dus een eerdere vordering telt niet. -/
 @[artikel "7:261" 2]
 def Leveringswijziging.gebonden (l : Leveringswijziging) : Bool :=
   l.zelfIngestemd || (l.alleenGezamenlijk && decide (70 * l.huurders ≤ 100 * l.ingestemd) && !l.rechter.any fun (d, redelijk) => l.kennisgegeven.all (fun k => decide (d ≤ huurtermijnEinde k (.weken 8))) && !redelijk)
@@ -230,15 +271,22 @@ theorem art7_261b_energie (b h n : Nat) : let w : Huurwaarborg := { bedrag := b,
 
 /-! ## Na de uitspraak, en verboden voordelen (art. 7:262–7:265) -/
 
-/-- Art. 7:262 lid 1: zijn huurder en verhuurder aan de uitspraak van de huurcommissie gebonden? Tenzij een van hen binnen acht weken na de verzending de rechter om een beslissing vroeg. -/
+/-- Art. 7:262 lid 1: zijn huurder en verhuurder aan de uitspraak van de huurcommissie gebonden? Tenzij een van hen binnen acht weken na de verzending de rechter om een beslissing vroeg "over het punt waarover de huurcommissie om een uitspraak was verzocht" (`overDitPunt`). Leeskeuze: een vordering over dat punt van vóór de verzending telt ook, want dan ligt het al bij de rechter. Andere lezing, naar de letter: alleen een vordering "binnen acht weken nadat" het afschrift is verzonden, dus wie eerder vorderde, is toch gebonden. -/
 @[artikel "7:262" 1]
-def art7_262_gebonden (verzonden : Dag) (gevorderd : Option Dag) : Bool := !gevorderd.any (· ≤ huurtermijnEinde verzonden (.weken 8))
+def art7_262_gebonden (verzonden : Dag) (gevorderd : Option Dag) (overDitPunt : Bool := true) : Bool := !(overDitPunt && gevorderd.any (· ≤ huurtermijnEinde verzonden (.weken 8)))
 
 /-- **Wie acht weken stilzit, heeft de uitspraak van de huurcommissie "afgesproken".** En wie wel naar de kantonrechter gaat, heeft daarna geen hoger beroep. -/
 theorem art7_262_achtWeken : let v := Datum.nr ⟨2026, 3, 12⟩
     art7_262_gebonden v none = true ∧ art7_262_gebonden v (some (v + 56)) = false ∧ art7_262_gebonden v (some (v + 57)) = true ∧ Huurbeslissing.naHuurcommissie.hogereVoorziening = false := by decide +kernel
 
-/-- Art. 7:246 met 7:262 lid 1: de geldende huurprijs: wat partijen afspraken, of wat de huurcommissie vaststelde als zij aan die uitspraak zijn gebonden. -/
+/-- **Lag het punt al bij de rechter, dan bindt de uitspraak van de huurcommissie niet** (art. 7:262 lid 1, gekozen lezing). Verzonden op 12 maart 2026, gevorderd op 1 maart. Ging die vordering over iets anders, dan bindt de uitspraak wel. -/
+theorem art7_262_alBijRechter : let v := Datum.nr ⟨2026, 3, 12⟩
+    art7_262_gebonden v (some (Datum.nr ⟨2026, 3, 1⟩)) = false ∧ art7_262_gebonden v (some (v - 1)) = false ∧ art7_262_gebonden v (some (Datum.nr ⟨2026, 3, 1⟩)) false = true := by decide +kernel
+
+/-- **Wie na een uitspraak over de huurprijs over de servicekosten gaat procederen, zit aan die huurprijs vast** (art. 7:262 lid 1): alleen een vordering over hetzelfde punt haalt de uitspraak onderuit. -/
+theorem art7_262_anderPunt (v : Dag) (g : Option Dag) : art7_262_gebonden v g false = true := by simp [art7_262_gebonden]
+
+/-- Art. 7:246 met 7:262 lid 1: de geldende huurprijs: wat partijen afspraken, of wat de huurcommissie vaststelde als zij aan die uitspraak zijn gebonden. `gevorderd`: de dag van een vordering over de huurprijs. -/
 @[artikel "7:246", artikel "7:262" 1]
 def geldendeHuurprijs (afgesproken : Nat) (uitspraak : Option (Nat × Dag)) (gevorderd : Option Dag) : Nat := (uitspraak.filter fun u => art7_262_gebonden u.2 gevorderd).elim afgesproken (·.1)
 
@@ -274,12 +322,21 @@ def Nevenvoordeel.geldigheid (n : Nevenvoordeel) (redelijk : Bool) : Geldigheid 
 theorem art7_264_sleutelgeld (r : Huurprijsregime) (b : Bool) : (Nevenvoordeel.partij false).geldigheid false = .nietig ∧ Nevenvoordeel.derde.geldigheid false = .nietig ∧ (Nevenvoordeel.partij true).geldigheid false = .geldig ∧ (Nevenvoordeel.partij b).geldigheid true = .geldig ∧
     Huurprijsbepaling.onredelijkVoordeel.geldt r = true := by cases r <;> cases b <;> decide
 
-/-- Art. 7:265 met 7:247 en 7:247a: hoe dwingend onderafdeling 2 is. In de vrije sector en bij een ligplaats geldt art. 7:265 naar de letter niet. -/
+/-- Art. 7:265, slot: volgt uit de bepaling zelf dat partijen iets anders mogen afspreken? Art. 7:261 lid 1 zegt dat over het verhogen van het voorschot: "tenzij na het ingaan van de huur anders is overeengekomen". -/
+@[artikel "7:265", artikel "7:261" 1]
+def Huurprijsbepaling.andersAfTeSpreken (b : Huurprijsbepaling) (naIngaan : Bool) : Bool := b == .voorschotVerhogen && naIngaan
+
+/-- Art. 7:265 met 7:247 en 7:247a: hoe dwingend deze bepaling van onderafdeling 2 is, "tenzij uit die bepalingen anders voortvloeit". `naIngaan`: de afspraak is na het ingaan van de huur gemaakt. In de vrije sector en bij een ligplaats geldt art. 7:265 naar de letter niet. -/
 @[artikel "7:265"]
-def Huurprijsregime.dwang (r : Huurprijsregime) : Huurdwang := if Huurprijsbepaling.dwingendRecht.geldt r then .dwingend else .regelend
+def Huurprijsregime.dwang (r : Huurprijsregime) (b : Huurprijsbepaling) (naIngaan : Bool := false) : Huurdwang := if Huurprijsbepaling.dwingendRecht.geldt r && !b.andersAfTeSpreken naIngaan then .dwingend else .regelend
 
 /-- **"Huurder ziet af van de huurcommissie" is bij een gereguleerde woning nietig, en zelfs een gunstiger regeling kan niet.** In de vrije sector zegt de wet dat niet. -/
-theorem art7_265_afzien (n : Bool) : Huurprijsregime.gereguleerd.dwang.beding n = .nietig ∧ Huurprijsregime.middelduur.dwang.beding n = .nietig ∧ Huurprijsregime.vrij.dwang.beding n = .geldig ∧ Huurprijsregime.ligplaats.dwang.beding n = .geldig := by cases n <;> decide
+theorem art7_265_afzien (n i : Bool) : (Huurprijsregime.gereguleerd.dwang .aanvangstoets i).beding n = .nietig ∧ (Huurprijsregime.middelduur.dwang .aanvangstoets i).beding n = .nietig ∧ (Huurprijsregime.vrij.dwang .aanvangstoets i).beding n = .geldig ∧
+    (Huurprijsregime.ligplaats.dwang .aanvangstoets i).beding n = .geldig := by cases n <;> cases i <;> decide
+
+/-- **Tijdens de huur mag je wél een hoger voorschot voor energie afspreken, vooraf niet** (art. 7:265, slot, met 7:261 lid 1). Zo'n afspraak geldt vanaf de afgesproken dag. -/
+theorem art7_265_voorschot (n : Bool) (d : Dag) : (Huurprijsregime.gereguleerd.dwang .voorschotVerhogen true).beding n = .geldig ∧ (Huurprijsregime.gereguleerd.dwang .voorschotVerhogen false).beding n = .nietig ∧ (Huurprijsregime.gereguleerd.dwang .voorschotVerlagen true).beding n = .nietig ∧
+    (Voorschotgrond.afspraak d).vanaf = some d := by cases n <;> exact ⟨by decide, by decide, by decide, rfl⟩
 
 /-- Ook hier is 699 van de 1000 te weinig, en wie al voor de kennisgeving naar de rechter ging, is op tijd. -/
 theorem art7_261_grens (d : Dag) : ({ huurders := 1000, ingestemd := 699 } : Leveringswijziging).gebonden = false ∧ ({ huurders := 1000, ingestemd := 700 } : Leveringswijziging).gebonden = true ∧ ({ huurders := 10, ingestemd := 7, rechter := some (d, false) } : Leveringswijziging).gebonden = false :=

@@ -42,6 +42,12 @@ structure Goederenkrediet where
   contantBetaald : Nat := 0
   /-- Lid 3 onder d: doorlopend, met deze kredietlimiet. -/
   limiet : Option Nat := none
+  /-- Lid 3 onder a: de koopprijs wordt "in termijnen" betaald, en niet in één keer achteraf. -/
+  inTermijnen : Bool := true
+  /-- Art. 7:86 lid 3: bij een andere vorm dan koop, zoals een samenstel, houdt de verkoper of kredietgever de eigendom van de zaak voor. Bij koop staat dat in de vorm zelf. -/
+  eigendomVoorbehouden : Bool := false
+  /-- Art. 7:58 lid 2: waarom titel 2A niet geldt, zoals krediet zonder rente en kosten (onder e). Voor huur volgt onder c al uit de vorm. -/
+  uitzonderingen2A : List Kredietuitzondering := []
   deriving DecidableEq, Repr
 
 namespace Goederenkrediet
@@ -57,15 +63,21 @@ def isGoederenkrediet (k : Goederenkrediet) : Bool := k.goed.gewoneRoerendeZaak 
   | .huur strekking | .anders strekking => strekking
   | .samenstel f => f.commercieleEenheid
 
-/-- Art. 7:84 lid 3 onder a: koop op afbetaling. -/
+/-- Art. 7:84 lid 3 onder a: koop op afbetaling: de prijs wordt betaald in termijnen, waarvan ten minste een later dan drie maanden na de aflevering verschijnt. Wie de hele prijs na een half jaar ineens betaalt, heeft wel goederenkrediet (lid 1) maar geen koop op afbetaling. -/
 @[artikel "7:84" 3]
-def koopOpAfbetaling (k : Goederenkrediet) : Bool := k.isGoederenkrediet && match k.vorm with
+def koopOpAfbetaling (k : Goederenkrediet) : Bool := k.isGoederenkrediet && k.inTermijnen && match k.vorm with
   | .koop _ => true
   | _ => false
 
 /-- Art. 7:84 lid 3 onder b: huurkoop: koop op afbetaling met eigendomsvoorbehoud. -/
 @[artikel "7:84" 3]
 def huurkoop (k : Goederenkrediet) : Bool := k.koopOpAfbetaling && k.vorm == .koop true
+
+/-- Art. 7:86 lid 3: is er "een eigendomsvoorbehoud met betrekking tot de zaak", in welke vorm ook? -/
+@[artikel "7:86" 3]
+def metVoorbehoud (k : Goederenkrediet) : Bool := match k.vorm with
+  | .koop voorbehoud => voorbehoud
+  | _ => k.eigendomVoorbehouden
 
 /-- Art. 7:84 lid 3 onder e: de kredietsom, dezelfde als die van art. 7:74 onder e. -/
 @[artikel "7:84" 3]
@@ -86,10 +98,14 @@ theorem art7_84_drieMaanden : let k := voorbeeldAfbetaling
     { k with vorm := .huur false }.isGoederenkrediet = false ∧ { k with vorm := .huur true }.isGoederenkrediet = true ∧ { k with vorm := .huur true }.koopOpAfbetaling = false ∧ { k with vorm := .samenstel { viaLeverancier := true } }.isGoederenkrediet = true ∧ { k with vorm := .samenstel {} }.isGoederenkrediet = false ∧
     { k with vorm := .anders true }.isGoederenkrediet = true ∧ { k with goed := voorbeeldGrond }.isGoederenkrediet = false ∧ { k with goed := .zaak {} true }.isGoederenkrediet = false ∧ { k with limiet := some 300000 }.kredietsom = 300000 := by decide +kernel
 
-/-- Art. 7:58 lid 2 onder c en 7:84: private lease met de strekking van goederenkrediet blijft onder titel 2A, ook zonder koopplicht. -/
+/-- **"Nu kopen, over een half jaar alles ineens betalen" is goederenkrediet maar geen koop op afbetaling of huurkoop**, ook niet als de winkel de eigendom voorbehoudt: daarvoor zijn termijnen nodig. -/
+theorem art7_84_ineens : let k := { voorbeeldAfbetaling with laatsteTermijn := Datum.nr ⟨2026, 9, 2⟩, inTermijnen := false }
+    k.isGoederenkrediet = true ∧ k.koopOpAfbetaling = false ∧ k.huurkoop = false ∧ { k with inTermijnen := true }.koopOpAfbetaling = true ∧ { k with inTermijnen := true }.huurkoop = true := by decide +kernel
+
+/-- Art. 7:58 lid 2 onder c en 7:84: private lease met de strekking van goederenkrediet blijft onder titel 2A, ook zonder koopplicht. De andere uitzonderingen van lid 2 staan in `uitzonderingen2A`. -/
 @[artikel "7:58" 2]
 def Goederenkrediet.alsKrediet (k : Goederenkrediet) (aankoopplicht : Bool) : Krediet :=
-  { kredietgever := k.kredietgever, nemer := k.nemer, gesloten := k.begin', terugUiterlijk := some k.laatsteTermijn, uitzonderingen := match k.vorm with | .huur _ => [.huurOfLease aankoopplicht k.isGoederenkrediet] | _ => [] }
+  { kredietgever := k.kredietgever, nemer := k.nemer, gesloten := k.begin', terugUiterlijk := some k.laatsteTermijn, uitzonderingen := k.uitzonderingen2A ++ match k.vorm with | .huur _ => [.huurOfLease aankoopplicht k.isGoederenkrediet] | _ => [] }
 
 /-- Art. 7:85 en 7:129a: welke regels gelden als twee titels op dezelfde overeenkomst van toepassing zijn: allebei, en bij strijd die van titel 2A (of voor geldlening titel 2A of 2B). -/
 @[artikel "7:85", artikel "7:129a"]
@@ -136,7 +152,7 @@ def Goederenkredietakte.geldigheid (a : Goederenkredietakte) : Geldigheid := ({ 
 /-- Art. 7:86 lid 2–4: staat alles erin wat erin moet en heeft de kredietnemer zijn exemplaar? -/
 @[artikel "7:86" 2, artikel "7:86" 3, artikel "7:86" 4]
 def Goederenkredietakte.volledig (a : Goederenkredietakte) (k : Goederenkrediet) : Bool :=
-  a.exemplaren && a.kredietsomVermeld && a.afbetalingsplan && (k.vorm != .koop true || a.voorbehoudVermeld) && (!k.koopOpAfbetaling || a.koopprijsVermeld)
+  a.exemplaren && a.kredietsomVermeld && a.afbetalingsplan && (!k.metVoorbehoud || a.voorbehoudVermeld) && (!k.koopOpAfbetaling || a.koopprijsVermeld)
 
 /-- Art. 7:86 lid 5: wat de overeenkomst waard is als de bedingen over het voorbehoud ontbreken: huurkoop wordt koop op afbetaling zonder voorbehoud. -/
 @[artikel "7:86" 5]
@@ -147,6 +163,10 @@ theorem art7_86_lid5_vergeten : let k := voorbeeldAfbetaling; let a : Goederenkr
     (k.volgensAkte a).huurkoop = false ∧ (k.volgensAkte a).koopOpAfbetaling = true ∧ (k.volgensAkte {}).huurkoop = true ∧ a.geldigheid = .geldig ∧ a.volledig k = false ∧ a.volledig (k.volgensAkte a) = true ∧ ({ duurzameDrager := false } : Goederenkredietakte).geldigheid = .nietig ∧
     ({ volmachtOpDuurzameDrager := some false } : Goederenkredietakte).geldigheid = .nietig ∧ ({ volmachtOpDuurzameDrager := some true } : Goederenkredietakte).geldigheid = .geldig ∧ ({ koopprijsVermeld := false } : Goederenkredietakte).volledig k = false ∧ ({ koopprijsVermeld := false } : Goederenkredietakte).volledig { k with vorm := .huur true } = true ∧
     ({} : Goederenkredietakte).volledig k = true ∧ [({ exemplaren := false } : Goederenkredietakte), { kredietsomVermeld := false }, { afbetalingsplan := false }].any (·.volledig k) = false := by decide +kernel
+
+/-- **Ook als de winkel verkoopt en de bank leent, moet het eigendomsvoorbehoud in het contract staan.** Zonder voorbehoud hoeft er niets over in. De omzetting van art. 7:86 lid 5 geldt alleen voor huurkoop. -/
+theorem art7_86_lid3_samenstel : let k := { voorbeeldAfbetaling with vorm := .samenstel { viaLeverancier := true }, eigendomVoorbehouden := true }; let a : Goederenkredietakte := { voorbehoudVermeld := false }
+    a.volledig k = false ∧ ({} : Goederenkredietakte).volledig k = true ∧ a.volledig { k with eigendomVoorbehouden := false } = true ∧ a.volledig { k with vorm := .huur true } = false ∧ k.volgensAkte a = k ∧ a.volledig { voorbeeldAfbetaling with vorm := .koop false } = true := by decide +kernel
 
 /-! ## Gebruiken, verkopen en eigenaar worden (art. 7:87–7:89) -/
 
@@ -313,7 +333,8 @@ structure Inlossing where
 @[artikel "7:95" 1, artikel "7:95" 3]
 def Inlossing.teBetalen (i : Inlossing) : Nat := i.achterstallig + if i.herhaald then i.restant + i.vergoeding else 0
 
-/-- Art. 7:95 lid 1–4: krijgt hij de zaak terug, en is daarmee de ontbinding ongedaan? Bij betaling binnen veertien dagen na de afgifte (met de Algemene termijnenwet). -/
+/-- Art. 7:95 lid 1–4: krijgt hij de zaak terug, en is daarmee de ontbinding ongedaan? Bij betaling binnen veertien dagen na de afgifte (met de Algemene termijnenwet).
+Leeskeuze: die veertien dagen gelden ook na een herhaalde afgifte. Lid 3 beperkt het recht van lid 1 ("slechts … na betaling") en verhoogt alleen het bedrag. Andere lezing: lid 3 noemt zelf geen termijn, dus dan kan het ook later. -/
 @[artikel "7:95" 1, artikel "7:95" 2, artikel "7:95" 3, artikel "7:95" 4]
 def Inlossing.slaagt (i : Inlossing) : Bool := decide (i.teBetalen ≤ i.betaald) && (AlgemeneTermijnenwet.einddag i.afgegeven (.dagen 14)).any (i.betaaldOp ≤ ·) && !i.doorRechterUitgesloten
 
@@ -323,7 +344,7 @@ def Terugneming.naInlossing (t : Terugneming) (i : Inlossing) : Option Dag := if
 
 /-- **Wie binnen veertien dagen de achterstand betaalt, krijgt de auto en het contract terug; de tweede keer moet alles worden betaald.** Afgegeven op maandag 2 maart 2026: betalen kan tot en met 16 maart. -/
 theorem art7_95_tweedeKans : let i : Inlossing := { afgegeven := Datum.nr ⟨2026, 3, 2⟩, betaaldOp := Datum.nr ⟨2026, 3, 16⟩, betaald := 40000, achterstallig := 40000, restant := 500000, vergoeding := 20000 }; let t : Terugneming := { afgegeven := some (Datum.nr ⟨2026, 3, 2⟩), bevoegd := true }
-    t.naInlossing i = none ∧ t.naInlossing { i with betaaldOp := Datum.nr ⟨2026, 3, 17⟩ } = some (Datum.nr ⟨2026, 3, 2⟩) ∧ { i with betaald := 39999 }.slaagt = false ∧ { i with herhaald := true }.slaagt = false ∧ { i with herhaald := true, betaald := 560000 }.slaagt = true ∧ { i with herhaald := true, betaald := 559999 }.slaagt = false ∧
+    t.naInlossing i = none ∧ t.naInlossing { i with betaaldOp := Datum.nr ⟨2026, 3, 17⟩ } = some (Datum.nr ⟨2026, 3, 2⟩) ∧ { i with betaald := 39999 }.slaagt = false ∧ { i with herhaald := true }.slaagt = false ∧ { i with herhaald := true, betaald := 560000 }.slaagt = true ∧ { i with herhaald := true, betaald := 559999 }.slaagt = false ∧ { i with herhaald := true, betaald := 560000, betaaldOp := Datum.nr ⟨2026, 3, 17⟩ }.slaagt = false ∧
     { i with doorRechterUitgesloten := true }.slaagt = false := by decide +kernel
 
 /-- Art. 7:95 lid 3: bij doorlopend krediet hoeft voor de tweede inlossing alleen wat nog op deze zaak rust te worden betaald (art. 7:89), niet het hele krediet. -/
@@ -355,14 +376,26 @@ theorem art7_96_bedrog : let v : Verbondengebrek := { financiering := { viaLever
 @[artikel "7:97", artikel "7:98"]
 def Goederenkrediet.beding (k : Goederenkrediet) (over92 tenNadele : Bool) : Geldigheid := if k.metConsument || (k.isGoederenkrediet && over92) then halfdwingend tenNadele false else .geldig
 
-/-- Art. 7:99: kan ook een zakelijke kredietnemer de kredietgever aanspreken als de leverancier niet levert? Bij een samenstel van overeenkomsten wel, zoals een consument volgens art. 7:67 lid 2. -/
-@[artikel "7:99"]
-def Goederenkrediet.kredietgeverAanspreken (k : Goederenkrediet) (tekort leverancierAangesproken kreeg : Bool) : Bool := k.isGoederenkrediet && (match k.vorm with | .samenstel f => art7_67_kredietgeverAanspreken f.commercieleEenheid tekort leverancierAangesproken kreeg | _ => false)
+/-- Art. 7:99 en 7:67 lid 2: kan de kredietnemer bij een samenstel van overeenkomsten de kredietgever aanspreken als de leverancier niet levert? Art. 7:99 geldt alleen als de overeenkomst niet tussen een bedrijf en een consument is gesloten (art. 7:97), dus ook als een consument van een particulier leent: dan is een commerciële eenheid genoeg.
+Een consument die van een bedrijf leent, heeft alleen art. 7:67 lid 2. Dat geldt als titel 2A van toepassing is (art. 7:58 en 7:85) en vraagt een gelieerd krediet: het dient ook uitsluitend voor deze zaak (art. 7:57 lid 1 onder n). Valt zijn krediet buiten titel 2A, dan geeft geen van beide artikelen hem dit recht. -/
+@[artikel "7:67" 2, artikel "7:99"]
+def Goederenkrediet.kredietgeverAanspreken (k : Goederenkrediet) (tekort leverancierAangesproken kreeg : Bool) : Bool :=
+  k.isGoederenkrediet && (match k.vorm with | .samenstel f => art7_67_kredietgeverAanspreken (if k.metConsument then f.gelieerd && (k.alsKrediet false).regime.geldt "67" else f.commercieleEenheid) tekort leverancierAangesproken kreeg | _ => false)
 
 /-- **Een bakker die een oven least, kan minder afspraken aantasten dan een consument, maar ook hij krijgt terug wat de oven meer waard is.** Levert de ovenfabrikant niet, dan kan hij naar de financier. -/
 theorem art7_97_bakker : let c := voorbeeldAfbetaling; let bakker := { c with nemer := ⟨true, true⟩ }
     c.beding false true = .vernietigbaar ∧ bakker.beding false true = .geldig ∧ bakker.beding true true = .vernietigbaar ∧ c.beding true false = .geldig ∧ { c with kredietgever := ⟨true, false⟩ }.beding false true = .geldig ∧ { c with laatsteTermijn := c.begin' }.beding true true = .geldig ∧
     { bakker with vorm := .samenstel { viaLeverancier := true } }.kredietgeverAanspreken true true false = true ∧ bakker.kredietgeverAanspreken true true false = false ∧ { bakker with vorm := .samenstel { viaLeverancier := true } }.kredietgeverAanspreken true false false = false := by decide +kernel
+
+/-- **Met een lening die ook voor andere dingen dient, staat de consument er slechter voor dan de bakker**: de bakker kan via art. 7:99 naar de financier, de consument niet, want zijn krediet is niet gelieerd. Dient de lening alleen voor de oven, dan kunnen beiden het. -/
+theorem art7_99_nietVoorConsument : let f : Aankoopfinanciering := { viaLeverancier := true, uitsluitendDaarvoor := false }; let c := { voorbeeldAfbetaling with vorm := .samenstel f }; let bakker := { c with nemer := ⟨true, true⟩ }
+    c.metConsument = true ∧ c.kredietgeverAanspreken true true false = false ∧ bakker.kredietgeverAanspreken true true false = true ∧ { c with vorm := .samenstel { f with uitsluitendDaarvoor := true } }.kredietgeverAanspreken true true false = true ∧
+    { c with kredietgever := ⟨true, false⟩ }.kredietgeverAanspreken true true false = true := by decide +kernel
+
+/-- **Gratis gespreid betalen kost de consument zijn verhaal op de bank**: zonder rente en kosten geldt titel 2A niet (art. 7:58 lid 2 onder e), dus ook art. 7:67 lid 2 niet, en art. 7:99 slaat hem over. Een bedrijf met hetzelfde krediet kan wel naar de bank, en de consument die rente betaalt ook. -/
+theorem art7_99_renteloos : let c := { voorbeeldAfbetaling with vorm := .samenstel { viaLeverancier := true }, uitzonderingen2A := [.kosten true false] }
+    (c.alsKrediet false).regime = .geen ∧ c.isGoederenkrediet = true ∧ c.kredietgeverAanspreken true true false = false ∧ { c with uitzonderingen2A := [] }.kredietgeverAanspreken true true false = true ∧ { c with uitzonderingen2A := [.kosten false true] }.kredietgeverAanspreken true true false = true ∧
+    { c with nemer := ⟨true, true⟩ }.kredietgeverAanspreken true true false = true := by decide +kernel
 
 /-- Art. 7:100: geldt de afdeling ook voor dit vermogensrecht? Niet bij een registergoed, en alleen voor zover de aard van het recht het toelaat. -/
 @[artikel "7:100"]

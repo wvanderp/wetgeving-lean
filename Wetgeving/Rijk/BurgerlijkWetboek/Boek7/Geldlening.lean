@@ -33,6 +33,8 @@ structure Geldlening where
   rentevoet : Option Nat := none
   /-- Art. 7:129e: het tijdstip van terugbetaling dat uit de overeenkomst volgt. -/
   terugOp : Option Dag := none
+  /-- Art. 7:129f: afgesproken is dat de lener terugbetaalt "wanneer hij daartoe in staat zal zijn". -/
+  wanneerInStaat : Bool := false
   deriving DecidableEq, Repr
 
 namespace Geldlening
@@ -57,9 +59,10 @@ def voetOp (g : Geldlening) (d : Dag) : Nat := if g.renteVerschuldigd then g.ren
 @[artikel "7:129c" 1, artikel "7:129c" 2, artikel "7:129d"]
 def renteOverJaar (g : Geldlening) (van : Dag) : Nat := renteInJaar g.voetOp g.som van (jarenLater van 1 - van)
 
-/-- Art. 7:129e: de laatste dag om terug te betalen: het afgesproken tijdstip, en anders zes weken nadat de uitlener meedeelde dat hij opeist (met de Algemene termijnenwet). `none`: nog niets. -/
-@[artikel "7:129e"]
-def terugUiterlijk (g : Geldlening) (opgeeist : Option Dag) : Option Dag := g.terugOp.or (opgeeist.bind fun d => AlgemeneTermijnenwet.einddag d (.weken 6))
+/-- Art. 7:129e: de laatste dag om terug te betalen: het afgesproken tijdstip, en anders zes weken nadat de uitlener meedeelde dat hij opeist (met de Algemene termijnenwet). `none`: nog niets.
+Moet hij pas terugbetalen als hij het kan, dan volgt "een ander tijdstip" uit de overeenkomst en helpt opeisen niet; dat tijdstip bepaalt de rechter (art. 7:129f). -/
+@[artikel "7:129e", artikel "7:129f"]
+def terugUiterlijk (g : Geldlening) (opgeeist : Option Dag) : Option Dag := if g.wanneerInStaat then g.terugOp else g.terugOp.or (opgeeist.bind fun d => AlgemeneTermijnenwet.einddag d (.weken 6))
 
 /-- De terugbetaling als verbintenis van Boek 6, met de zes weken als bepaalde termijn (art. 6:83 onder a). -/
 @[artikel "7:129e"]
@@ -87,14 +90,15 @@ theorem art7_129e_zesWeken : let v := voorbeeldVriendenlening; let o := some (Da
 theorem art7_129e_verjaring : let v := voorbeeldVriendenlening; let o := Datum.nr ⟨2030, 1, 7⟩
     (Vordering.naOnbepaaldeTijd none (Datum.nr ⟨2026, 3, 2⟩)).laatsteDag = some (Datum.nr ⟨2046, 3, 2⟩) ∧ (Vordering.naOnbepaaldeTijd (v.terugUiterlijk (some o)) (Datum.nr ⟨2026, 3, 2⟩)).laatsteDag = some (Datum.nr ⟨2035, 2, 18⟩) := by decide +kernel
 
-/-- Art. 7:129f: wanneer is een lening opeisbaar die moet worden terugbetaald "wanneer hij daartoe in staat zal zijn"? Zodra de rechter het tijdstip heeft bepaald, naar de omstandigheden. -/
+/-- Art. 7:129f: wanneer is een lening opeisbaar die moet worden terugbetaald "wanneer hij daartoe in staat zal zijn"? Op het tijdstip dat de rechter bepaalt, naar de omstandigheden. `none`: hij bepaalde nog niets, en dan is zij nog niet opeisbaar.
+Leeskeuze: ook als de lener al kan betalen, moet de rechter eerst het tijdstip bepalen. Andere lezing: dan is de lening vanzelf opeisbaar en stelt de rechter dat alleen vast. -/
 @[artikel "7:129f"]
-def Geldlening.zodraInStaat (g : Geldlening) (doorRechterBepaald : Option Dag) : Geldlening := { g with terugOp := doorRechterBepaald }
+def Geldlening.zodraInStaat (g : Geldlening) (doorRechterBepaald : Option Dag) : Geldlening := { g with wanneerInStaat := true, terugOp := doorRechterBepaald }
 
-/-- **"Betaal maar terug als je kunt" is geen cadeau**: de rechter kan een dag bepalen, en die gaat dan voor de zes weken. -/
-theorem art7_129f_alsJeKunt (g : Geldlening) (d : Dag) (o : Option Dag) : (g.zodraInStaat (some d)).terugUiterlijk o = some d := rfl
+/-- **"Betaal maar terug als je kunt" is geen cadeau**: de rechter kan een dag bepalen, en die gaat dan voor de zes weken. Zolang hij dat niet deed, helpt opeisen niet en komt de lener niet in verzuim. -/
+theorem art7_129f_alsJeKunt (g : Geldlening) (d : Dag) (o : Option Dag) : (g.zodraInStaat (some d)).terugUiterlijk o = some d ∧ (g.zodraInStaat none).terugUiterlijk o = none ∧ (g.zodraInStaat none).terugbetaling o = none := ⟨rfl, rfl, rfl⟩
 
-/-- **Leent de bank, dan gaat de bescherming van titel 2A voor**; de regel dat zonder afspraak rente is verschuldigd, helpt de bank niet voorbij de maximale rente. -/
+/-- **Leent de bank aan een consument, dan gelden titel 2A en 2C naast elkaar, en bij strijd gaat titel 2A voor.** Leent een vriend, dan geldt titel 2A niet. -/
 theorem art7_129a_bank (d : Dag) : let bank : Krediet := { gesloten := d }; let vriend : Krediet := { gesloten := d, kredietgever := voorbeeldVriendenlening.uitlener }
     bank.regime = .volledig ∧ vriend.regime = .geen ∧ kredietVoorrang "titel 2A" "titel 2C" true = ["titel 2A"] ∧ kredietVoorrang "titel 2A" "titel 2C" false = ["titel 2A", "titel 2C"] ∧ art7_129_geldlening ⟨.geldVerstrekken true, .geld⟩ = true := ⟨rfl, rfl, rfl, rfl, rfl⟩
 

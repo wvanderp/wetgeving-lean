@@ -74,6 +74,12 @@ structure Huurafwijking where
   standaardregeling : Bool := false
   /-- Art. 7:242 lid 1: het gaat om herstel of gebreken van wat de huurder zelf aanbracht. -/
   eigenVerandering : Bool := false
+  /-- Art. 7:232 lid 2: een gebruik van woonruimte dat naar zijn aard slechts van korte duur is, zoals een vakantiehuis. Afdeling 5, en dus ook art. 7:240 tot en met 7:242, geldt dan niet. -/
+  naarAardKort : Bool := false
+  /-- Art. 7:240 en 7:241, tweede zin: het beding wijkt af van wat een algemene maatregel van bestuur aanwijst als kleine herstelling of als gebrek (nog niet in Lean). -/
+  aangewezen : Bool := false
+  /-- Art. 7:232 lid 3: een kamer in het huis van de verhuurder, in de eerste negen maanden. Art. 7:206 lid 3 geldt dan niet (`Woonhuur.zelfHerstellenBeding`). -/
+  hospitaproeftijd : Bool := false
   deriving DecidableEq, Repr
 
 namespace Huurafwijking
@@ -82,20 +88,27 @@ namespace Huurafwijking
 @[artikel "7:209"]
 def door209 (b : Huurafwijking) : Bool := b.gebrekBekend && (b.bepaling == .herstel || b.bepaling == .huurvermindering || b.bepaling == .schadevergoeding)
 
-/-- Art. 7:242: wat bij woonruimte daar nog bij komt. De uitzonderingen van lid 1 gelden niet voor lid 2. -/
-@[artikel "7:242" 1, artikel "7:242" 2]
-def door242 (b : Huurafwijking) : Bool := b.object.woonruimte && match b.bepaling with
+/-- Art. 7:240 en 7:241, tweede zin: van de aangewezen kleine herstellingen en gebreken kan niet ten nadele van de huurder worden afgeweken. De uitzonderingen van art. 7:242 lid 1, voor een standaardregeling en voor eigen veranderingen, staan hier niet. -/
+@[artikel "7:240", artikel "7:241"]
+def doorAanwijzing (b : Huurafwijking) : Bool := b.object.woonruimte && !b.naarAardKort && b.aangewezen && (b.bepaling == .gebrek || b.bepaling == .kleineHerstellingen)
+
+/-- Art. 7:242: wat bij woonruimte daar nog bij komt, behalve bij gebruik van korte duur (art. 7:232 lid 2). De uitzonderingen van lid 1 gelden niet voor lid 2. -/
+@[artikel "7:242" 1, artikel "7:242" 2, artikel "7:232" 2]
+def door242 (b : Huurafwijking) : Bool := b.object.woonruimte && !b.naarAardKort && match b.bepaling with
   | .gebrek | .herstel | .huurvermindering | .schadevergoeding | .kleineHerstellingen => !b.standaardregeling && !b.eigenVerandering
   | .vergoedingVerandering | .oplevering | .doorgaan => true
   | _ => false
 
-/-- Hoe dwingend de bepaling voor dit beding is. -/
-@[artikel "7:206" 3, artikel "7:209", artikel "7:215" 6, artikel "7:226" 4, artikel "7:230a" 9, artikel "7:231" 3, artikel "7:242" 1, artikel "7:242" 2]
+/-- Hoe dwingend de bepaling voor dit beding is. Art. 7:231 lid 3 beschermt alleen waar lid 1 geldt: bij een gebouw, woonwagen, standplaats of ligplaats. Art. 7:230a lid 9 geldt alleen voor de gebouwen van lid 1 van dat artikel; valt het gehuurde daarbuiten, dan is er niets om van af te wijken. Hetzelfde geldt voor art. 7:206 lid 3 in de eerste negen maanden bij een hospita (art. 7:232 lid 3).
+De uitzondering van art. 7:230a lid 10 (deeltijdgebruik en uitwisseling) staat hier niet. -/
+@[artikel "7:206" 3, artikel "7:209", artikel "7:215" 6, artikel "7:226" 4, artikel "7:230a" 9, artikel "7:231" 3, artikel "7:232" 3, artikel "7:240", artikel "7:241", artikel "7:242" 1, artikel "7:242" 2]
 def dwang (b : Huurafwijking) : Huurdwang := match b.bepaling with
   | .overgang => if b.object.gebouwOfWoonplek then .dwingend else .regelend
-  | .zelfHerstellen | .uitstelOntruiming | .ontbindingDoorRechter => .halfdwingend
+  | .zelfHerstellen => if b.hospitaproeftijd then .regelend else .halfdwingend
+  | .uitstelOntruiming => if Ontruimingsverzoek.gebouw b.object then .halfdwingend else .regelend
+  | .ontbindingDoorRechter => if b.object.gebouwOfWoonplek then .halfdwingend else .regelend
   | .veranderen buitenzijde => if b.object.woonruimte && buitenzijde then .regelend else .halfdwingend
-  | _ => if b.door209 || b.door242 then .halfdwingend else .regelend
+  | _ => if b.door209 || b.door242 || b.doorAanwijzing then .halfdwingend else .regelend
 
 /-- Wat er van een beding ten nadele van de huurder overblijft. -/
 def nadelig (b : Huurafwijking) : Geldigheid := b.dwang.beding true
@@ -116,10 +129,17 @@ theorem art7_226_lid4 (n : Bool) : (Huurafwijking.dwang { bepaling := .overgang,
 theorem art7_215_lid6_gevel : let woning : Verhuurobject := .zaak voorbeeldWoning (.wonen ⟨true, false⟩) false
     Huurafwijking.nadelig { bepaling := .veranderen true, object := woning } = .geldig ∧ Huurafwijking.nadelig { bepaling := .veranderen false, object := woning } = .vernietigbaar ∧ Huurafwijking.nadelig { bepaling := .veranderen true, object := voorbeeldKantoor } = .vernietigbaar := by decide
 
-/-- **De verhuurder kan zich niet laten beloven dat hij zonder rechter mag ontbinden, dat de huurder na het einde meteen vertrekt of dat hij nooit zelf mag herstellen.** Dat geldt voor elke huur; een beding dat de huurder méér geeft, is geldig. -/
-theorem art7_231_lid3 (v : Verhuurobject) (x y z : Bool) : ({ bepaling := .ontbindingDoorRechter, object := v, gebrekBekend := x, standaardregeling := y, eigenVerandering := z } : Huurafwijking).nadelig = .vernietigbaar ∧
-    ({ bepaling := .uitstelOntruiming, object := v, gebrekBekend := x, standaardregeling := y, eigenVerandering := z } : Huurafwijking).nadelig = .vernietigbaar ∧
-    ({ bepaling := .zelfHerstellen, object := v, gebrekBekend := x, standaardregeling := y, eigenVerandering := z } : Huurafwijking).nadelig = .vernietigbaar ∧ Huurdwang.halfdwingend.beding false = .geldig := ⟨rfl, rfl, rfl, rfl⟩
+/-- **De verhuurder van een gebouw of woonplek kan zich niet laten beloven dat hij zonder rechter mag ontbinden**, en die van een kantoor niet dat de huurder na het einde meteen vertrekt. Dat de huurder nooit zelf mag herstellen, kan ook niet, wat hij ook huurt; alleen in de eerste negen maanden bij een hospita wel, want dan geldt art. 7:206 lid 3 niet (art. 7:232 lid 3). Een beding dat de huurder méér geeft, is geldig. -/
+theorem art7_231_lid3 (v : Verhuurobject) (x y z : Bool) : let b (p : Huurbepaling) : Huurafwijking := { bepaling := p, object := v, gebrekBekend := x, standaardregeling := y, eigenVerandering := z }
+    (v.gebouwOfWoonplek = true → (b .ontbindingDoorRechter).nadelig = .vernietigbaar) ∧ (Ontruimingsverzoek.gebouw v = true → (b .uitstelOntruiming).nadelig = .vernietigbaar) ∧
+    (b .zelfHerstellen).nadelig = .vernietigbaar ∧ Huurafwijking.nadelig { b .zelfHerstellen with hospitaproeftijd := true } = .geldig ∧ Huurdwang.halfdwingend.beding false = .geldig := by
+  refine ⟨?_, ?_, rfl, rfl, rfl⟩ <;> intro h <;> simp only [Huurafwijking.nadelig, Huurafwijking.dwang, h] <;> decide
+
+/-- **Bij een leaseauto mag wel worden afgesproken dat de verhuurder zonder rechter ontbindt**: de rechter is daar ook zonder beding niet nodig. Uitstel van ontruiming bestaat alleen voor gebouwen als een kantoor, dus niet voor een auto, een stuk grond of een winkel. -/
+theorem art7_231_lid3_leaseauto (d : Dag) : let auto : Verhuurobject := .zaak {} .anders false; let grond : Verhuurobject := .zaak voorbeeldPerceel .anders false; let winkel : Verhuurobject := .zaak voorbeeldWoning .kleinhandel true
+    Huurafwijking.nadelig { bepaling := .ontbindingDoorRechter, object := auto } = .geldig ∧ Huurontbindingsgrond.tekortHuurder.zonderRechter auto d = true ∧ Huurafwijking.nadelig { bepaling := .uitstelOntruiming, object := auto } = .geldig ∧
+    Huurafwijking.nadelig { bepaling := .uitstelOntruiming, object := grond } = .geldig ∧ Huurafwijking.nadelig { bepaling := .uitstelOntruiming, object := winkel } = .geldig ∧ Huurafwijking.nadelig { bepaling := .uitstelOntruiming, object := voorbeeldKantoor } = .vernietigbaar ∧
+    Huurafwijking.nadelig { bepaling := .ontbindingDoorRechter, object := .ligplaats } = .vernietigbaar := ⟨by decide, rfl, by decide, by decide, by decide, by decide, by decide⟩
 
 /-- **Bij woonruimte beschermt art. 7:242 lid 2 ook tegen een standaardregeling, lid 1 niet.** Onderverhuur verbieden mag altijd; buiten woonruimte zijn ook oplevering en doorgaan vrij. -/
 theorem art7_242_lid2 (s e : Bool) (v : Verhuurobject) : ({ bepaling := .oplevering, object := .ligplaats, standaardregeling := s, eigenVerandering := e } : Huurafwijking).nadelig = .vernietigbaar ∧
@@ -132,6 +152,18 @@ theorem art7_242_lid2 (s e : Bool) (v : Verhuurobject) : ({ bepaling := .oplever
   · cases s <;> cases e <;> decide
   · cases s <;> cases e <;> decide
   · cases s <;> decide
-  · simp [Huurafwijking.nadelig, Huurafwijking.dwang, Huurafwijking.door209, Huurafwijking.door242, Huurdwang.beding]
+  · simp [Huurafwijking.nadelig, Huurafwijking.dwang, Huurafwijking.door209, Huurafwijking.door242, Huurafwijking.doorAanwijzing, Huurdwang.beding]
+
+/-- **In het contract voor een vakantiehuis kan wél staan dat de huurder alles zelf herstelt** (art. 7:232 lid 2 met 7:242), behalve bij een gebrek dat de verhuurder al kende (art. 7:209) en zolang de huurder een verhuurder in verzuim mag vervangen (art. 7:206 lid 3). -/
+theorem art7_242_vakantiehuis (p : Huurbepaling) : let huis (p : Huurbepaling) : Huurafwijking := { bepaling := p, object := .zaak voorbeeldWoning (.wonen ⟨true, false⟩) false, naarAardKort := true, aangewezen := true }
+    (huis p).door242 = false ∧ (huis p).doorAanwijzing = false ∧ (huis .herstel).nadelig = .geldig ∧ (huis .oplevering).nadelig = .geldig ∧ (huis .gebrek).nadelig = .geldig ∧
+    Huurafwijking.nadelig { huis .herstel with naarAardKort := false } = .vernietigbaar ∧ Huurafwijking.nadelig { huis .oplevering with naarAardKort := false } = .vernietigbaar ∧
+    Huurafwijking.nadelig { huis .herstel with gebrekBekend := true } = .vernietigbaar ∧ (huis .zelfHerstellen).nadelig = .vernietigbaar := by
+  refine ⟨by simp [Huurafwijking.door242], by simp [Huurafwijking.doorAanwijzing], by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+
+/-- **Van de lijst van kleine herstellingen kan ook een standaardregeling de huurder niet laten afwijken** (art. 7:240 en 7:241, tweede zin). Art. 7:242 lid 1 laat dat voor de rest van die onderwerpen wel toe, en art. 7:240 maakt ook geen uitzondering voor wat de huurder zelf aanbracht. -/
+theorem art7_240_standaardregeling (e : Bool) : let b (p : Huurbepaling) (aangewezen : Bool) : Huurafwijking := { bepaling := p, object := .zaak voorbeeldWoning (.wonen ⟨true, false⟩) false, standaardregeling := true, eigenVerandering := e, aangewezen }
+    (b .kleineHerstellingen true).nadelig = .vernietigbaar ∧ (b .kleineHerstellingen false).nadelig = .geldig ∧ (b .gebrek true).nadelig = .vernietigbaar ∧ (b .gebrek false).nadelig = .geldig ∧ (b .herstel true).nadelig = .geldig ∧
+    Huurafwijking.nadelig { b .kleineHerstellingen true with object := voorbeeldKantoor } = .geldig := by cases e <;> decide
 
 end Wetgeving.BurgerlijkWetboek

@@ -1124,6 +1124,7 @@ Om te hergebruiken: `art5_2_kanOpeisen` met een `Houdtitel` (ook retentierecht),
 ### Gekozen lezingen in Boek 5
 
 - **5:1 lid 2**: ook een vordering uit een contract is een recht van een ander, maar wie alleen die schendt, maakt daardoor nog geen "inbreuk op een recht" in de zin van 6:162.
+- **5:2 met 3:295**: raakt een zaak uit de macht van wie haar met een retentierecht vasthield, dan kan die haar ook opeisen bij iemand met een gebruiks- of pandrecht waartegen het retentierecht werkt, ook als de eigenaar dat recht moet dulden. Andere lezing: hij staat precies gelijk met de eigenaar.
 - **5:5 lid 1 onder c en 5:12 onder c**: een met een gemeente gelijkgestelde instelling kan een vondst ook opvorderen, als de gelijkstelling dat omvat. Andere lezing: alleen een gemeente kan dat.
 - **5:6 lid 1**: zijn aangifte en mededeling beide gedaan, dan loopt het jaar vanaf de eerste. Wie van aangifte is vrijgesteld en haar toch doet, hoeft dat niet met bekwame spoed te doen; ook dan begint het jaar. Andere lezing: alleen een spoedige aangifte telt.
 - **5:7**: wie de zaak ter plaatse afgeeft, doet daarmee ook de mededeling van 5:5 lid 1 onder b, die op tijd is als dat met bekwame spoed gebeurt. Andere lezing: die moet apart worden gedaan. Was de afgifte te laat voor 5:7 en houdt de winkelier de zaak voor de vinder, dan is zij nog in de macht van de vinder (5:6 lid 1).
@@ -1148,6 +1149,7 @@ Om te hergebruiken: `art5_2_kanOpeisen` met een `Houdtitel` (ook retentierecht),
 - **5:87 lid 2**: "in verzuim … over twee achtereenvolgende jaren" vraagt voor elk van de twee jaren verzuim in de zin van 6:81.
 - **5:89 lid 2**: de akte kan geen andere bestemming toestaan zonder toestemming; lid 1 en 3 noemen de akte, lid 2 niet. Toestemming in de akte zelf is toestemming van de eigenaar.
 - **5:90 lid 1**: ook een roerend voordeel is alleen van de erfpachter als het tijdens de erfpacht opkomt; de tekst noemt de duur alleen bij vruchten. De einddag zelf hoort niet meer bij de duur: een erfpacht van vijftig jaar vanaf 1 maart 1976 loopt tot en met 28 februari 2026, zoals bij 5:98.
+- **5:91 lid 1**: mag de erfpacht niet zonder toestemming worden overgedragen, dan kan er toch zonder toestemming een hypotheek op, omdat het beding bij executie niet werkt. Andere lezing: zonder toestemming is de erfpacht niet overdraagbaar en kan er ook geen hypotheek op.
 - **5:94**: gelezen als 3:217, waarmee de tekst vrijwel gelijk is.
 - **5:98 lid 1**: de verlengde erfpacht kan worden opgezegd zodra de afgesproken tijd om is, zonder grond uit 5:87. Andere lezing: opzeggen kan ook eerder, tegen een dag daarna.
 - **5:98 lid 1 met 5:87 lid 2**: de termijn van een maand en de betekening aan de ingeschrevenen horen bij echt tekortschieten. Voert de eigenaar na verlenging tekortschieten aan dat er niet is, dan geldt zijn opzegging als een zonder grond, met een jaar en zonder betekening. Andere lezing: de aangevoerde grond beslist, en dan moet er ook in dat geval worden betekend.
@@ -1447,7 +1449,7 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`.
 | 1.3 Als de verkoper tekortschiet | 7:19a–7:25 | `KoopGebreken.lean` |
 | 1.4–1.7 De koper | 7:26–7:38 | `KoopKoper.lean` |
 | 1.8, 1.10, 1.12 Reclame, vermogensrechten, ruil | 7:39–7:44, 7:47–7:50 | `KoopReclame.lean` |
-| 1AA Digitale inhoud en digitale diensten | 7:50aa–7:50ap | `DigitaleInhoud.lean`; 7:50ad, 7:50ae en 7:50af lid 1 in `Conformiteit.lean` |
+| 1AA Digitale inhoud en digitale diensten | 7:50aa–7:50ap (ook 7:5a) | `DigitaleInhoud.lean`; 7:50ad, 7:50ae en 7:50af lid 1 in `Conformiteit.lean` |
 | 1A Gebruik in deeltijd | 7:50a–7:50i | `Deeltijdgebruik.lean` |
 | 2 Financiëlezekerheidsovereenkomsten | 7:51–7:55 | `FinancieleZekerheid.lean` |
 | 12 Aanneming van werk | 7:750–7:769 (ook 7:757a en 7:765a) | `AannemingVanWerk.lean`, zie [titel 12](#boek-7-titel-12-aanneming-van-werk) |
@@ -1460,22 +1462,42 @@ Welke partijen titel 2 onder c en d van 7:52 bedoelt, hangt af van art. 1:1 Wet 
 
 - `Conformiteitsgebrek.telt`, `Koopgebrek.magHerstel` en `Koopgebrek.tweedeTrap` voor gebreken; `LateLevering.tekortkoming` maakt van te late levering een `Tekortkoming` van Boek 6; `Koopklacht.nogMogelijk` voor klagen en verjaring.
 - `halfdwingend` voor elke bepaling waarvan niet ten nadele van één partij kan worden afgeweken; `teVeelBetaald` voor wat "geldt als onverschuldigd betaald"; `koopTussenpersoonAanspreekbaar`.
+- `Woningkoop.beding` voor een beding bij de koop van een huis (7:2, 7:8 en 7:26), elk artikel met zijn eigen uitzonderingen; `eindeMetOpzet` voor een termijn die door opzet stilstaat; `gebruiksmaatstaf` voor normen en gedragscodes (7:18 en 7:50ae).
+- `Doorlevering.verkregen` voor een derde die van de koper verkreeg, met de bescherming van Boek 3.
 
 ### Gekozen lezingen in titel 1, 1AA en 1A
 
 - **7:2 lid 2**: de koper kan ook al vóór de terhandstelling van de akte ontbinden. Andere lezing: pas in de drie dagen daarna. De drie dagen volgen de Algemene termijnenwet.
+- **7:5a lid 2 onder b**: een schijf met software die een gekocht apparaat nodig heeft, volgt de koop van het apparaat (lid 1 onder a); alleen een overeenkomst over de drager zelf valt buiten de kooptitel.
+- **7:6a lid 5**: een garantie bindt ook de producent als het bewijs niet aan de eisen voldoet, al noemt het lid alleen de verkoper.
+- **7:7 lid 2**: wie uitdrukkelijk ja zegt tegen iets dat ongevraagd kwam, sluit alsnog een overeenkomst en moet betalen. Andere lezing: ook dan ontstaat geen plicht tot betaling.
+- **7:7 lid 3**: een consument stuurt een ongevraagde zaak op kosten van de verzender terug, ook als de toezending hem is toe te rekenen. Andere lezing: alleen wie de zaak mag houden.
 - **7:8 en 7:26 lid 4**: bij nieuwbouw gaat 7:8 (betalen naar voortgang) als bijzondere regel voor.
-- **7:15**: een last die de koper uitdrukkelijk aanvaardde, mag er zijn, ook als zij niet was ingeschreven; lid 2 zet alleen een algemeen beding opzij.
+- **7:9 lid 4**: een afgesproken termijn vervangt ook "onverwijld". Voor het verzuim van 7:19a telt alleen de uiterste dag.
+- **7:15**: een last die de koper uitdrukkelijk aanvaardde, mag er zijn, ook als zij niet was ingeschreven; lid 2 zet alleen een algemeen beding opzij. Alleen lid 1 is beperkt tot "bijzondere" lasten.
 - **7:17 lid 5 en 7:18 lid 6**: voor een gebrek volgens 7:18 is uitdrukkelijke aanvaarding nodig; dat de consument het kende, is niet genoeg.
 - **7:18 lid 3**: één van de drie verweren is genoeg.
+- **7:18 lid 3 onder a en 7:50ae lid 3 onder a**: "niet bekend was of redelijkerwijs niet bekend kon zijn" is gelezen als: hij kende de mededeling niet en kon haar redelijkerwijs ook niet kennen. Andere lezing, naar de letter: niet kennen is genoeg.
 - **7:19a lid 1**: de aanmaning hoeft niet schriftelijk te zijn. Andere lezing: 6:82 geldt ook hier.
-- **7:23 lid 3**: de dagen waarop de koper door opzet van de verkoper niets kon doen, komen bij de twee jaar.
+- **7:20 lid 2 en 7:22**: staat alleen een recht van een derde in de weg en beantwoordt de zaak verder aan de overeenkomst, dan geeft deze titel herstel of vervanging, geen prijsvermindering of ontbinding. Is de zaak daardoor ook niet geschikt voor normaal gebruik (7:17 lid 2), dan wel. Andere lezing: art. 9 van Richtlijn (EU) 2019/771 geeft ze ook dan.
+- **7:21 lid 8**: ook bij vervanging betaalt de verkoper het uitbreken en opnieuw installeren alleen als de zaak volgens haar aard en doel was geïnstalleerd. Andere lezing: naar de letter staat die eis alleen bij herstel.
+- **7:23 lid 3**: de dagen waarop de koper door opzet van de verkoper niets kon doen, tellen niet mee, ook niet in de nieuwe termijn na een stuiting.
+- **7:26 lid 2**: apart afspreken om meer dan de helft vooruit te betalen mag (7:6 lid 2). Vernietigt de koper een beding over vooruitbetaling in algemene voorwaarden, dan vervalt het helemaal en betaalt hij bij de aflevering. Andere lezing: het blijft tot de helft in stand (3:41).
+- **7:39 lid 1 met 6:273**: schade aan de zaak van vóór de verklaring van de verkoper telt niet mee: dat deel is niet meer in dezelfde staat en komt niet terug (7:41). Andere lezing: een kleine kras verandert de staat niet, en dan geldt de zorgplicht al vanaf het tijdstip dat de koper met ontbinding rekening moest houden.
+- **7:39 lid 2 en 3**: het evenredige deel gaat in hele delen, naar beneden afgerond. Komt er geen enkel deel uit, dan geldt lid 3: alles terug tegen teruggave van het betaalde. Andere lezing: lid 3 geldt al zodra het deel niet precies uitkomt.
+- **7:41**: is een deel van de prijs betaald en kan daarom alleen het geheel terug (7:39 lid 3), dan moet ook het geheel nog in dezelfde staat zijn.
+- **7:42 lid 1**: alleen wie de zaak zelf koopt, laat de reclame vervallen, niet wie een aandeel of een bestaand vruchtgebruik koopt. Andere lezing: via 3:96 en 3:98 geldt voor hem hetzelfde.
 - **7:44**: de dag van de opslag telt zelf niet mee, en de Algemene termijnenwet geldt voor beide termijnen.
+- **7:45**: komen goedkeuring en weigering op dezelfde dag, dan telt de goedkeuring; de regel rekent in dagen.
+- **7:50d lid 2 en 3**: ontbreken informatie en formulier allebei, dan telt de langste verlenging.
+- **7:50g lid 2**: van een te hoge jaarbetaling is alleen het meerdere onverschuldigd. Andere lezing: de hele afwijkende betaling.
+- **7:50h onder b 2°**: de enkele termijn is die van 7:50d lid 1, gerekend vanaf het beginpunt van de timeshare en zonder de verlengingen van lid 2 en 3. Zij geldt voor beide overeenkomsten, en ook voor het verbod van vooruitbetaling (7:50f). Andere lezing: lid 2 en 3 verlengen ook deze termijn, want 7:50h verklaart heel 7:50d van toepassing.
+- **7:50ab lid 1 onder c**: een drager, zoals een dvd, valt onder de titel zonder dat de consument betaalt of gegevens geeft; de tekst vraagt dat niet. Andere lezing: ook dan is een tegenprestatie van onder a of b nodig.
 - **7:50ac lid 1**: "onverwijld" is zonder andere afspraak de dag van het sluiten zelf.
 - **7:50ag lid 2**: kende de consument het gebrek bij de levering niet en hoefde dat ook niet, dan lopen de twee jaar vanaf de dag waarop dat anders werd.
+- **7:50al lid 2**: de consument kan ontbinden vanaf de melding of, als die eerder is, vanaf de wijziging zelf. Andere lezing: pas vanaf de melding.
 - **7:50ao lid 2**: de dag waarop de handelaar van de ontbinding hoorde, telt niet mee bij de veertien dagen.
-- **7:50d lid 2 en 3**: ontbreken informatie en formulier allebei, dan telt de langste verlenging.
-- **7:50h onder b 2°**: de enkele termijn is die van 7:50d lid 1, zonder de verlengingen van lid 2 en 3.
+- **7:50ao lid 3**: het lid sluit een vergoeding voor de slechte periode uit, maar geeft de handelaar geen vordering voor de goede. Of hij die via 7:50ai lid 8 aan 6:272 kan ontlenen, zegt de tekst niet; het bedrag is daarom invoer.
 
 ### Breekproef op titel 1, 1AA, 1A en 2
 
@@ -1490,6 +1512,8 @@ Constructoren, standaardwaarden, docstrings en de keuze van invoer raakt die pro
 | 2 | 73 | 3 | 2 |
 
 De zes die overblijven, veranderen de uitkomst niet, bijvoorbeeld een ander niet-bestaand lid of een grens waar de rente toch nul is. De proef bracht één fout aan het licht: herstelde de verkoper op de dag zelf, dan kon de koper bij 7:21 lid 6 toch nog kosten verhalen.
+
+Deze proef is van vóór het herstel van 1 januari 2027. De volledige proef op de herstelde regels is nog niet gedaan.
 
 ## Boek 7, titel 12: aanneming van werk
 
@@ -1663,26 +1687,39 @@ De bijstandsnormen (Participatiewet 21), de vergoeding van bemiddelaars (Wft 4:7
 - `Rentewijziging`, `Wijzigingsbericht`, `Invordering` en `Verweermiddel.tegenKredietverkrijger` gelden voor consumentenkrediet en woningkrediet; `kredietVoorrang` voor de samenloop van titels.
 - `Begunstiging.alsGift` geeft een levensverzekering door aan de legitieme (4:65–4:67) en `Begunstiging.isGift` aan 4:126; `Schenkingsbewind` rekent met het testamentaire bewind van Boek 4.
 - `Goederenkrediet.isGoederenkrediet` voor art. 1:88, `verrekeningNaOntbinding` en `kredietnemerHoudtZaak` na ontbinding, `Goed.gewoneRoerendeZaak` voor "een roerende zaak, niet zijnde een registergoed".
+- `Krediet.binnenMaanden` voor kort krediet, `Kredietbeschermingsregel.geldt` voor de vraag welke bepaling van afdeling 2 op een krediet van toepassing is, en `Tweetrapsmaking` voor een gift onder ontbindende voorwaarde met een aansluitende.
 
 ### Gekozen lezingen in titel 2A tot en met 3
 
 - **7:57 lid 1 onder t**: "Richtlijn" is gelezen als Richtlijn 2008/48/EG, zoals er staat. Andere lezing: sinds 20 november 2026 de overeenkomstige bepalingen van Richtlijn (EU) 2023/2225 (art. 47 daarvan). Voor reclame zou dan art. 8 van die richtlijn gelden.
-- **7:58 lid 3 en 7:75**: afdeling 2 (maximale rente en verboden bedingen) geldt ook voor rood staan op verzoek, omdat 7:75 zegt dat zij "voorts" geldt. Andere lezing: "uitsluitend" in 7:58 lid 3 sluit haar uit.
+- **7:58 lid 2 en 3 en 7:75 lid 2**: de drie maanden lopen van datum tot datum, zoals bij "langer is dan drie maanden" in 7:84; na 28 februari eindigen zij op 28 mei. Andere lezing: op 31 mei, zoals bij 7:229 en 7:230a.
+- **7:58 lid 3 en 4 en 7:75**: afdeling 2 (maximale rente en verboden bedingen) geldt ook voor rood staan op verzoek en voor een overschrijding, omdat 7:75 zegt dat zij "voorts" geldt. Andere lezing: "uitsluitend" in 7:58 lid 3 en 4 sluit haar uit.
 - **7:61 en 7:66 lid 1**: elk onderdeel dat in het contract ontbreekt, houdt de bedenktijd open. Andere lezing: alleen een gebrek dat voor de beslissing van de consument telt.
+- **7:62 lid 2 en 7:63 lid 3**: een afspraak over een referentierente verschuift alleen het tijdstip; het bericht moet daarna wel komen, op papier of een andere duurzame drager.
 - **7:65 lid 1**: een te lange opzegtermijn telt voor een maand; het beding is niet helemaal weg.
+- **7:65 lid 3**: een beding dat de kredietgever ook bij een vaste looptijd het opnemen laat blokkeren, wijkt ten nadele van de consument af (7:73 lid 1). Andere lezing: het lid regelt een vaste looptijd niet, dus dat beding mag.
 - **7:66 lid 1 en 3**: de termijnen van veertien en dertig kalenderdagen volgen de Algemene termijnenwet.
-- **7:77 en 7:78**: "niet zijn toegelaten" maakt een beding vernietigbaar, omdat de regel alleen de consument beschermt (3:40 lid 2).
+- **7:77**: "niet zijn toegelaten" maakt een beding vernietigbaar, omdat de regel alleen de consument beschermt (3:40 lid 2).
+- **7:78**: "kan geen volmacht verlenen" maakt de volmacht nietig. Een volmacht verlenen is een eenzijdige handeling, en vernietigbaar is volgens 3:40 lid 2 alleen een meerzijdige. Ook een onherroepelijke volmacht aan een ander is geheel nietig. Andere lezing: alleen de onherroepelijkheid valt weg (3:41).
 - **7:80 lid 2 en 7:81 lid 2**: bij precies drie vierde afgelost is het pand op de uitkering weg, maar kan de zaak nog worden opgeëist.
 - **7:86 lid 1**: zonder papier of duurzame drager is goederenkrediet nietig (3:39). De wet noemt geen ander gevolg.
-- **7:95 lid 1**: de veertien dagen volgen de Algemene termijnenwet.
+- **7:95 lid 1 en 3**: de veertien dagen volgen de Algemene termijnenwet en gelden ook na een herhaalde afgifte. Andere lezing: lid 3 noemt geen termijn, dus dan kan inlossen ook later.
+- **7:113 lid 3**: een overeenkomst met dezelfde strekking telt voor de hele afdeling als huurkoop, ook bij een winkelpand, want lid 3 zegt "deze afdeling" en lid 1 en 2 "deze onderafdeling". Andere lezing: alleen bij woonruimte.
 - **7:114 lid 1 en 3**: een mondelinge volmacht is nietig (3:39); ontbreekt alleen de notariële akte, dan is de overeenkomst vernietigbaar, omdat lid 3 dat zegt.
+- **7:114 lid 6**: de veertien dagen voor het taxatierapport zijn hele dagen; de dag van ontvangst telt niet mee en de akte volgt pas na de veertiende dag. Andere lezing: het kan al op de veertiende dag.
 - **7:116 lid 3 en 7:128a lid 1**: "tenzij" slaat op de termijn van twee maanden én op de uitnodiging tot overleg. De ingebrekestelling van 7:116 lid 2 blijft altijd nodig.
-- **7:122 lid 5**: de veertien dagen van het bindende aanbod volgen de Algemene termijnenwet, en de kredietgever kan het in die tijd niet herroepen (6:219).
-- **7:128 lid 2**: het nieuwe termijnbedrag moet persoonlijk worden gemeld, ook als de rente een referentierente volgt.
+- **7:119 lid 1**: a en b staan naast elkaar; een krediet kan onder beide vallen. Een hypotheek op een winkelpand valt eronder als het krediet dient om grond of een gebouw te krijgen of te houden.
+- **7:122 lid 5**: de veertien dagen van het bindende aanbod volgen de Algemene termijnenwet, en de kredietgever kan het in die tijd niet herroepen (6:219). Biedt hij een langere termijn, dan geldt die. Daarna vervalt het aanbod. Andere lezing: het bindt dan alleen niet meer, en de consument kan nog binnen een redelijke tijd aanvaarden zolang het niet is herroepen (6:221 lid 1).
+- **7:124 lid 3**: de vijf jaar met vaste rente tellen vanaf de dag van sluiten en moeten helemaal om zijn. Wie op 29 februari 2028 tekent, heeft ze pas als de rente ook op 28 februari 2033 nog vaststaat.
+- **7:128 lid 2**: de informatie van lid 1 moet periodiek komen, en de nieuwe referentierente en het nieuwe termijnbedrag moeten persoonlijk worden gemeld.
+- **7:128aa lid 1**: de aanzegging van de executie (7:128a) leidt de "procedure tot executoriale verkoop" in, dus dan moet passend respijt al zijn geprobeerd. Andere lezing: de procedure begint pas met de bekendmaking van de veiling.
 - **7:129e**: de zes weken volgen de Algemene termijnenwet en gelden als een bepaalde termijn: daarna is de lener zonder aanmaning in verzuim (6:83 onder a).
-- **7:137**: een te hoge vergoeding telt voor het maximum; de rest is niet verschuldigd.
-- **7:180**: de dertig jaar van 4:140 tellen vanaf het overlijden van de schenker. Andere lezing: vanaf de schenking.
+- **7:129f**: moet de lener terugbetalen "wanneer hij daartoe in staat zal zijn", dan is de lening pas opeisbaar op het tijdstip dat de rechter bepaalt. Andere lezing: zodra hij kan betalen.
+- **7:137**: een te hoge vergoeding telt voor het maximum; de rest is niet verschuldigd. Of een begonnen maand voor een hele telt, zegt de wet niet; het aantal maanden is invoer.
+- **7:180**: de dertig jaar van 4:140 tellen vanaf het overlijden van de schenker, en alleen voor een schenking onder ontbindende voorwaarde met een aansluitende onder opschortende voorwaarde; een losse voorwaardelijke schenking kent geen grens. Andere lezing: vanaf de schenking.
+- **7:181 lid 1**: ging een rechtspersoon voor het overlijden op in een andere, dan kan die het aanbod aannemen, zoals bij 4:56 lid 1. Andere lezing: dat kan niet, want 7:181 heeft die zin niet.
 - **7:181 lid 2**: de drie uitzonderingen zijn gelezen als die van 4:56 lid 2–4, die bijna gelijk luiden.
+- **7:185 lid 1**: het jaar "te rekenen van de dag waarop" loopt tot en met dezelfde datum een jaar later. Andere lezing: de dag zelf telt al mee, dus een dag eerder.
 - **7:188 lid 3**: "in de eerste plaats" betekent dat de inhouding geheel van het giftdeel af gaat, ook als de begunstiging maar deels een gift is.
 
 ### Breekproef op titel 2A tot en met 3
@@ -1700,6 +1737,8 @@ Per verandering zijn alleen de stellingen gecontroleerd die van de veranderde re
 
 De vijf die overblijven, veranderen de uitkomst niet: zij raken een argument dat voor dat geval niet meetelt, of een grens die de regel ernaast al dekt.
 
+Deze proef is van vóór het herstel van 1 januari 2027. De volledige proef op de herstelde regels is nog niet gedaan.
+
 ## Boek 7, titel 4: huur
 
 Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`.
@@ -1707,21 +1746,25 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`.
 | Afdeling | Artikelen | Bestand |
 |---|---|---|
 | 1 Algemeen | 7:201, 7:202 | `HuurEnPacht.lean` (7:201 lid 1 en 3), `HuurGebreken.lean` |
-| 2 Verplichtingen van de verhuurder | 7:203–7:211 | `HuurGebreken.lean` (ook 7:241) |
-| 3 Verplichtingen van de huurder | 7:212–7:225 | `HuurHuurder.lean` (ook 7:244) |
+| 2 Verplichtingen van de verhuurder | 7:203–7:211 | `HuurGebreken.lean` (ook 7:241); 7:206 lid 3 ook in `Woonruimte.lean` |
+| 3 Verplichtingen van de huurder | 7:212–7:225 | `HuurHuurder.lean` (ook 7:240 en 7:244) |
 | 4 Overgang en einde | 7:226–7:231 | `HuurOvergang.lean` |
 | 5 Woonruimte, algemeen | 7:232–7:245 | `Woonruimte.lean`; 7:233 en 7:234 in `Verhuurobject.lean` |
 | 5 Huurprijzen | 7:246–7:257 | `Huurprijs.lean` (ook alle verzoeken aan de huurcommissie: `Huurcommissieverzoek`) |
 | 5 Servicekosten, waarborgsom, na de huurcommissie | 7:258–7:265 | `Servicekosten.lean` |
 | 5 Medehuur en voortzetting | 7:266–7:270b | `Medehuur.lean` (ook 7:307) |
 | 5 Opzeggingsgronden | 7:274–7:274g | `HuurOpzeggingsgronden.lean` (ook 7:280 en 7:298) |
-| 5 Einde van de huur van woonruimte | 7:271–7:273, 7:275–7:282 | `HuurEindeWoonruimte.lean` (ook 7:299 en 7:306) |
-| 6 Bedrijfsruimte | 7:290–7:310 | `HuurBedrijfsruimte.lean`; 7:290 lid 2 in `Verhuurobject.lean` |
-| 2–5 Wat partijen niet mogen afspreken | 7:209, 7:215 lid 6, 7:226 lid 4, 7:230a lid 9, 7:231 lid 3, 7:242 | `HuurAfwijken.lean` |
+| 5 Einde van de huur van woonruimte | 7:271–7:273, 7:275–7:282 | `HuurEindeWoonruimte.lean` (ook 7:306) |
+| 6 Bedrijfsruimte | 7:290–7:310 | `HuurBedrijfsruimte.lean`; 7:290 lid 2 in `Verhuurobject.lean`, 7:298 bij de opzeggingsgronden, 7:306 bij het einde van de huur van woonruimte en 7:307 in `Medehuur.lean` |
+| 2–5 Wat partijen niet mogen afspreken | 7:209, 7:215 lid 6, 7:226 lid 4, 7:230a lid 9, 7:231 lid 3, 7:240–7:242 | `HuurAfwijken.lean` |
 
 Bedragen zijn in centen, tenzij er euro staat. Open normen (goed huurder, redelijke bezwaren, redelijk voorstel, dringend) zijn invoer. Rechtspraak over huur is niet geraadpleegd.
 
-[`Samenhang/HuurNaErfpacht.lean`](Samenhang/HuurNaErfpacht.lean) koppelt 5:94 lid 4 en 3:217 lid 5 aan 7:269 en 7:271–7:277.
+Deze bestanden verbinden de artikelen over huur:
+
+- [`Samenhang/HuurNaErfpacht.lean`](Samenhang/HuurNaErfpacht.lean): 5:94 lid 4 en 3:217 lid 5 met 7:269 en 7:271–7:277.
+- [`Samenhang/RenovatieEnOpzegging.lean`](Samenhang/RenovatieEnOpzegging.lean): opzeggen om te renoveren (7:220 lid 4) met 7:228, 7:232, 7:274, 7:296 en 7:301 (korte huur van een winkel).
+- [`Samenhang/HuurNaOverlijden.lean`](Samenhang/HuurNaOverlijden.lean): de huur na het overlijden van de huurder (7:229, 7:268 en 7:268a, en 7:302 bij bedrijfsruimte).
 
 Van de 122 geldende artikelen hebben er 121 een regel. Art. 7:245 niet; het zegt alleen dat de Uitvoeringswet huurprijzen woonruimte nadere regels geeft.
 
@@ -1730,33 +1773,106 @@ Welke regels over de huurprijs gelden, hangt af van `Huurprijsgeval.regime` (ger
 [Huisvestingswet 2014](../Huisvestingswet2014/README.md) staat alleen in Lean wat hier voor nodig was. Nog niet in Lean, en dus invoer: de maximale huurverhoging, de
 liberalisatiegrens, het puntenstelsel, de besluiten over kleine herstellingen (7:240), gebreken (7:241) en servicekosten (7:237 lid 3), en de ministeriële regelingen over verhuiskosten, huurdersgegevens en servicekostenbedragen.
 
-Nagekeken op 30 december 2026, door de schrijver zelf en dus niet onafhankelijk: 20 met `shuf` getrokken artikelen (7:204, 7:210, 7:212, 7:215, 7:218, 7:221, 7:222, 7:225, 7:228, 7:232, 7:236, 7:246, 7:247b, 7:248, 7:249, 7:250, 7:252,
-7:252a, 7:304 en 7:309) naast de officiële tekst: geen fouten; 7:246 kreeg een eigen regel. Breekproef: alle 999 veranderingen die het script kon maken (een getal, teken, voorwaarde of `true`/`false`) in 239 regels. 937 werden meteen gevangen, 62 niet. Na nieuwe
-stellingen zijn die 62 opnieuw geprobeerd: 47 gevangen, 15 niet. Die 15 veranderen de betekenis niet: gelijkwaardige formules, een leeg tijdvak en voorbeeldconstanten.
+### Om te hergebruiken bij huur
+
+- `Woonhuur.geldt` zegt welke artikelen van afdeling 5 gelden, ook bij gebruik van korte duur en in de eerste negen maanden bij een hospita.
+- `huurtermijnNa` voor een termijn die de dag erna begint, `naMaandenVanaf` voor de eerste dag na een termijn die op de dag zelf begint. Zij tellen ook rond een korte maand en een schrikkeldag goed.
+- `Renovatieopzegging.mogelijk`, `Huurdersnalatenschap.kanBeeindigen` en `Ontruimingsverzoek.verblijf` voor renovatie, overlijden en blijven zitten na het einde.
 
 ### Gekozen lezingen in titel 4
 
 - **Termijnen**: een termijn van hoogstens drie maanden om iets te vragen of te antwoorden, volgt de Algemene termijnenwet en eindigt dus nooit op een zondag. Voor opzegtermijnen geldt dat niet.
 - **7:204 lid 2**: door het woord "andere" telt ook een staat van de zaak die aan de huurder is toe te rekenen niet als gebrek. Voor het herstel maakt dat niet uit (`art7_204_lezing`).
+- **7:205**: kreeg de huurder de zaak te laat, of werd herstel onmogelijk of te duur terwijl de verhuurder al in verzuim was, dan kan hij nog ontbinden; dat volgt de lezing van 6:265. Andere lezing: alleen zolang het verzuim duurt en herstel nog van de verhuurder te vergen is.
 - **7:207 lid 1**: van melding en bekendheid telt de vroegste dag; de dag van het herstel telt niet mee.
+- **7:210**: hier is ook een gebrek waarvoor de huurder aansprakelijk is een gebrek, want lid 2 spreekt van de schadeplicht "van een der partijen". Andere lezing: 7:204 lid 2 geldt ook hier, en dan kan na een brand door de huurder niemand op grond van 7:210 ontbinden.
 - **7:215 lid 2**: "dan wel" is "of": de verhuurder moet al toestemmen als de verandering de verhuurbaarheid niet schaadt of de waarde niet drukt. Andere lezing: beide eisen.
 - **7:215 lid 3**: de hypotheekhouder moet altijd worden opgeroepen, ook als de verhuurder zelf eigenaar is.
 - **7:220 lid 3**: gaat de huurder na de kennisgeving niet binnen acht weken naar de rechter, dan staat het vermoeden dat het voorstel redelijk is, vast.
+- **7:220 lid 6**: het minimumbedrag volgt de consumentenprijsindex evenredig; welke indexcijfers tellen, zegt het lid niet. "Jaarlijks voor 1 maart" is tussen 1 januari en 1 maart van dat jaar. Andere lezing: een wijziging van december ervoor is ook op tijd.
 - **7:226 lid 1**: wat op de dag van de overgang zelf opeisbaar wordt, blijft bij de oude verhuurder ("daarna").
-- **7:231 lid 2**: het pand moet op de dag van de ontbinding nog gesloten zijn bij art. 174a Gemeentewet en art. 13b Opiumwet. Andere lezing: ook daarna kan nog worden ontbonden.
-- **7:232 lid 3**: de proeftijd bij een hospita eindigt op de dag die negen maanden na de ingang ligt; die dag zelf telt al niet meer mee.
+- **7:226 lid 3**: de eis van onmiddellijk verband geldt alleen voor verplichtingen van de verkrijger; rechten gaan volgens lid 1 mee. Andere lezing: een beding zonder dat verband blijft helemaal buiten de overgang, ook de rechten eruit.
+- **7:229 lid 2**: de nabestaanden hoeven niet tegen een betaaldag op te zeggen. Andere lezing: bij een kantoor of grond geldt ook de eis van 7:228 lid 2.
+- **7:229 lid 2 met 7:268 lid 6**: bij een gewone woning gaat 7:268 lid 6 voor: de erfgenamen kunnen de huur alleen tegen het eind van de eerste maand laten eindigen, en alleen als niemand haar voortzet. Andere lezing: zij kunnen ook met een maand opzeggen zolang de huur loopt. Lid 6 noemt geen opzegtermijn; gekozen is dat het tot en met die laatste dag kan. Andere lezing: ook hier geldt een maand.
+- **7:230a lid 1**: de twee maanden beginnen de dag na die waartegen is aangezegd; na 28 februari 2027 lopen zij tot en met 30 april. Andere lezing: van datum tot datum, dus tot en met 28 april. Een verzoek van vóór het einde van de huur is te vroeg. Andere lezing: de wet noemt alleen een laatste dag.
+- **7:230a lid 6**: de verlenging telt vanaf het einde van de twee maanden van lid 1. Andere lezing: vanaf het einde van de huur. In die twee maanden en tot de beslissing blijft de huurder niet onrechtmatig, dus geldt 7:225 niet; de wet noemt voor die tijd geen bedrag.
+- **7:231 lid 2**: het pand moet op de dag van de ontbinding nog gesloten zijn, op welke grond ook. Andere lezing: ook daarna kan nog worden ontbonden.
+- **7:232 lid 2**: een regel van afdeling 5 die alleen een `Verhuurobject` krijgt, gaat ervan uit dat het gebruik niet naar zijn aard kort is.
+- **7:232 lid 3**: de negen maanden bij een hospita beginnen op de dag van ingang, en die telt mee. Voor die dag gelden de gewone gronden. Andere lezing: de termijn begint een dag later, zoals de zes maanden van 7:249; of, naar de strekking: voor de ingang is er ook nog geen bescherming.
+- **7:232 lid 3 met 7:272 en 7:276**: of de negen maanden nog lopen, wordt gemeten op de dag van de opzegging, ook als de huur pas daarna eindigt. Andere lezing: daarna geldt 7:272 ook voor een eerdere opzegging.
+- **7:232 lid 3 met 3:264 lid 5**: in die negen maanden heeft de bank voor het inroepen van het huurbeding geen verlof van de rechter nodig. Andere lezing: wel, want een deel van 7:271 geldt dan al.
+- **7:244**: de huurder van een zelfstandige woning mag een deel onderverhuren zonder het voorbehoud van redelijke bezwaren uit 7:221.
 - **7:247 en 7:247b**: een dure woning met weinig punten voldoet aan beide omschrijvingen; hier gaat de vrije sector voor.
+- **7:248 lid 1**: de twaalf maanden na het beding tellen tot de dag waarop de voorgestelde verhoging ingaat; de brief mag eerder weg. Andere lezing: ook het voorstel moet wachten.
+- **7:250 lid 1 en 3**: na twaalf maanden kan een verhoging op elke dag ingaan. Andere lezing: alleen op de jaardag. Na een tijdvak van vierentwintig maanden of meer is het volgende nul maanden.
 - **7:252b lid 1**: het inkomen moet zijn gedaald tot de grens die bij de eerdere verhoging hoorde ("dan wel").
+- **7:252c onder a**: de laatste stap van een ingroeihuur kan nog ingaan op de eerste dag nadat de afgesproken tijd om is; de aanvangsdag telt mee. Andere lezing: uiterlijk een dag eerder.
+- **7:253 lid 2 en 3**: de dag van de herinnering geldt ook als dag van ontvangst. Andere lezing: een verzoek telt pas vanaf de dag waarop de huurder de brief echt kreeg.
 - **7:255 lid 1**: het maximum van het puntenstelsel begrenst de verhoging, maar verlaagt een al hogere huur niet.
 - **7:260 lid 3**: het formulier is alleen nodig als de verhuurder zelf het verzoek doet.
-- **7:267 lid 6**: de vroegere medehuurder mag de eerste acht weken blijven, ook zonder dat hij al een vordering instelde.
+- **7:261 lid 2 en 7:262 lid 1**: wie al voor de kennisgeving of de verzending naar de rechter ging, is op tijd. Andere lezing, naar de letter: de acht weken beginnen pas daarna.
+- **7:267 lid 1 met 3:264 lid 8**: ook wie met instemming van de verhuurder medehuurder werd, is tegenover de bank een huurder.
+- **7:267 lid 6**: de vroegere medehuurder mag de eerste acht weken blijven, ook zonder dat hij al een vordering instelde. Een vordering van voordat hij huurder werd, telt niet. Andere lezing, naar de strekking: wel.
+- **7:271 lid 2, 7:274 lid 7 onder b en 7:277 lid 2**: "niet eerder dan drie maanden voor" het eind: het eind valt uiterlijk op de laatste dag van de drie maanden die de dag erna beginnen. Andere lezing: van datum tot datum, vooruit vanaf het huwelijk, de brief of de opzegging; 28 februari is dan te vroeg bij een eind op 31 mei.
 - **7:271 lid 5**: staat er naast een ongeldige ook een wettelijke grond in de opzegging, dan is zij niet nietig.
+- **7:271 lid 6 en 7:293 lid 2**: een opzegtermijn loopt van datum tot datum, dus een maand vanaf 31 januari tot 28 februari. Andere lezing: het moet een volle maand of een vol jaar zijn.
 - **7:271 lid 7**: het omzetten naar de eerste goede dag geldt ook voor een huur voor onbepaalde tijd, al noemt het lid alleen lid 1 en niet lid 3. Naar de letter geneest het ook een opzegging die niet aangetekend was.
-- **7:232 lid 3 en 7:272**: zegt een hospita in de proeftijd op, dan eindigt de huur op de opgezegde dag, ook als die na de negen maanden ligt.
-- **7:274 lid 7 onder b en c**: de drie maanden worden teruggeteld vanaf het einde van de afgesproken termijn; de twee jaar worden gemeten op de dag van de opzegging.
+- **7:271 lid 9**: een wens van een Kamer van voor de overlegging telt niet. Andere lezing, naar de strekking: wel.
+- **7:274 lid 1 onder c**: een jongere, student of promovendus hoeft geen andere passende woonruimte te kunnen krijgen zodra zijn contract de woning voor die groep bestemt en zegt dat zij daarna weer naar zo iemand gaat. Andere lezing: ook lid 4 van 7:274c–7:274e moet zijn vervuld.
+- **7:274 lid 5 onder a**: renovatie is geen bewoning, dus daarvoor is geen huisvestingsvergunning nodig. Andere lezing: na de renovatie wordt er weer gewoond.
+- **7:274 lid 5 onder b en 7:296 lid 2**: een opzegging van voor de kennisgeving van de opvolging wordt ook tegengehouden. Andere lezing: zij ligt niet "binnen drie jaar nadat".
+- **7:274 lid 7 onder a**: alleen een eerdere vordering bij de rechter staat in de weg, niet een eerdere opzegging waarmee de huurder instemde. Andere lezing: ook zo'n opzegging telt.
+- **7:274 lid 7 onder b**: het huwelijk moet er zijn op de dag van de opzegging. Andere lezing: op de dag van de vordering.
+- **7:274 lid 7 onder c**: de twee jaar worden gemeten op de dag van de opzegging, en zijn om na de laatste dag van het tweede jaar. Andere lezingen: op de dag van de vordering; en op de eerste dag van het derde jaar kan het nog.
+- **7:274c lid 4**: de vijf jaar moeten om zijn op de dag van de opzegging. Andere lezing: op de dag van de uitspraak.
+- **7:274c tot en met 7:274f**: de nieuwe bewoner moet zelf bij de groep van het contract horen; de gelijkstelling van lid 5 geldt alleen voor wat er in het contract staat. Andere lezing: een gelijkgestelde groep volstaat.
+- **7:274d tot en met 7:274f lid 4**: "jaarlijks" betekent niet binnen een jaar na het vorige verzoek. Andere lezing: een keer per kalenderjaar of studiejaar.
+- **7:300 lid 1 en 2**: wordt tegen het einde van een nieuwe bepaalde tijd niet opgezegd, dan kan het daarna tegen elke dag. Andere lezing: er begint weer zo'n termijn.
 - **7:300 lid 3**: na een huur van tien jaar of langer gelden de ruimere gronden van 7:296 lid 3 en 4.
+- **7:300 lid 4**: de wachttijd na een afwijzing geldt alleen voor de verhuurder. Andere lezing: ook voor de huurder. Na een afwijzing tegen het einde van de eerste termijn geldt zij niet, omdat de tweede termijn volgt. Andere lezing: die termijn volgt uit de wet en niet uit de overeenkomst, dus de wachttijd geldt.
+- **7:303 lid 1**: is de huur op of na de afloop van de afgesproken duur opnieuw vastgesteld, dan geldt daarna de vijf jaar van onder b. Andere lezing: na de afloop kan het telkens opnieuw.
+- **7:309 lid 3**: ook sloop van voor de opzegging geeft het vermoeden. Andere lezing: alleen sloop die daarna begint.
 - **5:94 lid 4 en 3:217 lid 5**: tijdens de proeftijd bij een hospita is er geen bescherming.
-- **7:244**: de huurder van een zelfstandige woning mag een deel onderverhuren zonder het voorbehoud van redelijke bezwaren uit 7:221.
+
+Termijnen die terugtellen, zoals in 7:252 lid 1, 7:257 lid 3, 7:258 en 7:303 lid 2, en het jaar van 7:281 lid 2 lopen van datum tot datum. Rond het einde van een korte maand kan een andere telling een of enkele dagen schelen.
+
+### Breekproef op titel 4
+
+Op 30 december 2026 zijn alle 999 veranderingen geprobeerd die het script kon maken (een getal, teken, voorwaarde of `true`/`false`) in 239 regels. 937 werden meteen gevangen, 62 niet. Na nieuwe stellingen zijn die 62 opnieuw geprobeerd: 47 gevangen, 15 niet. Die 15 veranderen de betekenis niet: gelijkwaardige formules, een leeg tijdvak en voorbeeldconstanten.
+
+Deze proef is van vóór het herstel van 1 januari 2027. De volledige proef op de herstelde regels is nog niet gedaan.
+
+### Zonder regel in Boek 7, titel 1 tot en met 4
+
+- 7:46a–7:46j, 7:48a–7:48g, 7:56 en 7:256: vervallen.
+- 7:118 lid 1 onder d, m en o: zij verklaren alleen een woord. De normen die dat woord gebruiken, hebben wel een regel.
+- 7:50a onder h en i, 7:50aa onder c, h en l tot en met r, 7:57 lid 1 onder p tot en met t en 7:118 lid 1 onder n, p, q, s en t: begrippen die invoer zijn of naar een andere regeling verwijzen.
+- 7:215 lid 5: een andere last dan ongedaan maken heeft in het model geen gevolg.
+- 7:245: kondigt alleen nadere regels aan in de Uitvoeringswet huurprijzen woonruimte.
+- 7:237 lid 3 en 7:253 lid 1: de regel is er, maar het besluit over servicekosten en de ministeriële regeling over de gegevens van de huurder staan nog niet in Lean.
+
+### Nagekeken in Boek 7, titel 1 tot en met 4
+
+Op 1 januari 2027: elk lid, door een lezer die de regels niet schreef. De herstelde regels zijn daarna een of meer keren door anderen gelezen. Bijna elke fout is hersteld met een stelling die haar vangt. Een streepje betekent dat het aantal niet is geteld.
+
+| Artikelen | Leden | Fout in de eerste lezing | Zonder regel | Belangrijkste |
+|---|---|---|---|---|
+| steekproef vooraf, twintig artikelen | 59 | 12 | 6 | een last die alleen een bijzondere wet inschrijfbaar maakt, telde niet mee (7:15 lid 2); alleen de verhuurder vergoedde schade door het einde van de huur (7:210 lid 2); ook de huurder moest twee brieven sturen (7:271 lid 4) |
+| 7:1–7:50 | – | 5 | 9 | zwijgen verplichtte een bedrijf te betalen voor wat het mocht houden (7:7 lid 1); een weigering vooraf telde pas op de leverdag (7:19a lid 2); een beding bij de koop van een huis kreeg de uitzonderingen van een ander artikel (7:8 en 7:26 lid 4) |
+| 7:50a–7:128c | – | 8 | 10 | het verbod van vooruitbetaling stopte eerder dan de bedenktijd (7:50f); met een afspraak over de referentierente hoefde er nooit bericht te komen (7:62, 7:63 en 7:128); krediet met een vaste looptijd was te blokkeren (7:65 lid 3) |
+| 7:129–7:231 | – | 9 | 11 | "betaal terug als je kunt" was na opeisen meteen opeisbaar (7:129f); verkoop van erfpacht door de bank liet de huur niet overgaan (7:226 lid 2); na een toegewezen verlenging moest de huurder toch weg (7:230a) |
+| 7:232–7:310 | – | 8 | 15 | een herinnering van vóór de ingangsdag maakte van zwijgen instemming (7:253); een hospita kon in de proeftijd naar de rechter (7:272 lid 2); gebruik door familie telde niet als nakomen (7:299 lid 2) |
+
+De artikelen van de steekproef tellen in de andere rijen niet mee. Vijf van haar zes punten zonder regel tellen ook als fout. Een van de acht fouten bij 7:232–7:310 stond in `BEVINDINGEN.md` en niet in een regel. "Zonder regel" telt de meldingen van leden, zinnen of begrippen zonder volledige regel. De meeste kregen er een; wat overblijft, staat onder [Zonder regel in Boek 7](#zonder-regel-in-boek-7-titel-1-tot-en-met-4).
+
+De volgende lezingen vonden nog fouten, waarvan een deel door het herstel zelf. De belangrijkste:
+
+- **Koop**: een derde te goeder trouw was niet beschermd tegen reclame (7:42); een voordeel uit schade van vóór de verklaring telde mee (7:39 lid 1); software op een schijf bij een apparaat viel onder geen van beide titels (7:5a); een zaak die bij de koper weg was, gold als in handen van de derde (7:42); een losse invoer besliste over schade door een onrechtmatige daad, en niet de dag van de daad (7:39 lid 1).
+- **Krediet**: een volmacht was ook nietig waar 7:78 niet geldt; een consument zonder bescherming van titel 2A kon toch naar de kredietgever (7:99); de akte van huurkoop kon voor het bindende aanbod komen (7:114 lid 6); na sluiten op 29 februari kwamen de vijf jaar vaste rente een dag te vroeg (7:124 lid 3).
+- **Huur, algemeen**: wie de zaak te laat kreeg, kon niet meer ontbinden (7:205); een vakantiehuis viel bij renovatie onder de gronden voor woonruimte, een koper hoefde niet te wachten, en de korte winkelhuur en de studentenwoning volgden de verkeerde gronden (7:220 lid 4); tijdelijke onmogelijkheid vroeg toch verzuim (7:205); de erfgenamen hadden ook bij een gewone woning een half jaar (7:229 lid 2).
+- **Woonruimte en bedrijfsruimte**: een vakantiehuis viel bij het einde van de huur onder 7:271 (7:232 lid 2); termijnen rond een korte maand eindigden een of enkele dagen verkeerd (onder meer 7:268, 7:276 en 7:301); een stap van vóór het overlijden telde mee (7:268); een nietige opzegging kreeg toch een dag waartegen zij werkt (7:271); het vermoeden van een smoes gold al voor het jaar om was, en ook na verkoop of een renovatie met de huurder erin (7:276 en 7:299); na een tijdelijke huur die vanzelf was afgelopen, kon de verhuurder nog vorderen (7:272 lid 2).
+
+Ook die zijn hersteld. Rechtspraak en parlementaire stukken zijn niet geraadpleegd.
 
 ## Boeken 2, 6, 7 en 10: overige regels en definities
 

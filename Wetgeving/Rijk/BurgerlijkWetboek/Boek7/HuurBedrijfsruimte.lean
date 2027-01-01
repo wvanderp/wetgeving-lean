@@ -7,7 +7,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
 
 Winkels, cafés, hotels en campings (`Verhuurobject.bedrijfsruimte`). De huur loopt meestal twee termijnen van samen tien jaar. "Het einde van de termijn" is hier de eerste dag erna: een huur van vijf jaar vanaf 1 januari 2026 eindigt op 1 januari 2031. Bedragen in centen.
-Indeplaatsstelling (art. 7:307) staat in `Medehuur.lean`; onderhuur (art. 7:306), smoes (art. 7:299) en extra kans (art. 7:298) staan bij dezelfde regels voor woonruimte.
+Indeplaatsstelling (art. 7:307) staat in `Medehuur.lean`; onderhuur (art. 7:306) en extra kans (art. 7:298) staan bij dezelfde regels voor woonruimte. De smoes (art. 7:299) staat hier als `Bedrijfssmoes` en rekent met `Voorgenomengebruik` uit `HuurEindeWoonruimte.lean`.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -31,10 +31,10 @@ def Meeverhuurd.alsBedrijfsruimte (m : Meeverhuurd) (hoofdzaak : Verhuurobject) 
   | .aanhorigheidOfGrond => true
   | .woning afhankelijk => afhankelijk
 
-/-- **De woning achter de winkel volgt de winkel, het losse appartement erboven niet.** Wie daar woont, heeft dan de gewone bescherming van woonruimte. Bij een kantoor hoort nooit bedrijfsruimte. -/
+/-- **De woning achter de winkel volgt de winkel, het losse appartement erboven niet.** Wie daar woont, heeft dan de gewone bescherming van woonruimte. Bij een kantoor hoort nooit bedrijfsruimte. Op zichzelf bekeken is ook de afhankelijke woning woonruimte (art. 7:233); lid 3 rekent haar toch tot de bedrijfsruimte. -/
 theorem art7_290_winkelwoning (m : Meeverhuurd) : let winkel : Verhuurobject := .zaak voorbeeldWoning .kleinhandel true
-    (Meeverhuurd.woning true).alsBedrijfsruimte winkel = true ∧ (Meeverhuurd.woning false).alsBedrijfsruimte winkel = false ∧ Meeverhuurd.aanhorigheidOfGrond.alsBedrijfsruimte winkel = true ∧ m.alsBedrijfsruimte voorbeeldKantoor = false := by
-  refine ⟨by decide, by decide, by decide, ?_⟩
+    (Meeverhuurd.woning true).alsBedrijfsruimte winkel = true ∧ (Meeverhuurd.woning false).alsBedrijfsruimte winkel = false ∧ Meeverhuurd.aanhorigheidOfGrond.alsBedrijfsruimte winkel = true ∧ m.alsBedrijfsruimte voorbeeldKantoor = false ∧ voorbeeldHuis.woonruimte = true ∧ voorbeeldHuis.bedrijfsruimte = false := by
+  refine ⟨by decide, by decide, by decide, ?_, by decide, by decide⟩
   have h : voorbeeldKantoor.bedrijfsruimte = false := by decide
   simp [Meeverhuurd.alsBedrijfsruimte, h]
 
@@ -107,22 +107,27 @@ inductive Moment where
   | voortgezet
   deriving DecidableEq, Repr
 
-/-- Art. 7:293 lid 1 en 7:300 lid 2: is `tegen` een dag waartegen kan worden opgezegd? Vanzelf eindigt de huur nooit. -/
+/-- Art. 7:293 lid 1 en 7:300 lid 2: is `tegen` een dag waartegen kan worden opgezegd? Dat is de eerste dag nadat een termijn om is (`naMaandenVanaf`). Vanzelf eindigt de huur nooit. Leeskeuze: wordt ook tegen het einde van de nieuwe bepaalde tijd (`daarna`) niet opgezegd, dan loopt de huur voor onbepaalde tijd door en kan zij tegen elke latere dag worden opgezegd, zoals na een huur van tien jaar of langer; de wet regelt dat niet.
+Andere lezing: er begint telkens weer zo'n bepaalde tijd. -/
 @[artikel "7:293" 1, artikel "7:300" 1, artikel "7:300" 2]
 def moment (h : Bedrijfshuur) (tegen : Dag) : Option Moment :=
-  let een := maandenLater h.ingang h.eersteTermijn
-  let twee := maandenLater h.ingang (h.eersteTermijn + h.tweedeTermijn)
+  let een := naMaandenVanaf h.ingang h.eersteTermijn
+  let twee := naMaandenVanaf h.ingang (h.eersteTermijn + h.tweedeTermijn)
   if tegen = een then some (if h.tweedeTermijn = 0 then .langeHuur else .eersteTermijn)
   else if tegen = twee then some .tweedeTermijn
-  else if twee < tegen && h.daarna.all (fun n => tegen == maandenLater twee n) then some .voortgezet else none
+  else if twee < tegen && h.daarna.all (fun n => decide (naMaandenVanaf twee n ≤ tegen)) then some .voortgezet else none
 
 end Bedrijfshuur
 
-/-- **Een winkelhuur voor drie jaar geldt voor vijf, en daarna nog eens vijf.** Opzeggen kan alleen tegen 1 januari 2031 en 1 januari 2036, daarna tegen elke dag. Bij zeven jaar komt er drie jaar bij; bij twaalf jaar is er maar één moment. -/
+/-- **Een winkelhuur voor drie jaar geldt voor vijf, en daarna nog eens vijf.** Opzeggen kan alleen tegen 1 januari 2031 en 1 januari 2036, daarna tegen elke dag. Bij zeven jaar komt er drie jaar bij; bij twaalf jaar is er maar één vast moment, en daarna kan het tegen elke dag. -/
 theorem art7_293_momenten : let h : Bedrijfshuur := { ingang := Datum.nr ⟨2026, 1, 1⟩, afgesproken := 36 }
     h.moment (Datum.nr ⟨2029, 1, 1⟩) = none ∧ h.moment (Datum.nr ⟨2031, 1, 1⟩) = some .eersteTermijn ∧ h.moment (Datum.nr ⟨2036, 1, 1⟩) = some .tweedeTermijn ∧ h.moment (Datum.nr ⟨2037, 5, 17⟩) = some .voortgezet ∧
-    Bedrijfshuur.moment { h with afgesproken := 84 } (Datum.nr ⟨2033, 1, 1⟩) = some .eersteTermijn ∧ Bedrijfshuur.moment { h with afgesproken := 84 } (Datum.nr ⟨2036, 1, 1⟩) = some .tweedeTermijn ∧ Bedrijfshuur.moment { h with afgesproken := 144 } (Datum.nr ⟨2038, 1, 1⟩) = some .langeHuur ∧
+    Bedrijfshuur.moment { h with afgesproken := 84 } (Datum.nr ⟨2033, 1, 1⟩) = some .eersteTermijn ∧ Bedrijfshuur.moment { h with afgesproken := 84 } (Datum.nr ⟨2036, 1, 1⟩) = some .tweedeTermijn ∧ Bedrijfshuur.moment { h with afgesproken := 144 } (Datum.nr ⟨2038, 1, 1⟩) = some .langeHuur ∧ Bedrijfshuur.moment { h with afgesproken := 144 } (Datum.nr ⟨2036, 1, 1⟩) = none ∧ Bedrijfshuur.moment { h with afgesproken := 144 } (Datum.nr ⟨2039, 6, 1⟩) = some .voortgezet ∧
     Bedrijfshuur.moment { h with afgesproken := 120 } (Datum.nr ⟨2036, 1, 1⟩) = some .langeHuur ∧ Bedrijfshuur.moment { h with daarna := some 60 } (Datum.nr ⟨2037, 5, 17⟩) = none ∧ Bedrijfshuur.moment { h with daarna := some 60 } (Datum.nr ⟨2041, 1, 1⟩) = some .voortgezet := by decide +kernel
+
+/-- **Wie de nieuwe vijf jaar laat verlopen zonder op te zeggen, zit niet voor altijd vast** (art. 7:300 lid 1 en 2, gekozen lezing). Ingang 1 januari 2026, na tien jaar nog eens vijf: tot 1 januari 2041 kan het niet, daarna tegen elke dag. -/
+theorem art7_300_naNieuweTermijn : let h : Bedrijfshuur := { ingang := Datum.nr ⟨2026, 1, 1⟩, afgesproken := 60, daarna := some 60 }; let j := Datum.nr ⟨2041, 1, 1⟩
+    h.moment (j - 1) = none ∧ h.moment j = some .voortgezet ∧ h.moment (j + 1) = some .voortgezet ∧ h.moment (Datum.nr ⟨2042, 6, 2⟩) = some .voortgezet := by decide +kernel
 
 /-- Een korte huur van bedrijfsruimte (art. 7:301). -/
 @[artikel "7:301" 1, artikel "7:301" 2, artikel "7:301" 3]
@@ -140,11 +145,11 @@ structure KorteBedrijfshuur where
 @[artikel "7:301" 1]
 def KorteBedrijfshuur.vrij (k : KorteBedrijfshuur) : Bool := decide (k.afgesproken ≤ 24)
 
-/-- Art. 7:301 lid 2 en 3: welke huur geldt als het gebruik op dag `d` nog duurt? Na twee jaar van rechtswege een huur van vijf jaar vanaf het begin; `none`: dat gevolg is er (nog) niet. -/
+/-- Art. 7:301 lid 2 en 3: welke huur geldt als het gebruik op dag `d` nog duurt? "Langer dan twee jaar" is vanaf de eerste dag van het derde jaar: begon het gebruik op 1 januari 2026, dan op 1 januari 2028, en begon het op 29 februari 2024, dan op 1 maart 2026. Dan geldt van rechtswege een huur van vijf jaar vanaf het begin; `none`: dat gevolg is er (nog) niet. -/
 @[artikel "7:301" 2, artikel "7:301" 3]
 def KorteBedrijfshuur.omgezet (k : KorteBedrijfshuur) (d : Dag) : Option Bedrijfshuur :=
-  let tweeJaar := jarenLater k.ingang 2
-  if k.vrij && decide (tweeJaar < d) && !k.nieuwGewoon && !k.nieuwAfwijkend.any (· < tweeJaar) then some { ingang := k.ingang, afgesproken := 60 } else none
+  let tweeJaar := naMaandenVanaf k.ingang 24
+  if k.vrij && decide (tweeJaar ≤ d) && !k.nieuwGewoon && !k.nieuwAfwijkend.any (· < tweeJaar) then some { ingang := k.ingang, afgesproken := 60 } else none
 
 /-- Art. 7:301 lid 4: wijst de rechter de goedkeuring af, dan kan hij de huur op verzoek van de verhuurder laten eindigen en ontruiming bepalen. -/
 @[artikel "7:301" 4]
@@ -152,10 +157,14 @@ def art7_301_lid4_ontruiming (verzochtBinnenTweeJaar goedgekeurd verhuurderVraag
 
 /-- **Een pop-upwinkel mag twee jaar, en op dag één van het derde jaar zit de verhuurder aan vijf jaar vast.** De eerste twee tellen mee, dus nog drie. Wie op tijd de rechter om goedkeuring van een langere proef vraagt, voorkomt dat. -/
 theorem art7_301_popup (o : Dag) : let k : KorteBedrijfshuur := { ingang := Datum.nr ⟨2026, 1, 1⟩, afgesproken := 24 }; let grens := Datum.nr ⟨2028, 1, 1⟩
-    k.vrij = true ∧ KorteBedrijfshuur.vrij { k with afgesproken := 25 } = false ∧ k.omgezet grens = none ∧ ((k.omgezet (grens + 1)).bind (·.moment (Datum.nr ⟨2031, 1, 1⟩))) = some .eersteTermijn ∧ KorteBedrijfshuur.omgezet { k with nieuwGewoon := true } (grens + 1) = none ∧
-    KorteBedrijfshuur.omgezet { k with nieuwAfwijkend := some (grens - 1) } (grens + 1) = none ∧ (KorteBedrijfshuur.omgezet { k with nieuwAfwijkend := some grens } (grens + 1)).isSome = true ∧ art7_301_lid4_ontruiming true false true o = some (.korteHuurEindigt, o) ∧
+    k.vrij = true ∧ KorteBedrijfshuur.vrij { k with afgesproken := 25 } = false ∧ k.omgezet (grens - 1) = none ∧ ((k.omgezet grens).bind (·.moment (Datum.nr ⟨2031, 1, 1⟩))) = some .eersteTermijn ∧ KorteBedrijfshuur.omgezet { k with nieuwGewoon := true } grens = none ∧
+    KorteBedrijfshuur.omgezet { k with nieuwAfwijkend := some (grens - 1) } grens = none ∧ (KorteBedrijfshuur.omgezet { k with nieuwAfwijkend := some grens } grens).isSome = true ∧ art7_301_lid4_ontruiming true false true o = some (.korteHuurEindigt, o) ∧ ((art7_301_lid4_ontruiming true false true o).bind fun (b, dag) => b.ontruimingsveroordeling dag) = some o ∧
     art7_301_lid4_ontruiming true true true o = none ∧ art7_301_lid4_ontruiming true false false o = none ∧ art7_301_lid4_ontruiming false false true o = none := by
-  refine ⟨by decide, by decide, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl, rfl, rfl, rfl⟩
+  refine ⟨by decide, by decide, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **Ging de winkel op 29 februari 2024 open, dan zijn op 28 februari 2026 de twee jaar net vol en zit de verhuurder pas op 1 maart vast** (art. 7:301 lid 2). Die huur eindigt dan op zijn vroegst per 1 maart 2029. -/
+theorem art7_301_schrikkeldag : let k : KorteBedrijfshuur := { ingang := Datum.nr ⟨2024, 2, 29⟩, afgesproken := 24 }; let f := Datum.nr ⟨2026, 2, 28⟩; let m := Datum.nr ⟨2029, 3, 1⟩
+    k.omgezet f = none ∧ (k.omgezet (f + 1)).isSome = true ∧ ((k.omgezet (f + 1)).bind (·.moment m)) = some .eersteTermijn ∧ ((k.omgezet (f + 1)).bind (·.moment (m - 1))) = none := by decide +kernel
 
 /-! ## De gronden (art. 7:296) -/
 
@@ -204,9 +213,9 @@ inductive Bedrijfsgrond where
   | belangenafweging (verhuurderZwaarder nietTeVergen : Bool)
   deriving DecidableEq, Repr
 
-/-- Art. 7:296 lid 2: houdt de wachttijd van drie jaar na de opvolging deze opzegging van dag `op` tegen? Niet als de nieuwe verhuurder familie van de vorige is. -/
+/-- Art. 7:296 lid 2: houdt de wachttijd van drie jaar na de opvolging deze opzegging van dag `op` tegen? Niet als de nieuwe verhuurder familie van de vorige is. Leeskeuze, zoals bij `Eigengebruikvordering.geblokkeerd`: een opzegging van vóór de kennisgeving wordt ook tegengehouden. Andere lezing: zij ligt niet "binnen drie jaar nadat" en is dus vrij. -/
 @[artikel "7:296" 2]
-def art7_296_wachttijd (opvolging : Option (Bedrijfsgebruiker × Option Dag)) (op : Dag) : Bool := opvolging.any fun (band, kennis) => !band.inKring && kennis.all fun k => decide (op ≤ jarenLater k 3)
+def art7_296_wachttijd (opvolging : Option (Bedrijfsgebruiker × Option Dag)) (op : Dag) : Bool := opvolging.any fun (band, kennis) => !band.inKring && kennis.all fun k => decide (op ≤ termijnEinde k 3)
 
 /-- Art. 7:296 lid 1 en 4: is een van de vaste gronden aanwezig? -/
 @[artikel "7:296" 1, artikel "7:296" 2, artikel "7:296" 4]
@@ -252,10 +261,27 @@ theorem art7_296_familie (op : Dag) : let g (w : Bedrijfsgebruiker) := (Bedrijfs
 
 /-- **Wie een verhuurd pand koopt, moet drie jaar wachten met een beroep op eigen gebruik; wie het van zijn ouders kreeg, niet.** Bij woonruimte geldt die uitzondering voor familie niet (art. 7:274 lid 5 onder b). -/
 theorem art7_296_koper : let k := Datum.nr ⟨2023, 3, 1⟩; let drie := Datum.nr ⟨2026, 3, 1⟩
-    art7_296_wachttijd (some (.ander, some k)) drie = true ∧ art7_296_wachttijd (some (.ander, some k)) (drie + 1) = false ∧ art7_296_wachttijd (some (.ander, none)) (drie + 1) = true ∧ art7_296_wachttijd (some (.verwant ⟨0, 1⟩, some k)) k = false ∧ art7_296_wachttijd none k = false ∧
-    Eigengebruikvordering.geblokkeerd { gebruik := .zelf true, dringendNodig := true, passendeWoonruimte := true, opvolging := some (some k) } k = true := by decide +kernel
+    art7_296_wachttijd (some (.ander, some k)) drie = true ∧ art7_296_wachttijd (some (.ander, some k)) (drie + 1) = false ∧ art7_296_wachttijd (some (.ander, none)) (drie + 1) = true ∧ art7_296_wachttijd (some (.verwant ⟨0, 1⟩, some k)) k = false ∧ art7_296_wachttijd none k = false ∧ art7_296_wachttijd (some (.ander, some k)) (k - 50) = true ∧
+    Eigengebruikvordering.geblokkeerd { gebruik := .zelf true, dringendNodig := true, passendeWoonruimte := true, opvolging := some (some k) } k = true ∧
+    Eigengebruikvordering.geblokkeerd { gebruik := .zelf true, dringendNodig := true, passendeWoonruimte := true, opvolging := some (some k) } (k - 50) = true := by decide +kernel
 
 /-! ## Opzeggen en doorlopen (art. 7:293–7:295, 7:297, 7:300 en 7:302) -/
+
+/-- Art. 7:300 lid 4: kan op dag `d` opnieuw worden opgezegd na een afwijzing? "Nadat een termijn van een jaar is verstreken nadat" zij onherroepelijk werd, dus vanaf de dag na de laatste dag van dat jaar. Stelde de rechter een langere termijn, dan vanaf de dag na de laatste dag daarvan (`doorRechter`).
+De wachttijd geldt niet als uit de overeenkomst een nieuwe bepaalde termijn volgt. -/
+@[artikel "7:300" 4]
+def art7_300_opnieuw (onherroepelijk : Dag) (doorRechter : Option Dag) (nieuweTermijnUitContract : Bool) (d : Dag) : Bool := let jaar := termijnEinde onherroepelijk 1; nieuweTermijnUitContract || decide (doorRechter.elim jaar (max jaar) < d)
+
+/-- Een eerdere vordering om de huur te beëindigen, die de rechter afwees (art. 7:300 lid 4). -/
+@[artikel "7:300" 4]
+structure Bedrijfsafwijzing where
+  onherroepelijk : Dag
+  /-- De laatste dag van de langere termijn die de rechter stelde. -/
+  doorRechter : Option Dag := none
+  /-- Uit de overeenkomst volgt een nieuwe bepaalde termijn, tegen het einde waarvan weer kan worden opgezegd. Leeskeuze: vul ook `true` in na een afwijzing tegen het einde van de eerste termijn. De tweede termijn volgt dan wel uit art. 7:292 lid 2, maar tegen het einde daarvan mag de verhuurder volgens art. 7:293 lid 1 opzeggen.
+  Andere lezing, naar de letter: die termijn vloeit niet "uit de overeenkomst" voort, dus dan `false` en geldt de wachttijd. -/
+  nieuweTermijnUitContract : Bool := false
+  deriving DecidableEq, Repr
 
 /-- Een opzegging van bedrijfsruimte (art. 7:293 lid 2 en 7:294). -/
 @[artikel "7:293" 2, artikel "7:294"]
@@ -265,17 +291,31 @@ structure Bedrijfsopzegging where
   tegen : Dag
   exploitOfAangetekend : Bool := true
   gronden : List Bedrijfsgrond := []
+  /-- Art. 7:300 lid 4: de rechter wees eerder een vordering af. -/
+  eerderAfgewezen : Option Bedrijfsafwijzing := none
   deriving DecidableEq, Repr
 
-/-- Art. 7:293 lid 1 en 2, 7:294 en 7:300 lid 3: is de opzegging geldig? Tegen een van de vaste momenten, ten minste een jaar van tevoren, bij exploot of aangetekend, en door de verhuurder met gronden. Anders dan bij woonruimte schuift een te late opzegging niet op. -/
-@[artikel "7:293" 1, artikel "7:293" 2, artikel "7:294", artikel "7:300" 3]
+/-- Art. 7:293 lid 1 en 2, 7:294 en 7:300 lid 3: is de opzegging geldig? Tegen een van de vaste momenten, ten minste een jaar van tevoren, bij exploot of aangetekend, en door de verhuurder met gronden. Anders dan bij woonruimte schuift een te late opzegging niet op. Na een afwijzing kan het pas weer "rechtsgeldig" als de wachttijd van art. 7:300 lid 4 om is. Leeskeuzen:
+* Die wachttijd geldt alleen voor de verhuurder: alleen hij zegt dan "opnieuw" op. Andere lezing: de zin noemt niemand en bindt ook de huurder.
+* De termijn van "tenminste een jaar" loopt van datum tot datum, zoals een opzegtermijn bij woonruimte. Andere lezing: het moet een vol jaar zijn; op 29 februari opzeggen kan dan pas tegen 1 maart. -/
+@[artikel "7:293" 1, artikel "7:293" 2, artikel "7:294", artikel "7:300" 3, artikel "7:300" 4]
 def Bedrijfsopzegging.geldig (o : Bedrijfsopzegging) (h : Bedrijfshuur) : Bool :=
-  (h.moment o.tegen).isSome && o.exploitOfAangetekend && decide (jarenLater o.op 1 ≤ o.tegen) && (o.door == .huurder || !o.gronden.isEmpty)
+  (h.moment o.tegen).isSome && o.exploitOfAangetekend && decide (jarenLater o.op 1 ≤ o.tegen) && (o.door == .huurder || (!o.gronden.isEmpty && o.eerderAfgewezen.all fun a => art7_300_opnieuw a.onherroepelijk a.doorRechter a.nieuweTermijnUitContract o.op))
 
 /-- **Een dag te laat opzeggen kost een winkelier vijf jaar.** Zijn huur loopt tot 1 januari 2031; de brief moet er uiterlijk op 1 januari 2030 zijn. De verhuurder moet er een reden in zetten, de huurder niet. -/
 theorem art7_293_dagTeLaat : let h : Bedrijfshuur := { ingang := Datum.nr ⟨2026, 1, 1⟩, afgesproken := 60 }; let o : Bedrijfsopzegging := { door := .huurder, op := Datum.nr ⟨2030, 1, 1⟩, tegen := Datum.nr ⟨2031, 1, 1⟩ }
     o.geldig h = true ∧ Bedrijfsopzegging.geldig { o with op := Datum.nr ⟨2030, 1, 2⟩ } h = false ∧ Bedrijfsopzegging.geldig { o with tegen := Datum.nr ⟨2031, 2, 1⟩ } h = false ∧ Bedrijfsopzegging.geldig { o with exploitOfAangetekend := false } h = false ∧
     Bedrijfsopzegging.geldig { o with door := .verhuurder } h = false ∧ Bedrijfsopzegging.geldig { o with door := .verhuurder, gronden := [.bedrijfsvoering false] } h = true := by decide +kernel
+
+/-- **Verliest de verhuurder van een winkel, dan is een nieuwe opzegging binnen het jaar niet geldig** (art. 7:300 lid 4). Afgewezen op 1 maart 2037: op 1 juni 2037 opzeggen doet niets, vanaf 2 maart 2038 wel. Volgt uit het contract een nieuwe bepaalde termijn, dan hoeft hij niet te wachten, en de huurder hoeft dat nooit. -/
+theorem art7_300_lid4_ongeldig : let h : Bedrijfshuur := { ingang := Datum.nr ⟨2026, 1, 1⟩, afgesproken := 60 }; let a : Bedrijfsafwijzing := { onherroepelijk := Datum.nr ⟨2037, 3, 1⟩ }; let m := Datum.nr ⟨2038, 3, 1⟩
+    let o (op : Dag) (a : Bedrijfsafwijzing) : Bedrijfsopzegging := { door := .verhuurder, op, tegen := Datum.nr ⟨2039, 7, 1⟩, gronden := [.bedrijfsvoering false], eerderAfgewezen := some a }; let juni := Datum.nr ⟨2037, 6, 1⟩
+    Bedrijfsopzegging.geldig { o juni a with tegen := Datum.nr ⟨2038, 7, 1⟩ } h = false ∧ (o m a).geldig h = false ∧ (o (m + 1) a).geldig h = true ∧ (o (m + 1) { a with doorRechter := some (m + 50) }).geldig h = false ∧ (o (m + 51) { a with doorRechter := some (m + 50) }).geldig h = true ∧
+    (o juni { a with nieuweTermijnUitContract := true }).geldig h = true ∧ Bedrijfsopzegging.geldig { o juni a with door := .huurder } h = true := by decide +kernel
+
+/-- **Op 29 februari 2028 opzeggen tegen 28 februari 2029 is een jaar van tevoren** (art. 7:293 lid 2, gekozen lezing), een dag later niet. -/
+theorem art7_293_lid2_schrikkeldag : let h : Bedrijfshuur := { ingang := Datum.nr ⟨2019, 2, 28⟩, afgesproken := 120 }; let o (op : Dag) : Bedrijfsopzegging := { door := .huurder, op, tegen := Datum.nr ⟨2029, 2, 28⟩ }; let s := Datum.nr ⟨2028, 2, 29⟩
+    (o s).geldig h = true ∧ (o (s + 1)).geldig h = false := by decide +kernel
 
 /-- Hoe het na de opzegging loopt (art. 7:293 lid 3 en 7:295). -/
 @[artikel "7:293" 3, artikel "7:295" 1, artikel "7:295" 2]
@@ -294,16 +334,21 @@ structure Bedrijfsverloop where
   samenBeeindigd : Option Dag := none
   deriving DecidableEq, Repr
 
-/-- Art. 7:295 lid 2: kan de verhuurder op dag `d` vorderen dat de rechter het einde vaststelt? Zes weken na de opzegging zonder schriftelijke toestemming. -/
-@[artikel "7:295" 2]
-def Bedrijfsverloop.kanVorderen (b : Bedrijfsverloop) (d : Dag) : Bool := b.opzegging.any fun o => o.door == .verhuurder && o.geldig b.huur && decide (huurtermijnEinde o.op (.weken 6) < d) && !b.toegestemd.any (· ≤ d)
+/-- Art. 7:295 lid 1 en 2: stemde de huurder "na de opzegging" en uiterlijk op dag `d` schriftelijk toe? Dat kan tot de rechter onherroepelijk beslist. Wees hij af, dan is de opzegging uitgewerkt (vergelijk art. 7:300 lid 4); wees hij toe, dan eindigt de huur op het tijdstip dat hij vaststelde. -/
+@[artikel "7:295" 1, artikel "7:295" 2]
+def Bedrijfsverloop.toestemmingOp (b : Bedrijfsverloop) (d : Dag) : Bool := b.opzegging.any fun o => b.toegestemd.any fun t => decide (o.op ≤ t) && decide (t ≤ d) &&
+  b.onherroepelijk.all (t < ·)
 
-/-- Art. 7:293 lid 3 en 7:295 lid 1: loopt de huur op dag `d` nog? -/
+/-- Art. 7:295 lid 2: kan de verhuurder op dag `d` vorderen dat de rechter het einde vaststelt? Zes weken na de opzegging zonder schriftelijke toestemming, en niet meer als al onherroepelijk is beslist of als de huur in overleg is geëindigd (art. 7:293 lid 3). -/
+@[artikel "7:295" 2]
+def Bedrijfsverloop.kanVorderen (b : Bedrijfsverloop) (d : Dag) : Bool := b.opzegging.any fun o => o.door == .verhuurder && o.geldig b.huur && decide (huurtermijnEinde o.op (.weken 6) < d) && !b.toestemmingOp d && b.onherroepelijk.all (d < ·) && b.samenBeeindigd.all (d ≤ ·)
+
+/-- Art. 7:293 lid 3 en 7:295 lid 1: loopt de huur op dag `d` nog? Stemt de huurder pas na de opgezegde dag toe, dan eindigt zij op de dag van zijn toestemming. -/
 @[artikel "7:293" 3, artikel "7:295" 1]
 def Bedrijfsverloop.loopt (b : Bedrijfsverloop) (d : Dag) : Bool :=
   b.samenBeeindigd.all (d ≤ ·) && match b.opzegging with
     | none => true
-    | some o => !o.geldig b.huur || decide (d < o.tegen) || (o.door == .verhuurder && b.toegestemd.isNone && match b.vonnis with
+    | some o => !o.geldig b.huur || decide (d < o.tegen) || (o.door == .verhuurder && !b.toestemmingOp d && match b.vonnis with
         | some (dag, some ontruiming) => !(decide (ontruiming ≤ d) && (b.onherroepelijk.any (· ≤ d) || (b.bijVoorraad && decide (dag ≤ d))))
         | _ => true)
 
@@ -315,6 +360,33 @@ theorem art7_295_doorlopen : let h : Bedrijfshuur := { ingang := Datum.nr ⟨202
     Bedrijfsverloop.loopt { b with vonnis := some (v, some (v + 30)), onherroepelijk := some (v + 90) } (v + 90) = false ∧ Bedrijfsverloop.loopt { b with vonnis := some (v, none), onherroepelijk := some (v + 90) } (v + 900) = true ∧ Bedrijfsverloop.loopt { b with samenBeeindigd := some (t - 500) } (t - 499) = false ∧
     b.kanVorderen (Datum.nr ⟨2030, 1, 14⟩) = false ∧ b.kanVorderen (Datum.nr ⟨2030, 1, 15⟩) = true ∧ Bedrijfsverloop.kanVorderen { b with toegestemd := some (t - 360) } (t - 300) = false := by decide +kernel
 
+/-- **Ook een winkelier die pas later tekent, huurt tot die dag door** (art. 7:295 lid 1). Opgezegd tegen 1 januari 2031, getekend honderd dagen daarna. Een handtekening van vóór de opzegging telt niet. -/
+theorem art7_295_lateToestemming : let h : Bedrijfshuur := { ingang := Datum.nr ⟨2026, 1, 1⟩, afgesproken := 60 }; let t := Datum.nr ⟨2031, 1, 1⟩; let o : Bedrijfsopzegging := { door := .verhuurder, op := Datum.nr ⟨2029, 12, 3⟩, tegen := t, gronden := [.bedrijfsvoering false] }
+    let b (dag : Dag) : Bedrijfsverloop := { huur := h, opzegging := some o, toegestemd := some dag }
+    (b (t + 100)).loopt (t + 99) = true ∧ (b (t + 100)).loopt (t + 100) = false ∧ (b (o.op - 1)).loopt (t + 100) = true ∧ (b (o.op - 1)).kanVorderen t = true ∧ (b o.op).loopt t = false := by decide +kernel
+
+/-- **Wint de winkelier, dan helpt een handtekening van later de oude opzegging niet meer** (art. 7:295 lid 1 en 7:300 lid 4). De verhuurder kan met die brief ook niet opnieuw vorderen. -/
+theorem art7_295_uitgewerkt : let h : Bedrijfshuur := { ingang := Datum.nr ⟨2026, 1, 1⟩, afgesproken := 60 }; let t := Datum.nr ⟨2031, 1, 1⟩; let o : Bedrijfsopzegging := { door := .verhuurder, op := Datum.nr ⟨2029, 12, 3⟩, tegen := t, gronden := [.bedrijfsvoering false] }
+    let b (dag : Dag) : Bedrijfsverloop := { huur := h, opzegging := some o, toegestemd := some dag, vonnis := some (t + 100, none), onherroepelijk := some (t + 190) }
+    (b (t + 300)).loopt (t + 300) = true ∧ (b (t + 190)).loopt (t + 300) = true ∧ (b (t + 189)).loopt (t + 300) = false ∧ (b (t + 300)).kanVorderen (t + 189) = true ∧ (b (t + 300)).kanVorderen (t + 190) = false := by decide +kernel
+
+/-- **Ook bij een winkel valt er na een einde in overleg niets meer te vorderen** (art. 7:293 lid 3 met 7:295 lid 2). Opgezegd op 3 december 2029, samen beëindigd per 31 december: op 15 januari is het te laat. -/
+theorem art7_295_naOverleg : let o : Bedrijfsopzegging := { door := .verhuurder, op := Datum.nr ⟨2029, 12, 3⟩, tegen := Datum.nr ⟨2031, 1, 1⟩, gronden := [.bedrijfsvoering false] }; let b (laatste : Option Dag) : Bedrijfsverloop := { huur := { ingang := Datum.nr ⟨2026, 1, 1⟩, afgesproken := 60 }, opzegging := some o, samenBeeindigd := laatste }; let jan := Datum.nr ⟨2030, 1, 15⟩
+    (b (some (Datum.nr ⟨2029, 12, 31⟩))).kanVorderen jan = false ∧ (b (some jan)).kanVorderen jan = true ∧ (b none).kanVorderen jan = true := by decide +kernel
+
+/-- **Ook bij een winkel geldt na een onherroepelijke toewijzing de datum van de rechter** (art. 7:295 en 7:296 lid 5). Ontruiming dertig dagen na het vonnis: een handtekening van tien dagen erna maakt het niet eerder. -/
+theorem art7_295_datumRechter : let h : Bedrijfshuur := { ingang := Datum.nr ⟨2026, 1, 1⟩, afgesproken := 60 }; let t := Datum.nr ⟨2031, 1, 1⟩; let v := t + 100; let o : Bedrijfsopzegging := { door := .verhuurder, op := Datum.nr ⟨2029, 12, 3⟩, tegen := t, gronden := [.bedrijfsvoering false] }
+    let b (dag : Dag) : Bedrijfsverloop := { huur := h, opzegging := some o, toegestemd := some dag, vonnis := some (v, some (v + 30)), onherroepelijk := some v }
+    (b (v + 10)).loopt (v + 29) = true ∧ (b (v + 10)).loopt (v + 30) = false ∧ (b v).loopt (v + 29) = true ∧ (b (v - 1)).loopt v = false := by decide +kernel
+
+/-- Art. 7:297 lid 2 en 3: het verloop nadat de verhuurder zijn vordering op tijd introk. Anders dan bij woonruimte (`Woonverloop.naIntrekking`) blijft de opzegging staan: de huur loopt door tot er op een nieuwe vordering is beslist of de huurder toestemt. -/
+@[artikel "7:297" 2, artikel "7:297" 3]
+def Bedrijfsverloop.naIntrekking (b : Bedrijfsverloop) (termijnTot ingetrokken : Option Dag) : Bedrijfsverloop := if alleenProceskosten termijnTot ingetrokken then { b with vonnis := none, onherroepelijk := none, bijVoorraad := false } else b
+
+/-- **Trekt de verhuurder van een café zijn vordering in, dan loopt de huur door, maar kan hij met dezelfde opzegging opnieuw naar de rechter** (art. 7:297 lid 2 en 3). Bij een woning trekt hij de opzegging zelf in (art. 7:275 lid 2). -/
+theorem art7_297_ingetrokken (b : Bedrijfsverloop) (t d : Dag) (h : b.onherroepelijk = none) : (b.naIntrekking (some t) (some t)).kanVorderen d = b.kanVorderen d ∧ (b.naIntrekking (some t) (some t)).vonnis = none ∧ (b.naIntrekking (some t) (some t)).onherroepelijk = none ∧ (b.naIntrekking (some t) (some t)).bijVoorraad = false ∧ b.naIntrekking (some t) (some (t + 1)) = b ∧ b.naIntrekking none (some t) = b := by
+  simp [Bedrijfsverloop.naIntrekking, alleenProceskosten, Bedrijfsverloop.kanVorderen, Bedrijfsverloop.toestemmingOp, h, Nat.not_succ_le_self]
+
 /-- Art. 7:297 lid 1: kan de rechter bij toewijzing een tegemoetkoming in de verhuis- en inrichtingskosten geven? Aan de huurder en aan een bevoegde onderhuurder. Anders dan bij woonruimte is er geen minimum. -/
 @[artikel "7:297" 1]
 def art7_297_tegemoetkoming (toegewezen : Bool) (wie : Gedupeerde) : Bool := toegewezen && match wie with
@@ -322,19 +394,59 @@ def art7_297_tegemoetkoming (toegewezen : Bool) (wie : Gedupeerde) : Bool := toe
   | .onderhuurder bevoegdelijk _ => bevoegdelijk
 
 /-- **Een café dat plaatsmaakt, krijgt alleen verhuiskosten als de rechter dat billijk vindt**, en de verhuurder kan dan nog op zijn schreden terugkeren. -/
-theorem art7_297_cafe (t : Dag) (b : Bool) : art7_297_tegemoetkoming true .huurder = true ∧ art7_297_tegemoetkoming true (.onderhuurder true b) = true ∧ art7_297_tegemoetkoming true (.onderhuurder false b) = false ∧ art7_297_tegemoetkoming false .huurder = false ∧ alleenProceskosten t (some t) = true := by
+theorem art7_297_cafe (t : Dag) (b : Bool) : art7_297_tegemoetkoming true .huurder = true ∧ art7_297_tegemoetkoming true (.onderhuurder true b) = true ∧ art7_297_tegemoetkoming true (.onderhuurder false b) = false ∧ art7_297_tegemoetkoming false .huurder = false ∧ alleenProceskosten (some t) (some t) = true := by
   simp [art7_297_tegemoetkoming, alleenProceskosten]
 
-/-- **Liegen over eigen gebruik kost de verhuurder van een winkel hetzelfde als die van een woning**, maar bij een winkel telt ook het gebruik door zijn familie als nakomen. -/
-theorem art7_299_smoes (v : Voorgenomengebruik) (s p : Nat) (d : Dag) (h : v.bewijs = some true) : v.vergoeding .huurder s p d = 0 := by simp [Voorgenomengebruik.vergoeding, Voorgenomengebruik.schadeplichtig, h]
+/-- De verhuurder van bedrijfsruimte kreeg de huurder eruit met een beroep op dringend gebruik (art. 7:299). -/
+@[artikel "7:299" 1, artikel "7:299" 2]
+structure Bedrijfssmoes where
+  /-- De grond waarop is opgezegd. Wees de rechter toe na een belangenafweging (art. 7:296 lid 3), dan telt nog steeds deze grond van de opzegging. -/
+  grond : Bedrijfsgrond
+  wijze : Eindewijze := .toegewezen
+  /-- De laatste dag van de huur, zoals bij `Voorgenomengebruik`, en dus niet de dag waartegen is opgezegd. -/
+  einde : Dag
+  /-- Wie het verhuurde na het einde duurzaam in gebruik nam, en vanaf welke dag. -/
+  ingebruik : Option (Bedrijfsgebruiker × Dag) := none
+  /-- Zoals bij `Voorgenomengebruik.bewijs`. -/
+  bewijs : Option Bool := none
+  deriving DecidableEq, Repr
 
-/-- Art. 7:300 lid 4: kan op dag `d` opnieuw worden opgezegd na een afwijzing? Na een jaar, of na de langere termijn die de rechter stelde, tenzij uit de overeenkomst een nieuwe bepaalde termijn volgt. -/
-@[artikel "7:300" 4]
-def art7_300_opnieuw (onherroepelijk : Dag) (doorRechter : Option Dag) (nieuweTermijnUitContract : Bool) (d : Dag) : Bool := nieuweTermijnUitContract || decide (doorRechter.elim (jarenLater onherroepelijk 1) (max (jarenLater onherroepelijk 1)) ≤ d)
+/-- Art. 7:299 lid 1: zegde de verhuurder op omdat iemand uit de kring van art. 7:296 lid 1 onder b de ruimte duurzaam wil gebruiken? Renovatie hoort daarbij als zij "zonder beëindiging van de huur niet mogelijk is"; verkoop, en renovatie die ook met de huurder erin kan, niet. Het gaat om wat de verhuurder in de opzegging schreef, zoals bij `Huurgrond.voornemen`. -/
+@[artikel "7:299" 1, artikel "7:296" 1]
+def Bedrijfsgrond.voornemen : Bedrijfsgrond → Bool
+  | .dringendGebruik wie doel .. => wie.inKring && match doel with
+    | .persoonlijkGebruik | .renovatie false => true
+    | .renovatie true | .vervreemding => false
+  | _ => false
+
+/-- Art. 7:299 lid 2: hetzelfde verloop als bij woonruimte, maar het gebruik door iedereen "als bedoeld in artikel 296 lid 1 onder b" telt als uitvoering, niet alleen dat door de verhuurder zelf. -/
+@[artikel "7:299" 2]
+def Bedrijfssmoes.verloop (b : Bedrijfssmoes) : Voorgenomengebruik := { wijze := b.wijze, einde := b.einde, uitgevoerd := (b.ingebruik.filter (·.1.inKring)).map (·.2), bewijs := b.bewijs }
+
+/-- Art. 7:299: wat de huurder of de bevoegde onderhuurder op dag `d` kan vorderen. -/
+@[artikel "7:299" 1, artikel "7:299" 2, artikel "7:299" 3, artikel "7:299" 4]
+def Bedrijfssmoes.vergoeding (b : Bedrijfssmoes) (wie : Gedupeerde) (schade vooraf : Nat) (d : Dag) : Nat := if b.grond.voornemen && art7_297_tegemoetkoming true wie then b.verloop.vergoeding wie schade vooraf d else 0
+
+/-- **Een smoes kost de verhuurder van een winkel evenveel als die van een woning, maar neemt zijn zoon de zaak binnen het jaar over, dan is hij zijn woord nagekomen** (art. 7:299 lid 1 en 2). Een neef of een vreemde telt niet. Bewijst hij dat hij het echt van plan was, dan betaalt hij niets. Voordat het jaar om is, moet de huurder de smoes zelf bewijzen. -/
+theorem art7_299_smoes (d : Dag) (s p : Nat) : let e := Datum.nr ⟨2026, 3, 1⟩; let jaar := Datum.nr ⟨2027, 3, 1⟩; let zoon : Bedrijfsgebruiker := .verwant ⟨0, 1⟩; let b : Bedrijfssmoes := { grond := .dringendGebruik zoon .persoonlijkGebruik true, einde := e }; let w := jaar + 1
+    let na (wie : Bedrijfsgebruiker) (dag : Dag) : Bedrijfssmoes := { b with ingebruik := some (wie, dag) }
+    b.vergoeding .huurder 500000 200000 w = 500000 ∧ b.vergoeding .huurder 500000 200000 jaar = 0 ∧ Bedrijfssmoes.vergoeding { b with bewijs := some false } .huurder 500000 200000 e = 500000 ∧ (na zoon (Datum.nr ⟨2026, 6, 1⟩)).vergoeding .huurder 500000 200000 w = 0 ∧ (na zoon jaar).verloop.schadeplichtig w = false ∧ (na zoon (jaar + 1)).verloop.schadeplichtig w = true ∧ (na .zelf jaar).verloop.schadeplichtig w = false ∧
+    (na (.verwant ⟨1, 2⟩) (Datum.nr ⟨2026, 6, 1⟩)).verloop.schadeplichtig w = true ∧ (na .ander e).verloop.schadeplichtig w = true ∧ b.vergoeding (.onderhuurder true false) 500000 0 w = 500000 ∧ b.vergoeding (.onderhuurder false true) 500000 0 w = 0 ∧
+    Bedrijfssmoes.vergoeding { b with grond := .omgevingsplan true true } .huurder 500000 0 w = 0 ∧ Bedrijfssmoes.vergoeding { b with grond := .dringendGebruik .zelf .vervreemding true } .huurder 500000 0 w = 0 ∧ Bedrijfssmoes.vergoeding { b with grond := .dringendGebruik .zelf (.renovatie false) true } .huurder 500000 0 w = 500000 ∧
+    Bedrijfssmoes.vergoeding { b with grond := .dringendGebruik .zelf (.renovatie true) true, wijze := .ingestemd } .huurder 500000 0 w = 0 ∧
+    Bedrijfssmoes.vergoeding { b with grond := .dringendGebruik .ander .persoonlijkGebruik true } .huurder 500000 0 w = 0 ∧ Bedrijfssmoes.vergoeding { b with wijze := .ingestemd } .huurder 100000 200000 w = 100000 ∧ Bedrijfssmoes.vergoeding { b with wijze := .anders } .huurder 500000 0 w = 0 ∧
+    Bedrijfssmoes.vergoeding { b with bewijs := some true } .huurder s p d = 0 := by
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
+  simp [Bedrijfssmoes.vergoeding, Bedrijfssmoes.verloop, Voorgenomengebruik.vergoeding, Voorgenomengebruik.schadeplichtig]
+
+/-- **Gaat de zoon op 29 februari 2028 in de zaak, een jaar na het einde op 28 februari 2027, dan is dat op tijd** (art. 7:299 lid 2). De wachttijd na een brief van 28 februari 2025 loopt tot en met 29 februari 2028 (art. 7:296 lid 2). -/
+theorem art7_299_schrikkeldag : let s := Datum.nr ⟨2028, 2, 29⟩; let zoon : Bedrijfsgebruiker := .verwant ⟨0, 1⟩; let b (dag : Dag) : Bedrijfssmoes := { grond := .dringendGebruik zoon .persoonlijkGebruik true, einde := Datum.nr ⟨2027, 2, 28⟩, ingebruik := some (zoon, dag) }; let kennis := some (Bedrijfsgebruiker.ander, some (Datum.nr ⟨2025, 2, 28⟩))
+    (b s).vergoeding .huurder 500000 0 s = 0 ∧ (b (s + 1)).vergoeding .huurder 500000 0 (s + 1) = 500000 ∧ art7_296_wachttijd kennis s = true ∧ art7_296_wachttijd kennis (s + 1) = false := by decide +kernel
 
 /-- **Na een verloren zaak heeft de winkelier één jaar rust, de bewoner drie** (art. 7:277 lid 2). -/
 theorem art7_300_rust : let u := Datum.nr ⟨2026, 3, 1⟩; let jaar := Datum.nr ⟨2027, 3, 1⟩
-    art7_300_opnieuw u none false jaar = true ∧ art7_300_opnieuw u none false (jaar - 1) = false ∧ art7_300_opnieuw u (some (jaar + 100)) false jaar = false ∧ art7_300_opnieuw u (some (u + 10)) false (u + 10) = false ∧ art7_300_opnieuw u none true u = true ∧ art7_277_magOpnieuw u .onbepaald jaar = false := by decide +kernel
+    art7_300_opnieuw u none false (jaar + 1) = true ∧ art7_300_opnieuw u none false jaar = false ∧ art7_300_opnieuw (Datum.nr ⟨2027, 2, 28⟩) none false (Datum.nr ⟨2028, 2, 29⟩) = false ∧ art7_300_opnieuw (Datum.nr ⟨2027, 2, 28⟩) none false (Datum.nr ⟨2028, 3, 1⟩) = true ∧
+    art7_300_opnieuw u (some (jaar + 100)) false (jaar + 100) = false ∧ art7_300_opnieuw u (some (jaar + 100)) false (jaar + 101) = true ∧ art7_300_opnieuw u (some (u + 10)) false (u + 10) = false ∧ art7_300_opnieuw u none true u = true ∧ art7_277_magOpnieuw u .onbepaald (jaar + 1) = false := by decide +kernel
 
 /-- Art. 7:302: kunnen de nabestaanden van de huurder de bedrijfsruimte opzeggen? Zoals in art. 7:229 lid 2, maar met zes maanden opzegtermijn en bij exploot of aangetekende brief. -/
 @[artikel "7:302"]
@@ -344,6 +456,14 @@ def art7_302_opzeggen (n : Huurdersnalatenschap) (wie : Huurnabestaande) (i : In
 theorem art7_302_kinderen : let d := Datum.nr ⟨2026, 3, 1⟩; let n : Huurdersnalatenschap := { overleden := d, erfgenamen := 2, ervendeKinderen := 2 }; let i : Ingebruikgeving := { object := .zaak voorbeeldWoning .kleinhandel true, redelijkeBezwarenVerwacht := true }
     art7_302_opzeggen n .erfgenamen i ⟨Datum.nr ⟨2026, 6, 1⟩, Datum.nr ⟨2026, 12, 1⟩, []⟩ true = true ∧ art7_302_opzeggen n .erfgenamen i ⟨Datum.nr ⟨2026, 6, 1⟩, Datum.nr ⟨2026, 11, 30⟩, []⟩ true = false ∧ art7_302_opzeggen n .erfgenamen i ⟨Datum.nr ⟨2026, 6, 1⟩, Datum.nr ⟨2026, 12, 1⟩, []⟩ false = false ∧
     n.magOpzeggen .erfgenamen i ⟨Datum.nr ⟨2026, 6, 1⟩, Datum.nr ⟨2026, 7, 1⟩, []⟩ = true := by decide +kernel
+
+/-- Art. 7:302, tweede zin, met 7:293 lid 3: kunnen de verhuurder en deze nabestaande de huur samen beëindigen, zonder opzegging en dus zonder termijn? Aan de kant van de huurder moet wel instemmen wie ook mag opzeggen: de erfgenamen, of bij een wettelijke verdeling de partner. -/
+@[artikel "7:302", artikel "7:293" 3]
+def art7_302_samen (n : Huurdersnalatenschap) (wie : Huurnabestaande) (verhuurderStemtIn : Bool) : Bool := verhuurderStemtIn && (if n.wettelijkVerdeeld then wie == .partner else wie == .erfgenamen)
+
+/-- **Is de verhuurder het ermee eens, dan hoeven de kinderen van een overleden winkelier geen zes maanden te wachten** (art. 7:302, tweede zin). Erft de partner volgens de wettelijke verdeling, dan is het aan die partner. -/
+theorem art7_302_overleg : let d := Datum.nr ⟨2026, 3, 1⟩; let n : Huurdersnalatenschap := { overleden := d, erfgenamen := 2, ervendeKinderen := 2 }; let p : Huurdersnalatenschap := { overleden := d, erfgenamen := 3, partnerErft := true, ervendeKinderen := 2 }
+    art7_302_samen n .erfgenamen true = true ∧ art7_302_samen n .erfgenamen false = false ∧ art7_302_samen n .partner true = false ∧ art7_302_samen p .partner true = true ∧ art7_302_samen p .erfgenamen true = false := by decide +kernel
 
 /-! ## Een nieuwe huurprijs (art. 7:303–7:305) -/
 
@@ -365,14 +485,26 @@ structure Huurprijsherziening where
 @[artikel "7:304" 2]
 def Huurprijsherziening.peildag (h : Huurprijsherziening) : Dag := h.deskundigeVerzocht.getD h.gevorderd
 
-/-- Art. 7:303 lid 1 en 7:304 lid 1: kan de rechter de vordering behandelen? Na afloop van de afgesproken duur, en in andere gevallen vijf jaar na de laatste vaststelling; altijd met een deskundigenadvies. -/
+/-- Art. 7:303 lid 1: vanaf welke dag een nieuwe huurprijs kan worden gevorderd: na afloop van de afgesproken duur (onder a), en "in alle andere gevallen" vijf jaar na de laatste vaststelling (onder b). Leeskeuze: is de huur op of na die afloop al opnieuw vastgesteld, dan is onder a gebruikt en geldt onder b.
+Andere lezing: na de afloop kan het telkens opnieuw, zonder vijf jaar te wachten. -/
+@[artikel "7:303" 1]
+def Huurprijsherziening.vanaf (h : Huurprijsherziening) : Dag := match h.bepaaldeDuurTot with
+  | some tot => if h.laatsteVaststelling < tot then tot else naMaandenVanaf h.laatsteVaststelling 60
+  | none => naMaandenVanaf h.laatsteVaststelling 60
+
+/-- Art. 7:303 lid 1 en 7:304 lid 1: kan de rechter de vordering behandelen? Niet te vroeg (`vanaf`), en altijd met een deskundigenadvies. -/
 @[artikel "7:303" 1, artikel "7:304" 1]
-def Huurprijsherziening.ontvankelijk (h : Huurprijsherziening) : Bool := h.advies && decide (h.bepaaldeDuurTot.getD (jarenLater h.laatsteVaststelling 5) ≤ h.peildag)
+def Huurprijsherziening.ontvankelijk (h : Huurprijsherziening) : Bool := h.advies && decide (h.vanaf ≤ h.peildag)
 
 /-- **Geen rapport, geen lagere huur.** Vijf jaar na de laatste huurprijs kunnen huurder en verhuurder allebei naar de rechter, maar alleen met een deskundigenadvies. Wie de rechter eerst om een deskundige vraagt, verliest geen tijd. -/
 theorem art7_303_rapport : let h : Huurprijsherziening := { laatsteVaststelling := Datum.nr ⟨2021, 3, 1⟩, gevorderd := Datum.nr ⟨2026, 3, 1⟩ }
     h.ontvankelijk = true ∧ Huurprijsherziening.ontvankelijk { h with gevorderd := Datum.nr ⟨2026, 2, 28⟩ } = false ∧ Huurprijsherziening.ontvankelijk { h with advies := false } = false ∧ Huurprijsherziening.ontvankelijk { h with bepaaldeDuurTot := some (Datum.nr ⟨2028, 1, 1⟩) } = false ∧
     Huurprijsherziening.ontvankelijk { h with bepaaldeDuurTot := some (Datum.nr ⟨2024, 1, 1⟩) } = true ∧ Huurprijsherziening.peildag { h with deskundigeVerzocht := some (Datum.nr ⟨2026, 3, 1⟩), gevorderd := Datum.nr ⟨2026, 11, 1⟩ } = Datum.nr ⟨2026, 3, 1⟩ := by decide +kernel
+
+/-- **Een nieuwe huurprijs is er niet elk jaar opnieuw** (art. 7:303 lid 1, gekozen lezing). De vijf jaar waren om op 1 januari 2024 en de rechter stelde de huur vast op een vordering van 1 maart 2025: de volgende kan pas vanaf 1 maart 2030. -/
+theorem art7_303_nietElkJaar : let h : Huurprijsherziening := { bepaaldeDuurTot := some (Datum.nr ⟨2024, 1, 1⟩), laatsteVaststelling := Datum.nr ⟨2025, 3, 1⟩, gevorderd := Datum.nr ⟨2026, 3, 1⟩ }
+    h.ontvankelijk = false ∧ h.vanaf = Datum.nr ⟨2030, 3, 1⟩ ∧ Huurprijsherziening.ontvankelijk { h with gevorderd := Datum.nr ⟨2030, 3, 1⟩ } = true ∧ Huurprijsherziening.vanaf { h with laatsteVaststelling := Datum.nr ⟨2019, 1, 1⟩ } = Datum.nr ⟨2024, 1, 1⟩ ∧
+    Huurprijsherziening.vanaf { h with laatsteVaststelling := Datum.nr ⟨2024, 1, 1⟩ } = Datum.nr ⟨2029, 1, 1⟩ ∧ Huurprijsherziening.vanaf { h with laatsteVaststelling := Datum.nr ⟨2024, 2, 29⟩ } = Datum.nr ⟨2029, 3, 1⟩ := by decide +kernel
 
 /-- De huur van een vergelijkbare bedrijfsruimte ter plaatse (art. 7:303 lid 2). -/
 @[artikel "7:303" 2]
@@ -459,7 +591,7 @@ structure Goodwill where
 /-- Art. 7:308: tot welk voordeel de huurder of bevoegde onderhuurder een billijke vergoeding kan vragen. Niet als het nieuwe bedrijf pas na meer dan een jaar begon. -/
 @[artikel "7:308" 1, artikel "7:308" 2, artikel "7:308" 3]
 def Goodwill.grondslag (g : Goodwill) (wie : Gedupeerde) : Nat :=
-  if g.opgezegdDoorVerhuurder && art7_297_tegemoetkoming true wie && g.gelijksoortigVanaf.any (fun d => decide (g.einde ≤ d) && decide (d ≤ jarenLater g.einde 1)) then g.voordeel - g.doorLiggingOfVerandering else 0
+  if g.opgezegdDoorVerhuurder && art7_297_tegemoetkoming true wie && g.gelijksoortigVanaf.any (fun d => decide (g.einde ≤ d) && decide (d ≤ termijnEinde g.einde 1)) then g.voordeel - g.doorLiggingOfVerandering else 0
 
 /-- **Zet de verhuurder de bakker eruit en begint er een nieuwe bakker, dan betaalt hij voor de klanten**, niet voor de mooie plek. Na een jaar leegstand of als de bakker zelf opzegde, niet. -/
 theorem art7_308_bakker (d : Option Dag) (b : Bool) : let e := Datum.nr ⟨2026, 3, 1⟩; let g : Goodwill := { einde := e, gelijksoortigVanaf := some (Datum.nr ⟨2027, 3, 1⟩), voordeel := 1000000, doorLiggingOfVerandering := 300000 }
@@ -485,13 +617,23 @@ structure Afbraakopzegging where
   reconstructieKom : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:309 lid 3: hield de opzegging verband met de afbraak? Dat wordt vermoed als die binnen zes jaar begint. -/
+/-- Art. 7:309 lid 3: hield de opzegging verband met de afbraak? Dat wordt vermoed als die binnen zes jaar begint. Leeskeuze: ook als de sloop al vóór de opzegging begon, bijvoorbeeld in een leeg deel van het pand; het verband ligt dan nog meer voor de hand. Andere lezing, naar de letter: alleen afbraak die "binnen zes jaar na de opzegging aanvangt" geeft het vermoeden, en anders moet de huurder het verband bewijzen. -/
 @[artikel "7:309" 3]
-def Afbraakopzegging.wegensAfbraak (a : Afbraakopzegging) : Bool := a.bewezenReden.getD (a.afbraak.any (· ≤ jarenLater a.opgezegd 6))
+def Afbraakopzegging.wegensAfbraak (a : Afbraakopzegging) : Bool := a.bewezenReden.getD (a.afbraak.any (· ≤ termijnEinde a.opgezegd 6))
 
 /-- Art. 7:309 lid 1, 2, 4 en 5: is een schadeloosstelling verschuldigd voor de verloren kans dat de huur was doorgegaan? Of de opzegging voor of na de overgang kwam, maakt niet uit. -/
 @[artikel "7:309" 1, artikel "7:309" 2, artikel "7:309" 4, artikel "7:309" 5]
 def Afbraakopzegging.schadeloosstelling (a : Afbraakopzegging) : Bool := a.object.vanBedrijf a.voorAnderBedrijf && a.overgang.isSome && a.wegensAfbraak && (a.algemeenBelang || a.reconstructieKom)
+
+/-- Art. 7:309 lid 1: krijgt deze persoon de schadeloosstelling? De huurder, en de onderhuurder "aan wie voor die overgang bevoegdelijk is onderverhuurd". `onderverhuurd`: de dag van die onderverhuur. -/
+@[artikel "7:309" 1]
+def Afbraakopzegging.gerechtigd (a : Afbraakopzegging) (wie : Gedupeerde) (onderverhuurd : Dag) : Bool := a.schadeloosstelling && match wie with
+  | .huurder => true
+  | .onderhuurder bevoegdelijk _ => bevoegdelijk && a.overgang.any (onderverhuurd < ·)
+
+/-- **Wie snel nog onderhuurder wordt van een pand dat de gemeente al heeft gekocht, krijgt niets** (art. 7:309 lid 1). Wie er voor de overgang al bevoegd onderhuurde, wel. -/
+theorem art7_309_onderhuurder (b : Bool) : let o := Datum.nr ⟨2026, 3, 1⟩; let a : Afbraakopzegging := { object := .zaak voorbeeldWoning .kleinhandel true, opgezegd := o, overgang := some (o - 100), afbraak := some (o + 100), algemeenBelang := true }
+    a.gerechtigd (.onderhuurder true b) (o - 101) = true ∧ a.gerechtigd (.onderhuurder true b) (o - 100) = false ∧ a.gerechtigd (.onderhuurder false b) (o - 101) = false ∧ a.gerechtigd .huurder o = true ∧ Afbraakopzegging.gerechtigd { a with overgang := none } .huurder (o - 101) = false := by cases b <;> decide +kernel
 
 /-- **Koopt de gemeente het winkelpand om het te slopen voor een nieuw stadshart, dan krijgt de winkelier schadeloosstelling**, ook als de vorige eigenaar al had opgezegd. Begint de sloop binnen zes jaar, dan moet de gemeente bewijzen dat de opzegging daar niets mee te maken had. -/
 theorem art7_309_stadshart : let o := Datum.nr ⟨2026, 3, 1⟩; let a : Afbraakopzegging := { object := .zaak voorbeeldWoning .kleinhandel true, opgezegd := o, overgang := some (o - 100), afbraak := some (Datum.nr ⟨2032, 3, 1⟩), reconstructieKom := true }
@@ -499,18 +641,27 @@ theorem art7_309_stadshart : let o := Datum.nr ⟨2026, 3, 1⟩; let a : Afbraak
     Afbraakopzegging.schadeloosstelling { a with bewezenReden := some false } = false ∧ Afbraakopzegging.schadeloosstelling { a with afbraak := none, bewezenReden := some true } = true ∧ Afbraakopzegging.schadeloosstelling { a with reconstructieKom := false } = false ∧
     Afbraakopzegging.schadeloosstelling { a with reconstructieKom := false, algemeenBelang := true } = true ∧ Afbraakopzegging.schadeloosstelling { a with object := voorbeeldKantoor, voorAnderBedrijf := true } = true ∧ Afbraakopzegging.schadeloosstelling { a with object := voorbeeldKantoor } = false := by decide +kernel
 
-/-- Art. 7:310 lid 2–4: de schadeloosstelling na ontbinding voor een andere functie: de schade, naar de kans in procenten dat de huur zonder de overgang had voortgeduurd; schade door veranderingen die kennelijk zijn gemaakt om meer te krijgen, telt niet. -/
+/-- **Ook hier telt de schrikkeldag mee**: na een einde op 28 februari 2027 is een nieuwe bakker op 29 februari 2028 nog binnen het jaar (art. 7:308 lid 3), en na een opzegging op 28 februari 2026 begint sloop op 29 februari 2032 nog binnen zes jaar (art. 7:309 lid 3). Sloop die al op 1 februari 2026 begon, geeft het vermoeden ook (gekozen lezing). -/
+theorem art7_308_schrikkeldag : let g (d : Dag) : Goodwill := { einde := Datum.nr ⟨2027, 2, 28⟩, gelijksoortigVanaf := some d, voordeel := 1000000 }; let s := Datum.nr ⟨2028, 2, 29⟩; let z := Datum.nr ⟨2032, 2, 29⟩
+    let a (d : Dag) : Afbraakopzegging := { object := .zaak voorbeeldWoning .kleinhandel true, opgezegd := Datum.nr ⟨2026, 2, 28⟩, overgang := some 0, afbraak := some d }
+    (g s).grondslag .huurder = 1000000 ∧ (g (s + 1)).grondslag .huurder = 0 ∧ (a z).wegensAfbraak = true ∧ (a (z + 1)).wegensAfbraak = false ∧ (a (Datum.nr ⟨2026, 2, 1⟩)).wegensAfbraak = true := by decide +kernel
+
+/-- Art. 7:310 lid 2–4: de schadeloosstelling na ontbinding voor een andere functie, voor de huurder en voor de onderhuurder "aan wie bevoegdelijk is onderverhuurd": de schade, naar de kans in procenten dat de huur zonder de overgang had voortgeduurd; schade door veranderingen die kennelijk zijn gemaakt om meer te krijgen, telt niet. -/
 @[artikel "7:310" 2, artikel "7:310" 3, artikel "7:310" 4]
-def art7_310_schadeloos (f : Functiewijziging) (v : Verhuurobject) (voorAnderBedrijf : Bool) (schade doorVerandering kansProcent : Nat) : Nat := if f.ontbinden && v.vanBedrijf voorAnderBedrijf then (schade - doorVerandering) * min kansProcent 100 / 100 else 0
+def art7_310_schadeloos (f : Functiewijziging) (wie : Gedupeerde) (v : Verhuurobject) (voorAnderBedrijf : Bool) (schade doorVerandering kansProcent : Nat) : Nat := if f.ontbinden && art7_297_tegemoetkoming true wie && v.vanBedrijf voorAnderBedrijf then (schade - doorVerandering) * min kansProcent 100 / 100 else 0
 
 /-- **De bewoner heeft een bodem van een of twee jaar huur, de winkelier niet** (art. 7:281 lid 2): hij krijgt alleen de schade, en minder naarmate zijn huur toch al wankel was. -/
-theorem art7_310_geenBodem (d : Dag) : let f : Functiewijziging := { overgang := .overdracht }; let winkel : Verhuurobject := .zaak voorbeeldWoning .kleinhandel true
-    art7_310_schadeloos f winkel false 0 0 100 = 0 ∧ 900000 ≤ art7_281_schadeloos 900000 d d 0 0 ∧ art7_310_schadeloos f winkel false 1000000 200000 50 = 400000 ∧ art7_310_schadeloos f voorbeeldKantoor true 1000000 0 100 = 1000000 ∧ art7_310_schadeloos { f with door := .ander } winkel false 1000000 0 100 = 0 := by
-  refine ⟨rfl, ?_, by decide, by decide, rfl⟩
-  simp only [art7_281_schadeloos]; split <;> decide
+theorem art7_310_geenBodem (d : Dag) (b : Bool) : let f : Functiewijziging := { overgang := .overdracht }; let winkel : Verhuurobject := .zaak voorbeeldWoning .kleinhandel true; let huis : Woonhuur := { object := voorbeeldHuis, ingegaan := d }
+    art7_310_schadeloos f .huurder winkel false 0 0 100 = 0 ∧ 900000 ≤ art7_281_schadeloos huis f .huurder 900000 d d 0 0 ∧ art7_310_schadeloos f .huurder winkel false 1000000 200000 50 = 400000 ∧ art7_310_schadeloos f .huurder voorbeeldKantoor true 1000000 0 100 = 1000000 ∧
+    art7_310_schadeloos { f with door := .ander } .huurder winkel false 1000000 0 100 = 0 ∧ art7_310_schadeloos f (.onderhuurder true b) winkel false 1000000 0 100 = 1000000 ∧ art7_310_schadeloos f (.onderhuurder false b) winkel false 1000000 0 100 = 0 := by
+  refine ⟨rfl, ?_, by decide, by decide, rfl, by cases b <;> decide, by cases b <;> rfl⟩
+  have h1 : ({ object := voorbeeldHuis, ingegaan := d } : Woonhuur).geldt .andereFunctie d = true := rfl
+  simp only [art7_281_schadeloos, h1]; split
+  · split <;> decide
+  · rename_i hn; exact absurd rfl hn
 
 /-- De kans op voortzetting telt voor hoogstens honderd procent: niemand krijgt meer dan zijn schade. -/
-theorem art7_310_hoogstens (f : Functiewijziging) (v : Verhuurobject) (b : Bool) (s d k : Nat) : art7_310_schadeloos f v b s d k ≤ s := by
+theorem art7_310_hoogstens (f : Functiewijziging) (w : Gedupeerde) (v : Verhuurobject) (b : Bool) (s d k : Nat) : art7_310_schadeloos f w v b s d k ≤ s := by
   simp only [art7_310_schadeloos]
   split
   · exact Nat.le_trans (Nat.div_le_of_le_mul (by rw [Nat.mul_comm]; exact Nat.mul_le_mul_right _ (Nat.min_le_right _ _))) (Nat.sub_le _ _)
@@ -531,7 +682,7 @@ theorem art7_296_afweging (z n : Bool) (m : Bedrijfshuur.Moment) (op : Dag) : (B
 
 /-- Ook als de rechter een kortere termijn noemt, duurt de rust een jaar, en niet langer. -/
 theorem art7_300_jaar : let u := Datum.nr ⟨2026, 3, 1⟩
-    art7_300_opnieuw u (some (u + 10)) false (Datum.nr ⟨2027, 3, 1⟩) = true ∧ art7_300_opnieuw u (some (u + 10)) false (Datum.nr ⟨2027, 2, 28⟩) = false := by decide +kernel
+    art7_300_opnieuw u (some (u + 10)) false (Datum.nr ⟨2027, 3, 2⟩) = true ∧ art7_300_opnieuw u (some (u + 10)) false (Datum.nr ⟨2027, 3, 1⟩) = false := by decide +kernel
 
 /-- Een nieuwe bakker die op de dag van het einde begint, telt mee. Zonder afbraak en zonder bewijs is er geen verband met werken in het algemeen belang. -/
 theorem art7_308_zelfdeDag (v : Verhuurobject) : let e := Datum.nr ⟨2026, 3, 1⟩

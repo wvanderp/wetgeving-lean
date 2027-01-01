@@ -97,15 +97,33 @@ structure NietGeinstalleerd where
   redelijkeTermijnVoorbij : Bool := true
   /-- De afwijking is uitsluitend het gevolg van het ontbreken van de update. -/
   uitsluitendDaardoor : Bool := true
-  /-- a: de koper wist van de update en van de gevolgen van niet installeren. -/
-  geinformeerd : Bool := true
+  /-- a: de verkoper heeft de koper zelf laten weten dat de update er was. Dat de koper het ergens anders las, telt niet. -/
+  beschikbaarheidGemeld : Bool := true
+  /-- a: de verkoper heeft hem ook de gevolgen van niet installeren laten weten. -/
+  gevolgenGemeld : Bool := true
   /-- b: het kwam door tekortkomingen in de installatie-instructies. -/
   slechteInstructies : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 7:18 lid 5 en 7:50ae lid 5: gaat de verkoper of handelaar hierdoor vrijuit? -/
 @[artikel "7:18" 5, artikel "7:50ae" 5]
-def NietGeinstalleerd.bevrijdt (n : NietGeinstalleerd) : Bool := n.redelijkeTermijnVoorbij && n.uitsluitendDaardoor && n.geinformeerd && !n.slechteInstructies
+def NietGeinstalleerd.bevrijdt (n : NietGeinstalleerd) : Bool := n.redelijkeTermijnVoorbij && n.uitsluitendDaardoor && n.beschikbaarheidGemeld && n.gevolgenGemeld && !n.slechteInstructies
+
+/-- Art. 7:18 lid 2 onder a en 7:50ae lid 2 onder a: waaraan gewoon gebruik mede wordt gemeten: technische normen, of "bij ontstentenis van deze normen" de sectorspecifieke gedragscodes. `none`: geen van beide is er; dan telt alleen waarvoor dit type gewoonlijk wordt gebruikt. -/
+@[artikel "7:18" 2, artikel "7:50ae" 2]
+def gebruiksmaatstaf {α : Type} (technischeNorm gedragscode : Option α) : Option α := technischeNorm.or gedragscode
+
+/-- **De branche kan met een soepele gedragscode een technische norm niet opzij zetten.** De code telt pas als er geen norm is. -/
+theorem art7_18_lid2_norm {α : Type} (n c : α) (g : Option α) : gebruiksmaatstaf (some n) g = some n ∧ gebruiksmaatstaf none (some c) = some c ∧ gebruiksmaatstaf (none : Option α) none = none := ⟨rfl, rfl, rfl⟩
+
+/-- Wie een zaak installeerde die daarna niet goed bleek (art. 7:18a lid 1). -/
+@[artikel "7:18a" 1]
+inductive Installatie where
+  /-- a: de verkoper, of iemand onder zijn verantwoordelijkheid. `deelVanKoop`: de installatie maakt deel uit van de koop. -/
+  | verkoper (deelVanKoop : Bool)
+  /-- b: de koper. `slechteInstructies`: de fout komt door de instructies van de verkoper, of bij digitale elementen ook van de leverancier daarvan. -/
+  | koper (slechteInstructies : Bool)
+  deriving DecidableEq, Repr
 
 /-- Waarin het geleverde tekortschiet (art. 7:18, 7:18a lid 1, 7:50ad lid 2, 7:50ae en 7:50af lid 1). -/
 @[artikel "7:18" 1, artikel "7:18" 2, artikel "7:18" 4, artikel "7:18a" 1, artikel "7:50ad" 2, artikel "7:50ae" 1, artikel "7:50ae" 2, artikel "7:50ae" 4, artikel "7:50af" 1]
@@ -120,7 +138,7 @@ inductive Gebreksoort where
   | overeengekomenUpdates
   /-- Art. 7:50ad lid 2: niet de meest recente versie bij het sluiten. `andersAfgesproken`; alleen bij digitale inhoud en diensten. -/
   | oudereVersie (andersAfgesproken : Bool)
-  /-- Lid 2 a: ongeschikt voor wat gewoonlijk met dit type wordt gedaan. -/
+  /-- Lid 2 a: ongeschikt voor wat gewoonlijk met dit type wordt gedaan, zo nodig gemeten aan `gebruiksmaatstaf`. -/
   | gewoonGebruik
   /-- Lid 2 b: wijkt af van het monster of model, of van de proefversie of voorvertoning. -/
   | monsterOfProefversie
@@ -132,8 +150,10 @@ inductive Gebreksoort where
   | nodigeUpdate
   /-- Lid 5: de update was er, maar is niet geïnstalleerd. -/
   | updateNietGeinstalleerd (n : NietGeinstalleerd)
-  /-- Art. 7:18a lid 1 en 7:50af lid 1: verkeerd geïnstalleerd of geïntegreerd. a: door of onder verantwoordelijkheid van de verkoper; b: door de koper, wegens slechte instructies (bij digitale elementen ook van de leverancier daarvan). -/
-  | installatie (doorVerkoper slechteInstructies : Bool)
+  /-- Art. 7:18a lid 1: de zaak is verkeerd geïnstalleerd. -/
+  | installatie (i : Installatie)
+  /-- Art. 7:50af lid 1: iets digitaals is verkeerd geïntegreerd in de omgeving van de consument. a: door of onder verantwoordelijkheid van de handelaar; dat het deel is van de overeenkomst, staat daar niet. b: het was bestemd om door de consument te worden geïntegreerd en de instructies deugden niet. -/
+  | integratie (doorHandelaar bestemdVoorConsument slechteInstructies : Bool)
   deriving DecidableEq, Repr
 
 /-- Eén afwijking, met wat daarover bij het sluiten is gezegd. -/
@@ -161,7 +181,9 @@ def telt (g : Conformiteitsgebrek) : Bool := !(g.objectieveEis && g.uitdrukkelij
   | .oudereVersie anders => !anders
   | .normaleKenmerken m => m.all (·.bindt)
   | .updateNietGeinstalleerd n => !n.bevrijdt
-  | .installatie v i => v || i
+  | .installatie (.verkoper deel) => deel
+  | .installatie (.koper slecht) => slecht
+  | .integratie handelaar bestemd slecht => handelaar || (bestemd && slecht)
   | _ => true
 
 end Conformiteitsgebrek
@@ -174,14 +196,16 @@ theorem art7_18_lid6_updates : (Conformiteitsgebrek.mk .nodigeUpdate true true).
 /-- **De verkoper is ook gebonden aan de reclame van de fabrikant, tenzij hij die niet kon kennen, zij was rechtgezet of zij niets uitmaakte.** -/
 theorem art7_18_lid3_reclame (a b c : Bool) : (Conformiteitsgebrek.mk (.normaleKenmerken (some ⟨a, b, c⟩)) false false).telt = (!a && !b && !c) := by cases a <;> cases b <;> cases c <;> rfl
 
-/-- **Wie de updates negeert, heeft daarna zelf een probleem, als hij was gewaarschuwd.** Zwijgt de verkoper over de gevolgen, deugt de handleiding niet of had het toestel ook een ander gebrek, dan blijft de verkoper aansprakelijk. -/
-theorem art7_18_lid5_updates : (Conformiteitsgebrek.mk (.updateNietGeinstalleerd {}) false false).telt = false ∧ (Conformiteitsgebrek.mk (.updateNietGeinstalleerd { geinformeerd := false }) false false).telt = true ∧
+/-- **Wie de updates negeert, heeft daarna zelf een probleem, als de verkoper hem had gewaarschuwd.** Zwijgt die over de update of over de gevolgen, deugt de handleiding niet of had het toestel ook een ander gebrek, dan blijft de verkoper aansprakelijk. -/
+theorem art7_18_lid5_updates : (Conformiteitsgebrek.mk (.updateNietGeinstalleerd {}) false false).telt = false ∧ (Conformiteitsgebrek.mk (.updateNietGeinstalleerd { beschikbaarheidGemeld := false }) false false).telt = true ∧ (Conformiteitsgebrek.mk (.updateNietGeinstalleerd { gevolgenGemeld := false }) false false).telt = true ∧
     (Conformiteitsgebrek.mk (.updateNietGeinstalleerd { slechteInstructies := true }) false false).telt = true ∧ (Conformiteitsgebrek.mk (.updateNietGeinstalleerd { uitsluitendDaardoor := false }) false false).telt = true ∧
     (Conformiteitsgebrek.mk (.updateNietGeinstalleerd { redelijkeTermijnVoorbij := false }) false false).telt = true := by decide
 
-/-- **Een keuken die de monteur scheef ophing, is een gebrekkige keuken; hing de koper hem zelf scheef op, dan alleen als de handleiding niet deugde.** Een wens die de koper voor zich hield, telt niet mee, en een oude versie van een programma alleen als dat zo was afgesproken. -/
-theorem art7_18a_keuken : (Conformiteitsgebrek.mk (.installatie true false) false false).telt = true ∧ (Conformiteitsgebrek.mk (.installatie false true) false false).telt = true ∧ (Conformiteitsgebrek.mk (.installatie false false) false false).telt = false ∧
-    (Conformiteitsgebrek.mk (.gewenstGebruik false) false false).telt = false ∧ (Conformiteitsgebrek.mk (.oudereVersie true) false false).telt = false ∧ (Conformiteitsgebrek.mk (.oudereVersie false) false false).telt = true := by decide
+/-- **Een keuken die de monteur van de winkel scheef ophing, is een gebrekkige keuken, als de montage bij de koop hoorde; hing de koper hem zelf scheef op, dan alleen als de handleiding niet deugde.** Voor montage die los is afgesproken, geldt dit artikel niet; wie software integreert, vindt die eis niet
+in art. 7:50af. Een wens die de koper voor zich hield, telt niet mee, en een oude versie van een programma alleen als dat zo was afgesproken. -/
+theorem art7_18a_keuken (b : Bool) : (Conformiteitsgebrek.mk (.installatie (.verkoper true)) false false).telt = true ∧ (Conformiteitsgebrek.mk (.installatie (.verkoper false)) false false).telt = false ∧ (Conformiteitsgebrek.mk (.installatie (.koper b)) false false).telt = b ∧
+    (Conformiteitsgebrek.mk (.integratie true false b) false false).telt = true ∧ (Conformiteitsgebrek.mk (.integratie false true b) false false).telt = b ∧ (Conformiteitsgebrek.mk (.integratie false false b) false false).telt = false ∧
+    (Conformiteitsgebrek.mk (.gewenstGebruik false) false false).telt = false ∧ (Conformiteitsgebrek.mk (.oudereVersie true) false false).telt = false ∧ (Conformiteitsgebrek.mk (.oudereVersie false) false false).telt = true := by cases b <;> decide
 
 /-- Art. 7:17 en 7:18: kan een consument zich erop beroepen dat de zaak niet aan de overeenkomst beantwoordt? Leeskeuze: dat hij de afwijking kende (art. 7:17 lid 5), staat aan een gebrek volgens art. 7:18 en 7:18a niet in de weg; daar is uitdrukkelijke aanvaarding voor nodig (art. 7:18 lid 6). -/
 @[artikel "7:17" 5, artikel "7:18" 1, artikel "7:18" 6]

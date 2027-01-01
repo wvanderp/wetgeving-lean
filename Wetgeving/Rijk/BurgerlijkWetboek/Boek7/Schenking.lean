@@ -176,22 +176,34 @@ theorem art7_179_sterft : ({} : Schenkingsaanbod).vervalt = true ∧ art6_221_aa
     ({ uitlovingVoorBepaaldeTijd := true, gewichtigeReden := true } : Schenkingsaanbod).vervalt = true ∧ ({ uitlovingVoorBepaaldeTijd := true, gewichtigeReden := true } : Schenkingsaanbod).schadeloosstelling true (some 500) = 500 ∧ ({ uitlovingVoorBepaaldeTijd := true, gewichtigeReden := true } : Schenkingsaanbod).schadeloosstelling false (some 500) = 0 ∧
     ({} : Schenkingsaanbod).schadeloosstelling true (some 500) = 0 := by decide
 
-/-- Art. 7:180: het lot van een schenking onder ontbindende voorwaarde met een aansluitende onder opschortende voorwaarde: de dertig jaar van art. 4:140 lid 1, behalve als het geschonkene bij de dood van de eerste begiftigde of eerder naar een ander gaat die dat beleeft (art. 4:141). Leeskeuze: de dertig jaar tellen vanaf het overlijden van de schenker. -/
+/-- Art. 7:180: het lot van "schenkingen onder een ontbindende voorwaarde en een daarbij aansluitende schenking onder opschortende voorwaarde": de dertig jaar van art. 4:140 lid 1, behalve als het geschonkene bij de dood van de eerste begiftigde of eerder naar een ander gaat die dat beleeft (art. 4:141).
+`soort`: om welke van de twee schenkingen het gaat. Sluiten zij niet op elkaar aan (`paar.aansluitend`), zoals bij één losse voorwaardelijke schenking, dan geldt het artikel niet en is er geen grens. Leeskeuze: de dertig jaar tellen vanaf het overlijden van de schenker. -/
 @[artikel "7:180"]
-def art7_180_lot (soort : Voorwaarde) (schenkerOverleden : Dag) (naarVerwachterDieBeleeft : Bool) (op : Dag) : Voorwaardelot := ({ soort := soort, overleden := schenkerOverleden, tweetraps := if naarVerwachterDieBeleeft then some {} else none } : Langlopendevoorwaarde).lot op
+def art7_180_lot (soort : Voorwaarde) (schenkerOverleden : Dag) (paar : Tweetrapsmaking) (op : Dag) : Voorwaardelot :=
+  if paar.aansluitend then ({ soort := soort, overleden := schenkerOverleden, tweetraps := some paar } : Langlopendevoorwaarde).lot op else .loopt
 
-/-- **"Eerst voor mijn dochter, na haar dood voor mijn kleinkind" blijft ook na dertig jaar gelden**; elke andere voorwaarde houdt dan op. -/
-theorem art7_180_tweetraps (s : Voorwaarde) (d op : Dag) : art7_180_lot s d true op = .loopt ∧ art7_180_lot .opschortend (Datum.nr ⟨1996, 3, 1⟩) false (Datum.nr ⟨2026, 3, 1⟩) = .beschikkingVervalt ∧ art7_180_lot .ontbindend (Datum.nr ⟨1996, 3, 1⟩) false (Datum.nr ⟨2026, 3, 1⟩) = .voorwaardeVervalt ∧
-    art7_180_lot .ontbindend (Datum.nr ⟨1996, 3, 1⟩) false (Datum.nr ⟨2026, 2, 28⟩) = .loopt := by
+/-- **"Eerst voor mijn dochter, na haar dood voor mijn kleinkind" blijft ook na dertig jaar gelden.** Gaat het niet bij haar dood of eerder over, of hoeft het kleinkind dat niet te beleven, dan houdt het paar na dertig jaar op. -/
+theorem art7_180_tweetraps (s : Voorwaarde) (d op : Dag) : let o := Datum.nr ⟨1996, 3, 1⟩; let dertig := Datum.nr ⟨2026, 3, 1⟩
+    art7_180_lot s d {} op = .loopt ∧ art7_180_lot .opschortend o { bijDoodBezwaardeOfEerder := false } dertig = .beschikkingVervalt ∧ art7_180_lot .ontbindend o { alsVerwachterOverleeft := false } dertig = .voorwaardeVervalt ∧
+    art7_180_lot .ontbindend o { alsVerwachterOverleeft := false } (dertig - 1) = .loopt := by
   refine ⟨by simp [art7_180_lot, Langlopendevoorwaarde.lot, Tweetrapsmaking.valtOnder141], by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-/-- Art. 7:181: kan deze persoon een aanbod aannemen dat na de dood van de schenker is blijven gelden? Alleen wie toen bestond, met dezelfde drie uitzonderingen als bij een testament (art. 4:56): latere afstammelingen en wie het onverteerde krijgt. -/
+/-- **"Je krijgt duizend euro als je trouwt" kent geen grens van dertig jaar**: art. 7:180 gaat alleen over twee schenkingen die op elkaar aansluiten. In een testament geldt de grens voor zo'n losse voorwaarde wel (art. 4:140). -/
+theorem art7_180_losseVoorwaarde (s : Voorwaarde) (d op : Dag) (b v : Bool) : art7_180_lot s d ⟨false, b, v⟩ op = .loopt ∧
+    ({ soort := .opschortend, overleden := Datum.nr ⟨1996, 3, 1⟩ } : Langlopendevoorwaarde).lot (Datum.nr ⟨2026, 3, 1⟩) = .beschikkingVervalt := ⟨rfl, by decide +kernel⟩
+
+/-- Art. 7:181: kan deze persoon een aanbod aannemen dat na de dood van de schenker is blijven gelden? Alleen wie toen bestond, met dezelfde drie uitzonderingen als bij een testament (art. 4:56 lid 2–4): latere afstammelingen en wie het onverteerde krijgt.
+Leeskeuze: ging de rechtspersoon aan wie het aanbod was gedaan voor het overlijden op in een andere, dan kan die het aannemen, zoals bij een testament (art. 4:56 lid 1). Lid 1 sluit alleen uit wie "nog niet bestond". Andere lezing: art. 7:181 heeft de zin over fusie en splitsing niet, dus dan kan niemand het aannemen. -/
 @[artikel "7:181" 1, artikel "7:181" 2]
 def art7_181_kanAanvaarden (a : Schenkingsaanbod) (b : Bevoordeelde) : Bool := !a.vervalt && b.kanKrijgen
 
 /-- **Een kleinkind dat nog geboren moet worden, kan zelf geen cadeau van zijn overleden opa aannemen, maar wel de tweede in de rij zijn.** Hetzelfde geldt bij een testament. -/
 theorem art7_181_ongeboren : let a : Schenkingsaanbod := { herroepbaar := false }
     art7_181_kanAanvaarden a .nogNietBestaand = false ∧ art7_181_kanAanvaarden a (.naEerste true true) = true ∧ art7_181_kanAanvaarden a (.verwachterVanOverschot ⟨0, 2⟩ true) = true ∧ art7_181_kanAanvaarden a (.verwachterVanOverschot ⟨3, 4⟩ true) = false ∧ art7_181_kanAanvaarden a (.mens .leeft) = true ∧ art7_181_kanAanvaarden {} (.mens .leeft) = false := by decide
+
+/-- **Een gefuseerde stichting raakt een aanbod niet kwijt, een opgeheven stichting wel** (gekozen lezing). -/
+theorem art7_181_fusie (f : Rechtsopvolging) : let a : Schenkingsaanbod := { herroepbaar := false }
+    art7_181_kanAanvaarden a (.rechtspersoon false (some f)) = true ∧ art7_181_kanAanvaarden a (.rechtspersoon false none) = false ∧ art7_181_kanAanvaarden a (.rechtspersoon true none) = true := ⟨rfl, rfl, rfl⟩
 
 /-! ## Schenking onder bewind (art. 7:182) -/
 
@@ -215,9 +227,17 @@ def geldig (b : Schenkingsbewind) : Bool := b.schriftelijkAanbod && b.belang.bes
 @[artikel "7:182" 2]
 def opheffingMogelijk (b : Schenkingsbewind) (r : Opheffingsreden) (doorBewindvoerder : Bool) (op : Dag) : Bool := b.geldig && r.verzoekMogelijk doorBewindvoerder b.belang b.uitgevoerd op
 
+/-- Past deze opzegging bij het belang waarvoor het bewind is ingesteld? Art. 4:178 lid 1 gaat over een bewind "uitsluitend" voor de rechthebbende, art. 4:179 lid 2 over dat voor een ander en art. 4:180 lid 2 over een gemeenschappelijk belang. -/
+@[artikel "7:182" 2]
+def soortPast (b : Schenkingsbewind) : Opzegbaarbewind → Bool
+  | .voorRechtspersoon => b.belang.rechthebbende && !b.belang.ander && !b.belang.gemeenschappelijk
+  | .voorToekomstigeOfLast => b.belang.ander
+  | .gemeenschappelijkBelang => b.belang.gemeenschappelijk
+  | .overig => true
+
 /-- Art. 7:182 lid 2 onder a: de dag waarop het door opzegging eindigt (art. 4:178 lid 1, 4:179 lid 2, 4:180 lid 2 en 4:181), ook hier geteld vanaf de uitvoering. -/
 @[artikel "7:182" 2]
-def opgezegdPer (b : Schenkingsbewind) (z : Bewindsopzegging) (soort : Opzegbaarbewind) : Option Dag := if b.geldig then z.eindigtOp soort b.uitgevoerd else none
+def opgezegdPer (b : Schenkingsbewind) (z : Bewindsopzegging) (soort : Opzegbaarbewind) : Option Dag := if b.geldig && b.soortPast soort then z.eindigtOp soort b.uitgevoerd else none
 
 /-- Art. 7:182 lid 2 onder b: welk belang overblijft als schenker en begiftigde samen besluiten het op te heffen en dat schriftelijk aan de bewindvoerder melden. Alleen wat in het belang van een ander is ingesteld, blijft. -/
 @[artikel "7:182" 2]
@@ -233,6 +253,12 @@ theorem art7_182_samenOpheffen (d : Dag) (m : Bool) : ({ uitgevoerd := d } : Sch
 theorem art7_182_vijfJaar : let b : Schenkingsbewind := { uitgevoerd := Datum.nr ⟨2020, 3, 1⟩ }
     b.opheffingMogelijk .kanHetZelf false (Datum.nr ⟨2025, 3, 1⟩) = false ∧ b.opheffingMogelijk .kanHetZelf false (Datum.nr ⟨2025, 3, 2⟩) = true ∧ { b with schriftelijkAanbod := false }.opheffingMogelijk .kanHetZelf false (Datum.nr ⟨2025, 3, 2⟩) = false ∧
     { b with belang := { gemeenschappelijk := true } }.opgezegdPer { gedaan := Datum.nr ⟨2025, 3, 2⟩ } .gemeenschappelijkBelang = some (Datum.nr ⟨2025, 4, 2⟩) ∧ { b with belang := {} }.opgezegdPer { gedaan := Datum.nr ⟨2025, 3, 2⟩ } .gemeenschappelijkBelang = none := by decide +kernel
+
+/-- **Een bewind dat er alleen voor de zoon zelf is, kan hij na vijf jaar niet opzeggen**: dat kan alleen bij een gemeenschappelijk belang. Een stichting kan dat na dertig jaar wel, maar niet als het bewind er ook voor een ander is. -/
+theorem art7_182_eigenBelang : let b : Schenkingsbewind := { uitgevoerd := Datum.nr ⟨1990, 3, 1⟩ }; let z : Bewindsopzegging := { gedaan := Datum.nr ⟨2025, 3, 2⟩ }; let per := some (Datum.nr ⟨2025, 4, 2⟩)
+    b.opgezegdPer z .gemeenschappelijkBelang = none ∧ b.opgezegdPer z .voorToekomstigeOfLast = none ∧ b.opgezegdPer z .voorRechtspersoon = per ∧ { b with belang := { rechthebbende := true, ander := true } }.opgezegdPer z .voorRechtspersoon = none ∧
+    { b with belang := { rechthebbende := true, gemeenschappelijk := true } }.opgezegdPer z .voorRechtspersoon = none ∧ { b with belang := { ander := true } }.opgezegdPer z .voorRechtspersoon = none ∧ { b with belang := { ander := true } }.opgezegdPer z .voorToekomstigeOfLast = per ∧
+    b.opgezegdPer z .overig = none := by decide +kernel
 
 /-! ## Een cadeau met gebreken (art. 7:183) -/
 
@@ -290,7 +316,7 @@ structure Ondankbaarheidsactie where
   dodelijk : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:185: slaagt zij? Binnen een jaar nadat de schenker het wist. Na zijn dood alleen via de rechter, en bij een misdrijf of verzuimd onderhoud alleen als hij daardoor stierf. -/
+/-- Art. 7:185: slaagt zij? Binnen een jaar, "te rekenen van de dag waarop" de schenker het hoorde. Leeskeuze: tot en met dezelfde datum een jaar later; anders dan bij "nadat" (art. 7:178) telt een schrikkeldag niet extra mee. Andere lezing: de dag waarop hij het hoorde, telt zelf al mee; dan is de laatste dag een dag eerder. Na zijn dood alleen via de rechter, en bij een misdrijf of verzuimd onderhoud alleen als hij daardoor stierf. -/
 @[artikel "7:185" 1, artikel "7:185" 2]
 def Ondankbaarheidsactie.slaagt (a : Ondankbaarheidsactie) : Bool :=
   a.grond.vernietigbaar && a.bekend.all (fun b => decide (a.op ≤ jarenLater b 1)) && (!a.schenkerOverleden || (a.doorRechter && (a.dodelijk || match a.grond with | .plichtVerzuimd .. => true | _ => false)))
@@ -300,7 +326,7 @@ theorem art7_185_neef : let a : Ondankbaarheidsactie := { grond := .misdrijf tru
     a.slaagt = true ∧ { a with op := Datum.nr ⟨2027, 3, 3⟩ }.slaagt = false ∧ { a with bekend := none }.slaagt = true ∧ { a with schenkerOverleden := true, doorRechter := true }.slaagt = false ∧ { a with schenkerOverleden := true, doorRechter := true, dodelijk := true }.slaagt = true ∧ { a with schenkerOverleden := true, dodelijk := true }.slaagt = false ∧
     { a with grond := .plichtVerzuimd true false, schenkerOverleden := true, doorRechter := true }.slaagt = true ∧ { a with grond := .onderhoudVerzuimd true true, schenkerOverleden := true, doorRechter := true }.slaagt = false := by decide +kernel
 
-/-- Een belediging, een onopzettelijk ongeval en een plicht die gewoon kan worden afgedwongen, zijn geen grond. -/
+/-- **Een misdrijf tegen een vreemde, een misdrijf zonder opzet en een plicht die gewoon kan worden afgedwongen, zijn geen grond.** Een opzettelijk misdrijf tegen de schenker of zijn naasten wel, hoe licht ook: ook opzettelijke belediging is een misdrijf (art. 266 Sr). -/
 theorem art7_184_gronden : [Ondankbaarheid.plichtVerzuimd true true, .plichtVerzuimd false false, .misdrijf false true, .misdrijf true false, .onderhoudVerzuimd false true, .onderhoudVerzuimd true false].any (·.vernietigbaar) = false ∧
     [Ondankbaarheid.plichtVerzuimd true false, .misdrijf true true, .onderhoudVerzuimd true true].all (·.vernietigbaar) = true := by decide
 
@@ -327,16 +353,53 @@ def Giftsoort.artikelGeldt (g : Giftsoort) (artikel : Nat) (verzet : Bool := fal
 @[artikel "7:177" 1, artikel "7:187" 2]
 inductive Doodsgiftlot where
   | blijft | vervalt | vernietigbaar
+  /-- De rechter wijzigde de gevolgen in plaats van te vernietigen (art. 7:187 lid 2, slot). -/
+  | gewijzigd
   deriving DecidableEq, Repr
 
-/-- Art. 7:177 lid 1, 7:187 lid 2 en 7:188 lid 1: het lot van een gift die pas na de dood wordt uitgevoerd. `aanvullendePrestatie`: de begiftigde zegt tijdig zoveel toe dat het geen gift meer is. -/
+/-- Wie de rechter vraagt de gevolgen te wijzigen (art. 7:187 lid 2, slot). -/
+@[artikel "7:187" 2]
+inductive Giftwijzigingsvrager where
+  | erfgenaam | begiftigde
+  /-- Bijvoorbeeld een schuldeiser. -/
+  | ander
+  deriving DecidableEq, Repr
+
+/-- Hoe de vernietiging van een gift bij dode met tegenprestatie wordt voorkomen (art. 7:187 lid 2). -/
+@[artikel "7:187" 2]
+structure Giftredding where
+  /-- Derde zin: de begiftigde zegt tijdig zoveel extra toe dat het geen gift meer is (art. 7:186 lid 2). -/
+  aanvullendePrestatie : Bool := false
+  /-- Slot: wie verlangt dat de rechter de gevolgen wijzigt; de rechter doet dat zo dat de handeling geen gift meer is. -/
+  verlangdDoor : Option Giftwijzigingsvrager := none
+  rechterWijzigt : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7:177 lid 1, 7:187 lid 2 en 7:188 lid 1: het lot van een gift die pas na de dood wordt uitgevoerd. Bij een tegenprestatie vervalt zij niet, maar is zij vernietigbaar, tenzij `redding` dat voorkomt. -/
 @[artikel "7:187" 2, artikel "7:188" 1]
-def Giftsoort.lotBijDode (g : Giftsoort) (s : Doodsschenking) (aanvullendePrestatie : Bool := false) : Doodsgiftlot :=
-  if !g.artikelGeldt 177 || s.blijftBestaan then .blijft else if g == .metTegenprestatie then (if aanvullendePrestatie then .blijft else .vernietigbaar) else .vervalt
+def Giftsoort.lotBijDode (g : Giftsoort) (s : Doodsschenking) (redding : Giftredding := {}) : Doodsgiftlot :=
+  if !g.artikelGeldt 177 || s.blijftBestaan then .blijft
+  else if g != .metTegenprestatie then .vervalt
+  else if redding.aanvullendePrestatie then .blijft
+  else if redding.rechterWijzigt && (redding.verlangdDoor == some .erfgenaam || redding.verlangdDoor == some .begiftigde) then .gewijzigd
+  else .vernietigbaar
+
+/-- Art. 7:187 lid 2, tweede zin: gold de gift met tegenprestatie op dag `op`? "De vernietiging werkt terug tot het overlijden", dus wat daarvoor gold, blijft. -/
+@[artikel "7:187" 2]
+def art7_187_goldOp (verricht overleden : Dag) (vernietigdOp : Option Dag) (op : Dag) : Bool := decide (verricht ≤ op) && (vernietigdOp.isNone || decide (op < overleden))
+
+/-- **Vernietigen de erfgenamen de goedkope verkoop, dan gold zij tot de dood van de gever wel.** Een gewone vernietiging veegt ook die tijd uit (art. 3:53 lid 1). -/
+theorem art7_187_totOverlijden (v o e op : Dag) (h : v ≤ op) (ho : op < o) : art7_187_goldOp v o (some e) op = true ∧ art3_53_goldOp v (some e) op = false ∧ art7_187_goldOp v o (some e) o = false ∧ art7_187_goldOp v o none o = true ∧ art7_187_goldOp (op + 1) o none op = false := by
+  simp [art7_187_goldOp, art3_53_goldOp, h, ho, Nat.not_succ_le_self, Nat.le_trans h (Nat.le_of_lt ho)]
+
+/-- **Niet alleen de begiftigde, ook een erfgenaam kan de rechter vragen de deal aan te passen in plaats van te vernietigen**; een ander niet, en uit zichzelf doet de rechter het niet. Een gewone schenking is zo niet te redden. -/
+theorem art7_187_rechterWijzigt (r : Giftredding) : let s : Doodsschenking := { akte := .geen }; let g := Giftsoort.metTegenprestatie
+    g.lotBijDode s { verlangdDoor := some .erfgenaam, rechterWijzigt := true } = .gewijzigd ∧ g.lotBijDode s { verlangdDoor := some .begiftigde, rechterWijzigt := true } = .gewijzigd ∧ g.lotBijDode s { verlangdDoor := some .ander, rechterWijzigt := true } = .vernietigbaar ∧
+    g.lotBijDode s { rechterWijzigt := true } = .vernietigbaar ∧ g.lotBijDode s { verlangdDoor := some .erfgenaam } = .vernietigbaar ∧ Giftsoort.schenking.lotBijDode s r = .vervalt := ⟨by decide, by decide, by decide, by decide, by decide, rfl⟩
 
 /-- **"Het huis is na mijn dood voor jou, voor de helft van de prijs" vervalt zonder notaris niet, maar is vernietigbaar**, en wie bijbetaalt tot het een gewone koop is, houdt het. Een begunstiging in een polis heeft geen akte nodig en kan gewoon na de dood worden aangenomen. -/
 theorem art7_187_halvePrijs : let s : Doodsschenking := { akte := .geen }
-    Giftsoort.schenking.lotBijDode s = .vervalt ∧ Giftsoort.andere.lotBijDode s = .vervalt ∧ Giftsoort.metTegenprestatie.lotBijDode s = .vernietigbaar ∧ Giftsoort.metTegenprestatie.lotBijDode s true = .blijft ∧ Giftsoort.begunstiging.lotBijDode s = .blijft ∧ Giftsoort.schenking.lotBijDode { s with akte := .notarieel } = .blijft ∧
+    Giftsoort.schenking.lotBijDode s = .vervalt ∧ Giftsoort.andere.lotBijDode s = .vervalt ∧ Giftsoort.metTegenprestatie.lotBijDode s = .vernietigbaar ∧ Giftsoort.metTegenprestatie.lotBijDode s { aanvullendePrestatie := true } = .blijft ∧ Giftsoort.begunstiging.lotBijDode s = .blijft ∧ Giftsoort.schenking.lotBijDode { s with akte := .notarieel } = .blijft ∧
     [177, 178, 179, 180, 181, 182, 183, 184, 185, 187].filter Giftsoort.begunstiging.artikelGeldt = [178, 180, 183, 184, 185] ∧ [177, 178, 182, 184].filter Giftsoort.metTegenprestatie.artikelGeldt = [177, 178, 184] ∧ Giftsoort.andere.artikelGeldt 184 true = false ∧ Giftsoort.schenking.artikelGeldt 184 true = true ∧ Giftsoort.andere.artikelGeldt 182 = true := by decide
 
 /-- Art. 7:187 lid 3: kan de begiftigde die iets terugdeed, de vernietiging van art. 7:178 voorkomen? Door het nadeel op te heffen, of doordat de rechter de gevolgen wijzigt (art. 3:54), zoals een legataris (art. 4:62 lid 4). -/

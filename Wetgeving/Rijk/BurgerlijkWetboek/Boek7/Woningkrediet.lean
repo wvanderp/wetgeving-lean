@@ -47,29 +47,36 @@ inductive Woningkredietuitzondering where
 
 vereist RichtlijnConsumentenkrediet art "2" lid 5 voor Woningkredietuitzondering omdat "art. 7:119 lid 2 onder h: organisaties voor hun leden"
 
-/-- Een krediet voor een woning. -/
+/-- Een krediet voor een woning. Art. 7:119 lid 1 noemt onder a de zekerheid en onder b het doel; een krediet kan beide hebben, zoals een hypotheek op het pand dat ermee wordt gekocht. -/
 @[artikel "7:118" 1, artikel "7:119" 1]
 structure Woningkrediet where
   kredietgever : Partij := ⟨false, true⟩
   nemer : Partij := ⟨true, false⟩
-  doel : Woningkredietdoel := .zekerheid true
+  doelen : List Woningkredietdoel := [.zekerheid true]
   uitzonderingen : List Woningkredietuitzondering := []
   deriving DecidableEq, Repr
 
-/-- Art. 7:119 lid 2: geldt de uitzondering voor een krediet met dit doel? -/
+/-- Valt dit onder art. 7:119 lid 1 onder a of b? Zekerheid alleen op een zaak die voor bewoning is bestemd. -/
+@[artikel "7:119" 1]
+def Woningkredietdoel.telt : Woningkredietdoel → Bool
+  | .zekerheid voorBewoning => voorBewoning
+  | .grondOfGebouw => true
+  | .anders => false
+
+/-- Art. 7:119 lid 2: geldt de uitzondering voor een krediet met deze doelen? -/
 @[artikel "7:119" 2]
-def Woningkredietuitzondering.geldt (doel : Woningkredietdoel) : Woningkredietuitzondering → Bool
+def Woningkredietuitzondering.geldt (doelen : List Woningkredietdoel) : Woningkredietuitzondering → Bool
   | .opeethypotheek v g => v && g
   | .alsArt58 u => (match u with | .werkgever .. | .schikking | .algemeenBelang .. => true | _ => false) && u.geldt false
   | .kosteloos andere => !andere
   | .roodStaan g u => decide (u ≤ maandenLater g 1)
-  | .uitstel k => k && doel != .zekerheid true
+  | .uitstel k => k && !doelen.contains (.zekerheid true)
   | .ledenorganisatie => true
 
 /-- Art. 7:118 lid 1 onder a–c en 7:119: geldt de afdeling? -/
 @[artikel "7:118" 1, artikel "7:119" 1, artikel "7:119" 2]
 def Woningkrediet.geldt (w : Woningkrediet) : Bool :=
-  w.kredietgever.inBeroepOfBedrijf && w.nemer.consument && (w.doel == .zekerheid true || w.doel == .grondOfGebouw) && !w.uitzonderingen.any (·.geldt w.doel)
+  w.kredietgever.inBeroepOfBedrijf && w.nemer.consument && w.doelen.any (·.telt) && !w.uitzonderingen.any (·.geldt w.doelen)
 
 /-- Hoe titel 2A hetzelfde krediet ziet: als een uitzondering van art. 7:58 lid 2 onder a of b. -/
 @[artikel "7:58" 2, artikel "7:119" 1]
@@ -79,19 +86,28 @@ def Woningkredietdoel.uitTitel2A : Woningkredietdoel → List Kredietuitzonderin
   | .anders => []
 
 /-- **Een hypotheek valt onder deze afdeling of nergens onder, maar nooit ook onder titel 2A.** -/
-theorem art7_119_nooitBeide (w : Woningkrediet) (g : Dag) (v : Kredietvorm) (h : w.geldt = true) : ({ kredietgever := w.kredietgever, nemer := w.nemer, gesloten := g, vorm := v, uitzonderingen := w.doel.uitTitel2A } : Krediet).regime = .geen := by
-  cases hd : w.doel with
-  | anders => simp [Woningkrediet.geldt, hd] at h
-  | zekerheid b => simp [Krediet.regime, Woningkredietdoel.uitTitel2A, Kredietuitzondering.geldt]
-  | grondOfGebouw => simp [Krediet.regime, Woningkredietdoel.uitTitel2A, Kredietuitzondering.geldt]
+theorem art7_119_nooitBeide (w : Woningkrediet) (g : Dag) (v : Kredietvorm) (h : w.geldt = true) : ({ kredietgever := w.kredietgever, nemer := w.nemer, gesloten := g, vorm := v, uitzonderingen := w.doelen.flatMap (·.uitTitel2A) } : Krediet).regime = .geen := by
+  simp only [Woningkrediet.geldt, Bool.and_eq_true, List.any_eq_true] at h
+  obtain ⟨⟨_, doel, hd, ht⟩, _⟩ := h
+  have hu : ∀ b, (w.doelen.flatMap (·.uitTitel2A)).any (·.geldt b) = true := by
+    intro b
+    cases doel with
+    | anders => simp [Woningkredietdoel.telt] at ht
+    | zekerheid z => exact List.any_eq_true.2 ⟨.registergoedAlsZekerheid, List.mem_flatMap.2 ⟨_, hd, by simp [Woningkredietdoel.uitTitel2A]⟩, rfl⟩
+    | grondOfGebouw => exact List.any_eq_true.2 ⟨.grondOfGebouw, List.mem_flatMap.2 ⟨_, hd, by simp [Woningkredietdoel.uitTitel2A]⟩, rfl⟩
+  simp only [Krediet.regime, hu, Bool.or_true, ite_true]
 
-/-- **Wie privé leent met een boot of winkelpand als onderpand, valt tussen wal en schip**: titel 2A sluit elke hypotheek uit, deze afdeling neemt alleen woningen op. Voor de opeethypotheek geldt hetzelfde. -/
-theorem art7_119_tussenWalEnSchip (g : Dag) : ({ doel := .zekerheid false } : Woningkrediet).geldt = false ∧ ({ gesloten := g, uitzonderingen := (Woningkredietdoel.zekerheid false).uitTitel2A } : Krediet).regime = .geen ∧
-    ({ uitzonderingen := [.opeethypotheek true true] } : Woningkrediet).geldt = false ∧ ({} : Woningkrediet).geldt = true ∧ ({ doel := .grondOfGebouw } : Woningkrediet).geldt = true ∧ ({ doel := .anders } : Woningkrediet).geldt = false ∧
+/-- **Wie privé leent met een boot of winkelpand als onderpand, en niet om grond of een gebouw te kopen of te houden, valt tussen wal en schip**: titel 2A sluit elke hypotheek uit, deze afdeling neemt onder a alleen woningen op. Koopt hij met de lening het winkelpand zelf, dan geldt de afdeling wel (onder b). Voor de opeethypotheek geldt geen van beide. -/
+theorem art7_119_tussenWalEnSchip (g : Dag) : ({ doelen := [.zekerheid false] } : Woningkrediet).geldt = false ∧ ({ gesloten := g, uitzonderingen := (Woningkredietdoel.zekerheid false).uitTitel2A } : Krediet).regime = .geen ∧
+    ({ uitzonderingen := [.opeethypotheek true true] } : Woningkrediet).geldt = false ∧ ({} : Woningkrediet).geldt = true ∧ ({ doelen := [.grondOfGebouw] } : Woningkrediet).geldt = true ∧ ({ doelen := [.anders] } : Woningkrediet).geldt = false ∧
     ({ nemer := ⟨true, true⟩ } : Woningkrediet).geldt = false ∧ ({ kredietgever := ⟨true, false⟩ } : Woningkrediet).geldt = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
+/-- **Een particulier die een winkelpand koopt met een hypotheek op dat pand, is beschermd**: onder b telt waarvoor hij leent, niet wat het onderpand is. Kosteloos uitstel haalt zo'n krediet uit de afdeling, tenzij er ook een woning als onderpand is (lid 2 onder f). -/
+theorem art7_119_winkelpandKopen : let w : Woningkrediet := { doelen := [.zekerheid false, .grondOfGebouw] }
+    w.geldt = true ∧ { w with doelen := [.zekerheid false] }.geldt = false ∧ { w with uitzonderingen := [.uitstel true] }.geldt = false ∧ { w with doelen := [.zekerheid true, .grondOfGebouw], uitzonderingen := [.uitstel true] }.geldt = true ∧ { w with doelen := [] }.geldt = false := by decide
+
 /-- **Uitstel van betaling zonder kosten haalt een hypotheek niet uit de afdeling, een krediet voor bouwgrond wel.** De andere uitzonderingen gelden alleen als aan al hun eisen is voldaan. -/
-theorem art7_119_uitzonderingen : let w (d : Woningkredietdoel) (u : Woningkredietuitzondering) : Bool := ({ doel := d, uitzonderingen := [u] } : Woningkrediet).geldt; let h : Woningkredietdoel := .zekerheid true
+theorem art7_119_uitzonderingen : let w (d : Woningkredietdoel) (u : Woningkredietuitzondering) : Bool := ({ doelen := [d], uitzonderingen := [u] } : Woningkrediet).geldt; let h : Woningkredietdoel := .zekerheid true
     w h (.uitstel true) = true ∧ w .grondOfGebouw (.uitstel true) = false ∧ w .grondOfGebouw (.uitstel false) = true ∧ w h (.opeethypotheek true false) = true ∧ w h (.opeethypotheek false true) = true ∧ w h (.kosteloos false) = false ∧ w h (.kosteloos true) = true ∧ w h .ledenorganisatie = false ∧
     w h (.alsArt58 (.werkgever true true false)) = false ∧ w h (.alsArt58 (.werkgever true true true)) = true ∧ w h (.alsArt58 .schikking) = false ∧ w h (.alsArt58 (.algemeenBelang true true)) = false ∧ w h (.alsArt58 (.goedInBewaring true)) = true ∧
     w h (.roodStaan (Datum.nr ⟨2026, 3, 2⟩) (Datum.nr ⟨2026, 4, 2⟩)) = false ∧ w h (.roodStaan (Datum.nr ⟨2026, 3, 2⟩) (Datum.nr ⟨2026, 4, 3⟩)) = true := by decide +kernel
@@ -209,7 +225,6 @@ def Woningkredietinformatie.voldoet (i : Woningkredietinformatie) : Bool := i.on
 /-- Een bindend aanbod van de kredietgever (art. 7:122 lid 3 en 5). -/
 @[artikel "7:122" 3, artikel "7:122" 5]
 structure Woningkredietaanbod where
-  informatie : Woningkredietinformatie := {}
   gedaan : Dag
   duurzameDrager : Bool := true
   /-- Lid 3: het model zit erbij; of de consument kreeg het al (`modelEerder`) en het aanbod wijkt er niet van af. -/
@@ -220,19 +235,22 @@ structure Woningkredietaanbod where
   exemplaar : Bool := true
   /-- Lid 5: er staat bij dat het aanbod veertien dagen bindend blijft. -/
   termijnMeegedeeld : Bool := true
+  /-- De kredietgever houdt zijn aanbod langer gestand dan veertien dagen, tot en met deze dag. -/
+  langerTot : Option Dag := none
   deriving DecidableEq, Repr
 
 namespace Woningkredietaanbod
 
-/-- Art. 7:122 lid 3 en 5: voldoet het aanbod aan de eisen? -/
+/-- Art. 7:122 lid 3 en 5: voldoet het aanbod aan de eisen? De informatie vooraf (lid 1, 2 en 4) staat apart, in `Woningkredietinformatie`: volgens lid 5 hangt de totstandkoming alleen van het aanbod af. -/
 @[artikel "7:122" 3, artikel "7:122" 5]
 def volledig (a : Woningkredietaanbod) : Bool := a.duurzameDrager && (a.metModel || (a.modelEerder && !a.wijktAf)) && a.exemplaar && a.termijnMeegedeeld
 
-/-- Art. 7:122 lid 5: de laatste dag waarop het aanbod de kredietgever bindt: veertien dagen na het aanbod. Leeskeuze: als termijn die een wet stelt, volgt zij de Algemene termijnenwet. -/
+/-- Art. 7:122 lid 5: de laatste dag waarop het aanbod de kredietgever bindt: ten minste veertien dagen na het aanbod. Biedt hij zelf een langere termijn, dan geldt die; een kortere niet. Leeskeuze: als termijn die een wet stelt, volgen de veertien dagen de Algemene termijnenwet. -/
 @[artikel "7:122" 5]
-def bindendTot (a : Woningkredietaanbod) : Option Dag := AlgemeneTermijnenwet.einddag a.gedaan (.dagen 14)
+def bindendTot (a : Woningkredietaanbod) : Option Dag := (AlgemeneTermijnenwet.einddag a.gedaan (.dagen 14)).map fun d => max d (a.langerTot.getD d)
 
-/-- Art. 7:122 lid 5: komt de overeenkomst tot stand als de consument op dag `d` aanvaardt? -/
+/-- Art. 7:122 lid 5: komt de overeenkomst tot stand als de consument op dag `d` aanvaardt?
+Leeskeuze: de meegedeelde veertien dagen zijn ook de termijn om te aanvaarden, dus daarna vervalt het aanbod, tenzij de kredietgever het langer openhoudt (`langerTot`). Andere lezing: het lid zegt alleen hoelang het aanbod "voor de kredietgever bindend blijft"; daarna kan hij het herroepen, maar zolang hij dat niet doet, kan de consument nog binnen een redelijke tijd aanvaarden (art. 6:221 lid 1). -/
 @[artikel "7:122" 5]
 def totStand (a : Woningkredietaanbod) (d : Dag) : Bool := a.volledig && decide (a.gedaan ≤ d) && a.bindendTot.any (d ≤ ·)
 
@@ -243,6 +261,11 @@ theorem art7_122_offerte : let a : Woningkredietaanbod := { gedaan := Datum.nr �
     a.bindendTot = some d ∧ a.totStand d = true ∧ a.totStand (d + 1) = false ∧ a.totStand (Datum.nr ⟨2026, 3, 1⟩) = false ∧ { a with exemplaar := false }.totStand d = false ∧ { a with termijnMeegedeeld := false }.totStand d = false ∧ { a with duurzameDrager := false }.totStand d = false ∧ { a with metModel := false }.totStand d = false ∧
     { a with metModel := false, modelEerder := true }.totStand d = true ∧ { a with metModel := false, modelEerder := true, wijktAf := true }.totStand d = false ∧ art6_219_magHerroepen (art6_219_onherroepelijk (a.bindendTot.any (d ≤ ·)) false false) false false false false = false ∧
     ({ aanvullendApart := some false } : Woningkredietinformatie).voldoet = false ∧ ({} : Woningkredietinformatie).voldoet = true ∧ [({ onverwijld := false } : Woningkredietinformatie), { ruimschootsVooraf := false }, { duurzameDrager := false }, { volgensModel := false }].any (·.voldoet) = false := by decide +kernel
+
+/-- **Houdt de bank haar offerte drie weken open, dan kan de klant ook op dag 17 nog tekenen.** Zegt de offerte maar een week te gelden, dan ontbreekt de mededeling van veertien dagen en komt er geen overeenkomst, ook niet binnen die week. Deelde de bank de veertien dagen wel mee, dan maakt een vroegere einddag die niet korter. -/
+theorem art7_122_lid5_langer : let a : Woningkredietaanbod := { gedaan := Datum.nr ⟨2026, 3, 2⟩, langerTot := some (Datum.nr ⟨2026, 3, 23⟩) }
+    a.totStand (Datum.nr ⟨2026, 3, 19⟩) = true ∧ a.totStand (Datum.nr ⟨2026, 3, 23⟩) = true ∧ a.totStand (Datum.nr ⟨2026, 3, 24⟩) = false ∧ { a with langerTot := none }.totStand (Datum.nr ⟨2026, 3, 19⟩) = false ∧ { a with langerTot := some (Datum.nr ⟨2026, 3, 9⟩) }.totStand (Datum.nr ⟨2026, 3, 16⟩) = true ∧
+    [Datum.mk 2026 3 2, ⟨2026, 3, 9⟩, ⟨2026, 3, 16⟩].any (fun d => { a with langerTot := some (Datum.nr ⟨2026, 3, 9⟩), termijnMeegedeeld := false }.totStand d.nr) = false := by decide +kernel
 
 /-- De consument kan het aanbod nog dezelfde dag aannemen. -/
 theorem art7_122_zelfdeDag : let d := Datum.nr ⟨2026, 3, 2⟩; ({ gedaan := d } : Woningkredietaanbod).totStand d = true := by decide +kernel
@@ -260,10 +283,14 @@ theorem art7_122_lid6_gewoon (r s : Nat) : art7_122_lid6_rente r none = r ∧ ar
 @[artikel "7:118" 1]
 def Kredietbemiddeling.bijWoningkrediet (b : Kredietbemiddeling) (alsNotaris : Bool) : Bool := b.isBemiddelaar && !alsNotaris
 
+/-- Art. 7:118 lid 1 onder f en g: voor hoeveel kredietgevers of groepen treedt de bemiddelaar op? Kredietgevers die in één geconsolideerde jaarrekening horen, zijn samen één groep. `groepVanElk`: per kredietgever de groep waar hij bij hoort, of zijn eigen naam. -/
+@[artikel "7:118" 1]
+def aantalKredietgroepen (groepVanElk : List String) : Nat := groepVanElk.eraseDups.length
+
 /-- Voor wie een bemiddelaar optreedt (art. 7:118 lid 1 onder f). -/
 @[artikel "7:118" 1]
 inductive Kredietverbondenheid where
-  /-- In naam en onder onvoorwaardelijke verantwoordelijkheid van een of meer kredietgevers of groepen; `meerderheidMarkt`: samen de meerderheid van de markt. -/
+  /-- In naam en onder onvoorwaardelijke verantwoordelijkheid van een of meer kredietgevers of groepen (`aantalKredietgroepen`); `meerderheidMarkt`: samen de meerderheid van de markt. -/
   | gebonden (aantal : Nat) (meerderheidMarkt : Bool)
   | onafhankelijk
   deriving DecidableEq, Repr
@@ -277,6 +304,10 @@ def Kredietverbondenheid.verbonden : Kredietverbondenheid → Bool
 /-- **De tussenpersoon van één bank is verbonden, een adviseur die de hele markt vergelijkt niet.** De notaris die de akte maakt, bemiddelt niet. -/
 theorem art7_118_verbonden (m : Bool) : (Kredietverbondenheid.gebonden 1 m).verbonden = true ∧ (Kredietverbondenheid.gebonden 5 false).verbonden = true ∧ (Kredietverbondenheid.gebonden 2 false).verbonden = true ∧ (Kredietverbondenheid.gebonden 5 true).verbonden = false ∧ (Kredietverbondenheid.gebonden 0 false).verbonden = false ∧ Kredietverbondenheid.onafhankelijk.verbonden = false ∧
     ({ helptVoorbereiden := true } : Kredietbemiddeling).bijWoningkrediet false = true ∧ ({ helptVoorbereiden := true } : Kredietbemiddeling).bijWoningkrediet true = false := by cases m <;> decide
+
+/-- **Wie voor drie labels van hetzelfde concern werkt, werkt voor één groep en is dus verbonden**, ook als dat concern de meerderheid van de markt heeft. Bij drie zelfstandige banken met samen de meerderheid niet. -/
+theorem art7_118_groep : (Kredietverbondenheid.gebonden (aantalKredietgroepen ["Concern", "Concern", "Concern"]) true).verbonden = true ∧ (Kredietverbondenheid.gebonden (aantalKredietgroepen ["A", "B", "C"]) true).verbonden = false ∧
+    (Kredietverbondenheid.gebonden (aantalKredietgroepen ["A", "B", "A"]) false).verbonden = true ∧ aantalKredietgroepen ["A", "B", "A"] = 2 := by decide
 
 /-- Wat een bemiddelaar bij woningkrediet vooraf vertelt (art. 7:123). -/
 @[artikel "7:123" 1, artikel "7:123" 2]
@@ -310,26 +341,43 @@ structure Woningrente where
   kanWijzigen : Bool := true
   /-- Lid 2: er is een bovengrens. -/
   begrensd : Bool := false
-  /-- Lid 3: de dag tot wanneer de rente in de eerste periode vaststaat, waarna over een nieuwe vaste rente wordt onderhandeld. -/
+  /-- Lid 3: de dag tot wanneer de rente in de eerste periode vaststaat. Die dag zelf telt niet meer mee: het is de eerste dag waarop de rente anders kan zijn. -/
   eersteVastTot : Option Dag := none
+  /-- Lid 3: "aan het eind van deze periode wordt onderhandeld" om een nieuwe vaste rente "voor een verdere materiële periode" af te spreken, en de rente wordt dus niet vanzelf variabel. Een vaste rente voor bijvoorbeeld één maand telt niet mee; hoe lang wel genoeg is, zegt de wet niet, dus dat is invoer. -/
+  daarnaNieuweVaste : Bool := true
   deriving DecidableEq, Repr
 
-/-- Art. 7:124 lid 3: staat de rente eerst ten minste vijf jaar vast? Dan geldt lid 2 niet. -/
+/-- Art. 7:124 lid 3: staat de rente eerst ten minste vijf jaar vast, en wordt daarna over een nieuwe vaste rente voor een materiële periode onderhandeld? Alleen als beide zo zijn, geldt lid 2 niet. De vijf jaar beginnen op de dag van sluiten en moeten helemaal om zijn (`termijnEinde`, geteld vanaf de dag ervoor). -/
 @[artikel "7:124" 3]
-def Woningrente.vijfJaarVast (r : Woningrente) : Bool := r.eersteVastTot.any (jarenLater r.gesloten 5 ≤ ·)
+def Woningrente.vijfJaarVast (r : Woningrente) : Bool := r.daarnaNieuweVaste && r.eersteVastTot.any (termijnEinde (r.gesloten - 1) 5 < ·)
 
-/-- Art. 7:124 lid 2 en 3: moet er een tweede kostenpercentage bij, dat een flinke renteverhoging laat zien? -/
+/-- Het tweede kostenpercentage dat de consument krijgt (art. 7:124 lid 2 en 3). -/
 @[artikel "7:124" 2, artikel "7:124" 3]
-def Woningrente.bijkomendPercentage (r : Woningrente) : Bool := r.kanWijzigen && !r.vijfJaarVast
+inductive BijkomendPercentage where
+  /-- Lid 2: met een toelichting van de risico's van een flinke renteverhoging. -/
+  | metToelichting
+  /-- Lid 3, tweede zin: illustratief, in het model van art. 7:122 lid 2. -/
+  | illustratief
+  deriving DecidableEq, Repr
+
+/-- Art. 7:124 lid 2 en 3: welk tweede kostenpercentage moet erbij? Kan de rente wijzigen, dan dat van lid 2. Staat zij eerst ten minste vijf jaar vast en volgt dan overleg over een nieuwe vaste rente (`vijfJaarVast`), dan geldt lid 2 niet, maar voorziet het model "hiervoor in een bijkomend, illustratief jaarlijks kostenpercentage". `none`: geen. -/
+@[artikel "7:124" 2, artikel "7:124" 3]
+def Woningrente.bijkomendPercentage (r : Woningrente) : Option BijkomendPercentage := if r.vijfJaarVast then some .illustratief else if r.kanWijzigen then some .metToelichting else none
 
 /-- Art. 7:124 lid 2: moet er ook een waarschuwing bij dat de kosten kunnen wijzigen? -/
 @[artikel "7:124" 2]
-def Woningrente.waarschuwing (r : Woningrente) : Bool := r.bijkomendPercentage && !r.begrensd
+def Woningrente.waarschuwing (r : Woningrente) : Bool := r.bijkomendPercentage == some .metToelichting && !r.begrensd
 
-/-- **Bij een variabele rente moet de bank voorrekenen wat een flinke stijging kost; bij tien jaar vast niet.** -/
+/-- **Bij een variabele rente moet de bank voorrekenen en toelichten wat een flinke stijging kost; staat de rente eerst vijf jaar vast en wordt daarna over een nieuwe vaste rente onderhandeld, dan is een illustratief percentage genoeg**, zonder toelichting en zonder waarschuwing. Volgt de rente na die vijf jaar vanzelf Euribor, dan geldt lid 2 gewoon. Alleen bij een rente die nooit wijzigt, hoeft er geen tweede percentage bij. -/
 theorem art7_124_variabel : let r : Woningrente := { gesloten := Datum.nr ⟨2026, 3, 2⟩ }
-    r.bijkomendPercentage = true ∧ r.waarschuwing = true ∧ { r with begrensd := true }.waarschuwing = false ∧ { r with begrensd := true }.bijkomendPercentage = true ∧ { r with eersteVastTot := some (Datum.nr ⟨2031, 3, 2⟩) }.bijkomendPercentage = false ∧ { r with eersteVastTot := some (Datum.nr ⟨2031, 3, 1⟩) }.bijkomendPercentage = true ∧
-    { r with kanWijzigen := false }.waarschuwing = false := by decide +kernel
+    r.bijkomendPercentage = some .metToelichting ∧ r.waarschuwing = true ∧ { r with begrensd := true }.waarschuwing = false ∧ { r with begrensd := true }.bijkomendPercentage = some .metToelichting ∧
+    { r with eersteVastTot := some (Datum.nr ⟨2031, 3, 2⟩) }.bijkomendPercentage = some .illustratief ∧ { r with eersteVastTot := some (Datum.nr ⟨2031, 3, 2⟩) }.waarschuwing = false ∧ { r with eersteVastTot := some (Datum.nr ⟨2031, 3, 1⟩) }.bijkomendPercentage = some .metToelichting ∧
+    { r with eersteVastTot := some (Datum.nr ⟨2031, 3, 2⟩), daarnaNieuweVaste := false }.bijkomendPercentage = some .metToelichting ∧ { r with eersteVastTot := some (Datum.nr ⟨2031, 3, 2⟩), daarnaNieuweVaste := false }.waarschuwing = true ∧ { r with kanWijzigen := false }.bijkomendPercentage = none ∧ { r with kanWijzigen := false }.waarschuwing = false := by decide +kernel
+
+/-- **Wie op 29 februari 2028 tekent, heeft pas vijf jaar zekerheid als de rente ook op 28 februari 2033 nog vaststaat**, dus tot 1 maart. Staat zij vast tot 28 februari, dan ontbreekt een dag en moet de bank toch voorrekenen wat een stijging kost. Bij 28 februari en 1 maart als begin is het gewoon dezelfde datum, vijf jaar later. -/
+theorem art7_124_schrikkeldag : let r (van tot : Datum) : Woningrente := { gesloten := van.nr, eersteVastTot := some tot.nr }
+    (r ⟨2028, 2, 29⟩ ⟨2033, 2, 28⟩).vijfJaarVast = false ∧ (r ⟨2028, 2, 29⟩ ⟨2033, 3, 1⟩).vijfJaarVast = true ∧ (r ⟨2028, 2, 29⟩ ⟨2033, 2, 28⟩).bijkomendPercentage = some .metToelichting ∧
+    (r ⟨2028, 2, 28⟩ ⟨2033, 2, 28⟩).vijfJaarVast = true ∧ (r ⟨2028, 2, 28⟩ ⟨2033, 2, 27⟩).vijfJaarVast = false ∧ (r ⟨2027, 3, 1⟩ ⟨2032, 3, 1⟩).vijfJaarVast = true ∧ (r ⟨2027, 3, 1⟩ ⟨2032, 2, 29⟩).vijfJaarVast = false := by decide +kernel
 
 /-! ## Beëindigen, wijzigen en vreemde valuta (art. 7:125–7:126 en 7:128) -/
 
@@ -349,19 +397,19 @@ vereist WetOpHetFinancieelToezicht art "4:34" lid 3 voor Beoordelingsfout.magBee
 /-- **Rekende de bank verkeerd, dan is dat haar probleem; loog de klant over zijn inkomen, dan niet.** Bij consumentenkrediet moet de leugen er bovendien toe hebben gedaan (art. 7:77 lid 1 onder c 6°). -/
 theorem art7_125_leugen (f : Beoordelingsfout) (d : Dag) : f.magBeeindigen false = false ∧ f.magBeeindigen true = true ∧ (Opeisingsgrond.onjuisteInlichtingen true false).geldt d = false := ⟨rfl, rfl, rfl⟩
 
-/-- Art. 7:128 lid 1 en 2: is een wijziging van de rente goed gemeld? Als bij art. 7:62, maar de afspraak over een referentierente helpt alleen als het nieuwe termijnbedrag ook persoonlijk wordt gemeld. -/
+/-- Art. 7:128 lid 1 en 2: is een wijziging van de rente goed gemeld? Als bij art. 7:62, maar de afspraak over een referentierente helpt alleen als de nieuwe referentierente en het nieuwe termijnbedrag ook persoonlijk worden gemeld (`termijnbedragPersoonlijk`). Het periodieke bericht van lid 2 blijft ook dan nodig. -/
 @[artikel "7:128" 1, artikel "7:128" 2]
-def Rentewijziging.goedGemeldWoning (r : Rentewijziging) (termijnbedragPersoonlijk : Bool) : Bool := { r with afspraak := none }.goedGemeld || (r.afspraak.any (·.werkt) && termijnbedragPersoonlijk)
+def Rentewijziging.goedGemeldWoning (r : Rentewijziging) (termijnbedragPersoonlijk : Bool) : Bool := r.goedGemeld && (r.vooraf || termijnbedragPersoonlijk)
 
 /-- Art. 7:128 lid 3: volgt de rente uit een veiling, zodat vooraf melden niet kan, dan moet de consument vóór de veiling over de procedure en het mogelijke effect horen. -/
 @[artikel "7:128" 3]
 def art7_128_lid3_veiling (veiling : Dag) (ingelicht : Option Dag) (duurzameDrager effectAangeduid : Bool) : Bool := ingelicht.any (· < veiling) && duurzameDrager && effectAangeduid
 
-/-- **De huiseigenaar is beter beschermd dan de gewone lener**: ook als de rente Euribor volgt, moet de bank hem persoonlijk zijn nieuwe maandbedrag melden. -/
-theorem art7_128_strenger (d : Dag) (p : Bool) : let r : Rentewijziging := { ingang := d, gemeld := none, afspraak := some {} }
-    r.goedGemeld = true ∧ r.goedGemeldWoning false = false ∧ r.goedGemeldWoning true = true ∧ ({ ingang := d + 1, gemeld := some d } : Rentewijziging).goedGemeldWoning p = true ∧ art7_128_lid3_veiling (d + 1) (some d) true true = true ∧ art7_128_lid3_veiling d (some d) true true = false ∧ art7_128_lid3_veiling (d + 1) (some d) false true = false ∧
+/-- **De huiseigenaar is beter beschermd dan de gewone lener**: ook als de rente Euribor volgt, moet de bank hem persoonlijk zijn nieuwe maandbedrag melden. Alleen dat bedrag, zonder het afgesproken periodieke bericht, is ook niet genoeg. -/
+theorem art7_128_strenger (d : Dag) (p : Bool) : let r : Rentewijziging := { ingang := d, gemeld := none, afspraak := some {}, periodiekGemeld := true }
+    r.goedGemeld = true ∧ r.goedGemeldWoning false = false ∧ r.goedGemeldWoning true = true ∧ { r with periodiekGemeld := false }.goedGemeldWoning p = false ∧ { r with afspraak := none }.goedGemeldWoning p = false ∧ ({ ingang := d + 1, gemeld := some d } : Rentewijziging).goedGemeldWoning p = true ∧ art7_128_lid3_veiling (d + 1) (some d) true true = true ∧ art7_128_lid3_veiling d (some d) true true = false ∧ art7_128_lid3_veiling (d + 1) (some d) false true = false ∧
     art7_128_lid3_veiling (d + 1) (some d) true false = false ∧ art7_128_lid3_veiling d none true true = false := by
-  cases p <;> simp [Rentewijziging.goedGemeldWoning, Rentewijziging.goedGemeld, Rentewijziging.vooraf, Referentieafspraak.werkt, art7_128_lid3_veiling]
+  cases p <;> simp [Rentewijziging.goedGemeldWoning, Rentewijziging.goedGemeld, Rentewijziging.gemeldOpTijd, Rentewijziging.vooraf, Referentieafspraak.werkt, art7_128_lid3_veiling]
 
 /-- De valuta's die bij een consument horen (art. 7:118 lid 1 onder r en 7:126 lid 2). -/
 @[artikel "7:118" 1, artikel "7:126" 2]
@@ -414,6 +462,33 @@ theorem art7_126_franken (k : Dag → Nat) (d : Dag) : let p : Valutapositie := 
     art7_126_lid3_koers k d none = k d ∧ art7_126_lid3_koers k d (some 95) = 95 ∧ art7_126_lid6_voorbeeld (some 20) = false ∧ art7_126_lid6_voorbeeld (some 21) = true ∧ art7_126_lid6_voorbeeld none = true := by
   refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, rfl, rfl, by decide, by decide, by decide⟩
 
+/-- De waarschuwing over de wisselkoers (art. 7:126 lid 5). -/
+@[artikel "7:126" 5]
+structure Koerswaarschuwing where
+  duurzameDrager : Bool := true
+  /-- Informatie over de stijging van het totale te betalen bedrag. -/
+  stijgingVermeld : Bool := true
+  /-- Het recht om de overeenkomst in een andere valuta om te zetten, met de voorwaarden. -/
+  omzettingUitgelegd : Bool := false
+  /-- Uitleg over elk ander toepasselijk mechanisme dat het risico beperkt, zoals een bovengrens. -/
+  anderMechanismeUitgelegd : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7:126 lid 5, tweede zin: staat in de waarschuwing wat bij deze maatregelen (lid 1 en 4) hoort? Het recht om te zetten alleen als de consument dat heeft ("in voorkomend geval"). -/
+@[artikel "7:126" 5]
+def Koerswaarschuwing.volledig (w : Koerswaarschuwing) (maatregelen : List Koersmaatregel) : Bool :=
+  w.duurzameDrager && w.stijgingVermeld && (!maatregelen.contains .omzetten || w.omzettingUitgelegd) && (!maatregelen.contains .bovengrens || w.anderMechanismeUitgelegd)
+
+/-- Art. 7:126 lid 6, eerste zin: zijn alle toepasselijke regelingen meegedeeld, zowel in het model van art. 7:122 lid 2 als in de kredietovereenkomst? -/
+@[artikel "7:126" 6]
+def art7_126_lid6_meegedeeld (maatregelen inModel inOvereenkomst : List Koersmaatregel) : Bool := maatregelen.all fun m => inModel.contains m && inOvereenkomst.contains m
+
+/-- **"De frank is gestegen" is niet genoeg: de bank moet erbij zeggen dat de klant naar euro's kan omzetten, en hoe.** Heeft hij in plaats daarvan een bovengrens, dan legt zij die uit. Wat alleen in het formulier staat en niet in het contract, is niet goed meegedeeld. -/
+theorem art7_126_lid5_inhoud : let w : Koerswaarschuwing := {}
+    w.volledig [.omzetten] = false ∧ { w with omzettingUitgelegd := true }.volledig [.omzetten] = true ∧ { w with omzettingUitgelegd := true }.volledig [.omzetten, .bovengrens] = false ∧ { w with anderMechanismeUitgelegd := true }.volledig [.bovengrens] = true ∧ w.volledig [.waarschuwen true] = true ∧
+    { w with stijgingVermeld := false }.volledig [] = false ∧ { w with duurzameDrager := false }.volledig [] = false ∧ art7_126_lid6_meegedeeld [.omzetten] [.omzetten] [.omzetten] = true ∧ art7_126_lid6_meegedeeld [.omzetten] [.omzetten] [] = false ∧ art7_126_lid6_meegedeeld [.omzetten] [] [.omzetten] = false ∧
+    art7_126_lid6_meegedeeld [.omzetten, .bovengrens] [.omzetten] [.omzetten] = false := by decide
+
 /-! ## Vervroegd aflossen (art. 7:127) -/
 
 /-- De voorwaarden die in de overeenkomst staan (art. 7:127 lid 2). -/
@@ -449,6 +524,10 @@ theorem art7_127_boete (n k : Nat) (v : Aflosvoorwaarden) : v.aflosvergoeding k 
   · exact Nat.min_le_right ..
   · exact Nat.zero_le _
 
+/-- **Wie zijn hypotheek eerder aflost, is de rente en kosten over de resterende tijd niet meer kwijt**, net als bij consumentenkrediet (art. 7:68 lid 1). Van € 900 kredietkosten, waarvan € 300 nog moest komen, blijft € 600 over; een afgesproken vergoeding komt daar bovenop, hoogstens het nadeel van de bank. -/
+theorem art7_127_lid1_vermindering (totaal rest : Nat) (h : rest ≤ totaal) : art7_68_lid1_kosten totaal rest + rest = totaal ∧ art7_68_lid1_kosten 90000 30000 = 60000 ∧ art7_68_lid1_kosten 90000 30000 + ({ vergoeding := true } : Aflosvoorwaarden).aflosvergoeding 15000 10000 = 70000 :=
+  ⟨Nat.sub_add_cancel h, by decide, by decide⟩
+
 /-- De berekening moet meteen komen, op een duurzame drager, compleet en met redelijke aannames. -/
 theorem art7_127_lid4_compleet (a b c d : Bool) : art7_127_lid4_berekening a b c d = true ↔ a = true ∧ b = true ∧ c = true ∧ d = true := by simp [art7_127_lid4_berekening, and_assoc]
 
@@ -474,11 +553,19 @@ def Hypotheekexecutie.magAanzeggen (h : Hypotheekexecutie) : Bool := h.verzuim &
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "544" voor Hypotheekexecutie.magAanzeggen omdat "art. 7:128a lid 1: de aanzegging van de executie"
 
+/-- Art. 7:128a lid 1 en 7:128aa lid 1: mag zij de veiling ook echt in gang zetten? Voor "een procedure tot executoriale verkoop" moet zij eerst respijt hebben geprobeerd waar dat passend is, op de dag van de aanzegging. Leeskeuze: de aanzegging leidt die procedure in, want art. 7:128a lid 1 noemt haar als eerste stap van de executie. Andere lezing: de procedure begint pas met de bekendmaking van de veiling, en dan is een regeling die na de aanzegging maar daarvoor wordt geprobeerd, nog op tijd. -/
+@[artikel "7:128a" 1, artikel "7:128aa" 1]
+def Hypotheekexecutie.magVeilen (h : Hypotheekexecutie) (respijt : Invordering) : Bool := h.magAanzeggen && { respijt with op := h.aangezegd }.magBeginnen
+
+/-- **Twee maanden wachten en een gesprek aanbieden is niet genoeg: de bank moet eerst een passende regeling proberen.** Is geen regeling passend, dan mag zij verder, en met een regeling moet nog steeds aan art. 7:128a zijn voldaan. -/
+theorem art7_128aa_veiling : let h : Hypotheekexecutie := { opeisbaar := Datum.nr ⟨2026, 3, 1⟩, aangezegd := Datum.nr ⟨2026, 5, 2⟩ }; let i : Invordering := { op := 0 }; let uitstel (d : Datum) : Invordering := { i with getroffen := [(.uitstelVanBetaling, some { ontvangen := some d.nr })] }
+    h.magAanzeggen = true ∧ h.magVeilen i = false ∧ h.magVeilen { i with passend := false } = true ∧ h.magVeilen (uitstel ⟨2026, 4, 1⟩) = true ∧ h.magVeilen (uitstel ⟨2026, 5, 2⟩) = false ∧ { h with persoonlijkUitgenodigd := false }.magVeilen (uitstel ⟨2026, 4, 1⟩) = false := by decide +kernel
+
 /-- Art. 7:128a lid 2: wat de consument voor de wanbetaling betaalt: de wettelijke rente, en een vergoeding die niet hoger is dan nodig voor de schade. -/
 @[artikel "7:128a" 2]
 def art7_128a_lid2_vergoeding (wettelijkeRente bedongen schade : Nat) : Nat := wettelijkeRente + min bedongen schade
 
-/-- **De bank kan je huis niet na één gemiste maand laten veilen.** Opeisbaar op 1 maart 2026: aanzeggen kan vanaf 2 mei, en niet zonder dat zij je heeft uitgenodigd. Eerst moet zij bovendien zo mogelijk respijt geven (art. 7:128aa). -/
+/-- **De bank kan je huis niet na één gemiste maand laten veilen.** Opeisbaar op 1 maart 2026: aanzeggen kan vanaf 2 mei, en niet zonder dat zij je heeft uitgenodigd. Eerst moet zij bovendien waar passend respijt geven (art. 7:128aa, `Hypotheekexecutie.magVeilen`). -/
 theorem art7_128a_veiling (d s : Nat) : let h : Hypotheekexecutie := { opeisbaar := Datum.nr ⟨2026, 3, 1⟩, aangezegd := Datum.nr ⟨2026, 5, 2⟩ }
     h.magAanzeggen = true ∧ { h with aangezegd := Datum.nr ⟨2026, 5, 1⟩ }.magAanzeggen = false ∧ { h with persoonlijkUitgenodigd := false }.magAanzeggen = false ∧ { h with aangezegd := Datum.nr ⟨2026, 3, 10⟩, nietTeVergen := true }.magAanzeggen = true ∧ { h with verzuim := false }.magAanzeggen = false ∧
     ({ op := d } : Invordering).magBeginnen = false ∧ art7_128a_lid2_vergoeding 1000 5000 2000 = 3000 ∧ art7_128a_lid2_vergoeding s 0 2000 = s := by
@@ -500,6 +587,6 @@ def art7_128c_lid2_geldt (werkelijk vermomming : Woningkrediet) (ontwijkt : Bool
 
 /-- **"Voor dit formulier rekenen wij € 25" mag niet, en ook niet als het contract anders is ingekleed.** Een ondernemer heeft deze bescherming niet. -/
 theorem art7_128b_formulier (k : Nat) : art7_128b_kosten {} k = 0 ∧ art7_128b_kosten { nemer := ⟨true, true⟩ } k = k ∧ ({} : Woningkrediet).beding true = .vernietigbaar ∧ ({} : Woningkrediet).beding false = .geldig ∧ ({ nemer := ⟨true, true⟩ } : Woningkrediet).beding true = .geldig ∧
-    art7_128c_lid2_geldt {} { doel := .anders } true = true ∧ art7_128c_lid2_geldt {} { doel := .anders } false = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    art7_128c_lid2_geldt {} { doelen := [.anders] } true = true ∧ art7_128c_lid2_geldt {} { doelen := [.anders] } false = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end Wetgeving.BurgerlijkWetboek

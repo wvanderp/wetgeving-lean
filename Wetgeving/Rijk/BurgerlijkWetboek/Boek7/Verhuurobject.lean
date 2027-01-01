@@ -6,7 +6,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zaken
 Bron: BWBR0005290, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
 
-De aanhorigheden en de afhankelijke woning bij een bedrijf (art. 7:290 lid 3) volgen het hoofdobject en staan niet apart in het model.
+`Verhuurobject` is de hoofdzaak. Wat haar volgt, staat elders: de aanhorigheden van woonruimte (art. 7:233, slot) in `Woonruimte.lean`, en de aanhorigheden, de grond en de afhankelijke woning bij bedrijfsruimte (art. 7:290 lid 3) als `Meeverhuurd` in `HuurBedrijfsruimte.lean`.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -73,7 +73,7 @@ theorem art7_290_winkel : (Verhuurobject.zaak voorbeeldWoning .kleinhandel true)
     (Verhuurobject.zaak voorbeeldPerceel .kampeerbedrijf false).bedrijfsruimte = true ∧ (Verhuurobject.zaak voorbeeldPerceel .hotel false).bedrijfsruimte = false ∧
     (Verhuurobject.zaak voorbeeldKraam .kleinhandel true).bedrijfsruimte = false := by decide
 
-/-- **Een ruimte is nooit woonruimte en bedrijfsruimte tegelijk.** De bestemming in de overeenkomst beslist. -/
+/-- **Een hoofdzaak is nooit woonruimte van art. 7:233 en bedrijfsruimte van art. 7:290 lid 2 tegelijk.** De bestemming in de overeenkomst beslist. De afhankelijke woning van lid 3 is geen hoofdzaak: zij volgt de winkel (`art7_290_winkelwoning`). -/
 theorem woonruimte_geenBedrijfsruimte (v : Verhuurobject) (h : v.woonruimte = true) : v.bedrijfsruimte = false := by
   cases v with
   | zaak o b l => cases b <;> simp_all [Verhuurobject.woonruimte, Verhuurobject.bedrijfsruimte]

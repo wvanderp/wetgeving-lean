@@ -84,16 +84,16 @@ inductive Kredietbeschermingsregel where
   | art77b | art77c | art77d | art78 | art79 | art80 | art81 | art82
   deriving DecidableEq, Repr
 
-/-- Art. 7:75: geldt deze regel voor dit krediet? `binnenDrieMaanden`: de betalingen vinden plaats binnen drie maanden nadat het geld, de zaak of de dienst er was. Leeskeuze: ook kort rood staan valt eronder, want lid 1 komt boven op art. 7:58 lid 3. -/
+/-- Art. 7:75: geldt deze regel voor dit krediet? `binnenDrieMaanden`: de betalingen vinden plaats binnen drie maanden nadat het geld, de zaak of de dienst er was. Dat volgt al uit het krediet als het binnen drie maanden na het sluiten terug moet zijn (`Krediet.binnenMaanden`, met de leeskeuze over het tellen); het argument is voor geld dat pas later kwam. Leeskeuze: ook kort rood staan en een overschrijding vallen eronder, want lid 1 geldt "voorts", naast de vorige afdeling, voor alle "daar bedoelde kredietovereenkomsten". Andere lezing: "uitsluitend" in art. 7:58 lid 3 en 4 sluit ook deze afdeling uit. -/
 @[artikel "7:75" 1, artikel "7:75" 2, artikel "7:75" 3]
 def Kredietbeschermingsregel.geldt (r : Kredietbeschermingsregel) (k : Krediet) (kredietsom : Nat) (binnenDrieMaanden : Bool := false) : Bool :=
-  k.regime != .geen && k.vorm != .effectenkrediet && (!binnenDrieMaanden || (match r with | .art76 | .art77a _ => true | _ => false)) &&
+  k.regime != .geen && k.vorm != .effectenkrediet && (!(binnenDrieMaanden || k.binnenMaanden 3) || (match r with | .art76 | .art77a _ => true | _ => false)) &&
     (decide (kredietsom ≤ 4000000) || match r with | .art77a verhoogt => verhoogt | .art77c | .art79 | .art80 | .art81 => false | _ => true)
 
 /-- **Boven € 40.000 mag de bank meer afspreken, maar de maximale rente blijft.** Precies € 40.000 valt nog onder alles. Bij kort krediet gelden alleen de maximale rente en het verbod om eenzijdig te verzwaren, bij effectenkrediet niets. -/
 theorem art7_75_veertigduizend (d : Dag) : let k : Krediet := { gesloten := d }; let alle : List Kredietbeschermingsregel := [.art76, .art77a true, .art77a false, .art77b, .art77c, .art77d, .art78, .art79, .art80, .art81, .art82]
     alle.all (·.geldt k 4000000) = true ∧ alle.filter (·.geldt k 4000001) = [.art76, .art77a true, .art77b, .art77d, .art78, .art82] ∧ alle.filter (·.geldt k 100000 true) = [.art76, .art77a true, .art77a false] ∧ alle.filter (·.geldt k 4000001 true) = [.art76, .art77a true] ∧
-    alle.any (·.geldt { k with vorm := .effectenkrediet } 100000) = false ∧ alle.any (·.geldt { k with nemer := ⟨false, true⟩ } 100000) = false ∧ Kredietbeschermingsregel.art76.geldt { k with vorm := .debetstand true } 100000 = true := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    alle.any (·.geldt { k with vorm := .effectenkrediet } 100000) = false ∧ alle.any (·.geldt { k with nemer := ⟨false, true⟩ } 100000) = false ∧ Kredietbeschermingsregel.art76.geldt { k with vorm := .debetstand true } 100000 = true ∧ Kredietbeschermingsregel.art82.geldt { k with vorm := .overschrijding } 100000 = true := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ## De maximale kredietvergoeding (art. 7:76) -/
 
@@ -199,7 +199,7 @@ theorem art7_77_lid2_kredietbank (k : Kredietbankklant) (n : Nat) (s : Bool) : k
 
 /-- Een beding in een kredietovereenkomst (art. 7:77 lid 1). -/
 @[artikel "7:77" 1]
-inductive Kredietbeding where
+inductive Consumentenkredietbeding where
   /-- a: eenzijdig de vergoeding verhogen (`vergoeding`) of andere verplichtingen verzwaren. `toegelatenVerhoging`: een verhoging die art. 7:76 toelaat. -/
   | eenzijdigVerzwaren (vergoeding toegelatenVerhoging : Bool)
   /-- b: verplicht een andere overeenkomst sluiten. 1°: de consument kiest uitdrukkelijk zelf met wie; 2°: een betaalrekening bij de kredietgever waardoor de betalingen lopen. -/
@@ -210,11 +210,11 @@ inductive Kredietbeding where
   | loonOverdragen (kredietbank : Bool)
   deriving DecidableEq, Repr
 
-vereist WetboekVanBurgerlijkeRechtsvordering art "475c" lid 1 voor Kredietbeding omdat "art. 7:77 lid 1 onder d: de uitkeringen onder b–i"
+vereist WetboekVanBurgerlijkeRechtsvordering art "475c" lid 1 voor Consumentenkredietbeding omdat "art. 7:77 lid 1 onder d: de uitkeringen onder b–i"
 
 /-- Bij welke regel van art. 7:75 het beding hoort. -/
 @[artikel "7:75" 1, artikel "7:77" 1]
-def Kredietbeding.regel : Kredietbeding → Kredietbeschermingsregel
+def Consumentenkredietbeding.regel : Consumentenkredietbeding → Kredietbeschermingsregel
   | .eenzijdigVerzwaren v _ => .art77a v
   | .andereOvereenkomst .. => .art77b
   | .vervroegdOpeisen _ => .art77c
@@ -222,7 +222,7 @@ def Kredietbeding.regel : Kredietbeding → Kredietbeschermingsregel
 
 /-- Art. 7:77: staat de wet het beding toe? -/
 @[artikel "7:77" 1, artikel "7:77" 2]
-def Kredietbeding.toegelaten : Kredietbeding → Bool
+def Consumentenkredietbeding.toegelaten : Consumentenkredietbeding → Bool
   | .eenzijdigVerzwaren v toegelaten => v && toegelaten
   | .andereOvereenkomst zelf rekening => zelf || rekening
   | .vervroegdOpeisen buiten => !buiten
@@ -230,14 +230,14 @@ def Kredietbeding.toegelaten : Kredietbeding → Bool
 
 /-- Art. 7:77 met 7:75 en 7:83: het gevolg van het beding. De regel beschermt de consument, dus is het vernietigbaar (art. 3:40 lid 2). -/
 @[artikel "7:77" 1, artikel "7:83"]
-def Kredietbeding.gevolg (b : Kredietbeding) (k : Krediet) (kredietsom : Nat) (binnenDrieMaanden : Bool := false) : Geldigheid := if b.regel.geldt k kredietsom binnenDrieMaanden then halfdwingend true b.toegelaten else .geldig
+def Consumentenkredietbeding.gevolg (b : Consumentenkredietbeding) (k : Krediet) (kredietsom : Nat) (binnenDrieMaanden : Bool := false) : Geldigheid := if b.regel.geldt k kredietsom binnenDrieMaanden then halfdwingend true b.toegelaten else .geldig
 
 /-- **"U sluit ook onze verzekering af" en "bij ontslag moet u alles terugbetalen" gelden niet**, tenzij je zelf mag kiezen bij wie je je verzekert. Bij een lening van € 50.000 mag de bank wel ruimere gronden om op te eisen afspreken, maar nog steeds geen loon laten overdragen. -/
 theorem art7_77_verzekering (d : Dag) (r : Bool) : let k : Krediet := { gesloten := d }
-    (Kredietbeding.andereOvereenkomst false false).gevolg k 100000 = .vernietigbaar ∧ (Kredietbeding.andereOvereenkomst true false).gevolg k 100000 = .geldig ∧ (Kredietbeding.andereOvereenkomst false true).gevolg k 100000 = .geldig ∧ (Kredietbeding.vervroegdOpeisen true).gevolg k 100000 = .vernietigbaar ∧
-    (Kredietbeding.vervroegdOpeisen true).gevolg k 5000000 = .geldig ∧ (Kredietbeding.vervroegdOpeisen false).gevolg k 100000 = .geldig ∧ (Kredietbeding.loonOverdragen false).gevolg k 5000000 = .vernietigbaar ∧ (Kredietbeding.loonOverdragen true).gevolg k 100000 = .geldig ∧
-    (Kredietbeding.eenzijdigVerzwaren true false).gevolg k 5000000 = .vernietigbaar ∧ (Kredietbeding.eenzijdigVerzwaren true true).gevolg k 100000 = .geldig ∧ (Kredietbeding.eenzijdigVerzwaren false r).gevolg k 100000 = .vernietigbaar ∧ (Kredietbeding.eenzijdigVerzwaren false r).gevolg k 5000000 = .geldig ∧
-    (Kredietbeding.loonOverdragen false).gevolg k 100000 true = .geldig := by cases r <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    (Consumentenkredietbeding.andereOvereenkomst false false).gevolg k 100000 = .vernietigbaar ∧ (Consumentenkredietbeding.andereOvereenkomst true false).gevolg k 100000 = .geldig ∧ (Consumentenkredietbeding.andereOvereenkomst false true).gevolg k 100000 = .geldig ∧ (Consumentenkredietbeding.vervroegdOpeisen true).gevolg k 100000 = .vernietigbaar ∧
+    (Consumentenkredietbeding.vervroegdOpeisen true).gevolg k 5000000 = .geldig ∧ (Consumentenkredietbeding.vervroegdOpeisen false).gevolg k 100000 = .geldig ∧ (Consumentenkredietbeding.loonOverdragen false).gevolg k 5000000 = .vernietigbaar ∧ (Consumentenkredietbeding.loonOverdragen true).gevolg k 100000 = .geldig ∧
+    (Consumentenkredietbeding.eenzijdigVerzwaren true false).gevolg k 5000000 = .vernietigbaar ∧ (Consumentenkredietbeding.eenzijdigVerzwaren true true).gevolg k 100000 = .geldig ∧ (Consumentenkredietbeding.eenzijdigVerzwaren false r).gevolg k 100000 = .vernietigbaar ∧ (Consumentenkredietbeding.eenzijdigVerzwaren false r).gevolg k 5000000 = .geldig ∧
+    (Consumentenkredietbeding.loonOverdragen false).gevolg k 100000 true = .geldig := by cases r <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Aan wie de consument volmacht geeft om krediet te sluiten (art. 7:78 lid 1). -/
 @[artikel "7:78" 1]
@@ -254,6 +254,24 @@ def Kredietgevolmachtigde.volmachtMogelijk (g : Kredietgevolmachtigde) (onherroe
 /-- **De autoverkoper kan niet namens jou de lening tekenen, je partner wel**, zolang je de volmacht kunt intrekken. -/
 theorem art7_78_verkoper (o : Bool) : [Kredietgevolmachtigde.kredietgever, .leverancier, .kredietbemiddelaar, .medewerker].any (·.volmachtMogelijk o) = false ∧ Kredietgevolmachtigde.ander.volmachtMogelijk false = true ∧ Kredietgevolmachtigde.ander.volmachtMogelijk true = false := by cases o <;> decide
 
+/-- Art. 7:78 met art. 3:40 lid 2: wat een volmacht om krediet te sluiten waard is. Geldt art. 7:78 niet voor dit krediet (art. 7:75), zoals bij effectenkrediet of betaling binnen drie maanden, dan staat het niet aan de volmacht in de weg. Een volmacht verlenen is een eenzijdige handeling, dus is zij nietig, ook al beschermt de bepaling alleen de consument; vernietigbaar is alleen een meerzijdige handeling, zoals een beding (art. 7:77).
+Leeskeuze: ook een onherroepelijke volmacht aan een ander is helemaal nietig. Andere lezing: alleen de onherroepelijkheid valt weg, en de consument kan de volmacht intrekken (art. 3:41). -/
+@[artikel "7:75" 2, artikel "7:75" 3, artikel "7:78" 1, artikel "7:78" 2]
+def Kredietgevolmachtigde.volmacht (g : Kredietgevolmachtigde) (onherroepelijk : Bool) (k : Krediet) (kredietsom : Nat) (binnenDrieMaanden : Bool := false) : Geldigheid :=
+  if !Kredietbeschermingsregel.art78.geldt k kredietsom binnenDrieMaanden || g.volmachtMogelijk onherroepelijk then .geldig else ({ beschermtEenPartij := true } : Wetsstrijd).gevolg .eenzijdigGericht
+
+/-- **Een volmacht aan de autoverkoper bestaat niet; de klant hoeft haar niet te vernietigen.** Een verboden beding geldt juist wel, tot de klant het vernietigt. -/
+theorem art7_78_nietig (o : Bool) (d : Dag) : let k : Krediet := { gesloten := d }
+    [Kredietgevolmachtigde.kredietgever, .leverancier, .kredietbemiddelaar, .medewerker].map (·.volmacht o k 100000) = [.nietig, .nietig, .nietig, .nietig] ∧ Kredietgevolmachtigde.ander.volmacht false k 100000 = .geldig ∧ Kredietgevolmachtigde.ander.volmacht true k 100000 = .nietig ∧
+    (Consumentenkredietbeding.loonOverdragen false).gevolg k 100000 = .vernietigbaar := by cases o <;> exact ⟨rfl, rfl, rfl, rfl⟩
+
+/-- **Bij een krediet van twee maanden of bij beleggen met geleend geld verbiedt art. 7:78 de volmacht niet**: van deze afdeling gelden dan alleen art. 7:76 en 7:77 lid 1 onder a, of niets (art. 7:75 lid 2 en 3). Dat het krediet kort is, volgt al uit de dag waarop het terug moet zijn: gesloten op 2 maart 2026, dan tot en met 2 juni; gesloten op 28 februari, dan tot en met 28 mei. Boven € 40.000 geldt het verbod gewoon. -/
+theorem art7_78_kortKrediet (g : Kredietgevolmachtigde) (o : Bool) (d : Dag) : let k : Krediet := { gesloten := d }
+    g.volmacht o k 100000 true = .geldig ∧ g.volmacht o { k with vorm := .effectenkrediet } 100000 = .geldig ∧ Kredietgevolmachtigde.leverancier.volmacht o k 100000 = .nietig ∧ Kredietgevolmachtigde.leverancier.volmacht o k 5000000 = .nietig ∧
+    [Datum.mk 2026 5 2, ⟨2026, 6, 2⟩, ⟨2026, 6, 3⟩].map (fun t => Kredietgevolmachtigde.leverancier.volmacht o { gesloten := Datum.nr ⟨2026, 3, 2⟩, terugUiterlijk := some t.nr } 100000) = [.geldig, .geldig, .nietig] ∧
+    [Datum.mk 2026 5 28, ⟨2026, 5, 29⟩, ⟨2026, 5, 31⟩].map (fun t => Kredietgevolmachtigde.leverancier.volmacht o { gesloten := Datum.nr ⟨2026, 2, 28⟩, terugUiterlijk := some t.nr } 100000) = [.geldig, .nietig, .nietig] := by
+  cases o <;> exact ⟨rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel⟩
+
 /-! ## Zekerheid op spullen (art. 7:79–7:81) -/
 
 /-- De zekerheid die de kredietgever op een zaak wil (art. 7:79 lid 1). -/
@@ -263,10 +281,10 @@ inductive Kredietzekerheid where
   | eigendomsvoorbehoud
   deriving DecidableEq, Repr
 
-/-- Art. 7:79: mag deze zekerheid? Stil pand (art. 3:237) en eigendomsvoorbehoud alleen op de zaak die met het krediet is gekocht of in gebruik gegeven, of bij een kredietbank volgens lid 2. Vuistpand noemt de bepaling niet. -/
-@[artikel "7:79" 1, artikel "7:79" 2]
-def Kredietzekerheid.mag (z : Kredietzekerheid) (gefinancierdeZaak kredietbank : Bool) : Bool := match z with
-  | .pand .stil | .eigendomsvoorbehoud => gefinancierdeZaak || kredietbank
+/-- Art. 7:79: mag deze zekerheid? Stil pand (art. 3:237) en eigendomsvoorbehoud alleen op de zaak die met het krediet is gekocht of in gebruik gegeven, of bij een kredietbank volgens lid 2. Vuistpand noemt de bepaling niet. Art. 7:80 lid 3: voor zekerheid die een tenietgegane zaak vervangt (`vervangend`), geldt art. 7:79 niet. -/
+@[artikel "7:79" 1, artikel "7:79" 2, artikel "7:80" 3]
+def Kredietzekerheid.mag (z : Kredietzekerheid) (gefinancierdeZaak kredietbank : Bool) (vervangend : Bool := false) : Bool := match z with
+  | .pand .stil | .eigendomsvoorbehoud => gefinancierdeZaak || kredietbank || vervangend
   | .pand _ => true
 
 /-- **De bank mag de auto die zij financiert als zekerheid nemen, niet de inboedel.** Een sieraad afgeven kan wel. En wie alleen geld leent, kan geen eigendom voorbehouden: dat laat ook art. 3:92 lid 2 niet toe. -/
@@ -302,6 +320,10 @@ theorem art7_80_totalLoss : let p : Kredietvergoedingspand := { kredietsom := 10
     p.voorKredietgever = 600000 ∧ { p with geheelWeg := false }.voorKredietgever = 0 ∧ (art3_229_uitkering 600000 800000 0).1 = 600000 ∧ { p with vervangendeZekerheid := true }.voorKredietgever = 0 ∧ { p with afgelost := 750000 }.voorKredietgever = 0 ∧ { p with afgelost := 749999 }.voorKredietgever = 250001 ∧
     { p with uitkering := 900000 }.voorKredietgever = 800000 ∧ art7_80_lid3_gemeld true true true = true ∧ art7_80_lid3_gemeld true true false = false ∧ art7_80_lid3_gemeld false true true = false ∧ art7_80_lid3_gemeld true false true = false := by decide
 
+/-- **Is de gefinancierde auto total loss, dan mag de klant zijn inboedel verpanden om de uitkering zelf te krijgen**, ook al had de bank dat pand bij het sluiten niet mogen vragen. -/
+theorem art7_80_lid3_vervanging : (Kredietzekerheid.pand .stil).mag false false = false ∧ (Kredietzekerheid.pand .stil).mag false false true = true ∧ Kredietzekerheid.eigendomsvoorbehoud.mag false false true = true ∧
+    ({ kredietsom := 1000000, afgelost := 200000, uitkering := 600000, vervangendeZekerheid := (Kredietzekerheid.pand .stil).mag false false true } : Kredietvergoedingspand).voorKredietgever = 0 := by decide
+
 /-- De kredietgever wil de zaak terug (art. 7:81). -/
 @[artikel "7:81" 1, artikel "7:81" 2]
 structure Zaakopeising where
@@ -328,9 +350,9 @@ theorem art7_81_driekwart (op : Dag) : let z : Zaakopeising := { gronden := [.in
 @[artikel "7:82"]
 def art7_82_ontbondenOp (geldt : Bool) (w : Ontbindingswijze) (teruggenomen : Option Dag := none) : Option Dag := if geldt then (match w with | .uitspraak d => some d | _ => teruggenomen) else w.op
 
-/-- Art. 7:83: het gevolg van een beding dat ten nadele van de consument van een regel van deze afdeling afwijkt die voor zijn krediet geldt. -/
-@[artikel "7:83"]
-def Kredietbeschermingsregel.beding (r : Kredietbeschermingsregel) (k : Krediet) (kredietsom : Nat) (tenNadele : Bool) : Geldigheid := if r.geldt k kredietsom then halfdwingend tenNadele false else .geldig
+/-- Art. 7:83: het gevolg van een beding dat ten nadele van de consument van een regel van deze afdeling afwijkt die voor zijn krediet geldt. `binnenDrieMaanden`: zoals bij `Kredietbeschermingsregel.geldt`; dan gelden alleen art. 7:76 en 7:77 lid 1 onder a (art. 7:75 lid 2). -/
+@[artikel "7:75" 2, artikel "7:83"]
+def Kredietbeschermingsregel.beding (r : Kredietbeschermingsregel) (k : Krediet) (kredietsom : Nat) (tenNadele : Bool) (binnenDrieMaanden : Bool := false) : Geldigheid := if r.geldt k kredietsom binnenDrieMaanden then halfdwingend tenNadele false else .geldig
 
 /-- **Een brief van de bank beëindigt je lening niet; bij een bedrijf wel** (art. 6:267). Afspreken dat het toch per brief kan, is vernietigbaar. -/
 theorem art7_82_brief (d : Dag) : let brief : Ontbindingswijze := .verklaring .schriftelijk ⟨some d, d, false, none⟩
@@ -338,5 +360,10 @@ theorem art7_82_brief (d : Dag) : let brief : Ontbindingswijze := .verklaring .s
     Kredietbeschermingsregel.art82.beding { gesloten := d } 5000000 true = .vernietigbaar ∧ Kredietbeschermingsregel.art82.beding { gesloten := d } 5000000 false = .geldig ∧ Kredietbeschermingsregel.art81.beding { gesloten := d } 5000000 true = .geldig := by
   refine ⟨rfl, ?_, rfl, rfl, rfl, rfl, rfl⟩
   simp [art7_82_ontbondenOp, Ontbindingswijze.op, Verklaringsvorm.voldoet, Bezorging.werktOp]
+
+/-- **Bij een flitskrediet van twee maanden mag de bank wel afspreken dat zij per brief kan ontbinden**: art. 7:82 geldt daar niet. Van de maximale rente kan zij ook dan niet afwijken. -/
+theorem art7_83_kortKrediet (d : Dag) : let k : Krediet := { gesloten := d }
+    Kredietbeschermingsregel.art82.beding k 100000 true true = .geldig ∧ Kredietbeschermingsregel.art82.beding k 100000 true = .vernietigbaar ∧ Kredietbeschermingsregel.art76.beding k 100000 true true = .vernietigbaar ∧ (Kredietbeschermingsregel.art77a false).beding k 100000 true true = .vernietigbaar ∧
+    [Kredietbeschermingsregel.art77b, .art77c, .art77d, .art78, .art79, .art80, .art81].all (fun r => r.beding k 100000 true true == .geldig) = true := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 end Wetgeving.BurgerlijkWetboek

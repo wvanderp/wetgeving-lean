@@ -44,17 +44,18 @@ structure Onroerendehuurkoop where
 
 namespace Onroerendehuurkoop
 
-/-- Art. 7:101 lid 1 en 2: is het huurkoop? De eigendom gaat pas over na ten minste twee termijnen die na de aflevering verschijnen. -/
-@[artikel "7:101" 1, artikel "7:101" 2]
-def isHuurkoop (h : Onroerendehuurkoop) : Bool := h.goed.onroerendOfRechtDaarop && h.samenstel.all (·.commercieleEenheid) && decide (2 ≤ (h.termijnen.filter (h.afgeleverd < ·)).length)
+/-- Art. 7:101 lid 1 en 2: is het huurkoop? De eigendom gaat pas over na ten minste twee termijnen die na de aflevering verschijnen. Art. 7:113 lid 3 stelt een overeenkomst "met dezelfde strekking" daarmee gelijk.
+Leeskeuze: dat geldt voor de hele afdeling, ook voor een winkelpand, want lid 3 zegt "deze afdeling" en lid 1 en 2 "deze onderafdeling". Andere lezing: lid 3 staat in onderafdeling 2 en geldt alleen voor woonruimte. -/
+@[artikel "7:101" 1, artikel "7:101" 2, artikel "7:113" 3]
+def isHuurkoop (h : Onroerendehuurkoop) : Bool := h.goed.onroerendOfRechtDaarop && (h.zelfdeStrekking || (h.samenstel.all (·.commercieleEenheid) && decide (2 ≤ (h.termijnen.filter (h.afgeleverd < ·)).length)))
 
 /-- Art. 7:101 lid 3: gelden de regels over huur en pacht? Niet bij huurkoop, ook niet als partijen het huur noemen. -/
 @[artikel "7:101" 3]
 def huurregelsGelden (h : Onroerendehuurkoop) (alsHuurGesloten : Bool) : Bool := alsHuurGesloten && !h.isHuurkoop
 
-/-- Art. 7:113 lid 1–3: gelden de regels voor huurkoop van woonruimte? Voor een consument, niet bij een bedrijfsruimte met afhankelijke woning. -/
-@[artikel "7:113" 1, artikel "7:113" 2, artikel "7:113" 3]
-def vanWoonruimte (h : Onroerendehuurkoop) : Bool := (h.isHuurkoop || (h.zelfdeStrekking && h.goed.onroerendOfRechtDaarop)) && h.woning && h.koper.consument && !h.bedrijfsruimteMetWoning
+/-- Art. 7:113 lid 1 en 2: gelden de regels voor huurkoop van woonruimte? Voor een consument, niet bij een bedrijfsruimte met afhankelijke woning. -/
+@[artikel "7:113" 1, artikel "7:113" 2]
+def vanWoonruimte (h : Onroerendehuurkoop) : Bool := h.isHuurkoop && h.woning && h.koper.consument && !h.bedrijfsruimteMetWoning
 
 /-- Art. 7:113 lid 4: welke onderafdelingen gelden: de algemene, en bij woonruimte de bijzondere, die voorgaat. -/
 @[artikel "7:113" 4]
@@ -90,7 +91,7 @@ def Huurkoopakte.volledig (a : Huurkoopakte) (woonruimte : Bool) : Bool := a.not
 
 /-- Art. 7:102 lid 1 en 7:114 lid 2: kan een partij van de ander eisen dat hij aan de akte meewerkt? Zolang die er niet is. -/
 @[artikel "7:102" 1, artikel "7:114" 2]
-def Onroerendehuurkoop.medewerkingAkte (h : Onroerendehuurkoop) (akteOpgemaakt : Bool) : Bool := (h.isHuurkoop || h.vanWoonruimte) && !akteOpgemaakt
+def Onroerendehuurkoop.medewerkingAkte (h : Onroerendehuurkoop) (akteOpgemaakt : Bool) : Bool := h.isHuurkoop && !akteOpgemaakt
 
 /-- **Beide partijen kunnen de gang naar de notaris afdwingen**, en tot die tijd kan de koop zelf al worden ingeschreven (art. 7:3). Bij een winkelpand hoeft er geen taxatie in de akte, bij een woning wel. -/
 theorem art7_102_notaris (d : Dag) : voorbeeldHuurkoop.medewerkingAkte false = true ∧ voorbeeldHuurkoop.medewerkingAkte true = false ∧ { voorbeeldHuurkoop with termijnen := [] }.medewerkingAkte false = false ∧ ({ goed := voorbeeldGrond } : Koopinschrijving).mogelijk d = true ∧
@@ -148,12 +149,21 @@ def art7_104_lid2_blijftWerken (koopIngeschreven : Dag) (akteIngeschreven : Opti
 theorem art7_104_lid2_zesMaanden : let i := Datum.nr ⟨2026, 3, 2⟩; let na := Datum.nr ⟨2028, 1, 1⟩
     art7_104_lid2_blijftWerken i (some (Datum.nr ⟨2026, 9, 2⟩)) na = true ∧ art7_104_lid2_blijftWerken i (some (Datum.nr ⟨2026, 9, 3⟩)) na = false ∧ art7_104_lid2_blijftWerken i none na = false := by decide +kernel
 
-/-- Art. 7:104 lid 3: is de huurkoper beschermd tegen een feit dat niet in het register stond? Zijn inschrijving telt als een verkrijging van een registergoed (art. 3:24, 3:25 en 3:26). -/
+/-- Art. 7:104 lid 3 met art. 3:24: is de huurkoper beschermd tegen een feit dat niet in het register stond? Zijn inschrijving telt als een verkrijging van een registergoed. -/
 @[artikel "7:104" 3]
 def huurkoperVertrouwtRegister (akteIngeschreven : Bool) (f : VerzwegenFeit) (kende : Bool) : Bool := !art3_24_tegenwerpbaar f { bijzondereTitel := true, ingeschreven := akteIngeschreven, kende }
 
 /-- Een verzwegen hypotheek raakt de ingeschreven huurkoper niet, tenzij hij haar kende. Staat zijn akte niet in het register, dan heeft hij die bescherming niet. -/
 theorem art7_104_lid3_verzwegen (k : Bool) : huurkoperVertrouwtRegister true .anderInschrijfbaar false = true ∧ huurkoperVertrouwtRegister true .anderInschrijfbaar true = false ∧ huurkoperVertrouwtRegister false .anderInschrijfbaar k = false ∧ huurkoperVertrouwtRegister true .nietInschrijfbaar false = false := by cases k <;> decide
+
+/-- Art. 7:104 lid 3 met art. 3:25 en 3:26: is de huurkoper beschermd tegen een feit dat verkeerd in het register stond? `authentiek`: het was in een authentieke akte vastgesteld (art. 3:25); `konZorgen`: wie zich op de fout beroept, had voor een juist register kunnen zorgen (art. 3:26). -/
+@[artikel "7:104" 3]
+def huurkoperVertrouwtInschrijving (akteIngeschreven authentiek konZorgen kende bleekUitRegister : Bool) : Bool :=
+  !({ authentiekVastgesteld := authentiek, konZorgenVoorOvereenstemming := konZorgen, verkrijger := { bijzondereTitel := true, ingeschreven := akteIngeschreven, kende }, mogelijkheidBleekUitRegister := bleekUitRegister } : OnjuisteInschrijving).tegenwerpbaar
+
+/-- **Staat de verkeerde als eigenaar in het register, dan mag de huurkoper daarop afgaan**, als de echte eigenaar dat had kunnen laten verbeteren of een notaris het had vastgesteld. Dat geldt niet als zijn akte niet is ingeschreven, als hij de fout kende of als zij uit het register bleek. -/
+theorem art7_104_lid3_onjuist (a z : Bool) : huurkoperVertrouwtInschrijving true a z false false = (a || z) ∧ huurkoperVertrouwtInschrijving false a z false false = false ∧ huurkoperVertrouwtInschrijving true a z true false = false ∧ huurkoperVertrouwtInschrijving true a z false true = false := by
+  cases a <;> cases z <;> decide
 
 /-- Hoe huurkoop van woonruimte is gesloten (art. 7:114 lid 1 en 3). -/
 @[artikel "7:114" 1, artikel "7:114" 3]
@@ -188,24 +198,46 @@ theorem art7_114_zonderNotaris (d : Dag) (k : Bool) : let s : Woonhuurkoopsluiti
 @[artikel "7:114" 4, artikel "7:114" 5]
 def art7_114_taxateur (samen kantonrechter : Option String) : Option String := samen.or kantonrechter
 
-/-- Wanneer de notaris de akte mag verlijden (art. 7:114 lid 6). -/
-@[artikel "7:114" 6]
+/-- Wanneer de notaris de akte mag verlijden (art. 7:114 lid 5 en 6). -/
+@[artikel "7:114" 5, artikel "7:114" 6]
 structure Huurkoopverlijden where
   /-- De dag waarop partijen het taxatierapport kregen; `none`: er is er geen. -/
   taxatieOntvangen : Option Dag
+  /-- Lid 5: het rapport bevat een beschrijving van de onderhoudstoestand van de woonruimte. -/
+  onderhoudBeschreven : Bool := true
+  /-- Lid 5: het bevat ook een beoordeling daarvan. -/
+  onderhoudBeoordeeld : Bool := true
+  /-- Wie het rapport maakte. -/
+  opgemaaktDoor : String
+  /-- Lid 4 onder g: de taxateur die partijen samen aanwezen; `none`: zij werden het niet eens. -/
+  taxateurSamen : Option String := some opgemaaktDoor
+  /-- Lid 5: de taxateur die de kantonrechter dan aanwees. -/
+  taxateurKantonrechter : Option String := none
   /-- Aan art. 7:122 lid 1–5 is voldaan: de toegesneden informatie en het bindende aanbod. -/
   informatie : Woningkredietinformatie := {}
   aanbod : Woningkredietaanbod
   deriving DecidableEq, Repr
 
-/-- Art. 7:114 lid 6: mag het op dag `d`? Partijen hadden ten minste veertien dagen voor het rapport, en de koper is volgens art. 7:122 ingelicht. -/
-@[artikel "7:114" 6]
-def Huurkoopverlijden.mag (v : Huurkoopverlijden) (d : Dag) : Bool := v.taxatieOntvangen.any (· + 14 ≤ d) && v.informatie.voldoet && v.aanbod.volledig
+/-- Art. 7:114 lid 6: mag het op dag `d`? Partijen hadden ten minste veertien dagen voor "het in het vierde en vijfde lid bedoelde taxatierapport", dus een rapport van de taxateur die partijen samen of de kantonrechter aanwees (`art7_114_taxateur`), met de onderhoudstoestand erin. Ook is op die dag aan art. 7:122 lid 1–5 voldaan: de koper is ingelicht en het bindende aanbod is al gedaan. Tussen aanbod en akte hoeven geen veertien dagen te zitten; die gelden alleen voor het rapport.
+Leeskeuze: "niet … dan nadat" zij "ten minste veertien dagen de tijd hebben gehad" vraagt veertien hele dagen: de dag van ontvangst telt niet mee en de akte volgt pas na de veertiende dag, zoals bij de twee maanden van art. 7:128a lid 1. Andere lezing: het kan al op de veertiende dag. -/
+@[artikel "7:114" 5, artikel "7:114" 6]
+def Huurkoopverlijden.mag (v : Huurkoopverlijden) (d : Dag) : Bool := v.taxatieOntvangen.any (· + 14 < d) && v.onderhoudBeschreven && v.onderhoudBeoordeeld && art7_114_taxateur v.taxateurSamen v.taxateurKantonrechter == some v.opgemaaktDoor && v.informatie.voldoet && v.aanbod.volledig && decide (v.aanbod.gedaan ≤ d)
 
-/-- **De huurkoper van een huis heeft geen bedenktijd achteraf (art. 7:2 lid 5), maar veertien dagen vooraf.** -/
-theorem art7_114_lid6_vooraf (s k : Option String) : let v : Huurkoopverlijden := { taxatieOntvangen := some 100, aanbod := { gedaan := 100 } }
-    v.mag 114 = true ∧ v.mag 113 = false ∧ { v with taxatieOntvangen := none }.mag 114 = false ∧ { v with informatie := { volgensModel := false } }.mag 114 = false ∧ { v with aanbod := { gedaan := 100, exemplaar := false } }.mag 114 = false ∧ ({ huurkoop := true } : Woningkoop).beschermd = false ∧
-    art7_114_taxateur (some "Bakker") k = some "Bakker" ∧ art7_114_taxateur none s = s := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+/-- **De huurkoper van een huis heeft geen bedenktijd achteraf (art. 7:2 lid 5), maar veertien hele dagen vooraf.** Kwam het rapport op dag 100, dan kan de akte vanaf dag 115. Doet de verkoper zijn bindende aanbod pas op dag 200, dan kan de akte niet eerder dan op die dag. -/
+theorem art7_114_lid6_vooraf (s k : Option String) : let v : Huurkoopverlijden := { taxatieOntvangen := some 100, opgemaaktDoor := "Bakker", aanbod := { gedaan := 100 } }; let laat := { v with aanbod := { gedaan := 200 } }
+    v.mag 115 = true ∧ v.mag 114 = false ∧ { v with taxatieOntvangen := none }.mag 115 = false ∧ { v with informatie := { volgensModel := false } }.mag 115 = false ∧ { v with aanbod := { gedaan := 100, exemplaar := false } }.mag 115 = false ∧ ({ huurkoop := true } : Woningkoop).beschermd = false ∧
+    art7_114_taxateur (some "Bakker") k = some "Bakker" ∧ art7_114_taxateur none s = s ∧
+    laat.mag 115 = false ∧ laat.mag 199 = false ∧ laat.mag 200 = true := ⟨by decide, by decide, by decide, by decide, by decide, rfl, rfl, rfl, by decide, by decide, by decide⟩
+
+/-- **Een rapport van een taxateur die alleen de verkoper koos, telt niet.** Partijen wijzen hem samen aan, of anders doet de kantonrechter het. Kozen zij samen iemand, dan kan ook het rapport van een ander die plaats niet innemen. -/
+theorem art7_114_lid6_taxateur : let v : Huurkoopverlijden := { taxatieOntvangen := some 100, opgemaaktDoor := "Bakker", aanbod := { gedaan := 100 } }
+    { v with taxateurSamen := none }.mag 115 = false ∧ { v with taxateurSamen := none, taxateurKantonrechter := some "Bakker" }.mag 115 = true ∧ { v with taxateurSamen := none, taxateurKantonrechter := some "Visser" }.mag 115 = false ∧
+    { v with taxateurSamen := some "Visser" }.mag 115 = false ∧ v.mag 115 = true := by decide
+
+/-- **Een taxatierapport met alleen een bedrag is niet genoeg**: er moet in staan hoe het huis eraan toe is en wat dat betekent. Zonder dat kan de notaris de akte niet verlijden, hoelang partijen het rapport ook hebben. -/
+theorem art7_114_lid5_onderhoud (d : Dag) : let v : Huurkoopverlijden := { taxatieOntvangen := some 100, opgemaaktDoor := "Bakker", aanbod := { gedaan := 100 } }
+    { v with onderhoudBeschreven := false }.mag d = false ∧ { v with onderhoudBeoordeeld := false }.mag d = false ∧ v.mag 115 = true := by
+  refine ⟨?_, ?_, by decide⟩ <;> simp [Huurkoopverlijden.mag]
 
 /-! ## Tijdens de huurkoop (art. 7:105–7:107, 7:115 en 7:116) -/
 
@@ -326,6 +358,12 @@ def Onroerendehuurkoop.beding (h : Onroerendehuurkoop) (artikel lid : Nat) (tenN
 theorem art7_117_verhuren (n : Bool) : let w := voorbeeldHuurkoop; let z := { w with koper := ⟨false, true⟩ }
     w.beding 106 3 n = .geldig ∧ w.beding 106 2 true = .vernietigbaar ∧ w.beding 106 1 false = .geldig ∧ w.beding 115 1 true = .vernietigbaar ∧ z.beding 115 1 true = .geldig ∧ w.beding 108 1 n = .nietig ∧ z.beding 108 1 n = .nietig ∧ w.beding 114 1 n = .nietig ∧ z.beding 114 1 n = .geldig ∧
     [101, 102, 103, 104, 110, 111].all (fun a => z.beding a 1 false == .nietig) = true ∧ [105, 107, 109, 116].all (fun a => w.beding a 1 true == .vernietigbaar && z.beding a 1 true == .geldig) = true ∧ w.beding 113 1 false = .nietig := by cases n <;> decide
+
+/-- **Wie een huis verhuurt met een koopplicht aan het eind, ontkomt niet aan de regels van huurkoop.** Een constructie met dezelfde strekking telt voor de hele afdeling als huurkoop, ook met maar één termijn: geen huurrecht, wonen mag, een nieuwe eigenaar kan de koper niet uitzetten, en afwijken van de verrekening is nietig.
+Bij een winkelpand geldt dat ook, maar alleen met de algemene regels. -/
+theorem art7_113_lid3_heleAfdeling : let h := { voorbeeldHuurkoop with termijnen := [130], zelfdeStrekking := true }; let winkel := { h with woning := false }
+    h.onderafdelingen false = [2, 1] ∧ h.huurregelsGelden true = false ∧ h.magGebruiken (.gebruiken true) = true ∧ h.vervreemdingRaaktKoper {} = false ∧ h.beding 108 1 true = .nietig ∧ { h with samenstel := some { viaLeverancier := true } }.kredietgeverAanspreken true true false = true ∧
+    winkel.onderafdelingen false = [1] ∧ winkel.huurregelsGelden true = false ∧ winkel.beding 108 1 true = .nietig ∧ winkel.beding 114 1 true = .geldig ∧ { h with zelfdeStrekking := false }.huurregelsGelden true = true ∧ { h with goed := voorbeeldFiets }.isHuurkoop = false := by decide
 
 /-- De tekst van art. 7:114 lid 2 staat toe "de huurovereenkomst" in te schrijven, maar huurkoop is geen huur (art. 7:101 lid 3), en huur kan niet worden ingeschreven. Bedoeld is de huurkoopovereenkomst, zoals in art. 7:102 lid 1. -/
 theorem art7_114_lid2_huurovereenkomst (h : Onroerendehuurkoop) (hh : h.isHuurkoop = true) : h.huurregelsGelden true = false ∧ InschrijfbaarFeit.persoonlijkRecht.inschrijfbaar false = false := by

@@ -51,7 +51,16 @@ theorem art7_9_papieren : ({} : Verkopersprestatie).voldoet = true ∧ ({ metToe
 @[artikel "7:9" 4]
 def art7_9_lid4_uiterlijk (gesloten : Dag) (afgesproken : Option Dag) (verschuif : Dag → Dag := id) : Dag := afgesproken.getD (verschuif (gesloten + 30))
 
-/-- Art. 7:9 lid 5, 7:11 lid 3 en 7:19a lid 4: wie kan de consument aanspreken op de aflevering? Ook de bedrijfsmatige tussenpersoon die namens of voor rekening van de verkoper optrad, zoals in art. 6:230g lid 2. -/
+/-- Art. 7:9 lid 4, eerste zin: de dag waarop de verkoper bij een consumentenkoop moet leveren: "onverwijld en in ieder geval binnen dertig dagen". `onverwijld`: de eerste dag waarop hij zonder onnodig wachten kan leveren (oordeel). Leeskeuze: een afgesproken termijn vervangt ook "onverwijld". Voor het verzuim
+van art. 7:19a telt alleen de uiterste dag, `art7_9_lid4_uiterlijk`: dat artikel noemt de "gestelde of overeengekomen termijn". -/
+@[artikel "7:9" 4]
+def art7_9_lid4_leverdag (gesloten onverwijld : Dag) (afgesproken : Option Dag) (verschuif : Dag → Dag := id) : Dag := afgesproken.getD (min onverwijld (art7_9_lid4_uiterlijk gesloten none verschuif))
+
+/-- **Ligt de bestelling klaar, dan mag de winkel haar niet dertig dagen laten liggen, en lukt het pas na veertig dagen, dan is dat te laat.** Spraken partijen een dag af, dan geldt die. -/
+theorem art7_9_lid4_onverwijld (d a o : Dag) : art7_9_lid4_leverdag d (d + 2) none = d + 2 ∧ art7_9_lid4_leverdag d (d + 40) none = d + 30 ∧ art7_9_lid4_leverdag d o (some a) = a ∧ art7_9_lid4_leverdag d o none ≤ art7_9_lid4_uiterlijk d none ∧ art7_9_lid4_leverdag d (d + 40) none (· + 1) = d + 31 := by
+  refine ⟨?_, ?_, rfl, Nat.min_le_right _ _, ?_⟩ <;> simp [art7_9_lid4_leverdag, art7_9_lid4_uiterlijk] <;> omega
+
+/-- Art. 7:9 lid 5, 7:11 lid 3 en 7:19a lid 4: wie kan de consument aanspreken op de aflevering? Ook de bedrijfsmatige tussenpersoon die namens of voor rekening van de verkoper optrad, zoals in art. 6:230g lid 3. -/
 @[artikel "7:9" 5, artikel "7:11" 3, artikel "7:19a" 4]
 def koopTussenpersoonAanspreekbaar (inBedrijf namensOfVoorRekeningVerkoper : Bool) : Bool := (art6_230g_aanspreekbaar inBedrijf namensOfVoorRekeningVerkoper).contains "tussenpersoon"
 
@@ -148,15 +157,15 @@ inductive Koopkosten where
 @[artikel "7:12" 1, artikel "7:12" 2]
 def Koopkosten.voorKoper (k : Koopkosten) : Bool := k != .aflevering
 
-/-- Art. 7:13: wat een verkoper bij een consumentenkoop voor bezorgen of ander werk mag vragen. In de winkel alleen wat hij bij het sluiten apart opgaf of waarvoor hij de rekengegevens gaf; op afstand of buiten de verkoopruimte alleen wat volgens art. 6:230m en 6:230n was opgegeven. -/
+/-- Art. 7:13: wat een verkoper bij een consumentenkoop voor bezorgen of ander werk mag vragen. In de winkel alleen wat hij bij het sluiten apart opgaf of waarvoor hij de rekengegevens gaf; op afstand of buiten de verkoopruimte alleen wat volgens art. 6:230m en 6:230n was opgegeven. De derde zin vraagt alleen dat het contract aan de omschrijving daarvan voldoet, zodat de grens van € 50 van art. 6:230h hier niet telt. -/
 @[artikel "7:13"]
 def art7_13_bezorgkosten (s : Sluiting) (apartOpgegevenOfBerekenbaar : Bool) (v : Informatieverstrekking) (kosten : Nat) : Nat :=
-  if s.opAfstand || s.buitenVerkoopruimte then v.bijkomendeKosten .prijs kosten else if apartOpgegevenOfBerekenbaar then kosten else 0
+  if s.opAfstand || s.buitenVerkoopruimte then (if v.kostenVerzwegen .prijs then 0 else kosten) else if apartOpgegevenOfBerekenbaar then kosten else 0
 
 /-- **"Kosten koper" is de hoofdregel voor de akte, en bezorgkosten die pas achteraf blijken, betaal je nergens**, in de winkel niet en op internet niet. Weegkosten zijn voor de verkoper. -/
 theorem art7_13_achteraf (k : Nat) (o : Bool) : let web : Sluiting := { afstandssysteem := true, opAfstandGesloten := true }; let winkel : Sluiting := { samenAanwezig := true, inVerkoopruimte := true }; let deur : Sluiting := { samenAanwezig := true }
-    art7_13_bezorgkosten winkel false { gegeven := [.prijs] } k = 0 ∧ art7_13_bezorgkosten winkel true { gegeven := [] } k = k ∧ art7_13_bezorgkosten web o { gegeven := [] } k = 0 ∧ art7_13_bezorgkosten web o { gegeven := [.prijs] } k = k ∧ art7_13_bezorgkosten deur true { gegeven := [] } k = 0 ∧
-    [Koopkosten.aflevering, .afhalen, .koopakte, .overdracht].map (·.voorKoper) = [false, true, true, true] := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+    art7_13_bezorgkosten winkel false { gegeven := [.prijs] } k = 0 ∧ art7_13_bezorgkosten winkel true { gegeven := [] } k = k ∧ art7_13_bezorgkosten web o { gegeven := [] } k = 0 ∧ art7_13_bezorgkosten web o { gegeven := [.prijs] } k = 0 ∧ art7_13_bezorgkosten web o { gegeven := [.prijs], bijkomendOpgegeven := [.prijs] } k = k ∧ art7_13_bezorgkosten deur true { gegeven := [] } k = 0 ∧
+    [Koopkosten.aflevering, .afhalen, .koopakte, .overdracht].map (·.voorKoper) = [false, true, true, true] := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Art. 7:14: komt een natuurlijke vrucht aan de koper toe? Vanaf de dag van de aflevering, ook als hij nog geen eigenaar is. -/
 @[artikel "7:14"]
@@ -175,28 +184,39 @@ theorem art7_14_huur (d : Dag) : art7_14_burgerlijk 90000 100 30 110 = 60000 ∧
 /-- Een last of beperking op de verkochte zaak, zoals een hypotheek of erfdienstbaarheid (art. 7:15). -/
 @[artikel "7:15" 1, artikel "7:15" 2]
 structure Koopbelasting where
+  /-- Lid 1: het is een "bijzondere" last of beperking, die op deze zaak rust. Wat voor elke zaak van die soort geldt, zoals de onroerendezaakbelasting, is dat niet. -/
+  bijzonder : Bool := true
   /-- Lid 1: de koper heeft haar uitdrukkelijk aanvaard. -/
   uitdrukkelijkAanvaard : Bool := false
   /-- Lid 2: het feit waaruit zij voortvloeit, als dat vatbaar is voor inschrijving in de openbare registers. -/
   feit : Option InschrijfbaarFeit := none
+  /-- Lid 2: een bijzondere wetsbepaling maakt dat feit vatbaar voor inschrijving (art. 3:17 lid 1, aanhef, en lid 2). -/
+  bijzondereBepaling : Bool := false
   /-- Lid 2: dat feit stond bij het sluiten van de koop in het register. -/
   ingeschreven : Bool := false
-  /-- Een beding dat de verkoper niet voor lasten instaat. -/
+  /-- Een beding dat de verkoper niet voor lasten instaat, als het geldt. Bij consumentenkoop is het vernietigbaar (art. 7:6 lid 1, `Koopbelasting.metBeding`). -/
   uitgesloten : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 7:15 lid 2: staat de verkoper hoe dan ook in voor de afwezigheid van deze last? Als zij uit een inschrijfbaar feit volgt dat niet was ingeschreven. -/
 @[artikel "7:15" 2]
-def Koopbelasting.altijdInstaan (l : Koopbelasting) (bijzondereBepaling : Bool := false) : Bool := l.feit.any (·.inschrijfbaar bijzondereBepaling) && !l.ingeschreven
+def Koopbelasting.altijdInstaan (l : Koopbelasting) : Bool := l.feit.any (·.inschrijfbaar l.bijzondereBepaling) && !l.ingeschreven
 
-/-- Art. 7:15: had de zaak deze last of beperking niet mogen hebben? Leeskeuze: wat de koper uitdrukkelijk aanvaardde, mag er zijn, ook als het niet was ingeschreven; lid 2 zet alleen een algemeen beding opzij. -/
+/-- Art. 7:15: had de zaak deze last of beperking niet mogen hebben? Leeskeuze: wat de koper uitdrukkelijk aanvaardde, mag er zijn, ook als het niet was ingeschreven; lid 2 zet alleen een algemeen beding opzij. Alleen lid 1 beperkt zich tot "bijzondere" lasten en beperkingen; lid 2 noemt dat woord niet. -/
 @[artikel "7:15" 1, artikel "7:15" 2]
-def Koopbelasting.magNiet (l : Koopbelasting) : Bool := !l.uitdrukkelijkAanvaard && (!l.uitgesloten || l.altijdInstaan)
+def Koopbelasting.magNiet (l : Koopbelasting) : Bool := !l.uitdrukkelijkAanvaard && ((l.bijzonder && !l.uitgesloten) || l.altijdInstaan)
 
 /-- **"Verkocht met alle lasten" dekt geen verborgen erfdienstbaarheid.** Stond zij in het register of kon zij daar niet in, dan helpt het beding de verkoper wel. Zonder beding staat hij in voor alles wat de koper niet uitdrukkelijk aanvaardde. -/
 theorem art7_15_verborgenLast (i u : Bool) : ({ feit := some .rechtshandeling, uitgesloten := true } : Koopbelasting).magNiet = true ∧ ({ feit := some .rechtshandeling, ingeschreven := true, uitgesloten := true } : Koopbelasting).magNiet = false ∧
     ({ feit := some .persoonlijkRecht, uitgesloten := true } : Koopbelasting).magNiet = false ∧ ({ uitgesloten := true } : Koopbelasting).magNiet = false ∧ ({ feit := some .rechtshandeling, ingeschreven := i } : Koopbelasting).magNiet = true ∧
     ({ uitdrukkelijkAanvaard := true, feit := some .rechtshandeling, ingeschreven := i, uitgesloten := u } : Koopbelasting).magNiet = false := by cases i <;> cases u <;> decide
+
+/-- **Kan een persoonlijk recht door een bijzondere wet het register in, zoals een huurkoop (art. 7:102 lid 1), en stond het er niet, dan helpt "met alle lasten" de verkoper ook daar niet.** Zonder zo'n wet wel. -/
+theorem art7_15_lid2_bijzondereWet (i : Bool) : let l : Koopbelasting := { feit := some .persoonlijkRecht, uitgesloten := true, ingeschreven := i }
+    { l with bijzondereBepaling := true }.altijdInstaan = !i ∧ { l with bijzondereBepaling := true }.magNiet = !i ∧ l.magNiet = false := by cases i <;> decide
+
+/-- **Voor de onroerendezaakbelasting staat de verkoper niet in, ook als niemand haar noemde**: dat is geen bijzondere last. Volgt een beperking uit een feit dat in het register hoorde en er niet stond, dan maakt "bijzonder" niet uit (lid 2). -/
+theorem art7_15_lid1_bijzonder (u b : Bool) : ({ bijzonder := false, uitgesloten := u } : Koopbelasting).magNiet = false ∧ ({} : Koopbelasting).magNiet = true ∧ ({ bijzonder := b, feit := some .rechtshandeling, uitgesloten := u } : Koopbelasting).magNiet = true := by cases u <;> cases b <;> decide
 
 /-- Art. 7:16: moet de verkoper in het geding komen om de koper te verdedigen? Als een ander de zaak opeist (uitwinning) of een recht laat erkennen dat er niet op had mogen rusten. -/
 @[artikel "7:16"]
@@ -218,13 +238,11 @@ structure Proefkoop where
   geweigerd : Option Dag := none
   deriving DecidableEq, Repr
 
-/-- Art. 7:45: de dag waarop de koop definitief wordt: bij goedkeuring, of de dag nadat de termijn zonder bericht voorbijging. `none`: op tijd geweigerd. -/
+/-- Art. 7:45: de dag waarop de koop definitief wordt: bij goedkeuring, of de dag nadat de termijn zonder bericht voorbijging. `none`: op tijd geweigerd. Na een weigering kan de voorwaarde "dat de zaak de koper voldoet" niet meer worden vervuld; wie zich daarna bedenkt, heeft een nieuwe koop nodig. Wat het eerst komt, beslist. Leeskeuze: kwamen goedkeuring en weigering op dezelfde dag, dan telt hier de goedkeuring. De regel rekent in dagen; was de weigering eerder op die dag, vul de goedkeuring dan niet in. -/
 @[artikel "7:45" 1, artikel "7:45" 2]
 def Proefkoop.definitiefOp (p : Proefkoop) : Option Dag :=
-  match p.goedgekeurd, p.geweigerd with
-  | some g, _ => some (min g (p.beoordelenTot + 1))
-  | none, some w => if w ≤ p.beoordelenTot then none else some (p.beoordelenTot + 1)
-  | none, none => some (p.beoordelenTot + 1)
+  let vast := p.goedgekeurd.elim (p.beoordelenTot + 1) (min (p.beoordelenTot + 1))
+  if p.geweigerd.any (· < vast) then none else some vast
 
 /-- Art. 7:45 lid 1: een koop op proef is een koop onder opschortende voorwaarde (art. 3:38). -/
 @[artikel "7:45" 1]
@@ -234,5 +252,9 @@ def Proefkoop.werkt (p : Proefkoop) (d : Dag) : Bool := Voorwaarde.opschortend.w
 theorem art7_45_matras : let p : Proefkoop := { beoordelenTot := 30 }; let v (p : Proefkoop) : Koopverloop := { afgeleverd := some 1, definitief := some p.definitiefOp }
     p.werkt 30 = false ∧ p.werkt 31 = true ∧ { p with geweigerd := some 30 }.werkt 99 = false ∧ { p with geweigerd := some 31 }.werkt 31 = true ∧ { p with goedgekeurd := some 5 }.werkt 5 = true ∧ { p with goedgekeurd := some 5 }.werkt 4 = false ∧ { p with goedgekeurd := some 40 }.werkt 31 = true ∧
     (v p).risicoKoper 30 = false ∧ (v p).risicoKoper 31 = true ∧ (v { p with geweigerd := some 20 }).risicoKoper 99 = false := by decide
+
+/-- **Wie het matras op dag 10 weigert en er op dag 20 toch blij mee is, heeft het niet meer op proef gekocht.** Keurde hij het eerst goed, dan komt een weigering te laat. -/
+theorem art7_45_bedacht : let p : Proefkoop := { beoordelenTot := 30 }
+    { p with geweigerd := some 10, goedgekeurd := some 20 }.definitiefOp = none ∧ { p with goedgekeurd := some 10, geweigerd := some 20 }.definitiefOp = some 10 ∧ { p with goedgekeurd := some 20, geweigerd := some 20 }.definitiefOp = some 20 := by decide
 
 end Wetgeving.BurgerlijkWetboek

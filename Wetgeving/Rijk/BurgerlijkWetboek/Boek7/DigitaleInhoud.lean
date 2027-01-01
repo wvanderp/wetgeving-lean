@@ -89,10 +89,11 @@ structure DigitaalContract where
 
 namespace DigitaalContract
 
-/-- Art. 7:50ab lid 1–3: valt het digitale deel van de overeenkomst onder titel 1AA? Bij een gemengd contract geldt de titel alleen voor dat deel (lid 4). -/
+/-- Art. 7:50ab lid 1–3: valt het digitale deel van de overeenkomst onder titel 1AA? Bij een gemengd contract geldt de titel alleen voor dat deel (lid 4).
+Leeskeuze: lid 1 onder c noemt voor een drager geen betaling of gegevens, en staat naast onder a en b; een gratis dvd valt er dus onder. Andere lezing: ook voor een drager is een tegenprestatie van onder a of b nodig. -/
 @[artikel "7:50ab" 1, artikel "7:50ab" 2, artikel "7:50ab" 3, artikel "7:50ab" 4]
 def onderTitel (c : DigitaalContract) : Bool :=
-  c.consument.consument && c.handelaar.inBeroepOfBedrijf && (c.aanbod.digitaleInhoud || c.aanbod.digitaleDienst) && c.tegenprestatie.telt && !c.bijZaak.any (·.onderKoop) && !c.uitzondering.any (·.geldt c.tegenprestatie)
+  c.consument.consument && c.handelaar.inBeroepOfBedrijf && (c.aanbod.digitaleInhoud || c.aanbod.digitaleDienst) && (c.alleenDrager || c.tegenprestatie.telt) && !c.bijZaak.any (·.onderKoop) && !c.uitzondering.any (·.geldt c.tegenprestatie)
 
 /-- Art. 7:50ab lid 1 onder c en lid 4: geldt dit artikel van de titel? Voor een drager niet art. 7:50ac en 7:50ah, en bij een pakket met internet of telefonie niet art. 7:50al. -/
 @[artikel "7:50ab" 1, artikel "7:50ab" 4]
@@ -101,9 +102,11 @@ def artikelGeldt (c : DigitaalContract) (artikel : String) : Bool := c.onderTite
 end DigitaalContract
 
 /-- **Een gratis app die je gegevens verkoopt, valt onder de regels; een gratis app die ze alleen gebruikt om te werken niet.** Dat is dezelfde grens als bij de consumentenregels van Boek 6. -/
-theorem art7_50ab_gratisApp (n : Bool) (r : Consumentenregel) : ({ tegenprestatie := .persoonsgegevens n } : DigitaalContract).onderTitel = !n ∧ ({ soort := .digitaleInhoud, prestatie := .persoonsgegevens true n } : Consumentencontract).regelGeldt r = !n ∧ ({ tegenprestatie := .niets } : DigitaalContract).onderTitel = false ∧
+theorem art7_50ab_gratisApp (n : Bool) (r : Consumentenregel) (h : art6_230w_paragraaf6 r = false) : ({ tegenprestatie := .persoonsgegevens n } : DigitaalContract).onderTitel = !n ∧ ({ soort := .digitaleInhoud, prestatie := .persoonsgegevens true n } : Consumentencontract).regelGeldt r = !n ∧ ({ tegenprestatie := .niets } : DigitaalContract).onderTitel = false ∧
     ({ tegenprestatie := .weergaveVanWaarde 500 } : DigitaalContract).onderTitel = true ∧ ({ tegenprestatie := .prijs 500, consument := ⟨true, true⟩ } : DigitaalContract).onderTitel = false ∧ ({ tegenprestatie := .prijs 500, handelaar := ⟨true, false⟩ } : DigitaalContract).onderTitel = false := by
-  cases n <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+  cases n
+  · exact ⟨rfl, (art6_230h_gratisApp r h).1, rfl, rfl, rfl, rfl⟩
+  · exact ⟨rfl, (art6_230h_gratisApp r h).2, rfl, rfl, rfl, rfl⟩
 
 /-- **Een chatapp valt eronder, een telefoonabonnement niet**; open software alleen buiten de titel als zij gratis is en de gegevens alleen dienen om haar te verbeteren. -/
 theorem art7_50ab_lid3_uitzonderingen : let c (t : DigitaleTegenprestatie) (u : DigitaleUitzondering) : DigitaalContract := { tegenprestatie := t, uitzondering := some u }
@@ -116,14 +119,31 @@ theorem art7_50ab_lid2_nooitBeide (c : DigitaalContract) (e : DigitaalElement) (
   refine ⟨?_, by decide, by decide⟩
   cases he : e.onderKoop <;> simp [DigitaalContract.onderTitel, h, he]
 
-/-- Art. 7:5a lid 2: geldt de titel over koop voor deze overeenkomst van een consument met een handelaar? Niet voor levering van digitale inhoud of diensten of voor een drager die alleen daarvoor dient. -/
-@[artikel "7:5a" 2]
-def DigitaalContract.onderKooptitel (c : DigitaalContract) : Bool := c.bijZaak.any (·.onderKoop) && !c.alleenDrager
+/-- Art. 7:5a lid 2: sluit dit lid de titel over koop uit? Alleen bij "overeenkomsten tussen een consument en een handelaar", voor levering van digitale inhoud of diensten (a) en voor een drager die alleen daarvoor dient (b). Hoort het digitale bij een zaak die volgens lid 1 onder de koop valt, dan niet, ook niet als het op een drager wordt meegeleverd: dan is de overeenkomst er een over die zaak, niet over de drager.
+Voor andere partijen beslissen de gewone regels, zoals art. 7:1 en 7:47. -/
+@[artikel "7:5a" 1, artikel "7:5a" 2]
+def DigitaalContract.kooptitelUitgesloten (c : DigitaalContract) : Bool :=
+  c.consument.consument && c.handelaar.inBeroepOfBedrijf && (c.aanbod.digitaleInhoud || c.aanbod.digitaleDienst) && !c.bijZaak.any (·.onderKoop)
+
+/-- **Koopt een bedrijf een dvd, of verkoopt een particulier er een, dan gelden de gewone regels over koop**; alleen bij een consument die van een handelaar koopt, sluit art. 7:5a lid 2 die uit. -/
+theorem art7_5a_lid2_bedrijf (d : Bool) : let c : DigitaalContract := { tegenprestatie := .prijs 1500, alleenDrager := d }
+    c.kooptitelUitgesloten = true ∧ { c with consument := ⟨true, true⟩ }.kooptitelUitgesloten = false ∧ { c with handelaar := ⟨true, false⟩ }.kooptitelUitgesloten = false ∧ { c with aanbod := {} }.kooptitelUitgesloten = false := by cases d <;> decide
+
+/-- **De schijf met de software die een apparaat nodig heeft, volgt de koop van het apparaat** (art. 7:5a lid 1 onder a en 7:50ab lid 2 onder a). Een schijf die er los bij is gekocht, valt onder titel 1AA. Hoort het digitale volgens lid 1 bij de koop, dan sluit lid 2 de kooptitel nooit uit. -/
+theorem art7_5a_schijfBijApparaat (c : DigitaalContract) (h : c.bijZaak.any (·.onderKoop) = true) : c.kooptitelUitgesloten = false ∧
+    (let schijf : DigitaalContract := { tegenprestatie := .prijs 1500, alleenDrager := true, bijZaak := some {} }; let los := { schijf with bijZaak := some { meegeleverd := some false } }
+     (schijf.kooptitelUitgesloten, schijf.onderTitel) = (false, false) ∧ (los.kooptitelUitgesloten, los.onderTitel) = (true, true)) := by
+  refine ⟨?_, by decide⟩
+  simp [DigitaalContract.kooptitelUitgesloten, h]
 
 /-- **Voor een film op dvd zegt geen van beide titels wanneer zij geleverd moet zijn.** Titel 1AA sluit art. 7:50ac en 7:50ah uit voor dragers, en art. 7:5a lid 2 sluit de hele kooptitel uit, dus ook de levertijd van art. 7:9 lid 4 en het verzuim van art. 7:19a. Alleen de algemene regels van Boek 6 blijven over. -/
 theorem art7_50ab_dvd : let dvd : DigitaalContract := { tegenprestatie := .prijs 1500, alleenDrager := true }
-    dvd.artikelGeldt "ac" = false ∧ dvd.artikelGeldt "ah" = false ∧ dvd.onderKooptitel = false ∧ dvd.artikelGeldt "ai" = true ∧ { dvd with bijZaak := some {} }.onderKooptitel = false ∧ { dvd with bijZaak := some {}, alleenDrager := false }.onderKooptitel = true ∧ { dvd with alleenDrager := false }.artikelGeldt "ac" = true ∧
+    dvd.artikelGeldt "ac" = false ∧ dvd.artikelGeldt "ah" = false ∧ dvd.kooptitelUitgesloten = true ∧ dvd.artikelGeldt "ai" = true ∧ { dvd with bijZaak := some {} }.kooptitelUitgesloten = false ∧ { dvd with bijZaak := some {}, alleenDrager := false }.kooptitelUitgesloten = false ∧ { dvd with alleenDrager := false }.artikelGeldt "ac" = true ∧
     ({ tegenprestatie := .prijs 1500, metInternetOfTelefonie := true } : DigitaalContract).artikelGeldt "al" = false ∧ ({ tegenprestatie := .prijs 1500, metInternetOfTelefonie := true } : DigitaalContract).artikelGeldt "ai" = true ∧ ({ tegenprestatie := .prijs 1500 } : DigitaalContract).artikelGeldt "al" = true := by decide
+
+/-- **Een gratis dvd valt naar de letter onder de titel, een gratis download niet**: lid 1 onder c vraagt voor een drager geen tegenprestatie. Voor de levering geldt de titel ook dan niet. -/
+theorem art7_50ab_lid1_gratisDrager : let dvd : DigitaalContract := { tegenprestatie := .niets, alleenDrager := true }
+    dvd.onderTitel = true ∧ dvd.artikelGeldt "ai" = true ∧ dvd.artikelGeldt "ah" = false ∧ { dvd with alleenDrager := false }.onderTitel = false ∧ { dvd with consument := ⟨true, true⟩ }.onderTitel = false ∧ { dvd with uitzondering := some .overheidsinformatie }.onderTitel = false := by decide
 
 /-- Art. 7:50ab lid 5: blijft de consument gebonden als hij zijn toestemming voor persoonsgegevens intrekt (art. 7 lid 3 AVG)? Alleen als hij ook betaalt. -/
 @[artikel "7:50ab" 5]
@@ -158,15 +178,19 @@ theorem art7_50ac_code (d a : Dag) : ({ middelVoorToegang := true } : DigitaleLe
     ({} : DigitaleLevering).voldoet { gegevens := true } = false ∧ art7_50ac_uiterlijk d none = d ∧ art7_9_lid4_uiterlijk d none = d + 30 ∧ art7_50ac_uiterlijk d (some a) = a := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Art. 7:50ah lid 1 en 2: digitale inhoud of een dienst die niet op tijd komt, als tekortkoming van Boek 6. Hetzelfde stelsel als art. 7:19a: aanmanen met een redelijke termijn, tenzij de handelaar niet zal leveren (a) of het tijdstip essentieel was (b). Dat de consument het tijdstip alleen noemde, is hier niet genoeg: het moet zijn
-afgesproken of duidelijk blijken. -/
+afgesproken of duidelijk blijken. `zalNietLeveren`: de dag waarop hij verklaarde, of duidelijk bleek, dat hij niet zal leveren. Dan mag de consument "onmiddellijk" ontbinden, dus ook voordat de levertijd om is (`LateLevering.tekortkoming`, met art. 6:80 lid 1 onder b). -/
 @[artikel "7:50ah" 1, artikel "7:50ah" 2]
-def art7_50ah_late (uiterlijk : Dag) (geleverd : Option Dag) (aanmaning : Option (Bezorging × Dag × Bool)) (zalNietLeveren : Option Dag) (tijdstipEssentieel : Bool) : LateLevering :=
-  { uiterlijk := uiterlijk, geleverd := geleverd, aanmaning := aanmaning, geweigerd := zalNietLeveren, termijnEssentieel := tijdstipEssentieel }
+def art7_50ah_late (uiterlijk : Dag) (geleverd : Option Dag) (aanmaning : Option (Bezorging × Dag × Bool)) (zalNietLeveren : Option Dag) (tijdstipEssentieel : Bool) : Tekortkoming :=
+  ({ uiterlijk := uiterlijk, geleverd := geleverd, aanmaning := aanmaning, geweigerd := zalNietLeveren, termijnEssentieel := tijdstipEssentieel } : LateLevering).tekortkoming
 
 /-- **De livestream van de finale moet er tijdens de finale zijn**; een e-book dat er de volgende dag nog niet is, vraagt eerst om een aanmaning. -/
 theorem art7_50ah_livestream : let b : Bezorging := ⟨some 102, 102, false, none⟩
-    (art7_50ah_late 100 none none none true).tekortkoming.magOntbinden 101 true = true ∧ (art7_50ah_late 100 none none none false).tekortkoming.magOntbinden 101 true = false ∧ (art7_50ah_late 100 none (some (b, 105, true)) none false).tekortkoming.magOntbinden 106 true = true ∧
-    (art7_50ah_late 100 none (some (b, 105, true)) none false).tekortkoming.magOntbinden 105 true = false ∧ (art7_50ah_late 100 none none (some 100) false).tekortkoming.magOntbinden 100 true = true ∧ (art7_50ah_late 100 (some 100) none none true).tekortkoming.magOntbinden 101 true = false := by decide
+    (art7_50ah_late 100 none none none true).magOntbinden 101 true = true ∧ (art7_50ah_late 100 none none none false).magOntbinden 101 true = false ∧ (art7_50ah_late 100 none (some (b, 105, true)) none false).magOntbinden 106 true = true ∧
+    (art7_50ah_late 100 none (some (b, 105, true)) none false).magOntbinden 105 true = false ∧ (art7_50ah_late 100 none none (some 100) false).magOntbinden 100 true = true ∧ (art7_50ah_late 100 (some 100) none none true).magOntbinden 101 true = false := by decide
+
+/-- **Zegt de aanbieder vijf dagen van tevoren dat het spel er niet komt, dan hoeft de klant de leverdag niet af te wachten.** Vóór die mededeling kan hij nog niet weg, en zonder mededeling ook op de dag erna niet. -/
+theorem art7_50ah_lid2_vooraf : let t (zegtNee : Option Dag) := art7_50ah_late 100 none none zegtNee false
+    [94, 95, 96, 100, 101].map ((t (some 95)).magOntbinden · true) = [false, true, true, true, true] ∧ [95, 96, 101].map ((t none).magOntbinden · true) = [false, false, false] ∧ (t (some 102)).magOntbinden 101 true = false ∧ (t (some 102)).magOntbinden 102 true = true := by decide
 
 /-! ## Bewijs, aansprakelijkheid en verjaring (art. 7:50af en 7:50ag) -/
 
@@ -195,6 +219,14 @@ def DigitaalBewijs.handelaarBewijst (b : DigitaalBewijs) : Bool :=
 theorem art7_50af_computer (o w : Bool) : let b : DigitaalBewijs := { geleverd := Datum.nr ⟨2026, 3, 2⟩, gebleken := Datum.nr ⟨2027, 3, 2⟩ }
     b.handelaarBewijst = true ∧ { b with gebleken := Datum.nr ⟨2027, 3, 3⟩ }.handelaarBewijst = false ∧ { b with omgevingOngeschikt := o, weigertOnderzoek := w }.handelaarBewijst = true ∧ { b with omgevingOngeschikt := true, eisenVoorafVerteld := true }.handelaarBewijst = false ∧
     { b with weigertOnderzoek := true, medewerkingVoorafVerteld := true }.handelaarBewijst = false ∧ { b with eisenVoorafVerteld := true, medewerkingVoorafVerteld := true }.handelaarBewijst = true := by cases o <;> cases w <;> decide +kernel
+
+/-- Art. 7:50af lid 3 onder a: wanneer is er geleverd, als de consument dat betwist? Alleen als de handelaar aantoont wat hij op die dag deed, en dat volgens art. 7:50ac lid 2 levering is. `none`: geen geslaagd bewijs. De uitzonderingen van lid 4 en 5 gelden hier niet: die gaan over het gebrek. -/
+@[artikel "7:50af" 3]
+def art7_50af_lid3_geleverdOp (aangetoond : Option (Dag × DigitaleLevering)) (a : DigitaalAanbod) : Option Dag := aangetoond.bind fun (d, l) => if l.voldoet a then some d else none
+
+/-- **"Wij hebben de code gemaild" is niet genoeg: kan de winkel dat niet bewijzen, dan geldt het spel als niet geleverd** en kan de klant na een aanmaning weg (art. 7:50ah). Voor een dienst helpt het bewijs van alleen een wachtwoord niet. -/
+theorem art7_50af_lid3_code : let aanmaning : Option (Bezorging × Dag × Bool) := some (⟨some 102, 102, false, none⟩, 105, true); let code : Option (Dag × DigitaleLevering) := some (100, { middelVoorToegang := true }); let weg (geleverd : Option Dag) := (art7_50ah_late 100 geleverd aanmaning none false).magOntbinden 106 true
+    art7_50af_lid3_geleverdOp code { gegevens := true } = some 100 ∧ weg (art7_50af_lid3_geleverdOp code { gegevens := true }) = false ∧ weg (art7_50af_lid3_geleverdOp none { gegevens := true }) = true ∧ weg (art7_50af_lid3_geleverdOp code { bewerkenOfToegang := true }) = true := by decide
 
 /-- Art. 7:50ag lid 2: de laatste dag om een vordering in te stellen: twee jaar na de levering, maar niet als de consument het gebrek toen niet kende en niet hoefde te kennen. `bekend`: de dag waarop hij het kende of behoorde te kennen. Leeskeuze: dan lopen de twee jaar vanaf die dag; de tekst zegt niet wat er
 in dat geval geldt. -/
@@ -262,6 +294,14 @@ theorem art7_50ai_gegevens : let g (t : DigitaleTegenprestatie) : Digitaalgebrek
 theorem art7_50ai_lid7_vorm (d : Dag) : let g : Digitaalgebrek := { gebreken := [⟨.gewoonGebruik, false, false⟩], tegenprestatie := .prijs 900, onmogelijk := true }; let b : Bezorging := ⟨some d, d, false, none⟩
     g.ontbondenOp {} false (.verklaring .schriftelijk b) = some d ∧ g.ontbondenOp {} false (.verklaring .mondeling b) = none ∧ { g with onmogelijk := false }.ontbondenOp {} false (.verklaring .schriftelijk b) = none := ⟨rfl, rfl, rfl⟩
 
+/-- Art. 7:50ai lid 3 en 4 onder b: hoe de nakoming verliep, voor `Digitaalgebrek.tweedeTrap`. De handelaar moet het gebrek "binnen een redelijke termijn …, kosteloos en zonder ernstige overlast" verhelpen; anders dan art. 7:21 lid 3 noemt dit lid ook de kosten (`gerekend`, in centen). -/
+@[artikel "7:50ai" 3, artikel "7:50ai" 4]
+def art7_50ai_lid3_verloop (gerekend : Nat) (binnenRedelijkeTermijn ernstigeOverlast : Bool) : Herstelverloop := { tekortInLid3 := !(gerekend == 0 && art7_21_lid3_goed binnenRedelijkeTermijn ernstigeOverlast) }
+
+/-- **Vraagt de aanbieder geld om zijn eigen fout te herstellen, dan mag de klant korting nemen of weg.** Hetzelfde geldt als het te lang duurt of ernstige overlast geeft. -/
+theorem art7_50ai_lid3_kosteloos : let g : Digitaalgebrek := { gebreken := [⟨.gewoonGebruik, false, false⟩], tegenprestatie := .prijs 900 }; let v := art7_50ai_lid3_verloop
+    [v 0 true false, v 1 true false, v 0 false false, v 0 true true].map (fun w => (g.magVerminderen w, g.magOntbinden w false)) = [(false, false), (true, true), (true, true), (true, true)] := by decide
+
 /-- Art. 7:50ai lid 5: wat de consument betaalt voor een abonnement van `perioden` gelijke perioden waarvan er `gebrekkig` niet goed waren: alleen over die perioden daalt de prijs, in verhouding tot de waarde. -/
 @[artikel "7:50ai" 5]
 def art7_50ai_lid5_abonnement (prijsPerPeriode perioden gebrekkig waardeGeleverd waardeZonderGebrek : Nat) : Nat := prijsPerPeriode * (perioden - gebrekkig) + verminderdePrijs prijsPerPeriode waardeGeleverd waardeZonderGebrek * min gebrekkig perioden
@@ -326,9 +366,14 @@ theorem art7_50ak_tegoedbon (d : Dag) : let t : DigitaleTerugbetaling := { inKen
 @[artikel "7:50ao" 2]
 def art7_50ao_dragerTerug (inKennis : Dag) (gevraagdOp : Option Dag) : Bool := gevraagdOp.any (· ≤ inKennis + 14)
 
-/-- Art. 7:50ao lid 3: wat de consument voor het gebruik vóór de ontbinding betaalt in de tijd dat het niet goed was: niets. -/
+/-- Art. 7:50ao lid 3: wat de consument moet betalen voor het gebruik in een periode vóór de ontbinding. Was het toen niet goed (`beantwoordde` is false), dan niets. Voor een goede periode geeft dit lid de handelaar zelf geen vordering; `volgensBoek6` is wat hij op een andere grond kan vragen.
+Denkbaar is de waardevergoeding van art. 6:272, via art. 7:50ai lid 8. Of titel 1AA daarvan afwijkt, zegt de tekst niet; de bedragen gaan volgens art. 7:50aj hoe dan ook terug. -/
 @[artikel "7:50ao" 3]
-def art7_50ao_gebruiksvergoeding (beantwoordde : Bool) (waardeGebruik : Nat) : Nat := if beantwoordde then waardeGebruik else 0
+def art7_50ao_gebruiksvergoeding (beantwoordde : Bool) (volgensBoek6 : Nat) : Nat := if beantwoordde then volgensBoek6 else 0
+
+/-- **Lid 3 sluit een vergoeding uit, maar maakt er geen**: over de slechte maanden kan de handelaar ook volgens art. 6:272 niets vragen, over de goede alleen wat Boek 6 hem geeft. Het betaalde krijgt de consument volledig terug (art. 7:50aj). -/
+theorem art7_50ao_lid3_geenVordering (w b : Nat) : art7_50ao_gebruiksvergoeding false ((art6_272_waarde true true w w).getD 0) = 0 ∧ art7_50ao_gebruiksvergoeding true ((art6_272_waarde true true w w).getD 0) = w ∧ art7_50ao_gebruiksvergoeding true 0 = 0 ∧ art7_50aj_terug b = b := by
+  simp [art7_50ao_gebruiksvergoeding, art6_272_waarde, art7_50aj_terug]
 
 /-- **Vraagt de winkel pas na drie weken om de schijf, dan mag de klant hem houden.** Voor het spelen met een spel dat steeds vastliep, hoeft hij niets te betalen. -/
 theorem art7_50ao_schijf (d w : Dag) : art7_50ao_dragerTerug d (some (d + 14)) = true ∧ art7_50ao_dragerTerug d (some (d + 15)) = false ∧ art7_50ao_dragerTerug d none = false ∧ art7_50ao_gebruiksvergoeding false w = 0 ∧ art7_50ao_gebruiksvergoeding true w = w := by
@@ -365,9 +410,9 @@ def lid2 (w : DigitaleWijziging) : Bool := w.nadelig && !w.gevolgenGering
 @[artikel "7:50al" 1]
 def toegestaan (w : DigitaleWijziging) : Bool := w.gedurendePeriode && w.contractMetReden && w.zonderKosten && w.duidelijkGemeld && (!w.lid2 || w.voorafOpDuurzameDrager)
 
-/-- Art. 7:50al lid 2 en 4: kan de consument op dag `d` kosteloos ontbinden? Dertig dagen na de melding of, als dat later is, na de wijziging zelf. -/
+/-- Art. 7:50al lid 2 en 4: kan de consument op dag `d` kosteloos ontbinden? Tot dertig dagen na de melding of, als dat later is, na de wijziging zelf. Leeskeuze: het kan vanaf de eerste van die twee dagen; daarvoor is er geen melding en geen wijziging om op af te gaan. -/
 @[artikel "7:50al" 2, artikel "7:50al" 4]
-def magOntbinden (w : DigitaleWijziging) (gemeld gewijzigd d : Dag) : Bool := w.lid2 && !w.ongewijzigdHoudenKan && decide (d ≤ max gemeld gewijzigd + 30)
+def magOntbinden (w : DigitaleWijziging) (gemeld gewijzigd d : Dag) : Bool := w.lid2 && !w.ongewijzigdHoudenKan && decide (min gemeld gewijzigd ≤ d) && decide (d ≤ max gemeld gewijzigd + 30)
 
 end DigitaleWijziging
 
@@ -381,11 +426,26 @@ theorem art7_50al_films : let w : DigitaleWijziging := { nadelig := true }
     { w with voorafOpDuurzameDrager := false }.toegestaan = false ∧ ({ voorafOpDuurzameDrager := false } : DigitaleWijziging).toegestaan = true ∧ { w with contractMetReden := false }.toegestaan = false ∧ { w with zonderKosten := false }.toegestaan = false ∧ { w with duidelijkGemeld := false }.toegestaan = false ∧
     { w with gedurendePeriode := false }.toegestaan = false ∧ digitaleAfwikkeling.length = 4 ∧ digitaleAfwikkeling.contains ("50ai", some 7) = true := by decide
 
+/-- **Weggaan om een wijziging kan pas als die is gemeld of doorgevoerd.** Gemeld op dag 100 en gewijzigd op dag 110: op dag 99 nog niet. Wijzigt de dienst stilletjes op dag 110 en meldt hij dat pas op dag 120, dan kan het vanaf dag 110. -/
+theorem art7_50al_lid2_nietEerder : let w : DigitaleWijziging := { nadelig := true }
+    [50, 99, 100, 140, 141].map (w.magOntbinden 100 110) = [false, false, true, true, false] ∧ [109, 110, 150, 151].map (w.magOntbinden 120 110) = [false, true, true, false] := by decide
+
 /-! ## Verhaal, betalen en dwingend recht (art. 7:50am, 7:50an en 7:50ap) -/
 
 /-- Art. 7:50am: gelden art. 7:24 en 7:25 overeenkomstig, zodat de handelaar op een eerdere schakel kan verhalen? Als niet leveren of een gebrek voortvloeit uit het doen of nalaten van iemand eerder in de keten. -/
 @[artikel "7:50am"]
 def art7_50am_verhaal (aansprakelijkJegensConsument doorEerdereSchakel : Bool) (k : Ketenverhaal) : Nat := if aansprakelijkJegensConsument && doorEerdereSchakel then k.bedrag else 0
+
+/-- Art. 7:50am met art. 7:24: de schadevergoeding voor de consument, als niet leveren of een gebrek voortvloeit uit het doen of nalaten van iemand eerder in de keten. Art. 7:24 geldt dan overeenkomstig: productschade alleen als de handelaar het gebrek kende of behoorde te kennen, of beloofde dat het er niet was.
+`none`: art. 7:50am wijst art. 7:24 niet aan; dan beslissen de gewone regels van Boek 6. -/
+@[artikel "7:50am"]
+def art7_50am_schade (aansprakelijkJegensConsument doorEerdereSchakel : Bool) (oorzaak : Oorzaak) (posten : List Koopschade) (kendeOfBehoordeTeKennen afwezigheidToegezegd : Bool) (eigenSchuld : EigenSchuld := {}) : Option Nat :=
+  if aansprakelijkJegensConsument && doorEerdereSchakel then some (art7_24_vergoeding oorzaak posten kendeOfBehoordeTeKennen afwezigheidToegezegd eigenSchuld) else none
+
+/-- **Wist de update van de ontwikkelaar de foto's van de klant, dan betaalt de appwinkel de schade en haalt hij haar bij de ontwikkelaar.** Brandt door dezelfde fout een bank af, dan is dat productschade: daarvoor betaalt de winkel alleen als hij het gebrek kende. -/
+theorem art7_50am_update (k : Bool) : let foto : Koopschade := ⟨5000, none⟩; let bank : Koopschade := ⟨80000, some (.zaak false false false)⟩; let o : Oorzaak := { krachtensVerkeersopvatting := true }
+    art7_50am_schade true true o [foto, bank] false false = some 5000 ∧ art7_50am_verhaal true true { schade := 5000 } = 5000 ∧ art7_50am_schade true true o [foto, bank] true false = some 85000 ∧ art7_50am_schade true true o [foto, bank] false true = some 85000 ∧
+    art7_50am_schade true false o [foto] k k = none ∧ art7_50am_schade false true o [foto] k k = none := by cases k <;> decide
 
 /-- Art. 7:50an: wat de consument moet betalen: de prijs of de digitale weergave van waarde, in centen. Persoonsgegevens zijn geen betaling. -/
 @[artikel "7:50an"]

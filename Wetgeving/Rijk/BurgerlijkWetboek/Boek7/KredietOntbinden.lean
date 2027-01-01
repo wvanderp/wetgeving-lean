@@ -106,10 +106,10 @@ def Kredietbedenktijd.nevendienstVervalt (b : Kredietbedenktijd) (k : Kredietken
 
 /-- Art. 7:66 lid 6: welke bedenktijd geldt voor een krediet dat op afstand of aan de deur is gesloten? Heeft de consument het recht van art. 7:66, dan gelden soortgelijke bepalingen niet, zoals art. 6:230x. -/
 @[artikel "7:66" 6]
-def Kredietbedenktijd.volgensArt6_230x (b : Kredietbedenktijd) (f : FinancieleBedenktijd) (s : Sluiting) (uitzonderingen : List GeenFinancieleBedenktijd) (verzonden : Dag) : Bool := !b.heeftRecht && f.ontbonden s uitzonderingen verzonden
+def Kredietbedenktijd.volgensArt6_230x (b : Kredietbedenktijd) (f : FinancieleBedenktijd) (c : Consumentencontract) (uitzonderingen : List GeenFinancieleBedenktijd) (verzonden : Dag) : Bool := !b.heeftRecht && f.ontbonden c uitzonderingen verzonden
 
 /-- **De betaalbeschermer die bij de lening zat, vervalt mee; een losse verzekering niet.** Een online lening valt alleen onder art. 7:66; online krediet dat daarbuiten valt, zoals rood staan op verzoek, kan volgens art. 6:230x worden ontbonden. Effectenkrediet ontkomt daar vaak aan omdat de waarde van de markt afhangt. -/
-theorem art7_66_lid6_online : let web : Sluiting := { afstandssysteem := true, opAfstandGesloten := true }; let nu := Datum.nr ⟨2026, 3, 10⟩; let f : FinancieleBedenktijd := { gesloten := Datum.nr ⟨2026, 3, 2⟩, informatie := some (Datum.nr ⟨2026, 3, 2⟩) }
+theorem art7_66_lid6_online : let web := voorbeeldFinancieel { afstandssysteem := true, opAfstandGesloten := true }; let nu := Datum.nr ⟨2026, 3, 10⟩; let f : FinancieleBedenktijd := { gesloten := Datum.nr ⟨2026, 3, 2⟩, informatie := some (Datum.nr ⟨2026, 3, 2⟩) }
     voorbeeldLening.volgensArt6_230x f web [] nu = false ∧ f.ontbonden web [] nu = true ∧ (voorbeeldLening (.debetstand true)).volgensArt6_230x f web [] nu = true ∧ (voorbeeldLening .effectenkrediet).volgensArt6_230x f web [.marktwaarde] nu = false ∧
     voorbeeldLening.nevendienstVervalt { verzonden := nu } true false true = true ∧ voorbeeldLening.nevendienstVervalt { verzonden := nu } true false false = false ∧ voorbeeldLening.nevendienstVervalt { verzonden := nu } false true true = false := by decide +kernel
 
@@ -191,8 +191,19 @@ def vergoeding (v : VervroegdeAflossing) : Nat :=
 
 end VervroegdeAflossing
 
-/-- Art. 7:68 lid 1: wat de consument na aflossing van de kredietkosten nog kwijt is: de rente en kosten over de resterende duur vallen weg. -/
+/-- Art. 7:68 lid 1: het recht om "te allen tijde geheel of gedeeltelijk" af te lossen: wat er nog openstaat nadat de consument `bedrag` betaalt. Er is geen vaste dag, geen minimum en geen termijn van melding. `none`: het recht bestaat niet, omdat art. 7:58 dit artikel niet laat gelden, of hij betaalt meer dan hij schuldig is. -/
 @[artikel "7:68" 1]
+def Krediet.naAflossing (k : Krediet) (openstaand bedrag : Nat) : Option Nat := if k.regime.geldt "68" && decide (bedrag ≤ openstaand) then some (openstaand - bedrag) else none
+
+/-- **Een consument mag altijd aflossen, hoe weinig ook, en ook alles.** Bij rood staan op verzoek geeft art. 7:68 dat recht niet. Een beding dat het recht uitsluit, is vernietigbaar. -/
+theorem art7_68_lid1_altijd (d : Dag) (s b : Nat) (h : b ≤ s) : ({ gesloten := d } : Krediet).naAflossing s b = some (s - b) ∧ ({ gesloten := d } : Krediet).naAflossing s s = some 0 ∧ ({ gesloten := d } : Krediet).naAflossing 100000 100001 = none ∧
+    ({ gesloten := d, vorm := .debetstand true } : Krediet).naAflossing s b = none ∧ ({ gesloten := d } : Krediet).beding "68" = .vernietigbaar := by
+  have hr : ({ gesloten := d } : Krediet).regime.geldt "68" = true := rfl
+  have hk : ({ gesloten := d, vorm := .debetstand true } : Krediet).regime.geldt "68" = false := rfl
+  exact ⟨by simp [Krediet.naAflossing, hr, h], by simp [Krediet.naAflossing, hr], by simp [Krediet.naAflossing], by simp [Krediet.naAflossing, hk], rfl⟩
+
+/-- Art. 7:68 lid 1 en 7:127 lid 1, tweede zin: wat de consument na aflossing van de kredietkosten nog kwijt is: de rente en kosten over de resterende duur vallen weg. -/
+@[artikel "7:68" 1, artikel "7:127" 1]
 def art7_68_lid1_kosten (totaleKosten overResterendeDuur : Nat) : Nat := totaleKosten - overResterendeDuur
 
 /-- Art. 7:68 lid 3: het verlies: het verschil tussen de afgesproken rente en die waarvoor de kredietgever het bedrag nu kan uitlenen, over de resterende dagen, met de administratiekosten. -/

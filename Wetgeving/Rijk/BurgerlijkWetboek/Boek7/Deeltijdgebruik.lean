@@ -255,14 +255,17 @@ def beginpunt (b : Deeltijdbedenktijd) : Dag := max b.gesloten b.afschriftOntvan
 @[artikel "7:50d" 2, artikel "7:50d" 3]
 def verschoven (van uiterst : Dag) (aangevuld : Option Dag) : Dag := max van (aangevuld.elim uiterst (min uiterst))
 
-/-- Art. 7:50d lid 1–3: de laatste dag van de bedenktijd. Ontbrak informatie, dan komt er hoogstens drie maanden bij; ontbrak het formulier, hoogstens een jaar. Leeskeuze: ontbraken beide, dan telt de langste verlenging en niet de som. -/
-@[artikel "7:50d" 1, artikel "7:50d" 2, artikel "7:50d" 3, artikel "7:50i" 1]
-def laatsteDag (b : Deeltijdbedenktijd) (verschuif : Dag → Dag := id) : Dag :=
-  verschuif (max (verschoven b.beginpunt (maandenLater b.beginpunt 3) b.informatieVolledig) (verschoven b.beginpunt (jarenLater b.beginpunt 1) b.formulierVerstrekt) + 14)
+/-- Art. 7:50d lid 1–3: de laatste dag van de bedenktijd. Ontbrak informatie, dan komt er hoogstens drie maanden bij; ontbrak het formulier, hoogstens een jaar. Leeskeuze: ontbraken beide, dan telt de langste verlenging en niet de som.
+Art. 7:50h onder b 2°: is een uitwisselingsovereenkomst samen met en op hetzelfde tijdstip als een timeshare aangeboden, dan geldt "voor beide overeenkomsten" één termijn, berekend volgens lid 1. `samen`: de bedenktijd van die timeshare, ook als het om de timeshare zelf gaat.
+Leeskeuze: het beginpunt van de timeshare telt, zonder de verlengingen van lid 2 en 3, want onder b 2° noemt alleen lid 1. Andere lezing: lid 2 en 3 verlengen "de in lid 1 bedoelde termijn", en art. 7:50h verklaart heel art. 7:50d van toepassing, dus ook de enkele termijn wordt langer als informatie of formulier ontbreekt. -/
+@[artikel "7:50d" 1, artikel "7:50d" 2, artikel "7:50d" 3, artikel "7:50h", artikel "7:50i" 1]
+def laatsteDag (b : Deeltijdbedenktijd) (verschuif : Dag → Dag := id) (samen : Option Deeltijdbedenktijd := none) : Dag :=
+  verschuif (samen.elim (max (verschoven b.beginpunt (maandenLater b.beginpunt 3) b.informatieVolledig) (verschoven b.beginpunt (jarenLater b.beginpunt 1) b.formulierVerstrekt)) (·.beginpunt) + 14)
 
-/-- Art. 7:50d lid 4: is op tijd ontbonden? De verklaring is schriftelijk, op een duurzame gegevensdrager; het verzenden telt, niet de ontvangst. -/
+/-- Art. 7:50d lid 4: is op tijd ontbonden? De verklaring is schriftelijk, op een duurzame gegevensdrager; het verzenden telt, niet de ontvangst. `samen`: zie `laatsteDag`. -/
 @[artikel "7:50d" 4]
-def ontbonden (b : Deeltijdbedenktijd) (verzonden : Dag) (schriftelijkOpDuurzameDrager : Bool) (verschuif : Dag → Dag := id) : Bool := schriftelijkOpDuurzameDrager && decide (b.gesloten ≤ verzonden) && decide (verzonden ≤ b.laatsteDag verschuif)
+def ontbonden (b : Deeltijdbedenktijd) (verzonden : Dag) (schriftelijkOpDuurzameDrager : Bool) (verschuif : Dag → Dag := id) (samen : Option Deeltijdbedenktijd := none) : Bool :=
+  schriftelijkOpDuurzameDrager && decide (b.gesloten ≤ verzonden) && decide (verzonden ≤ b.laatsteDag verschuif samen)
 
 end Deeltijdbedenktijd
 
@@ -324,17 +327,21 @@ inductive Voorschotvorm where
   /-- e -/ | andereVergoeding
   deriving DecidableEq, Repr
 
-/-- Art. 7:50f lid 1 en 7:50h onder a 2°: de laatste dag van het verbod om iets te vragen. Bij bijstand duurt het tot de overdracht, de overname of een ander einde (`afgerond`); `none`: het verbod loopt nog. -/
-@[artikel "7:50f" 1, artikel "7:50h"]
-def Deeltijdsoort.verbodTot (s : Deeltijdsoort) (b : Deeltijdbedenktijd) (afgerond : Option Dag) : Option Dag := if s == .bijstandBijVerhandelen then afgerond else some b.laatsteDag
+/-- Art. 7:50f lid 1 en 7:50h onder a 2°: de laatste dag van het verbod om iets te vragen: zolang de consument kan ontbinden, dus met dezelfde `verschuif` (art. 7:50i lid 1) en dezelfde enkele termijn (`samen`, art. 7:50h onder b 2°) als `Deeltijdbedenktijd.laatsteDag`.
+Bij bijstand duurt het tot de overdracht, de overname of een ander einde (`afgerond`); `none`: het verbod loopt nog. De enkele termijn bestaat alleen voor een timeshare en een uitwisselingsovereenkomst. -/
+@[artikel "7:50f" 1, artikel "7:50h", artikel "7:50i" 1]
+def Deeltijdsoort.verbodTot (s : Deeltijdsoort) (b : Deeltijdbedenktijd) (afgerond : Option Dag) (verschuif : Dag → Dag := id) (samen : Option Deeltijdbedenktijd := none) : Option Dag :=
+  if s == .bijstandBijVerhandelen then afgerond else some (b.laatsteDag verschuif (if s == .vakantieproduct then none else samen))
 
 /-- Art. 7:50f lid 1: mag de handelaar op dag `d` hierom vragen? Geen enkele vorm mag zolang het verbod loopt. -/
 @[artikel "7:50f" 1, artikel "7:50h"]
-def Voorschotvorm.toegestaan (_ : Voorschotvorm) (s : Deeltijdsoort) (b : Deeltijdbedenktijd) (afgerond : Option Dag) (d : Dag) : Bool := (s.verbodTot b afgerond).any (· < d)
+def Voorschotvorm.toegestaan (_ : Voorschotvorm) (s : Deeltijdsoort) (b : Deeltijdbedenktijd) (afgerond : Option Dag) (d : Dag) (verschuif : Dag → Dag := id) (samen : Option Deeltijdbedenktijd := none) : Bool :=
+  (s.verbodTot b afgerond verschuif samen).any (· < d)
 
 /-- Art. 7:50f lid 2: wat binnen de termijn van lid 1 is vooruitbetaald, geldt als onverschuldigd betaald. -/
 @[artikel "7:50f" 2]
-def art7_50f_terug (bedrag : Nat) (s : Deeltijdsoort) (b : Deeltijdbedenktijd) (afgerond : Option Dag) (d : Dag) : Option PrestatieZonderRechtsgrond := art6_203_terugvordering (Voorschotvorm.vooruitbetaling.toegestaan s b afgerond d) (.geldsom bedrag)
+def art7_50f_terug (bedrag : Nat) (s : Deeltijdsoort) (b : Deeltijdbedenktijd) (afgerond : Option Dag) (d : Dag) (verschuif : Dag → Dag := id) (samen : Option Deeltijdbedenktijd := none) : Option PrestatieZonderRechtsgrond :=
+  art6_203_terugvordering (Voorschotvorm.vooruitbetaling.toegestaan s b afgerond d verschuif samen) (.geldsom bedrag)
 
 /-- **Een aanbetaling op dag drie krijgt de consument terug, en wie belooft een timeshare te verkopen, mag pas geld vragen als die is verkocht.** Ook een handtekening onder een schuldbekentenis mag niet. -/
 theorem art7_50f_aanbetaling (d : Dag) (v : Voorschotvorm) : let b : Deeltijdbedenktijd := ⟨100, 100, some 100, some 100⟩
@@ -342,15 +349,36 @@ theorem art7_50f_aanbetaling (d : Dag) (v : Voorschotvorm) : let b : Deeltijdbed
     v.toegestaan .bijstandBijVerhandelen b (some 200) 200 = false ∧ v.toegestaan .bijstandBijVerhandelen b (some 200) 201 = true ∧ Voorschotvorm.schuldbekentenis.toegestaan .uitwisseling b (some 1) 114 = false :=
   ⟨by decide +kernel, by decide +kernel, by decide +kernel, rfl, rfl, rfl, by decide +kernel⟩
 
+/-- **Zolang de consument kan ontbinden, mag de handelaar niets vragen**, ook niet als de bedenktijd door een weekend langer duurt of voor twee overeenkomsten samen geldt. Bij bijstand bij verhandelen is dat anders: daar eindigt het verbod met de overdracht of overname, en die kan er zijn terwijl de consument nog kan ontbinden (art. 7:50h onder a 2°, `art7_50h_bijstandEerder`). -/
+theorem art7_50f_zolangBedenktijd (v : Voorschotvorm) (s : Deeltijdsoort) (b : Deeltijdbedenktijd) (e : Option Dag) (d : Dag) (f : Dag → Dag) (samen : Option Deeltijdbedenktijd) (hs : s = .gebruikInDeeltijd ∨ s = .uitwisseling ∨ (s = .vakantieproduct ∧ samen = none))
+    (h : b.ontbonden d true f samen = true) : v.toegestaan s b e d f samen = false := by
+  have hd : ¬ b.laatsteDag f samen < d := by
+    simp only [Deeltijdbedenktijd.ontbonden, Bool.and_eq_true, decide_eq_true_eq] at h
+    exact Nat.not_lt.2 h.2
+  rcases hs with rfl | rfl | ⟨rfl, rfl⟩ <;> simpa [Voorschotvorm.toegestaan, Deeltijdsoort.verbodTot] using hd
+
+/-- **Is de timeshare binnen vijf dagen verkocht, dan mag de bemiddelaar daarna zijn geld vragen, ook al loopt de bedenktijd nog.** Bij een timeshare zelf maakt zo'n einde niets uit. -/
+theorem art7_50h_bijstandEerder : let b : Deeltijdbedenktijd := ⟨100, 100, some 100, some 100⟩
+    b.ontbonden 106 true = true ∧ Voorschotvorm.vooruitbetaling.toegestaan .bijstandBijVerhandelen b (some 105) 106 = true ∧ Voorschotvorm.vooruitbetaling.toegestaan .bijstandBijVerhandelen b (some 105) 105 = false ∧ Voorschotvorm.vooruitbetaling.toegestaan .gebruikInDeeltijd b (some 105) 106 = false := by decide +kernel
+
+/-- **Loopt de bedenktijd door tot maandag, dan ook het verbod om geld te vragen.** Gesloten op zaterdag 7 maart 2026: de veertien dagen eindigen op zaterdag 21 maart. Wijst de verordening van art. 7:50i lid 1 maandag 23 maart aan, dan is een aanbetaling van zondag 22 maart onverschuldigd en een van dinsdag niet. -/
+theorem art7_50f_weekend : let z := Datum.nr ⟨2026, 3, 7⟩; let b : Deeltijdbedenktijd := ⟨z, z, some z, some z⟩; let f (d : Dag) : Dag := if d = Datum.nr ⟨2026, 3, 21⟩ then d + 2 else d; let zondag := Datum.nr ⟨2026, 3, 22⟩
+    b.ontbonden zondag true f = true ∧ Voorschotvorm.garantie.toegestaan .gebruikInDeeltijd b none zondag f = false ∧ art7_50f_terug 50000 .gebruikInDeeltijd b none zondag f = some (.geldsom 50000) ∧ art7_50f_terug 50000 .gebruikInDeeltijd b none (zondag + 1) f = some (.geldsom 50000) ∧
+    art7_50f_terug 50000 .gebruikInDeeltijd b none (zondag + 2) f = none ∧ art7_50f_terug 50000 .gebruikInDeeltijd b none zondag = none := by decide +kernel
+
 /-! ## Vakantieproducten, ruil samen met timeshare en slot (art. 7:50g, 7:50h en 7:50i) -/
 
 /-- Art. 7:50g lid 2: is dit betaalschema (per jaar één bedrag, met de ledencontributie erin) toegestaan? Alleen gelijke jaarlijkse termijnen. -/
 @[artikel "7:50g" 2]
 def art7_50g_gelijkeTermijnen (perJaar : List Nat) : Bool := perJaar.all fun t => perJaar.all (· == t)
 
-/-- Art. 7:50g lid 2: wat in een jaar boven de gelijke termijn is betaald, is onverschuldigd. -/
+/-- Art. 7:50g lid 2: de gelijke jaarlijkse termijn: "de prijs … met inbegrip van de eventuele ledencontributie", gedeeld door het aantal jaren en naar boven afgerond op een cent. Wat partijen over de verdeling afspraken, telt niet. -/
 @[artikel "7:50g" 2]
-def art7_50g_onverschuldigd (termijn betaald : Nat) : Option PrestatieZonderRechtsgrond := teVeelBetaald betaald termijn
+def art7_50g_termijn (prijs jaren : Nat) : Nat := (prijs + jaren - 1) / jaren
+
+/-- Art. 7:50g lid 2: wat in een jaar boven de gelijke termijn is betaald, is onverschuldigd. Leeskeuze: van een te hoge betaling alleen het meerdere, want de gelijke termijn zelf was hij schuldig. Andere lezing: "elke andere betaling" is de hele betaling die van de gelijke termijn afwijkt, en die komt dan helemaal terug. -/
+@[artikel "7:50g" 2]
+def art7_50g_onverschuldigd (prijs jaren betaald : Nat) : Option PrestatieZonderRechtsgrond := teVeelBetaald betaald (art7_50g_termijn prijs jaren)
 
 /-- Art. 7:50g lid 3: kwam het betalingsverzoek op tijd en goed: schriftelijk, op een duurzame gegevensdrager en minstens veertien dagen voor de vervaldag? -/
 @[artikel "7:50g" 3]
@@ -361,17 +389,22 @@ def art7_50g_verzoek (verzonden vervaldag : Dag) (schriftelijkOpDuurzameDrager :
 def art7_50g_opzeggen (termijnnummer : Nat) (verzoekOntvangen opgezegd : Dag) (verschuif : Dag → Dag := id) : Bool := decide (2 ≤ termijnnummer) && decide (verzoekOntvangen ≤ opgezegd) && decide (opgezegd ≤ verschuif (verzoekOntvangen + 14))
 
 /-- **Een vakantieclub kan niet het eerste jaar alles innen, en elk jaar kan het lid eruit als de rekening komt.** Bij de eerste rekening nog niet: dan is er de bedenktijd. -/
-theorem art7_50g_vakantieclub (r : Dag) : art7_50g_gelijkeTermijnen [90000, 10000, 10000] = false ∧ art7_50g_gelijkeTermijnen [30000, 30000, 30000] = true ∧ art7_50g_onverschuldigd 30000 90000 = some (.geldsom 60000) ∧ art7_50g_onverschuldigd 30000 30000 = none ∧
+theorem art7_50g_vakantieclub (r : Dag) : art7_50g_gelijkeTermijnen [90000, 10000, 10000] = false ∧ art7_50g_gelijkeTermijnen [30000, 30000, 30000] = true ∧ art7_50g_onverschuldigd 90000 3 90000 = some (.geldsom 60000) ∧ art7_50g_onverschuldigd 90000 3 30000 = none ∧
     art7_50g_opzeggen 1 r r = false ∧ art7_50g_opzeggen 2 r r = true ∧ art7_50g_opzeggen 2 r (r + 14) = true ∧ art7_50g_opzeggen 2 r (r + 15) = false ∧ art7_50g_verzoek r (r + 14) true = true ∧ art7_50g_verzoek r (r + 13) true = false ∧ art7_50g_verzoek r (r + 14) false = false := by
   refine ⟨by decide, by decide, by decide, by decide, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [art7_50g_opzeggen, art7_50g_verzoek]
 
-/-- Art. 7:50h onder b 2°: de bedenktijd van een uitwisselingsovereenkomst. Is zij samen met en op hetzelfde moment als een timeshare aangeboden, dan loopt voor beide één termijn, berekend volgens art. 7:50d lid 1. Leeskeuze: het beginpunt van de timeshare telt, zonder de verlengingen van lid 2 en 3. -/
-@[artikel "7:50h"]
-def art7_50h_bedenktijd (uitwisseling : Deeltijdbedenktijd) (samenMetTimeshare : Option Deeltijdbedenktijd) : Dag := samenMetTimeshare.elim uitwisseling.laatsteDag (·.beginpunt + 14)
+/-- **Eerst € 900 en dan twee keer € 100 is geen gelijke verdeling: van de eerste betaling is € 533,33 onverschuldigd.** De termijn volgt uit de prijs van € 1.100 en de drie jaar, niet uit het schema van de club. -/
+theorem art7_50g_scheefSchema : let schema := [90000, 10000, 10000]
+    art7_50g_termijn schema.sum schema.length = 36667 ∧ schema.map (art7_50g_onverschuldigd schema.sum schema.length) = [some (.geldsom 53333), none, none] ∧ art7_50g_termijn 90000 3 = 30000 := by decide
 
-/-- **De enkele termijn kan de ruilklant tijd kosten.** Ontbrak bij het ruilsysteem het formulier, dan heeft hij los een jaar langer, maar samen met een timeshare naar de letter maar veertien dagen. -/
-theorem art7_50h_enkeleTermijn : let u : Deeltijdbedenktijd := ⟨100, 100, some 100, none⟩; let t : Deeltijdbedenktijd := ⟨100, 102, some 100, some 100⟩
-    art7_50h_bedenktijd u none = 479 ∧ art7_50h_bedenktijd u (some t) = 116 := by decide +kernel
+/-- **De enkele termijn kan de ruilklant tijd kosten.** Ontbrak bij het ruilsysteem het formulier, dan heeft hij los een jaar langer, maar samen met een timeshare naar de letter maar veertien dagen. Dezelfde dag geldt dan voor de timeshare, ook als daar het formulier ontbrak. -/
+theorem art7_50h_enkeleTermijn : let u : Deeltijdbedenktijd := ⟨100, 100, some 100, none⟩; let t : Deeltijdbedenktijd := ⟨100, 102, some 100, none⟩
+    u.laatsteDag = 479 ∧ u.laatsteDag id (some t) = 116 ∧ t.laatsteDag id (some t) = 116 ∧ u.ontbonden 116 true id (some t) = true ∧ u.ontbonden 117 true id (some t) = false ∧ u.ontbonden 117 true = true := by decide +kernel
+
+/-- **Het verbod om geld te vragen eindigt met die enkele termijn**: na dag 116 mag de ruilorganisatie vragen, zonder timeshare ernaast pas na dag 479. Een vakantieproduct kent geen enkele termijn. -/
+theorem art7_50h_enkelVerbod : let u : Deeltijdbedenktijd := ⟨100, 100, some 100, none⟩; let t : Deeltijdbedenktijd := ⟨100, 102, some 100, none⟩; let mag (s : Deeltijdsoort) (d : Dag) (samen : Option Deeltijdbedenktijd) := Voorschotvorm.vooruitbetaling.toegestaan s u none d id samen
+    mag .uitwisseling 116 (some t) = false ∧ mag .uitwisseling 117 (some t) = true ∧ mag .gebruikInDeeltijd 117 (some t) = true ∧ mag .uitwisseling 117 none = false ∧ mag .uitwisseling 480 none = true ∧ mag .vakantieproduct 117 (some t) = false ∧
+    art7_50f_terug 50000 .uitwisseling u none 117 id (some t) = none ∧ art7_50f_terug 50000 .uitwisseling u none 116 id (some t) = some (.geldsom 50000) := by decide +kernel
 
 /-- Art. 7:50i lid 2: het gevolg van een beding dat ten nadele van de consument van de titel afwijkt. -/
 @[artikel "7:50i" 2]
