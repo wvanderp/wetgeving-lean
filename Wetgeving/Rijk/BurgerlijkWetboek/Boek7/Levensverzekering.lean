@@ -586,6 +586,10 @@ theorem art7_981_en_965_4_126 (p : Levenspolis) (s : Sommenpolis) (x : Bool) (w 
   repeat' split
   all_goals rfl
 
+/-- **Eén cent waarde is al waarde**: 7:980 lid 2 en 7:981 vragen alleen dat de polis premievrije waarde of afkoopwaarde heeft, niet hoeveel. -/
+theorem art7_980_981_eenCent : let p : Levenspolis := {}; let s : Sommenpolis := {}
+    p.naUitblijven { waarde := ⟨1, 1⟩, verrekeningBedongen := true } = some .verrekening ∧ p.bijOverlijden s true (fun _ => ⟨1, 1⟩) 50 100000 30000 = some ⟨.uitgeslotenOorzaak, 1, [0]⟩ ∧ p.bijOverlijden s true (fun _ => ⟨1, 0⟩) 50 100000 30000 = some ⟨.premievrijVoortgezet, 30000, [0]⟩ := by decide +kernel
+
 /-! ## Onjuiste leeftijd of onjuist geslacht (art. 7:982) -/
 
 /-- Een onjuiste opgave van de leeftijd of het geslacht van de verzekerde (art. 7:982). -/
@@ -643,6 +647,11 @@ theorem art7_983_lid2_hoogste : let delen (d : Dag) : List Polisdeel := [{ waard
     u {} {} { zouSluiten := false } true 10000 = 700 ∧ u {} {} duurder true 10000 = 5000 ∧ u {} {} duurder true 1000 = 700 ∧ u {} { vanBelangVoorRisico := false } duurder true 10000 = 10000 ∧ u {} {} { zouSluiten := false } false 600 = 600 ∧
     u { lijkbezorging := true } {} { zouSluiten := false } true 10000 = 0 ∧ art7_983_lid2 {} .uitgesloten delen 50 (voorbeeldaanvraag {}) { zouSluiten := false } (fun _ => true) .ander 10000 = 0 ∧ u { soort := .schade } {} { zouSluiten := false } true 10000 = 0 ∧
     art7_983_lid2 {} .volgensWet delen 50 (voorbeeldaanvraag { opzetNemer := true }) {} (fun _ => true) .nemer 10000 = 700 := by decide +kernel
+
+/-- **Kan de verzekeraar zich op één van twee verzwegen feiten beroepen, dan is dat genoeg voor de afkoopwaarde van 7:983 lid 2.** Wees hij op geen van beide op tijd, dan geldt de bedongen uitkering. -/
+theorem art7_983_lid2_eenFeit : let roken : Verzekeringsfeit := {}; let hart : Verzekeringsfeit := { opzetDerde := true }; let a : Verzekeringsaanvraag := { voorbeeldaanvraag roken with feiten := [roken, hart] }
+    let u (i : Verzekeringsfeit → Bool) := art7_983_lid2 {} .volgensWet (fun _ => [{ waarde := 700 }]) 50 a { zouSluiten := false } i .ander 10000
+    u (· == hart) = 700 ∧ u (fun _ => true) = 700 ∧ u (fun _ => false) = 10000 := by decide +kernel
 
 /-- Art. 7:983 lid 3: wie de verzekeraar op dag `op` in kennis moet stellen als hij de verzekeringnemer onder voorbehoud van zijn rechten op de niet-nakoming wijst, of de gevolgen ervan inroept: de begunstigde die heeft aanvaard, de pandhouder, en de beslaglegger als de verklaring van art. 476a lid 1 Rv is gedaan. -/
 @[artikel "7:983" 3]
@@ -768,6 +777,10 @@ def art7_984_lid3_rustOp (x : Pandafkoop) (p : Levenspolis) (afgekochtOp : Optio
 /-- **Na afkoop of belening heeft de bank alleen nog pand op het geld dat daaruit komt, niet meer op de polis.** Een afkoop die te vroeg kwam, telt niet. -/
 theorem art7_984_lid3_geld : let x := voorbeeldpandafkoop; let r (x : Pandafkoop) (a : Option Dag) (op : Dag) := art7_984_lid3_rustOp x {} a op
     r x none 150 = .rechtenVanNemer ∧ r x (some 140) 139 = .rechtenVanNemer ∧ r x (some 140) 140 = .vorderingUitAfkoop ∧ r x (some 137) 150 = .rechtenVanNemer ∧ r { x with beleendOp := some 120 } none 120 = .vorderingUitBelening ∧ r { x with beleendOp := some 120 } (some 140) 150 = .vorderingUitBelening := by decide +kernel
+
+/-- **Zonder goede mededeling van de bank is een belening geen belening volgens 7:984 lid 2**, en blijft het pandrecht op de polis rusten. -/
+theorem art7_984_lid3_zonderMededeling : let x := { voorbeeldpandafkoop with beleendOp := some 120 }
+    x.isBeleend 120 = true ∧ { x with vorm := .gewoneBrief }.isBeleend 120 = false ∧ art7_984_lid3_rustOp { x with vorm := .gewoneBrief } {} none 120 = .rechtenVanNemer := by decide +kernel
 
 /-- Art. 7:984 lid 4: mag de pandhouder verkopen volgens 3:248? Niet als het pandrecht op de rechten van de verzekeringnemer uit een levensverzekering rust. -/
 @[artikel "7:984" 4, artikel "3:248" 1, artikel "3:248" 2]
