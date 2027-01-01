@@ -1,6 +1,6 @@
 # Omgevingsbesluit
 
-BWBR0041278, toestand van 2026-12-02, [brontekst](https://wetten.overheid.nl/BWBR0041278/2026-12-02).
+BWBR0041278, toestand van 2027-01-01, [brontekst](https://wetten.overheid.nl/BWBR0041278/2027-01-01).
 
 ## Uitgewerkt
 

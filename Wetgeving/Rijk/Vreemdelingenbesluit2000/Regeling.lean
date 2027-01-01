@@ -17,8 +17,8 @@ def regeling : Regelingsgegevens where
   naam := "Vreemdelingenbesluit 2000"
   soort := .amvb
   id := some "BWBR0011825"
-  toestand := some "2026-12-17"
-  bron := some "https://wetten.overheid.nl/BWBR0011825/2026-12-17"
+  toestand := some "2027-01-01"
+  bron := some "https://wetten.overheid.nl/BWBR0011825/2027-01-01"
   staatsblad := [{ jaar := 2000, nummer := "497", link := some "https://zoek.officielebekendmakingen.nl/stb-2000-497.html" }]
 
 end Wetgeving.Vreemdelingenbesluit2000
