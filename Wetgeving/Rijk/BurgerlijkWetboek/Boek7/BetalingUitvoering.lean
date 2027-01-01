@@ -30,12 +30,13 @@ Bron: BWBR0005290, toestand 9 december 2026.
 12. *Papier (7:537 lid 1).* De extra werkdag komt er alleen als de termijn ook is verlengd ("kan … worden verlengd"). De tekst zegt niet door wie.
 13. *Geen betaalrekening (7:538).* Dezelfde termijn als in 7:537 lid 1, dus vanaf de ontvangst van de opdracht, met de werkdagen van de betaaldienstverlener die het geld voor de begunstigde ontvangt. Andere lezing: een werkdag na de ontvangst van het geld.
    Alleen wat de begunstigde zelf met die betaaldienstverlener afsprak, verandert de termijn (7:536 lid 2: "tussen de betaaldienstgebruiker en zijn betaaldienstverlener").
-   Ook een eigen afspraak over kleine bedragen telt dan (7:521 lid 1 onder e). Is er maar één betaaldienstverlener, dan hoeft hij niet eerder uit te betalen dan hij volgens 7:537 lid 1 moet overmaken. Andere lezing: de begunstigde houdt ook dan zijn eigen, kortere termijn.
+   Ook een eigen afspraak over kleine bedragen telt dan (7:521 lid 1 onder e). Is er maar één betaaldienstverlener, dan hoeft hij niet eerder uit te betalen dan hij volgens 7:537 lid 1 moet overmaken. Sloot de betaler die termijn helemaal uit, dan houdt de begunstigde gewoon zijn eigen termijn. Andere lezing: de begunstigde houdt ook dan zijn eigen, kortere termijn.
 14. *Storten door een ander dan een consument (7:539 lid 2).* "het bedrag" is het bedrag van lid 1: chartaal geld in de valuta van de rekening.
 15. *Valutadatum (7:541 lid 1).* Komt het geld bij de betaaldienstverlener binnen op een dag die voor hem geen werkdag is, dan is de eerstvolgende werkdag de uiterste valutadatum. Binnen één betaaldienstverlener telt de dag van afschrijven. De derde zin noemt daar alleen
    het beschikbaar stellen; andere lezing: voor de valutadatum geldt dan niets.
 16. *7:534 uitgesloten (7:550 lid 2).* Van elk lid apart vervalt dan alleen wat dat lid zegt, en geldt de rest. Zonder lid 1 is de ontvangst geen grens meer, en beslist het tijdstip dat partijen afspraken; is dat er niet, dan geeft dit artikel geen grens en kan herroepen tot de
-   uitvoering. Zonder lid 5 is de afspraak met de betaaldienstverleners genoeg. Andere lezing: wie 7:534 uitsluit, geeft elk recht om te herroepen op.
+   uitvoering. De instemming van de begunstigde (lid 5) blijft nodig: hij is geen partij bij die uitsluiting. Andere lezingen: wie 7:534 uitsluit, geeft elk recht om te herroepen op; en
+   zonder lid 5 is de afspraak met de betaaldienstverleners genoeg.
 
 **Invoer.** Open normen ("zo spoedig mogelijk", "objectief gerechtvaardigd", "redelijk", "onmiddellijk", "zodra"), en wat ander recht verbiedt. Een tijdstip is een aantal minuten (`betaaltijd`), zodat het past bij 7:522. Bedragen in centen.
 -/
@@ -441,11 +442,11 @@ theorem art7_537_enTermijnenwet :
     (u doorwerkend ma).uiterlijk = some (ma + 1) ∧ (u voorbeeldbank ma).uiterlijk = some (ma + 2) ∧ verschuif (ma + 1) = ma + 2 := by decide +kernel
 
 /-- Art. 7:538: de laatste dag waarop het geld ter beschikking van een begunstigde zonder betaalrekening moet zijn (lezing 13). `p.rekening` is hier zijn rekening bij de betaaldienstverlener die het geld voor hem ontvangt. Met één betaaldienstverlener voor beide kanten niet eerder dan de dag van
-7:537 lid 1. `none`: er is geen termijn. -/
+7:537 lid 1, als die er is. `none`: er is geen termijn. -/
 @[artikel "7:538"]
 def Uitvoeringsopdracht.uiterlijkZonderRekening (u : Uitvoeringsopdracht) (p : Betaaldeelnemer) : Option Dag :=
   if p.isBegunstigde && !p.rekening.any (·.isBetaalrekening) && u.geldt .begunstigde { artikel := 538 } then
-    if u.verkeer.vanBegunstigde.isSome then u.termijndag .begunstigde else (u.termijndag .begunstigde).bind fun d => u.uiterlijk.map (max d)
+    if u.verkeer.vanBegunstigde.isSome then u.termijndag .begunstigde else (u.termijndag .begunstigde).map fun d => u.uiterlijk.elim d (max d)
   else none
 
 /-- **Wie geen rekening heeft, kan het geld even snel ophalen als een ander het op zijn rekening krijgt.** De werkdagen zijn die van de bank waar hij het ophaalt: is die op maandag dicht, dan wordt het dinsdag. Met een betaalrekening geldt 7:538 niet. Met een bank van de betaler buiten Europa
@@ -485,13 +486,22 @@ theorem art7_538_kleinbedrag :
     { u with kleinBegunstigde := k .d_nietHerroepen }.uiterlijkZonderRekening p = some (vr + 3) ∧ { u with kleinBegunstigde := k .e_andereTermijnen, afspraakBegunstigde := .uitgesloten }.uiterlijkZonderRekening p = none := by decide +kernel
 
 /-- **Zit iedereen bij dezelfde bank, dan hoeft zij nooit eerder uit te betalen dan zij moet overmaken.** -/
-theorem art7_538_eenBank (u : Uitvoeringsopdracht) (p : Betaaldeelnemer) (h : u.verkeer.vanBegunstigde = none) (d : Dag) (hd : u.uiterlijkZonderRekening p = some d) : ∃ e, u.uiterlijk = some e ∧ e ≤ d := by
+theorem art7_538_eenBank (u : Uitvoeringsopdracht) (p : Betaaldeelnemer) (h : u.verkeer.vanBegunstigde = none) (d e : Dag) (hd : u.uiterlijkZonderRekening p = some d) (he : u.uiterlijk = some e) : e ≤ d := by
   unfold Uitvoeringsopdracht.uiterlijkZonderRekening at hd
   split at hd
-  · simp only [h, Option.isSome_none, Bool.false_eq_true, ite_false, Option.bind_eq_some_iff, Option.map_eq_some_iff] at hd
-    obtain ⟨x, _, e, he, rfl⟩ := hd
-    exact ⟨e, he, Nat.le_max_right ..⟩
+  · simp only [h, he, Option.isSome_none, Bool.false_eq_true, ite_false, Option.map_eq_some_iff, Option.elim_some] at hd
+    obtain ⟨x, _, rfl⟩ := hd
+    exact Nat.le_max_right ..
   · simp at hd
+
+/-- **Sluit de betaler zijn termijn helemaal uit, dan houdt de begunstigde bij dezelfde bank zijn eigen termijn.** Bijvoorbeeld bij een instrument voor kleine bedragen, of bij Noorse kronen met een bank in Noorwegen: er is geen dag meer voor het overmaken, maar het geld van vrijdag moet maandag klaarliggen. -/
+theorem art7_538_eenBank_termijnBlijft :
+    let vr := Datum.nr ⟨2026, 6, 5⟩
+    let p : Betaaldeelnemer := { rekening := none, beoogdeOntvanger := true }
+    let k : Kleinbedragregeling := { instrument := { uitgavenlimiet := some 15000, maximumPerKeer := 3000 }, afspraken := [.e_andereTermijnen] }
+    let klein : Uitvoeringsopdracht := { voorbeeldopdracht with verkeer := { vanBetaler := voorbeeldbank }, klein := some k, afspraak := .uitgesloten }
+    let noors : Uitvoeringsopdracht := { voorbeeldopdracht with verkeer := { vanBetaler := { voorbeeldbank with plaats := .eer }, valuta := .eerStaat }, afgeweken := fun z => if z = .betaler then [{ artikel := 537 }] else [] }
+    klein.uiterlijk = none ∧ klein.uiterlijkZonderRekening p = some (vr + 3) ∧ noors.uiterlijk = none ∧ noors.uiterlijkZonderRekening p = some (vr + 3) := by decide +kernel
 
 /-- **Sprak de betaler bij Noorse kronen vier werkdagen af, dan wacht ook de ontvanger bij dezelfde bank zo lang; bij een andere bank niet.** Een langere eigen afspraak van de ontvanger blijft gelden. -/
 theorem art7_538_eenBank_voorbeeld :
@@ -821,10 +831,11 @@ structure Herroepingsafspraak where
 def Herroepingsgeval.instemmingBegunstigdeNodig (g : Herroepingsgeval) : Bool := g.viaBegunstigde || g.instemming.weg == .betaalinitiatiedienst
 
 /-- Art. 7:534: wordt de opdracht door gebruiker `z` op tijdstip `t` herroepen? De begunstigde kan dat alleen als de betaling via hem loopt. Op tijd kan een gebruiker het alleen; daarna met alle relevante betaaldienstverleners, en in de gevallen van lid 2 en 3 ook met de begunstigde.
-Herroept die zelf, dan stemt hij in. Is lid 5 uitgesloten (art. 7:550 lid 2), dan is de afspraak met de betaaldienstverleners genoeg. -/
+Herroept die zelf, dan stemt hij in. Sluit de betaler lid 5 uit (art. 7:550 lid 2), dan blijft de
+instemming van de begunstigde toch nodig (lezing 16). -/
 @[artikel "7:534" 1, artikel "7:534" 5]
 def Herroepingsgeval.herroepen (g : Herroepingsgeval) (z : Betaalzijde) (t : Nat) (a : Option Herroepingsafspraak := none) : Bool :=
-  g.kan z t || ((z == .betaler || g.viaBegunstigde) && a.any fun a => !a.verleners.isEmpty && a.verleners.all id && (!g.lidGeldt z 5 || !g.instemmingBegunstigdeNodig || a.begunstigdeStemtIn || z == .begunstigde))
+  g.kan z t || ((z == .betaler || g.viaBegunstigde) && a.any fun a => !a.verleners.isEmpty && a.verleners.all id && (!g.instemmingBegunstigdeNodig || a.begunstigdeStemtIn || z == .begunstigde))
 
 /-- **Wie geld krijgt, kan de overschrijving van een ander niet herroepen, ook niet als alle banken meewerken.** Dat geldt ook als de betaler via een betaalapp betaalde. -/
 theorem art7_534_lid5_nietDoorOntvanger (g : Herroepingsgeval) (h : g.viaBegunstigde = false) (t : Nat) (a : Option Herroepingsafspraak) :
@@ -840,11 +851,13 @@ theorem art7_534_lid5_metInstemming :
     ([g .begunstigde, g .betaalinitiatiedienst, incasso].all fun g => !g.herroepen .betaler t (some { verleners := [true] }) && g.herroepen .betaler t (some { verleners := [true], begunstigdeStemtIn := true })) = true ∧
     (g .begunstigde).herroepen .begunstigde t (some { verleners := [true] }) = true ∧ (g .eigenVerlener).herroepen .betaler 0 = true := by decide +kernel
 
-/-- **Sloot een bedrijf 7:534 lid 5 uit, dan kan het een incasso met de banken alleen nog terugdraaien, zonder de ontvanger.** De banken moeten wel meewerken. Alleen lid 2 uitsluiten is daarvoor niet genoeg. -/
-theorem art7_534_lid5_uitgesloten :
-    let t := betaaltijd (Datum.nr ⟨2026, 6, 20⟩)
-    let g (lid : Nat) : Herroepingsgeval := { voorbeeldherroeping with instemming := { op := 0, weg := .begunstigde }, regime := fun _ => { opzij550 := [{ artikel := 534, lid }] } }
-    (g 5).herroepen .betaler t (some { verleners := [true] }) = true ∧ (g 5).herroepen .betaler t (some { verleners := [false] }) = false ∧ (g 5).herroepen .betaler t = false ∧ (g 2).herroepen .betaler t (some { verleners := [true] }) = false := by decide +kernel
+/-- **Een bedrijf en zijn bank kunnen de instemming van de ontvanger niet samen wegschrijven.** Wat zij ook van 7:534 uitsluiten: na de termijn is een betaling via een betaalapp of de ontvanger zonder diens instemming niet te herroepen. Stemt hij in, dan kan het wel. -/
+theorem art7_534_lid5_uitgesloten (g : Herroepingsgeval) (hn : g.instemmingBegunstigdeNodig = true) (t : Nat) (hk : g.kan .betaler t = false) (v : List Bool) (r : List Betaalbepaling) :
+    g.herroepen .betaler t (some { verleners := v }) = false ∧
+    (let x : Herroepingsgeval := { voorbeeldherroeping with instemming := { op := 0, weg := .begunstigde }, regime := fun _ => { opzij550 := { artikel := 534, lid := 5 } :: r } }
+     x.herroepen .betaler 1 (some { verleners := [true] }) = x.kan .betaler 1 ∧ x.herroepen .betaler 1 (some { verleners := [true], begunstigdeStemtIn := true }) = true) := by
+  refine ⟨by simp [Herroepingsgeval.herroepen, hk, hn], ?_, ?_⟩ <;>
+    simp [Herroepingsgeval.herroepen, Herroepingsgeval.instemmingBegunstigdeNodig, Herroepingsgeval.viaBegunstigde]
 
 /-- Art. 7:534 lid 6 met art. 7:520 lid 1: mag de betaaldienstverlener deze kosten voor de herroeping rekenen? Alleen als dat in de raamovereenkomst staat. -/
 @[artikel "7:534" 6, artikel "7:520" 1]
