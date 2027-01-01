@@ -10,7 +10,7 @@ Bron: BWBR0003045, toestand 1 juli 2026.
 Hier staat hoe de gedeelde regels van `Herstructurering.lean` en `HerstructureringBesluit.lean` voor een splitsing gelden, met wat alleen in afdeling 4 staat: de uitzonderingen in faillissement en surseance (art. 2:334b lid 7), verzet van iedere wederpartij en niet alleen van schuldeisers (art. 2:334l), en registers en
 aansprakelijkheid voor meer dan één overgebleven rechtspersoon. De gekozen lezingen in de koppen van die bestanden gelden ook hier. De hele weg van voorstel tot akte is `Splitsingstraject.akteMag`.
 
-Is de splitsende rechtspersoon, een verkrijger of een groepsmaatschappij een nv of bv, dan komt afdeling 5 erbij (art. 2:334v–2:334ii: onder meer de accountant, een besluit van het bestuur en de meerderheid van art. 2:334ee). Die staat hier nog niet.
+Is de splitsende rechtspersoon, een verkrijger of een groepsmaatschappij een nv of bv, dan komt afdeling 5 erbij (art. 2:334v–2:334ii: onder meer de accountant, een besluit van het bestuur en de meerderheid van art. 2:334ee). Die staat in `SplitsingVennootschapBesluit.lean`: `SplitsingVennootschapstraject.akteMag` is dan de hele weg.
 
 Gekozen lezingen, één plek. De andere lezing staat erbij.
 - Art. 2:334b lid 7, tweede zin: "kan de curator tot splitsing besluiten" geeft hem een bevoegdheid erbij. Zijn besluit is genoeg; een besluit van de algemene vergadering mag ook. Andere lezing: in faillissement besluit alleen de curator.
@@ -75,20 +75,21 @@ attribute [artikel "2:334u" 8] titel7Uitspraak
 
 /-! ## De stukken inzien en het nieuws (art. 2:334h en 2:334i) -/
 
-/-- De partijen met hun nummer en rechtsvorm. -/
-def Splitsing.partijvormen (s : Splitsing) : List (Nat × Rechtsvorm) := s.partijen.map fun p => (p.nummer, p.vorm)
+/-- Wie neerlegt en aankondigt (`Splitsing.deelnemers`), met nummer en rechtsvorm. -/
+@[artikel "2:334h" 1, artikel "2:334ii" 3]
+def Splitsing.partijvormen (s : Splitsing) : List (Nat × Rechtsvorm) := s.deelnemers.map fun p => (p.nummer, p.vorm)
 
 /-- De rechtsvorm van een partij of verkrijger. `none`: deze rechtspersoon doet niet mee. -/
 def Splitsing.vormVan (s : Splitsing) (n : Nat) : Option Rechtsvorm := (s.partijvormen ++ s.verkrijgers.map fun v => (v.nummer, v.vorm)).lookup n
 
 /-- Art. 2:334h lid 2, tweede zin: iemand die bij rechtspersoon `van` hoort, kan de stukken op het adres van rechtspersoon `bij` inzien op dag `op`. Zij liggen "nog zes maanden nadien" bij "elke verkrijgende rechtspersoon en de voortbestaande gesplitste rechtspersoon"; een nieuwe heeft pas vanaf de splitsing een adres.
-Bij een stichting is er geen inzage en heeft niemand er recht op (lid 6): splitst een stichting zich, dan ligt er ook bij een nieuwe bv niets. -/
-@[artikel "2:334h" 2, artikel "2:334h" 6]
+Bij een stichting is er geen inzage en heeft niemand er recht op (lid 6): splitst een stichting zich, dan ligt er ook bij een nieuwe bv niets. Bij een groepsmaatschappij die aandelen toekent, gaat het als bij een bestaande verkrijger (art. 2:334ii lid 3). -/
+@[artikel "2:334h" 2, artikel "2:334h" 6, artikel "2:334ii" 3]
 def Splitsing.inzage (s : Splitsing) (bij van : Nat) (wie : Titel7Inzager) (kring : List Titel7Inzager) (neergelegd : Dag) (akteOp : Option Dag) (op : Dag) : Bool :=
-  let vanKracht := akteOp.map titel7VanKracht
-  s.partijen.any (·.vorm != .stichting) && (s.vormVan van).any (· != .stichting) &&
-    (s.partijen.any (fun p => p.nummer == bij && p.vorm != .stichting) || s.verkrijgers.any fun v => v.nummer == bij && v.vorm != .stichting && vanKracht.any (· ≤ op)) &&
-    titel7InzageBij van bij s.overgebleven (s.partijen.map (·.nummer)) vanKracht op && wie.mag kring neergelegd (s.overgebleven.contains bij) vanKracht op
+  let vanKracht := akteOp.map titel7VanKracht; let langer := s.overgebleven ++ s.groepen.map (·.nummer)
+  s.deelnemers.any (·.vorm != .stichting) && (s.vormVan van).any (· != .stichting) &&
+    (s.deelnemers.any (fun p => p.nummer == bij && p.vorm != .stichting) || s.verkrijgers.any fun v => v.nummer == bij && v.vorm != .stichting && vanKracht.any (· ≤ op)) &&
+    titel7InzageBij van bij langer (s.deelnemers.map (·.nummer)) vanKracht op && wie.mag kring neergelegd (langer.contains bij) vanKracht op
 
 /-- Art. 2:334h lid 4, tweede zin: inzage in het advies van de werknemers van partij `p`: op haar adres, en na de splitsing bij iedere overgebleven rechtspersoon. -/
 @[artikel "2:334h" 4, artikel "2:334h" 6]
@@ -98,7 +99,7 @@ def Splitsing.adviesinzage (s : Splitsing) (a : Titel7Adviseur) (concern : Conce
 /-- Art. 2:334i: wie het bestuur van partij `p` over belangrijk nieuws inlicht. In faillissement geldt lid 1 niet voor de splitsende rechtspersoon (art. 2:334b lid 7). Anders dan bij een fusie (art. 2:315 lid 3) kunnen de leden of aandeelhouders er niet van afzien. -/
 @[artikel "2:334i" 1, artikel "2:334i" 2, artikel "2:334b" 7]
 def Splitsing.inTeLichten (s : Splitsing) (p : Fusiepartij) (naVoorstelGebleken belangrijk beinvloedtVoorstel beinvloedtToelichting : Bool) : List Titel7Ontvanger :=
-  let allen := titel7InTeLichten p.vorm ((s.partijen.filter (·.nummer != p.nummer)).map (·.nummer)) naVoorstelGebleken belangrijk beinvloedtVoorstel beinvloedtToelichting
+  let allen := titel7InTeLichten p.vorm ((s.deelnemers.filter (·.nummer != p.nummer)).map (·.nummer)) naVoorstelGebleken belangrijk beinvloedtVoorstel beinvloedtToelichting
   if s.inFaillissement && p.nummer == s.splitser.nummer then allen.filter (· == .statutaireGoedkeurders) else allen
 
 /-- **Na een splitsing op 1 juli 2026 liggen de stukken tot en met 31 december bij elke nieuwe bv, en bij de oude als die blijft.** Houdt de oude bv op te bestaan, dan is er bij haar na 30 juni niets meer te zien. Bij een fusie is er maar één adres over. Een buitenstaander mag nooit kijken, en bij een stichting is er niets
@@ -251,17 +252,17 @@ def Splitsingstraject.aangekondigd (t : Splitsingstraject) : Option Dag := titel
 def Splitsingstraject.voorstelNeergelegd (t : Splitsingstraject) (n : Nat) : Option Dag := (t.rondes.getLast?.bind (titel7RondeVan · n)).bind (·.neerlegging.registerdag .voorstel)
 
 /-- Art. 2:334h lid 1, 2 en 5 met 2:334g: van de laatste ronde heeft elke partij op dag `op` alle stukken neergelegd, met de toelichting van elk bestuur en verse cijfers. Een failliete splitsende rechtspersoon hoeft geen verse cijfers te maken (`Splitsing.metVrijstelling`). Is het voorstel na de nederlegging nog
-gewijzigd, dan ligt dit voorstel er niet. -/
+gewijzigd, dan ligt dit voorstel er niet. `zonder334g`: toelichtingen en verse cijfers zijn niet nodig (art. 2:334hh lid 2). -/
 @[artikel "2:334g" 2, artikel "2:334h" 1, artikel "2:334h" 2, artikel "2:334h" 5, artikel "2:334b" 7]
-def Splitsingstraject.stukkenLiggen (t : Splitsingstraject) (op : Dag) : Bool :=
-  t.splitsing.partijen.all (fun p => (t.voorstelNeergelegd p.nummer).any (t.plan.op ≤ ·)) && t.rondes.getLast?.any fun ronde => titel7StukkenLiggen t.splitsing.partijvormen (ronde.map t.splitsing.metVrijstelling) (t.splitsing.partijen.map (·.nummer)) op
+def Splitsingstraject.stukkenLiggen (t : Splitsingstraject) (op : Dag) (zonder334g : Bool := false) : Bool :=
+  t.splitsing.deelnemers.all (fun p => (t.voorstelNeergelegd p.nummer).any (t.plan.op ≤ ·)) && t.rondes.getLast?.any fun ronde => titel7StukkenLiggen t.splitsing.partijvormen (ronde.map (t.splitsing.metVrijstelling · zonder334g)) (if zonder334g then [] else t.splitsing.deelnemers.map (·.nummer)) op
 
 /-- Art. 2:334f lid 2 onder e: de dag waarop "de in artikel 334g lid 2 bedoelde jaarrekening of tussentijdse vermogensopstelling van de splitsende rechtspersoon betrekking heeft": die van de verse cijfers als die nodig waren, en anders het eind van het laatste boekjaar met vastgestelde cijfers. Is er
-nog nooit een jaarrekening vastgesteld, dan telt de opstelling die het bestuur of de curator toch maakte. -/
+nog nooit een jaarrekening vastgesteld, dan telt de opstelling die het bestuur of de curator toch maakte. `zonder334g`: als bij `Splitsingstraject.stukkenLiggen`. -/
 @[artikel "2:334f" 2]
-def Splitsingstraject.waardePer (t : Splitsingstraject) : Option Dag :=
+def Splitsingstraject.waardePer (t : Splitsingstraject) (zonder334g : Bool := false) : Option Dag :=
   (t.rondes.getLast?.bind (titel7RondeVan · t.splitsing.splitser.nummer)).bind fun r =>
-    if (t.splitsing.metVrijstelling r).cijfers.stand.tussentijdsNodig then r.cijfers.tussenstand.map (·.standPer) else r.cijfers.stand.eindeLaatsteVastgesteld.or (r.cijfers.tussenstand.map (·.standPer))
+    if (t.splitsing.metVrijstelling r zonder334g).cijfers.stand.tussentijdsNodig then r.cijfers.tussenstand.map (·.standPer) else r.cijfers.stand.eindeLaatsteVastgesteld.or (r.cijfers.tussenstand.map (·.standPer))
 
 /-- Art. 2:334m lid 1–4: deze partij besloot op dag `op` of eerder zelf goed tot de splitsing, over het voorstel dat voor alle partijen hetzelfde is. -/
 @[artikel "2:334m" 1, artikel "2:334m" 2, artikel "2:334m" 3, artikel "2:334m" 4]
@@ -298,7 +299,7 @@ def Splitsingstraject.goedkeuringNodig (t : Splitsingstraject) (p : Fusiepartij)
 /-- De feiten die bepalen wat het voorstel moet vermelden, zoals zij op dag `op` zijn. -/
 @[artikel "2:334f" 2]
 def Splitsingstraject.feiten (t : Splitsingstraject) (op : Dag) : Splitsingsfeiten :=
-  { voordeelToegekend := t.plan.voordeelToegekend, raadNa := t.plan.raadNa, goedkeuringNodig := t.splitsing.partijen.any (t.goedkeuringNodig · op), belangen := t.belangen, waardePer := t.waardePer, waardering := t.plan.waardering }
+  { voordeelToegekend := t.plan.voordeelToegekend, raadNa := t.plan.raadNa, goedkeuringNodig := t.splitsing.deelnemers.any (t.goedkeuringNodig · op), belangen := t.belangen, waardePer := t.waardePer, waardering := t.plan.waardering }
 
 /-- Art. 2:334b lid 7, tweede zin: in faillissement "rusten de verplichtingen die … op het bestuur rusten, op de curator": alle curatoren tekenen het voorstel waar anders de bestuurders dat doen (art. 2:334f lid 3), als de
 rechtspersoon al failliet was toen het werd opgesteld. In welke volgorde zij staan, maakt niet uit. Is niet bekend sinds wanneer hij failliet is, dan is ook niet te zeggen of de goede mensen tekenden. Andere verplichtingen van het bestuur, zoals de toelichting, blijven bestaan; de curator voert ze uit. -/
@@ -310,13 +311,13 @@ def Splitsingstraject.curatorTekent (t : Splitsingstraject) : Bool :=
 /-- Art. 2:334i met 2:334n lid 2: al het nieuws van na het voorstel dat op dag `op` bekend is, is dan gemeld aan ieder die het moest horen (`Splitsing.inTeLichten`). -/
 @[artikel "2:334i" 1, artikel "2:334i" 2, artikel "2:334n" 2]
 def Splitsingstraject.nieuwsGemeld (t : Splitsingstraject) (op : Dag) : Bool :=
-  (t.nieuws.filter fun n => decide (n.geblekenOp ≤ op)).all fun n => (t.splitsing.partijen.filter (·.nummer == n.partij)).all fun p =>
+  (t.nieuws.filter fun n => decide (n.geblekenOp ≤ op)).all fun n => (t.splitsing.deelnemers.filter (·.nummer == n.partij)).all fun p =>
     (t.splitsing.inTeLichten p (decide (t.plan.op < n.geblekenOp)) n.belangrijk n.beinvloedtVoorstel n.beinvloedtToelichting).all fun wie => n.ingelicht.any fun (ander, d) => ander == wie && decide (d ≤ op)
 
 /-- Art. 2:334h lid 4 met 2:334n lid 2: elk advies van werknemers dat op dag `op` op het adres van een partij hoort te liggen (`Titel7Adviseur.neerleggenOp`), ligt er dan ook. -/
 @[artikel "2:334h" 4, artikel "2:334h" 6, artikel "2:334n" 2]
 def Splitsingstraject.adviezenLiggen (t : Splitsingstraject) (op : Dag) : Bool :=
-  t.adviezen.all fun a => (t.splitsing.partijen.filter (·.nummer == a.partij)).all fun p =>
+  t.adviezen.all fun a => (t.splitsing.deelnemers.filter (·.nummer == a.partij)).all fun p =>
     (a.van.neerleggenOp t.concern p.nummer p.vorm a.schriftelijk a.ontvangen ((t.voorstelNeergelegd p.nummer).getD t.plan.op)).all fun d => decide (op < d) || a.neergelegdOp.any (· ≤ op)
 
 /-- Art. 2:334p met 2:334n lid 2: ieder met een bijzonder recht kreeg een aanbod dat voldoet (`Splitsing.bijzonderRecht`), of hem is geld aangeboden en alleen de hoogte staat nog niet vast (lid 2). -/
@@ -339,8 +340,8 @@ def Splitsingstraject.alsVerzet (t : Splitsingstraject) (v : Splitsingsverzet) :
 adviezen van werknemers zijn neergelegd, wie een bijzonder recht heeft kreeg een aanbod, en verzet en termijn staan niet in de weg. Dat het een notariële akte moet zijn, staat in `Splitsingstraject.akteInOrde`. -/
 @[artikel "2:334a" 1, artikel "2:334b" 1, artikel "2:334d", artikel "2:334f" 1, artikel "2:334g" 1, artikel "2:334h" 1, artikel "2:334h" 4, artikel "2:334i" 1, artikel "2:334l" 3, artikel "2:334m" 1, artikel "2:334n" 1, artikel "2:334n" 2, artikel "2:334p" 1]
 def Splitsingstraject.akteMag (t : Splitsingstraject) (op : Dag) : Bool :=
-  t.splitsing.toegestaan t.belangen && t.splitsing.voorstelInOrde (t.feiten op) t.plan.opgesteldDoor t.plan.vermeldingen t.plan.ondertekening && t.curatorTekent && t.stukkenLiggen op && t.splitsing.partijen.all (splitsingToelichtingInOrde t.toelichting) &&
-    t.splitsing.partijen.all (t.besloten · op) && t.nieuwsGemeld op && t.adviezenLiggen op && t.bijzonderInOrde && titel7AkteMag t.aangekondigd (t.verzetten.map t.alsVerzet) op
+  t.splitsing.toegestaan t.belangen && t.splitsing.voorstelInOrde (t.feiten op) t.plan.opgesteldDoor t.plan.vermeldingen t.plan.ondertekening && t.curatorTekent && t.stukkenLiggen op && t.splitsing.deelnemers.all (splitsingToelichtingInOrde t.toelichting) &&
+    t.splitsing.deelnemers.all (t.besloten · op) && t.nieuwsGemeld op && t.adviezenLiggen op && t.bijzonderInOrde && titel7AkteMag t.aangekondigd (t.verzetten.map t.alsVerzet) op
 
 /-- Een ronde van één partij die op dag `op` alles neerlegt en aankondigt, met vastgestelde cijfers tot en met maart 2026. -/
 def splitsingRonde (partij : Nat) (op : Dag) : Titel7Ronde := let r := titel7Voorbeeldronde partij op; { r with cijfers := { r.cijfers with stand := ⟨some (Datum.nr ⟨2026, 3, 31⟩), op, false⟩ } }
@@ -348,10 +349,10 @@ def splitsingRonde (partij : Nat) (op : Dag) : Titel7Ronde := let r := titel7Voo
 /-- Voor voorbeelden: elke partij stelt op 1 september 2026 het voorstel op, kondigt het die dag aan en besluit op 2 oktober; het voorstel vermeldt wat nodig is, en er is niets bijzonders. Is de splitsende rechtspersoon insolvent, dan is hij dat sinds 1 augustus. -/
 def splitsingTraject (s : Splitsing) : Splitsingstraject :=
   { splitsing := s, belangen := [], verhoudingen := []
-    plan := { op := Datum.nr ⟨2026, 9, 1⟩, waardering := splitsingGewoneWaardering, voordeelToegekend := false, raadNa := [], opgesteldDoor := s.partijen.map (·.nummer), vermeldingen := s.vermeldingen { splitsingKaleFeiten with waardePer := some (Datum.nr ⟨2026, 3, 31⟩) }
-              ondertekening := s.partijen.map fun p => (p.nummer, ⟨[4], [(4, .gezet)], none⟩), inhoud := ["splitsing"] }
-    rondes := [s.partijen.map fun p => splitsingRonde p.nummer (Datum.nr ⟨2026, 9, 1⟩)], verzetten := [], toelichting := fun _ => fusieGewoneToelichting
-    besluit := fun n => (s.partijen.find? (·.nummer == n)).map fun p => { titel7Ledenbesluit with vorm := p.vorm, door := if p.vorm == .stichting then .bestuur else .algemeneVergadering, voorstel := ["splitsing"], inhoud := ["splitsing"] }
+    plan := { op := Datum.nr ⟨2026, 9, 1⟩, waardering := splitsingGewoneWaardering, voordeelToegekend := false, raadNa := [], opgesteldDoor := s.deelnemers.map (·.nummer), vermeldingen := s.vermeldingen { splitsingKaleFeiten with waardePer := some (Datum.nr ⟨2026, 3, 31⟩) }
+              ondertekening := s.deelnemers.map fun p => (p.nummer, ⟨[4], [(4, .gezet)], none⟩), inhoud := ["splitsing"] }
+    rondes := [s.deelnemers.map fun p => splitsingRonde p.nummer (Datum.nr ⟨2026, 9, 1⟩)], verzetten := [], toelichting := fun _ => fusieGewoneToelichting
+    besluit := fun n => (s.deelnemers.find? (·.nummer == n)).map fun p => { titel7Ledenbesluit with vorm := p.vorm, door := if p.vorm == .stichting then .bestuur else .algemeneVergadering, voorstel := ["splitsing"], inhoud := ["splitsing"] }
     curatoren := [4], curatorbesluit := none, insolventieSinds := if s.splitser.toestand.insolvent then some (Datum.nr ⟨2026, 8, 1⟩) else none, bewindvoerder := none, stichting := fun _ => { alleBepalingenWijzigbaar := true }, magStatutenWijzigen := fun _ => none
     nieuws := [], adviezen := [], concern := ⟨[], []⟩, aanbod := fun _ => none, vastgesteld := fun _ => none }
 
@@ -464,7 +465,7 @@ theorem art2_334m_lid1_stichting : let twee := Datum.nr ⟨2026, 10, 2⟩; let t
 
 /-- **Mag de akte, dan is er echt een splitsing, heeft elke partij de stukken neergelegd en besloten, en is niemand vergeten die iets moest horen of krijgen**, hoe de splitsing er ook uitziet. -/
 theorem art2_334n_lid2_dusNageleefd (t : Splitsingstraject) (op : Dag) (h : t.akteMag op = true) :
-    t.splitsing.soort.isSome = true ∧ t.stukkenLiggen op = true ∧ t.nieuwsGemeld op = true ∧ t.adviezenLiggen op = true ∧ t.bijzonderInOrde = true ∧ ∀ p ∈ t.splitsing.partijen, splitsingToelichtingInOrde t.toelichting p = true ∧ t.besloten p op = true := by
+    t.splitsing.soort.isSome = true ∧ t.stukkenLiggen op = true ∧ t.nieuwsGemeld op = true ∧ t.adviezenLiggen op = true ∧ t.bijzonderInOrde = true ∧ ∀ p ∈ t.splitsing.deelnemers, splitsingToelichtingInOrde t.toelichting p = true ∧ t.besloten p op = true := by
   simp only [Splitsingstraject.akteMag, Splitsing.toegestaan, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hs, _⟩, _⟩, hl⟩, ht⟩, hb⟩, hn⟩, ha⟩, hr⟩, _⟩ := h
   exact ⟨hs.1.1.1.1.2, hl, hn, ha, hr, fun p hp => ⟨ht p hp, hb p hp⟩⟩
@@ -654,7 +655,7 @@ def Splitsingstraject.beoordeeld (t : Splitsingstraject) (akteOp : Dag) (b : Tit
 /-- Hoe deze splitsing met akte `a` tot stand kwam, voor de gronden van art. 2:334u lid 1. `besluiten`: de besluiten die er zijn, met hun gebreken. -/
 @[artikel "2:334u" 1]
 def Splitsingstraject.totstandkoming (t : Splitsingstraject) (a : Splitsingsaktestuk) (besluiten : List Titel7BeoordeeldBesluit) : Titel7Totstandkoming :=
-  { akte := a.geschrift, doorNotarisOndertekend := a.doorNotarisOndertekend, akteOp := a.op, partijen := t.splitsing.partijen.map (t.gesplitste a.op), aangekondigd := t.aangekondigd, verzetten := t.verzetten.map t.alsVerzet, verzetmaanden := 1, verklaring := a.verklaring
+  { akte := a.geschrift, doorNotarisOndertekend := a.doorNotarisOndertekend, akteOp := a.op, partijen := t.splitsing.deelnemers.map (t.gesplitste a.op), aangekondigd := t.aangekondigd, verzetten := t.verzetten.map t.alsVerzet, verzetmaanden := 1, verklaring := a.verklaring
     besluiten := besluiten.map (t.beoordeeld a.op) }
 
 /-- **Wie zich aan art. 2:334b, 2:334l, 2:334m en 2:334n houdt, hoeft geen vernietiging te vrezen**, ook niet als er in faillissement is gesplitst. Mocht de akte op die dag worden verleden, dan zijn de gronden over uitkering na ontbinding, insolventie, lopend verzet en de rechtbank er niet. Hebben de besluiten waarop het traject rust zelf geen
@@ -662,7 +663,7 @@ gebrek (art. 2:14 en 2:15), dan is ook onderdeel c er niet; is de akte zelf in o
 theorem art2_334u_lid1_naGeldigeWeg (t : Splitsingstraject) (a : Splitsingsaktestuk) (besluiten : List Titel7BeoordeeldBesluit) (h : t.akteMag a.op = true) :
     let v := t.totstandkoming a besluiten
     (.uitgekeerdNaOntbinding ∉ v.gronden ∧ .insolventie ∉ v.gronden ∧ .akteTijdensVerzet ∉ v.gronden ∧ .geenRechtbankgoedkeuring ∉ v.gronden) ∧
-    ((∀ b ∈ besluiten, b.gebrekkig = false) → (∀ p ∈ t.splitsing.partijen, ∀ x, t.besluit p.nummer = some x → ∃ b ∈ besluiten, b.van = p.nummer ∧ b.door = x.door ∧ b.op = x.op) →
+    ((∀ b ∈ besluiten, b.gebrekkig = false) → (∀ p ∈ t.splitsing.deelnemers, ∀ x, t.besluit p.nummer = some x → ∃ b ∈ besluiten, b.van = p.nummer ∧ b.door = x.door ∧ b.op = x.op) →
       .besluitgebrek ∉ v.gronden ∧ (t.akteInOrde a = true → v.gronden = [])) := by
   simp only [Splitsingstraject.akteMag, Splitsing.toegestaan, Splitsing.toestandMag, titel7AkteMag, Option.any_eq_true, Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨_, hp⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, hb⟩, _⟩, _⟩, _⟩, w, hta, ⟨_, hz⟩, _⟩ := h
@@ -689,7 +690,7 @@ theorem art2_334u_lid1_naGeldigeWeg (t : Splitsingstraject) (a : Splitsingsaktes
   refine ⟨by simp [Titel7Totstandkoming.gronden, h1, h2, h3, hv, hop], fun hg hd => ?_⟩
   have hbew (n : Nat) : t.bewindvoerderAkkoord n a.op = true := by
     by_cases hn : n = t.splitsing.splitser.nummer
-    · have := hb t.splitsing.splitser (by simp [Splitsing.partijen])
+    · have := hb t.splitsing.splitser (by simp [Splitsing.deelnemers, Splitsing.partijen])
       simp only [Splitsingstraject.besloten, Bool.and_eq_true] at this
       rw [hn]; exact this.2
     · simp [Splitsingstraject.bewindvoerderAkkoord, hn]

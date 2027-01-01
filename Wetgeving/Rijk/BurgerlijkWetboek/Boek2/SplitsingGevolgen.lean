@@ -325,10 +325,10 @@ attribute [artikel "2:334r" 2, artikel "2:334u" 3] titel7ZesMaandenVerlopen
 @[artikel "2:334r" 2, artikel "2:334u" 3]
 def Splitsing.akteNeergelegd (s : Splitsing) (neergelegd : Nat → Option Dag) : List (Option Dag) := s.overgebleven.map neergelegd
 
-/-- Art. 2:334r lid 1 en 2: de vordering om een overeenkomst van rechtspersoon `van` te wijzigen of te ontbinden. Alleen die van "een partij bij de splitsing" telt, dus niet die van een nieuw opgerichte rechtspersoon. Of de overeenkomst volgens art. 2:334j goed overging, maakt niet uit (lid 4 daarvan). -/
+/-- Art. 2:334r lid 1 en 2: de vordering om een overeenkomst van rechtspersoon `van` te wijzigen of te ontbinden. Alleen die van "een partij bij de splitsing" telt, dus ook die van een groepsmaatschappij die aandelen toekent (art. 2:334ii lid 3), maar niet die van een nieuw opgerichte rechtspersoon. Of de overeenkomst volgens art. 2:334j goed overging, maakt niet uit (lid 4 daarvan). -/
 @[artikel "2:334j" 4, artikel "2:334r" 1, artikel "2:334r" 2]
 def Splitsing.overeenkomst (s : Splitsing) (van : Nat) (nietOngewijzigd doorSplitsing doorContractpartij : Bool) (gevorderdOp : Dag) (neergelegd : Nat → Option Dag) : Titel7Overeenkomst :=
-  { vanPartij := s.partijen.any (·.nummer == van), nietOngewijzigd, doorFusie := doorSplitsing, doorContractpartij, gevorderdOp, akteNeergelegd := s.akteNeergelegd neergelegd }
+  { vanPartij := s.deelnemers.any (·.nummer == van), nietOngewijzigd, doorFusie := doorSplitsing, doorContractpartij, gevorderdOp, akteNeergelegd := s.akteNeergelegd neergelegd }
 
 /-- Art. 2:334r lid 3: "de betrokken rechtspersoon": wie na de splitsing partij is bij deze overeenkomst, die voor de splitsing van rechtspersoon `van` was. Was zij van de splitsende rechtspersoon, dan is dat wie haar volgens het voorstel kreeg of hield; zegt het voorstel er niets over, dan geldt art. 2:334s. -/
 @[artikel "2:334r" 3, artikel "2:334s" 2, artikel "2:334s" 3]

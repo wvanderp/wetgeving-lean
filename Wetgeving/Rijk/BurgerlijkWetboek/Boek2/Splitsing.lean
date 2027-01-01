@@ -12,7 +12,8 @@ Wat splitsing met fusie deelt, staat in `Herstructurering.lean` en `Herstructure
 
 De beschrijving van het vermogen is de bron voor de rest: wie wat krijgt, of alles overgaat, wat ieder deel waard is, of de splitsende rechtspersoon blijft bestaan, en of het een zuivere splitsing of een afsplitsing is, volgt er allemaal uit.
 
-Afdeling 5 (nv en bv) en 5A (over de grens) zijn hier nog niet uitgewerkt. Wat art. 2:334e lid 3 daarvan nodig heeft, komt op één plek binnen: `Splitsingsuitkomst`.
+Afdeling 5 (nv en bv) staat in `SplitsingVennootschap.lean` en `SplitsingVennootschapBesluit.lean`; 5A (over de grens) is nog niet uitgewerkt. Wat art. 2:334e lid 3 daarvan nodig heeft, komt op één plek binnen: `Splitsingsuitkomst`. Een groepsmaatschappij die aandelen toekent, doet hier al mee als partij
+(`Splitsing.deelnemers`, art. 2:334ii lid 3).
 
 Gekozen lezingen, één plek. De andere lezing staat erbij.
 - Art. 2:334a lid 2 en 3: een verkrijger krijgt ten minste één vermogensbestanddeel; wie niets krijgt, verkrijgt niet. Andere lezing: ook een leeg deel is een deel.
@@ -31,6 +32,9 @@ Gekozen lezingen, één plek. De andere lezing staat erbij.
 - Art. 2:334f lid 2 onder d: van iets waarvan de opstellers zelf niet zagen dat het ontbrak, kan het voorstel niet zeggen wie het krijgt; daarvoor is er art. 2:334s. Andere lezing: dan is de beschrijving niet nauwkeurig en het voorstel niet goed.
 - Art. 2:334f lid 2 onder e: de waarde hoort bij een dag. Heeft de splitsende rechtspersoon geen jaarrekening of opstelling, dan moet hij er eerst een maken; ook in faillissement, waar art. 2:334g lid 2 niet geldt, telt de laatste die er is. Andere lezing: zonder cijfers vervalt deze vermelding.
 - Art. 2:334f lid 4: "Tenzij alle partijen bij de splitsing verenigingen of stichtingen zijn" geldt ook voor de tweede zin ("Voorts …"), zoals bij art. 2:312 lid 4. Andere lezing: de uitzondering staat alleen in de eerste zin.
+- Art. 2:334ii lid 3 met 2:334b lid 5 en 6: ook een groepsmaatschappij die aandelen toekent, mag niet insolvent zijn en na ontbinding niets hebben uitgekeerd, want zij "geldt … als partij". Andere lezing: lid 3 somt de artikelen op die voor haar gelden, en art. 2:334b staat daar niet bij.
+- Art. 2:334ii lid 3 met 2:334f lid 2 onder d en e en lid 4: het voorstel geeft ook van haar een pro forma rekening, haar bestuur en raad, en de invloed op goodwill en reserves. Een waarde van een deel en een dag voor de cijfers niet: zij krijgt geen deel van het vermogen. Andere lezing: deze gegevens gaan naar hun aard alleen
+  over wie vermogen krijgt of houdt.
 - Art. 2:334b lid 7: in faillissement rusten "de verplichtingen die … op het bestuur rusten, op de curator": hij stelt op, licht toe en tekent waar anders het bestuur dat doet (`Titel7Ondertekening.bestuur` is dan de lijst van curatoren). Andere lezing: het bestuur tekent mee.
 -/
 
@@ -68,8 +72,8 @@ inductive Splitsingstoekenning where
   | alleAanSplitser (waarde waardeInCijfers : Nat)
   /-- Hij krijgt er een deel van, en zijn leden of aandeelhouders de rest. -/
   | deelsAanSplitser (waarde waardeInCijfers : Nat)
-  /-- Art. 2:334ii lid 1: de akte bepaalt dat de aandeelhouders van de splitsende vennootschap aandeelhouder worden van deze groepsmaatschappij van de verkrijger. Dat zij ook partij is (lid 3), hoort bij afdeling 5. -/
-  | doorGroepsmaatschappij (nummer : Nat)
+  /-- Art. 2:334ii lid 1: de akte bepaalt dat de aandeelhouders van de splitsende vennootschap aandeelhouder worden van deze groepsmaatschappij van de verkrijger. Zij is ook partij (lid 3, `Splitsing.deelnemers`). -/
+  | doorGroepsmaatschappij (partij : Fusiepartij)
   /-- Niemand, zoals bij een stichting. -/
   | geen
   deriving DecidableEq, Repr
@@ -147,6 +151,21 @@ def Splitsing.partijen (s : Splitsing) : List Fusiepartij :=
     | .bestaand p => some p
     | .nieuw _ _ => none
 
+/-- De groepsmaatschappij die in de plaats van deze verkrijger de aandelen toekent, als die er is. -/
+@[artikel "2:334ii" 1]
+def Splitsingsverkrijger.groep (v : Splitsingsverkrijger) : Option Fusiepartij := match v.toekenning with
+  | .doorGroepsmaatschappij g => some g
+  | .aanHouders | .alleAanSplitser _ _ | .deelsAanSplitser _ _ | .geen => none
+
+/-- Art. 2:334ii lid 3, eerste zin: de groepsmaatschappijen die aandelen toekennen en niet al zelf partij zijn. -/
+@[artikel "2:334ii" 3]
+def Splitsing.groepen (s : Splitsing) : List Fusiepartij := (s.verkrijgers.filterMap (·.groep)).eraseDups.filter fun g => !s.partijen.any (·.nummer == g.nummer)
+
+/-- Art. 2:334a lid 4 met 2:334ii lid 3: ieder die als partij aan de splitsing meedoet: de partijen, en de groepsmaatschappij die aandelen toekent: zij "geldt naast de verkrijgende vennootschap als partij bij de splitsing". Voor verzet (art. 2:334k en 2:334l), oude schulden en de vraag wie vermogen krijgt,
+telt zij niet mee; daar staat `Splitsing.partijen`. -/
+@[artikel "2:334a" 4, artikel "2:334ii" 3]
+def Splitsing.deelnemers (s : Splitsing) : List Fusiepartij := s.partijen ++ s.groepen
+
 /-- Art. 2:334c lid 1: "het gehele vermogen van de splitsende rechtspersoon" gaat over: niets is volgens de beschrijving voor hemzelf. -/
 @[artikel "2:334c" 1, artikel "2:334f" 2]
 def Splitsing.allesGaatOver (s : Splitsing) : Bool := s.beschrijving.all (·.naar != some s.splitser.nummer)
@@ -209,7 +228,7 @@ theorem art2_334a_soorten : let z := splitsingZuiver; let bv := Rechtsvorm.beslo
     met [b .aanHouders] [splitsingPand (some 2), splitsingVoorraad (some 1)] = some .afsplitsing ∧ met [b .geen] [splitsingPand (some 2), splitsingVoorraad (some 1)] = none ∧ met [splitsingNieuw 2 .stichting .geen] [splitsingPand (some 2), splitsingVoorraad (some 1)] = some .afsplitsing ∧
     met [b .geen, n 3] [splitsingPand (some 2), splitsingVoorraad (some 3), splitsingLening (some 1)] = some .afsplitsing ∧ met [b (.deelsAanSplitser 5 5)] [splitsingPand (some 2), splitsingVoorraad (some 1)] = some .afsplitsing ∧
     met [n 2, n 3] [splitsingPand (some 2)] = none ∧ met [n 2, n 3] [splitsingPand (some 2), splitsingVoorraad (some 3), splitsingLening (some 4)] = none ∧ met [n 2, n 2] [splitsingPand (some 2)] = none ∧ met [n 2, n 1] [splitsingPand (some 2), splitsingVoorraad (some 1)] = none ∧
-    met [b (.doorGroepsmaatschappij 5)] [splitsingPand (some 2), splitsingVoorraad (some 1)] = some .afsplitsing ∧ met [n 2, n 3] [splitsingPand (some 2), splitsingVoorraad (some 3), splitsingLening none] = some .zuiver ∧ met [] [splitsingPand (some 1)] = none := by decide
+    met [b (.doorGroepsmaatschappij (fusiePartij 5 bv [4]))] [splitsingPand (some 2), splitsingVoorraad (some 1)] = some .afsplitsing ∧ met [n 2, n 3] [splitsingPand (some 2), splitsingVoorraad (some 3), splitsingLening none] = some .zuiver ∧ met [] [splitsingPand (some 1)] = none := by decide
 
 /-- **De bv die alles in nieuwe dochters onderbrengt, blijft bestaan als lege houdster.** Eén dochter is genoeg, ook als haar aandeelhouders de aandelen in de andere nieuwe bv krijgen. Krijgt zij maar een deel van de aandelen, of is de dochter een bestaande bv, dan houdt zij op. -/
 theorem art2_334c_houdster : let bs := [splitsingPand (some 2), splitsingVoorraad (some 3)]; let bv := Rechtsvorm.beslotenVennootschap; let alle := Splitsingstoekenning.alleAanSplitser 100 90; let op (vs : List Splitsingsverkrijger) := ({ splitsingZuiver with verkrijgers := vs, beschrijving := bs } : Splitsing).houdtOp
@@ -248,7 +267,7 @@ def Splitsing.inSurseance (s : Splitsing) : Bool := s.splitser.toestand.insolven
 /-- Art. 2:334b lid 5, 6 en 7: geen partij heeft na haar ontbinding al een uitkering gedaan, en geen partij is insolvent, behalve de splitsende rechtspersoon als hij alles in nieuwe dochters onderbrengt. -/
 @[artikel "2:334b" 5, artikel "2:334b" 6, artikel "2:334b" 7]
 def Splitsing.toestandMag (s : Splitsing) : Bool :=
-  s.partijen.all fun p => !p.toestand.uitgekeerdNaOntbinding && (!p.toestand.insolvent || (p.nummer == s.splitser.nummer && s.alleenNieuweDochters))
+  s.deelnemers.all fun p => !p.toestand.uitgekeerdNaOntbinding && (!p.toestand.insolvent || (p.nummer == s.splitser.nummer && s.alleenNieuweDochters))
 
 /-- **Een vereniging kan zich in verenigingen splitsen, of haar bedrijf in een eigen bv onderbrengen.** Krijgen haar leden de aandelen, krijgt zij maar een deel, of bestond de bv al, dan mag dat niet. Een bv kan geen stichting oprichten, wel een nv. -/
 theorem art2_334b_lid1_4_vormen : let p (a : Rechtsvorm) (v : Splitsingsverkrijger) := ({ splitsingUitzakking with splitser := fusiePartij 1 a [9] } : Splitsing).vormPast v; let alle := Splitsingstoekenning.alleAanSplitser 30 10; let bv := Rechtsvorm.beslotenVennootschap; let nv := Rechtsvorm.naamlozeVennootschap
@@ -413,7 +432,7 @@ def Splitsing.wordtHouder (s : Splitsing) (bekend : List Splitsingsbelang) (b : 
   else if v.vorm == .stichting || v.nieuweDochter || s.eigenAandeel b v || u.schadeloos334ee1 || u.uitgetreden334qq.contains v.nummer || s.teWeinigVoorEen bekend b v then .niets
   else if titel7NvOfBv v.vorm && s.soort == some .zuiver && u.alleenBij334cc.any (!·.contains v.nummer) then .niets
   else match v.toekenning with
-    | .doorGroepsmaatschappij g => .lidOfAandeelhouderVan g
+    | .doorGroepsmaatschappij g => .lidOfAandeelhouderVan g.nummer
     | .aanHouders | .alleAanSplitser _ _ | .deelsAanSplitser _ _ | .geen => .lidOfAandeelhouderVan v.nummer
 
 /-- Art. 2:334e lid 1: van welke rechtspersonen hij door de splitsing lid of aandeelhouder wordt. -/
@@ -437,11 +456,11 @@ def Splitsing.belangGaatOver (s : Splitsing) (bekend : List Splitsingsbelang) (v
     else (s.belangen bekend).any (s.wordtHouder (s.belangen bekend) · v != .niets)
 
 /-- Art. 2:334c lid 1, 2:334e lid 3 onder a en 2:334ii lid 1: deze toekenning is mogelijk. De splitsende rechtspersoon kan alleen aandelen krijgen in een nv of bv, en alleen als hij zelf blijft bestaan; een groepsmaatschappij geeft alleen aandelen als een vennootschap zich splitst en een
-vennootschap verkrijgt. -/
-@[artikel "2:334c" 1, artikel "2:334e" 3]
+vennootschap verkrijgt, en alleen als zij zelf een vennootschap is en een ander dan de splitsende: die is zelf al partij. -/
+@[artikel "2:334c" 1, artikel "2:334e" 3, artikel "2:334ii" 1]
 def Splitsing.toekenningKan (s : Splitsing) (v : Splitsingsverkrijger) : Bool := match v.toekenning with
   | .alleAanSplitser _ _ | .deelsAanSplitser _ _ => titel7NvOfBv v.vorm && !s.houdtOp
-  | .doorGroepsmaatschappij _ => titel7NvOfBv v.vorm && titel7NvOfBv s.splitser.vorm
+  | .doorGroepsmaatschappij g => titel7NvOfBv v.vorm && titel7NvOfBv s.splitser.vorm && g.vennootschap && g.nummer != s.splitser.nummer && g.nummer != v.nummer
   | .aanHouders | .geen => true
 
 /-- Art. 2:334e lid 1: de akte geeft wie daar recht op heeft ook echt een lidmaatschap of aandelen: bij elke verkrijger waar iemand iets krijgt, staat een toekenning aan de leden of aandeelhouders, en zij is mogelijk. -/
@@ -451,7 +470,7 @@ def Splitsing.toekenningKlopt (s : Splitsing) (bekend : List Splitsingsbelang) :
 /-- Art. 2:308 en 2:334a–2:334e: deze splitsing mag: titel 7 geldt voor elke partij, het is een zuivere splitsing of afsplitsing, de vormen passen, niemands toestand staat in de weg, geen deel is minder dan nul waard waar dat niet mag, en de leden of aandeelhouders krijgen wat hun toekomt. -/
 @[artikel "2:308" 1, artikel "2:308" 2, artikel "2:334a" 1, artikel "2:334b" 1, artikel "2:334d", artikel "2:334e" 1]
 def Splitsing.toegestaan (s : Splitsing) (bekend : List Splitsingsbelang) : Bool :=
-  s.partijen.all (fun p => art2_308_geldt p.vorm p.organisatie p.vanAppartementseigenaars) && s.soort.isSome && s.verkrijgers.all s.vormPast && s.toestandMag && s.waardenMogen && s.toekenningKlopt bekend
+  s.deelnemers.all (fun p => art2_308_geldt p.vorm p.organisatie p.vanAppartementseigenaars) && s.soort.isSome && s.verkrijgers.all s.vormPast && s.toestandMag && s.waardenMogen && s.toekenningKlopt bekend
 
 /-- **Splitst een bv zich in tweeën, dan wordt haar aandeelhouder aandeelhouder van allebei.** Wordt het een eigen dochter van de bv, dan krijgt hij niets: hij houdt zijn aandelen in de bv. Wie geen aandeelhouder is, krijgt niets. Heeft hij bij één nieuw voor drie oude maar twee aandelen, dan krijgt hij bij
 die bv niets, en bij de andere wel. -/
@@ -470,11 +489,14 @@ theorem art2_334e_lid3_c_samen : let z := splitsingZuiver; let v := splitsingNie
     met { vrij with uitkomst := { splitsingGewoneUitkomst with uitgetreden334qq := [2] } } = .niets ∧ met { vrij with uitkomst := { splitsingGewoneUitkomst with uitgetreden334qq := [3] } } = .lidOfAandeelhouderVan 2 ∧
     z.belangGaatOver [vrij] v = false ∧ z.belangGaatOver [vrij, vrij] v = true := by decide
 
-/-- **Geeft de moeder van de verkrijger de aandelen, dan wordt de aandeelhouder daar aandeelhouder en niet bij de verkrijger** (art. 2:334ii lid 1). Ook dan klopt de akte, en ook als er maar één bestaande verkrijger is. Zegt de akte dat niemand iets krijgt, dan klopt zij niet. Bij verenigingen bestaat deze weg niet. -/
-theorem art2_334e_lid3_b_groepsmaatschappij : let bv := Rechtsvorm.beslotenVennootschap; let groep := Splitsingstoekenning.doorGroepsmaatschappij 5; let z := splitsingZuiver; let s (v : Rechtsvorm) (t : Splitsingstoekenning) : Splitsing := { z with splitser := fusiePartij 1 v [9], verkrijgers := [splitsingBestaand 2 v [8] t, splitsingNieuw 3 v .aanHouders] }
+/-- **Geeft de moeder van de verkrijger de aandelen, dan wordt de aandeelhouder daar aandeelhouder en niet bij de verkrijger** (art. 2:334ii lid 1). Ook dan klopt de akte, en ook als er maar één bestaande verkrijger is. Zegt de akte dat niemand iets krijgt, dan klopt zij niet. Bij verenigingen bestaat deze weg niet. Zij is ook partij: zij moet een vennootschap zijn,
+niet failliet, en een ander dan de bv die zich splitst en de verkrijger zelf. -/
+theorem art2_334e_lid3_b_groepsmaatschappij : let bv := Rechtsvorm.beslotenVennootschap; let door (n : Nat) (v : Rechtsvorm) (t : Titel7Toestand) := Splitsingstoekenning.doorGroepsmaatschappij { fusiePartij n v [4] with toestand := t }; let groep := door 5 bv {}; let z := splitsingZuiver; let s (v : Rechtsvorm) (t : Splitsingstoekenning) : Splitsing := { z with splitser := fusiePartij 1 v [9], verkrijgers := [splitsingBestaand 2 v [8] t, splitsingNieuw 3 v .aanHouders] }
     let een (t : Splitsingstoekenning) : Splitsing := { z with verkrijgers := [splitsingBestaand 2 bv [5] t], beschrijving := [splitsingPand (some 2), splitsingVoorraad (some 1)] }
     (s bv groep).nieuweBelangen [] (splitsingBelang 9) = [5, 3] ∧ (s bv groep).toegestaan [] = true ∧ (s bv .geen).toegestaan [] = false ∧ (een groep).toegestaan [] = true ∧ (een .geen).toegestaan [] = false ∧
-    (s .vereniging groep).toegestaan [] = false ∧ (s .vereniging .aanHouders).toegestaan [] = true := by decide
+    (s .vereniging groep).toegestaan [] = false ∧ (s .vereniging .aanHouders).toegestaan [] = true ∧
+    (s bv groep).partijen.map (·.nummer) = [1, 2] ∧ (s bv groep).deelnemers.map (·.nummer) = [1, 2, 5] ∧ (s bv (door 2 bv {})).deelnemers.map (·.nummer) = [1, 2] ∧ (s bv (door 2 bv {})).toegestaan [] = false ∧ (een (door 1 bv {})).toegestaan [] = false ∧
+    (s bv (door 5 .vereniging {})).toegestaan [] = false ∧ (s bv (door 5 .naamlozeVennootschap {})).toegestaan [] = true ∧ (s bv (door 5 bv { insolventie := .surseance })).toegestaan [] = false := by decide +kernel
 
 /-- **Van een beurs-nv zijn niet alle aandeelhouders bekend, en die krijgen ook aandelen.** Dat één bekende aandeelhouder te weinig aandelen heeft voor de ruil, maakt de toekenning aan de anderen niet fout. Is hij de enige aandeelhouder, dan wel. -/
 theorem art2_334e_lid1_onbekendeHouders : let nv := Rechtsvorm.naamlozeVennootschap; let s (houders : List Nat) (t : Splitsingstoekenning) : Splitsing := { splitsingZuiver with splitser := fusiePartij 1 nv houders, verkrijgers := [splitsingNieuw 2 nv t, splitsingNieuw 3 nv .aanHouders] }
@@ -590,19 +612,20 @@ structure Splitsingsfeiten where
 /-- Voor voorbeelden: niets bijzonders, met cijfers per eind 2025. -/
 def splitsingKaleFeiten : Splitsingsfeiten := { voordeelToegekend := false, raadNa := [], goedkeuringNodig := false, belangen := [], waardePer := some (Datum.nr ⟨2025, 12, 31⟩), waardering := splitsingGewoneWaardering }
 
-/-- Art. 2:334f lid 2 en lid 4, tweede zin: wat het voorstel in dit geval ten minste vermeldt. De waarde van wat de splitsende rechtspersoon behoudt, hoeft er in faillissement niet in (art. 2:334b lid 7). Goodwill en reserves niet als alle partijen verenigingen of stichtingen zijn. -/
-@[artikel "2:334f" 2, artikel "2:334f" 4, artikel "2:334b" 7]
+/-- Art. 2:334f lid 2 en lid 4, tweede zin: wat het voorstel in dit geval ten minste vermeldt. De waarde van wat de splitsende rechtspersoon behoudt, hoeft er in faillissement niet in (art. 2:334b lid 7). Goodwill en reserves niet als alle partijen verenigingen of stichtingen zijn. Kent een groepsmaatschappij de aandelen toe,
+dan staan haar statuten erin en niet die van de verkrijger (lid 2 onder b geldt dan niet voor hem). -/
+@[artikel "2:334f" 2, artikel "2:334f" 4, artikel "2:334b" 7, artikel "2:334ii" 3]
 def Splitsing.vermeldingen (s : Splitsing) (f : Splitsingsfeiten) : List Splitsingsvermelding :=
   let als (b : Bool) (ms : List Splitsingsvermelding) := if b then ms else []
-  let zelf := s.splitser.nummer
-  s.partijen.map (.rechtsvormNaamEnZetel ·.nummer) ++ (s.verkrijgers.filter (·.opgericht)).map (.rechtsvormNaamEnZetel ·.nummer) ++
-    s.verkrijgers.flatMap (fun v => if v.opgericht then [.ontwerpOprichtingsakte v.nummer] else [.statutenNu v.nummer, .statutenNaSplitsing v.nummer]) ++ als (!s.houdtOp) [.statutenNu zelf, .statutenNaSplitsing zelf] ++
-    [.geheel s.allesGaatOver] ++ s.beschrijving.filterMap (fun b => b.naar.map (.bestanddeel b.naam)) ++ s.overgebleven.map .proFormaRekening ++
+  let zelf := s.splitser.nummer; let groepen := s.groepen.map (·.nummer); let na := s.overgebleven ++ groepen
+  s.deelnemers.map (.rechtsvormNaamEnZetel ·.nummer) ++ (s.verkrijgers.filter (·.opgericht)).map (.rechtsvormNaamEnZetel ·.nummer) ++
+    s.verkrijgers.flatMap (fun v => if v.groep.isSome then [] else if v.opgericht then [.ontwerpOprichtingsakte v.nummer] else [.statutenNu v.nummer, .statutenNaSplitsing v.nummer]) ++ (groepen ++ if s.houdtOp then [] else [zelf]).flatMap (fun n => [.statutenNu n, .statutenNaSplitsing n]) ++
+    [.geheel s.allesGaatOver] ++ s.beschrijving.filterMap (fun b => b.naar.map (.bestanddeel b.naam)) ++ na.map .proFormaRekening ++
     s.verkrijgers.map (fun v => .waardeDeel v.nummer f.waardePer (s.waardeVan v.nummer true)) ++ als (!s.houdtOp && !s.inFaillissement) [.waardeDeel zelf f.waardePer (s.waardeVan zelf true)] ++
     als (!s.houdtOp && s.verkrijgers.any fun v => 0 < v.waardeVoorSplitser true || v.alleAandelenNaarSplitser) [.waardeAandelen f.waardePer (s.waardeAandelen true)] ++
-    als (!s.splitser.bijzonderGerechtigden.isEmpty) [.rechtenBijzonderGerechtigden, .ingangRechten] ++ als f.voordeelToegekend [.voordelen] ++ s.overgebleven.map .bestuurNaSplitsing ++ (s.overgebleven.filter f.raadNa.contains).map .raadNaSplitsing ++
+    als (!s.splitser.bijzonderGerechtigden.isEmpty) [.rechtenBijzonderGerechtigden, .ingangRechten] ++ als f.voordeelToegekend [.voordelen] ++ na.map .bestuurNaSplitsing ++ (na.filter f.raadNa.contains).map .raadNaSplitsing ++
     s.verkrijgers.map (fun v => .cijfersVanaf v.nummer v.cijfersVanaf) ++ als (s.verkrijgers.any (s.belangGaatOver f.belangen)) [.maatregelenLidmaatschap] ++ [.werkzaamheden] ++ als f.goedkeuringNodig [.goedkeurders] ++
-    als (!s.partijen.all fun p => [Rechtsvorm.vereniging, .stichting].contains p.vorm) (s.overgebleven.map .goodwill ++ s.overgebleven.map .uitkeerbareReserves)
+    als (!s.deelnemers.all fun p => [Rechtsvorm.vereniging, .stichting].contains p.vorm) (na.map .goodwill ++ na.map .uitkeerbareReserves)
 
 attribute [artikel "2:334f" 3] Titel7Handtekening Titel7Handtekening.inOrde
 attribute [artikel "2:334f" 3, artikel "2:334f" 4] titel7VoorstelGetekend
@@ -610,8 +633,8 @@ attribute [artikel "2:334f" 3, artikel "2:334f" 4] titel7VoorstelGetekend
 /-- Art. 2:334f: het voorstel is volledig, met waarden die naar de goede dag en met de goede methoden zijn berekend, door "De besturen van de partijen" opgesteld, en getekend (`titel7VoorstelGetekend`). `os`: de ondertekening per partij, met haar nummer. Wordt een partij vergeten, dan is het voorstel niet goed. Wie wordt opgericht, tekent niet: hij is geen partij. -/
 @[artikel "2:334f" 1, artikel "2:334f" 2, artikel "2:334f" 3, artikel "2:334f" 4]
 def Splitsing.voorstelInOrde (s : Splitsing) (f : Splitsingsfeiten) (opgesteldDoor : List Nat) (inVoorstel : List Splitsingsvermelding) (os : List (Nat × Titel7Ondertekening)) : Bool :=
-  f.waardePer.isSome && f.waardering.inOrde && s.partijen.all (fun p => opgesteldDoor.contains p.nummer && (os.lookup p.nummer).isSome) && (s.vermeldingen f).all inVoorstel.contains &&
-    titel7VoorstelGetekend (s.partijen.map (·.vorm)) (s.partijen.filterMap fun p => os.lookup p.nummer)
+  f.waardePer.isSome && f.waardering.inOrde && s.deelnemers.all (fun p => opgesteldDoor.contains p.nummer && (os.lookup p.nummer).isSome) && (s.vermeldingen f).all inVoorstel.contains &&
+    titel7VoorstelGetekend (s.deelnemers.map (·.vorm)) (s.deelnemers.filterMap fun p => os.lookup p.nummer)
 
 /-- **Wat er in het voorstel moet staan, bij een splitsing in tweeën en bij een nieuwe dochter.** De waarde is die van de laatste cijfers. De dochter maakt dat ook de oude bv iets vermeldt: haar statuten, wat zij houdt en wat haar aandelen waard zijn. Dan gaan er geen aandelen naar de aandeelhouders, en hoeven er
 geen maatregelen te worden vermeld. -/
@@ -647,14 +670,15 @@ attribute [artikel "2:334g" 1] Titel7Toelichtingsonderdeel titel7ToelichtingVoll
 attribute [artikel "2:334g" 2] titel7VroegsteStand Titel7Tussenstand Titel7Tussenstand.inOrde Titel7Cijfers.versInOrde
 attribute [artikel "2:334g" 2, artikel "2:334g" 3] Titel7Boekjaarstand Titel7Boekjaarstand.tussentijdsNodig
 
-/-- Art. 2:334g lid 1: het bestuur van deze partij gaf een volledige schriftelijke toelichting. Anders dan bij een fusie (art. 2:313 lid 3 en 4) kent deze afdeling geen uitzondering, ook niet als alle aandeelhouders ervan afzien. Art. 2:334hh lid 2 (afdeling 5) kent er wel een. -/
+/-- Art. 2:334g lid 1: het bestuur van deze partij gaf een volledige schriftelijke toelichting. Anders dan bij een fusie (art. 2:313 lid 3 en 4) kent deze afdeling geen uitzondering, ook niet als alle aandeelhouders ervan afzien. Art. 2:334hh lid 2 (afdeling 5) kent er wel een: `SplitsingVennootschapstraject.toelichtingenInOrde`. -/
 @[artikel "2:334g" 1]
 def splitsingToelichtingInOrde (toelichting : Nat → Fusietoelichting) (p : Fusiepartij) : Bool := titel7ToelichtingVolledig (toelichting p.nummer).schriftelijk (toelichting p.nummer).onderdelen
 
-/-- Art. 2:334b lid 7, derde zin, met 2:334g lid 2: een failliete splitsende rechtspersoon hoeft geen verse cijfers te maken. Zijn ronde telt dan alsof er geen termijn voor loopt. -/
-@[artikel "2:334b" 7, artikel "2:334g" 2]
-def Splitsing.metVrijstelling (s : Splitsing) (r : Titel7Ronde) : Titel7Ronde :=
-  if s.inFaillissement && r.cijfers.partij == s.splitser.nummer then { r with cijfers := { r.cijfers with stand := { r.cijfers.stand with eindeLaatsteVastgesteld := none } } } else r
+/-- Art. 2:334b lid 7, derde zin, met 2:334g lid 2: een failliete splitsende rechtspersoon hoeft geen verse cijfers te maken. Zijn ronde telt dan alsof er geen termijn voor loopt. `zonder334g`: art. 2:334g geldt voor deze splitsing
+helemaal niet (art. 2:334hh lid 2), en dat is dan zo voor elke partij. -/
+@[artikel "2:334b" 7, artikel "2:334g" 2, artikel "2:334hh" 2]
+def Splitsing.metVrijstelling (s : Splitsing) (r : Titel7Ronde) (zonder334g : Bool := false) : Titel7Ronde :=
+  if zonder334g || s.inFaillissement && r.cijfers.partij == s.splitser.nummer then { r with cijfers := { r.cijfers with stand := { r.cijfers.stand with eindeLaatsteVastgesteld := none } } } else r
 
 /-- **Een curator hoeft geen nieuwe cijfers te maken, een bewindvoerder of gewoon bestuur wel.** De laatste cijfers zijn van eind 2025 en het voorstel is van 1 juli 2026. Voldoet de bv aan de halfjaarverslaggeving van een beursfonds (lid 3), dan hoeft het ook niet. -/
 theorem art2_334g_lid2_curator : let d := Datum.nr ⟨2026, 7, 1⟩; let r (p : Nat) (h : Bool) : Titel7Ronde := { titel7Voorbeeldronde p d with cijfers := { partij := p, boekjaren := [], stand := ⟨some (Datum.nr ⟨2025, 12, 31⟩), d, h⟩, jaarrekeningMoetTerInzage := true } }
