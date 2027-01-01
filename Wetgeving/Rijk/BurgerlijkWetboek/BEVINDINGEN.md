@@ -452,6 +452,20 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
   art. 4 of 5 Ziektewet als dienstbetrekking "wordt beschouwd", zoals een betaalde stagiair (art. 4 lid 1 onder g). Art. 4 lid 2 Arbeidsomstandighedenwet en art. 63a lid 1 Ziektewet zeggen "in dienstbetrekking stond" en "stonden". De plicht uit het Burgerlijk Wetboek ontbreekt dan naar de letter, maar de eigenrisicodrager moet de stagiair wel begeleiden, met een plan van aanpak, "als zou hij in een
   privaatrechtelijke dienstbetrekking tot de eigenrisicodrager staan" (art. 63a lid 1 Ziektewet met art. 26 lid 2 WIA of art. 71b lid 3 WAO). Zie `stagiair_geenTaakBW`.
 
+### Ontslag, overgang en uitzenden (titel 10, afdeling 8, 9 en 11)
+
+- **7:670a lid 1 neemt naar de letter de verkeerde zin weg** (`art7_670a_lid1_verkeerdOnderdeel`): het zet "artikel 670, lid 1, onderdeel a" opzij, maar dat is de uitzondering die het opzegverbod na twee jaar laat eindigen. Een zieke die niet meewerkt, zou zo langer beschermd zijn dan een die meewerkt. Bedoeld is het verbod zelf.
+- **7:670 lid 8 verwijst naar "artikel 662, lid 2, onderdeel a"** (`art7_670_lid8_verkeerdLid`). De omschrijving van overgang staat in lid 1 onder a; lid 2 heeft geen onderdelen.
+- **Titel 10 verwijst telkens naar "artikel 7, onderdeel a, van de Algemene Ouderdomswet"**, zoals in 7:660a lid 2. Dat artikel heeft twee leden; bedoeld is lid 1, onderdeel a.
+- **7:670 lid 4 zegt twee keer hetzelfde over de secretaris** (`art7_670_lid4_dubbeleZin`): de laatste zin, over de ondernemingsraad, staat al in de zin ervoor.
+- **7:668a lid 13 en 14 geven naar de letter geen ondergrens** (`art7_668a_lid13_geenOndergrens`): de tussenpoos kan "worden verkort tot ten hoogste drie maanden", dus ook tot nul. Dan breekt een vrije dag de keten.
+- **Voor de vergoeding van 7:682 lid 7 geldt geen vervaltermijn** (`art7_686a_lid4_zonderLid7`): 7:686a lid 4 noemt van 7:682 alleen de leden 1 tot en met 5.
+- **7:686a lid 9 stuurt elk verzoek naar de kantonrechter, 2:131 en 2:241 houden dat over een bestuurder juist bij hem weg** (`art7_686a_lid9`). Lid 9 maakt geen voorbehoud.
+- **Na een lange onderbreking begint de telling van 26 weken opnieuw voor de keten, maar niet voor het loon** (`art7_691_lid4_lid7_verschil`): 7:691 lid 4 en 5 noemen de termijn van lid 7 niet, lid 8 wel.
+- **Bij payrolling blijft 7:628 lid 7 gelden zonder dat het iets kan doen** (`art7_692a_lid1_628`): het verlengt de periode van lid 5, dat 7:692a lid 1 uitsluit. 7:691 lid 7 sluit alle drie uit.
+- **7:693 geldt "ongeacht het … toepasselijke recht", maar alleen voor een schip van 7:695 lid 1** (`art7_693_ongeachtRecht`). Een schip onder andere vlag valt daar alleen onder als Nederlands recht geldt.
+- Redactie: 7:665a "Wet op de ondernemingraden"; 7:659 lid 2 "gijzeling" waar art. 585 Rv "lijfsdwang" zegt; 7:672 lid 12 "het lid 11"; in 7:681 lid 1 onder b ontbreekt "of" voor "een naar aard en strekking vergelijkbaar opzegverbod".
+
 ### Pakketreis (titel 7A)
 
 - **Een dagtocht valt tussen wal en schip.** Een pakket van minder dan 24 uur zonder overnachting valt buiten titel 7A (7:501 lid 2 onder a), terwijl 6:230h lid 2 onder h "pakketreizen, als bedoeld in artikel 500 van Boek 7" ook uitzondert van de

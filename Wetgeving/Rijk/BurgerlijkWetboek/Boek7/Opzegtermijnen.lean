@@ -166,7 +166,7 @@ theorem art7_672_lid10_herstel (oud nieuw op : Dag) (h : oud ≤ nieuw) : let v 
   have hm : min nieuw oud = oud := Nat.min_eq_right h
   have a : (Opzegherstel.volgens682 != .zelfAfgesproken) = true := rfl
   have b : (Opzegherstel.volgens683 != .zelfAfgesproken) = true := rfl
-  simp [Opzegduur.vanaf, Eindegeval.gesloten, Eindegeval.onbepaaldeVoorganger, Dienstverband.bepaaldeTijd, hm, a, b, List.filter, Option.filter]
+  simp [Opzegduur.vanaf, Eindegeval.gesloten, Eindegeval.onbepaaldeVoorganger, Arbeidscontract.bepaaldeTijd, hm, a, b, List.filter, Option.filter]
 
 /-! ## Andere termijnen afspreken (art. 7:672 lid 3, 4, 7, 8 en 9) -/
 
@@ -375,14 +375,14 @@ theorem art7_672_lid6_zelfdeGrond (grond : RedelijkeOntslaggrond) (h : grond ≠
   cases grond <;> first | exact absurd rfl h | decide +kernel
 
 /-- **Een tijdelijk contract loopt door opzeggen nooit langer door dan zijn laatste dag.** Kan het tussentijds worden opgezegd, dan telt de gewone termijn; kan dat niet, dan is het de laatste dag. Loopt het tot het einde van een project, dan is er zonder zo'n afspraak geen dag te noemen. Is een vast contract ingeruild voor een tijdelijk contract, dan kan het wel langer doorlopen. -/
-theorem art7_672_bepaaldeTijd : let d (t : List Arbeidspartij) : Dienstverband := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, 12, 15⟩), tussentijds := t }; let beide : List Arbeidspartij := [.werkgever, .werknemer]
-    let e (d : Dienstverband) (op : Datum) := ({ op := op.nr, door := .werkgever, duur := { einde := { dienst := d } } } : Opzegtermijngeval).regelmatigEinde.map Kalender.datumVan
+theorem art7_672_bepaaldeTijd : let d (t : List Arbeidspartij) : Arbeidscontract := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, 12, 15⟩), tussentijds := t }; let beide : List Arbeidspartij := [.werkgever, .werknemer]
+    let e (d : Arbeidscontract) (op : Datum) := ({ op := op.nr, door := .werkgever, duur := { einde := { dienst := d } } } : Opzegtermijngeval).regelmatigEinde.map Kalender.datumVan
     e (d beide) ⟨2026, 6, 10⟩ = some ⟨2026, 7, 31⟩ ∧ e (d beide) ⟨2026, 11, 20⟩ = some ⟨2026, 12, 15⟩ ∧ e (d []) ⟨2026, 6, 10⟩ = some ⟨2026, 12, 15⟩ ∧ e { d [] with duur := .nietKalender true none } ⟨2026, 6, 10⟩ = none ∧
     e { d beide with duur := .nietKalender true none } ⟨2026, 6, 10⟩ = some ⟨2026, 7, 31⟩ ∧
     ({ op := Datum.nr ⟨2026, 11, 20⟩, door := .werkgever, duur := { einde := voorbeeldVastDanTijdelijk .wederzijdsGoedvinden ⟨2026, 2, 1⟩ 0 [] } } : Opzegtermijngeval).regelmatigEinde = some (Datum.nr ⟨2027, 2, 28⟩) := by decide +kernel
 
 /-- **Loopt een contract met opzegvereiste af op 15 december, dan is opzeggen op tijd tegen die dag genoeg; wie pas in november opzegt, zit tot het eind van het jaar vast.** -/
-theorem art7_672_lid1_opzegvereiste : let d : Dienstverband := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, 12, 15⟩) }
+theorem art7_672_lid1_opzegvereiste : let d : Arbeidscontract := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, 12, 15⟩) }
     let e (op : Datum) := ({ op := op.nr, door := .werkgever, duur := { einde := { dienst := d, vereiste := { schriftelijkBepaald := true } } } } : Opzegtermijngeval).regelmatigEinde.map Kalender.datumVan
     e ⟨2026, 6, 10⟩ = some ⟨2026, 12, 15⟩ ∧ e ⟨2026, 10, 31⟩ = some ⟨2026, 12, 15⟩ ∧ e ⟨2026, 11, 1⟩ = some ⟨2026, 12, 31⟩ ∧ e ⟨2026, 11, 20⟩ = some ⟨2026, 12, 31⟩ := by decide +kernel
 

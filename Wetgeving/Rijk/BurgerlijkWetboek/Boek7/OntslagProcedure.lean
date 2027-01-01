@@ -254,7 +254,7 @@ def Werkgeversontbinding.opTijd (v : Werkgeversontbinding) : Bool := v.wegen.any
 /-- **Weigert het UWV, dan heeft de werkgever twee maanden om naar de rechter te gaan.** Na een weigering van 1 juni 2026 is dat tot en met maandag 3 augustus. Voor een conflict, en bij een contract dat niet tussentijds kan worden opgezegd, is er geen termijn. -/
 theorem art7_686a_lid4_d : let nee : Toestemmingsbeslissing := { verzoek := voorbeeldVerzoek, verleend := false, dagtekening := Datum.nr ⟨2026, 6, 1⟩ }; let aug := Datum.nr ⟨2026, 8, 3⟩; let t (v : Werkgeversontbinding) (op : Dag) := { v with beslissing := some nee, zaak := { v.zaak with ontvangen := op } }.opTijd
     let a : Ontslagomstandigheden := .vervallen (.maatregelen true true true 26); let v := voorbeeldOntbinding a
-    t v aug = true ∧ t v (aug + 1) = false ∧ t (voorbeeldOntbinding a (voorbeeldTijdelijk [])) (aug + 1) = true ∧ t (voorbeeldOntbinding (.verstoord true true)) (aug + 1) = true ∧ v.opTijd = false := by decide +kernel
+    t v aug = true ∧ t v (aug + 1) = false ∧ t (voorbeeldOntbinding a (voorbeeldTijdelijkContract [])) (aug + 1) = true ∧ t (voorbeeldOntbinding (.verstoord true true)) (aug + 1) = true ∧ v.opTijd = false := by decide +kernel
 
 /-- **De termijn voor de aanzegvergoeding begint al voordat het contract is afgelopen.** Bij een jaarcontract over 2026 ontstond de plicht op 30 november; het verzoek kan tot en met maandag 1 maart 2027. Dat is twee maanden na het einde, terwijl de vergoeding pas vanaf 1 januari is verschuldigd. Was er geen aanzegplicht, dan loopt er geen termijn. -/
 theorem art7_686a_lid4_e : let g := voorbeeldJaarcontract; let l (g : Eindegeval) := (Ontslaggrondslag.art668lid3.laatsteDag { aanzegplicht := g.aanzegplichtOp }).map Kalender.datumVan

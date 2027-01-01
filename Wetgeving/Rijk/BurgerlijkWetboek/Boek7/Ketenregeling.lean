@@ -107,7 +107,7 @@ def Ketenafspraak.getal (a : Ketenafspraak) (d : Arbeidsdwang) (wettelijk : Bool
 
 /-- De functie waarvoor de tussenpozen worden verkort (art. 7:668a lid 13 en 14). -/
 @[artikel "7:668a" 13, artikel "7:668a" 14]
-structure Seizoensfunctie where
+structure Seizoensketenfunctie where
   /-- Zij is in de cao of regeling "aangewezen". -/
   aangewezen : Bool := true
   /-- Hoeveel maanden per jaar de functie kan worden uitgeoefend. -/
@@ -118,7 +118,7 @@ structure Seizoensfunctie where
 
 /-- Art. 7:668a lid 13 en 14: "gedurende een periode van ten hoogste negen maanden per jaar" en "niet aansluitend door dezelfde werknemer … gedurende een periode van meer dan negen maanden". -/
 @[artikel "7:668a" 13, artikel "7:668a" 14]
-def Seizoensfunctie.voldoet (f : Seizoensfunctie) : Bool := f.aangewezen && decide (f.maandenPerJaar ≤ 9) && decide (f.aansluitend ≤ 9)
+def Seizoensketenfunctie.voldoet (f : Seizoensketenfunctie) : Bool := f.aangewezen && decide (f.maandenPerJaar ≤ 9) && decide (f.aansluitend ≤ 9)
 
 /-- Waarin de kortere tussenpoos staat. -/
 @[artikel "7:668a" 13, artikel "7:668a" 14]
@@ -134,7 +134,7 @@ inductive Tussenpoosbron where
 structure Tussenpoosafspraak where
   bron : Tussenpoosbron := .afspraak .cao
   maanden : Nat
-  functie : Seizoensfunctie
+  functie : Seizoensketenfunctie
   vernietigd : Bool := false
   deriving DecidableEq, Repr
 
@@ -165,7 +165,7 @@ theorem art7_691_lid8_keten (d : Option Dag) : let p (s : Schakelsoort) (w : Nat
   cases d <;> exact ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **Voor seizoenswerk kan de onderbreking worden verkort tot drie maanden of minder; vier maanden is geen toegelaten verkorting.** Dat kan in een cao of door de Minister op verzoek van de Stichting van de Arbeid. Werk dat tien maanden per jaar kan worden gedaan, valt erbuiten. Een langere tussenpoos helpt de werknemer en mag altijd. -/
-theorem art7_668a_lid13_lid14 : let f : Seizoensfunctie := { maandenPerJaar := 9, aansluitend := 9 }; let t (b : Tussenpoosbron) (n : Nat) (f : Seizoensfunctie) := ({ bron := b, maanden := n, functie := f, vernietigd := true } : Tussenpoosafspraak).geldend
+theorem art7_668a_lid13_lid14 : let f : Seizoensketenfunctie := { maandenPerJaar := 9, aansluitend := 9 }; let t (b : Tussenpoosbron) (n : Nat) (f : Seizoensketenfunctie) := ({ bron := b, maanden := n, functie := f, vernietigd := true } : Tussenpoosafspraak).geldend
     let cao := Tussenpoosbron.afspraak .cao; let min := Tussenpoosbron.ministerieel true
     t cao 3 f = 3 ∧ t cao 4 f = 6 ∧ t cao 2 f = 2 ∧ t (.afspraak .bestuursorgaan) 3 f = 3 ∧ t (.afspraak .schriftelijk) 3 f = 6 ∧ t (.afspraak .schriftelijk) 9 f = 9 ∧ t min 3 f = 3 ∧ t min 2 f = 2 ∧ t min 4 f = 6 ∧ t min 7 f = 6 ∧ t (.ministerieel false) 3 f = 6 ∧
     t cao 3 { f with maandenPerJaar := 10 } = 6 ∧ t cao 3 { f with aansluitend := 10 } = 6 ∧ t cao 3 { f with aangewezen := false } = 6 ∧ t min 3 { f with maandenPerJaar := 10 } = 6 ∧
@@ -252,7 +252,7 @@ vereist WetOpHetPrimairOnderwijs art "1" voor Vervangingsschool omdat "art. 7:66
 /-- Eén overeenkomst in een mogelijke keten. -/
 @[artikel "7:668a" 1, artikel "7:668a" 8, artikel "7:668a" 9, artikel "7:668a" 10, artikel "7:668a" 11, artikel "7:668a" 15]
 structure Ketenschakel where
-  dienst : Dienstverband
+  dienst : Arbeidscontract
   soort : Schakelsoort := .gewoon
   /-- Lid 8 en 9. -/
   uitsluiting : Option Ketenuitsluiting := none
@@ -377,7 +377,7 @@ def Ketengeval.omgezetOp (g : Ketengeval) : Option Dag := (g.omzettingen.map (·
 
 /-- Art. 7:668a lid 1: de laatste overeenkomst zoals zij op dag `op` geldt. -/
 @[artikel "7:668a" 1]
-def Ketengeval.dienstOp (g : Ketengeval) (op : Dag) : Dienstverband := if g.omgezetOp.any (· ≤ op) then { g.laatste.dienst with duur := .onbepaald } else g.laatste.dienst
+def Ketengeval.dienstOp (g : Ketengeval) (op : Dag) : Arbeidscontract := if g.omgezetOp.any (· ≤ op) then { g.laatste.dienst with duur := .onbepaald } else g.laatste.dienst
 
 /-- Art. 7:668a lid 4: de dag vanaf wanneer de duur voor de opzegtermijn telt: "het tijdstip van totstandkoming van de eerste arbeidsovereenkomst". `none`: lid 4 geldt niet. -/
 @[artikel "7:668a" 4]
@@ -415,7 +415,7 @@ theorem art7_668a_lid1_b : let g := vierMaandcontracten 0
 /-- **Een vast contract door de keten loopt niet meer vanzelf af.** Dan is opzegging nodig (art. 7:667 lid 6), en de werkgever hoeft niets aan te zeggen. -/
 theorem art7_668a_en_7_667 (g : Ketengeval) (d op : Dag) (v : Opzegvereiste) (h : g.omgezetOp = some d) (ho : d ≤ op) : let e : Eindegeval := { dienst := g.dienstOp op, vereiste := v }
     e.opzeggingNodig = true ∧ e.vanRechtswege = none ∧ e.aanzegplichtOp = none := by
-  have hb : (g.dienstOp op).bepaaldeTijd = false := by simp [Ketengeval.dienstOp, h, ho, Dienstverband.bepaaldeTijd]
+  have hb : (g.dienstOp op).bepaaldeTijd = false := by simp [Ketengeval.dienstOp, h, ho, Arbeidscontract.bepaaldeTijd]
   simp [Eindegeval.opzeggingNodig, Eindegeval.vanRechtswege, Eindegeval.aanzegplichtOp, hb]
 
 /-- Voor de dag van omzetting is het nog een gewoon tijdelijk contract. -/
@@ -427,7 +427,7 @@ theorem Ketengeval.dienstOp_ervoor (g : Ketengeval) (d op : Dag) (h : g.omgezetO
 theorem art7_668a_en_7_667_ervoor (g : Ketengeval) (d op : Dag) (h : g.omgezetOp = some d) (ho : op < d) (hb : g.laatste.dienst.bepaaldeTijd = true) (ha : g.laatste.dienst.andersGeeindigd = none) :
     ({ dienst := g.dienstOp op } : Eindegeval).vanRechtswege = g.laatste.dienst.duur.laatste := by
   rw [Ketengeval.dienstOp_ervoor g d op h ho]
-  cases hl : g.laatste.dienst.duur.laatste <;> simp [Eindegeval.vanRechtswege, Eindegeval.opzeggingNodig, Eindegeval.onbepaaldeVoorganger, Dienstverband.tijdVerstrekenOp, Opzegvereiste.nodig, hb, ha, hl, Option.filter]
+  cases hl : g.laatste.dienst.duur.laatste <;> simp [Eindegeval.vanRechtswege, Eindegeval.opzeggingNodig, Eindegeval.onbepaaldeVoorganger, Arbeidscontract.tijdVerstrekenOp, Opzegvereiste.nodig, hb, ha, hl, Option.filter]
 
 /-- **Zonder omzetting blijft het contract tijdelijk**, hoe lang geleden het ook inging. -/
 theorem Ketengeval.dienstOp_zonder (g : Ketengeval) (op : Dag) (h : g.omgezetOp = none) : g.dienstOp op = g.laatste.dienst := by simp [Ketengeval.dienstOp, h]
@@ -441,7 +441,7 @@ theorem art7_668a_vroegste : let g : Ketengeval := { vierMaandcontracten 0 with 
     g.doorPeriode false = some (Datum.nr ⟨2029, 1, 1⟩) ∧ g.doorAantal false = some (Datum.nr ⟨2026, 4, 1⟩) ∧ g.omgezetOp = some (Datum.nr ⟨2026, 4, 1⟩) := by decide +kernel
 
 /-- **Wie een kwartaalcontract steeds laat doorlopen, heeft na drie keer een vaste werknemer.** Elke voortzetting volgens art. 7:668 lid 4 is een nieuwe schakel. -/
-theorem art7_668a_en_7_668 : let eerste : Dienstverband := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, 3, 31⟩) }; let door (d : Dienstverband) := (({ dienst := d } : Eindegeval).voortzetting [] {}).getD d
+theorem art7_668a_en_7_668 : let eerste : Arbeidscontract := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, 3, 31⟩) }; let door (d : Arbeidscontract) := (({ dienst := d } : Eindegeval).voortzetting [] {}).getD d
     let twee := door eerste; let drie := door twee; let vier := door drie
     (ketenVan [{ dienst := eerste }, { dienst := twee }] { dienst := drie }).omgezetOp = none ∧ (ketenVan [{ dienst := eerste }, { dienst := twee }, { dienst := drie }] { dienst := vier }).omgezetOp = some (Datum.nr ⟨2026, 10, 1⟩) := by decide +kernel
 
@@ -572,7 +572,7 @@ theorem art7_668a_lid12_aangegaan : let jan := Datum.nr ⟨2026, 1, 1⟩; let g 
 theorem art7_668a_uitzend (d : Dag) : let uit (v : Option Dag) (s : Ketenschakel) : Ketenschakel := { s with soort := .uitzend v }; let g (v : Option Dag) := let k := vierMaandcontracten 0; ({ k with eerdere := k.eerdere.map (uit v), laatste := uit v k.laatste } : Ketengeval)
     (g none).omgezetOp = none ∧ (g (some (Datum.nr ⟨2026, 1, 31⟩))).omgezetOp = some (Datum.nr ⟨2026, 4, 1⟩) ∧ (g (some (Datum.nr ⟨2026, 2, 1⟩))).omgezetOp = none ∧
     ((g (some (Datum.nr ⟨2026, 2, 10⟩))).keten .periode false).map (·.2) = [Datum.nr ⟨2026, 2, 10⟩, Datum.nr ⟨2026, 3, 1⟩, Datum.nr ⟨2026, 4, 1⟩] ∧ ({ dienst := { ingang := d } } : Ketenschakel).teltVanaf ⟨1990, 1, 1⟩ .aantal = none := by
-  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by simp [Ketenschakel.teltVanaf, Dienstverband.bepaaldeTijd]⟩
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by simp [Ketenschakel.teltVanaf, Arbeidscontract.bepaaldeTijd]⟩
 
 /-- **Het eerste contract dat vast werd, is waar het om gaat.** Na vijf maandcontracten was het vierde al vast. Gaat aan het contract van drie jaar van lid 3 al een ander contract vooraf, dan was dat lange contract zelf al vast geworden, en lid 3 maakt dat niet ongedaan. -/
 theorem art7_668a_eersteOmzetting : let g := vierMaandcontracten 0

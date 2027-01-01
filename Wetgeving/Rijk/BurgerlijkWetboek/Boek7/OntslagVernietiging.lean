@@ -621,19 +621,19 @@ def Werknemersontbinding.inBeroep (v : Werknemersontbinding) (beslist : Dag) (u 
 theorem art7_683_lid5_hof : let v := voorbeeldOntbinding (.verstoord true true); let d := Datum.nr ⟨2027, 3, 1⟩; let fout := { v with zaak := { v.zaak with verwijtWerkgever := true } }; let w : Werknemersontbinding := { zaak := voorbeeldZaak voorbeeldVast }
     v.uitspraakMogelijk { eindigt := d } = false ∧ v.inBeroep d { eindigt := d } = true ∧ v.inBeroep d { eindigt := d + 30 } = true ∧ v.inBeroep d { eindigt := d - 1 } = false ∧ v.inBeroep d { eindigt := d, billijk := 1 } = false ∧ fout.inBeroep d { eindigt := d, billijk := 1 } = true ∧
     (voorbeeldOntbinding (.verstoord true false)).inBeroep d { eindigt := d } = false ∧ w.inBeroep d { eindigt := d } = true ∧ w.inBeroep d { eindigt := d - 1 } = false ∧ w.inBeroep d { eindigt := d, billijk := 1 } = false ∧ { w with moetSnelEindigen := false }.inBeroep d { eindigt := d } = false ∧
-    (let t := voorbeeldOntbinding (.verstoord true true) (voorbeeldTijdelijk []); let dec := Datum.nr ⟨2027, 12, 31⟩; t.inBeroep d { eindigt := dec } = true ∧ t.inBeroep d { eindigt := dec + 1 } = false ∧ ({ zaak := voorbeeldZaak (voorbeeldTijdelijk []) } : Werknemersontbinding).inBeroep d { eindigt := dec } = true ∧ ({ zaak := voorbeeldZaak (voorbeeldTijdelijk []) } : Werknemersontbinding).inBeroep d { eindigt := dec + 1 } = false) := by decide +kernel
+    (let t := voorbeeldOntbinding (.verstoord true true) (voorbeeldTijdelijkContract []); let dec := Datum.nr ⟨2027, 12, 31⟩; t.inBeroep d { eindigt := dec } = true ∧ t.inBeroep d { eindigt := dec + 1 } = false ∧ ({ zaak := voorbeeldZaak (voorbeeldTijdelijkContract []) } : Werknemersontbinding).inBeroep d { eindigt := dec } = true ∧ ({ zaak := voorbeeldZaak (voorbeeldTijdelijkContract []) } : Werknemersontbinding).inBeroep d { eindigt := dec + 1 } = false) := by decide +kernel
 
 /-! ## Een heel lang contract (art. 7:684) -/
 
 /-- Art. 7:684 lid 1: is de overeenkomst aangegaan "voor langer dan vijf jaren of voor de duur van het leven van een bepaalde persoon"? `voorLeven`: dat laatste. -/
 @[artikel "7:684" 1]
-def Dienstverband.langerDanVijfJaar (d : Dienstverband) (voorLeven : Bool) : Bool := (voorLeven && d.bepaaldeTijd) || match d.duur with
+def Arbeidscontract.langerDanVijfJaar (d : Arbeidscontract) (voorLeven : Bool) : Bool := (voorLeven && d.bepaaldeTijd) || match d.duur with
   | .totEnMet l => decide (maandenVanaf d.ingang 60 < l)
   | _ => false
 
 /-- Art. 7:684 lid 1: de laatste dag van de overeenkomst als op dag `op` op grond van dit artikel wordt opgezegd; `none`: dat kan niet. Alleen de werknemer kan dit, "van het tijdstip waarop vijf jaren sedert haar aanvang zijn verlopen", met zes maanden. Een contract dat eerder afloopt, duurt er niet langer door. -/
 @[artikel "7:684" 1, artikel "7:672" 1]
-def Dienstverband.eindeVolgens684 (d : Dienstverband) (voorLeven : Bool) (door : Arbeidspartij) (op : Dag) (dag : Option Opzegdagafspraak := none) : Option Dag :=
+def Arbeidscontract.eindeVolgens684 (d : Arbeidscontract) (voorLeven : Bool) (door : Arbeidspartij) (op : Dag) (dag : Option Opzegdagafspraak := none) : Option Dag :=
   if door == .werknemer && d.langerDanVijfJaar voorLeven && decide (maandenVanaf d.ingang 60 < op) then
     let e := (geldendeOpzegdag dag).eersteVanaf (termijnEindeMaanden op 6)
     some (min e (d.duur.laatste.getD e))
@@ -649,14 +649,14 @@ def Staandevoetzaak.vergoedingLid4Met684 (z : Staandevoetzaak) (voorLeven : Bool
   if (z.dienst.eindeVolgens684 voorLeven z.handeling.geval.door z.handeling.geval.op z.handeling.geval.dag).any (· ≤ z.handeling.tegen) then some 0 else z.vergoedingLid4 billijk
 
 /-- **Na vijf jaar kan een werknemer altijd weg, ook uit een contract van acht jaar zonder opzegmogelijkheid.** Van een contract vanaf 1 januari 2021 kan hij vanaf 1 januari 2026 af, met zes maanden en tegen het einde van de maand. De werkgever kan dat niet. Een contract van precies vijf jaar valt er niet onder, een dag langer wel, en een contract voor het leven altijd. -/
-theorem art7_684_lid1 : let c (l : Datum) : Dienstverband := { ingang := Datum.nr ⟨2021, 1, 1⟩, duur := .totEnMet l.nr }; let e (d : Dienstverband) (leven : Bool) (p : Arbeidspartij) (op : Datum) := (d.eindeVolgens684 leven p op.nr).map Kalender.datumVan
-    let acht := c ⟨2028, 12, 31⟩; let leven : Dienstverband := { ingang := Datum.nr ⟨2021, 1, 1⟩, duur := .nietKalender true none }
+theorem art7_684_lid1 : let c (l : Datum) : Arbeidscontract := { ingang := Datum.nr ⟨2021, 1, 1⟩, duur := .totEnMet l.nr }; let e (d : Arbeidscontract) (leven : Bool) (p : Arbeidspartij) (op : Datum) := (d.eindeVolgens684 leven p op.nr).map Kalender.datumVan
+    let acht := c ⟨2028, 12, 31⟩; let leven : Arbeidscontract := { ingang := Datum.nr ⟨2021, 1, 1⟩, duur := .nietKalender true none }
     e acht false .werknemer ⟨2025, 12, 31⟩ = none ∧ e acht false .werknemer ⟨2026, 1, 1⟩ = some ⟨2026, 7, 31⟩ ∧ e acht false .werknemer ⟨2026, 1, 31⟩ = some ⟨2026, 7, 31⟩ ∧ e acht false .werkgever ⟨2026, 1, 1⟩ = none ∧ e acht false .werknemer ⟨2028, 10, 1⟩ = some ⟨2028, 12, 31⟩ ∧
     (c ⟨2025, 12, 31⟩).langerDanVijfJaar false = false ∧ (c ⟨2026, 1, 1⟩).langerDanVijfJaar false = true ∧ e leven true .werknemer ⟨2026, 1, 1⟩ = some ⟨2026, 7, 31⟩ ∧ e leven true .werknemer ⟨2025, 12, 31⟩ = none ∧ e leven false .werknemer ⟨2026, 1, 1⟩ = none ∧
-    ({ ingang := Datum.nr ⟨2021, 1, 1⟩ } : Dienstverband).langerDanVijfJaar true = false ∧ ((acht.eindeVolgens684 false .werknemer (Datum.nr ⟨2026, 1, 1⟩) (some { soort := .elkeDag })).map Kalender.datumVan) = some ⟨2026, 7, 1⟩ := by decide +kernel
+    ({ ingang := Datum.nr ⟨2021, 1, 1⟩ } : Arbeidscontract).langerDanVijfJaar true = false ∧ ((acht.eindeVolgens684 false .werknemer (Datum.nr ⟨2026, 1, 1⟩) (some { soort := .elkeDag })).map Kalender.datumVan) = some ⟨2026, 7, 1⟩ := by decide +kernel
 
 /-- **Art. 7:684 is de uitzondering op art. 7:667 lid 3.** Zonder afspraak op papier kan niemand een contract van acht jaar tussentijds opzeggen; na vijf jaar kan de werknemer dat toch, en dan betaalt hij geen vergoeding. Vertrekt hij eerder dan na zes maanden, of zegt de werkgever op, dan wel. -/
-theorem art7_684_en_7_667_lid3 : let d : Dienstverband := { ingang := Datum.nr ⟨2021, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2028, 12, 31⟩) }; let juli := Datum.nr ⟨2026, 7, 31⟩
+theorem art7_684_en_7_667_lid3 : let d : Arbeidscontract := { ingang := Datum.nr ⟨2021, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2028, 12, 31⟩) }; let juli := Datum.nr ⟨2026, 7, 31⟩
     let z (p : Arbeidspartij) (tegen : Dag) : Staandevoetzaak := { voorbeeldStaandeVoet p d false with handeling := { geval := { op := Datum.nr ⟨2026, 1, 15⟩, door := p, duur := { einde := { dienst := d } } }, tegen := tegen } }; let b (p : Arbeidspartij) (tegen : Dag) := ((z p tegen).vergoedingLid4Met684 false none).any (0 < ·)
     d.opzegbaarTegen juli = false ∧ (z .werknemer juli).inStrijd = true ∧ b .werknemer juli = false ∧ b .werknemer (juli - 1) = true ∧ b .werkgever juli = true ∧ (z .werkgever juli).vergoedingLid4Met684 false none = (z .werkgever juli).vergoedingLid4 none := by decide +kernel
 

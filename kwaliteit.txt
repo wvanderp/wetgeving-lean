@@ -43,7 +43,7 @@ BesluitVoertuigen 6 0 0
 BesluitWettelijkeRente 2 0 0
 Binnenvaartpolitiereglement 397 8 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 10941 2 0
+BurgerlijkWetboek 11670 2 0
 CameratoezichtNissewaard 8 0 0
 CamperplaatsenNissewaard 8 0 0
 CollectieveFestiviteitenNissewaard 6 0 0
@@ -330,7 +330,7 @@ WetGeluidhinder 2 0 0
 WetGemeenschappelijkeRegelingen 310 0 0
 WetHerindelingHilversumWijdemeren 6 0 0
 WetInkomstenbelasting2001 9 0 0
-WetInlichtingenEnVeiligheidsdiensten2017 381 0 0
+WetInlichtingenEnVeiligheidsdiensten2017 382 0 0
 WetJustitieleEnStrafvorderlijkeGegevens 8 1 0
 WetKwaliteitIncassodienstverlening 70 0 0
 WetLuchtvaart 9 0 0

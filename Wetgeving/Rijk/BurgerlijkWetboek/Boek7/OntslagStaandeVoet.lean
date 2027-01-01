@@ -99,7 +99,7 @@ def Staandevoetzaak.geldendeHandeling (z : Staandevoetzaak) : Opzeghandeling := 
 
 /-- De overeenkomst zoals zij op de dag van de opzegging geldt. -/
 @[artikel "7:677" 3, artikel "7:668a" 1]
-def Staandevoetzaak.dienst (z : Staandevoetzaak) : Dienstverband := (z.geldendeHandeling.geval.duur.geval z.geldendeHandeling.geval.op).dienst
+def Staandevoetzaak.dienst (z : Staandevoetzaak) : Arbeidscontract := (z.geldendeHandeling.geval.duur.geval z.geldendeHandeling.geval.op).dienst
 
 /-- Art. 7:677 lid 2: is er een vergoeding verschuldigd door de partij die de dringende reden gaf? De ander moet van zijn bevoegdheid "gebruik hebben gemaakt", dus terecht onverwijld hebben opgezegd. -/
 @[artikel "7:677" 2]
@@ -185,20 +185,20 @@ def Staandevoetzaak.vergoedingLid4 (z : Staandevoetzaak) (billijk : Option Nat) 
   else some 0
 
 /-- Opzegging per direct op 15 januari 2026 door `door`, bij een maandloon van € 3.100 en een auto van de zaak. `reden`: of er een terechte dringende reden is, die de ander door zijn schuld gaf. -/
-def voorbeeldStaandeVoet (door : Arbeidspartij) (dienst : Dienstverband) (reden : Bool) : Staandevoetzaak :=
+def voorbeeldStaandeVoet (door : Arbeidspartij) (dienst : Arbeidscontract) (reden : Bool) : Staandevoetzaak :=
   { handeling := { geval := { op := Datum.nr ⟨2026, 1, 15⟩, door := door, duur := { einde := { dienst := dienst } } }, tegen := Datum.nr ⟨2026, 1, 15⟩, staandeVoet := some ⟨reden, true, true⟩ }, opzetOfSchuld := true, loon := [(.geld, 310000), (.ander, 50000)] }
 
 /-- Een contract van 1 juli 2025 tot en met dag `laatste`; `t`: wie tussentijds kan opzeggen. -/
-def voorbeeldTijdcontract (laatste : Datum) (t : List Arbeidspartij) : Dienstverband := { ingang := Datum.nr ⟨2025, 7, 1⟩, duur := .totEnMet laatste.nr, tussentijds := t }
+def voorbeeldTijdcontract (laatste : Datum) (t : List Arbeidspartij) : Arbeidscontract := { ingang := Datum.nr ⟨2025, 7, 1⟩, duur := .totEnMet laatste.nr, tussentijds := t }
 
 /-- **Wie door zijn schuld op staande voet wordt ontslagen, betaalt het loon tot de dag waarop hij gewoon ontslagen had kunnen zijn.** Na tien jaar dienst is dat 30 april: € 10.900. Zegt de werknemer op door schuld van de werkgever, dan is het tot en met 28 februari. Zonder schuld is er niets. Deugt de reden niet, dan is de ander niets verschuldigd, maar betaalt de werkgever zelf omdat hij te vroeg opzegde (art. 7:672 lid 11). -/
-theorem art7_677_lid2_lid3a : let vast : Dienstverband := { ingang := Datum.nr ⟨2016, 1, 1⟩ }; let z (p : Arbeidspartij) := voorbeeldStaandeVoet p vast true
+theorem art7_677_lid2_lid3a : let vast : Arbeidscontract := { ingang := Datum.nr ⟨2016, 1, 1⟩ }; let z (p : Arbeidspartij) := voorbeeldStaandeVoet p vast true
     (z .werkgever).vergoedingLid2 none = some (1090000 * loonnoemer) ∧ (z .werkgever).betaler = some .werknemer ∧ (z .werknemer).vergoedingLid2 none = some (470000 * loonnoemer) ∧ (z .werknemer).betaler = some .werkgever ∧
     { z .werkgever with opzetOfSchuld := false }.vergoedingLid2 none = some 0 ∧ { z .werkgever with opzetOfSchuld := false }.betaler = none ∧ (voorbeeldStaandeVoet .werkgever vast false).vergoedingLid2 none = some 0 ∧
     (voorbeeldStaandeVoet .werkgever vast false).handeling.vergoeding 310000 = 1090000 * loonnoemer ∧ (z .werkgever).handeling.vergoeding 310000 = 0 := by decide +kernel
 
 /-- **Bij een contract dat niet tussentijds kan worden opgezegd, telt het loon tot het einde van het contract.** Kunnen beide partijen wel tussentijds opzeggen, dan telt alleen de opzegtermijn, maar nooit langer dan het contract. Bij een project telt de geschatte dag; zonder schatting is het bedrag onbekend. -/
-theorem art7_677_lid3b : let beide : List Arbeidspartij := [.werkgever, .werknemer]; let v (d : Dienstverband) := (voorbeeldStaandeVoet .werkgever d true).volgensLid3; let dec : Datum := ⟨2026, 12, 31⟩
+theorem art7_677_lid3b : let beide : List Arbeidspartij := [.werkgever, .werknemer]; let v (d : Arbeidscontract) := (voorbeeldStaandeVoet .werkgever d true).volgensLid3; let dec : Datum := ⟨2026, 12, 31⟩
     v (voorbeeldTijdcontract dec []) = some (3570000 * loonnoemer) ∧ v (voorbeeldTijdcontract dec [.werkgever]) = some (3570000 * loonnoemer) ∧ v (voorbeeldTijdcontract dec beide) = some (470000 * loonnoemer) ∧ v (voorbeeldTijdcontract ⟨2026, 1, 31⟩ beide) = some (160000 * loonnoemer) ∧
     (let project := voorbeeldStaandeVoet .werkgever { ingang := Datum.nr ⟨2025, 7, 1⟩, duur := .nietKalender true none } true; project.volgensLid3 = none ∧ { project with geschatEinde := some (Datum.nr ⟨2026, 3, 31⟩) }.volgensLid3 = some (780000 * loonnoemer)) := by decide +kernel
 
@@ -210,7 +210,7 @@ theorem art7_677_lid5a : let lang (z : Staandevoetzaak) := { z with handeling :=
 /-- Kan een contract tussentijds worden opgezegd, dan is de dag van regelmatige opzegging altijd bekend. -/
 theorem Opzegtermijngeval.regelmatigEinde_bekend (g : Opzegtermijngeval) (h : (g.duur.geval g.op).dienst.tussentijdsOpzegbaar = true) : g.regelmatigEinde.isSome = true := by
   have o (d : Dag) : (g.duur.geval g.op).dienst.opzegbaarTegen d = true := by
-    rw [Dienstverband.opzegbaarTegen, ← Dienstverband.tussentijdsOpzegbaar, h, Bool.true_or]
+    rw [Arbeidscontract.opzegbaarTegen, ← Arbeidscontract.tussentijdsOpzegbaar, h, Bool.true_or]
   simp only [Opzegtermijngeval.regelmatigEinde, Opzegtermijngeval.regelmatigEindeNa, o, ite_true, Option.isSome_some]
 
 /-- De grens van lid 5 onder a is altijd bekend, ook als het bedrag van lid 3 dat niet is. -/
@@ -244,7 +244,7 @@ theorem art7_677_onbekendEinde (billijk : Option Nat) : let z (reden : Bool) := 
 
 /-- **Wie een vast jaarcontract zonder goede reden afbreekt, betaalt het loon tot het einde, en de rechter kan dat verlagen tot drie maanden.** Dat geldt voor beide partijen. Was er minder dan drie maanden te gaan, dan blijft het bij het resterende loon.
 Loopt het contract af, kan het tussentijds worden opgezegd, of is er een goede reden, dan geldt lid 4 niet. -/
-theorem art7_677_lid4 (p : Arbeidspartij) : let z (d : Dienstverband) := voorbeeldStaandeVoet p d false; let jaar := z (voorbeeldTijdcontract ⟨2026, 12, 31⟩ []); let kort := z (voorbeeldTijdcontract ⟨2026, 2, 28⟩ [])
+theorem art7_677_lid4 (p : Arbeidspartij) : let z (d : Arbeidscontract) := voorbeeldStaandeVoet p d false; let jaar := z (voorbeeldTijdcontract ⟨2026, 12, 31⟩ []); let kort := z (voorbeeldTijdcontract ⟨2026, 2, 28⟩ [])
     jaar.betaler = some p ∧ jaar.vergoedingLid4 none = some (3570000 * loonnoemer) ∧ jaar.vergoedingLid4 (some 0) = some (930000 * loonnoemer) ∧ jaar.vergoedingLid4 (some (1000000 * loonnoemer)) = some (1000000 * loonnoemer) ∧ jaar.vergoedingLid4 (some (9000000 * loonnoemer)) = some (3570000 * loonnoemer) ∧
     kort.vergoedingLid4 none = some (470000 * loonnoemer) ∧ kort.vergoedingLid4 (some 0) = some (470000 * loonnoemer) ∧ (z (voorbeeldTijdcontract ⟨2026, 1, 15⟩ [])).inStrijd = false ∧ (z (voorbeeldTijdcontract ⟨2026, 1, 16⟩ [])).inStrijd = true ∧
     (z (voorbeeldTijdcontract ⟨2026, 12, 31⟩ [.werkgever, .werknemer])).vergoedingLid4 none = some 0 ∧ (voorbeeldStaandeVoet p (voorbeeldTijdcontract ⟨2026, 12, 31⟩ []) true).vergoedingLid4 none = some 0 ∧

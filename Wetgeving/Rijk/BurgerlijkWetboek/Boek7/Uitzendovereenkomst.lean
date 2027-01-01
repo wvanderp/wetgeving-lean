@@ -114,7 +114,7 @@ theorem art7_691_lid8_a (v : Uitzendtermijn) (x : Bool) : let w (b : Afspraakbro
 
 /-! ## Het geval -/
 
-/-- Arbeid op een dag, met de werkgever voor wie. Werkgevers hebben het nummer van `Dienstverband.werkgever`; dat is niet de inlener. -/
+/-- Arbeid op een dag, met de werkgever voor wie. Werkgevers hebben het nummer van `Arbeidscontract.werkgever`; dat is niet de inlener. -/
 @[artikel "7:691" 1, artikel "7:691" 5]
 structure Uitzendbeurt where
   arbeid : Arbeidsbeurt
@@ -123,7 +123,7 @@ structure Uitzendbeurt where
 
 /-- Die dag als een dienstverband van één dag, om te kijken of perioden elkaar opvolgen. -/
 @[artikel "7:691" 4]
-def Uitzendbeurt.dienst (b : Uitzendbeurt) : Dienstverband := { ingang := b.arbeid.op, duur := .totEnMet b.arbeid.op, werkgever := b.werkgever }
+def Uitzendbeurt.dienst (b : Uitzendbeurt) : Arbeidscontract := { ingang := b.arbeid.op, duur := .totEnMet b.arbeid.op, werkgever := b.werkgever }
 
 /-- De kalenderweek van een dag, als nummer: maandag tot en met zondag hebben hetzelfde nummer. -/
 @[artikel "7:691" 1]
@@ -141,7 +141,7 @@ structure Uitzendgeval where
   payroll : Payrollkenmerken := {}
   /-- Lid 6. -/
   verband : Inleenverband := {}
-  /-- Het nummer van de werkgever in `Dienstverband.werkgever`. -/
+  /-- Het nummer van de werkgever in `Arbeidscontract.werkgever`. -/
   werkgever : Nat := 0
   /-- De eerste dag van de overeenkomst waarin het uitzendbeding staat. Bij 0 valt al het werk onder die ene overeenkomst. -/
   sinds : Dag := 0
@@ -204,11 +204,11 @@ def Uitzendgeval.schakelsoort (g : Uitzendgeval) (van op : Dag) : Schakelsoort :
 
 /-- Eén overeenkomst van de uitzendkracht als schakel voor art. 7:668a, op dag `op` of, als zij dan voorbij is, op haar laatste dag. -/
 @[artikel "7:691" 1]
-def Uitzendgeval.schakel (g : Uitzendgeval) (op : Dag) (d : Dienstverband) : Ketenschakel := { dienst := d, soort := g.schakelsoort d.ingang (min op (d.laatsteDag.getD op)) }
+def Uitzendgeval.schakel (g : Uitzendgeval) (op : Dag) (d : Arbeidscontract) : Ketenschakel := { dienst := d, soort := g.schakelsoort d.ingang (min op (d.laatsteDag.getD op)) }
 
 /-- De keten van deze overeenkomsten op dag `op`. -/
 @[artikel "7:691" 1]
-def Uitzendgeval.keten (g : Uitzendgeval) (op : Dag) (eerdere : List Dienstverband) (laatste : Dienstverband) : Ketengeval := { opvolgers := g.opvolgers, eerdere := eerdere.map (g.schakel op), laatste := g.schakel op laatste }
+def Uitzendgeval.keten (g : Uitzendgeval) (op : Dag) (eerdere : List Arbeidscontract) (laatste : Arbeidscontract) : Ketengeval := { opvolgers := g.opvolgers, eerdere := eerdere.map (g.schakel op), laatste := g.schakel op laatste }
 
 /-- Werk op de maandag van `n` weken vanaf week `k` na 5 januari 2026, telkens één minuut. -/
 def voorbeeldMaandagen (k n : Nat) (werkgever : Nat := 0) : List Uitzendbeurt := (List.range n).map fun w => { arbeid := { op := Datum.nr ⟨2026, 1, 5⟩ + 7 * (k + w), minuten := 1 }, werkgever := werkgever }
@@ -234,8 +234,8 @@ theorem art7_691_lid4_stand : let werk := voorbeeldMaandagen 0 26; let n (b : Li
     (({ beurten := voorbeeldMaandagen 0 45 } : Uitzendgeval).schakel (Datum.nr ⟨2026, 5, 1⟩) { ingang := Datum.nr ⟨2026, 1, 5⟩, duur := .totEnMet (Datum.nr ⟨2026, 12, 31⟩) }).teltVanaf ⟨1990, 1, 1⟩ .aantal = none := by decide +kernel
 
 /-- Maandcontracten van januari tot en met maand `m` van 2026: de eerdere en het laatste. -/
-def voorbeeldMaandcontracten (m : Nat) : List Dienstverband × Dienstverband :=
-  let c (k : Nat) : Dienstverband := { ingang := Datum.nr ⟨2026, k, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, k, Kalender.maandLengte 2026 k⟩) }
+def voorbeeldMaandcontracten (m : Nat) : List Arbeidscontract × Arbeidscontract :=
+  let c (k : Nat) : Arbeidscontract := { ingang := Datum.nr ⟨2026, k, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, k, Kalender.maandLengte 2026 k⟩) }
   ((List.range (m - 1)).map (c <| · + 1), c m)
 
 /-- **Een uitzendkracht met maandcontracten heeft in oktober een vaste baan, een payrollkracht in april.** Hij werkt sinds 5 januari elke week. Op 6 juli begint de zevenentwintigste week; het contract van juli is daarom het eerste dat telt, en dat van oktober het vierde. Bij payrolling en binnen een concern telt het eerste contract al.
@@ -245,7 +245,7 @@ theorem art7_691_lid1_keten : let op (g : Uitzendgeval) (m : Nat) := (g.keten (D
     op { u with termijnen := [{ voor := .keten, weken := 78 }] } 10 = none := by decide +kernel
 
 /-- **Voor wie art. 7:691 niet geldt, doet het aantal gewerkte weken er niet toe**: elke overeenkomst telt in de keten zoals die van een gewone werknemer. Dat geldt dus meteen voor payrolling en voor uitzenden binnen een groep. -/
-theorem art7_692a_lid1_meteen (g : Uitzendgeval) (h : g.onder691 = false) (op : Dag) (d : Dienstverband) (geboren : Datum) (o : Ketenonderdeel) : (g.schakel op d).teltVanaf geboren o = ({ dienst := d } : Ketenschakel).teltVanaf geboren o ∧ (g.isPayroll = true → g.onder691 = false) := by
+theorem art7_692a_lid1_meteen (g : Uitzendgeval) (h : g.onder691 = false) (op : Dag) (d : Arbeidscontract) (geboren : Datum) (o : Ketenonderdeel) : (g.schakel op d).teltVanaf geboren o = ({ dienst := d } : Ketenschakel).teltVanaf geboren o ∧ (g.isPayroll = true → g.onder691 = false) := by
   refine ⟨?_, fun p => by simp [Uitzendgeval.onder691, p]⟩
   unfold Uitzendgeval.schakel Uitzendgeval.schakelsoort
   cases k : art7_690_uitzendovereenkomst g.contract g.inleen <;> simp [h, Ketenschakel.teltVanaf]
@@ -266,7 +266,7 @@ structure Inleeneinde where
 
 /-- Art. 7:691 lid 2, eerste zin: het dienstverband nadat de terbeschikkingstelling eindigde. Werkt het beding, dan eindigt de overeenkomst die dag van rechtswege. Was zij al voorbij, dan verandert er niets. -/
 @[artikel "7:691" 2]
-def Uitzendgeval.naInleeneinde (g : Uitzendgeval) (d : Dienstverband) (e : Inleeneinde) : Dienstverband :=
+def Uitzendgeval.naInleeneinde (g : Uitzendgeval) (d : Arbeidscontract) (e : Inleeneinde) : Arbeidscontract :=
   if e.opVerzoekDerde && g.bedingWerkt e.op && d.loopt e.op then { d with andersGeeindigd := some e.op } else d
 
 /-- Art. 7:691 lid 2 en 3: kan deze partij de overeenkomst op dag `op` "onverwijld opzeggen"? Alleen de werknemer, en alleen zolang het beding werkt. -/
@@ -283,7 +283,7 @@ def Uitzendgeval.opzegschade (g : Uitzendgeval) (z : Staandevoetzaak) : Option N
   if g.onverwijldOpzegbaar z.handeling.geval.door z.handeling.geval.op then some 0 else (z.vergoedingLid4 none).map (· + z.geldendeHandeling.vergoeding (inGeldVastgesteld z.loon))
 
 /-- **Wil de inlener de uitzendkracht niet meer, dan is zijn contract die dag voorbij**, in de eerste 26 gewerkte weken en als dat op papier staat. In de zevenentwintigste week niet meer. Haalt het bureau hem zelf weg, was het beding mondeling of alleen in een cao te vinden, of hoort het bureau bij het concern van de inlener, dan loopt het contract door. -/
-theorem art7_691_lid2_lid3_einde : let ma (w : Nat) := Datum.nr ⟨2026, 1, 5⟩ + 7 * w; let d : Dienstverband := { ingang := ma 0, duur := .totEnMet (ma 100) }; let g : Uitzendgeval := { beurten := voorbeeldMaandagen 0 40, uitzendbeding := some .schriftelijk }
+theorem art7_691_lid2_lid3_einde : let ma (w : Nat) := Datum.nr ⟨2026, 1, 5⟩ + 7 * w; let d : Arbeidscontract := { ingang := ma 0, duur := .totEnMet (ma 100) }; let g : Uitzendgeval := { beurten := voorbeeldMaandagen 0 40, uitzendbeding := some .schriftelijk }
     let laatste (g : Uitzendgeval) (e : Inleeneinde) := (g.naInleeneinde d e).laatsteDag; let uit : Inleeneinde := { op := ma 26 - 1 }; let door := some (ma 100)
     laatste g uit = some (ma 26 - 1) ∧ laatste g { op := ma 26 } = door ∧ laatste g { uit with opVerzoekDerde := false } = door ∧ laatste { g with uitzendbeding := some .mondeling } uit = door ∧ laatste { g with uitzendbeding := some .cao } uit = door ∧ laatste { g with uitzendbeding := none } uit = door ∧
     laatste { g with payroll := ⟨false, true⟩ } uit = door ∧ laatste { g with verband := { groepWerkgever := some 1, groepDerde := some 1 } } uit = door ∧ laatste { g with termijnen := [{ voor := .beding, weken := 30 }] } { op := ma 30 - 1 } = some (ma 30 - 1) ∧
@@ -291,12 +291,12 @@ theorem art7_691_lid2_lid3_einde : let ma (w : Nat) := Datum.nr ⟨2026, 1, 5⟩
     (g.naInleeneinde { d with andersGeeindigd := some (ma 3) } uit).laatsteDag = some (ma 3) := by decide +kernel
 
 /-- **Een beding dat zijn kracht verloor, krijgt die niet terug door een half jaar stilte.** Wie 27 weken werkte en daarna zeven maanden thuis zit, houdt zijn contract als de inlener hem dan niet meer wil, en dat contract blijft meetellen voor de ketenregeling. Alleen in een nieuw contract na die tijd kan het beding weer werken. -/
-theorem art7_691_lid3_blijvend : let g : Uitzendgeval := { beurten := voorbeeldMaandagen 0 27, uitzendbeding := some .schriftelijk }; let feb := Datum.nr ⟨2027, 2, 1⟩; let d : Dienstverband := { ingang := Datum.nr ⟨2026, 1, 5⟩, duur := .totEnMet (Datum.nr ⟨2027, 2, 28⟩) }
+theorem art7_691_lid3_blijvend : let g : Uitzendgeval := { beurten := voorbeeldMaandagen 0 27, uitzendbeding := some .schriftelijk }; let feb := Datum.nr ⟨2027, 2, 1⟩; let d : Arbeidscontract := { ingang := Datum.nr ⟨2026, 1, 5⟩, duur := .totEnMet (Datum.nr ⟨2027, 2, 28⟩) }
     gewerkteWeken (g.tellendWerk feb) = 0 ∧ g.bedingWerkt feb = false ∧ { g with sinds := feb }.bedingWerkt feb = true ∧ { g with sinds := Datum.nr ⟨2026, 12, 1⟩ }.bedingWerkt feb = false ∧
     (g.schakel feb d).teltVanaf ⟨1990, 1, 1⟩ .periode = some (Datum.nr ⟨2026, 7, 6⟩) ∧ (g.schakel feb { d with ingang := feb }).teltVanaf ⟨1990, 1, 1⟩ .periode = none := by decide +kernel
 
 /-- **Met een uitzendbeding kan de uitzendkracht per direct weg, zonder te betalen**, ook uit een contract dat niet tussentijds kan worden opgezegd. Het bureau kan dat niet. Na 26 gewerkte weken kan hij het ook niet meer. Zonder het beding had hij € 9.300 moeten betalen: het loon tot het einde van april. -/
-theorem art7_691_lid2_lid3_opzeggen : let d : Dienstverband := { ingang := Datum.nr ⟨2025, 7, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, 4, 30⟩) }; let z (p : Arbeidspartij) : Staandevoetzaak := { handeling := { geval := { op := Datum.nr ⟨2026, 1, 31⟩, door := p, duur := { einde := { dienst := d } } }, tegen := Datum.nr ⟨2026, 1, 31⟩ }, loon := [(.geld, 310000)] }
+theorem art7_691_lid2_lid3_opzeggen : let d : Arbeidscontract := { ingang := Datum.nr ⟨2025, 7, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, 4, 30⟩) }; let z (p : Arbeidspartij) : Staandevoetzaak := { handeling := { geval := { op := Datum.nr ⟨2026, 1, 31⟩, door := p, duur := { einde := { dienst := d } } }, tegen := Datum.nr ⟨2026, 1, 31⟩ }, loon := [(.geld, 310000)] }
     let g : Uitzendgeval := { beurten := voorbeeldMaandagen 0 4, uitzendbeding := some .schriftelijk }; let lang : Uitzendgeval := { g with beurten := (List.range 31).map fun w => { arbeid := { op := Datum.nr ⟨2025, 7, 1⟩ + 7 * w, minuten := 480 } } }; let schade := some (930000 * loonnoemer)
     g.opzegschade (z .werknemer) = some 0 ∧ g.opzegschade (z .werkgever) = schade ∧ { g with uitzendbeding := none }.opzegschade (z .werknemer) = schade ∧ lang.opzegschade (z .werknemer) = schade ∧
     g.regelmatigEinde (z .werknemer).handeling.geval = some (Datum.nr ⟨2026, 1, 31⟩) ∧ lang.regelmatigEinde (z .werknemer).handeling.geval = some (Datum.nr ⟨2026, 4, 30⟩) := by decide +kernel
@@ -371,7 +371,7 @@ theorem art7_691_lid7_nietGewerkt : let g (minuten : Nat) : Uitzendgeval := { be
 /-- Eén payrollovereenkomst, met wat over loon zonder werk is afgesproken. -/
 @[artikel "7:692a" 2, artikel "7:692a" 3]
 structure Payrollschakel where
-  dienst : Dienstverband
+  dienst : Arbeidscontract
   /-- De laatste dag waarop volgens de afspraak zonder werk geen loon is verschuldigd, vanaf de ingang. `none`: er is geen afspraak. -/
   loonbedingTot : Option Dag := none
   bron : Afspraakbron := .schriftelijk

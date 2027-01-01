@@ -34,25 +34,25 @@ namespace Wetgeving.BurgerlijkWetboek
 
 /-- Art. 7:674 lid 1: de overeenkomst na de dood van de werknemer op dag `overleden`. Was zij al geëindigd, dan verandert er niets. -/
 @[artikel "7:674" 1]
-def Dienstverband.naDoodWerknemer (d : Dienstverband) (overleden : Dag) : Dienstverband := if d.laatsteDag.any (· < overleden) then d else { d with andersGeeindigd := some overleden }
+def Arbeidscontract.naDoodWerknemer (d : Arbeidscontract) (overleden : Dag) : Arbeidscontract := if d.laatsteDag.any (· < overleden) then d else { d with andersGeeindigd := some overleden }
 
 /-- Art. 7:674 lid 2: de laatste dag van de periode "vanaf de dag na overlijden tot en met één maand na de dag van het overlijden". -/
 @[artikel "7:674" 2]
 def uitkeringstijdvakTot (overleden : Dag) : Dag := Kalender.maandenLater overleden 1
 
 /-- **Door de dood van de werknemer eindigt de overeenkomst diezelfde dag**, ook als het contract nog jaren liep. Een contract dat al was afgelopen, blijft op zijn eigen dag geëindigd. -/
-theorem art7_674_lid1 (d : Dienstverband) (o : Dag) (h : d.loopt o = true) : (d.naDoodWerknemer o).laatsteDag = some o ∧ (d.naDoodWerknemer o).loopt o = true ∧ (d.naDoodWerknemer o).loopt (o + 1) = false ∧
+theorem art7_674_lid1 (d : Arbeidscontract) (o : Dag) (h : d.loopt o = true) : (d.naDoodWerknemer o).laatsteDag = some o ∧ (d.naDoodWerknemer o).loopt o = true ∧ (d.naDoodWerknemer o).loopt (o + 1) = false ∧
     (∀ e, d.laatsteDag = some e → d.naDoodWerknemer (e + 1) = d) := by
-  simp only [Dienstverband.loopt, Bool.and_eq_true, decide_eq_true_eq] at h
+  simp only [Arbeidscontract.loopt, Bool.and_eq_true, decide_eq_true_eq] at h
   have k : d.laatsteDag.any (· < o) = false := by
     cases l : d.laatsteDag with
     | none => rfl
     | some e => have := h.2; rw [l] at this; simpa [Nat.not_lt] using this
-  have n : d.naDoodWerknemer o = { d with andersGeeindigd := some o } := by rw [Dienstverband.naDoodWerknemer, k]; rfl
+  have n : d.naDoodWerknemer o = { d with andersGeeindigd := some o } := by rw [Arbeidscontract.naDoodWerknemer, k]; rfl
   refine ⟨by rw [n]; rfl, ?_, ?_, fun e l => ?_⟩
-  · rw [n]; simp [Dienstverband.loopt, Dienstverband.laatsteDag, h.1]
-  · rw [n]; simp [Dienstverband.loopt, Dienstverband.laatsteDag, Nat.not_succ_le_self]
-  · simp [Dienstverband.naDoodWerknemer, l]
+  · rw [n]; simp [Arbeidscontract.loopt, Arbeidscontract.laatsteDag, h.1]
+  · rw [n]; simp [Arbeidscontract.loopt, Arbeidscontract.laatsteDag, Nat.not_succ_le_self]
+  · simp [Arbeidscontract.naDoodWerknemer, l]
 
 /-- **De uitkering loopt tot en met dezelfde dag van de volgende maand.** Na 30 april is dat 30 mei en na 28 februari 28 maart, niet het eind van de maand. Heeft de volgende maand die dag niet, dan is het haar laatste dag. -/
 theorem art7_674_lid2_tijdvak : let t (d : Datum) := Kalender.datumVan (uitkeringstijdvakTot d.nr)
@@ -180,7 +180,7 @@ def Nabestaandenbron.aftrekbaar : Nabestaandenbron → Bool
 /-- Het overlijden van een werknemer. -/
 @[artikel "7:674" 2, artikel "7:674" 4, artikel "7:674" 5]
 structure Werknemersoverlijden where
-  dienst : Dienstverband
+  dienst : Arbeidscontract
   kring : Nabestaandenkring
   /-- "het loon dat de werknemer laatstelijk rechtens toekwam", in centen per maand, ook wat niet in geld is. -/
   maandloon : Nat
@@ -279,7 +279,7 @@ structure Werkgeversoverlijden where
 
 /-- Art. 7:675, eerste zin: de overeenkomst na de dood van de werkgever. Zij eindigt niet, "tenzij uit de overeenkomst het tegendeel voortvloeit". -/
 @[artikel "7:675"]
-def Dienstverband.naDoodWerkgever (d : Dienstverband) (w : Werkgeversoverlijden) : Dienstverband := if w.eindigtVolgensOvereenkomst && !d.laatsteDag.any (· < w.overleden) then { d with andersGeeindigd := some w.overleden } else d
+def Arbeidscontract.naDoodWerkgever (d : Arbeidscontract) (w : Werkgeversoverlijden) : Arbeidscontract := if w.eindigtVolgensOvereenkomst && !d.laatsteDag.any (· < w.overleden) then { d with andersGeeindigd := some w.overleden } else d
 
 /-- Art. 7:675, tweede en derde zin: wie kan opzeggen? De werknemer altijd; van de andere kant de erfgenamen, of de echtgenoot of partner als de nalatenschap "ingevolge artikel 13 van Boek 4 wordt verdeeld". -/
 @[artikel "7:675", artikel "4:13" 1]
@@ -301,10 +301,10 @@ def Werkgeversoverlijden.eindeNaOpzegging (w : Werkgeversoverlijden) (door : Ste
   else none
 
 /-- **De dood van de werkgever beëindigt de arbeidsovereenkomst niet**, tenzij dat is afgesproken, zoals bij een verpleegster aan huis. Dan is de dag van zijn dood de laatste. Was de overeenkomst al afgelopen, dan verandert er niets. -/
-theorem art7_675_eindigtNiet (d : Dienstverband) (w : Werkgeversoverlijden) : (w.eindigtVolgensOvereenkomst = false → d.naDoodWerkgever w = d) ∧
+theorem art7_675_eindigtNiet (d : Arbeidscontract) (w : Werkgeversoverlijden) : (w.eindigtVolgensOvereenkomst = false → d.naDoodWerkgever w = d) ∧
     (w.eindigtVolgensOvereenkomst = true → d.laatsteDag.any (· < w.overleden) = false → (d.naDoodWerkgever w).laatsteDag = some w.overleden) ∧ (d.laatsteDag.any (· < w.overleden) = true → d.naDoodWerkgever w = d) := by
-  refine ⟨fun h => by simp [Dienstverband.naDoodWerkgever, h], fun h k => ?_, fun k => by simp only [Dienstverband.naDoodWerkgever, k]; simp⟩
-  have n : d.naDoodWerkgever w = { d with andersGeeindigd := some w.overleden } := by rw [Dienstverband.naDoodWerkgever, h, k]; rfl
+  refine ⟨fun h => by simp [Arbeidscontract.naDoodWerkgever, h], fun h k => ?_, fun k => by simp only [Arbeidscontract.naDoodWerkgever, k]; simp⟩
+  have n : d.naDoodWerkgever w = { d with andersGeeindigd := some w.overleden } := by rw [Arbeidscontract.naDoodWerkgever, h, k]; rfl
   rw [n]; rfl
 
 /-- **Krijgt de weduwe de hele nalatenschap volgens de wettelijke verdeling, dan beslist zij alleen over het personeel.** Zonder kinderen, of als het testament de verdeling uitsluit, beslissen de erfgenamen. Art. 7:438 verdeelt de bevoegdheid bij agentuur op dezelfde manier. -/
@@ -338,7 +338,7 @@ theorem art7_675_opSterfdag (w : Werkgeversoverlijden) (door : Sterfopzegger) (g
       | none => rw [d] at u; cases u
       | some x => rw [d] at u l; simp only [Option.any_some, Option.all_some, decide_eq_true_eq] at u l; exact absurd (Nat.lt_of_lt_of_le u o) (Nat.not_lt.2 l)
     | false =>
-      have n : (g.duur.geval g.op).dienst.naDoodWerkgever w = { (g.duur.geval g.op).dienst with andersGeeindigd := some w.overleden } := by rw [Dienstverband.naDoodWerkgever, h, u]; rfl
+      have n : (g.duur.geval g.op).dienst.naDoodWerkgever w = { (g.duur.geval g.op).dienst with andersGeeindigd := some w.overleden } := by rw [Arbeidscontract.naDoodWerkgever, h, u]; rfl
       rw [n] at k
       simp only [Option.elim_some, Option.map_eq_some_iff] at k
       obtain ⟨x, _, hx⟩ := k

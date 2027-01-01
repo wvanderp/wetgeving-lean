@@ -242,10 +242,10 @@ theorem art7_669_heleArtikel (g : Grondgeval) (l : Leeftijdsontslag) (op : Dag) 
   simp [art7_669_toegestaan, tijdensProeftijd, hg, hl]
 
 /-- **Wie nog niet is begonnen, kan al worden opgezegd alsof hij in zijn proeftijd zit.** De proeftijd is dan nog niet verstreken. Zonder proeftijd kan dat niet. -/
-theorem art7_669_lid7_voorEersteWerkdag (d : Dienstverband) (laatste op : Dag) (h : op < d.ingang) (k : d.ingang ≤ laatste) : d.loopt op = false ∧ art7_669_toegestaan none none (some laatste) op = true ∧ art7_669_toegestaan none none none op = false := by
+theorem art7_669_lid7_voorEersteWerkdag (d : Arbeidscontract) (laatste op : Dag) (h : op < d.ingang) (k : d.ingang ≤ laatste) : d.loopt op = false ∧ art7_669_toegestaan none none (some laatste) op = true ∧ art7_669_toegestaan none none none op = false := by
   have a : op ≤ laatste := Nat.le_of_lt (Nat.lt_of_lt_of_le h k)
   have b : ¬ d.ingang ≤ op := Nat.not_le.2 h
-  simp [Dienstverband.loopt, art7_669_toegestaan, tijdensProeftijd, a, b]
+  simp [Arbeidscontract.loopt, art7_669_toegestaan, tijdensProeftijd, a, b]
 
 /-! ## De volgorde van opzegging (art. 7:669 lid 5 en 6) -/
 

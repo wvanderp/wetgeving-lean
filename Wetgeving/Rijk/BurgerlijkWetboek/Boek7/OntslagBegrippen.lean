@@ -41,7 +41,7 @@ def Dienstduur.laatste : Dienstduur → Option Dag
 
 /-- Eén arbeidsovereenkomst in de tijd. -/
 @[artikel "7:667" 1, artikel "7:667" 3, artikel "7:667" 4, artikel "7:667" 5]
-structure Dienstverband where
+structure Arbeidscontract where
   /-- De eerste dag van het dienstverband. -/
   ingang : Dag
   /-- De dag waarop de overeenkomst tot stand kwam. -/
@@ -57,46 +57,46 @@ structure Dienstverband where
 
 /-- Is de overeenkomst voor bepaalde tijd aangegaan? -/
 @[artikel "7:667" 1]
-def Dienstverband.bepaaldeTijd (d : Dienstverband) : Bool := d.duur != .onbepaald
+def Arbeidscontract.bepaaldeTijd (d : Arbeidscontract) : Bool := d.duur != .onbepaald
 
 /-- De laatste dag van het dienstverband; `none`: dat is nog niet bekend. -/
 @[artikel "7:667" 1]
-def Dienstverband.laatsteDag (d : Dienstverband) : Option Dag := match d.andersGeeindigd with
+def Arbeidscontract.laatsteDag (d : Arbeidscontract) : Option Dag := match d.andersGeeindigd with
   | some e => some e
   | none => d.duur.laatste
 
 /-- Loopt het dienstverband op dag `op`? -/
 @[artikel "7:667" 1]
-def Dienstverband.loopt (d : Dienstverband) (op : Dag) : Bool := decide (d.ingang ≤ op) && d.laatsteDag.all (op ≤ ·)
+def Arbeidscontract.loopt (d : Arbeidscontract) (op : Dag) : Bool := decide (d.ingang ≤ op) && d.laatsteDag.all (op ≤ ·)
 
 /-- Is zij aangegaan voor `n` maanden of langer? -/
 @[artikel "7:668" 2, artikel "7:668a" 3]
-def Dienstverband.voorMinstens (d : Dienstverband) (n : Nat) : Bool := match d.duur with
+def Arbeidscontract.voorMinstens (d : Arbeidscontract) (n : Nat) : Bool := match d.duur with
   | .totEnMet l => decide (maandenVanaf d.ingang n ≤ l)
   | _ => false
 
 /-- Is zij aangegaan voor ten hoogste `n` maanden? -/
 @[artikel "7:668a" 3]
-def Dienstverband.voorHoogstens (d : Dienstverband) (n : Nat) : Bool := match d.duur with
+def Arbeidscontract.voorHoogstens (d : Arbeidscontract) (n : Nat) : Bool := match d.duur with
   | .totEnMet l => decide (l ≤ maandenVanaf d.ingang n)
   | _ => false
 
 /-- Is zij aangegaan "voor een periode korter dan" `n` maanden? -/
 @[artikel "7:668" 2]
-def Dienstverband.voorKorterDan (d : Dienstverband) (n : Nat) : Bool := match d.duur with
+def Arbeidscontract.voorKorterDan (d : Arbeidscontract) (n : Nat) : Bool := match d.duur with
   | .totEnMet l => decide (l < maandenVanaf d.ingang n)
   | _ => false
 
 /-- **Een halfjaarcontract loopt van 1 januari tot en met 30 juni.** Dat is zes maanden of langer en ook ten hoogste zes maanden; een dag eerder is het korter dan zes, een dag later is het meer. Een contract voor de duur van een project valt onder geen van de drie. -/
-theorem Dienstverband.zesMaanden : let tot (d : Datum) : Dienstverband := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet d.nr }
-    let drie (d : Dienstverband) := (d.voorMinstens 6, d.voorHoogstens 6, d.voorKorterDan 6)
+theorem Arbeidscontract.zesMaanden : let tot (d : Datum) : Arbeidscontract := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet d.nr }
+    let drie (d : Arbeidscontract) := (d.voorMinstens 6, d.voorHoogstens 6, d.voorKorterDan 6)
     drie (tot ⟨2026, 6, 29⟩) = (false, true, true) ∧ drie (tot ⟨2026, 6, 30⟩) = (true, true, false) ∧ drie (tot ⟨2026, 7, 1⟩) = (true, false, false) ∧
     drie { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .nietKalender true (some (Datum.nr ⟨2026, 6, 30⟩)) } = (false, false, false) := by decide +kernel
 
 /-- **De feitelijke laatste dag gaat voor de afgesproken dag**, en op die laatste dag loopt het dienstverband nog. -/
-theorem Dienstverband.feitelijkEinde (i e f : Dag) (h : i ≤ f) : let d : Dienstverband := { ingang := i, duur := .totEnMet e, andersGeeindigd := some f }
-    d.laatsteDag = some f ∧ d.loopt f = true ∧ d.loopt (f + 1) = false ∧ { d with andersGeeindigd := none }.laatsteDag = some e ∧ ({ ingang := i } : Dienstverband).loopt f = true := by
-  simp [Dienstverband.laatsteDag, Dienstverband.loopt, Dienstduur.laatste]
+theorem Arbeidscontract.feitelijkEinde (i e f : Dag) (h : i ≤ f) : let d : Arbeidscontract := { ingang := i, duur := .totEnMet e, andersGeeindigd := some f }
+    d.laatsteDag = some f ∧ d.loopt f = true ∧ d.loopt (f + 1) = false ∧ { d with andersGeeindigd := none }.laatsteDag = some e ∧ ({ ingang := i } : Arbeidscontract).loopt f = true := by
+  simp [Arbeidscontract.laatsteDag, Arbeidscontract.loopt, Dienstduur.laatste]
   omega
 
 /-! ## Gronden voor opzegging -/
@@ -175,31 +175,31 @@ def uiterlijkeOpvolging (laatsteDag : Dag) (maanden : Nat) : Dag := termijnEinde
 
 /-- Heeft `later` de overeenkomst `eerder` opgevolgd, "aansluitend of na een tussenpoos van ten hoogste" zoveel maanden? -/
 @[artikel "7:667" 4, artikel "7:667" 5, artikel "7:668a" 1, artikel "7:668a" 2]
-def Opvolgmaat.volgtOp (m : Opvolgmaat) (eerder later : Dienstverband) : Bool := m.verwant eerder.werkgever later.werkgever && match eerder.laatsteDag with
+def Opvolgmaat.volgtOp (m : Opvolgmaat) (eerder later : Arbeidscontract) : Bool := m.verwant eerder.werkgever later.werkgever && match eerder.laatsteDag with
   | none => false
   | some e => decide (e < later.ingang) && decide (later.ingang ≤ uiterlijkeOpvolging e m.tussenpoos)
 
 /-- De reeks van elkaar opvolgende overeenkomsten die met `laatste` eindigt. `eerdere`: alle eerdere overeenkomsten van de werknemer, op volgorde van ingang. `dienst`: waar het dienstverband in `α` staat. -/
 @[artikel "7:668a" 1, artikel "7:673" 4]
-def Opvolgmaat.reeks {α : Type} (m : Opvolgmaat) (dienst : α → Dienstverband) (eerdere : List α) (laatste : α) : List α :=
+def Opvolgmaat.reeks {α : Type} (m : Opvolgmaat) (dienst : α → Arbeidscontract) (eerdere : List α) (laatste : α) : List α :=
   eerdere.foldr (fun v rij => if rij.any fun l => m.volgtOp (dienst v) (dienst l) then v :: rij else rij) [laatste]
 
 /-- **Zes maanden ertussen is een keten, zes maanden en een dag niet.** Na een contract tot en met 31 januari is 1 augustus de laatste dag waarop het volgende nog opvolgt; na 30 augustus is dat 1 maart. Is de tussenpoos verkort tot drie maanden, dan is het 1 mei. -/
-theorem Opvolgmaat.tussenpoosGrens : let eerst : Dienstverband := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, 1, 31⟩) }
+theorem Opvolgmaat.tussenpoosGrens : let eerst : Arbeidscontract := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, 1, 31⟩) }
     let op (m : Opvolgmaat) (d : Datum) := m.volgtOp eerst { ingang := d.nr }
     op {} ⟨2026, 2, 1⟩ = true ∧ op {} ⟨2026, 8, 1⟩ = true ∧ op {} ⟨2026, 8, 2⟩ = false ∧ op { tussenpoos := 3 } ⟨2026, 5, 1⟩ = true ∧ op { tussenpoos := 3 } ⟨2026, 5, 2⟩ = false ∧
     op {} ⟨2026, 1, 31⟩ = false ∧ uiterlijkeOpvolging (Datum.nr ⟨2026, 8, 30⟩) 6 = Datum.nr ⟨2027, 3, 1⟩ := by decide +kernel
 
 /-- **Een andere werkgever telt alleen mee als hij de opvolger is**, en dat werkt naar beide kanten. Loopt de eerdere overeenkomst nog, dan is er niets om op te volgen. -/
-theorem Opvolgmaat.werkgevers (m : Opvolgmaat) (a b : Nat) (i : Dag) (l : Dienstverband) : m.verwant a a = true ∧ m.verwant a b = m.verwant b a ∧
+theorem Opvolgmaat.werkgevers (m : Opvolgmaat) (a b : Nat) (i : Dag) (l : Arbeidscontract) : m.verwant a a = true ∧ m.verwant a b = m.verwant b a ∧
     (Opvolgmaat.mk 6 [(1, 2)]).verwant 2 1 = true ∧ ({} : Opvolgmaat).verwant 1 2 = false ∧ m.volgtOp { ingang := i } l = false := by
-  refine ⟨by simp [Opvolgmaat.verwant], ?_, by decide, by decide, by simp [Opvolgmaat.volgtOp, Dienstverband.laatsteDag, Dienstduur.laatste]⟩
+  refine ⟨by simp [Opvolgmaat.verwant], ?_, by decide, by decide, by simp [Opvolgmaat.volgtOp, Arbeidscontract.laatsteDag, Dienstduur.laatste]⟩
   simp only [Opvolgmaat.verwant, Bool.or_assoc, Bool.or_comm (m.opvolgers.contains (a, b)), BEq.comm (a := a)]
 
 /-- **Een baan bij een ander breekt de keten niet, een lange onderbreking wel.** Tussen twee contracten bij werkgever 0 zit werk bij werkgever 1. Dat telt pas mee als 0 en 1 elkaars opvolger zijn, en dan kan het ook de brug vormen over een lange onderbreking. -/
-theorem Opvolgmaat.reeks_tussenwerk : let c (van tot : Datum) (w : Nat) : Dienstverband := { ingang := van.nr, duur := .totEnMet tot.nr, werkgever := w }
+theorem Opvolgmaat.reeks_tussenwerk : let c (van tot : Datum) (w : Nat) : Arbeidscontract := { ingang := van.nr, duur := .totEnMet tot.nr, werkgever := w }
     let eerst := c ⟨2025, 1, 1⟩ ⟨2025, 6, 30⟩ 0; let ander := c ⟨2025, 7, 1⟩ ⟨2025, 12, 31⟩ 1; let snel := c ⟨2026, 1, 1⟩ ⟨2026, 6, 30⟩ 0; let traag := c ⟨2026, 2, 1⟩ ⟨2026, 6, 30⟩ 0
-    let rij (o : List (Nat × Nat)) (l : Dienstverband) := Opvolgmaat.reeks { opvolgers := o } id [eerst, ander] l
+    let rij (o : List (Nat × Nat)) (l : Arbeidscontract) := Opvolgmaat.reeks { opvolgers := o } id [eerst, ander] l
     rij [] snel = [eerst, snel] ∧ rij [(0, 1)] snel = [eerst, ander, snel] ∧ rij [] traag = [traag] ∧ rij [(0, 1)] traag = [eerst, ander, traag] := by decide +kernel
 
 /-! ## Weinig uren onder de achttien -/

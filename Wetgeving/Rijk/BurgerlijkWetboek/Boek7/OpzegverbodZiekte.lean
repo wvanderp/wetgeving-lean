@@ -74,7 +74,7 @@ structure Ongeschiktheidsperiode where
 
 /-- Waarmee de termijn van twee jaren wordt verlengd (art. 7:670 lid 11). Aantallen in dagen. -/
 @[artikel "7:670" 11]
-structure Ziekteverlenging where
+structure Opzegverbodverlenging where
   /-- a: tot en met welke dag de WIA-aanvraag volgens art. 64 WIA kon worden gedaan; `none`: er hoefde geen aanvraag te komen. -/
   aanvraagUiterlijk : Option Dag := none
   /-- a: de dag waarop zij is gedaan; `none`: nog niet. -/
@@ -89,15 +89,15 @@ structure Ziekteverlenging where
   tekortkomingWao : Nat := 0
   deriving DecidableEq, Repr
 
-vereist WetWerkEnInkomenNaarArbeidsvermogen art "64" lid 3 voor Ziekteverlenging omdat "art. 7:670 lid 11 onder a: wanneer de aanvraag uiterlijk moet worden gedaan"
-vereist WetWerkEnInkomenNaarArbeidsvermogen art "24" lid 1 voor Ziekteverlenging omdat "art. 7:670 lid 11 onder c: het verlengde tijdvak op gezamenlijk verzoek"
-vereist WetWerkEnInkomenNaarArbeidsvermogen art "25" lid 9 voor Ziekteverlenging omdat "art. 7:670 lid 11 onder c: het verlengde tijdvak als de werkgever tekortschoot"
-vereist WetOpDeArbeidsongeschiktheidsverzekering art "19" lid 7 voor Ziekteverlenging omdat "art. 7:670 lid 11 onder b: de verlengde wachttijd"
-vereist WetOpDeArbeidsongeschiktheidsverzekering art "71a" lid 9 voor Ziekteverlenging omdat "art. 7:670 lid 11 onder c: het tijdvak als de werkgever tekortschoot"
+vereist WetWerkEnInkomenNaarArbeidsvermogen art "64" lid 3 voor Opzegverbodverlenging omdat "art. 7:670 lid 11 onder a: wanneer de aanvraag uiterlijk moet worden gedaan"
+vereist WetWerkEnInkomenNaarArbeidsvermogen art "24" lid 1 voor Opzegverbodverlenging omdat "art. 7:670 lid 11 onder c: het verlengde tijdvak op gezamenlijk verzoek"
+vereist WetWerkEnInkomenNaarArbeidsvermogen art "25" lid 9 voor Opzegverbodverlenging omdat "art. 7:670 lid 11 onder c: het verlengde tijdvak als de werkgever tekortschoot"
+vereist WetOpDeArbeidsongeschiktheidsverzekering art "19" lid 7 voor Opzegverbodverlenging omdat "art. 7:670 lid 11 onder b: de verlengde wachttijd"
+vereist WetOpDeArbeidsongeschiktheidsverzekering art "71a" lid 9 voor Opzegverbodverlenging omdat "art. 7:670 lid 11 onder c: het tijdvak als de werkgever tekortschoot"
 
 /-- Art. 7:670 lid 11: met hoeveel dagen de twee jaren zijn verlengd, zoals het er op dag `op` voor staat. -/
 @[artikel "7:670" 11]
-def Ziekteverlenging.dagen (v : Ziekteverlenging) (op : Dag) : Nat :=
+def Opzegverbodverlenging.dagen (v : Opzegverbodverlenging) (op : Dag) : Nat :=
   (v.aanvraagUiterlijk.elim 0 fun u => v.aanvraagGedaan.getD op - u) + v.wachttijdWao + v.gezamenlijkWia + v.tekortkomingWia + v.tekortkomingWao
 
 /-- Het ziekteverloop van een werknemer. De perioden staan op volgorde en overlappen niet. -/
@@ -107,7 +107,7 @@ structure Ziekteverloop where
   verloven : List Kraamverlof := []
   /-- De dag waarop hij de AOW-leeftijd bereikt of bereikte; `none`: voorlopig niet. -/
   aow : Option Dag := none
-  verlenging : Ziekteverlenging := {}
+  verlenging : Opzegverbodverlenging := {}
   deriving DecidableEq, Repr
 
 vereist AlgemeneOuderdomswet art "7a" lid 1 voor Ziekteverloop omdat "art. 7:670 lid 1 onder a: de pensioengerechtigde leeftijd"
@@ -280,10 +280,10 @@ theorem Kraamverlof.dagen : let v : Kraamverlof := { van := 10, bevallen := some
 /-! ## Langer dan twee jaren (art. 7:670 lid 11) -/
 
 /-- **Tien dagen te laat met de WIA-aanvraag is tien dagen langer bescherming**, en een straf van het UWV van een jaar komt daar nog bij. Is de aanvraag nog niet gedaan, dan loopt de vertraging op. Een vroege aanvraag verkort niets. -/
-theorem art7_670_lid11_verlenging (g w a b : Nat) : let z : Ziekteverlenging := { aanvraagUiterlijk := some 100 }
+theorem art7_670_lid11_verlenging (g w a b : Nat) : let z : Opzegverbodverlenging := { aanvraagUiterlijk := some 100 }
     { z with aanvraagGedaan := some 110 }.dagen 500 = 10 ∧ { z with aanvraagGedaan := some 110, tekortkomingWia := 364 }.dagen 500 = 374 ∧ z.dagen 150 = 50 ∧ { z with aanvraagGedaan := some 90 }.dagen 500 = 0 ∧
-    ({ wachttijdWao := w, gezamenlijkWia := g, tekortkomingWia := a, tekortkomingWao := b } : Ziekteverlenging).dagen 7 = w + g + a + b := by
-  simp [Ziekteverlenging.dagen]
+    ({ wachttijdWao := w, gezamenlijkWia := g, tekortkomingWia := a, tekortkomingWao := b } : Opzegverbodverlenging).dagen 7 = w + g + a + b := by
+  simp [Opzegverbodverlenging.dagen]
 
 /-- **De verlenging schuift de twee jaren op, maar niet de zes weken na de AOW-leeftijd.** Wie in het verlengde deel die leeftijd bereikt, is al langer dan twee jaren beschermd geweest en verliest de bescherming meteen. -/
 theorem art7_670_lid11_opzeggen : let z (aow : Option Dag) : Ziekteverloop := { voorbeeldZiek ⟨2024, 1, 1⟩ with verlenging := { tekortkomingWia := 364 }, aow := aow }

@@ -1992,7 +1992,8 @@ Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `ver
 | `Boek6/Overeenkomst.lean` | 6:193a, 6:213, 6:230g, 6:261 | – |
 | `Boek7/Overeenkomsten.lean` | 7:1, 7:5, 7:129, 7:175, 7:186, 7:400, 7:610, 7:690 | titel 2C en 3, Grondwet 19, Wet op de ondernemingsraden 1 |
 | `Boek7/Verhuurobject.lean` | 7:233, 7:234, 7:290 | – |
-| `Boek7/ZiekteEnOntslag.lean` | 7:658a, 7:677, 7:678 | Arbeidsomstandighedenwet 4, Wiv 2017 34 en 103, Wet Nationale ombudsman 11 |
+| `Boek7/ZiekteEnOntslag.lean` | 7:658a | Arbeidsomstandighedenwet 4 |
+| `Boek7/DringendeReden.lean` | 7:677 lid 1, 7:678, 7:679 | Wiv 2017 34 en 103, Wet Nationale ombudsman 11 |
 | `Boek10/Partnerschap.lean` | 10:61, 10:62 | Rijkswet op het Nederlanderschap 1 |
 | `Boek10/Adoptie.lean` | 10:108, 10:109, 10:111 | Rijkswet op het Nederlanderschap 5b |
 | `Boek10/Corporatie.lean` | 10:122 | Wetboek van Strafrecht 140 |
@@ -2696,6 +2697,62 @@ Wat ontbreekt: de vervoerovereenkomst van Boek 8 (7:616a en 7:616b) staat niet i
 tijdvak (24 en 25 WIA, 19 en 71a WAO) zijn invoer. Geen map hebben de Wet arbeid en zorg, de Wet gelijke behandeling van mannen en vrouwen, de Wet allocatie arbeidskrachten door intermediairs, de Wet op de collectieve arbeidsovereenkomst en de Leerplichtwet 1969. Van de maatregel van bestuur bij 7:643 lid 3 is de tekst niet gevonden. Niet gezocht: de ministeriële regelingen van 7:628 lid 8 en 9 en 7:629 lid 2 onder a, de maatregelen van bestuur van 7:628a lid 10, 7:631 lid 3 onder c en d en 7:646 lid 2, en de regeling met de termijn voor het plan van aanpak (7:658a lid 3).
 
 Niet gemodelleerd: bij 7:655 zegt het model niet naar welke cao of regeling een opgave verwijst, en bij art. 3 Arbeidsomstandighedenwet past er maar een maatregel per gevaar in.
+
+## Boek 7, titel 10, afdeling 7 tot en met 11: werknemer, overgang, ontslag, vertegenwoordiger, uitzenden (art. 7:659 tot en met 7:693)
+
+| Afdeling | Artikelen | Bestand in `Boek7/` |
+|---|---|---|
+| 7 Verplichtingen van de werknemer | 7:659–7:661 | `ArbeidWerknemer.lean` |
+| 8 Overgang van een onderneming | 7:662–7:666a | `OvergangOnderneming.lean` |
+| 9 Einde van rechtswege en keten | 7:667–7:668a | `OntslagBegrippen.lean`, `EindeVanRechtswege.lean` (7:667, 7:668), `Ketenregeling.lean` (7:668a) |
+| 9 Opzeggen | 7:669–7:671 | `Ontslaggronden.lean` (7:669), `OpzegverbodZiekte.lean`, `OpzegverbodMedezeggenschap.lean` en `Opzegverboden.lean` (7:670, 7:670a), `OpzeggingMetInstemming.lean` (7:670a lid 5–8, 7:670b, 7:671) |
+| 9 Toestemming, ontbinding, termijn | 7:671a–7:672 | `Ontslagtoestemming.lean` (7:671a), `ArbeidOntbinding.lean` (7:671b, 7:671c), `Opzegtermijnen.lean` (7:672) |
+| 9 Transitievergoeding | 7:673–7:673e | `Transitievergoeding.lean` (7:673), `TransitievergoedingCompensatie.lean` (7:673b, 7:673c, 7:673e) |
+| 9 Overlijden, proeftijd, staande voet | 7:674–7:680a | `EindeDoorOverlijden.lean` (7:674, 7:675), `DringendeReden.lean` (7:677 lid 1, 7:678, 7:679), `OntslagStaandeVoet.lean` (7:676, 7:677, 7:680a) |
+| 9 Rechter en termijnen | 7:681–7:686a | `OntslagVernietiging.lean` (7:681–7:684), `OntslagProcedure.lean` (7:686, 7:686a) |
+| 10 Handelsvertegenwoordigers | 7:687–7:689 | `Handelsvertegenwoordiging.lean` |
+| 11 Uitzenden en payroll | 7:690–7:693 | `Overeenkomsten.lean` (7:690), `Uitzendovereenkomst.lean` |
+
+Alle geldende artikelen hebben een regel. Vervallen zijn 7:673a, 7:673d, 7:680 en 7:685. 7:673e lid 1 onder b, 2° is nog niet in werking; de regel geeft daar altijd niets. Leden die regeling aan een minister of een maatregel van bestuur overlaten, zeggen alleen wie wat mag of moet regelen.
+De gekozen lezingen staan, met de andere lezing erbij, in de kop van elk bestand.
+
+### Om te hergebruiken bij ontslag
+
+- `Arbeidscontract` en `Opvolgmaat`: looptijd, bepaalde of onbepaalde tijd, tussentijds opzegbaar, en welke contracten elkaar opvolgen. Dit is een ander type dan `Dienstverband` bij 7:628, dat alleen dagen en werkgever kent.
+- `Opzegfeiten.verboden` en `Opzeggeval.resterend`: welke opzegverboden gelden op een dag, en wat 7:670a ervan overlaat. `Opzegverbod.gedurendeLid` scheidt "gedurende" van "wegens"; `Eldersverbod` bevat de verboden in andere wetten.
+- `Werkgeversopzegging.wegen`: langs welke weg van 7:671 lid 1 kan de werkgever opzeggen? `Opzegtermijngeval.regelmatigEinde`: de laatste dag bij regelmatige opzegging. `geldloonOver`: het in geld vastgestelde loon over een tijdvak.
+- `Transitiegeval.verschuldigd` en `hoogstensHelftTransitie`; `Dringendheid.aanwezig`; `Ontslaggrondslag.opTijd`: is het verzoek binnen de vervaltermijn van 7:686a lid 4 gedaan?
+
+### Gekozen lezingen in het ontslagrecht
+
+- **7:663**: het jaar na de overgang loopt tot en met dezelfde datum een jaar later en wordt niet gestuit of verlengd.
+- **7:668 lid 4 onder a**: te laat maar voor het einde informeren is niet "niet nagekomen", omdat lid 3 die twee onderscheidt. Andere lezing: te laat telt hier ook.
+- **7:668a lid 13 en 14**: de verkorte tussenpoos is hoogstens drie maanden. Andere lezing: niet korter dan drie maanden.
+- **7:670a**: de verboden van WOR 21 en vergelijkbare bepalingen zijn "wegens"-verboden en vervallen dus niet.
+- **7:672 lid 6 en 7:671b lid 9**: eerst de termijn in maanden, dan de proceduretijd eraf, met een maand over, en dan pas het einde van de maand.
+- **7:673 lid 4**: tussenpozen tellen niet mee voor de duur. **7:673 lid 2**: het bedrag in de tekst geldt alleen voor 2026; voor een ander jaar is het maximum invoer, en zonder invoer onbekend.
+- **7:674 lid 2**: wie op 30 april overlijdt, laat een uitkering na tot en met 30 mei.
+- **7:686a lid 4**: de vervaltermijnen tellen als die van Boek 3, en de Algemene termijnenwet verlengt ze.
+
+### Invoer en ontbrekende regelingen bij ontslag
+
+Invoer zijn de oordelen van de rechter, de bedragen en percentages uit ministeriële regelingen en maatregelen van bestuur, en het loonbegrip van 7:668 lid 6 en 7:673 lid 10. Naar de tekst van die regelingen is niet gezocht.
+Geen map hebben: de Wet arbeid en zorg, de Wet flexibel werken, de Wet arbeidsvoorwaarden gedetacheerde werknemers in de Europese Unie, de Wet rol werknemers bij Europese rechtspersonen, de Ontslagregeling, de Toeslagenwet, de Wet verplichte deelneming in een bedrijfstakpensioenfonds 2000, de Pensioen- en spaarfondsenwet, de Wet voortgezet onderwijs 2020 en de Wet op de expertisecentra.
+Van afdeling 12 (zeevarenden) staat alleen in Lean wat 7:693 uit 7:695 lid 1 nodig heeft.
+
+### Nagekeken bij ontslag
+
+Elk lid is gelezen door een agent die de regels niet schreef, en de herstelde regels daarna door een andere. Stand op 1 januari 2027:
+
+- **7:659–7:666a**: een echte fout (7:663: de werknemer kon een recht van de werkgever vorderen, `art7_663_alleenVerplichtingen`), en bij de tweede lezing een stelling bij 7:665a die te ver ging.
+- **7:667–7:668a**: vijf echte fouten: voortzetting voordat de tijd was verstreken (`art7_668_lid4_eerderGeeindigd`), een schuldsanering die eeuwig doorwerkte (`art7_668_lid3_beeindigd`), een verkeerde uitleg van de dag waarop de vergoeding verschuldigd wordt (`art7_668_lid3_vanaf`), een cao die de ruimere grens voor AOW'ers verlaagde (`art7_668a_lid12_bodem`) en een tussencontract dat de bescherming van 7:667 lid 4 wegnam zonder dat het ertussen zat (`art7_667_lid4_nietErtussen`).
+- **7:669–7:671**: vijf echte fouten, onder meer herroepen of ontbinden voordat er iets te herroepen was (`art7_671_lid2_nietVooraf`, `art7_670b_lid2_nietVooraf`) en ziekte na het zwangerschapsverlof die nooit meetelde (`art7_670_lid1_zwangerNaVerlof`).
+- **7:671a–7:672**: zes echte fouten, onder meer een oud verzoek bij het UWV voor een andere grond dat het opzegverbod wegnam (`art7_671b_lid2_anderVerzoek`) en een opzegtermijn die na voortzetting of omzetting te kort werd (`art7_672_lid2_naVoortzetting`, `art7_672_lid2_beschermdEnKeten`).
+- **7:673–7:673e**: drie echte fouten, onder meer een aftrek van vergoedingen die nooit verschuldigd waren omdat het contract gewoon doorliep (`art7_673_lid5_a_voortgezet`).
+- **7:674–7:680a**: een echte fout (`art7_675_opSterfdag`) en een in de Wiv 2017, waar ook het aangaan zonder koninklijk besluit mocht (`secretariaat_aangaan`).
+- **7:681–7:686a**: drie echte fouten bij de eerste lezing.
+
+<!-- stand-ontslag -->
 
 ## Interpretatiekeuzes
 

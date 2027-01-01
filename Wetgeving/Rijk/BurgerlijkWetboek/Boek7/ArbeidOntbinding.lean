@@ -33,11 +33,11 @@ namespace Wetgeving.BurgerlijkWetboek
 
 /-- Art. 7:671b lid 9 en 10 en 7:671c lid 2 en 3: kan de overeenkomst tussentijds worden opgezegd, of is zij voor onbepaalde tijd? -/
 @[artikel "7:671b" 1, artikel "7:671b" 9, artikel "7:671b" 10, artikel "7:671c" 2, artikel "7:671c" 3, artikel "7:667" 3]
-def Dienstverband.tussentijdsOpzegbaar (d : Dienstverband) : Bool := !d.bepaaldeTijd || (d.tussentijds.contains .werkgever && d.tussentijds.contains .werknemer)
+def Arbeidscontract.tussentijdsOpzegbaar (d : Arbeidscontract) : Bool := !d.bepaaldeTijd || (d.tussentijds.contains .werkgever && d.tussentijds.contains .werknemer)
 
 /-- **Tussentijds opzegbaar is een contract dat op elke dag kan worden opgezegd**, ook lang voor de laatste dag (art. 7:667 lid 3). -/
-theorem Dienstverband.tussentijdsOpzegbaar_lid3 (d : Dienstverband) (t : Dag) (h : d.duur.laatste.any (· ≤ t) = false) : d.tussentijdsOpzegbaar = d.opzegbaarTegen t := by
-  simp [Dienstverband.tussentijdsOpzegbaar, Dienstverband.opzegbaarTegen, h]
+theorem Arbeidscontract.tussentijdsOpzegbaar_lid3 (d : Arbeidscontract) (t : Dag) (h : d.duur.laatste.any (· ≤ t) = false) : d.tussentijdsOpzegbaar = d.opzegbaarTegen t := by
+  simp [Arbeidscontract.tussentijdsOpzegbaar, Arbeidscontract.opzegbaarTegen, h]
 
 /-- Een verzoek om ontbinding waarop de rechter beslist. -/
 @[artikel "7:671b" 9, artikel "7:671b" 10, artikel "7:671c" 2, artikel "7:671c" 3]
@@ -60,7 +60,7 @@ structure Ontbindingszaak where
 
 /-- De overeenkomst op de dag van de beslissing. -/
 @[artikel "7:671b" 9, artikel "7:671b" 10]
-def Ontbindingszaak.dienst (z : Ontbindingszaak) : Dienstverband := (z.opzegging.duur.geval z.dagtekening).dienst
+def Ontbindingszaak.dienst (z : Ontbindingszaak) : Arbeidscontract := (z.opzegging.duur.geval z.dagtekening).dienst
 
 /-- De dag waarop zij "van rechtswege zou zijn geëindigd". -/
 @[artikel "7:671b" 10, artikel "7:671c" 3]
@@ -217,25 +217,25 @@ def Werkgeversontbinding.inwilligbaar (v : Werkgeversontbinding) : Bool :=
     art7_671a_lid5_voldaan v.grond (!v.zaak.dienst.bepaaldeTijd) v.bezetters && art7_671b_lid4_voldaan v.grond v.deskundige && art7_671b_lid5_voldaan v.grond (v.weigering.map fun (w, dag) => w.opDag v.feiten.ziekte dag) v.deskundige
 
 /-- Een zaak over een contract, met een verzoek van 15 juli 2026 en een beslissing van 1 september, bij een loon van € 3.000. -/
-def voorbeeldZaak (dienst : Dienstverband) : Ontbindingszaak :=
+def voorbeeldZaak (dienst : Arbeidscontract) : Ontbindingszaak :=
   { ontvangen := Datum.nr ⟨2026, 7, 15⟩, dagtekening := Datum.nr ⟨2026, 9, 1⟩, opzegging := { op := 0, door := .werknemer, duur := { einde := { dienst := dienst } } }, loon := [(.geld, 300000), (.diensten .kost true, 50000)] }
 
 /-- Een vast contract sinds 1 januari 2011. -/
-def voorbeeldVast : Dienstverband := { ingang := Datum.nr ⟨2011, 1, 1⟩ }
+def voorbeeldVast : Arbeidscontract := { ingang := Datum.nr ⟨2011, 1, 1⟩ }
 
 /-- Een contract van 1 januari 2026 tot en met 31 december 2027. -/
-def voorbeeldTijdelijk (tussentijds : List Arbeidspartij) : Dienstverband := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2027, 12, 31⟩), tussentijds := tussentijds }
+def voorbeeldTijdelijkContract (tussentijds : List Arbeidspartij) : Arbeidscontract := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2027, 12, 31⟩), tussentijds := tussentijds }
 
 /-- Een verzoek van de werkgever om deze omstandigheden, zonder mogelijkheid van herplaatsing. -/
-def voorbeeldOntbinding (o : Ontslagomstandigheden) (dienst : Dienstverband := voorbeeldVast) : Werkgeversontbinding := { zaak := voorbeeldZaak dienst, grondgeval := { omstandigheden := o, herplaatsing := { redelijkeTermijn := 30 } } }
+def voorbeeldOntbinding (o : Ontslagomstandigheden) (dienst : Arbeidscontract := voorbeeldVast) : Werkgeversontbinding := { zaak := voorbeeldZaak dienst, grondgeval := { omstandigheden := o, herplaatsing := { redelijkeTermijn := 30 } } }
 
 /-- **Voor een reorganisatie of langdurige ziekte gaat de werkgever eerst naar het UWV, voor een conflict meteen naar de rechter.** Pas na een weigering kan hij met de eerste twee ook bij de rechter terecht, tenzij het contract niet tussentijds kan worden opgezegd: dan mag het meteen. Een weigering voor een andere grond, van de verkeerde instantie of van na de beslissing telt niet. -/
 theorem art7_671b_lid1_wegen : let reorganisatie := voorbeeldVerzoek.grondgeval.omstandigheden; let nee : Toestemmingsbeslissing := { verzoek := voorbeeldVerzoek, verleend := false, dagtekening := Datum.nr ⟨2026, 9, 1⟩ }
     let w (b : Option Toestemmingsbeslissing) := { voorbeeldOntbinding reorganisatie with beslissing := b }.wegen; let ziek := Ontslagomstandigheden.langdurigZiek true ⟨26, 26⟩
     w none = [] ∧ w (some nee) = [.naWeigering] ∧ w (some { nee with verleend := true }) = [] ∧ w (some { nee with verzoek := { voorbeeldVerzoek with aan := .commissie } }) = [] ∧ w (some { nee with dagtekening := nee.dagtekening + 1 }) = [] ∧
-    { voorbeeldOntbinding ziek with beslissing := some nee }.wegen = [] ∧ (voorbeeldOntbinding ziek).wegen = [] ∧ (voorbeeldOntbinding ziek (voorbeeldTijdelijk [])).wegen = [.nietTussentijds] ∧
-    (voorbeeldOntbinding reorganisatie (voorbeeldTijdelijk [])).wegen = [.nietTussentijds] ∧ (voorbeeldOntbinding reorganisatie (voorbeeldTijdelijk [.werkgever])).wegen = [.nietTussentijds] ∧ (voorbeeldOntbinding reorganisatie (voorbeeldTijdelijk [.werknemer])).wegen = [.nietTussentijds] ∧
-    (voorbeeldOntbinding reorganisatie (voorbeeldTijdelijk [.werkgever, .werknemer])).wegen = [] ∧ { voorbeeldOntbinding reorganisatie (voorbeeldTijdelijk []) with beslissing := some nee }.wegen = [.naWeigering, .nietTussentijds] := by decide +kernel
+    { voorbeeldOntbinding ziek with beslissing := some nee }.wegen = [] ∧ (voorbeeldOntbinding ziek).wegen = [] ∧ (voorbeeldOntbinding ziek (voorbeeldTijdelijkContract [])).wegen = [.nietTussentijds] ∧
+    (voorbeeldOntbinding reorganisatie (voorbeeldTijdelijkContract [])).wegen = [.nietTussentijds] ∧ (voorbeeldOntbinding reorganisatie (voorbeeldTijdelijkContract [.werkgever])).wegen = [.nietTussentijds] ∧ (voorbeeldOntbinding reorganisatie (voorbeeldTijdelijkContract [.werknemer])).wegen = [.nietTussentijds] ∧
+    (voorbeeldOntbinding reorganisatie (voorbeeldTijdelijkContract [.werkgever, .werknemer])).wegen = [] ∧ { voorbeeldOntbinding reorganisatie (voorbeeldTijdelijkContract []) with beslissing := some nee }.wegen = [.naWeigering, .nietTussentijds] := by decide +kernel
 
 /-- **Waarvoor het UWV of de commissie toestemming kan geven, daarvoor is weg a naar de rechter dicht**, en voor elke andere grond staat juist alleen die open. Bij een reorganisatie of langdurige ziekte kan de werkgever nog wel naar de rechter na een weigering (b), en zonder die omweg als het contract niet tussentijds kan worden opgezegd (c). -/
 theorem art7_671b_lid1_en_7_671a (v : Werkgeversontbinding) (c : Option Ontslagcommissie) : (.rechterlijkeGrond ∈ v.wegen ↔ art7_671a_instantie v.grond c = none) ∧
@@ -246,11 +246,11 @@ theorem art7_671b_lid1_en_7_671a (v : Werkgeversontbinding) (c : Option Ontslagc
 /-- **De rechter ontbindt alleen als er een redelijke grond is en herplaatsing niet kan.** -/
 theorem art7_671b_lid2_grond : let g := voorbeeldOntbinding (.verstoord true true)
     g.inwilligbaar = true ∧ (voorbeeldOntbinding (.verstoord true false)).inwilligbaar = false ∧ { g with grondgeval := { g.grondgeval with herplaatsing := { redelijkeTermijn := 30, zonderScholing := some 30 } } }.inwilligbaar = false ∧
-    (voorbeeldOntbinding (.vervallen .eindeOnderneming)).inwilligbaar = false ∧ (voorbeeldOntbinding (.vervallen .eindeOnderneming) (voorbeeldTijdelijk [])).inwilligbaar = true := by decide +kernel
+    (voorbeeldOntbinding (.vervallen .eindeOnderneming)).inwilligbaar = false ∧ (voorbeeldOntbinding (.vervallen .eindeOnderneming) (voorbeeldTijdelijkContract [])).inwilligbaar = true := by decide +kernel
 
 /-- **Ziek worden na het verzoek houdt de ontbinding niet tegen, ziek zijn op de dag van het verzoek wel.** Dan kan de rechter bij een reorganisatie niets doen, maar bij een conflict wel, als dat niets met de ziekte te maken heeft of als de werknemer er zelf beter van wordt. -/
 theorem art7_671b_lid6_lid7 : let ziek (v : Werkgeversontbinding) (van : Datum) := { v with feiten := { ziekte := voorbeeldZiek van } }; let conflict := voorbeeldOntbinding (.verstoord true true)
-    let reorganisatie := voorbeeldOntbinding (.vervallen (.maatregelen true true true 26)) (voorbeeldTijdelijk []); let verband (v : Werkgeversontbinding) := { v with geval := { v.geval with verband := [.lid 1] } }
+    let reorganisatie := voorbeeldOntbinding (.vervallen (.maatregelen true true true 26)) (voorbeeldTijdelijkContract []); let verband (v : Werkgeversontbinding) := { v with geval := { v.geval with verband := [.lid 1] } }
     (ziek reorganisatie ⟨2026, 7, 16⟩).inwilligbaar = true ∧ (ziek reorganisatie ⟨2026, 7, 15⟩).inwilligbaar = false ∧ { ziek reorganisatie ⟨2026, 7, 15⟩ with belangWerknemer := true }.inwilligbaar = false ∧ (ziek reorganisatie ⟨2026, 7, 15⟩).verboden = [.lid 1] ∧
     (ziek conflict ⟨2026, 7, 15⟩).inwilligbaar = true ∧ (verband (ziek conflict ⟨2026, 7, 15⟩)).inwilligbaar = false ∧ { verband (ziek conflict ⟨2026, 7, 15⟩) with belangWerknemer := true }.inwilligbaar = true ∧ (verband (ziek conflict ⟨2026, 7, 16⟩)).inwilligbaar = true := by decide +kernel
 
@@ -261,7 +261,7 @@ theorem art7_671b_lid2_naWeigering : let v (ziekVan : Datum) : Werkgeversontbind
 
 /-- **Een oud verzoek aan het UWV om een reorganisatie helpt de werkgever niet bij een ontslag om een conflict.** Werd de werknemer na dat verzoek ziek, dan geldt het opzegverbod gewoon. Ook een verzoek bij de verkeerde instantie telt niet. -/
 theorem art7_671b_lid2_anderVerzoek : let b : Toestemmingsbeslissing := { verzoek := { voorbeeldVerzoek with ontvangen := Datum.nr ⟨2026, 4, 1⟩ }, verleend := false, dagtekening := Datum.nr ⟨2026, 6, 1⟩ }
-    let v (o : Ontslagomstandigheden) (b : Toestemmingsbeslissing) : Werkgeversontbinding := { voorbeeldOntbinding o (voorbeeldTijdelijk []) with feiten := { ziekte := voorbeeldZiek ⟨2026, 4, 2⟩ }, beslissing := some b }
+    let v (o : Ontslagomstandigheden) (b : Toestemmingsbeslissing) : Werkgeversontbinding := { voorbeeldOntbinding o (voorbeeldTijdelijkContract []) with feiten := { ziekte := voorbeeldZiek ⟨2026, 4, 2⟩ }, beslissing := some b }
     let reorganisatie := voorbeeldVerzoek.grondgeval.omstandigheden
     (v reorganisatie b).verboden = [] ∧ (v (.verstoord true true) b).verboden = [.lid 1] ∧ (v reorganisatie { b with verzoek := { b.verzoek with aan := .commissie } }).verboden = [.lid 1] := by decide +kernel
 
@@ -275,7 +275,7 @@ theorem art7_671b_lid6_welke (v : Werkgeversontbinding) (h : v.belangWerknemer =
 /-- **Ook de rechter kijkt of eerst de uitzendkrachten weg zijn**, maar niet bij een tijdelijk contract of een andere grond. -/
 theorem art7_671b_lid3 : let met (v : Werkgeversontbinding) (weg : Bool) := { v with bezetters := [{ band := .ingeleend, beeindigd := weg }], beslissing := some { verzoek := voorbeeldVerzoek, verleend := false, dagtekening := Datum.nr ⟨2026, 8, 1⟩ } }.inwilligbaar
     let reorganisatie := voorbeeldVerzoek.grondgeval.omstandigheden
-    met (voorbeeldOntbinding reorganisatie) false = false ∧ met (voorbeeldOntbinding reorganisatie) true = true ∧ met (voorbeeldOntbinding reorganisatie (voorbeeldTijdelijk [])) false = true ∧ met (voorbeeldOntbinding (.verstoord true true)) false = true := by decide +kernel
+    met (voorbeeldOntbinding reorganisatie) false = false ∧ met (voorbeeldOntbinding reorganisatie) true = true ∧ met (voorbeeldOntbinding reorganisatie (voorbeeldTijdelijkContract [])) false = true ∧ met (voorbeeldOntbinding (.verstoord true true)) false = true := by decide +kernel
 
 /-- **Wie een werknemer om steeds terugkerende ziekte wil ontslaan, heeft een verklaring van een deskundige nodig.** Die komt van het UWV of van iemand die de cao aanwijst, niet van de eigen bedrijfsarts. Alleen als het niet van de werkgever is te vergen, kan het zonder. -/
 theorem art7_671b_lid4 (grond : RedelijkeOntslaggrond) (h : grond ≠ .c) : let v (d : Deskundigenstuk) := { voorbeeldOntbinding (.regelmatigZiek true true false ⟨26, 26⟩) with deskundige := d }.inwilligbaar
@@ -332,7 +332,7 @@ def Werkgeversontbinding.uitspraakMogelijk (v : Werkgeversontbinding) (u : Ontbi
     (u.aanWerkgever == 0 || (vast && v.zaak.verwijtWerknemer && v.zaak.binnenRestloon u.eindigt u.aanWerkgever && u.loonvergoeding == 0 && u.billijk == 0))
 
 /-- **Een contract dat gisteren afliep, kan de rechter niet meer ontbinden**, voor geen van beide partijen en ook niet als het tussentijds opzegbaar was. Op de laatste dag kan het nog. Hetzelfde geldt als het al anders was geëindigd. Moest het worden opgezegd en is dat niet gebeurd, dan loopt het nog. -/
-theorem art7_671b_looptNog : let aug := Datum.nr ⟨2026, 8, 31⟩; let c (tot : Dag) (t : List Arbeidspartij) : Dienstverband := { ingang := Datum.nr ⟨2025, 1, 1⟩, duur := .totEnMet tot, tussentijds := t }; let beide : List Arbeidspartij := [.werkgever, .werknemer]
+theorem art7_671b_looptNog : let aug := Datum.nr ⟨2026, 8, 31⟩; let c (tot : Dag) (t : List Arbeidspartij) : Arbeidscontract := { ingang := Datum.nr ⟨2025, 1, 1⟩, duur := .totEnMet tot, tussentijds := t }; let beide : List Arbeidspartij := [.werkgever, .werknemer]
     let wg (z : Ontbindingszaak) (e : Dag) := z.eindeOpVerzoekWerkgever e; let nodig := voorbeeldZaak voorbeeldVast
     wg (voorbeeldZaak (c aug beide)) aug = false ∧ wg (voorbeeldZaak (c (aug + 1) beide)) (aug + 1) = true ∧ wg (voorbeeldZaak (c aug [])) aug = false ∧ wg (voorbeeldZaak (c (aug + 1) [])) (aug + 1) = true ∧
     (voorbeeldZaak (c aug [])).eindeMogelijk (aug + 1) = false ∧ (voorbeeldZaak (c (aug + 1) [])).eindeMogelijk (aug + 1) = true ∧ nodig.looptNog = true ∧
@@ -368,7 +368,7 @@ theorem art7_671b_lid9_uitspraak : let v := voorbeeldOntbinding (.verstoord true
     { voorbeeldOntbinding (.combinatie [.d, .g] true) with transitievergoeding := 1000 }.uitspraakMogelijk { eindigt := nov, combinatie := 500 } = true ∧ { v with transitievergoeding := 1000 }.uitspraakMogelijk { eindigt := nov, combinatie := 500 } = false := by decide +kernel
 
 /-- **Bij een contract dat niet tussentijds kan worden opgezegd, kiest de rechter de dag en kan hij het resterende loon toekennen.** Eindigt het op 30 september 2026, dan is dat hoogstens vijftien maanden loon in geld, hier € 45.000. Schoot de werkgever ernstig tekort, dan kan er een billijke vergoeding naast. Misdroeg de werknemer zich ernstig, dan kan de werkgever hetzelfde bedrag krijgen, maar niet samen met een vergoeding voor de werknemer. -/
-theorem art7_671b_lid10 : let v := voorbeeldOntbinding (.verstoord true true) (voorbeeldTijdelijk []); let sep := Datum.nr ⟨2026, 9, 30⟩; let m (werkgever werknemer : Bool) (u : Ontbindingsuitspraak) := { v with zaak := { v.zaak with verwijtWerkgever := werkgever, verwijtWerknemer := werknemer } }.uitspraakMogelijk u
+theorem art7_671b_lid10 : let v := voorbeeldOntbinding (.verstoord true true) (voorbeeldTijdelijkContract []); let sep := Datum.nr ⟨2026, 9, 30⟩; let m (werkgever werknemer : Bool) (u : Ontbindingsuitspraak) := { v with zaak := { v.zaak with verwijtWerkgever := werkgever, verwijtWerknemer := werknemer } }.uitspraakMogelijk u
     m false false { eindigt := sep, loonvergoeding := 4500000 } = true ∧ m false false { eindigt := sep, loonvergoeding := 4500001 } = false ∧ m false false { eindigt := sep, billijk := 1 } = false ∧ m true false { eindigt := sep, loonvergoeding := 4500000, billijk := 9000000 } = true ∧ m true false { eindigt := sep, billijk := 1 } = true ∧
     m false false { eindigt := sep, aanWerkgever := 1 } = false ∧ m false true { eindigt := sep, aanWerkgever := 4500000 } = true ∧ m false true { eindigt := sep, aanWerkgever := 4500001 } = false ∧ m false true { eindigt := sep, aanWerkgever := 1, loonvergoeding := 1 } = false ∧ m true true { eindigt := sep, aanWerkgever := 1, billijk := 1 } = false ∧
     m false false { eindigt := Datum.nr ⟨2026, 9, 1⟩ } = true ∧ m false false { eindigt := Datum.nr ⟨2026, 8, 31⟩ } = false ∧ m false false { eindigt := Datum.nr ⟨2027, 12, 31⟩ } = true ∧ m false false { eindigt := Datum.nr ⟨2028, 1, 1⟩ } = false := by decide +kernel
@@ -376,7 +376,7 @@ theorem art7_671b_lid10 : let v := voorbeeldOntbinding (.verstoord true true) (v
 /-- **Loopt een contract tot het einde van een project, dan schat de rechter wanneer dat zou zijn.** Zonder schatting is er geen loon om mee te rekenen. Voor een vast contract bestaat zo'n dag niet. -/
 theorem Ontbindingszaak.project : let z : Ontbindingszaak := voorbeeldZaak { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .nietKalender true none }; let sep := Datum.nr ⟨2026, 9, 30⟩; let okt := some (Datum.nr ⟨2026, 10, 31⟩)
     z.binnenRestloon sep 1 = false ∧ { z with geschatEinde := okt }.binnenRestloon sep 300000 = true ∧ { z with geschatEinde := okt }.binnenRestloon sep 300001 = false ∧ { voorbeeldZaak voorbeeldVast with geschatEinde := okt }.contracteinde = none ∧
-    { voorbeeldZaak (voorbeeldTijdelijk []) with geschatEinde := okt }.contracteinde = some (Datum.nr ⟨2027, 12, 31⟩) := by decide +kernel
+    { voorbeeldZaak (voorbeeldTijdelijkContract []) with geschatEinde := okt }.contracteinde = some (Datum.nr ⟨2027, 12, 31⟩) := by decide +kernel
 
 /-! ## Ontbinding op verzoek van de werknemer (art. 7:671c) -/
 
@@ -424,7 +424,7 @@ theorem art7_671c_lid1_lid2 : let v : Werknemersontbinding := { zaak := voorbeel
 
 /-- **Bij een contract dat niet tussentijds kan worden opgezegd, kan de werknemer die weg wil, zelf moeten betalen**, als de rechter dat billijk vindt of als hij zich ernstig misdroeg. Hij kan ook geld krijgen, maar niet allebei. De grens is in beide gevallen het resterende loon in geld. -/
 theorem art7_671c_lid3 : let m (werknemer werkgever foutWerkgever foutWerknemer : Bool) (u : Ontbindingsuitspraak) :=
-      Werknemersontbinding.uitspraakMogelijk { zaak := { voorbeeldZaak (voorbeeldTijdelijk []) with verwijtWerkgever := foutWerkgever, verwijtWerknemer := foutWerknemer }, billijkVoorWerknemer := werknemer, billijkVoorWerkgever := werkgever } u
+      Werknemersontbinding.uitspraakMogelijk { zaak := { voorbeeldZaak (voorbeeldTijdelijkContract []) with verwijtWerkgever := foutWerkgever, verwijtWerknemer := foutWerknemer }, billijkVoorWerknemer := werknemer, billijkVoorWerkgever := werkgever } u
     let sep := Datum.nr ⟨2026, 9, 30⟩; let krijgt (n : Nat) : Ontbindingsuitspraak := { eindigt := sep, loonvergoeding := n }; let betaalt (n : Nat) : Ontbindingsuitspraak := { eindigt := sep, aanWerkgever := n }
     m false false false false { eindigt := sep } = true ∧ m true false false false (krijgt 4500000) = true ∧ m true false false false (krijgt 4500001) = false ∧ m false true true true (krijgt 1) = false ∧ m false true false false (betaalt 4500000) = true ∧ m false false false true (betaalt 4500000) = true ∧
     m false true false true (betaalt 4500001) = false ∧ m true false true false (betaalt 1) = false ∧ m true false true false { krijgt 1 with billijk := 1 } = true ∧ m false false true false { eindigt := sep, billijk := 1 } = true ∧ m true false false false { eindigt := sep, billijk := 1 } = false ∧
@@ -440,14 +440,14 @@ theorem art7_671b_en_7_671c_opzeggingNodig : let na (e : OnbepaaldEinde) := voor
     project.eindeMogelijk maart = true ∧ { project with geschatEinde := some sep }.eindeMogelijk maart = true ∧ { project with geschatEinde := some sep }.binnenRestloon maart 1 = false := by decide +kernel
 
 /-- **De werkgever kan de werknemer alleen bij ernstig wangedrag laten betalen, de rechter kan dat op verzoek van de werknemer ook als het billijk is.** Andersom hoeft een vergoeding aan de werknemer alleen billijk te worden gevonden als hij het verzoek zelf deed; bij een verzoek van de werkgever noemt de wet die voorwaarde niet. -/
-theorem art7_671b_en_7_671c (b : Bool) : let z := voorbeeldZaak (voorbeeldTijdelijk []); let sep := Datum.nr ⟨2026, 9, 30⟩; let werkgever : Werkgeversontbinding := { voorbeeldOntbinding (.verstoord true true) (voorbeeldTijdelijk []) with zaak := z }
+theorem art7_671b_en_7_671c (b : Bool) : let z := voorbeeldZaak (voorbeeldTijdelijkContract []); let sep := Datum.nr ⟨2026, 9, 30⟩; let werkgever : Werkgeversontbinding := { voorbeeldOntbinding (.verstoord true true) (voorbeeldTijdelijkContract []) with zaak := z }
     werkgever.uitspraakMogelijk { eindigt := sep, aanWerkgever := 1 } = false ∧ Werknemersontbinding.uitspraakMogelijk { zaak := z, billijkVoorWerkgever := b } { eindigt := sep, aanWerkgever := 1 } = b ∧
     werkgever.uitspraakMogelijk { eindigt := sep, loonvergoeding := 1 } = true ∧ Werknemersontbinding.uitspraakMogelijk { zaak := z, billijkVoorWerknemer := b } { eindigt := sep, loonvergoeding := 1 } = b := by
   cases b <;> decide +kernel
 
 /-- **Voor een functie die de Minister in beide regelingen aanwees, geldt geen hoogste bedrag**, zoals bij een profvoetballer die zijn contract wil breken. Dat werkt alleen voor wat de werknemer betaalt, niet voor wat hij krijgt, en het moet nog steeds billijk of verwijtbaar zijn. Een functie die volgens art. 7:668a lid 8 van de ketenregeling is uitgezonderd, is altijd door de Minister aangewezen. -/
 theorem art7_671c_lid4 (k : Ketenuitsluitingsgrond) (s : Schakelsoort) (h : k.toegelaten s = true) (hf : ∀ doel delen, k ≠ .educatie doel delen) : k.doorMinister = true ∧ hogereVergoedingMogelijk true k = true ∧ hogereVergoedingMogelijk false k = false ∧ hogereVergoedingMogelijk true (.educatie true []) = false ∧
-    (let v (billijk : Bool) : Werknemersontbinding := { zaak := voorbeeldZaak (voorbeeldTijdelijk []), billijkVoorWerknemer := true, billijkVoorWerkgever := billijk, functie := some (true, k) }; let sep := Datum.nr ⟨2026, 9, 30⟩
+    (let v (billijk : Bool) : Werknemersontbinding := { zaak := voorbeeldZaak (voorbeeldTijdelijkContract []), billijkVoorWerknemer := true, billijkVoorWerkgever := billijk, functie := some (true, k) }; let sep := Datum.nr ⟨2026, 9, 30⟩
       (v true).uitspraakMogelijk { eindigt := sep, aanWerkgever := 4500001 } = true ∧ (v false).uitspraakMogelijk { eindigt := sep, aanWerkgever := 1 } = false ∧ (v true).uitspraakMogelijk { eindigt := sep, loonvergoeding := 4500001 } = false ∧
       { v true with zaak := voorbeeldZaak voorbeeldVast }.uitspraakMogelijk { eindigt := sep, aanWerkgever := 1 } = false) := by
   have d : k.doorMinister = true := by cases k <;> simp_all [Ketenuitsluitingsgrond.toegelaten, Ketenuitsluitingsgrond.doorMinister]
