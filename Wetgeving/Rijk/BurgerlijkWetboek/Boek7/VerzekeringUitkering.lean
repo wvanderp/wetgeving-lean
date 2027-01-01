@@ -34,6 +34,8 @@ Het begin van de afdeling staat in `Verzekering.lean`. Voor de andere afdelingen
 12. *Een maand (7:938 lid 2 en 7:940 lid 4).* Begint de termijn na de laatste dag van een korte maand, dan telt de hele volgende maand mee: na een mededeling op 28 februari kan opzeggen tot en met 31 maart (`termijnEindeMaanden`). Andere lezing: tot en met 28 maart. Het einde verschuift naar een werkdag.
 13. *Tussentijds (7:940 lid 3).* De verzekeringnemer heeft geen grond nodig: de laatste zin beperkt alleen de verzekeraar. Andere lezing: "een gelijke bevoegdheid" is er alleen op dezelfde of even zware gronden. Bedong de verzekeringnemer zelf een recht om op te zeggen, dan geldt de termijn die hij bedong; de twee maanden gaan over het beding van de verzekeraar.
 14. *Eén melding (7:941 lid 1).* Meldt de verzekeringnemer of de gerechtigde, dan hoeft de ander het niet nog eens te doen, als de melding ook voor hem op tijd is. Andere lezing: ieder moet zelf melden. De inlichtingen van lid 2 beoordelen wij wel per persoon.
+15. *Opzeggen na een verboden wijziging (7:940 lid 4 en 5).* Wijzigt de verzekeraar de voorwaarden om een reden die lid 5 verbiedt, dan gaat de wijziging niet in, maar kan de verzekeringnemer toch opzeggen: lid 4 vraagt alleen dat de verzekeraar wijzigt. Andere lezing: er is niets gewijzigd, dus ook geen recht om op te zeggen.
+16. *De vervaldag zelf (7:934).* Op de vervaldag kan de schuldenaar nog de hele dag betalen. Zonder aanmaning (eerste premie) is er daarom pas de dag erna een niet-nakoming, zoals bij 6:83 onder a. Liet hij weten dat hij niet betaalt (6:83 onder c), dan al op de vervaldag.
 
 **Invoer.** Open normen zoals "billijke vergoeding", "redelijke termijn" en "redelijk belang". Bedragen in centen.
 -/
@@ -60,10 +62,10 @@ structure Premieaanmaning where
 def Premieaanmaning.laatsteDag (a : Premieaanmaning) (vervaldag : Dag) : Option Dag :=
   if a.gevolgenVermeld && decide (14 ≤ a.termijn) then (a.mededeling.werktOp.filter (vervaldag < ·)).map fun op => max (op + a.termijn) (verschuif (op + 14)) else none
 
-/-- Art. 7:934: laat dit artikel toe dat het uitblijven van de premie op dag `d` leidt tot beëindiging of schorsing van de verzekering of de dekking? `t`: de premieschuld; `t.opeisbaar` is de vervaldag. Bij de eerste premie stelt dit artikel geen eis. Voor de vervaldag is er geen niet-nakoming. Een aanmaning is ook niet nodig als de verzekeraar uit een mededeling van de schuldenaar moest afleiden dat hij niet zou betalen (6:83 onder c). -/
+/-- Art. 7:934: laat dit artikel toe dat het uitblijven van de premie op dag `d` leidt tot beëindiging of schorsing van de verzekering of de dekking? `t`: de premieschuld; `t.opeisbaar` is de vervaldag. Bij de eerste premie stelt dit artikel geen eis. Voor de vervaldag is er geen niet-nakoming, en bij de eerste premie pas de dag erna (lezing 16). Een aanmaning is ook niet nodig als de verzekeraar uit een mededeling van de schuldenaar moest afleiden dat hij niet zou betalen (6:83 onder c). -/
 @[artikel "7:934", artikel "6:83"]
 def art7_934_magStoppen (t : Tekortkoming) (vervolgpremie : Bool) (aanmaningen : List Premieaanmaning) (d : Dag) : Bool :=
-  decide (t.opeisbaar ≤ d) && t.openstaand d && (!vervolgpremie || t.gronden.any (fun g => match g with | .mededeling ontvangen => decide (ontvangen ≤ d) | _ => false) || aanmaningen.any fun a => (a.laatsteDag t.opeisbaar).any (· < d))
+  decide (t.opeisbaar ≤ d) && t.openstaand d && ((!vervolgpremie && decide (t.opeisbaar < d)) || t.gronden.any (fun g => match g with | .mededeling ontvangen => decide (ontvangen ≤ d) | _ => false) || aanmaningen.any fun a => (a.laatsteDag t.opeisbaar).any (· < d))
 
 vereist Zorgverzekeringswet art "8" lid 3 voor art7_934_magStoppen omdat "bij een zorgverzekering geldt 7:934 ook voor de eerste premie"
 
@@ -78,9 +80,9 @@ theorem art7_934_en_6_83 : let t (g : Verzuimgrond) : Tekortkoming := { opeisbaa
     (t (.termijn 10)).inVerzuim 40 = true ∧ art7_934_magStoppen (t (.termijn 10)) true [] 40 = false ∧ art7_934_magStoppen (t (.termijn 10)) false [] 40 = true ∧
     art7_934_magStoppen (t (.mededeling 12)) true [] 12 = true ∧ art7_934_magStoppen (t (.mededeling 12)) true [] 11 = false := by decide +kernel
 
-/-- **Voor de vervaldag verliest niemand zijn dekking**, ook niet wie al liet weten dat hij niet zal betalen, en ook niet bij de eerste premie. -/
+/-- **Voor de vervaldag verliest niemand zijn dekking**, ook niet wie al liet weten dat hij niet zal betalen, en ook niet bij de eerste premie. Die kan op de vervaldag nog worden betaald: pas de dag erna is er een gevolg, op dezelfde dag als het verzuim van 6:83 onder a. -/
 theorem art7_934_nietVoorVervaldag (t : Tekortkoming) (v : Bool) (a : List Premieaanmaning) (d : Dag) (h : d < t.opeisbaar) : art7_934_magStoppen t v a d = false ∧
-    ([9, 10].map fun dag => art7_934_magStoppen { opeisbaar := 10, gronden := [.mededeling 5] } true [] dag) = [false, true] ∧ ([9, 10].map fun dag => art7_934_magStoppen { opeisbaar := 10 } false [] dag) = [false, true] := by
+    ([9, 10].map fun dag => art7_934_magStoppen { opeisbaar := 10, gronden := [.mededeling 5] } true [] dag) = [false, true] ∧ (let eerste : Tekortkoming := { opeisbaar := 10, oorzaak := { schuld := true }, gronden := [.termijn 10] }; [9, 10, 11].map (art7_934_magStoppen eerste false []) = [false, false, true] ∧ [9, 10, 11].map eerste.inVerzuim = [false, false, true]) := by
   refine ⟨?_, by decide, by decide⟩
   simp [art7_934_magStoppen, Nat.not_le.2 h]
 
@@ -519,7 +521,7 @@ def Voorwaardenwijziging.gaatIn (w : Voorwaardenwijziging) : Option Dag := if ar
 theorem art7_940_lid5_wijzigen (d : Dag) : let g : Verzekering := { levenOfGezondheid := true }; let w (v : Verzekering) (ziek persoon : Bool) := ({ verzekering := v, wegensGezondheid := ziek, inDePersoon := persoon, ingang := d, mededeling := .brief d } : Voorwaardenwijziging).gaatIn
     w g true true = none ∧ w g false true = some d ∧ w g true false = some d ∧ w {} true true = some d ∧ w { g with herverzekering := true } true true = some d := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-- Art. 7:940 lid 4: de eerste dag waarop de verzekering niet meer geldt als de verzekeringnemer op dag `op` om de wijziging opzegt; `none`: dat kan niet (meer). Het kan tot en met de dag van ingang, en in ieder geval tot een maand nadat de wijziging hem is meegedeeld (lezing 7). Niet bij herverzekering. -/
+/-- Art. 7:940 lid 4: de eerste dag waarop de verzekering niet meer geldt als de verzekeringnemer op dag `op` om de wijziging opzegt; `none`: dat kan niet (meer). Het kan tot en met de dag van ingang, en in ieder geval tot een maand nadat de wijziging hem is meegedeeld (lezing 7). Ook na een wijziging die lid 5 verbiedt (lezing 15). Niet bij herverzekering. -/
 @[artikel "7:940" 4, artikel "7:927"]
 def Voorwaardenwijziging.opzeggingWerkt (w : Voorwaardenwijziging) (op : Dag) : Option Dag :=
   if w.verzekering.onderTitel && (w.nadeligNemer || w.nadeligGerechtigde) && (decide (op ≤ w.ingang) || w.mededeling.werktOp.all fun m => decide (op ≤ verschuif (termijnEindeMaanden m 1))) then some (max w.ingang op) else none
@@ -531,6 +533,10 @@ theorem art7_940_lid4_wijziging : let jan (n : Nat) := Datum.nr ⟨2027, 1, n⟩
     (w dec).opzeggingWerkt (dec + 1) = some (jan 1) ∧ (w dec).opzeggingWerkt (jan 15) = some (jan 15) ∧ (w dec).opzeggingWerkt (jan 16) = none ∧ (w sep).opzeggingWerkt (jan 1) = some (jan 1) ∧ (w sep).opzeggingWerkt (jan 2) = none ∧
     { w dec with nadeligNemer := false }.opzeggingWerkt (jan 1) = none ∧ { w dec with nadeligNemer := false, nadeligGerechtigde := true }.opzeggingWerkt (jan 1) = some (jan 1) ∧
     { w dec with mededeling := { Verzekeraarsmededeling.brief dec with vorm := .mondeling } }.opzeggingWerkt (jan 31) = some (jan 31) ∧ { w dec with verzekering := { herverzekering := true } }.opzeggingWerkt (jan 1) = none := by decide +kernel
+
+/-- **Wijzigt de verzekeraar de polis omdat de verzekerde ziek is, dan gaat de wijziging niet in, en mag de verzekeringnemer toch weg** (lezing 15). -/
+theorem art7_940_lid4_en_5 : let w : Voorwaardenwijziging := { verzekering := { levenOfGezondheid := true }, wegensGezondheid := true, ingang := 100, mededeling := .brief 50 }
+    w.gaatIn = none ∧ w.opzeggingWerkt 60 = some 100 := by decide +kernel
 
 /-- **Kwam de mededeling op 28 februari 2026, dan kan opzeggen tot en met 31 maart** (lezing 12). -/
 theorem art7_940_lid4_maandeinde : let w : Voorwaardenwijziging := { ingang := Datum.nr ⟨2026, 3, 1⟩, mededeling := .brief (Datum.nr ⟨2026, 2, 28⟩) }; let e := Datum.nr ⟨2026, 3, 31⟩

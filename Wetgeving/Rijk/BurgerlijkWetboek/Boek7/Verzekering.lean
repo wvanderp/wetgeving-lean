@@ -27,7 +27,7 @@ De rest van de afdeling (premie, tussenpersoon, opzegging, melding, verjaring en
 5. *Twee maanden (7:929).* De Algemene termijnenwet verschuift het einde naar de eerstvolgende werkdag (art. 1 lid 1 van die wet). De mededeling moet binnen de termijn werken, dus zijn ontvangen (3:37 lid 3), en niet voor de dag van de ontdekking. Begint de termijn na de laatste dag van een korte maand, dan telt de hele laatste maand mee: na ontdekking op 28 februari loopt zij tot en met 30 april (`termijnEindeMaanden`). Andere lezing: tot en met 28 april.
 6. *Opzeggen zonder wijzen (7:929 lid 2).* De opzegging heeft een eigen termijn en vraagt geen mededeling volgens lid 1. Andere lezing: opzeggen is ook een gevolg dat de verzekeraar pas na die mededeling kan inroepen.
 7. *Hogere premie en lagere som (7:930 lid 3).* Zou allebei zijn gebeurd, dan tellen beide verminderingen: pas dan is de uitkering naar evenredigheid. Andere lezing: één van de twee. Wij rekenen beide in één keer uit en ronden één keer naar beneden af op centen.
-8. *Opzet en derden (7:930 lid 5).* Opzet van een derde raakt alleen zijn eigen uitkering, en opzet van de verzekeringnemer over de ene derde niet die van een andere derde. Iemand die in lid 5 niet is genoemd, valt onder de leden 2 tot en met 4.
+8. *Opzet en derden (7:930 lid 5).* Opzet van een derde raakt alleen zijn eigen uitkering, en opzet van de verzekeringnemer over de ene derde niet die van een andere derde. Een derde die niet onder 7:928 lid 2 of lid 3 valt, zoals een kind onder de zestien bij een persoonsverzekering, verliest door lid 5 niets; de leden 2 tot en met 4 gelden wel. Iemand die in lid 5 niet is genoemd, valt onder de leden 2 tot en met 4.
 9. *Toonder, order en documenten (7:932 lid 3, tweede zin).* "Indien … en bij …" noemt twee gevallen; elk is genoeg. Andere lezing: beide zijn nodig.
 10. *Laatste woonplaats (7:933 lid 1).* Een mededeling aan het laatst bekende adres werkt op de dag waarop zij daar aankwam, ook als de geadresseerde was verhuisd. Raakt zij onderweg zoek, dan helpt het adres niet.
 11. *Per feit (7:929 lid 1).* De verzekeraar moet op elk verzwegen feit tijdig hebben gewezen; op een feit waarover hij zweeg, kan hij zich bij 7:930 niet beroepen. Andere lezing: één mededeling dat de plicht niet is nagekomen, is genoeg voor alle feiten.
@@ -246,10 +246,14 @@ structure Verzekeringsderde where
   kennis : Feitenkennis := {}
   deriving DecidableEq, Repr
 
-/-- Art. 7:928 lid 2 en 3: telt ook wat de derde zelf over dit feit weet? Bij een persoonsverzekering alleen als hij bij het sluiten zestien is (lezing 3), anders als zijn belang is gedekt. -/
+/-- Is dit "de derde, bedoeld in artikel 928 lid 2 of lid 3"? Hij is bij het sluiten bekend. Bij een persoonsverzekering (lid 3) betreft zij zijn risico en is hij bij het sluiten zestien (lezing 3); anders (lid 2) is zijn belang gedekt. -/
+@[artikel "7:928" 2, artikel "7:928" 3, artikel "7:930" 5]
+def Verzekeringsderde.bedoeld (d : Verzekeringsderde) (v : Verzekering) (gesloten : Dag) : Bool :=
+  d.bekend && (if v.persoonsverzekering then d.risicoVanHem && Datum.leeftijdBereikt d.geboren (datumVan gesloten) 16 else d.belangGedekt)
+
+/-- Art. 7:928 lid 2 en 3: telt ook wat de derde zelf over dit feit weet? Alleen als hij de derde van lid 2 of lid 3 is. -/
 @[artikel "7:928" 2, artikel "7:928" 3]
-def Verzekeringsderde.kennisTelt (d : Verzekeringsderde) (v : Verzekering) (gesloten : Dag) : Bool :=
-  d.bekend && d.kennis.volstaat && (if v.persoonsverzekering then d.risicoVanHem && Datum.leeftijdBereikt d.geboren (datumVan gesloten) 16 else d.belangGedekt)
+def Verzekeringsderde.kennisTelt (d : Verzekeringsderde) (v : Verzekering) (gesloten : Dag) : Bool := d.bedoeld v gesloten && d.kennis.volstaat
 
 /-- Een feit over het strafrechtelijk verleden van de verzekeringnemer of een derde (art. 7:928 lid 5). -/
 @[artikel "7:928" 5]
@@ -504,11 +508,11 @@ inductive Uitkeringsontvanger where
   | ander
   deriving DecidableEq, Repr
 
-/-- Art. 7:930 lid 5: krijgt deze ontvanger niets omdat is gehandeld met het opzet de verzekeraar te misleiden? De verzekeringnemer door zijn eigen opzet; een derde door het zijne, en door opzet van de verzekeringnemer bij een feit dat deze derde betreft. `inroepbaar`: op welke feiten de verzekeraar zich kan beroepen. -/
+/-- Art. 7:930 lid 5: krijgt deze ontvanger niets omdat is gehandeld met het opzet de verzekeraar te misleiden? De verzekeringnemer door zijn eigen opzet; een derde door het zijne, en door opzet van de verzekeringnemer bij een feit dat deze derde betreft. Het moet de derde van art. 7:928 lid 2 of lid 3 zijn (`Verzekeringsderde.bedoeld`, lezing 8). `inroepbaar`: op welke feiten de verzekeraar zich kan beroepen. -/
 @[artikel "7:930" 5]
 def Verzekeringsaanvraag.opzetTreft (a : Verzekeringsaanvraag) (inroepbaar : Verzekeringsfeit → Bool) : Uitkeringsontvanger → Bool
   | .nemer => (a.verzwegen.filter inroepbaar).any (·.opzetNemer)
-  | .derde nummer => (a.verzwegen.filter inroepbaar).any fun f => (f.opzetDerde || f.opzetNemer) && f.derde.any (·.nummer == nummer)
+  | .derde nummer => (a.verzwegen.filter inroepbaar).any fun f => (f.opzetDerde || f.opzetNemer) && f.derde.any fun d => d.nummer == nummer && d.bedoeld a.verzekering a.gesloten
   | .ander => false
 
 /-- Art. 7:930 met 7:929 lid 1: het bedrag dat de verzekeraar moet uitkeren. `inroepbaar`: voor welke feiten hij op tijd op de niet-nakoming wees (`art7_929_lid1_inroepbaar`, lezing 11); alleen die tellen, en `w` zegt wat hij bij kennis van die feiten had gedaan. Zonder zo'n feit is het de bedongen uitkering. -/
@@ -543,6 +547,13 @@ theorem art7_930_lid5_tweeFeiten : let d : Verzekeringsderde := { geboren := ⟨
 /-- **Een leugen over de ene derde kost een andere derde niets.** Loog de verzekeringnemer over A, of loog A zelf, dan houdt B zijn uitkering. -/
 theorem art7_930_lid5_andereDerde : let a : Verzekeringsderde := { nummer := 1, geboren := ⟨1990, 1, 1⟩ }; let u (f : Verzekeringsfeit) := [Uitkeringsontvanger.derde 1, .derde 2].map fun o => (voorbeeldaanvraag { f with vanBelangVoorRisico := false }).uitkering {} (fun _ => true) o 1000
     u { opzetNemer := true, derde := some a } = [0, 1000] ∧ u { opzetDerde := true, derde := some a } = [0, 1000] := by decide +kernel
+
+/-- **Liegt een ouder over zijn kind van elf, dan houdt het kind zijn uitkering; over een kind van zestien niet.** Lid 5 raakt alleen de derde van 7:928 lid 2 of lid 3: bij een persoonsverzekering moet hij zestien zijn en moet het zijn risico betreffen, bij een andere verzekering moet zijn belang zijn gedekt, en altijd moet hij bekend zijn. De verzekeringnemer zelf krijgt telkens niets. -/
+theorem art7_930_lid5_bedoeldeDerde : let u (persoon : Bool) (d : Verzekeringsderde) := [Uitkeringsontvanger.nemer, .derde].map fun o => (voorbeeldaanvraag { opzetNemer := true, derde := some d, vanBelangVoorRisico := false } { levenOfGezondheid := persoon }).uitkering {} (fun _ => true) o 1000
+    let zestien : Verzekeringsderde := { geboren := ⟨2010, 6, 1⟩ }; let elf : Verzekeringsderde := { geboren := ⟨2015, 1, 1⟩ }
+    u true zestien = [0, 0] ∧ u true { geboren := ⟨2010, 6, 2⟩ } = [0, 1000] ∧ u true elf = [0, 1000] ∧ u false elf = [0, 0] ∧
+    u true { zestien with bekend := false } = [0, 1000] ∧ u false { zestien with bekend := false } = [0, 1000] ∧ u true { zestien with risicoVanHem := false } = [0, 1000] ∧ u false { zestien with belangGedekt := false } = [0, 1000] ∧
+    u true { zestien with belangGedekt := false } = [0, 0] ∧ u false { zestien with risicoVanHem := false } = [0, 0] := by decide +kernel
 
 /-- **Er wordt één keer afgerond.** Had de premie 3 in plaats van 2 moeten zijn en de som 3 in plaats van 4, dan blijft van 100 cent precies de helft over, niet 49. -/
 theorem art7_930_lid3_eenmaalAfronden : ({ premie := 2, premieDan := 3, som := 4, somDan := 3 } : WareStand).verminderd 100 = 50 ∧ 100 * 2 / 3 * 3 / 4 = 49 := by decide
