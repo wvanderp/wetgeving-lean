@@ -12,7 +12,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 **Lezingen.**
 1. *Commissies (lid 1).* "Commissies uit deze organen" zijn commissies die door het orgaan zelf zijn ingesteld; ook een lid dat niet in het orgaan zit, woont ze "als lid" bij. Andere lezing: alleen wie in het orgaan zit.
 2. *Welke organen (lid 1).* Het Europees Parlement en de kiescolleges vallen naar de letter onder het lid, want alleen de Tweede Kamer is uitgezonderd. Andere lezing: zij zijn geen orgaan van een publiekrechtelijk lichaam.
-3. *Afspraken (lid 2 en 4).* Wat werkgever en werknemer samen afspreken, geldt, ook als de werknemer geen verlof kon verlangen. Lid 2 laat de rechter alleen beslissen als er geen overeenstemming is. Kon hij het niet verlangen, bijvoorbeeld door lid 4, dan is het geen "verlof als bedoeld in artikel 643" maar gewoon onbetaald verlof, zonder opbouw van vakantie volgens art. 7:635 lid 1 onder e.
+3. *Afspraken (lid 2 en 4).* Wat werkgever en werknemer samen afspreken, geldt, ook als de werknemer geen verlof kon verlangen. Lid 2 laat de rechter alleen beslissen als er geen overeenstemming is. Kon hij het niet verlangen, bijvoorbeeld door lid 4 of omdat het langer is dan de vergaderingen, dan is het geen "verlof als bedoeld in artikel 643" maar gewoon onbetaald verlof, zonder opbouw van vakantie volgens art. 7:635 lid 1 onder e.
    Andere lezing: elk verlof dat zij voor een politieke functie afspreken, is verlof als bedoeld in dit artikel.
 
 **Invoer.** Hoeveel afwezigheid van de werkgever kan worden gevergd (open norm). Welke gedeputeerden en wethouders als volledig bezoldigd gelden, staat in een maatregel van bestuur die niet in Lean staat (lid 3; een archieflijst noemt Stb. 1994, 556, de tekst is niet gevonden op 1 januari 2027).
@@ -110,16 +110,21 @@ theorem art7_643_lid2_rechter (w : Arbeidspartij) (h : Bool) : let p : Politiekv
     p.verlof 10 = none ∧ (r 240).verlof 9 = none ∧ (r 240).verlof 10 = some 240 ∧ (r 600).verlof 10 = some 480 ∧ { r 240 with overeenstemming := some 300 }.verlof 10 = some 300 ∧ { r 240 with functie := .lid .tweedeKamer }.verlof 10 = some 0 ∧ { p with functie := .lid .tweedeKamer, overeenstemming := some 300 }.verlof 10 = some 300 ∧ { r 240 with rijksvergoeding := true, andereRegelingVolgensWet := true }.verlof 10 = some 0 ∧
     { r 240 with rijksvergoeding := true }.verlof 10 = some 240 ∧ { r 240 with andereRegelingVolgensWet := true }.verlof 10 = some 240 := by cases w <;> cases h <;> decide
 
-/-- Een week waarin een werknemer politiek verlof "zonder behoud van loon" neemt, voor de opbouw van vakantie. Verlof buiten zijn arbeidsduur kost geen loon en telt niet. Kon hij het verlof niet volgens dit artikel verlangen, dan is een afgesproken verlof gewoon onbetaald verlof (lezing 3). -/
+/-- Een week waarin een werknemer politiek verlof "zonder behoud van loon" neemt, voor de opbouw van vakantie. Verlof buiten zijn arbeidsduur kost geen loon en telt niet. Kon hij het verlof niet volgens dit artikel verlangen, of is het meer dan hij vergadert, dan is dat afgesproken verlof gewoon onbetaald verlof (lezing 3). -/
 @[artikel "7:643" 1, artikel "7:635" 1]
 def Politiekverlof.opbouwweek (p : Politiekverlof) (duur : Arbeidsduur) (bovenwettelijk : Nat) (van op : Dag) : Opbouwtijdvak :=
   let deel := min 1 (((p.verlof op).getD 0 : Rat) / duur.week)
-  { van := van, totEnMet := van + 6, duur := duur, bovenwettelijk := bovenwettelijk, metLoon := 1 - deel, zonderLoon := [(if p.kanVerlangen then .politiekVerlof else .ander, deel)] }
+  let politiek := if p.kanVerlangen then min deel ((p.vergadertijd : Rat) / duur.week) else 0
+  { van := van, totEnMet := van + 6, duur := duur, bovenwettelijk := bovenwettelijk, metLoon := 1 - deel, zonderLoon := [(.politiekVerlof, politiek), (.ander, deel - politiek)] }
 
 /-- **Het verlof kost loon, maar geen vakantie.** Een raadslid dat een dag per week weg is, krijgt vier vijfde van zijn loon en bouwt toch over de hele week op (art. 7:635 lid 1 onder e), ook zijn extra dagen. Wie acht uur per week werkt en twaalf uur vergadert, verliest hooguit die acht uur. -/
-theorem art7_643_vakantie : let p : Politiekverlof := { functie := .lid .gemeenteraad, vergadertijd := 480, overeenstemming := some 480 }; let t := p.opbouwweek (.perWeek 2400) 2400 1 1; let klein := { p with overeenstemming := some 720 }.opbouwweek (.perWeek 480) 480 1 1
+theorem art7_643_vakantie : let p : Politiekverlof := { functie := .lid .gemeenteraad, vergadertijd := 480, overeenstemming := some 480 }; let t := p.opbouwweek (.perWeek 2400) 2400 1 1; let klein := { p with overeenstemming := some 720, vergadertijd := 720 }.opbouwweek (.perWeek 480) 480 1 1
     t.metLoon = 4 / 5 ∧ t.totEnMet = 7 ∧ ({ p with overeenstemming := none }.opbouwweek (.perWeek 2400) 2400 1 1).metLoon = 1 ∧ t.deel [] .wettelijk * t.perJaar .wettelijk = 9600 ∧ t.deel [] .bovenwettelijk * t.perJaar .bovenwettelijk = 2400 ∧ t.deel [{ zonder := [.zonderLoon] }] .bovenwettelijk = 4 / 5 ∧
-    klein.metLoon = 0 ∧ klein.zonderLoon = [(.politiekVerlof, 1)] ∧ klein.deel [] .wettelijk = 1 := by decide +kernel
+    klein.metLoon = 0 ∧ klein.zonderLoon = [(.politiekVerlof, 1), (.ander, 0)] ∧ klein.deel [] .wettelijk = 1 := by decide +kernel
+
+/-- **Krijgt een raadslid twee dagen vrij voor een dag vergaderen, dan bouwt hij over de tweede dag geen vakantie op.** Wie niet vergadert, heeft geen verlof als bedoeld in art. 7:643. -/
+theorem art7_643_meerDanVergaderen : let t (vergadert : Nat) := ({ functie := .lid .gemeenteraad, vergadertijd := vergadert, overeenstemming := some 960 } : Politiekverlof).opbouwweek (.perWeek 2400) 2400 1 1
+    ∀ d ∈ [Vakantiedeel.wettelijk, .bovenwettelijk], (t 480).metLoon = 3 / 5 ∧ (t 480).deel [] d = 4 / 5 ∧ (t 0).deel [] d = 3 / 5 ∧ (t 960).deel [] d = 1 := by decide +kernel
 
 /-- **Geldt het artikel niet, dan kost een afgesproken verlof ook vakantie.** Is er een andere regeling volgens lid 4, of gaat het om een Tweede Kamerlid, dan blijft de afspraak staan, maar bouwt hij over die dag niets op. -/
 theorem art7_643_lid4_geenOpbouw : let p : Politiekverlof := { functie := .lid .gemeenteraad, vergadertijd := 480, overeenstemming := some 480 }; let t (p : Politiekverlof) (d : Vakantiedeel) := ((p.opbouwweek (.perWeek 2400) 2400 1 1).metLoon, (p.opbouwweek (.perWeek 2400) 2400 1 1).deel [] d)
