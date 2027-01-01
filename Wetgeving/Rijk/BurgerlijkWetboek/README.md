@@ -2763,7 +2763,7 @@ De eerste lezingen vonden ontbrekende voorwaarden en verkeerde grensdagen; de la
 
 ### Breekproef bij ontslag
 
-`tools/breek.py --alles` op elk bestand, na de laatste wijziging of op de gewijzigde regels. Van ongeveer 2.100 geldige veranderingen bleven er rond de 60 ongevangen. Volgens de schrijvers geven zij dezelfde uitkomst: de grens ligt elders al vast, of het geval kan niet voorkomen. Alles is gevangen in `DringendeReden`, `EindeDoorOverlijden`, `OntslagStaandeVoet`, `Ontslaggronden`, `OntslagBegrippen` en `OntslagVernietiging`; de meeste missers zitten in `Transitievergoeding`. Ongeveer 25 veranderingen waren voor Lean ongeldig en zijn niet apart bekeken.
+`tools/breek.py --alles` op elk bestand, na de laatste wijziging of op de gewijzigde regels. Van ongeveer 2.100 geldige veranderingen bleven er ongeveer 65 ongevangen. Volgens de schrijvers geven zij dezelfde uitkomst: de grens ligt elders al vast, of het geval kan niet voorkomen. Alles is gevangen in `DringendeReden`, `EindeDoorOverlijden`, `OntslagStaandeVoet`, `Ontslaggronden`, `OntslagBegrippen` en `OntslagVernietiging`; de meeste missers zitten in `Transitievergoeding`. Ongeveer 25 veranderingen waren voor Lean ongeldig en zijn niet apart bekeken.
 
 ## Interpretatiekeuzes
 
