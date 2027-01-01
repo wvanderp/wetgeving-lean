@@ -349,7 +349,8 @@ theorem Dienstverband.voorgangers_tussenbaan : let d (v t : Nat) (w : Nat) : Die
 /-- **Een kort contract dat binnen een lang contract viel, telt mee via dat lange contract**, ook als het zelf al meer dan zes maanden voorbij is, en in welke volgorde zij ook staan. Was er in dat korte contract drie maanden loon uitgesloten, dan zijn die op. -/
 theorem Dienstverband.voorgangers_binnenAnder : let d (v t : Datum) : Dienstverband := { van := v.nr, totEnMet := some t.nr }
     let lang := d ⟨2026, 1, 1⟩ ⟨2026, 12, 31⟩; let kort := { d ⟨2026, 2, 1⟩ ⟨2026, 4, 30⟩ with uitgeslotenTotEnMet := some (Datum.nr ⟨2026, 4, 30⟩) }; let nu := d ⟨2027, 1, 1⟩ ⟨2027, 12, 31⟩
-    nu.voorgangers [kort, lang] = [kort, lang] ∧ nu.voorgangers [lang, kort] = [lang, kort] ∧ nu.voorgangers [kort] = [] := by decide +kernel
+    nu.voorgangers [kort, lang] = [kort, lang] ∧ nu.voorgangers [lang, kort] = [lang, kort] ∧ nu.voorgangers [kort] = [] ∧
+    lang.sluitAanOp (d ⟨2026, 12, 31⟩ ⟨2028, 12, 31⟩) = true ∧ lang.sluitAanOp (d ⟨2027, 1, 1⟩ ⟨2028, 12, 31⟩) = false ∧ lang.sluitAanOp { van := Datum.nr ⟨2027, 1, 1⟩ } = false := by decide +kernel
 
 /-- **Heen en weer tussen twee werkgevers.** Werkgever 1 van januari tot en met juni, werkgever 2 in juli en augustus, en weer werkgever 1 vanaf september: is 1 de opvolger van 2, dan tellen alle drie. Zonder die band telt alleen het eerste contract mee. Was 1 al te lang geleden, dan loopt de reeks alleen
 via werkgever 2 als die ook de opvolger van 1 is. -/
@@ -486,10 +487,11 @@ theorem art7_628_lid5_eigenPeriode (u : Loonuitsluiting) (op : Dag) (h : u.werkt
     simp [Loonuitsluiting.werkt, Loonuitsluiting.geldigheid, hn, hb] at h
   exact Nat.le_trans hg (Nat.min_le_left _ _)
 
-/-- **Drie maanden uitsluiting in een kort contract binnen een lang contract tellen mee.** In 2026 liep een contract zonder uitsluiting, en daarbinnen van februari tot en met april een tweede met uitsluiting. Vanaf 1 januari 2027 blijven er drie maanden over, geen zes. -/
+/-- **Drie maanden uitsluiting in een kort contract binnen een lang contract tellen mee.** Een contract dat op dezelfde dag begint als het nieuwe, is geen eerder contract. In 2026 liep een contract zonder uitsluiting, en daarbinnen van februari tot en met april een tweede met uitsluiting. Vanaf 1 januari 2027 blijven er drie maanden over, geen zes. -/
 theorem art7_628_lid6_binnenAnder : let lang : Dienstverband := { van := Datum.nr ⟨2026, 1, 1⟩, totEnMet := some (Datum.nr ⟨2026, 12, 31⟩) }
     let kort : Dienstverband := { van := Datum.nr ⟨2026, 2, 1⟩, totEnMet := some (Datum.nr ⟨2026, 4, 30⟩), uitgeslotenTotEnMet := some (Datum.nr ⟨2026, 4, 30⟩) }
-    (Loonuitsluiting.grens { contract := { van := Datum.nr ⟨2027, 1, 1⟩ }, eerdere := [kort, lang] }) = Datum.nr ⟨2027, 3, 31⟩ := by decide +kernel
+    (Loonuitsluiting.grens { contract := { van := Datum.nr ⟨2027, 1, 1⟩ }, eerdere := [kort, lang] }) = Datum.nr ⟨2027, 3, 31⟩ ∧
+    (Loonuitsluiting.grens { contract := { van := Datum.nr ⟨2026, 1, 1⟩ }, eerdere := [{ lang with uitgeslotenTotEnMet := some (Datum.nr ⟨2026, 2, 28⟩) }] }) = Datum.nr ⟨2026, 6, 30⟩ := by decide +kernel
 
 /-- **Een uitgesloten dag in januari geeft in september geen extra dagen**: de grens is 28 februari 2027, net als zonder die dag. -/
 theorem art7_628_lid6_losseDag : let g (l : List Dienstverband) := Loonuitsluiting.grens { contract := { van := Datum.nr ⟨2026, 9, 1⟩ }, eerdere := l }; let d (a b : Datum) : Dienstverband := { van := a.nr, totEnMet := some b.nr, uitgeslotenTotEnMet := some b.nr }
