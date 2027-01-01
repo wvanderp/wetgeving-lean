@@ -16,8 +16,10 @@ Bron: BWBR0005290, toestand 9 december 2026.
 7. *Afwijken (lid 5 tot en met 9 en 13).* Lid 1 en 2 beschermen de werknemer; een nadelige afwijking die het artikel niet toelaat, is vernietigbaar (art. 3:40 lid 2), en dan geldt weer het wettelijke getal. Andere lezing: een te lange periode wordt teruggebracht tot 48 maanden.
 8. *Schriftelijke overeenkomst (lid 7).* Een collectieve arbeidsovereenkomst valt daar niet onder (zie `ArbeidAfwijken.lean`). Voor een bestuurder kent lid 7 geen grens aan de periode; het aantal kan alleen volgens lid 5 omhoog.
 9. *AOW-leeftijd (lid 12).* Beslissend is of de werknemer die leeftijd heeft op de dag waarop de overeenkomst zou worden omgezet. Een overeenkomst die op de dag van het bereiken is gesloten, telt mee. De wet zelf verlengt tot 48 maanden en zes overeenkomsten; een cao is daarvoor niet nodig. Andere lezing van "na": pas vanaf de dag erna.
-10. *Verkort tot ten hoogste drie maanden (lid 13 en 14).* Drie maanden is de grens aan het verkorten: vier mag ook, twee niet. Andere lezing: elke tussenpoos van drie maanden of korter mag.
+10. *Verkort tot ten hoogste drie maanden (lid 13 en 14).* De verkorte tussenpoos is zelf hoogstens drie maanden: vier mag niet, twee wel. Een ondergrens noemt de tekst niet (`art7_668a_lid13_geenOndergrens`). Andere lezing: drie maanden is de grens aan het verkorten, dus vier mag en twee niet.
 11. *Lesgebonden of behandeltaken (lid 15).* Die eis geldt voor de onderwijsgevende en de onderwijsondersteunende functie.
+12. *Lid 5 en 7 bij wie de AOW-leeftijd heeft (lid 12).* Lid 5 en 7 gaan over de getallen van lid 1. Een afspraak daarover verlaagt de 48 maanden en zes overeenkomsten van lid 12 niet; gaat zij verder, zoals bij een bestuurder, dan geldt zij ook na die leeftijd. Andere lezing: een lager getal dat uitdrukkelijk ook voor AOW'ers is afgesproken, is in hun voordeel en geldt.
+13. *De reden van de aanwijzing (lid 8).* Bestendig gebruik en noodzaak zijn de redenen waarom de Minister een functie aanwijst. Is zij aangewezen, dan hoeft de cao dat niet nog eens aan te tonen.
 
 **Invoer.** De dag waarop de werknemer de AOW-leeftijd bereikt: de tekst noemt art. 7 onder a AOW, de leeftijd staat in art. 7a. Of de Minister een functie heeft aangewezen (lid 8 en 14); naar die regelingen is niet gezocht. Of de school onder art. 1 van de Wet op de expertisecentra valt; die wet staat niet in Lean.
 Voor een uitzendovereenkomst vanaf welke dag het artikel geldt (art. 7:691 lid 1); dat artikel staat nog niet in Lean.
@@ -114,13 +116,13 @@ structure Tussenpoosafspraak where
   vernietigd : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:668a lid 1, 13 en 14: de langste tussenpoos die nog meetelt. Een kortere tussenpoos is nadelig voor de werknemer, want dan is de keten eerder verbroken. -/
+/-- Art. 7:668a lid 1, 13 en 14: de langste tussenpoos die nog meetelt. Zij kan worden "verkort tot ten hoogste drie maanden" (lezing 10). Een kortere tussenpoos is nadelig voor de werknemer, want dan is de keten eerder verbroken. -/
 @[artikel "7:668a" 1, artikel "7:668a" 13, artikel "7:668a" 14]
 def Tussenpoosafspraak.geldend (t : Tussenpoosafspraak) : Nat :=
-  let mag := t.functie.voldoet && decide (3 ≤ t.maanden)
+  let mag := t.functie.voldoet && decide (t.maanden ≤ 3)
   let werkt := match t.bron with
     | .afspraak b => ketenafspraakWerkt ((Arbeidsdwang.tenNadeleAlleen (if mag then collectieveBronnen else []) none).beding b (decide (t.maanden < 6))) t.vernietigd
-    | .ministerieel opVerzoek => opVerzoek && mag && decide (t.maanden ≤ 6)
+    | .ministerieel opVerzoek => opVerzoek && mag
   if werkt then t.maanden else 6
 
 /-- **Een cao kan tot 48 maanden en zes contracten gaan, niet verder**, en alleen als het werk dat echt vraagt. De werkgever kan het niet met de werknemer zelf afspreken: die kan het beding vernietigen. Een kortere periode mag altijd. -/
@@ -140,12 +142,12 @@ theorem art7_691_lid8_keten (d : Option Dag) : let p (s : Schakelsoort) (w : Nat
     p (.uitzend d) 48 = (48, 3) ∧ p (.uitzend d) 49 = (36, 3) ∧ p (.uitzend d) 6 = (6, 6) ∧ p .uitzendInGroep 48 = (36, 3) ∧ p .uitzendInGroep 6 = (6, 3) := by
   cases d <;> exact ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-- **Voor seizoenswerk kan de onderbreking worden verkort tot drie maanden, niet korter.** Dat kan in een cao of door de Minister op verzoek van de Stichting van de Arbeid. Werk dat tien maanden per jaar kan worden gedaan, valt erbuiten. Een langere tussenpoos helpt de werknemer en mag altijd. -/
+/-- **Voor seizoenswerk kan de onderbreking worden verkort tot drie maanden of minder; vier maanden is geen toegelaten verkorting.** Dat kan in een cao of door de Minister op verzoek van de Stichting van de Arbeid. Werk dat tien maanden per jaar kan worden gedaan, valt erbuiten. Een langere tussenpoos helpt de werknemer en mag altijd. -/
 theorem art7_668a_lid13_lid14 : let f : Seizoensfunctie := { maandenPerJaar := 9, aansluitend := 9 }; let t (b : Tussenpoosbron) (n : Nat) (f : Seizoensfunctie) := ({ bron := b, maanden := n, functie := f, vernietigd := true } : Tussenpoosafspraak).geldend
     let cao := Tussenpoosbron.afspraak .cao; let min := Tussenpoosbron.ministerieel true
-    t cao 3 f = 3 ∧ t cao 4 f = 4 ∧ t cao 2 f = 6 ∧ t (.afspraak .bestuursorgaan) 3 f = 3 ∧ t (.afspraak .schriftelijk) 3 f = 6 ∧ t (.afspraak .schriftelijk) 9 f = 9 ∧ t min 3 f = 3 ∧ t min 2 f = 6 ∧ t min 7 f = 6 ∧ t (.ministerieel false) 3 f = 6 ∧
+    t cao 3 f = 3 ∧ t cao 4 f = 6 ∧ t cao 2 f = 2 ∧ t (.afspraak .bestuursorgaan) 3 f = 3 ∧ t (.afspraak .schriftelijk) 3 f = 6 ∧ t (.afspraak .schriftelijk) 9 f = 9 ∧ t min 3 f = 3 ∧ t min 2 f = 2 ∧ t min 4 f = 6 ∧ t min 7 f = 6 ∧ t (.ministerieel false) 3 f = 6 ∧
     t cao 3 { f with maandenPerJaar := 10 } = 6 ∧ t cao 3 { f with aansluitend := 10 } = 6 ∧ t cao 3 { f with aangewezen := false } = 6 ∧ t min 3 { f with maandenPerJaar := 10 } = 6 ∧
-    ({ maanden := 2, functie := f } : Tussenpoosafspraak).geldend = 2 := by decide +kernel
+    ({ maanden := 4, functie := f } : Tussenpoosafspraak).geldend = 4 := by decide +kernel
 
 /-! ## Waarvoor het artikel niet geldt (art. 7:668a lid 8 tot en met 11 en 15) -/
 
@@ -163,8 +165,8 @@ inductive Ketenonderdeel where
 /-- Waarom een cao of regeling het artikel voor deze overeenkomst opzij zet. -/
 @[artikel "7:668a" 8, artikel "7:668a" 9]
 inductive Ketenuitsluitingsgrond where
-  /-- Lid 8: een functie in een bedrijfstak. `aangewezen`: door de Minister bij ministeriële regeling; `gebruik`: omdat het "bestendig gebruik" is; `noodzakelijk`: en vanwege de intrinsieke aard "noodzakelijk"; `voorwaarden`: aan de nadere voorwaarden van die regeling is voldaan, als zij die stelt. -/
-  | functie (aangewezen gebruik noodzakelijk voorwaarden : Bool)
+  /-- Lid 8: een functie in een bedrijfstak. `aangewezen`: door de Minister bij ministeriële regeling, die daarvoor beoordeelt of het bestendig gebruik en noodzakelijk is; `voorwaarden`: aan de nadere voorwaarden van die regeling is voldaan, als zij die stelt. -/
+  | functie (aangewezen voorwaarden : Bool)
   /-- Lid 9: `doel`: de overeenkomst is "uitsluitend of overwegend … aangegaan omwille van de educatie van de werknemer"; `delen`: wat opzij is gezet. -/
   | educatie (doel : Bool) (delen : List Ketenonderdeel)
   deriving DecidableEq, Repr
@@ -172,7 +174,7 @@ inductive Ketenuitsluitingsgrond where
 /-- Art. 7:668a lid 8 en 9: laat de wet deze uitsluiting toe? Lid 8 niet voor "uitzendovereenkomsten als bedoeld in artikel 690". -/
 @[artikel "7:668a" 8, artikel "7:668a" 9]
 def Ketenuitsluitingsgrond.toegelaten (s : Schakelsoort) : Ketenuitsluitingsgrond → Bool
-  | .functie aangewezen gebruik noodzakelijk voorwaarden => aangewezen && gebruik && noodzakelijk && voorwaarden && s == .gewoon
+  | .functie aangewezen voorwaarden => aangewezen && voorwaarden && s == .gewoon
   | .educatie doel _ => doel
 
 /-- Een bepaling die deze overeenkomst van art. 7:668a uitzondert. -/
@@ -303,24 +305,28 @@ def Ketengeval.keten (g : Ketengeval) (o : Ketenonderdeel) (aow : Bool) : List (
 def Ketengeval.korteVerlenging (g : Ketengeval) : Bool := g.laatste.dienst.voorHoogstens 3 &&
   g.eerdere.any fun s => s.dienst.werkgever == g.laatste.dienst.werkgever && s.dienst.voorMinstens 36 && s.dienst.laatsteDag == some (g.laatste.dienst.ingang - 1)
 
-/-- Art. 7:668a lid 1 onder a, 3, 5, 7 en 12: de dag waarop de periode "deze tussenpozen inbegrepen" is overschreden, terwijl de laatste overeenkomst loopt. -/
+/-- Art. 7:668a lid 1 onder a, 5, 7 en 12: de periode in maanden die geldt. Een afspraak gaat over de 36 maanden van lid 1; na de AOW-leeftijd is het nooit minder dan de 48 van lid 12. -/
+@[artikel "7:668a" 1, artikel "7:668a" 5, artikel "7:668a" 7, artikel "7:668a" 12]
+def Ketengeval.maanden (g : Ketengeval) (aow : Bool) : Nat := max (if aow then ketenperiode true else 0) ((g.periode.map fun a => a.geldend (a.periodeDwang g.laatste.soort g.bestuurder) (ketenperiode false)).getD (ketenperiode false))
+
+/-- Art. 7:668a lid 1 onder b, 5 en 12: het aantal overeenkomsten dat mag. Een afspraak gaat over de drie van lid 1; na de AOW-leeftijd is het nooit minder dan de zes van lid 12. -/
+@[artikel "7:668a" 1, artikel "7:668a" 5, artikel "7:668a" 12]
+def Ketengeval.hoogsteAantal (g : Ketengeval) (aow : Bool) : Nat := max (if aow then ketenaantal true else 0) ((g.aantal.map fun a => a.geldend (a.aantalDwang g.laatste.soort) (ketenaantal false)).getD (ketenaantal false))
+
+/-- Art. 7:668a lid 1 onder a, 3 en 12: de dag waarop de periode "deze tussenpozen inbegrepen" is overschreden, terwijl de laatste overeenkomst loopt. -/
 @[artikel "7:668a" 1, artikel "7:668a" 3, artikel "7:668a" 12]
 def Ketengeval.doorPeriode (g : Ketengeval) (aow : Bool) : Option Dag :=
-  let wettelijk := ketenperiode aow
-  let maanden := (g.periode.map fun a => a.geldend (a.periodeDwang g.laatste.soort g.bestuurder) wettelijk).getD wettelijk
   match g.keten .periode aow with
   | (_, begin_) :: volgende :: rest =>
-    let dag := max ((volgende :: rest).getLastD volgende).2 (maandenVanaf begin_ maanden + 1)
+    let dag := max ((volgende :: rest).getLastD volgende).2 (maandenVanaf begin_ (g.maanden aow) + 1)
     if !g.korteVerlenging && g.laatste.dienst.laatsteDag.all (dag ≤ ·) then some dag else none
   | _ => none
 
 /-- Art. 7:668a lid 1 onder b, 5 en 12: de dag waarop "meer dan" het toegestane aantal overeenkomsten elkaar hebben opgevolgd. -/
 @[artikel "7:668a" 1, artikel "7:668a" 12]
 def Ketengeval.doorAantal (g : Ketengeval) (aow : Bool) : Option Dag :=
-  let wettelijk := ketenaantal aow
-  let aantal := (g.aantal.map fun a => a.geldend (a.aantalDwang g.laatste.soort) wettelijk).getD wettelijk
   let rij := g.keten .aantal aow
-  if aantal < rij.length then rij.getLast?.map (·.2) else none
+  if g.hoogsteAantal aow < rij.length then rij.getLast?.map (·.2) else none
 
 /-- Elke manier waarop de laatste overeenkomst vast wordt: de dag, en de dag waarop de eerste overeenkomst van die keten tot stand kwam. Voor de AOW-leeftijd geldt lid 1, vanaf die leeftijd lid 12. -/
 @[artikel "7:668a" 1, artikel "7:668a" 4, artikel "7:668a" 12]
@@ -372,7 +378,7 @@ theorem art7_668a_lid1_b : let g := vierMaandcontracten 0
     g.omgezetOp = some (Datum.nr ⟨2026, 4, 1⟩) ∧ ({ g with eerdere := g.eerdere.drop 1 } : Ketengeval).omgezetOp = none ∧
     ({ g with laatste := schakelVan ⟨2026, 10, 1⟩ ⟨2026, 10, 31⟩ } : Ketengeval).omgezetOp = some (Datum.nr ⟨2026, 10, 1⟩) ∧ ({ g with laatste := schakelVan ⟨2026, 10, 2⟩ ⟨2026, 10, 31⟩ } : Ketengeval).omgezetOp = none := by decide +kernel
 
-/-- **Een vast contract door de keten loopt niet meer vanzelf af.** Dan is opzegging nodig (art. 7:667 lid 6), en de werkgever hoeft niets aan te zeggen. Daarvoor eindigde het nog van rechtswege. -/
+/-- **Een vast contract door de keten loopt niet meer vanzelf af.** Dan is opzegging nodig (art. 7:667 lid 6), en de werkgever hoeft niets aan te zeggen. -/
 theorem art7_668a_en_7_667 (g : Ketengeval) (d op : Dag) (v : Opzegvereiste) (h : g.omgezetOp = some d) (ho : d ≤ op) : let e : Eindegeval := { dienst := g.dienstOp op, vereiste := v }
     e.opzeggingNodig = true ∧ e.vanRechtswege = none ∧ e.aanzegplichtOp = none := by
   have hb : (g.dienstOp op).bepaaldeTijd = false := by simp [Ketengeval.dienstOp, h, ho, Dienstverband.bepaaldeTijd]
@@ -382,6 +388,12 @@ theorem art7_668a_en_7_667 (g : Ketengeval) (d op : Dag) (v : Opzegvereiste) (h 
 theorem Ketengeval.dienstOp_ervoor (g : Ketengeval) (d op : Dag) (h : g.omgezetOp = some d) (ho : op < d) : g.dienstOp op = g.laatste.dienst := by
   have : ¬ d ≤ op := Nat.not_le_of_lt ho
   simp [Ketengeval.dienstOp, h, this]
+
+/-- **Voor die dag was het nog een contract dat op zijn einddatum van rechtswege eindigt** (art. 7:667 lid 1), als het niet al eerder anders was geëindigd. -/
+theorem art7_668a_en_7_667_ervoor (g : Ketengeval) (d op : Dag) (h : g.omgezetOp = some d) (ho : op < d) (hb : g.laatste.dienst.bepaaldeTijd = true) (ha : g.laatste.dienst.andersGeeindigd = none) :
+    ({ dienst := g.dienstOp op } : Eindegeval).vanRechtswege = g.laatste.dienst.duur.laatste := by
+  rw [Ketengeval.dienstOp_ervoor g d op h ho]
+  cases hl : g.laatste.dienst.duur.laatste <;> simp [Eindegeval.vanRechtswege, Eindegeval.opzeggingNodig, Eindegeval.onbepaaldeVoorganger, Dienstverband.tijdVerstrekenOp, Opzegvereiste.nodig, hb, ha, hl, Option.filter]
 
 /-- **Zonder omzetting blijft het contract tijdelijk**, hoe lang geleden het ook inging. -/
 theorem Ketengeval.dienstOp_zonder (g : Ketengeval) (op : Dag) (h : g.omgezetOp = none) : g.dienstOp op = g.laatste.dienst := by simp [Ketengeval.dienstOp, h]
@@ -431,14 +443,19 @@ theorem art7_668a_lid5_keten : let lang := ketenVan [schakelVan ⟨2024, 1, 1⟩
 theorem art7_668a_lid13_keten : let g : Ketengeval := { vierMaandcontracten 0 with laatste := schakelVan ⟨2026, 8, 1⟩ ⟨2026, 8, 31⟩ }; let t (d : Datum) := ({ g with laatste := schakelVan d ⟨2026, 8, 31⟩, tussenpoos := some { maanden := 3, functie := { maandenPerJaar := 8, aansluitend := 8 } } } : Ketengeval).omgezetOp
     g.omgezetOp = some (Datum.nr ⟨2026, 8, 1⟩) ∧ t ⟨2026, 8, 1⟩ = none ∧ t ⟨2026, 7, 1⟩ = some (Datum.nr ⟨2026, 7, 1⟩) ∧ t ⟨2026, 7, 2⟩ = none := by decide +kernel
 
-/-- **Lid 8 vraagt een cao én een aanwijzing door de Minister om de juiste redenen, en geldt niet voor uitzendkrachten.** Lid 9 vraagt alleen dat leren voorop staat, en kan ook een deel van het artikel opzij zetten. -/
+/-- **Naar de letter kan een cao de tussenpoos tot nul terugbrengen.** "Ten hoogste drie maanden" noemt geen ondergrens. Dan volgt alleen een contract dat de dag erna ingaat nog op, en één vrije dag breekt de keten: met steeds een dag ertussen wordt het vierde contract nooit vast. -/
+theorem art7_668a_lid13_geenOndergrens : let t : Tussenpoosafspraak := { maanden := 0, functie := { maandenPerJaar := 9, aansluitend := 9 }, vernietigd := true }
+    let op (d : Datum) := ({ vierMaandcontracten 0 with laatste := schakelVan d ⟨2026, 4, 30⟩, tussenpoos := some t } : Ketengeval).omgezetOp
+    t.geldend = 0 ∧ op ⟨2026, 4, 1⟩ = some (Datum.nr ⟨2026, 4, 1⟩) ∧ op ⟨2026, 4, 2⟩ = none := by decide +kernel
+
+/-- **Lid 8 vraagt een cao én een aanwijzing door de Minister, en niets meer dan de voorwaarden die hij stelt. Het geldt niet voor uitzendkrachten.** Lid 9 vraagt alleen dat leren voorop staat, en kan ook een deel van het artikel opzij zetten. -/
 theorem art7_668a_lid8_lid9 (d : Option Dag) (o : Ketenonderdeel) : let u (b : Afspraakbron) (g : Ketenuitsluitingsgrond) (s : Schakelsoort) := ({ bron := b, grond := g, vernietigd := true } : Ketenuitsluiting).treft s o
-    u .cao (.functie true true true true) .gewoon = true ∧ u .bestuursorgaan (.functie true true true true) .gewoon = true ∧ u .schriftelijk (.functie true true true true) .gewoon = false ∧
-    u .cao (.functie false true true true) .gewoon = false ∧ u .cao (.functie true false true true) .gewoon = false ∧ u .cao (.functie true true false true) .gewoon = false ∧ u .cao (.functie true true true false) .gewoon = false ∧
-    u .cao (.functie true true true true) (.uitzend d) = false ∧ u .cao (.functie true true true true) .uitzendInGroep = false ∧
+    u .cao (.functie true true) .gewoon = true ∧ u .bestuursorgaan (.functie true true) .gewoon = true ∧ u .schriftelijk (.functie true true) .gewoon = false ∧
+    u .cao (.functie false true) .gewoon = false ∧ u .cao (.functie true false) .gewoon = false ∧
+    u .cao (.functie true true) (.uitzend d) = false ∧ u .cao (.functie true true) .uitzendInGroep = false ∧
     u .cao (.educatie true [.periode, .aantal, .opzegtermijn]) (.uitzend d) = true ∧ u .cao (.educatie false [.periode, .aantal, .opzegtermijn]) .gewoon = false ∧ u .schriftelijk (.educatie true [.periode, .aantal, .opzegtermijn]) .gewoon = false ∧
     u .cao (.educatie true [.periode]) .gewoon = (o == .periode) := by
-  cases d <;> cases o <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  cases d <;> cases o <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **Een leerwerkcontract of een contract om een zieke leraar te vervangen telt niet**, niet als laatste en niet als schakel. Voor een zieke conciërge, een vervanging om een andere reden of een andere school geldt dat niet. -/
 theorem art7_668a_lid10_lid15 : let g := vierMaandcontracten 0; let met (f : Ketenschakel → Ketenschakel) := ({ g with laatste := f g.laatste } : Ketengeval).omgezetOp; let eerder (f : Ketenschakel → Ketenschakel) := ({ g with eerdere := g.eerdere.map f } : Ketengeval).omgezetOp
@@ -464,6 +481,21 @@ theorem art7_668a_lid12 : let jan := Datum.nr ⟨2026, 1, 1⟩; let lang (b : Da
     (maandcontractenRondAow 6 jan).omgezetOp = none ∧ (maandcontractenRondAow 7 jan).omgezetOp = some (Datum.nr ⟨2026, 7, 1⟩) ∧ (maandcontractenRondAow 7 (jan + 1)).omgezetOp = none ∧
     (maandcontractenRondAow 4 (Datum.nr ⟨2026, 4, 1⟩)).omgezetOp = none ∧ (maandcontractenRondAow 4 (Datum.nr ⟨2026, 4, 2⟩)).omgezetOp = some (Datum.nr ⟨2026, 4, 1⟩) ∧
     lang ⟨2029, 12, 31⟩ jan = none ∧ lang ⟨2030, 1, 1⟩ jan = some (Datum.nr ⟨2030, 1, 1⟩) ∧ lang ⟨2030, 1, 1⟩ (Datum.nr ⟨2029, 1, 1⟩) = none ∧ lang ⟨2030, 1, 1⟩ (Datum.nr ⟨2029, 1, 2⟩) = some (Datum.nr ⟨2029, 1, 1⟩) := by decide +kernel
+
+/-- **Een cao die voor iedereen vier contracten of 40 maanden toestaat, neemt een AOW'er zijn zes en 48 niet af.** Het vijfde contract is dan niet vast, het zevende wel. Voor wie jonger is, gelden de vier en de 40. Met een bestuurder die de AOW-leeftijd heeft, kan nog steeds 60 maanden worden afgesproken. -/
+theorem art7_668a_lid5_lid12 : let jan := Datum.nr ⟨2026, 1, 1⟩; let vier (n : Nat) (aow : Dag) := ({ maandcontractenRondAow n aow with aantal := some { waarde := 4 } } : Ketengeval).omgezetOp
+    let g : Ketengeval := { ketenVan [schakelVan ⟨2026, 1, 1⟩ ⟨2027, 12, 31⟩] (schakelVan ⟨2028, 1, 1⟩ ⟨2031, 12, 31⟩) with periode := some { waarde := 40 } }
+    vier 5 jan = none ∧ vier 7 jan = some (Datum.nr ⟨2026, 7, 1⟩) ∧ vier 4 (jan + 1000) = none ∧ vier 5 (jan + 1000) = some (Datum.nr ⟨2026, 5, 1⟩) ∧ g.omgezetOp = some (Datum.nr ⟨2029, 5, 1⟩) ∧
+    ({ g with aowOp := some jan } : Ketengeval).omgezetOp = some (Datum.nr ⟨2030, 1, 1⟩) ∧
+    ({ g with aowOp := some jan, bestuurder := true, periode := some { bron := .schriftelijk, waarde := 60, vernietigd := true } } : Ketengeval).omgezetOp = some (Datum.nr ⟨2031, 1, 1⟩) := by decide +kernel
+
+/-- **Vernietigt de werknemer een verboden afspraak, dan gelden weer 36 maanden en drie contracten**, en niet de ruimere getallen voor AOW'ers. Een afspraak dat elk contract meteen vast is, geldt gewoon. -/
+theorem art7_668a_lid5_naVernietiging : let g (b : Afspraakbron) (w : Nat) : Ketengeval := let a : Ketenafspraak := { bron := b, waarde := w, vernietigd := true }; { vierMaandcontracten 0 with periode := some a, aantal := some a }
+    (g .schriftelijk 40).maanden false = 36 ∧ (g .schriftelijk 40).hoogsteAantal false = 3 ∧ (g .schriftelijk 0).maanden false = 0 ∧ (g .schriftelijk 0).hoogsteAantal false = 0 ∧
+    (vierMaandcontracten 0).maanden true = 48 ∧ (vierMaandcontracten 0).hoogsteAantal true = 6 := by decide +kernel
+
+/-- **Wat ook is afgesproken, na de AOW-leeftijd gelden nooit minder dan 48 maanden en zes contracten.** -/
+theorem art7_668a_lid12_bodem (g : Ketengeval) : 48 ≤ g.maanden true ∧ 6 ≤ g.hoogsteAantal true := ⟨Nat.le_max_left .., Nat.le_max_left ..⟩
 
 /-- **Een contract dat voor de AOW-leeftijd is getekend maar daarna ingaat, telt niet mee voor lid 12.** De opzegtermijn van wie na die leeftijd een vast contract krijgt, telt vanaf het eerste contract van daarna. -/
 theorem art7_668a_lid12_aangegaan : let jan := Datum.nr ⟨2026, 1, 1⟩; let g := maandcontractenRondAow 7 jan; let vroeg (s : Ketenschakel) : Ketenschakel := if s.dienst.ingang == jan then { s with dienst := { s.dienst with aangegaan := jan - 1 } } else s
