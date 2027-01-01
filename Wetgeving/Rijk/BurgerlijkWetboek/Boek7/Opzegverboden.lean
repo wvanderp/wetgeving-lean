@@ -57,7 +57,7 @@ def Kraamverlof.einden (v : Kraamverlof) : List Dag := (if v.bevallen.isSome the
 /-- Art. 7:670 lid 2: de laatste dag van de ongeschiktheid door bevalling of zwangerschap die aansluit op verlof dat op dag `einde` eindigde; zonder zulke ongeschiktheid `einde` zelf. Stukken die op elkaar aansluiten, zijn samen één periode. -/
 @[artikel "7:670" 2]
 def Ziekteverloop.eindeNaVerlof (z : Ziekteverloop) (einde op : Dag) : Dag :=
-  (z.stukken op).foldl (fun tot s => if s.van == tot + 1 && s.telt && s.oorzaak == .bevalling then s.tot else tot) einde
+  (z.stukken op).foldl (fun tot s => if s.van == tot + 1 && s.telt && s.oorzaak == .zwangerschapNaVerlof then s.tot else tot) einde
 
 /-- Art. 7:670 lid 2, derde zin: valt dag `op` na de werkhervatting in de zes weken na het verlof of de aansluitende ongeschiktheid? `hervat`: de dagen waarop zij het werk hervatte. -/
 @[artikel "7:670" 2]
@@ -224,24 +224,38 @@ theorem art7_670_lid9_rechten : [Zondagsweigering.noodzakelijkWerk, .veertigZond
 
 /-! ## Verboden in een ander wettelijk voorschrift -/
 
+/-- Waar een melder een vermoeden van een misstand meldde (art. 17e Wet bescherming klokkenluiders). -/
+@[artikel "7:670a" 2]
+inductive Meldplek where
+  | werkgever
+  | bevoegdeAutoriteit
+  /-- "een bestuursorgaan, dienst of andere bevoegde instantie als bedoeld in artikel 2j" -/
+  | andereBevoegdeInstantie
+  /-- Bijvoorbeeld de krant of een collega. -/
+  | elders
+  deriving DecidableEq, Repr
+
 /-- Een bescherming in een andere wet die een opzegging raakt ("een naar aard en strekking vergelijkbaar opzegverbod in een ander wettelijk voorschrift"). -/
 @[artikel "7:670a" 2, artikel "7:670a" 4]
 inductive Eldersverbod where
   /-- Art. 21 Wet op de ondernemingsraden. -/
   | wor21 (rol : Medezeggenschapsrol) (vanwegeRol : Bool)
-  /-- Art. 4 lid 7 Wet op de Europese ondernemingsraden: wie kandidaat of lid is of was, ook van een raad uit een andere staat: lid 1 vraagt alleen dat hij in Nederland werkt. -/
+  /-- Art. 4 lid 1 en 7 Wet op de Europese ondernemingsraden: een werknemer in Nederland die kandidaat of lid is of was. Het recht van een andere staat mag, als de raad ter omzetting van de richtlijn is ingesteld (`Europeserol.genoemd`): zonder dat is het geen Europese ondernemingsraad. -/
   | weor4 (rol : Europeserol) (vanwegeRol : Bool)
-  /-- Art. 3 lid 12 en 13 Wet medezeggenschap op scholen: wie kandidaat of lid is of was. -/
-  | wms3 (vanwegeRol : Bool)
+  /-- Art. 3 lid 12 Wet medezeggenschap op scholen: wie kandidaat of lid is of was, wordt "niet uit hoofde van" dat lidmaatschap benadeeld. -/
+  | wms3lid12 (uitHoofdeVanRol : Bool)
+  /-- Art. 3 lid 13 van die wet: een beëindiging anders dan op eigen verzoek "mag geen verband houden met" kandidaatstelling, lidmaatschap of voormalig lidmaatschap. Enig verband is genoeg. -/
+  | wms3lid13 (verbandMetRol : Bool)
   /-- Art. 13 lid 5 Arbeidsomstandighedenwet: benadeeld om een juiste taakuitoefening. -/
   | arbo13 (p : Bijstandspositie)
-  /-- Art. 17e Wet bescherming klokkenluiders. `redelijkeGronden`: hij had die "om aan te nemen dat de gemelde informatie … juist is". -/
-  | melder17e (redelijkeGronden vanwegeMelding : Bool)
+  /-- Art. 17e Wet bescherming klokkenluiders. `bij`: waar hij meldde; `redelijkeGronden`: hij had die "om aan te nemen dat de gemelde informatie … juist is". Openbaarmaking (art. 17ea), het vermoeden dat nadeel door de melding komt (art. 17eb) en wie een melder bijstaat (art. 17ec) zijn niet gemodelleerd. -/
+  | melder17e (bij : Meldplek) (redelijkeGronden vanwegeMelding : Bool)
   /-- Een ander verbod. `gedurendeAls`: het lid van art. 7:670 lid 1 tot en met 4 of 10 waarmee het naar aard en strekking is te vergelijken (oordeel); `none`: het verbiedt opzegging wegens iets. -/
   | ander (gedurendeAls : Option Nat) (geldt : Bool)
   deriving DecidableEq, Repr
 
 vereist WetOpDeEuropeseOndernemingsraden art "4" lid 7 voor Eldersverbod omdat "art. 7:670a lid 2 en 7:681 lid 1 onder b: geen nadeel uit hoofde van de functie"
+vereist WetMedezeggenschapOpScholen art "3" lid 12 voor Eldersverbod omdat "art. 7:670a lid 2 en 7:681 lid 1 onder b: geen nadeel uit hoofde van het lidmaatschap"
 vereist WetMedezeggenschapOpScholen art "3" lid 13 voor Eldersverbod omdat "art. 7:670a lid 2 en 7:681 lid 1 onder b: geen beëindiging die verband houdt met de medezeggenschapsraad"
 vereist WetBeschermingKlokkenluiders art "17e" voor Eldersverbod omdat "art. 7:670a lid 2 en 7:681 lid 1 onder b: geen nadeel voor een melder"
 
@@ -250,10 +264,22 @@ vereist WetBeschermingKlokkenluiders art "17e" voor Eldersverbod omdat "art. 7:6
 def Eldersverbod.geldt : Eldersverbod → Bool
   | .wor21 rol vanwege => art21_verboden rol true vanwege
   | .weor4 rol vanwege => rol.genoemd .eor && vanwege
-  | .wms3 vanwege => vanwege
+  | .wms3lid12 uitHoofde => uitHoofde
+  | .wms3lid13 verband => verband
   | .arbo13 p => p.benadeeld
-  | .melder17e gronden vanwege => gronden && vanwege
+  | .melder17e bij gronden vanwege => bij != .elders && gronden && vanwege
   | .ander _ geldt => geldt
+
+/-- Het gevolg dat de andere wet zelf aan een opzegging in strijd met het verbod geeft. Art. 3 lid 13 Wet medezeggenschap op scholen: zij "is nietig". `none`: er is geen strijd, of die wet noemt geen gevolg en art. 7:681 lid 1 onder b beslist (de rechter kan vernietigen). -/
+@[artikel "7:670a" 2]
+def Eldersverbod.eigenGevolg (v : Eldersverbod) : Option Geldigheid := match v with
+  | .wms3lid13 _ => if v.geldt then some .nietig else none
+  | _ => none
+
+/-- **Een leraar die deels om zijn werk in de medezeggenschapsraad weg moet, is niet ontslagen: de opzegging is nietig.** Lid 13 vraagt alleen enig verband; lid 12 vraagt nadeel uit hoofde van het lidmaatschap en noemt geen gevolg, net als de andere wetten hier. -/
+theorem Eldersverbod.eigenGevolg_wms (v : Eldersverbod) (b : Bool) : (v.eigenGevolg = some .nietig ↔ v = .wms3lid13 true) ∧ (Eldersverbod.wms3lid12 b).eigenGevolg = none ∧ (Eldersverbod.wms3lid12 b).geldt = b ∧ (Eldersverbod.wms3lid13 b).geldt = b := by
+  refine ⟨?_, rfl, rfl, rfl⟩
+  rcases v with _ | _ | _ | (_ | _) | _ | _ | _ <;> simp [Eldersverbod.eigenGevolg, Eldersverbod.geldt]
 
 /-- Met welk "gedurende"-verbod van art. 7:670 het is te vergelijken (lezing 7). -/
 @[artikel "7:670a" 2, artikel "7:670a" 4]
@@ -349,12 +375,16 @@ theorem art7_670_lid2_gevallen : let v (f : Opzegfeiten) (op : Datum) := f.verbo
     let ziek (o : Ongeschiktheidsoorzaak) : Opzegfeiten := { ziekte := { b.ziekte with perioden := [{ van := Datum.nr ⟨2026, 7, 22⟩, totEnMet := some (Datum.nr ⟨2026, 8, 31⟩), oorzaak := o }] }, hervat := [Datum.nr ⟨2026, 9, 1⟩] }
     v b ⟨2026, 3, 31⟩ = false ∧ v { b with zwanger := [{ van := Datum.nr ⟨2025, 8, 20⟩ }] } ⟨2026, 3, 31⟩ = true ∧ v b ⟨2026, 4, 1⟩ = true ∧ v b ⟨2026, 7, 21⟩ = true ∧ v b ⟨2026, 9, 1⟩ = true ∧ v b ⟨2026, 9, 2⟩ = false ∧
     v { b with hervat := [] } ⟨2026, 8, 1⟩ = false ∧ v { b with hervat := [Datum.nr ⟨2026, 7, 21⟩] } ⟨2026, 8, 1⟩ = false ∧ v { b with hervat := [Datum.nr ⟨2026, 8, 10⟩] } ⟨2026, 8, 9⟩ = false ∧ v { b with hervat := [Datum.nr ⟨2026, 8, 10⟩] } ⟨2026, 8, 10⟩ = true ∧
-    v (ziek .bevalling) ⟨2026, 10, 12⟩ = true ∧ v (ziek .bevalling) ⟨2026, 10, 13⟩ = false ∧ v (ziek .zwangerschap) ⟨2026, 10, 12⟩ = true ∧ v (ziek (.ander 0)) ⟨2026, 9, 2⟩ = false ∧ v (ziek .bevalling) ⟨2026, 8, 31⟩ = false ∧ (ziek .bevalling).verbodenDoor (Datum.nr ⟨2026, 8, 31⟩) 1 = true := by decide +kernel
+    v (ziek .zwangerschapNaVerlof) ⟨2026, 10, 12⟩ = true ∧ v (ziek .zwangerschapNaVerlof) ⟨2026, 10, 13⟩ = false ∧ v (ziek .zwangerschapVoorVerlof) ⟨2026, 9, 2⟩ = false ∧ v (ziek (.ander 0)) ⟨2026, 9, 2⟩ = false ∧ v (ziek .zwangerschapNaVerlof) ⟨2026, 8, 31⟩ = false ∧ (ziek .zwangerschapNaVerlof).verbodenDoor (Datum.nr ⟨2026, 8, 31⟩) 1 = true := by decide +kernel
 
-/-- **Gaan zwangerschapsklachten na het verlof zonder onderbreking over in klachten van de bevalling, dan beginnen de zes weken pas na beide.** Zit er een dag tussen, of is het tweede een andere ziekte, dan tellen zij vanaf het einde van het eerste stuk. -/
-theorem art7_670_lid2_tweeStukken : let f (van : Datum) (o : Ongeschiktheidsoorzaak) : Opzegfeiten := { ziekte := { voorbeeldBevallen.ziekte with perioden := [{ van := Datum.nr ⟨2026, 7, 22⟩, totEnMet := some (Datum.nr ⟨2026, 8, 10⟩), oorzaak := .zwangerschap }, { van := van.nr, totEnMet := some (Datum.nr ⟨2026, 8, 31⟩), oorzaak := o }] }, hervat := [Datum.nr ⟨2026, 9, 1⟩] }
+/-- **Volgen twee ziekteperioden door de zwangerschap of de bevalling zonder onderbreking op het verlof en op elkaar, dan beginnen de zes weken pas na beide.** Zit er een dag tussen, of is het tweede een andere ziekte, dan tellen zij vanaf het einde van het eerste stuk. -/
+theorem art7_670_lid2_tweeStukken : let f (van : Datum) (o : Ongeschiktheidsoorzaak) : Opzegfeiten := { ziekte := { voorbeeldBevallen.ziekte with perioden := [{ van := Datum.nr ⟨2026, 7, 22⟩, totEnMet := some (Datum.nr ⟨2026, 8, 10⟩), oorzaak := .zwangerschapNaVerlof }, { van := van.nr, totEnMet := some (Datum.nr ⟨2026, 8, 31⟩), oorzaak := o }] }, hervat := [Datum.nr ⟨2026, 9, 1⟩] }
     let v (f : Opzegfeiten) (op : Datum) := f.verbodenDoor op.nr 2
-    v (f ⟨2026, 8, 11⟩ .bevalling) ⟨2026, 10, 12⟩ = true ∧ v (f ⟨2026, 8, 11⟩ .bevalling) ⟨2026, 10, 13⟩ = false ∧ v (f ⟨2026, 8, 12⟩ .bevalling) ⟨2026, 9, 21⟩ = true ∧ v (f ⟨2026, 8, 12⟩ .bevalling) ⟨2026, 9, 22⟩ = false ∧ v (f ⟨2026, 8, 11⟩ (.ander 0)) ⟨2026, 9, 22⟩ = false := by decide +kernel
+    v (f ⟨2026, 8, 11⟩ .zwangerschapNaVerlof) ⟨2026, 10, 12⟩ = true ∧ v (f ⟨2026, 8, 11⟩ .zwangerschapNaVerlof) ⟨2026, 10, 13⟩ = false ∧ v (f ⟨2026, 8, 12⟩ .zwangerschapNaVerlof) ⟨2026, 9, 21⟩ = true ∧ v (f ⟨2026, 8, 12⟩ .zwangerschapNaVerlof) ⟨2026, 9, 22⟩ = false ∧ v (f ⟨2026, 8, 11⟩ (.ander 0)) ⟨2026, 9, 22⟩ = false := by decide +kernel
+
+/-- **Een volgend verlof neemt de zes weken na het vorige niet weg.** Zij was ziek van de bevalling tot en met 31 augustus 2026 en heeft in 2028 weer verlof: ook dan is zij tot en met 12 oktober beschermd. -/
+theorem art7_670_lid2_volgendVerlof : let f : Opzegfeiten := { ziekte := { perioden := [{ van := Datum.nr ⟨2026, 7, 22⟩, totEnMet := some (Datum.nr ⟨2026, 8, 31⟩), oorzaak := .zwangerschapNaVerlof }], verloven := voorbeeldBevallen.ziekte.verloven ++ [{ van := Datum.nr ⟨2028, 9, 1⟩ }] }, hervat := [Datum.nr ⟨2026, 9, 1⟩] }
+    f.verbodenDoor (Datum.nr ⟨2026, 10, 12⟩) 2 = true ∧ f.verbodenDoor (Datum.nr ⟨2026, 10, 13⟩) 2 = false := by decide +kernel
 
 /-- **Een zwangere werkneemster is ook beschermd als zij het gevraagde briefje niet geeft.** De werkgever kan het verlangen "ter staving", maar het verbod hangt aan de zwangerschap zelf. -/
 theorem art7_670_lid2_zonderBriefje (f : Opzegfeiten) (op : Dag) (h : f.zwanger.any (·.omvat op) = true) (v : Option Zwangerschapsverklaarder) (hv : v = none ∨ v = some .ander) :
@@ -423,7 +453,7 @@ def Opzeggeval.resterend (g : Opzeggeval) (f : Opzegfeiten) : List Opzegverbod :
   (f.verboden g.op).filter fun v => !(art7_670a_lid2_vervalt g (f.genietKraamverlof g.op) v || art7_670a_lid3_vervalt g (f.genietKraamverlof g.op) v)
 
 /-- Elk verbod dat art. 7:670 kent, een verbod elders dat op lid 1, 2, 3, 4 of 10 lijkt, en een verbod elders wegens iets. -/
-def voorbeeldVerboden : List Opzegverbod := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map .lid ++ [1, 2, 3, 4, 10].map (fun n => .elders (.ander (some n) true)) ++ [.elders (.ander none true), .elders (.wms3 true)]
+def voorbeeldVerboden : List Opzegverbod := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map .lid ++ [1, 2, 3, 4, 10].map (fun n => .elders (.ander (some n) true)) ++ [.elders (.ander none true), .elders (.wms3lid13 true)]
 
 /-- De verboden met deze plaatsen in `voorbeeldVerboden`: art. 7:670 lid 1, 2, 3, 4 en 10 en wat elders daarop lijkt. -/
 def voorbeeldGedurende (leden : List Nat) : List Opzegverbod := leden.map .lid ++ leden.map fun n => .elders (.ander (some n) true)
@@ -477,14 +507,18 @@ theorem art7_670a_lid3_raadslid (sinds : Dag) : let op := sinds + 182; let b : M
   have h : sinds ≤ sinds + 182 := Nat.le_add_right ..
   have z : opzegverbodBijZiekte {} (sinds + 182) none none = false := by simp [opzegverbodBijZiekte, art7_670_lid1_verbod, Ziekteverloop.aanvang]
   have m (n : Nat) : (Vervaloorzaak.maatregelen true true true n != .eindeOnderneming) = true := rfl
-  simp [m, Opzeggeval.resterend, Opzegfeiten.verboden, Opzegfeiten.verbodenDoor, voorbeeldReorganisatie, art7_670a_lid2_vervalt, art7_670a_lid3_vervalt, Opzeggeval.reorganisatie, Vervaloorzaak.voldoet, Opzegverbod.gedurendeLid,
-    Eldersverbod.gedurendeAls, Eldersverbod.geldt, art21_verboden, Medezeggenschapsrol.beschermd, Medezeggenschapsband.rolInWor, Medezeggenschapsband.lid4, Medezeggenschapsband.lid10, Beschermingstijd.omvat,
+  have n : ¬ sinds + 182 < sinds := Nat.not_lt.2 h
+  have r : Medezeggenschapsband.rolInWor { plaats := .raad .ondernemingsraad, tijd := { van := sinds } } (sinds + 182) = .raadslid false := by
+    simp [Medezeggenschapsband.rolInWor, Medezeggenschapsplaats.onderWor21, Beschermingstijd.omvat, n, h]
+  simp [m, r, Opzeggeval.resterend, Opzegfeiten.verboden, Opzegfeiten.verbodenDoor, voorbeeldReorganisatie, art7_670a_lid2_vervalt, art7_670a_lid3_vervalt, Opzeggeval.reorganisatie, Vervaloorzaak.voldoet, Opzegverbod.gedurendeLid,
+    Eldersverbod.gedurendeAls, Eldersverbod.geldt, art21_verboden, Medezeggenschapsrol.beschermd, Medezeggenschapsband.lid4, Medezeggenschapsband.lid10, Beschermingstijd.omvat,
     Medezeggenschapsplaats.onderLid4, Medezeggenschapsplaats.voorbereidend, art7_670_lid2_verbod, art7_670_lid2_zesWeken, tijdensProeftijd, z, h]
 
-/-- **Andere wetten beschermen wie om zijn functie of melding wordt ontslagen**, en alleen dan: een klokkenluider moet redelijke gronden hebben gehad en een preventiemedewerker moet om goed werk zijn benadeeld. Een lid van een Europese ondernemingsraad naar buitenlands recht is ook beschermd, als die raad ter omzetting van de richtlijn is ingesteld. -/
-theorem Eldersverbod.grenzen (r : Raadsrecht) : [Eldersverbod.wor21 .secretaris true, .wor21 .geen true, .wor21 .secretaris false, .wms3 true, .wms3 false, .melder17e true true, .melder17e false true, .melder17e true false,
+/-- **Andere wetten beschermen wie om zijn functie of melding wordt ontslagen**, en alleen dan: een klokkenluider moet redelijke gronden hebben gehad en bij zijn werkgever of een bevoegde instantie hebben gemeld, en een preventiemedewerker moet om goed werk zijn benadeeld. Een lid van een Europese ondernemingsraad naar buitenlands recht is ook beschermd, als die raad ter omzetting van de richtlijn is ingesteld. -/
+theorem Eldersverbod.grenzen (r : Raadsrecht) : [Eldersverbod.wor21 .secretaris true, .wor21 .geen true, .wor21 .secretaris false, .wms3lid12 true, .wms3lid13 false, .melder17e .werkgever true true, .melder17e .werkgever false true, .melder17e .werkgever true false,
+      .melder17e .bevoegdeAutoriteit true true, .melder17e .andereBevoegdeInstantie true true, .melder17e .elders true true,
       .arbo13 ⟨true, true, true⟩, .arbo13 ⟨true, true, false⟩, .weor4 .onderhandelaar true, .weor4 .onderhandelaar false, .weor4 .inVennootschapsorgaan true].map (·.geldt) =
-      [true, false, false, true, false, true, false, false, true, false, true, false, false] ∧
+      [true, false, false, true, false, true, false, false, true, true, false, true, false, true, false, false] ∧
     (Eldersverbod.weor4 (.raadslid r) true).geldt = (r != .andereLidstaat false) := by
   refine ⟨by decide, ?_⟩
   rcases r with _ | o

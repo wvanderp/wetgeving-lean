@@ -1,6 +1,7 @@
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.H03.Bijstand
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
 import Wetgeving.Rijk.WetOpDeOndernemingsraden.H03.Faciliteiten
+import Wetgeving.Rijk.WetOpDeOndernemingsraden.H05.Schakels
 
 /-!
 # Burgerlijk Wetboek Boek 7, titel 10, afdeling 9: niet opzeggen bij medezeggenschap (art. 7:670 lid 4, 10, 12 en 13)
@@ -17,13 +18,14 @@ De andere opzegverboden staan in `OpzegverbodZiekte.lean` en `Opzegverboden.lean
 4. *Een Europese ondernemingsraad van elders.* Lid 12 en 13 gaan over de SE- en de SCE-ondernemingsraad. Ook een Europese ondernemingsraad die in een andere staat ter uitvoering van de richtlijn is ingesteld, is er een "als bedoeld in de Wet op de Europese ondernemingsraden": art. 4 van die wet beschermt elke werknemer in Nederland die lid is van "een Europese ondernemingsraad", zonder
    de woorden "ingesteld krachtens deze wet" van art. 5, en art. 23 noemt zo'n raad uit een andere staat. Andere lezing: lid 12 en 13 breiden alleen de andere twee uit, zodat een raad naar buitenlands recht hier niet meetelt.
 5. *Nog geen lid (WOR 21).* Wie op de dag van opzegging nog moet aantreden, heeft nog geen rol als lid. Stond hij op een kandidatenlijst, dan is dat een eigen band.
+6. *De gewezen secretaris (WOR 21).* De eerste volzin van dat artikel, die ook gewezen leden beschermt, is op de secretaris "van overeenkomstige toepassing"; ook een gewezen secretaris mag dus geen nadeel hebben. Andere lezing: hij is alleen beschermd zolang hij secretaris is, want over een gewezen secretaris zwijgt de tekst. Art. 7:670 lid 10 noemt hem in elk geval niet.
 
 **Invoer.** Of iemand lid, kandidaat of secretaris is. De Wet rol werknemers bij Europese rechtspersonen staat niet in Lean, en van de Wet op de Europese ondernemingsraden nog geen regels.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
 
-open WetOpDeOndernemingsraden (Commissiesoort Medezeggenschapsrol art21_verboden)
+open WetOpDeOndernemingsraden (Commissiesoort Medezeggenschapsrol Orgaan art21_verboden)
 open Arbeidsomstandighedenwet (Bijstandverlener Arbodeskundige)
 
 /-- Een tijd waarin iets het geval is. -/
@@ -223,24 +225,39 @@ theorem art7_670_lid10_arbo : (Arbofunctie.preventiemedewerker .eigenWerknemers)
 
 /-! ## Naast de Wet op de ondernemingsraden -/
 
-/-- De rol van art. 21 Wet op de ondernemingsraden die bij een band met de ondernemingsraad hoort, op dag `op`. Voor andere organen zegt deze regel niets. Wie nog moet aantreden, heeft nog geen rol. -/
+/-- Geldt art. 21 Wet op de ondernemingsraden voor dit orgaan? Voor de ondernemingsraad zelf, en via art. 34 lid 6 en 7, 35c lid 3 en 35d lid 2 van die wet ook voor de centrale raad, de groepsraad en de personeelsvertegenwoordiging. -/
+@[artikel "7:670" 4, artikel "7:670" 10]
+def Medezeggenschapsplaats.onderWor21 : Medezeggenschapsplaats → Bool
+  | .raad .ondernemingsraad | .commissie .ondernemingsraad _ => true
+  | .raad .centraleOndernemingsraad | .commissie .centraleOndernemingsraad _ => Orgaan.centraleRaad.geldt nr!"21"
+  | .raad .groepsondernemingsraad | .commissie .groepsondernemingsraad _ => Orgaan.groepsraad.geldt nr!"21"
+  | .personeelsvertegenwoordiging => Orgaan.personeelsvertegenwoordiging.geldt nr!"21" && Orgaan.kleinePersoneelsvertegenwoordiging.geldt nr!"21"
+  | .europees .. => false
+
+/-- De rol van art. 21 Wet op de ondernemingsraden die bij deze band hoort, op dag `op`. Wie nog moet aantreden, heeft nog geen rol; een gewezen secretaris houdt haar (lezing 6). Voor Europese medezeggenschap geldt dat artikel niet. -/
 @[artikel "7:670" 4, artikel "7:670" 10]
 def Medezeggenschapsband.rolInWor (b : Medezeggenschapsband) (op : Dag) : Medezeggenschapsrol :=
   let gewezen := !b.tijd.omvat op
-  if op < b.tijd.van then .geen else match b.plaats, b.als with
-  | .raad .ondernemingsraad, .lid => .raadslid gewezen
-  | .commissie .ondernemingsraad _, .lid => .commissielid gewezen
-  | .raad .ondernemingsraad, .kandidaat => .kandidaat gewezen
-  | .raad .ondernemingsraad, .secretaris true => if gewezen then .geen else .secretaris
-  | _, _ => .geen
+  if op < b.tijd.van || !b.plaats.onderWor21 then .geen else match b.als, b.plaats with
+  | .lid, .commissie .. => .commissielid gewezen
+  | .lid, _ => .raadslid gewezen
+  | .kandidaat, p => if p.metKandidatenlijst then .kandidaat gewezen else .geen
+  | .secretaris true, .raad _ | .secretaris true, .personeelsvertegenwoordiging => .secretaris
+  | .secretaris _, _ => .geen
 
 /-- **Wie volgende maand lid wordt, is nog geen oud-lid.** Pas vanaf zijn eerste dag heeft hij een rol, en vanaf de dag na zijn laatste is hij gewezen lid. -/
 theorem Medezeggenschapsband.rolInWor_dagen (s : Commissiesoort) : let b : Medezeggenschapsband := { plaats := .raad .ondernemingsraad, tijd := ⟨10, some 20⟩ }
     [9, 10, 20, 21].map b.rolInWor = [.geen, .raadslid false, .raadslid false, .raadslid true] ∧ [9, 10, 21].map { b with plaats := .commissie .ondernemingsraad s }.rolInWor = [.geen, .commissielid false, .commissielid true] ∧
-    [9, 10, 21].map { b with als := .kandidaat }.rolInWor = [.geen, .kandidaat false, .kandidaat true] ∧ [9, 10, 21].map { b with als := .secretaris true }.rolInWor = [.geen, .secretaris, .geen] := by cases s <;> decide
+    [9, 10, 21].map { b with als := .kandidaat }.rolInWor = [.geen, .kandidaat false, .kandidaat true] ∧ [9, 10, 21].map { b with als := .secretaris true }.rolInWor = [.geen, .secretaris, .secretaris] := by cases s <;> decide
 
-/-- **Wie het BW bij de ondernemingsraad tegen opzegging beschermt, beschermt de Wet op de ondernemingsraden ook tegen ander nadeel.** Andersom niet: een oud-kandidaat en wie de raad wil oprichten, mogen volgens art. 21 van die wet geen nadeel hebben, maar art. 7:670 verbiedt hun opzegging niet. `hg`: de laatste dag ligt niet voor de eerste. -/
-theorem art7_670_en_wor21 (b : Medezeggenschapsband) (op : Dag) (hp : b.plaats = .raad .ondernemingsraad ∨ ∃ s, b.plaats = .commissie .ondernemingsraad s) (hg : b.tijd.totEnMet.all (b.tijd.van ≤ ·) = true)
+/-- **Art. 21 geldt ook voor de centrale raad, de groepsraad en de personeelsvertegenwoordiging**, en voor een secretaris van die organen, ook nadat hij dat was. Een lijst voor de centrale raad bestaat niet: de ondernemingsraden kiezen haar leden. Voor een Europese ondernemingsraad geldt een andere wet. -/
+theorem Medezeggenschapsband.rolInWor_organen (r : Medezeggenschapsraad) (s : Commissiesoort) (g : EuropeseMedezeggenschap) : let b (p : Medezeggenschapsplaats) (a : Medezeggenschapshoedanigheid) := Medezeggenschapsband.rolInWor { plaats := p, als := a, tijd := ⟨10, some 20⟩ }
+    b (.raad r) .lid 15 = .raadslid false ∧ b (.raad r) .lid 21 = .raadslid true ∧ b (.commissie r s) .lid 15 = .commissielid false ∧ b .personeelsvertegenwoordiging .lid 21 = .raadslid true ∧ b .personeelsvertegenwoordiging .kandidaat 15 = .kandidaat false ∧
+    b (.raad .centraleOndernemingsraad) .kandidaat 15 = .geen ∧ b (.raad r) (.secretaris true) 21 = .secretaris ∧ b .personeelsvertegenwoordiging (.secretaris true) 21 = .secretaris ∧ b (.raad r) (.secretaris false) 15 = .geen ∧
+    b (.commissie r s) (.secretaris true) 15 = .geen ∧ b (.europees g .onderhandelaar) .lid 15 = .geen := by cases r <;> cases s <;> cases g <;> decide +kernel
+
+/-- **Wie het BW bij een ondernemingsraad, een personeelsvertegenwoordiging of een commissie tegen opzegging beschermt, beschermt de Wet op de ondernemingsraden ook tegen ander nadeel.** Andersom niet: een oud-kandidaat en wie de raad wil oprichten, mogen volgens art. 21 van die wet geen nadeel hebben, maar art. 7:670 verbiedt hun opzegging niet. `hg`: de laatste dag ligt niet voor de eerste. -/
+theorem art7_670_en_wor21 (b : Medezeggenschapsband) (op : Dag) (hp : ∀ g r, b.plaats ≠ .europees g r) (hg : b.tijd.totEnMet.all (b.tijd.van ≤ ·) = true)
     (h : b.lid4 op = true ∨ b.lid10 op = true) :
     art21_verboden (b.rolInWor op) true true = true ∧
     (let oud : Medezeggenschapsband := { plaats := .raad .ondernemingsraad, als := .kandidaat, tijd := ⟨1, some 2⟩ }; art21_verboden (oud.rolInWor 3) true true = true ∧ oud.lid4 3 = false ∧ oud.lid10 3 = false) ∧
@@ -260,10 +277,15 @@ theorem art7_670_en_wor21 (b : Medezeggenschapsband) (op : Dag) (hp : b.plaats =
           exact Nat.le_trans hg (Nat.le_of_lt hx.1)
       · exact o h.1
       · exact absurd h (by decide)
+  have hw : b.plaats.onderWor21 = true := by
+    cases hq : b.plaats with
+    | raad r => cases r <;> decide +kernel
+    | commissie r s => cases r <;> cases s <;> decide +kernel
+    | personeelsvertegenwoordiging => decide +kernel
+    | europees g r => exact absurd hq (hp g r)
   obtain ⟨p, a, t⟩ := b
-  simp only at hv
-  rcases hp with hp | ⟨s, hp⟩ <;> simp only at hp <;> subst hp <;> cases a <;>
-    simp_all [Medezeggenschapsband.rolInWor, Medezeggenschapsband.lid4, Medezeggenschapsband.lid10, Medezeggenschapsplaats.metKandidatenlijst, art21_verboden, Medezeggenschapsrol.beschermd,
-      art7_670_lid4_secretarisTweedeZin, art7_670_lid4_secretarisDerdeZin]
+  simp only at hv hw hp
+  cases a <;> cases p <;>
+    simp_all [Medezeggenschapsband.rolInWor, Medezeggenschapsband.lid4, Medezeggenschapsband.lid10, art21_verboden, Medezeggenschapsrol.beschermd, art7_670_lid4_secretarisTweedeZin, art7_670_lid4_secretarisDerdeZin]
 
 end Wetgeving.BurgerlijkWetboek

@@ -17,6 +17,7 @@ de werkgever zich hier niet aan houdt, staat in art. 7:681 en 7:682.
 **Lezingen.**
 1. *Binnen veertien dagen (7:670a lid 5, 7:670b lid 2 en 7:671 lid 2).* De termijn begint op de dag na de dagtekening of de totstandkoming. De Algemene termijnenwet geldt: eindigt hij op een zaterdag, zondag of feestdag, dan loopt hij door tot de volgende werkdag.
    Ook op de dag zelf, na het tekenen, kan de werknemer terugkomen: het recht is er zodra de overeenkomst of de instemming er is. Een brief die de werkgever al eerder bereikte, werkt niet, want er was nog niets om te ontbinden of te herroepen. Andere lezing: het recht begint pas de dag erna.
+   Stemt hij later in dan de dagtekening zegt, dan loopt de termijn toch vanaf de dagtekening en kan hij al voorbij zijn voordat de instemming er is; herroepen kan dan niet meer. Andere lezing: dan loopt de termijn vanaf de dag waarop hij instemde.
 2. *De verklaring moet de werkgever binnen de termijn bereiken* (art. 3:37 lid 3). Andere lezing: op tijd versturen is genoeg.
 3. *Uiterlijk twee werkdagen na de instemming (7:671 lid 3).* Werkdagen zijn maandag tot en met vrijdag zonder feestdagen. Wijst de werkgever de werknemer al eerder op zijn recht, bijvoorbeeld in het formulier zelf, dan is dat op tijd.
 4. *Binnen zes maanden opnieuw (7:670b lid 4 en 7:671 lid 5).* Tot en met de dag zes maanden na de eerdere herroeping of ontbinding, en ook op dezelfde dag. De Algemene termijnenwet verlengt dit niet: de termijn is langer dan drie maanden.
@@ -194,6 +195,23 @@ theorem art7_671_dagtekening : let i : Opzeginstemming := { dagtekening := Datum
 /-- **Wat er nog niet is, kan niet worden herroepen.** Staat er 1 september op en stemde hij op 10 september in, dan werkt een brief van 9 september niet, ook al ligt die na de dagtekening. Een brief van de dag zelf werkt wel. -/
 theorem art7_671_lid2_nietVooraf : let i (brief : Datum) : Opzeginstemming := { dagtekening := Datum.nr ⟨2026, 9, 1⟩, gegevenOp := Datum.nr ⟨2026, 9, 10⟩, herroeping := voorbeeldBedenkbrief brief }
     (i ⟨2026, 9, 9⟩).herroepen = false ∧ (i ⟨2026, 9, 10⟩).herroepen = true ∧ (i ⟨2026, 9, 9⟩).geldtVoor670a .geen = true ∧ (i ⟨2026, 9, 10⟩).geldtVoor670a .geen = false := by decide +kernel
+
+/-- **Wie een oud formulier tekent, kan zijn bedenktijd al kwijt zijn.** Staat er 1 september op en stemt hij op 16 september in, dan helpt geen enkele brief meer. Wees de werkgever hem niet op tijd op zijn recht, dan is er nog tijd tot en met 22 september. -/
+theorem art7_671_lid2_oudFormulier (b : Option Bedenkverklaring) : let i : Opzeginstemming := { dagtekening := Datum.nr ⟨2026, 9, 1⟩, gegevenOp := Datum.nr ⟨2026, 9, 16⟩, gewezenOp := some (Datum.nr ⟨2026, 9, 16⟩), herroeping := b }
+    i.herroepen = false ∧ { i with gewezenOp := none, herroeping := voorbeeldBedenkbrief ⟨2026, 9, 22⟩ }.herroepen = true := by
+  have laat : (⟨true, Datum.nr ⟨2026, 9, 1⟩, Datum.nr ⟨2026, 9, 16⟩, none, [], voorbeeldBedenkbrief ⟨2026, 9, 22⟩⟩ : Opzeginstemming).herroepen = true := by decide +kernel
+  refine ⟨?_, laat⟩
+  have h : (⟨true, Datum.nr ⟨2026, 9, 1⟩, Datum.nr ⟨2026, 9, 16⟩, some (Datum.nr ⟨2026, 9, 16⟩), [], none⟩ : Opzeginstemming).herroepbaarTot = some (Datum.nr ⟨2026, 9, 15⟩) := by decide +kernel
+  have h' : (⟨true, Datum.nr ⟨2026, 9, 1⟩, Datum.nr ⟨2026, 9, 16⟩, some (Datum.nr ⟨2026, 9, 16⟩), [], b⟩ : Opzeginstemming).herroepbaarTot = some (Datum.nr ⟨2026, 9, 15⟩) := h
+  have k : Datum.nr ⟨2026, 9, 15⟩ < Datum.nr ⟨2026, 9, 16⟩ := by decide +kernel
+  simp only [Opzeginstemming.herroepen, h']
+  cases b.bind (·.werktOp) with
+  | none => rfl
+  | some d =>
+    simp only [Option.any_some, Bool.and_eq_false_iff, decide_eq_false_iff_not]
+    rcases Nat.lt_or_ge d (Datum.nr ⟨2026, 9, 16⟩) with l | l
+    · exact .inl (Nat.not_le.2 l)
+    · exact .inr (Nat.not_le.2 (Nat.lt_of_lt_of_le k l))
 
 /-! ## Opzeggen zonder instemming (art. 7:671 lid 1 onder a tot en met h) -/
 
