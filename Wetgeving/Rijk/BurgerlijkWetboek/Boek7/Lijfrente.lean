@@ -1,5 +1,6 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Goederen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Vruchtgebruik
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Nakoming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Ontbinding
 
@@ -15,7 +16,8 @@ De titel stelt geen vorm voor het vestigen van een lijfrente, zegt niet of van h
 1. *Meer personen (7:990).* De titel zegt niet of de rente eindigt bij het eerste of bij het laatste overlijden. Dat is een afspraak, en dus invoer.
 2. *De aanmaning (7:991 lid 1).* Zij telt als zij na de vervaldag aankomt: op de vervaldag zelf kan de schuldenaar nog betalen. Andere lezing: eerder aanmanen mag. De maand loopt tot en met dezelfde datum een maand later en schuift door naar een werkdag (Algemene termijnenwet art. 1).
 3. *Voor zover nog verschuldigd (7:991 lid 1).* De omzetting ziet op de termijnen die nog komen. Wat al was vervallen, blijft daarnaast verschuldigd, want met de koopprijs van een gelijke lijfrente is dat niet betaald. Leeft niemand meer van wie de rente afhangt, dan valt er niets om te zetten.
-4. *Opschorten (7:991 lid 2).* Zolang de schuldenaar mag opschorten, telt het uitblijven van betaling niet voor lid 1. Viel de twijfel in de maand na de aanmaning of daarna, dan is een nieuwe aanmaning nodig. Andere lezing: na de twijfel loopt de oude maand door.
+4. *Opschorten (7:991 lid 2).* Mocht de schuldenaar op een dag van de aanmaning tot en met het einde van de maand opschorten, dan telt het uitblijven van betaling niet voor lid 1 en is na de twijfel een nieuwe aanmaning nodig. Andere lezing: na de twijfel loopt de oude maand door. Ontstond de twijfel pas na die maand, dan was aan lid 1 al voldaan en kan
+   de gerechtigde nog omzetten; de schuldenaar kan de betaling van de vergoeding dan wel opschorten. Andere lezing: "Nochtans" staat ook dan, zolang de twijfel duurt, aan omzetten in de weg.
 5. *Dagen geleefd (7:992).* De sterfdag telt mee, en naar beneden wordt afgerond op hele centen.
 6. *Te laat betaald (7:991 lid 1).* Betaalt de schuldenaar pas na de maand, dan kan de gerechtigde nog steeds omzetten: de tekst vraagt alleen dat binnen de maand niet is voldaan. Andere lezing: met de betaling vervalt het recht.
 
@@ -57,8 +59,9 @@ theorem art7_990_onderdelen : ({} : Lijfrente).isLijfrente = true ∧ ({ lijven 
 theorem art7_990_tweeLevens : ({ lijven := [some 50, none] } : Lijfrente).eindigtOp = some 50 ∧ ({ lijven := [some 50, none], totDeLaatste := true } : Lijfrente).eindigtOp = none ∧ ({ lijven := [some 50, some 80], totDeLaatste := true } : Lijfrente).eindigtOp = some 80 ∧
     ({ lijven := [some 80, some 50] } : Lijfrente).eindigtOp = some 50 ∧ ({} : Lijfrente).eindigtOp = none := by decide
 
-/-- **Elke termijn van een lijfrente is een vrucht van het recht erop (3:9 lid 3), wordt zelfstandig als zij opeisbaar is en verjaart na vijf jaar (3:308).** Wie vruchtgebruik van de lijfrente heeft, krijgt dus de termijnen. -/
-theorem art7_990_en_3_9_3_308 (v : Vorderingsvorm) (b : Bool) : art3_9_vrucht (.vordering .opNaam) (.vordering v) b ({} : Lijfrente).isLijfrente = some .lijfrentetermijn ∧ Vruchtsoort.lijfrentetermijn.zelfstandig false true = true ∧
+/-- **Elke termijn van een lijfrente is een vrucht van het recht erop (3:9 lid 3), wordt zelfstandig als zij opeisbaar is en verjaart na vijf jaar (3:308).** Wie vruchtgebruik van de lijfrente heeft, krijgt dus de termijnen die tijdens het vruchtgebruik opeisbaar worden (3:216), en die van ervoor of erna niet. -/
+theorem art7_990_en_3_9_3_308 (v : Vorderingsvorm) (b : Bool) : let soort := art3_9_vrucht (.vordering .opNaam) (.vordering v) b ({} : Lijfrente).isLijfrente
+    soort = some .lijfrentetermijn ∧ [99, 100, 200, 201].map (fun d => soort.map fun s => (Ontvangst.vrucht s none (some d)).toekomt 100 (some 200)) = [some .nietGeregeld, some .vruchtgebruiker, some .vruchtgebruiker, some .nietGeregeld] ∧
     (Vordering.periodiek (Datum.nr ⟨2026, 3, 10⟩)).laatsteDag = some (Datum.nr ⟨2031, 3, 10⟩) := ⟨rfl, rfl, by decide +kernel⟩
 
 /-! ## Niet betaald (art. 7:991) -/
@@ -95,10 +98,10 @@ def Leventwijfel.opschortingTussen (t : Leventwijfel) (a b : Dag) : Bool := t.re
 @[artikel "7:991" 1]
 def art7_991_laatsteDag (vervaldag : Dag) (aanmaning : Lijfrentebrief) : Option Dag := (aanmaning.werktOp.filter (vervaldag < ·)).map fun d => verschuif (termijnEindeMaanden d 1)
 
-/-- Art. 7:991 lid 1 en 2: de dag waarop de lijfrente is omgezet in een vordering tot vergoeding; `none`: niet. De maand na de aanmaning is voorbij zonder dat de uitkering `t` is voldaan, het recht loopt nog en de schuldenaar mocht sinds de aanmaning niet opschorten (lezing 3, 4 en 6). -/
+/-- Art. 7:991 lid 1 en 2: de dag waarop de lijfrente is omgezet in een vordering tot vergoeding; `none`: niet. De maand na de aanmaning is voorbij zonder dat de uitkering `t` is voldaan, het recht loopt nog en de schuldenaar mocht van de aanmaning tot en met het einde van die maand niet opschorten (lezing 3, 4 en 6). -/
 @[artikel "7:991" 1, artikel "7:991" 2]
 def Lijfrente.omgezetOp (l : Lijfrente) (t : Tekortkoming) (aanmaning mededeling : Lijfrentebrief) (twijfel : List Leventwijfel := []) : Option Dag :=
-  mededeling.werktOp.filter fun d => l.isLijfrente && l.eindigtOp.all (d < ·) && (art7_991_laatsteDag t.opeisbaar aanmaning).any (fun e => decide (e < d) && t.openstaand e) && !twijfel.any fun w => aanmaning.werktOp.any fun a => w.opschortingTussen a d
+  mededeling.werktOp.filter fun d => l.isLijfrente && l.eindigtOp.all (d < ·) && (art7_991_laatsteDag t.opeisbaar aanmaning).any (fun e => decide (e < d) && t.openstaand e) && !twijfel.any fun w => aanmaning.werktOp.any fun a => (art7_991_laatsteDag t.opeisbaar aanmaning).any fun e => w.opschortingTussen a e
 
 /-- Art. 7:991 lid 1: wat de gerechtigde na de omzetting kan vorderen: (vervallen termijnen, vergoeding). De vergoeding is "het bedrag dat is vereist voor het kopen van een gelijke lijfrente" en komt in de plaats van de termijnen die nog moesten komen. -/
 @[artikel "7:991" 1]
@@ -115,10 +118,10 @@ theorem art7_991_lid1_maand : let j (m n : Nat) := Datum.nr ⟨2026, m, n⟩; le
 theorem art7_991_lid1_bedrag : let t : Tekortkoming := { opeisbaar := 100 }; let v (d : Dag) := ({} : Lijfrente).teVorderen t (.op 110) (.op d) [] 1000 250000
     v 200 = (1000, 250000) ∧ v 120 = (1000, 0) := by decide +kernel
 
-/-- **Twijfelt de schuldenaar met goede reden of oma nog leeft, dan mag hij wachten met betalen**, en kan de lijfrente niet worden omgezet. Zonder goede reden helpt twijfel hem niet. Is de twijfel weg, dan is een nieuwe aanmaning nodig. Voor betalen in het algemeen kent Boek 6 zo'n recht alleen bij twijfel aan wie moet worden betaald (6:37). -/
+/-- **Twijfelt de schuldenaar met goede reden of oma nog leeft, dan mag hij wachten met betalen**, en kan de lijfrente niet worden omgezet. Zonder goede reden helpt twijfel hem niet, en twijfel die pas na de maand opkomt, houdt de omzetting ook niet meer tegen (lezing 4). Is de twijfel weg, dan is een nieuwe aanmaning nodig. Voor betalen in het algemeen kent Boek 6 zo'n recht alleen bij twijfel aan wie moet worden betaald (6:37). -/
 theorem art7_991_lid2_twijfel : let t : Tekortkoming := { opeisbaar := 100 }; let om (a : Dag) (w : List Leventwijfel) := ({} : Lijfrente).omgezetOp t (.op a) (.op 250) w
     om 110 [] = some 250 ∧ om 110 [{ van := 120 }] = none ∧ om 110 [{ van := 120, redelijkeGronden := false }] = some 250 ∧ om 110 [{ van := 120, totEnMet := some 130 }] = none ∧ om 131 [{ van := 120, totEnMet := some 130 }] = some 250 ∧ om 130 [{ van := 120, totEnMet := some 130 }] = none ∧
-    om 110 [{ van := 250 }] = none ∧ om 110 [{ van := 251 }] = some 250 ∧ art6_37_magOpschorten false = false := by decide +kernel
+    (art7_991_laatsteDag 100 (.op 110)).map (fun e => [e, e + 1, 250].map fun v => om 110 [{ van := v }]) = some [none, some 250, some 250] ∧ art6_37_magOpschorten false = false := by decide +kernel
 
 /-- **Verzuim is voor de omzetting niet genoeg, en ook niet nodig.** Is de vervaldag voorbij, dan is de schuldenaar in verzuim (6:83 onder a) en vraagt ontbinden volgens 6:265 geen brief vooraf; omzetten kan pas een maand na de aanmaning. Kan de niet-betaling hem niet worden toegerekend, dan is er geen verzuim en kan omzetten toch. -/
 theorem art7_991_en_6_265 : let t : Tekortkoming := { opeisbaar := 100, oorzaak := { schuld := true }, gronden := [.termijn 100] }; let om (t : Tekortkoming) (d : Dag) := ({} : Lijfrente).omgezetOp t (.op 110) (.op d)
