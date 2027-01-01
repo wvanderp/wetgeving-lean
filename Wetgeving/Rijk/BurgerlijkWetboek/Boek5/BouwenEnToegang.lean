@@ -52,15 +52,33 @@ theorem art5_50_muurGesloopt (m : Nat) : Uitzicht.nabuurKanVerzetten { muurTotGr
     Uitzicht.nabuurKanVerzetten { muurTotGrens := 100 } = true := by
   refine ⟨by simp [Uitzicht.nabuurKanVerzetten], by simp [Uitzicht.nabuurKanVerzetten], by decide⟩
 
-/-- Art. 5:50 lid 4: is de vordering tot wegneming verjaard, dan mag de nabuur binnen twee meter van het venster niets bouwen dat de ander onredelijk hindert, behalve wat er bij de voltooiing van de verjaring al stond. -/
+/-- Art. 5:50 lid 4: kan de nabuur "als gevolg van verjaring" geen wegneming meer vorderen, dan mag hij binnen twee meter van het venster niets bouwen dat de ander onredelijk hindert, behalve wat er bij de voltooiing van de verjaring al stond. Kon hij wegneming nooit vorderen, bijvoorbeeld omdat hij toestemming gaf, dan is er niets verjaard en geldt dit lid niet. `vensterSinds`: de dag vanaf wanneer hij wegneming kon vorderen. `uitzichtOp`: hoe het venster en zijn omgeving er op elke dag bij staan. De toestand op de laatste dag van de verjaringstermijn telt: een muur die de nabuur daarna neerzet, maakt het venster niet alsnog "geoorloofd" volgens lid 2. -/
 @[artikel "5:50" 4]
-def art5_50_nabuurMagBouwen (vensterSinds op : Dag) (afstandTotVenster : Nat) (onredelijkeHinder stondErAl : Bool) : Bool :=
-  !(opheffingVerjaard vensterSinds op && decide (afstandTotVenster < 200) && onredelijkeHinder && !stondErAl)
+def art5_50_nabuurMagBouwen (uitzichtOp : Dag → Uitzicht) (vensterSinds op : Dag) (afstandTotVenster : Nat) (onredelijkeHinder stondErAl : Bool) : Bool :=
+  !((Vordering.algemeen vensterSinds).laatsteDag.any (fun laatste => (uitzichtOp laatste).nabuurKanVerzetten) && opheffingVerjaard vensterSinds op && decide (afstandTotVenster < 200) && onredelijkeHinder && !stondErAl)
 
 /-- **Na twintig jaar wint het raam niet alleen zijn plek, maar ook licht.** De dag ervoor mag de buurman er nog een muur voor zetten, en die mag dan blijven. -/
-theorem art5_50_licht : let raam := Datum.nr ⟨2004, 2, 8⟩
-    art5_50_nabuurMagBouwen raam (Datum.nr ⟨2024, 2, 8⟩) 50 true false = true ∧ art5_50_nabuurMagBouwen raam (Datum.nr ⟨2024, 2, 9⟩) 50 true false = false ∧
-    art5_50_nabuurMagBouwen raam (Datum.nr ⟨2024, 2, 9⟩) 50 true true = true ∧ art5_50_nabuurMagBouwen raam (Datum.nr ⟨2024, 2, 9⟩) 200 true false = true := by decide +kernel
+theorem art5_50_licht : let mag := art5_50_nabuurMagBouwen (fun _ => { muurTotGrens := 100 }) (Datum.nr ⟨2004, 2, 8⟩)
+    mag (Datum.nr ⟨2024, 2, 8⟩) 150 true false = true ∧ mag (Datum.nr ⟨2024, 2, 9⟩) 150 true false = false ∧ mag (Datum.nr ⟨2024, 2, 9⟩) 199 true false = false ∧
+    mag (Datum.nr ⟨2024, 2, 9⟩) 150 true true = true ∧ mag (Datum.nr ⟨2024, 2, 9⟩) 200 true false = true ∧ mag (Datum.nr ⟨2024, 2, 9⟩) 150 false false = true := by decide +kernel
+
+/-- **Wie na de verjaring toch een schutting voor het raam zet, kan daar niets aan ontlenen**: in 2025 komt zij te laat, en ook een tweede bouwwerk mag niet. Stond zij er al in 2015, dan sloot zij het uitzicht af voordat er iets was verjaard, zodat het raam geoorloofd was en lid 4 niet geldt. Raam op een meter van de grens sinds 8 februari 2004, schutting op anderhalve meter van het raam. -/
+theorem art5_50_latereSchutting : let raam (schutting : Dag) : Dag → Uitzicht := fun d => { muurTotGrens := 100, totMuur := if schutting ≤ d then some 150 else none }; let mag (schutting : Dag) := art5_50_nabuurMagBouwen (raam schutting) (Datum.nr ⟨2004, 2, 8⟩) (Datum.nr ⟨2026, 1, 1⟩) 150 true false
+    mag (Datum.nr ⟨2025, 1, 1⟩) = false ∧ mag (Datum.nr ⟨2024, 2, 9⟩) = false ∧ mag (Datum.nr ⟨2024, 2, 8⟩) = true ∧ mag (Datum.nr ⟨2015, 1, 1⟩) = true := by decide +kernel
+
+/-- **Een raam dat er met toestemming kwam, wint na twintig jaar geen licht.** Er was niets te vorderen en dus is er niets verjaard. Hetzelfde geldt voor een raam aan de openbare weg, voor matglas en voor een raam op meer dan twee meter. -/
+theorem art5_50_toestemming (u : Dag → Uitzicht) (h : ∀ d, (u d).nabuurKanVerzetten = false) (s op : Dag) (a : Nat) (o al : Bool) : art5_50_nabuurMagBouwen u s op a o al = true ∧
+    Uitzicht.nabuurKanVerzetten { muurTotGrens := 100, toestemming := true } = false ∧ Uitzicht.nabuurKanVerzetten { muurTotGrens := 100, openbareWegOfWater := true } = false ∧
+    Uitzicht.nabuurKanVerzetten { muurTotGrens := 100, vastEnOndoorzichtig := true } = false ∧ Uitzicht.nabuurKanVerzetten { muurTotGrens := 201 } = false := by
+  refine ⟨by simp [art5_50_nabuurMagBouwen, h], by decide, by decide, by decide, by decide⟩
+
+/-- Art. 5:50 lid 5: de vergoeding "ter zake van een volgens dit artikel ongeoorloofde toestand", alleen voor schade van na het tijdstip waartegen is aangemaand. Lid 2 noemt openingen waartegen de nabuur zich niet kan verzetten "geoorloofd"; die geven dus geen vergoeding. -/
+@[artikel "5:50" 5, artikel "5:50" 2]
+def Uitzicht.vergoeding (u : Uitzicht) (schade : List (Dag × Nat)) (aangemaandTegen : Option Dag) : Nat := if u.nabuurKanVerzetten then schadeNaAanmaning schade aangemaandTegen else 0
+
+/-- **Voor een raam dat mag, hoeft niemand te betalen, ook niet na een aanmaning.** Voor een raam op een meter van de grens wel, maar alleen voor de schade van daarna. -/
+theorem art5_50_geenVergoeding (s : List (Dag × Nat)) (a : Option Dag) : Uitzicht.vergoeding { muurTotGrens := 100, openbareWegOfWater := true } s a = 0 ∧ Uitzicht.vergoeding { muurTotGrens := 100, toestemming := true } s a = 0 ∧
+    Uitzicht.vergoeding { muurTotGrens := 100 } s a = schadeNaAanmaning s a := ⟨rfl, rfl, rfl⟩
 
 /-! ## Overbouw en instortingsgevaar (art. 5:54 en 5:55) -/
 
@@ -75,27 +93,27 @@ structure Overbouw where
   kwadeTrouwOfGroveSchuld : Bool := false
   deriving DecidableEq, Repr
 
-/-- Wat de eigenaar van het erf kiest als de vordering slaagt (art. 5:54 lid 1). Beide tegen schadeloosstelling. -/
+/-- Wat de eigenaar van het erf kiest als de vordering slaagt (art. 5:54 lid 1). Beide tegen schadeloosstelling (`Overbouw.uitkomst`). -/
 @[artikel "5:54" 1]
 inductive Overbouwoplossing where
   | erfdienstbaarheidTotHandhaving
   | overdrachtVanGrond
   deriving DecidableEq, Repr
 
-/-- Art. 5:54: de uitkomst van de vordering. De bouwer kan haar altijd instellen, de eigenaar van het erf kiest de vorm. -/
+/-- Art. 5:54: de uitkomst van de vordering, met wat de bouwer daarvoor aan de eigenaar van het erf betaalt. De bouwer kan haar altijd instellen, de eigenaar van het erf kiest de vorm. `schadeErfeigenaar`: zijn schade door deze oplossing; "tegen schadeloosstelling" betekent dat hij die helemaal vergoed krijgt. -/
 @[artikel "5:54" 1, artikel "5:54" 2, artikel "5:54" 3]
-def Overbouw.uitkomst (o : Overbouw) (keuzeErfeigenaar : Overbouwoplossing) : Option Overbouwoplossing :=
-  if o.onevenredigZwaarder && !o.dulplicht && !o.kwadeTrouwOfGroveSchuld then some keuzeErfeigenaar else none
+def Overbouw.uitkomst (o : Overbouw) (keuzeErfeigenaar : Overbouwoplossing) (schadeErfeigenaar : Nat) : Option (Overbouwoplossing × Nat) :=
+  if o.onevenredigZwaarder && !o.dulplicht && !o.kwadeTrouwOfGroveSchuld then some (keuzeErfeigenaar, schadeErfeigenaar) else none
 
 /-- De levering die daarna nodig is: beide oplossingen gaan via notaris en register (art. 3:89 en 3:98). -/
 def Overbouwoplossing.goed : Overbouwoplossing → Goed
   | .erfdienstbaarheidTotHandhaving => .beperktRecht .erfdienstbaarheid voorbeeldGrond
   | .overdrachtVanGrond => voorbeeldGrond
 
-/-- **Wie bewust op de grond van de buren bouwt, moet afbreken, hoe duur ook.** Bij een eerlijke vergissing mag het blijven, maar de keuze is aan de buurman en er moet een notaris aan te pas komen. -/
-theorem art5_54_vergissing (k : Overbouwoplossing) (z d : Bool) (o : Leveringsomstandigheden) : Overbouw.uitkomst ⟨z, d, true⟩ k = none ∧ Overbouw.uitkomst ⟨true, false, false⟩ k = some k ∧
+/-- **Wie bewust op de grond van de buren bouwt, kan niet via art. 5:54 afdwingen dat het blijft staan, hoe duur afbreken ook is.** Bij een eerlijke vergissing kan dat wel, maar hij betaalt de schade van de buurman, die ook de vorm kiest, en er moet een notaris aan te pas komen. Is afbreken niet onevenredig veel zwaarder, of moet de buurman het al dulden, dan geldt het artikel niet. -/
+theorem art5_54_vergissing (k : Overbouwoplossing) (s : Nat) (z d b : Bool) (o : Leveringsomstandigheden) : Overbouw.uitkomst ⟨z, d, true⟩ k s = none ∧ Overbouw.uitkomst ⟨true, false, false⟩ k s = some (k, s) ∧ Overbouw.uitkomst ⟨false, d, b⟩ k s = none ∧ Overbouw.uitkomst ⟨z, true, b⟩ k s = none ∧
     k.goed.levering o = [.akteEnInschrijving] := by
-  refine ⟨by simp [Overbouw.uitkomst], rfl, (art3_89_registergoed _ o).1 (by cases k <;> rfl)⟩
+  refine ⟨by simp [Overbouw.uitkomst], rfl, by simp [Overbouw.uitkomst], by simp [Overbouw.uitkomst], (art3_89_registergoed _ o).1 (by cases k <;> rfl)⟩
 
 /-- Art. 5:55: bij dreigende instorting die een naburig erf in gevaar brengt, kan de eigenaar daarvan altijd maatregelen vorderen. Schuld of schade is niet nodig. -/
 @[artikel "5:55"]
@@ -122,8 +140,8 @@ structure Werkgebruik where
 @[artikel "5:56"]
 def Werkgebruik.moetToestaan (w : Werkgebruik) : Bool := w.noodzakelijk && w.behoorlijkeKennisgeving && w.schadeloosstelling && !w.gewichtigeRedenen
 
-/-- **De schilder mag zijn ladder bij de buren zetten, maar niet zonder het te vragen**, en ook niet als het alleen handiger is. Zonder die plicht blijft een dicht erf dicht (art. 5:22). -/
-theorem art5_56_ladder (k s : Bool) : Werkgebruik.moetToestaan ⟨true, true, true, false⟩ = true ∧ Werkgebruik.moetToestaan ⟨true, false, s, false⟩ = false ∧ Werkgebruik.moetToestaan ⟨false, k, s, false⟩ = false ∧
+/-- **De buurman moet de ladder van de schilder toestaan als die nodig is, behoorlijk is aangekondigd en de schade wordt vergoed.** Weigert hij toch, dan schendt hij zijn plicht; dat de schilder dan zonder toestemming het erf op mag, staat er niet. Hij hoeft het niet toe te staan als het alleen handiger is, en ook niet als hij gewichtige redenen heeft om te weigeren of uit te stellen. Zonder die plicht blijft een dicht erf dicht (art. 5:22). -/
+theorem art5_56_ladder (k s : Bool) : Werkgebruik.moetToestaan ⟨true, true, true, false⟩ = true ∧ Werkgebruik.moetToestaan ⟨true, true, false, false⟩ = false ∧ Werkgebruik.moetToestaan ⟨true, true, true, true⟩ = false ∧ Werkgebruik.moetToestaan ⟨true, false, s, false⟩ = false ∧ Werkgebruik.moetToestaan ⟨false, k, s, false⟩ = false ∧
     Erftoegang.magBetreden { afgesloten := true } = false := by
   simp [Werkgebruik.moetToestaan, Erftoegang.magBetreden]
 
@@ -134,27 +152,40 @@ theorem art5_56_ladder (k s : Bool) : Werkgebruik.moetToestaan ⟨true, true, tr
 inductive Noodvoorziening where
   /-- Een weg; `behoorlijkeToegang`: het erf heeft al een behoorlijke toegang tot een openbare weg of vaarwater. -/
   | weg (behoorlijkeToegang : Bool)
-  /-- Een leiding voor water, elektriciteit, gas of warmte dat elders te zijner beschikking staat. -/
-  | leiding (eldersBeschikbaar : Bool)
+  /-- Een leiding voor water, elektriciteit, gas of warmte. `eldersBeschikbaar`: het staat elders te zijner beschikking; `ookZonderLeiding`: het erf heeft het ook zonder deze leiding, bijvoorbeeld door een aansluiting in de straat. -/
+  | leiding (eldersBeschikbaar ookZonderLeiding : Bool)
   deriving DecidableEq, Repr
 
-/-- Art. 5:57 lid 1, 2 en 5 en 5:58: is de voorziening nodig? -/
-@[artikel "5:57" 1, artikel "5:57" 5, artikel "5:58" 1]
+/-- Art. 5:57 lid 5, ook voor leidingen (art. 5:58 lid 2): is de voorziening (nog) nodig? Een leiding is dat niet meer als het erf er zonder kan, en ook niet als er elders niets meer te halen valt. -/
+@[artikel "5:57" 1, artikel "5:57" 5, artikel "5:58" 2]
 def Noodvoorziening.nodig : Noodvoorziening → Bool
   | .weg toegang => !toegang
-  | .leiding elders => elders
+  | .leiding elders zonder => elders && !zonder
 
-/-- Art. 5:57 lid 1 en 5:58 lid 1: toewijsbaar tegen schadevergoeding die vooraf is betaald of verzekerd. -/
+/-- Art. 5:57 lid 1 en 5:58 lid 1: toewijsbaar "tegen vooraf te betalen of te verzekeren" schadevergoeding. `tegenVergoedingVooraf`: de toewijzing gebeurt onder die voorwaarde; bij de vordering hoeft nog niet te zijn betaald. Leeskeuze: een leiding moet ook nodig zijn. Lid 1 van art. 5:58 vraagt alleen dat de eigenaar "wil aanvoeren", maar een leiding die niet nodig is, zou door lid 2 meteen weer vervallen, en art. 5:57 lid 5 spreekt van "niet meer nodig". Andere lezing, naar de letter: wie van zijn eigen bron elders gebruik wil maken, kan de leiding vorderen, ook als hij een aansluiting in de straat heeft. -/
 @[artikel "5:57" 1, artikel "5:58" 1]
-def Noodvoorziening.toewijsbaar (n : Noodvoorziening) (vergoedingVoorafBetaaldOfVerzekerd : Bool) : Bool := n.nodig && vergoedingVoorafBetaaldOfVerzekerd
+def Noodvoorziening.toewijsbaar (n : Noodvoorziening) (tegenVergoedingVooraf : Bool) : Bool := n.nodig && tegenVergoedingVooraf
+
+/-- Art. 5:57 lid 1 en 5:58 lid 1: mag een toegewezen weg of leiding in gebruik worden genomen? Leeskeuze: "vooraf" is voor dat gebruik. Andere lezing: al voor de aanwijzing zelf. -/
+@[artikel "5:57" 1, artikel "5:58" 1]
+def Noodvoorziening.magInGebruik (n : Noodvoorziening) (toegewezen betaaldOfVerzekerd : Bool) : Bool := n.nodig && toegewezen && betaaldOfVerzekerd
+
+/-- **De rechter kan de noodweg toewijzen voordat er is betaald, maar de eigenaar mag er pas over als de vergoeding is betaald of verzekerd.** -/
+theorem art5_57_vooraf (n : Noodvoorziening) (h : n.nodig = true) (t : Bool) : n.toewijsbaar true = true ∧ n.magInGebruik true false = false ∧ n.magInGebruik true true = true ∧ n.magInGebruik false t = false ∧ (Noodvoorziening.weg true).magInGebruik true true = false := by
+  simp [Noodvoorziening.toewijsbaar, Noodvoorziening.magInGebruik, h]
+  rfl
 
 /-- Art. 5:57 lid 5, ook voor leidingen (art. 5:58 lid 2): de voorziening bestaat zolang zij nodig is, hoelang zij er ook al ligt. -/
 @[artikel "5:57" 5, artikel "5:58" 2]
 def Noodvoorziening.bestaatNog (nu : Noodvoorziening) (_jaren : Nat) : Bool := nu.nodig
 
-/-- **Een noodweg wordt nooit een recht**: komt er een nieuwe straat langs het erf, dan is hij na vijftig jaar net zo snel weg als na een dag. Door verjaring ontstaat wel een erfdienstbaarheid, na tien jaar te goeder trouw (art. 3:99). -/
+/-- **Een noodweg wordt nooit blijvend**: zolang hij nodig is kan de eigenaar hem afdwingen, maar komt er een nieuwe straat langs het erf, dan is hij na vijftig jaar net zo snel weg als na een dag. Door verjaring ontstaat wel een erfdienstbaarheid, na tien jaar te goeder trouw (art. 3:99). -/
 theorem art5_57_nieuweStraat (j : Nat) : (Noodvoorziening.weg true).bestaatNog j = false ∧ (Noodvoorziening.weg false).bestaatNog j = true ∧ (Noodvoorziening.weg false).toewijsbaar false = false ∧
-    (Noodvoorziening.leiding true).toewijsbaar true = true ∧ art3_99_jaren (.beperktRecht .erfdienstbaarheid voorbeeldGrond) = 10 := ⟨rfl, rfl, rfl, rfl, rfl⟩
+    (Noodvoorziening.weg false).toewijsbaar true = true ∧ art3_99_jaren (.beperktRecht .erfdienstbaarheid voorbeeldGrond) = 10 := ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **Krijgt het erf een eigen aansluiting in de straat, dan vervalt de leiding door de tuin van de buren**, ook als de oude bron er nog is. Zonder zo'n aansluiting blijft zij, en valt er elders niets te halen, dan is er ook geen leiding nodig. -/
+theorem art5_58_eigenAansluiting (j : Nat) (b : Bool) : (Noodvoorziening.leiding true true).bestaatNog j = false ∧ (Noodvoorziening.leiding true false).bestaatNog j = true ∧ (Noodvoorziening.leiding false b).bestaatNog j = false ∧
+    (Noodvoorziening.leiding true false).toewijsbaar true = true ∧ (Noodvoorziening.leiding true false).toewijsbaar false = false ∧ (Noodvoorziening.leiding true true).toewijsbaar true = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Een naburig erf waarover de noodweg kan lopen (art. 5:57 lid 3). -/
 @[artikel "5:57" 3]

@@ -68,22 +68,26 @@ structure Erftoegang where
   schadeOfHinderMogelijk : Bool := false
   /-- Op duidelijke wijze kenbaar gemaakt dat het verboden is, bijvoorbeeld met een bord. -/
   verbodKenbaar : Bool := false
-  /-- "onverminderd hetgeen omtrent openbare wegen is bepaald" -/
-  openbareWeg : Bool := false
+  /-- "onverminderd hetgeen omtrent openbare wegen is bepaald": wat die regels over dit betreden zeggen (`some true`: het mag). `none`: het erf is geen openbare weg, of die regels zeggen er niets over. -/
+  openbareWeg : Option Bool := none
   deriving DecidableEq, Repr
 
-/-- Art. 5:22: mag iedereen zich op het erf begeven? -/
+/-- Art. 5:22: mag iedereen zich op het erf begeven? De regels over openbare wegen gaan voor, of zij het betreden nu toestaan of verbieden. -/
 @[artikel "5:22"]
-def Erftoegang.magBetreden (e : Erftoegang) : Bool := e.openbareWeg || !(e.afgesloten || e.schadeOfHinderMogelijk || e.verbodKenbaar)
+def Erftoegang.magBetreden (e : Erftoegang) : Bool := e.openbareWeg.getD !(e.afgesloten || e.schadeOfHinderMogelijk || e.verbodKenbaar)
 
-/-- Art. 5:48: de eigenaar mag zijn erf afsluiten. Dat is gebruik van zijn eigendom, dus rechten van anderen, zoals een erfdienstbaarheid van weg of een noodweg, gaan voor (art. 5:1 lid 2). -/
+/-- Art. 5:48: de eigenaar mag zijn erf afsluiten. Dat is gebruik van zijn eigendom, dus het mag niet strijden met rechten van anderen (art. 5:1 lid 2). `rechtVanWegVanAnder`: een ander heeft een erfdienstbaarheid van weg of een noodweg; `dieKanErdoor`: hij kan zijn weg ondanks de afsluiting blijven gebruiken, bijvoorbeeld met een sleutel; `overig`: de andere grenzen van art. 5:1 lid 2, zoals een wettelijk voorschrift dat het hek verbiedt. -/
 @[artikel "5:48"]
-def art5_48_magAfsluiten (rechtVanWegVanAnder : Bool) : Bool := Eigenaarsgebruik.vrij { strijdMetRechtVanAnder := rechtVanWegVanAnder }
+def art5_48_magAfsluiten (rechtVanWegVanAnder dieKanErdoor : Bool) (overig : Eigenaarsgebruik := {}) : Bool := Eigenaarsgebruik.vrij { overig with strijdMetRechtVanAnder := overig.strijdMetRechtVanAnder || (rechtVanWegVanAnder && !dieKanErdoor) }
 
-/-- **Wie zijn weiland open laat, moet wandelaars dulden zolang zij geen schade doen.** Een hek of een bord is genoeg om dat te veranderen, maar niet voor een openbare weg of als de buurman een recht van weg heeft. -/
-theorem art5_22_weiland : Erftoegang.magBetreden {} = true ∧ Erftoegang.magBetreden { verbodKenbaar := true } = false ∧ Erftoegang.magBetreden { afgesloten := art5_48_magAfsluiten false } = false ∧
-    Erftoegang.magBetreden { afgesloten := art5_48_magAfsluiten true } = true ∧ (∀ e : Erftoegang, e.openbareWeg = true → e.magBetreden = true) := by
-  refine ⟨rfl, rfl, rfl, rfl, fun e h => by simp [Erftoegang.magBetreden, h]⟩
+/-- **Een recht van weg verbiedt geen hek, alleen een hek waar de buurman niet door kan.** Heeft niemand een recht van weg, dan mag de eigenaar het erf afsluiten, tenzij een ander recht, een wettelijk voorschrift of ongeschreven recht in de weg staat. Een afgesloten erf blijft voor alle anderen dicht. -/
+theorem art5_48_poort (b : Bool) : art5_48_magAfsluiten true true = true ∧ art5_48_magAfsluiten true false = false ∧ art5_48_magAfsluiten false b = true ∧ Erftoegang.magBetreden { afgesloten := true } = false ∧
+    [Eigenaarsgebruik.mk true false false false, ⟨false, true, false, false⟩, ⟨false, false, true, false⟩, ⟨false, false, false, true⟩].any (fun g => art5_48_magAfsluiten true true g) = false := by cases b <;> decide
+
+/-- **Wie zijn weiland open laat, moet wandelaars dulden zolang hij er geen schade of hinder van kan ondervinden.** De schade hoeft er nog niet te zijn. Een hek of een bord is genoeg om dat te veranderen, maar niet voor een openbare weg: daar beslissen de regels over openbare wegen, die het betreden ook kunnen verbieden. -/
+theorem art5_22_weiland : Erftoegang.magBetreden {} = true ∧ Erftoegang.magBetreden { verbodKenbaar := true } = false ∧ Erftoegang.magBetreden { afgesloten := true } = false ∧ Erftoegang.magBetreden { schadeOfHinderMogelijk := true } = false ∧
+    (∀ (e : Erftoegang) (b : Bool), e.openbareWeg = some b → e.magBetreden = b) := by
+  refine ⟨rfl, rfl, rfl, rfl, fun e b h => by simp [Erftoegang.magBetreden, h]⟩
 
 /-- Een voorwerp of dier dat op andermans grond terechtkwam (art. 5:23). -/
 @[artikel "5:23" 1]
@@ -125,15 +129,29 @@ structure OpenbaarOnderhoud where
 @[artikel "5:27" 1, artikel "5:27" 2]
 def art5_27_vermoedenStaatWerktTegen (o : OpenbaarOnderhoud) : Bool := !((o.onderhoudt && !o.overgenomenVanStaat) || o.onderhieldEnOvergenomen)
 
-/-- Art. 5:28: werkt het vermoeden dat een openbare onroerende zaak van het lichaam is dat haar onderhoudt, tegenover de Staat? Lid 2 zegt "hem aan wie het onderhoud is overgenomen"; gelezen als "van wie". Voor stranden geldt het
+/-- Art. 5:28: werkt het vermoeden dat een openbare onroerende zaak van het openbare lichaam is dat haar onderhoudt, tegenover `wederpartij`? Lid 2 zegt "hem aan wie het onderhoud is overgenomen"; gelezen als "van wie" (`overgenomenVan`). Dat kan de Staat zijn, maar ook een gemeente of een particulier. Voor stranden geldt het
 artikel niet. -/
 @[artikel "5:28" 1, artikel "5:28" 2]
-def art5_28_vermoedenLichaamWerktTegenStaat (o : OpenbaarOnderhoud) (strand : Bool) : Bool := o.onderhoudt && !strand && !o.overgenomenVanStaat
+def art5_28_vermoedenWerktTegen (onderhoudt strand : Bool) (overgenomenVan : Option String) (wederpartij : String) : Bool := onderhoudt && !strand && overgenomenVan != some wederpartij
 
-/-- **Bij een vaarwater spreken de twee vermoedens elkaar tussen Staat en onderhouder nooit tegen**: het onderhoud beslist, en wie het van de Staat overnam wint er geen eigendom mee. Voor stranden vervalt het vermoeden van art. 5:28 altijd. -/
-theorem art5_27_en_28 (o : OpenbaarOnderhoud) (h : o.onderhieldEnOvergenomen = false) :
-    art5_28_vermoedenLichaamWerktTegenStaat o false = !art5_27_vermoedenStaatWerktTegen o ∧ art5_28_vermoedenLichaamWerktTegenStaat o true = false := by
-  obtain ⟨a, b, c⟩ := o; cases a <;> cases b <;> simp_all [art5_27_vermoedenStaatWerktTegen, art5_28_vermoedenLichaamWerktTegenStaat]
+/-- **Nam de provincie een weg over van een gemeente, dan wordt zij tegenover ieder ander vermoed eigenaar te zijn, maar niet tegenover die gemeente.** Zonder onderhoud is er geen vermoeden, en op het strand ook niet. -/
+theorem art5_28_provincie (w : String) (v : Option String) : art5_28_vermoedenWerktTegen true false (some "gemeente") "gemeente" = false ∧ art5_28_vermoedenWerktTegen true false (some "gemeente") "Staat" = true ∧ art5_28_vermoedenWerktTegen true false none w = true ∧
+    art5_28_vermoedenWerktTegen false false v w = false ∧ art5_28_vermoedenWerktTegen true true v w = false := by
+  refine ⟨by decide, by decide, ?_, ?_, ?_⟩ <;> simp [art5_28_vermoedenWerktTegen]
+
+/-- Art. 5:28 tegenover de Staat, met dezelfde onderhoudsgeschiedenis als bij art. 5:27. -/
+@[artikel "5:28" 1, artikel "5:28" 2]
+def art5_28_vermoedenLichaamWerktTegenStaat (o : OpenbaarOnderhoud) (strand : Bool) : Bool := art5_28_vermoedenWerktTegen o.onderhoudt strand (if o.overgenomenVanStaat then some "Staat" else none) "Staat"
+
+/-- **Bij een vaarwater werkt tussen de Staat en een openbaar lichaam nooit meer dan een van de twee vermoedens, en precies één als het lichaam niet een vroegere onderhouder is van wie het onderhoud is overgenomen**: het onderhoud beslist, en wie het van de Staat overnam wint er geen eigendom mee. Voor stranden vervalt het vermoeden van art. 5:28 altijd. -/
+theorem art5_27_en_28 (o : OpenbaarOnderhoud) : (art5_28_vermoedenLichaamWerktTegenStaat o false && art5_27_vermoedenStaatWerktTegen o) = false ∧
+    (o.onderhieldEnOvergenomen = false → art5_28_vermoedenLichaamWerktTegenStaat o false = !art5_27_vermoedenStaatWerktTegen o) ∧ art5_28_vermoedenLichaamWerktTegenStaat o true = false := by
+  obtain ⟨a, b, c⟩ := o; cases a <;> cases b <;> cases c <;> decide
+
+/-- **Een gemeente die het kanaal vroeger onderhield en dat aan de Staat verloor, hoeft het vermoeden van de Staat niet te weerleggen, maar heeft er zelf ook geen** (art. 5:27 lid 2 onder b). Een lichaam dat nooit onderhield, heeft dat vermoeden wel tegen zich. -/
+theorem art5_27_vroegerOnderhoud : let vroeger : OpenbaarOnderhoud := { onderhoudt := false, onderhieldEnOvergenomen := true }
+    art5_27_vermoedenStaatWerktTegen vroeger = false ∧ art5_28_vermoedenLichaamWerktTegenStaat vroeger false = false ∧ art5_27_vermoedenStaatWerktTegen { onderhoudt := false } = true ∧
+    art5_27_vermoedenStaatWerktTegen { onderhoudt := true, overgenomenVanStaat := true } = true := by decide
 
 /-- Gebieden waarvoor de wet zelf de Staat aanwijst (art. 5:25–5:27). -/
 @[artikel "5:25", artikel "5:26", artikel "5:27" 1]

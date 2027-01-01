@@ -130,15 +130,43 @@ def art5_15_vermenging (a b : Samenkomend) (aanmerkelijk : Bool) (nieuw : Object
 theorem art5_15_graan (op : Dag) : ∃ g, art5_15_vermenging ⟨"A", 300000, false⟩ ⟨"B", 100000, false⟩ false = .gemeenschappelijk g ∧ g.isGemeenschap = true ∧
     g.deelgenoten.map (g.deel 800000) = [600000, 200000] ∧ (Verdelingseiser.deelgenoot "A").kanVorderen false [] op = true := ⟨_, rfl, by decide, by decide, rfl⟩
 
-/-- Art. 5:16: van wie een nieuwe zaak is. `voorZichzelf`: wie haar voor zichzelf vormde of liet vormen, mede uit zaken van een ander (lid 2). Zijn de kosten van de vorming te gering, dan volgt de nieuwe zaak de stoffen (lid 1, met `stoffen`
-volgens art. 5:14 en 5:15). Voor nieuwe stoffen en gekweekte planten geldt hetzelfde (lid 3). -/
-@[artikel "5:16" 1, artikel "5:16" 2, artikel "5:16" 3]
-def art5_16_zaaksvorming (voorZichzelf : Option String) (kostenTeGering : Bool) (stoffen : Samenvoeging) : Samenvoeging := match voorZichzelf with
-  | some vormer => if kostenTeGering then stoffen else .vanEen vormer
-  | none => stoffen
+/-- De oorspronkelijke zaken waaruit een nieuwe wordt gevormd (art. 5:16 lid 1). -/
+@[artikel "5:16" 1]
+inductive Stoffen where
+  | vanEen (eigenaar : String)
+  /-- Van verschillende eigenaars, hier twee zoals bij art. 5:14. `aanmerkelijk`: het verschil in waarde is aanmerkelijk. -/
+  | vanVerschillenden (a b : Samenkomend) (aanmerkelijk : Bool)
+  deriving DecidableEq, Repr
 
-/-- **Wie van andermans marmer een beeld hakt, is eigenaar van het beeld, zelfs als hij het marmer stal.** Lid 2 vraagt geen goede trouw. Werkt hij in opdracht, of is het werk bijna niets waard, dan blijft het van de eigenaar van het marmer. -/
-theorem art5_16_beeld (s : Samenvoeging) : art5_16_zaaksvorming (some "beeldhouwer") false s = .vanEen "beeldhouwer" ∧ art5_16_zaaksvorming none false s = s ∧
-    art5_16_zaaksvorming (some "beeldhouwer") true s = s := ⟨rfl, rfl, rfl⟩
+/-- Art. 5:16 lid 1: van wie de nieuwe zaak in beginsel is. Bij verschillende eigenaars gelden art. 5:14 en 5:15 "van overeenkomstige toepassing": de hoofdzaak beslist, en anders worden zij mede-eigenaars. Er is altijd één nieuwe zaak, dus de vraag naar het bestanddeel vervalt, net als bij vermenging. -/
+@[artikel "5:16" 1]
+def Stoffen.nieuweZaak : Stoffen → Samenvoeging
+  | .vanEen eigenaar => .vanEen eigenaar
+  | .vanVerschillenden a b aanmerkelijk => art5_15_vermenging a b aanmerkelijk
+
+/-- Art. 5:16: van wie een nieuwe zaak is. `voorZichzelf`: wie haar voor zichzelf vormde of liet vormen, mede uit zaken van een ander (lid 2). Zijn de kosten van de vorming te gering, dan volgt de nieuwe zaak de stoffen (lid 1). Voor nieuwe stoffen en gekweekte planten geldt hetzelfde (lid 3). -/
+@[artikel "5:16" 1, artikel "5:16" 2, artikel "5:16" 3]
+def art5_16_zaaksvorming (voorZichzelf : Option String) (kostenTeGering : Bool) (stoffen : Stoffen) : Samenvoeging := match voorZichzelf with
+  | some vormer => if kostenTeGering then stoffen.nieuweZaak else .vanEen vormer
+  | none => stoffen.nieuweZaak
+
+/-- **Wie van andermans marmer een beeld hakt, is eigenaar van het beeld, zelfs als hij het marmer stal.** Lid 2 vraagt geen goede trouw. Laat een ander het voor zichzelf maken, dan wordt die ander eigenaar. Vormt niemand het voor zichzelf, zoals bij een opdracht van de eigenaar van het marmer, of zijn de kosten van het werk te gering, dan is het beeld van de eigenaar van het marmer. -/
+theorem art5_16_beeld (s : Stoffen) (vormer : String) : art5_16_zaaksvorming (some vormer) false s = .vanEen vormer ∧ art5_16_zaaksvorming none false (.vanEen "marmer") = .vanEen "marmer" ∧
+    art5_16_zaaksvorming (some vormer) true (.vanEen "marmer") = .vanEen "marmer" := ⟨rfl, rfl, rfl⟩
+
+/-- **Een nieuwe zaak is altijd van iemand, ook als de stoffen van verschillende mensen waren**: van de eigenaar van de hoofdzaak, of van allebei naar waarde. -/
+theorem art5_16_altijdEigenaar (v : Option String) (k : Bool) (s : Stoffen) : art5_16_zaaksvorming v k s ≠ .gescheiden ∧
+    art5_16_zaaksvorming none false (.vanVerschillenden ⟨"A", 300, true⟩ ⟨"B", 900, false⟩ true) = .vanEen "A" ∧
+    art5_16_zaaksvorming none false (.vanVerschillenden ⟨"A", 300, false⟩ ⟨"B", 100, false⟩ false) = .gemeenschappelijk { deelgenoten := [⟨"A", 300⟩, ⟨"B", 100⟩], goederen := [.zaak {} false] } := by
+  refine ⟨?_, by decide, by decide⟩
+  have hb : art3_4_bestanddeel { onderdeelNaarVerkeersopvatting := true } = true := by decide
+  have hs : s.nieuweZaak ≠ .gescheiden := by
+    cases s with
+    | vanEen e => simp [Stoffen.nieuweZaak]
+    | vanVerschillenden a b m =>
+      simp only [Stoffen.nieuweZaak, art5_15_vermenging, art5_14_natrekking, hb]
+      cases hoofdzaak a b m <;> simp
+      split <;> simp
+  cases v <;> cases k <;> simp [art5_16_zaaksvorming, hs]
 
 end Wetgeving.BurgerlijkWetboek

@@ -74,18 +74,30 @@ def Opstalrecht.erfpachtregelGeldt (o : Opstalrecht) : Erfpachtbepaling → Bool
   | .hoofdelijkheid92 | .procederen95 => true
   | _ => o.afhankelijkVan.isNone
 
-/-- Art. 5:104 lid 2 met 5:87 en 5:88: een opzegging van het opstalrecht. -/
-@[artikel "5:104" 2]
-def Opstalrecht.opzegging (o : Opstalrecht) (z : Erfpachtopzegging) : Bool := o.erfpachtregelGeldt .opzegging87 && o.erfpachtregelGeldt .opzegtermijn88 && z.geldig
+/-- Art. 5:104 lid 2: eindigt het opstalrecht door deze opzegging? Een zelfstandig recht volgens art. 5:87, 5:88 en 5:98, dus als bij erfpacht; `duur`: wat over de tijd is afgesproken. Voor een afhankelijk recht gelden die artikelen niet, en dan alleen als de bevoegdheid "bij de vestiging" aan deze partij is toegekend
+(art. 3:81 lid 2 onder d, `toegekendBijVestiging`). -/
+@[artikel "5:104" 2, artikel "3:81" 2]
+def Opstalrecht.opzegging (o : Opstalrecht) (z : Erfpachtopzegging) (duur : Option Erfpachtduur := none) (toegekendBijVestiging : List OpzeggerBeperktRecht := []) : Bool :=
+  if o.erfpachtregelGeldt .opzegging87 && o.erfpachtregelGeldt .opzegtermijn88 then z.geldig (o.erfpachtregelGeldt .doorlopen98 && duur.any (·.opzegbaarNaVerlenging z.grond.door z.op))
+  else (Tenietgaan.opzegging z.grond.door toegekendBijVestiging).voltooid
 
 /-- Art. 5:104 lid 2 met 5:91: werkt een beding dat toestemming vraagt voor overdracht? -/
 @[artikel "5:104" 2]
 def Opstalrecht.beding (o : Opstalrecht) (inAkte : Bool) : Bool := o.erfpachtregelGeldt .toestemming91 && Erfpachtbeschikking.overdracht.bedingWerkt inAkte
 
-/-- **Een opstalrecht dat aan de huur vastzit, is niet apart op te zeggen**, ook niet bij twee jaar achterstand: het volgt de huur (art. 3:7). Hoofdelijk aansprakelijk voor de retributie is men altijd. -/
-theorem art5_104_afhankelijk (z : Erfpachtopzegging) (r : Recht) (g : Object) (l : Bool) : Opstalrecht.opzegging ⟨g, some r, l⟩ z = false ∧ Opstalrecht.opzegging ⟨g, none, l⟩ z = z.geldig ∧ Opstalrecht.beding ⟨g, some r, l⟩ true = false ∧
-    Opstalrecht.beding ⟨g, none, l⟩ true = true ∧ (∀ o : Opstalrecht, o.erfpachtregelGeldt .hoofdelijkheid92 = true) := by
-  refine ⟨rfl, by simp [Opstalrecht.opzegging, Opstalrecht.erfpachtregelGeldt], rfl, rfl, fun _ => rfl⟩
+/-- **Een opstalrecht dat aan de huur vastzit, is volgens de wet niet apart op te zeggen**, ook niet bij twee jaar achterstand: het volgt de huur (art. 3:7). Alleen als de akte van vestiging iemand die bevoegdheid geeft, kan die het (art. 3:81 lid 2 onder d). Hoofdelijk aansprakelijk voor de retributie is men altijd. -/
+theorem art5_104_afhankelijk (z : Erfpachtopzegging) (r : Recht) (g : Object) (l : Bool) (d : Option Erfpachtduur) : Opstalrecht.opzegging ⟨g, some r, l⟩ z d = false ∧ Opstalrecht.opzegging ⟨g, some r, l⟩ z d [z.grond.door] = true ∧ Opstalrecht.opzegging ⟨g, none, l⟩ z = z.geldig ∧
+    Opstalrecht.beding ⟨g, some r, l⟩ true = false ∧ Opstalrecht.beding ⟨g, none, l⟩ true = true ∧ (∀ o : Opstalrecht, o.erfpachtregelGeldt .hoofdelijkheid92 = true) := by
+  refine ⟨rfl, ?_, by simp [Opstalrecht.opzegging, Opstalrecht.erfpachtregelGeldt], rfl, rfl, fun _ => rfl⟩
+  cases h : z.grond.door <;> simp [Opstalrecht.opzegging, Opstalrecht.erfpachtregelGeldt, Tenietgaan.voltooid, h]
+
+/-- **De bevoegdheid geldt alleen voor wie haar kreeg**: mag volgens de akte alleen de eigenaar opzeggen, dan kan de huurder met zijn schuur dat niet. -/
+theorem art5_104_alleenEigenaar : let schuur : Opstalrecht := ⟨voorbeeldPerceel, some .huur, true⟩; let z (p : OpzeggerBeperktRecht) : Erfpachtopzegging := { grond := .zonderGrond p, op := 0, tegen := 0 }
+    schuur.opzegging (z .hoofdgerechtigde) none [.hoofdgerechtigde] = true ∧ schuur.opzegging (z .beperktGerechtigde) none [.hoofdgerechtigde] = false := by decide
+
+/-- **Loopt een zelfstandig opstalrecht na dertig jaar door, dan kan de eigenaar het zonder reden opzeggen, net als een erfpacht** (art. 5:104 lid 2 met 5:98). Bij een opstalrecht dat aan de huur vastzit, helpt dat artikel hem niet. -/
+theorem art5_104_verlengd : let d : Erfpachtduur := { gevestigd := Datum.nr ⟨1996, 3, 1⟩, jaren := some 30 }; let z : Erfpachtopzegging := { grond := .zonderGrond .hoofdgerechtigde, op := Datum.nr ⟨2026, 10, 1⟩, tegen := Datum.nr ⟨2027, 10, 1⟩ }
+    Opstalrecht.opzegging ⟨voorbeeldPerceel, none, true⟩ z (some d) = true ∧ Opstalrecht.opzegging ⟨voorbeeldPerceel, none, true⟩ z = false ∧ Opstalrecht.opzegging ⟨voorbeeldPerceel, some .huur, true⟩ z (some d) = false := by decide +kernel
 
 /-- Wat de voormalige opstaller onder zich houdt (art. 5:105 lid 3). -/
 @[artikel "5:105" 3]
@@ -100,11 +112,11 @@ def art5_105_kanOpeisen (wat : Vastgehouden) (a : Achterlating) (vorderingEigena
   art5_2_kanOpeisen true (match wat with | .grond => .geen | .gebouwenWerkenBeplantingen => .retentierecht (a.retentie vorderingEigenaar betaald sinds einde) (art5_100_opeiser einde eigenaarSinds))
 
 /-- **De opstaller mag zijn huis bezet houden tot hij is betaald, de tuin eromheen moet hij meteen teruggeven.** Een erfpachter houdt ook de grond. Weghalen mag hij alleen wat hij onverplicht bouwde (art. 5:105 lid 2). -/
-theorem art5_105_tuin (w : Nat) (s e d : Dag) (hs : s ≤ e) : let huis : Achterlating := { waarde := w + 1, voorWoningbouw := true }
+theorem art5_105_tuin (w : Nat) (s e d : Dag) (hs : s ≤ e) : let huis : Achterlating := { zaken := [{ waarde := w + 1 }], voorWoningbouw := true }
     art5_105_kanOpeisen .grond huis 0 0 s e d = true ∧ art5_105_kanOpeisen .gebouwenWerkenBeplantingen huis 0 0 s e d = false ∧ art5_105_kanOpeisen .gebouwenWerkenBeplantingen huis 0 (w + 1) s e d = true ∧
     magWegnemen none false false true = false := by
   by_cases hd : d ≤ e
-  · simp [art5_105_kanOpeisen, Achterlating.vergoeding, Achterlating.uitsluitingWerkt, Achterlating.retentie, art5_100_opeiser, art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, magWegnemen, hd]
-  · simp [art5_105_kanOpeisen, Achterlating.vergoeding, Achterlating.uitsluitingWerkt, Achterlating.retentie, art5_100_opeiser, art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, magWegnemen, hd, Nat.not_le.1 hd, Nat.lt_of_le_of_lt hs (Nat.not_le.1 hd)]
+  · simp [art5_105_kanOpeisen, Achterlating.vergoeding, Achterlating.teVergoeden, Achterlating.uitsluitingWerkt, Achterlating.retentie, art5_100_opeiser, art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, magWegnemen, hd]
+  · simp [art5_105_kanOpeisen, Achterlating.vergoeding, Achterlating.teVergoeden, Achterlating.uitsluitingWerkt, Achterlating.retentie, art5_100_opeiser, art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, magWegnemen, hd, Nat.not_le.1 hd, Nat.lt_of_le_of_lt hs (Nat.not_le.1 hd)]
 
 end Wetgeving.BurgerlijkWetboek
