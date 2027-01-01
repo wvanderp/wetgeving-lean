@@ -91,18 +91,6 @@ def Voertuig.opcenten (v : Voertuig) (aantal : Nat) : Nat := v.tarief.getD 0 * a
 theorem opcenten_maximum (v : Voertuig) : (Voertuig.personenauto 1500 .gewoon).opcenten art222_lid2_maximum = 13324 ∧ v.opcenten 0 = 0 ∧ Voertuig.ander.opcenten art222_lid2_maximum = 0 := by
   refine ⟨by decide, by simp [Voertuig.opcenten], by decide⟩
 
-/-- Art. 222 lid 4: komen hoofdsom en opcenten voor een oldtimer samen boven het maximum van art. 84a lid 2 Wet op de motorrijtuigenbelasting 1994, dan zijn de opcenten het maximum min de hoofdsom, die zelf niet boven het maximum telt. In
-cent. -/
-@[artikel "222" 4]
-def art222_lid4_opcenten (hoofdsom opcenten maximum : Nat) : Nat := if maximum < hoofdsom + opcenten then maximum - min hoofdsom maximum else opcenten
-
-vereist WetOpDeMotorrijtuigenbelasting1994 art "84a" lid 2 voor art222_lid4_opcenten omdat "het maximum voor oldtimers"
-
-/-- **Het Rijk gaat voor.** Met het maximum van € 158 krijgt de provincie wat overblijft, en niets als de hoofdsom alleen al hoger is. Samen komt het nooit boven het maximum, als de hoofdsom daar zelf onder blijft. -/
-theorem art222_lid4_rijkEerst (h o m : Nat) (hm : h ≤ m) : h + art222_lid4_opcenten h o m ≤ m ∧ art222_lid4_opcenten 10000 9000 15800 = 5800 ∧ art222_lid4_opcenten 16000 9000 15800 = 0 ∧ art222_lid4_opcenten 5000 4000 15800 = 4000 := by
-  refine ⟨?_, by decide, by decide, by decide⟩
-  unfold art222_lid4_opcenten; split <;> omega
-
 /-- Art. 222 lid 5: het maximum voor het volgende jaar: (het niet afgeronde getal, in honderdduizendsten; het afgeronde getal, in tienden). De tabelcorrectiefactor is in duizendsten. Gerekend wordt steeds met het niet afgeronde getal. -/
 @[artikel "222" 5]
 def art222_lid5_volgendMaximum (onafgerond factor : Nat) : Nat × Nat := (onafgerond * factor / 1000, (onafgerond * factor / 1000 + 5000) / 10000)

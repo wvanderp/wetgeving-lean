@@ -28,6 +28,7 @@ import Wetgeving.Rijk.Provinciewet.H14.Controle
 import Wetgeving.Rijk.Provinciewet.H15.Heffing
 import Wetgeving.Rijk.Provinciewet.H15.Invordering
 import Wetgeving.Rijk.Provinciewet.H15.Opcenten
+import Wetgeving.Rijk.Provinciewet.H15.Opcenten2026
 import Wetgeving.Rijk.Provinciewet.H15.Verordening
 import Wetgeving.Rijk.Provinciewet.H17.Goedkeuring
 import Wetgeving.Rijk.Provinciewet.H18.Vernietiging

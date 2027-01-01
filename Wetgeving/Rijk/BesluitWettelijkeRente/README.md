@@ -1,12 +1,12 @@
 # Besluit vaststelling wettelijke rente
 
-BWBR0047640, toestand van 2026-01-01, [brontekst](https://wetten.overheid.nl/BWBR0047640/2026-01-01).
+BWBR0047640, toestand van 2027-01-01, [brontekst](https://wetten.overheid.nl/BWBR0047640/2027-01-01).
 
 Het besluit stelt de wettelijke rente van art. 6:119 en 6:120 [BW](../BurgerlijkWetboek/README.md) vast.
 
 ## Uitgewerkt
 
-- `H01/Rente.lean`: art. 1, met de rentevoeten sinds 1 januari 2023: 4%, 6% (1 juli 2023), 7% (2024), 6% (2025) en 4% (2026). Elk percentage komt uit de toestand van die dag.
+- `H01/Rente.lean`: art. 1, met de rentevoeten sinds 1 januari 2023: 4%, 6% (1 juli 2023), 7% (2024), 6% (2025), 4% (2026) en 5% (2027). Elk percentage komt uit de toestand van die dag. De verhoging per 1 januari 2027 staat in [Stb. 2026, 447](https://zoek.officielebekendmakingen.nl/stb-2026-447.html).
 
 ## Wat ontbreekt
 

@@ -2,14 +2,14 @@
 
 Geschreven door `python3 -I tools/actualiteit.py`; niet met de hand bewerken.
 
-Vergeleken met de officiële registers op 2027-01-01. De peildatum in `Basis/Looptijd.lean` is 2026-12-29.
+Vergeleken met de officiële registers op 2027-01-02. De peildatum in `Basis/Looptijd.lean` is 2026-12-29.
 
 | Stand | Regelingen |
 |---|---:|
 | actueel | 275 |
-| gewijzigd, regels nakijken | 23 |
+| gewijzigd, regels nakijken | 22 |
 | gewijzigd, onze regels niet geraakt | 0 |
-| vervallen | 12 |
+| vervallen | 13 |
 | niet vergeleken | 4 |
 
 ## Gewijzigd: regels nakijken
@@ -26,8 +26,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
 - [ ] **BesluitUitvoeringWav2022**: 2026-08-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0046078/2027-01-01)
   - artikelen met een regel, gewijzigd: 2.1, 2.2, 2.7
   - verkeerde verwijzing, misschien hersteld: BesluitUitvoeringWav2022 2.1 lid 1 onder d: staat Vreemdelingenwet2000 1 onder t; bedoeld Vreemdelingenwet2000 1
-- [ ] **BesluitWettelijkeRente**: 2026-01-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0047640/2027-01-01)
-  - artikelen met een regel, gewijzigd: 1
 - [ ] **BurgerlijkWetboek**: 2026-12-09 → [2027-01-01](https://wetten.overheid.nl/BWBR0005288/2027-01-01)
   - artikelen met een regel, gewijzigd: 2:38, 2:41, 2:53a, 2:113, 2:114, 2:116, 2:117a, 2:119, 2:187, 2:223, 2:226, 2:227a
   - nieuwe artikelen: 2:117aa, 7:610aa
@@ -105,6 +103,7 @@ Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwij
 - **APVNissewaard2016**, sinds 2020-04-29; nog gebruikt door APVNissewaard2020
 - **AanwijzingsbesluitStandplaatsenNissewaard**, sinds 2023-10-04; nog gebruikt door NadereRegelsStandplaatsenNissewaard
 - **ActiviteitenbesluitMilieubeheer**, sinds 2024-01-01; nog gebruikt door APVNissewaard2020
+- [ ] **AfwijkendeSluitingstijdenNissewaard**, sinds 2027-01-02; nog gebruikt door APVNissewaard2020
 - [ ] **Archiefwet1995**, sinds 2027-01-01; nog gebruikt door BurgerlijkWetboek, WetInlichtingenEnVeiligheidsdiensten2017, WetOpenOverheid
 - **BesluitGeluidhinder**, sinds 2024-01-01
 - **BesluitOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door WetMilieubeheer
@@ -119,7 +118,6 @@ Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwij
 
 Al bekendgemaakt, nog niet in werking.
 
-- AfwijkendeSluitingstijdenNissewaard: 2027-01-02; vervalt op 2027-01-02
 - VeiligheidsrisicogebiedenNissewaard: 2027-07-17; vervalt op 2027-07-17
 - CollectieveFestiviteitenNissewaard: 2028-01-01; vervalt op 2028-01-01
 - CameratoezichtNissewaard: 2029-01-01; vervalt op 2029-01-01
