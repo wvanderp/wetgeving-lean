@@ -11,7 +11,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Opdracht
 Bron: BWBR0005290, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
 
-**Geen regel.** Art. 7:514 onder r geeft alleen de vindplaats van Richtlijn (EU) 2015/2366.
+**Geen regel.** Art. 7:514 onder r geeft alleen de vindplaats van Richtlijn (EU) 2015/2366, en onder ma verwijst voor het begrip elektronischgeldinstelling naar art. 1:1 van de Wet op het financieel toezicht.
 
 **Lezingen.**
 1. *Sterke cliëntauthenticatie (7:514 onder ab).* Er zijn twee factoren van verschillende soort nodig, dus niet twee wachtwoorden. Andere lezing: twee factoren van dezelfde soort zijn genoeg als zij onafhankelijk zijn. Een extra factor die niet
@@ -22,17 +22,25 @@ Bron: BWBR0005290, toestand 9 december 2026.
    allebei een werkdag als een van hen open is. De Algemene termijnenwet bepaalt niet wat een werkdag is.
 5. *Valuta (7:515 lid 1 en 2).* Lid 1 noemt geen valuta. Wij laten lid 1 alleen gelden voor de valuta van een lidstaat of een andere staat van de Europese Economische Ruimte, omdat de uitzondering in lid 2 anders nooit werkt. Een valuta van
    een EER-staat buiten de Unie, zoals IJsland, valt zo onder lid 1. Andere lezing: IJsland is een "niet-lidstaat", dus lid 2.
-6. *Uiterlijk twee maanden vóór (7:517 lid 1).* Teruggerekend vanaf de ingangsdag, zonder verschuiven (Algemene termijnenwet art. 1 lid 2).
+6. *Maanden tellen (7:517 lid 1, 7:518 lid 1 en 3).* "uiterlijk twee maanden vóór" de ingang is teruggerekend vanaf de ingangsdag, zonder verschuiven (Algemene termijnenwet art. 1 lid 2). Een opzegtermijn volgt op de opzegging en telt vooruit vanaf
+   de dag erna. Aan het eind van een korte maand scheelt dat: op 28 februari kan een wijziging per 28 april worden voorgesteld, maar een opzegging werkt dan pas op 30 april. Andere lezing: 7:518 lid 3 rekent ook terug, omdat het naar de wijze van 7:517
+   lid 1 verwijst.
 7. *Zwijgen is aanvaarden (7:517 lid 2).* Alleen als dat is overeengekomen en de betaaldienstverlener op beide punten (a en b) heeft gewezen. Andere lezing: de afspraak is genoeg, en wie niet waarschuwt, schendt alleen een plicht. Een antwoord
-   op of na de ingangsdag is te laat en telt als zwijgen.
+   op of na de ingangsdag is te laat, een van vóór het voorstel te vroeg; beide tellen als zwijgen. Wie een voorstel aanvaardt dat te laat of in de verkeerde vorm kwam, is er niet aan gebonden. Andere lezing: hij is gebonden, maar kan de
+   wijziging vernietigen (7:550 lid 1).
 8. *Gunstige wijziging (7:517 lid 4).* "zonder kennisgeving": ook het voorstel van lid 1 is dan niet nodig.
 9. *Te lange opzegtermijn (7:518 lid 1).* Een langere termijn dan een maand is geen geldige afspraak; de hoofdregel (te allen tijde) geldt dan. Andere lezing: de termijn wordt een maand. Met wie geen consument is, mag wel een langere termijn (7:550 lid 2).
-10. *Minder dan zes maanden in werking (7:518 lid 2).* Gemeten op de dag waarop de overeenkomst eindigt. Andere lezing: op de dag van de opzegging.
+10. *Minder dan zes maanden in werking (7:518 lid 2).* Gemeten op de dag waarop de overeenkomst eindigt. Andere lezing: op de dag van de opzegging. De einddag telt zelf nog mee als dag waarop de overeenkomst loopt, hier en bij de periodieke kosten van
+    lid 4. Andere lezing: wie meteen opzegt, is over die dag niets meer verschuldigd.
 11. *"in overeenstemming met de feitelijke kosten" en "in lijn met" (7:518 lid 2 en 7:520 lid 1).* Niet hoger dan die kosten.
 12. *Kosten (7:520 lid 1).* Onderdeel a, b en c moeten alle drie vervuld zijn: na b staat "en". De verwijzingen in a naar 7:533 lid 1 en 7:534 lid 5 lezen wij als 7:533 lid 3 en 7:534 lid 6, want daar gaat het over kosten.
 13. *Verhogen tot € 500 (7:521 lid 3).* Alle bedragen van lid 1, dus ook dat van € 30 per transactie. Andere lezing: alleen de limiet en het saldo.
 14. *Vergoeding bij elektronisch geld (7:521a lid 3).* Eindigt de overeenkomst op de afgesproken dag en komt het verzoek op die dag of binnen een jaar erna, dan is terugbetaling gratis. Eindigde de houder haar eerder, dan mag steeds een vergoeding.
 15. *Niet-consument (7:521a lid 6).* "onverminderd de leden 3, 4 en 5": die blijven gelden; in plaats van lid 1 en 2 komt de afspraak.
+16. *Te korte opzegtermijn voor de betaaldienstverlener (7:518 lid 3).* Is minder dan twee maanden afgesproken, dan kan hij wel opzeggen, maar met twee maanden. Andere lezing: dan is er geen geldige afspraak en kan hij helemaal niet opzeggen.
+17. *Wijzigen bij kleine bedragen (7:521 lid 1 onder f).* Alleen "voor te stellen op de wijze als in artikel 517 bedoeld" vervalt: de vorm en de twee maanden van lid 1. Lid 2 tot en met 5 blijven gelden. Andere lezingen: alleen de vorm vervalt, of ook
+    de mededelingen van lid 2.
+18. *Niet herroepen bij kleine bedragen (7:521 lid 1 onder d).* De afspraak raakt alleen de betaler. Zij zet voor hem 7:534 lid 1 tot en met 4 opzij. Lid 5 laat herroepen alleen toe als dat is overeengekomen en botst er dus niet mee; lid 6 gaat over kosten.
 
 **Invoer.** Open normen zoals "passend", "duidelijk en opvallend", "gemakkelijk te begrijpen" en "neutraal", en wat andere regelingen beslissen: de bijlage bij de richtlijn, art. 1:1, 1:5a, 2:3d en 4:22 van de Wet op het financieel toezicht, en
 de Verordeningen 2015/571 (zo staat het er) en 260/2012. De titel gebruikt het begrip micro-onderneming niet. Bedragen in centen.
@@ -904,18 +912,22 @@ inductive Raamantwoord where
 @[artikel "7:517" 2]
 def Raamwijziging.zwijgenTelt (w : Raamwijziging) : Bool := w.zwijgenOvereengekomen && w.gewezenOpZwijgen && w.gewezenOpOpzeggen
 
-/-- Art. 7:517 lid 1 en 2: gaat de wijziging in op de voorgestelde dag? Aanvaarden of verwerpen kan "vóór" die dag; daarna telt het als zwijgen. -/
+/-- Art. 7:517 lid 1: telt een antwoord op dag `op`? Het komt na het voorstel (dezelfde dag mag) en "vóór de beoogde datum van inwerkingtreding". -/
+@[artikel "7:517" 1]
+def Raamwijziging.antwoordTelt (w : Raamwijziging) (op : Dag) : Bool := decide (w.voorgesteldOp ≤ op) && decide (op < w.ingangOp)
+
+/-- Art. 7:517 lid 1 en 2: gaat de wijziging in op de voorgestelde dag? Een te vroeg of te laat antwoord telt als zwijgen. Zonder goed voorstel gaat zij nooit in, ook niet na aanvaarding (lezing 7). -/
 @[artikel "7:517" 1, artikel "7:517" 2]
 def Raamwijziging.gaatIn (w : Raamwijziging) (a : Raamantwoord) : Bool := w.goedVoorgesteld && match a with
   | .zwijgt => w.zwijgenTelt
-  | .aanvaardt op => decide (op < w.ingangOp) || w.zwijgenTelt
-  | .verwerpt op => !decide (op < w.ingangOp) && w.zwijgenTelt
+  | .aanvaardt op => w.antwoordTelt op || w.zwijgenTelt
+  | .verwerpt op => !w.antwoordTelt op && w.zwijgenTelt
 
 /-- Art. 7:517 lid 2 onder b: mag de gebruiker die op tijd verwerpt, kosteloos opzeggen tegen dag `einde`? "met ingang van elk moment tot de datum waarop de wijziging zou ingaan". Het recht hangt aan de afspraak dat zwijgen aanvaarden is, niet aan
 de vraag of de betaaldienstverlener erop heeft gewezen. -/
 @[artikel "7:517" 2]
 def Raamwijziging.kosteloosWeg (w : Raamwijziging) (a : Raamantwoord) (einde : Dag) : Bool := match a with
-  | .verwerpt op => w.zwijgenOvereengekomen && decide (op ≤ einde) && decide (einde < w.ingangOp)
+  | .verwerpt op => w.zwijgenOvereengekomen && w.antwoordTelt op && decide (op ≤ einde) && decide (einde < w.ingangOp)
   | _ => false
 
 /-- **Nieuwe voorwaarden per 1 september moeten uiterlijk op 1 juli zijn voorgesteld.** Voor een wijziging op 30 april is 28 februari de laatste dag. Een voorstel op een website die kan veranderen, in vaktaal, slordig opgemaakt of in een vreemde taal telt niet. -/
@@ -943,6 +955,17 @@ theorem art7_517_lid2_b_weg :
     let c (a : Raamantwoord) (einde : Dag) := (GrijsBeding.c_anderePrestatie (w.kosteloosWeg a einde)).vermoeden
     c (.verwerpt (i - 10)) (i - 10) = false ∧ c (.verwerpt (i - 10)) (i - 1) = false ∧ c (.verwerpt (i - 10)) i = true ∧ c (.verwerpt (i - 10)) (i - 11) = true ∧ c (.verwerpt i) i = true ∧ c .zwijgt (i - 1) = true ∧ c (.aanvaardt (i - 10)) (i - 1) = true ∧
     { w with zwijgenOvereengekomen := false }.kosteloosWeg (.verwerpt (i - 10)) (i - 1) = false ∧ w.kosteloosWeg (.verwerpt i) (i - 1) = false := by decide +kernel
+
+/-- **Een antwoord van vóór het voorstel is geen antwoord.** Wie vooraf ja zegt, heeft niets aanvaard, en wie vooraf nee zegt, moet dat na het voorstel herhalen. Op de dag van het voorstel zelf kan het al. -/
+theorem art7_517_antwoordTeVroeg :
+    let i := Datum.nr ⟨2026, 9, 1⟩
+    let kaal : Raamwijziging := { voorgesteldOp := i - 70, ingangOp := i }
+    let w : Raamwijziging := { kaal with zwijgenOvereengekomen := true, gewezenOpZwijgen := true, gewezenOpOpzeggen := true }
+    kaal.gaatIn (.aanvaardt (i - 71)) = false ∧ kaal.gaatIn (.aanvaardt (i - 70)) = true ∧ w.gaatIn (.verwerpt (i - 71)) = true ∧ w.gaatIn (.verwerpt (i - 70)) = false ∧
+    w.kosteloosWeg (.verwerpt (i - 71)) (i - 1) = false ∧ w.kosteloosWeg (.verwerpt (i - 70)) (i - 1) = true := by decide +kernel
+
+/-- **Aanvaarden maakt een slecht voorstel niet goed.** Kwam het voorstel te laat of in de verkeerde vorm, dan gaat de wijziging bij geen enkel antwoord in. -/
+theorem art7_517_slechtVoorstel (w : Raamwijziging) (h : w.goedVoorgesteld = false) (a : Raamantwoord) : w.gaatIn a = false := by simp [Raamwijziging.gaatIn, h]
 
 /-- Wat er wordt gewijzigd (art. 7:517 lid 3 tot en met 5). -/
 @[artikel "7:517" 3, artikel "7:517" 4]
@@ -1051,7 +1074,7 @@ def Raamovereenkomst.isRaam (r : Raamovereenkomst) : Bool := r.afzonderlijke && 
 @[artikel "7:518" 1]
 def art7_518_lid1_termijnMag (t : Raamtermijn) (op : Dag) : Bool := decide (t.laatsteDag op ≤ termijnEindeMaanden op 1)
 
-/-- Art. 7:518 lid 1: de dag waarop de overeenkomst eindigt als de gebruiker op dag `op` opzegt: meteen, of na een geldige opzegtermijn (lezing 9). -/
+/-- Art. 7:518 lid 1: de dag waarop de overeenkomst eindigt, en dus de laatste dag waarop zij loopt, als de gebruiker op dag `op` opzegt: meteen, of na een geldige opzegtermijn (lezing 9). -/
 @[artikel "7:518" 1]
 def Raamovereenkomst.eindeDoorGebruiker (r : Raamovereenkomst) (op : Dag) : Dag := match r.termijnGebruiker with
   | some t => if art7_518_lid1_termijnMag t op then t.laatsteDag op else op
@@ -1061,20 +1084,20 @@ def Raamovereenkomst.eindeDoorGebruiker (r : Raamovereenkomst) (op : Dag) : Dag 
 @[artikel "7:518" 2, artikel "7:520" 1]
 def passendeKosten (passend : Bool) (kosten feitelijk : Nat) : Bool := passend && decide (kosten ≤ feitelijk)
 
-/-- Art. 7:518 lid 2: mag de betaaldienstverlener voor het beëindigen op dag `einde` deze kosten rekenen? Alleen als de overeenkomst dan "minder dan zes maanden in werking is geweest" (lezing 10), en nooit als de gebruiker weggaat omdat hij een wijziging verwerpt
-(`wegensWijziging`, art. 7:517 lid 2 onder b). -/
+/-- Art. 7:518 lid 2: mag de betaaldienstverlener voor het beëindigen met dag `einde` als laatste dag deze kosten rekenen? Alleen als de overeenkomst dan "minder dan zes maanden in werking is geweest" (lezing 10). En nooit als de gebruiker op grond van
+art. 7:517 lid 2 onder b kosteloos weg kan. `naWijziging`: het voorstel waarop hij weggaat en zijn antwoord; `none`: hij gaat om een andere reden. -/
 @[artikel "7:518" 2, artikel "7:517" 2]
-def Raamovereenkomst.eindkostenMogen (r : Raamovereenkomst) (einde : Dag) (kosten feitelijk : Nat) (passend : Bool) (wegensWijziging : Bool := false) : Bool :=
-  kosten == 0 || (decide (einde < maandenLater r.ingang 6) && !wegensWijziging && passendeKosten passend kosten feitelijk)
+def Raamovereenkomst.eindkostenMogen (r : Raamovereenkomst) (einde : Dag) (kosten feitelijk : Nat) (passend : Bool) (naWijziging : Option (Raamwijziging × Raamantwoord) := none) : Bool :=
+  kosten == 0 || (decide (einde + 1 < maandenLater r.ingang 6) && !naWijziging.any (fun (w, a) => w.kosteloosWeg a einde) && passendeKosten passend kosten feitelijk)
 
-/-- Art. 7:518 lid 3: kan de betaaldienstverlener op dag `op` opzeggen tegen dag `einde`? Alleen als dat is overeengekomen, bij onbepaalde duur, in de vorm van art. 7:517 lid 1 en met de afgesproken termijn, die ten minste twee maanden is. -/
+/-- Art. 7:518 lid 3: kan de betaaldienstverlener op dag `op` opzeggen tegen dag `einde`? Alleen als dat is overeengekomen, bij onbepaalde duur, in de vorm van art. 7:517 lid 1 en met de afgesproken termijn, maar ten minste twee maanden (lezing 6 en 16). -/
 @[artikel "7:518" 3]
 def Raamovereenkomst.verlenerKanOpzeggen (r : Raamovereenkomst) (m : Betaalmededeling) (op einde : Dag) : Bool :=
   r.onbepaaldeDuur && m.voldoet && decide (termijnEindeMaanden op 2 ≤ einde) && r.termijnVerlener.any fun t => decide (t.laatsteDag op ≤ einde)
 
-/-- Art. 7:518 lid 4: wat de gebruiker over een periode verschuldigd blijft als de overeenkomst op dag `einde` eindigt: "naar evenredigheid tot aan de beëindiging". De periode loopt van `van` tot `tot`. In hele centen, naar beneden. -/
+/-- Art. 7:518 lid 4: wat de gebruiker over een periode verschuldigd blijft als `einde` de laatste dag van de overeenkomst is: "naar evenredigheid tot aan de beëindiging". Die dag telt nog mee (lezing 10). `van` is de eerste dag van de periode, `tot` de eerste dag erna. In hele centen, naar beneden. -/
 @[artikel "7:518" 4]
-def art7_518_lid4_verschuldigd (bedrag : Nat) (van tot einde : Dag) : Nat := if tot ≤ einde then bedrag else bedrag * (einde - van) / (tot - van)
+def art7_518_lid4_verschuldigd (bedrag : Nat) (van tot einde : Dag) : Nat := if tot ≤ einde + 1 then bedrag else bedrag * (einde + 1 - van) / (tot - van)
 
 /-- Art. 7:518 lid 4: wat hij van een vooruitbetaald bedrag terugkrijgt. -/
 @[artikel "7:518" 4]
@@ -1096,12 +1119,34 @@ theorem art7_518_lid1_opzeggen :
 theorem art7_518_lid1_zoals6_236 : (List.range 13).all (fun n =>
     art7_518_lid1_termijnMag (.maanden n) (Datum.nr ⟨2027, 3, 15⟩) == !(Vervolg.onbepaaldeDuur (some n)).verboden .geregeld) = true := by decide +kernel
 
-/-- **Na een half jaar is opzeggen gratis.** Voor een overeenkomst van 10 januari mogen op 9 juli nog passende kosten worden gerekend, op 10 juli niet meer. Wie weggaat vanwege een wijziging, betaalt ook eerder niets. -/
+/-- **Een afgesproken termijn van een maand mag op elke dag**, ook als zij door een korte maand 31 dagen duurt. Daarom telt ook de grens vooruit. -/
+theorem art7_518_lid1_eenMaandMag (op : Dag) : art7_518_lid1_termijnMag (.maanden 1) op = true := by simp [art7_518_lid1_termijnMag, Raamtermijn.laatsteDag]
+
+/-- **Twee maanden zijn bij een wijziging soms korter dan bij een opzegging.** Op 28 februari kan de bank een wijziging per 28 april voorstellen, maar een opzegging werkt pas op 30 april. Midden in de maand is er geen verschil. -/
+theorem art7_518_lid3_tweeMaandenVerschil :
+    let r : Raamovereenkomst := { ingang := 0, termijnVerlener := some (.maanden 2) }
+    let voorstel (op e : Dag) := (Raamwijziging.goedVoorgesteld { voorgesteldOp := op, ingangOp := e })
+    let feb := Datum.nr ⟨2027, 2, 28⟩
+    let apr := Datum.nr ⟨2027, 4, 28⟩
+    voorstel feb apr = true ∧ r.verlenerKanOpzeggen {} feb apr = false ∧ r.verlenerKanOpzeggen {} feb (apr + 1) = false ∧ r.verlenerKanOpzeggen {} feb (apr + 2) = true ∧
+    voorstel (feb - 13) (apr - 13) = true ∧ voorstel (feb - 13) (apr - 14) = false ∧ r.verlenerKanOpzeggen {} (feb - 13) (apr - 13) = true ∧ r.verlenerKanOpzeggen {} (feb - 13) (apr - 14) = false := by decide +kernel
+
+/-- **Na een half jaar is opzeggen gratis.** Een overeenkomst van 10 januari die tot en met 8 juli loopt, duurde korter dan zes maanden; loopt zij tot en met 9 juli, dan niet meer. -/
 theorem art7_518_lid2_halfJaar :
     let r : Raamovereenkomst := { ingang := Datum.nr ⟨2027, 1, 10⟩ }
-    let l := Datum.nr ⟨2027, 7, 9⟩
-    r.eindkostenMogen l 1000 1000 true = true ∧ r.eindkostenMogen (l + 1) 1000 1000 true = false ∧ r.eindkostenMogen (l + 1) 0 1000 true = true ∧ r.eindkostenMogen l 1001 1000 true = false ∧ r.eindkostenMogen l 1000 1000 false = false ∧
-    r.eindkostenMogen l 1000 1000 true (wegensWijziging := true) = false := by decide +kernel
+    let l := Datum.nr ⟨2027, 7, 8⟩
+    r.eindkostenMogen l 1000 1000 true = true ∧ r.eindkostenMogen (l + 1) 1000 1000 true = false ∧ r.eindkostenMogen (l + 1) 0 1000 true = true ∧ r.eindkostenMogen l 1001 1000 true = false ∧ r.eindkostenMogen l 1000 1000 false = false := by decide +kernel
+
+/-- **Wie een wijziging op tijd verwerpt en voor de ingang weggaat, betaalt nooit iets, hoe kort hij ook klant was.** -/
+theorem art7_518_lid2_naVerwerpen (r : Raamovereenkomst) (w : Raamwijziging) (a : Raamantwoord) (einde : Dag) (h : w.kosteloosWeg a einde = true) (kosten feitelijk : Nat) (p : Bool) :
+    r.eindkostenMogen einde (kosten + 1) feitelijk p (some (w, a)) = false := by simp [Raamovereenkomst.eindkostenMogen, h]
+
+/-- **Wie na een voorstel weggaat zonder het te verwerpen, betaalt in het eerste half jaar wel passende kosten.** -/
+theorem art7_518_lid2_zonderVerwerpen :
+    let d := Datum.nr ⟨2027, 1, 10⟩
+    let w : Raamwijziging := { voorgesteldOp := d + 10, ingangOp := d + 100, zwijgenOvereengekomen := true }
+    let kan (a : Raamantwoord) := (Raamovereenkomst.mk true true true d true none none).eindkostenMogen (d + 50) 1000 1000 true (some (w, a))
+    kan .zwijgt = true ∧ kan (.aanvaardt (d + 20)) = true ∧ kan (.verwerpt (d + 20)) = false ∧ kan (.verwerpt (d + 5)) = true := by decide +kernel
 
 /-- **De bank kan een klant alleen de rekening opzeggen als dat is afgesproken, en dan met ten minste twee maanden.** Een opzegging op 15 maart werkt op zijn vroegst op 15 mei. Een langere afgesproken termijn gaat voor, een kortere helpt haar niet. -/
 theorem art7_518_lid3_bank :
@@ -1113,14 +1158,20 @@ theorem art7_518_lid3_bank :
     { r with termijnVerlener := none }.verlenerKanOpzeggen {} op e = false ∧ { r with onbepaaldeDuur := false }.verlenerKanOpzeggen {} op e = false ∧ r.verlenerKanOpzeggen { begrijpelijk := false } op e = false := by decide +kernel
 
 /-- **Een bank kan minder makkelijk van een klant af dan een gewone opdrachtnemer.** Die mag een opdracht voor onbepaalde duur altijd opzeggen, en elke opdracht om gewichtige redenen (art. 7:408 lid 2). Een bank kan dat zonder afspraak op grond van 7:518 lid 3 nooit. De
-klant kan naar beide regels altijd weg. -/
+klant kan naar beide regels weg; bij de bank meteen, als er geen opzegtermijn is afgesproken. -/
 theorem art7_518_en_7_408 (r : Raamovereenkomst) (h : r.termijnVerlener = none) (klant bank : Partij) (m : Betaalmededeling) (op einde : Dag) (g : Bool) :
-    r.verlenerKanOpzeggen m op einde = false ∧ (Opzegging.mk false klant bank true false g).toegestaan = true ∧ (Opzegging.mk false klant bank false false true).toegestaan = true ∧ (Opzegging.mk true klant bank false false false).toegestaan = true := by
-  simp [Raamovereenkomst.verlenerKanOpzeggen, h, Opzegging.toegestaan]
+    r.verlenerKanOpzeggen m op einde = false ∧ (Opzegging.mk false klant bank true false g).toegestaan = true ∧ (Opzegging.mk false klant bank false false true).toegestaan = true ∧ (Opzegging.mk true klant bank false false false).toegestaan = true ∧
+    (r.termijnGebruiker = none → r.eindeDoorGebruiker op = op) := by
+  refine ⟨by simp [Raamovereenkomst.verlenerKanOpzeggen, h], by simp [Opzegging.toegestaan], by simp [Opzegging.toegestaan], by simp [Opzegging.toegestaan], fun hg => by simp [Raamovereenkomst.eindeDoorGebruiker, hg]⟩
 
-/-- **Wie een jaar vooruit betaalt en na 73 dagen weggaat, krijgt vier vijfde terug.** Na afloop van de periode is er niets terug te betalen. -/
-theorem art7_518_lid4_jaarbedrag : art7_518_lid4_verschuldigd 36500 1000 1365 1073 = 7300 ∧ art7_518_lid4_terug 36500 1000 1365 1073 = 29200 ∧ art7_518_lid4_terug 36500 1000 1365 1365 = 0 ∧ art7_518_lid4_terug 36500 1000 1365 1400 = 0 ∧
-    art7_518_lid4_terug 36500 1000 1365 1000 = 36500 := by decide
+/-- **Wie een jaar vooruit betaalt en na 73 dagen weggaat, krijgt vier vijfde terug.** Loopt de overeenkomst tot en met de laatste dag van de periode of langer, dan is er niets terug te betalen; eindigt zij voor de periode begint, dan alles. -/
+theorem art7_518_lid4_jaarbedrag : art7_518_lid4_verschuldigd 36500 1000 1365 1072 = 7300 ∧ art7_518_lid4_terug 36500 1000 1365 1072 = 29200 ∧ art7_518_lid4_terug 36500 1000 1365 1364 = 0 ∧ art7_518_lid4_terug 36500 1000 1365 1400 = 0 ∧
+    art7_518_lid4_terug 36500 1000 1365 1363 = 100 ∧ art7_518_lid4_terug 36500 1000 1365 999 = 36500 := by decide
+
+/-- **De laatste dag van de opzegtermijn betaalt de klant nog.** Zegt hij op 15 maart op met een maand, dan eindigt de overeenkomst op 15 april. Van € 3 voor april is hij dan de helft verschuldigd: vijftien van de dertig dagen. -/
+theorem art7_518_lid4_laatsteDag :
+    let einde := Raamovereenkomst.eindeDoorGebruiker { ingang := 0, termijnGebruiker := some (.maanden 1) } (Datum.nr ⟨2027, 3, 15⟩)
+    einde = Datum.nr ⟨2027, 4, 15⟩ ∧ art7_518_lid4_verschuldigd 300 (Datum.nr ⟨2027, 4, 1⟩) (Datum.nr ⟨2027, 5, 1⟩) einde = 150 := by decide +kernel
 
 /-- **Wat de klant verschuldigd blijft en wat hij terugkrijgt, is samen wat hij betaalde.** -/
 theorem art7_518_lid4_samen (bedrag : Nat) (van tot einde : Dag) : art7_518_lid4_verschuldigd bedrag van tot einde + art7_518_lid4_terug bedrag van tot einde = bedrag := by
@@ -1160,15 +1211,20 @@ structure Wisselaanbod where
   gemeldeKoers : Option Nat
   deriving DecidableEq, Repr
 
-/-- Art. 7:519 lid 2: heeft de aanbieder "alle in rekening te brengen kosten" en de gehanteerde wisselkoers gemeld? De plicht rust op wie de wisseldienst aanbiedt, dus niet altijd op de betaaldienstverlener. -/
+/-- Art. 7:519 lid 2: heeft de aanbieder "alle in rekening te brengen kosten" en de gehanteerde wisselkoers gemeld? Twee gelijke posten vragen twee meldingen. De plicht rust op wie de wisseldienst aanbiedt, dus niet altijd op de betaaldienstverlener. -/
 @[artikel "7:519" 2]
-def Wisselaanbod.voldoet (w : Wisselaanbod) : Bool := w.plek == .anders || (w.kosten.all w.gemeldeKosten.contains && w.gemeldeKoers == some w.koers)
+def Wisselaanbod.voldoet (w : Wisselaanbod) : Bool := w.plek == .anders || (w.kosten.all (fun k => decide (w.kosten.count k ≤ w.gemeldeKosten.count k)) && w.gemeldeKoers == some w.koers)
 
 /-- **Een geldautomaat die aanbiedt om te rekenen, moet elke kostenpost en de echte koers noemen.** -/
 theorem art7_519_wisselen :
     let w : Wisselaanbod := { plek := .geldautomaat, kosten := [("opname", 300), ("opslag", 150)], koers := 10800, gemeldeKosten := [("opslag", 150), ("opname", 300)], gemeldeKoers := some 10800 }
     [Wisselplek.geldautomaat, .verkooppunt, .begunstigde, .anders].map (fun p => { w with plek := p, gemeldeKoers := none }.voldoet) = [false, false, false, true] ∧ w.voldoet = true ∧ { w with gemeldeKosten := [("opname", 300)] }.voldoet = false ∧
     { w with gemeldeKoers := some 11000 }.voldoet = false ∧ art7_519_lid1_valuta ["EUR", "USD"] "USD" = true ∧ art7_519_lid1_valuta ["EUR"] "USD" = false := by decide +kernel
+
+/-- **Wie twee keer dezelfde kosten rekent, moet ze ook twee keer noemen.** -/
+theorem art7_519_lid2_dubbeleKosten :
+    let w : Wisselaanbod := { plek := .geldautomaat, kosten := [("opslag", 150), ("opslag", 150)], koers := 10800, gemeldeKosten := [("opslag", 150)], gemeldeKoers := some 10800 }
+    w.voldoet = false ∧ { w with gemeldeKosten := [("opslag", 150), ("opslag", 150)] }.voldoet = true ∧ { w with kosten := [("opslag", 150)], gemeldeKosten := [("opslag", 150), ("opname", 300), ("opslag", 150)] }.voldoet = true := by decide +kernel
 
 /-! ## Kosten (art. 7:520) -/
 
@@ -1179,8 +1235,8 @@ inductive Betaalkostengrond where
   | informatie
   /-- Een corrigerende of preventieve maatregel uit hoofde van de titel, zoals traceren of blokkeren. -/
   | maatregel
-  /-- De kennisgeving van een weigering (art. 7:533 lid 3). -/
-  | weigeringMelden
+  /-- De kennisgeving van een weigering (art. 7:533 lid 3). `objectiefGerechtvaardigd`: de weigering zelf is dat. Invoer. -/
+  | weigeringMelden (objectiefGerechtvaardigd : Bool)
   /-- Het herroepen van een betaalopdracht (art. 7:534 lid 6). -/
   | herroeping
   /-- Het terugverkrijgen na een onjuiste unieke identificator (art. 7:542 lid 4). -/
@@ -1189,10 +1245,10 @@ inductive Betaalkostengrond where
   | gewoneDienst
   deriving DecidableEq, Repr
 
-/-- De bepaling die kosten voor deze grond toelaat. -/
-@[artikel "7:520" 1]
+/-- De bepaling die kosten voor deze grond toelaat. Art. 7:533 lid 3 doet dat alleen "indien de weigering objectief gerechtvaardigd is". -/
+@[artikel "7:520" 1, artikel "7:533" 3]
 def Betaalkostengrond.bepaling : Betaalkostengrond → Option Betaalbepaling
-  | .weigeringMelden => some { artikel := 533, lid := 3 }
+  | .weigeringMelden true => some { artikel := 533, lid := 3 }
   | .herroeping => some { artikel := 534, lid := 6 }
   | .terugverkrijgen => some { artikel := 542, lid := 4 }
   | _ => none
@@ -1208,17 +1264,21 @@ def art7_520_lid1_letterlijk : List Betaalbepaling := [{ artikel := 533, lid := 
 
 /-- **Twee van de drie verwijzingen in 7:520 lid 1 onder a wijzen naar het verkeerde lid.** Kosten staan in 7:533 lid 3 en 7:534 lid 6; de genoemde leden gaan over de kennisgeving zelf en over herroepen met instemming. Alleen 7:542 lid 4 klopt. -/
 @[verkeerdeVerwijzing in "7:520" lid 1, staat "7:533" lid 1, bedoeld "7:533" lid 3]
-theorem art7_520_lid1_verkeerdeLeden : [Betaalkostengrond.weigeringMelden, .herroeping, .terugverkrijgen].map (fun g => g.bepaling.map art7_520_lid1_letterlijk.contains) = [some false, some false, some true] ∧
-    [Betaalkostengrond.weigeringMelden, .herroeping, .terugverkrijgen].map (·.bepaling.map fun b => (b.artikel, b.lid)) = [some (533, 3), some (534, 6), some (542, 4)] ∧
+theorem art7_520_lid1_verkeerdeLeden : [Betaalkostengrond.weigeringMelden true, .herroeping, .terugverkrijgen].map (fun g => g.bepaling.map art7_520_lid1_letterlijk.contains) = [some false, some false, some true] ∧
+    [Betaalkostengrond.weigeringMelden true, .herroeping, .terugverkrijgen].map (·.bepaling.map fun b => (b.artikel, b.lid)) = [some (533, 3), some (534, 6), some (542, 4)] ∧
     art7_520_lid1_letterlijk.map (fun b => (b.artikel, b.lid)) = [(533, 1), (534, 5), (542, 4)] := by decide
 
 attribute [verkeerdeVerwijzing in "7:520" lid 1, staat "7:534" lid 5, bedoeld "7:534" lid 6] art7_520_lid1_verkeerdeLeden
 
 /-- **Informatie en foutherstel zijn gratis, ook als de voorwaarden iets anders zeggen.** Voor het melden van een weigering, een herroeping en het terughalen van geld mag de bank iets rekenen, maar alleen als het is afgesproken en niet meer dan het haar kost. -/
 theorem art7_520_lid1_gratis (n : Nat) (o p : Bool) (f : Nat) : art7_520_lid1_kostenMogen .informatie o p (n + 1) f = false ∧ art7_520_lid1_kostenMogen .maatregel o p (n + 1) f = false ∧ art7_520_lid1_kostenMogen .gewoneDienst o p n f = true ∧
-    (∀ g ∈ [Betaalkostengrond.weigeringMelden, .herroeping, .terugverkrijgen], art7_520_lid1_kostenMogen g true true 500 500 = true ∧ art7_520_lid1_kostenMogen g true true 501 500 = false ∧ art7_520_lid1_kostenMogen g false true 500 500 = false ∧
+    (∀ g ∈ [Betaalkostengrond.weigeringMelden true, .herroeping, .terugverkrijgen], art7_520_lid1_kostenMogen g true true 500 500 = true ∧ art7_520_lid1_kostenMogen g true true 501 500 = false ∧ art7_520_lid1_kostenMogen g false true 500 500 = false ∧
       art7_520_lid1_kostenMogen g true false 500 500 = false ∧ art7_520_lid1_kostenMogen g false false 0 500 = true) := by
   refine ⟨?_, ?_, ?_, by decide⟩ <;> simp [art7_520_lid1_kostenMogen, Betaalkostengrond.bepaling]
+
+/-- **Weigert de bank een betaling zonder goede reden, dan mag zij voor het bericht daarover niets rekenen, ook al is dat afgesproken.** -/
+theorem art7_520_lid1_onterechteWeigering (o p : Bool) (n f : Nat) : art7_520_lid1_kostenMogen (.weigeringMelden false) o p (n + 1) f = false ∧ art7_520_lid1_kostenMogen (.weigeringMelden true) true true 500 500 = true := by
+  refine ⟨?_, by decide⟩; simp [art7_520_lid1_kostenMogen, Betaalkostengrond.bepaling]
 
 /-- Art. 7:520 lid 2: betaalt ieder de kosten van zijn eigen betaaldienstverlener? Dat geldt voor een transactie die binnen de Europese Unie wordt verricht, met alle betrokken betaaldienstverleners in de Unie. De Europese Economische Ruimte noemt dit lid niet. -/
 @[artikel "7:520" 2]
@@ -1336,15 +1396,15 @@ def Kleinbedragafspraak.werkt (f : Kleinbedragfeiten) : Kleinbedragafspraak → 
   | .c_weigeringNietMelden => f.weigeringDuidelijk
   | .d_nietHerroepen | .e_andereTermijnen | .f_wijzigenZonderVoorstel => true
 
-/-- Art. 7:521 lid 1: welke bepaling zet deze afspraak opzij? -/
+/-- Art. 7:521 lid 1: welke bepaling zet deze afspraak opzij, en `voor` wie? Dat laatste maakt alleen bij d uit: die gaat over "de betaler" (lezing 18). Van 7:517 vervalt alleen lid 1 (lezing 17). -/
 @[artikel "7:521" 1]
-def Kleinbedragafspraak.zetOpzij (b : Betaalbepaling) : Kleinbedragafspraak → Bool
+def Kleinbedragafspraak.zetOpzij (b : Betaalbepaling) (voor : Betaalzijde := .betaler) : Kleinbedragafspraak → Bool
   | .a_geenMelding => (b.vanLid 524 1 && b.onderdeel == some 'b') || (b.vanLid 525 1 && (b.onderdeel == some 'c' || b.onderdeel == some 'e')) || b.vanLid 529 4 || b.vanLid 529 5
   | .b_geenBewijs => b.vanArtikel 527 || b.vanArtikel 528 || b.vanLid 529 1
   | .c_weigeringNietMelden => b.vanLid 533 1
-  | .d_nietHerroepen => b.vanArtikel 534
+  | .d_nietHerroepen => voor == .betaler && (b.vanLid 534 1 || b.vanLid 534 2 || b.vanLid 534 3 || b.vanLid 534 4)
   | .e_andereTermijnen => b.vanArtikel 537 || b.vanArtikel 538
-  | .f_wijzigenZonderVoorstel => b.vanArtikel 517
+  | .f_wijzigenZonderVoorstel => b.vanLid 517 1
 
 /-- Een instrument voor kleine bedragen met wat erover is afgesproken en hoe het werkt. -/
 @[artikel "7:521" 1]
@@ -1356,12 +1416,12 @@ structure Kleinbedragregeling where
 
 /-- Art. 7:521 lid 1 tot en met 3: is deze bepaling voor dit instrument geldig opzijgezet? Dat kan tegenover elke betaaldienstgebruiker, ook een consument. De overige bepalingen blijven gelden. -/
 @[artikel "7:521" 1, artikel "7:521" 2, artikel "7:521" 3]
-def Kleinbedragregeling.opzij (k : Kleinbedragregeling) (b : Betaalbepaling) : Bool := k.instrument.isKlein && k.afspraken.any fun a => a.werkt k.feiten && a.zetOpzij b
+def Kleinbedragregeling.opzij (k : Kleinbedragregeling) (b : Betaalbepaling) (voor : Betaalzijde := .betaler) : Bool := k.instrument.isKlein && k.afspraken.any fun a => a.werkt k.feiten && a.zetOpzij b voor
 
-/-- Art. 7:521 lid 1 onder d: is herroepen nog mogelijk volgens deze afspraak? Niet meer nadat de betaler de opdracht heeft gegeven "of" de begunstigde met de uitvoering heeft ingestemd. Zonder de afspraak geldt art. 7:534 (`volgens534`). -/
+/-- Art. 7:521 lid 1 onder d: is herroepen nog mogelijk volgens deze afspraak? Niet meer nadat de betaler de opdracht heeft gegeven "of" de begunstigde met de uitvoering heeft ingestemd. Zonder de afspraak, en voor de begunstigde altijd, geldt art. 7:534 (`volgens534`). -/
 @[artikel "7:521" 1]
-def Kleinbedragregeling.herroepenKan (k : Kleinbedragregeling) (opdrachtGegeven begunstigdeStemdeIn volgens534 : Bool) : Bool :=
-  if k.opzij { artikel := 534, lid := 1 } then !(opdrachtGegeven || begunstigdeStemdeIn) else volgens534
+def Kleinbedragregeling.herroepenKan (k : Kleinbedragregeling) (opdrachtGegeven begunstigdeStemdeIn volgens534 : Bool) (door : Betaalzijde := .betaler) : Bool :=
+  if k.opzij { artikel := 534, lid := 1 } door then !(opdrachtGegeven || begunstigdeStemdeIn) else volgens534
 
 /-- Art. 7:521 lid 1 onder e: de uitvoeringstermijn in werkdagen: de afgesproken, als die afspraak mag, en anders die van art. 7:537. -/
 @[artikel "7:521" 1]
@@ -1381,14 +1441,24 @@ theorem art7_521_grenzen :
     n.isKlein = true ∧ { n with nationaal := false }.isKlein = false ∧ { n with uitgavenlimiet := some 30001 }.isKlein = false ∧ { n with maximumPerKeer := 6001 }.isKlein = false ∧
     p.isKlein = true ∧ { p with voorafBetaald := false }.isKlein = false ∧ { p with nationaal := false }.isKlein = false ∧ { p with maximumOpgeslagen := some 50001 }.isKlein = false ∧ { p with maximumPerKeer := 50001 }.isKlein = false := by decide
 
-/-- **Elke afspraak zet precies de genoemde bepalingen opzij.** Dat een gemeld instrument onbruikbaar wordt (7:525 lid 1 onder f), kan bijvoorbeeld niet opzij. -/
+/-- **Elke afspraak zet precies de genoemde bepalingen opzij.** De lijst loopt alle leden van de genoemde artikelen langs, met hun buren. Dat een gemeld instrument onbruikbaar wordt (7:525 lid 1 onder f) en dat de bank een nadelige rente meldt (7:517 lid 4), kan
+bijvoorbeeld niet opzij. -/
 theorem art7_521_lid1_tabel :
-    let proef : List Betaalbepaling :=
-    [{ artikel := 516 }, { artikel := 517, lid := 1 }, { artikel := 518, lid := 1 }, { artikel := 524, lid := 1, onderdeel := some 'a' }, { artikel := 524, lid := 1, onderdeel := some 'b' }, { artikel := 524, lid := 2, onderdeel := some 'b' }, { artikel := 525, lid := 1, onderdeel := some 'c' },
-      { artikel := 525, lid := 1, onderdeel := some 'd' }, { artikel := 525, lid := 1, onderdeel := some 'e' }, { artikel := 525, lid := 1, onderdeel := some 'f' }, { artikel := 525, lid := 2, onderdeel := some 'c' }, { artikel := 526, lid := 1 }, { artikel := 527, lid := 1 }, { artikel := 528, lid := 1 },
-      { artikel := 529, lid := 1 }, { artikel := 529, lid := 2 }, { artikel := 529, lid := 3 }, { artikel := 529, lid := 4 }, { artikel := 529, lid := 5 }, { artikel := 533, lid := 1 }, { artikel := 533, lid := 2 }, { artikel := 534, lid := 3 }, { artikel := 537, lid := 2 }, { artikel := 538 }, { artikel := 539, lid := 1 }]
-    Kleinbedragafspraak.alle.map (fun a => (proef.filter (Kleinbedragafspraak.zetOpzij · a)).map fun b => (b.artikel, b.lid, b.onderdeel)) =
-    [[(524, 1, some 'b'), (525, 1, some 'c'), (525, 1, some 'e'), (529, 4, none), (529, 5, none)], [(527, 1, none), (528, 1, none), (529, 1, none)], [(533, 1, none)], [(534, 3, none)], [(537, 2, none), (538, 0, none)], [(517, 1, none)]] := by decide
+    let leden (a n : Nat) : List Betaalbepaling := (List.range n).map fun i => { artikel := a, lid := i + 1 }
+    let onderdelen (a : Nat) (cs : List Char) : List Betaalbepaling := cs.map fun c => { artikel := a, lid := 1, onderdeel := some c }
+    let proef : List Betaalbepaling := [{ artikel := 516 }] ++ leden 517 5 ++ leden 518 4 ++ onderdelen 524 ['a', 'b'] ++ [{ artikel := 524, lid := 2, onderdeel := some 'b' }] ++ leden 524 3 ++ onderdelen 525 ['a', 'b', 'c', 'd', 'e', 'f'] ++
+      [{ artikel := 525, lid := 2, onderdeel := some 'c' }] ++ leden 525 2 ++ leden 526 2 ++ leden 527 2 ++ leden 528 6 ++ leden 529 5 ++ [{ artikel := 529, letter := some 'a', lid := 1 }] ++ leden 530 5 ++ leden 533 5 ++ leden 534 6 ++ leden 535 3 ++ leden 537 3 ++ [{ artikel := 538 }] ++ leden 539 2
+    Kleinbedragafspraak.alle.map (fun a => (proef.filter fun b => a.zetOpzij b).map fun b => (b.artikel, b.lid, b.onderdeel)) =
+    [[(524, 1, some 'b'), (525, 1, some 'c'), (525, 1, some 'e'), (529, 4, none), (529, 5, none)], [(527, 1, none), (527, 2, none), (528, 1, none), (528, 2, none), (528, 3, none), (528, 4, none), (528, 5, none), (528, 6, none), (529, 1, none)], [(533, 1, none)],
+      [(534, 1, none), (534, 2, none), (534, 3, none), (534, 4, none)], [(537, 1, none), (537, 2, none), (537, 3, none), (538, 0, none)], [(517, 1, none)]] := by decide
+
+/-- **Dat een kleine betaling niet te herroepen is, geldt voor de betaler en niet voor de begunstigde.** Voor de begunstigde blijft 7:534 gewoon gelden. De andere afspraken maken dat verschil niet. -/
+theorem art7_521_lid1_d_begunstigde (g i v : Bool) (b : Betaalbepaling) :
+    let k : Kleinbedragregeling := { instrument := { uitgavenlimiet := some 15000, maximumPerKeer := 3000 }, afspraken := [.d_nietHerroepen] }
+    k.herroepenKan g i v (door := .begunstigde) = v ∧ k.herroepenKan true i v = false ∧ k.opzij b .begunstigde = false ∧
+    (∀ a ∈ Kleinbedragafspraak.alle, a ≠ .d_nietHerroepen → a.zetOpzij b .begunstigde = a.zetOpzij b) := by
+  refine ⟨rfl, rfl, by simp [Kleinbedragregeling.opzij, Kleinbedragafspraak.zetOpzij], fun a _ h => ?_⟩
+  cases a <;> first | rfl | exact absurd rfl h
 
 /-- **Een anonieme betaalkaart heeft geen terugbetaling na misbruik als dat is afgesproken; een kaart die de bank kan volgen wel.** Zonder afspraak, of bij een te hoge limiet, gelden alle regels gewoon. De eerste drie afspraken hebben alleen effect in de omstandigheden die
 de wet noemt. -/
@@ -1407,15 +1477,18 @@ theorem art7_521_lid1_d_e_f (v : Bool) :
     (k [.e_andereTermijnen]).uitvoeringstermijn 5 1 = 5 ∧ (k [.d_nietHerroepen]).uitvoeringstermijn 5 1 = 1 ∧
     (k [.f_wijzigenZonderVoorstel]).wijzigingInOrde laat = true ∧ (k []).wijzigingInOrde laat = false ∧ (k []).wijzigingInOrde { laat with ingangOp := 200 } = true := by cases v <;> decide +kernel
 
-/-- Art. 7:521 lid 4: gelden 7:528 en 7:529 ook voor dit elektronisch geld? "tenzij de betaaldienstverlener van de betaler niet de mogelijkheid heeft de rekening of het instrument te blokkeren". Kan hij een van beide blokkeren, dan gelden zij. -/
+/-- Art. 7:521 lid 4: gelden 7:528 en 7:529 ook voor dit elektronisch geld? "tenzij de betaaldienstverlener van de betaler niet de mogelijkheid heeft de rekening of het instrument te blokkeren". Kan hij een van beide blokkeren, dan gelden zij. Wat geen geldmiddel is, zoals goud of spaarpunten, valt erbuiten. -/
 @[artikel "7:521" 4]
 def art7_521_lid4_geldt (middel : Geldmiddel) (kanRekeningBlokkeren kanInstrumentBlokkeren : Bool) (b : Betaalbepaling) : Bool :=
-  (b.vanArtikel 528 || b.vanArtikel 529) && (middel != .elektronisch || kanRekeningBlokkeren || kanInstrumentBlokkeren)
+  (b.vanArtikel 528 || b.vanArtikel 529) && middel.isGeldmiddel && (middel != .elektronisch || kanRekeningBlokkeren || kanInstrumentBlokkeren)
 
 /-- **Een gestolen tegoed dat niemand kan blokkeren, is weg.** Bij gewoon geld op een rekening maakt dat niet uit. -/
 theorem art7_521_lid4_blokkeren : let b : Betaalbepaling := { artikel := 528, lid := 1 }
     art7_521_lid4_geldt .elektronisch false false b = false ∧ art7_521_lid4_geldt .elektronisch true false b = true ∧ art7_521_lid4_geldt .elektronisch false true b = true ∧ art7_521_lid4_geldt .giraal false false b = true ∧
     art7_521_lid4_geldt .elektronisch true true { artikel := 529, lid := 3 } = true ∧ art7_521_lid4_geldt .elektronisch true true { artikel := 530, lid := 1 } = false := by decide
+
+/-- **Gestolen spaarpunten krijgt niemand op grond van deze titel terug.** Zij zijn geen geldmiddel, ook niet als de uitgever ze kan blokkeren. -/
+theorem art7_521_lid4_geenGeldmiddel (r i : Bool) (b : Betaalbepaling) : art7_521_lid4_geldt .anders r i b = false := by simp [art7_521_lid4_geldt, Geldmiddel.isGeldmiddel]
 
 /-! ## Elektronisch geld terugkrijgen (art. 7:521a) -/
 
@@ -1436,6 +1509,8 @@ structure Egeldovereenkomst where
   geinformeerdOp : Option Dag := some 0
   /-- Lid 2: de dag waarop hij door een overeenkomst of een aanbod werd gebonden. -/
   gebondenOp : Dag := 1
+  /-- Lid 2: vielen beide op dezelfde dag, kende hij de voorwaarden dan eerder dan hij werd gebonden? Op verschillende dagen doet dit niets. -/
+  dezelfdeDagEerder : Bool := false
   /-- Lid 3: een vergoeding voor terugbetaling is in de overeenkomst vermeld. -/
   vergoedingVermeld : Bool := true
   /-- De nominale waarde van het elektronisch geld, in centen. -/
@@ -1448,16 +1523,16 @@ vereist WetOpHetFinancieelToezicht art "1:1" voor Egeldovereenkomst omdat "art. 
 @[artikel "7:521a" 3, artikel "7:521a" 5]
 def Egeldovereenkomst.einde (o : Egeldovereenkomst) : Option Dag := eerste (eerste o.eindigtOp o.doorHouderBeeindigd) o.andersBeeindigd
 
-/-- Art. 7:521a lid 2: zijn de voorwaarden duidelijk en opvallend vermeld en kende de houder ze "voordat hij wordt gebonden"? Gerekend in dagen: het tijdstip op de dag van binden zelf valt hier buiten. -/
+/-- Art. 7:521a lid 2: zijn de voorwaarden duidelijk en opvallend vermeld en kende de houder ze "voordat hij wordt gebonden"? Dat kan ook eerder op dezelfde dag zijn. -/
 @[artikel "7:521a" 2]
-def Egeldovereenkomst.voorwaardenInOrde (o : Egeldovereenkomst) : Bool := o.duidelijk && o.opvallend && o.geinformeerdOp.any fun d => decide (d < o.gebondenOp)
+def Egeldovereenkomst.voorwaardenInOrde (o : Egeldovereenkomst) : Bool := o.duidelijk && o.opvallend && o.geinformeerdOp.any fun d => decide (d < o.gebondenOp) || (d == o.gebondenOp && o.dezelfdeDagEerder)
 
 /-- Art. 7:521a lid 3 onder a, b en c: is dit een geval waarin een vergoeding kan? a: een verzoek vóór het einde. b: de houder beëindigde haar vóór de afgesproken dag. c: een verzoek "meer dan een jaar na de dag van de beëindiging". -/
 @[artikel "7:521a" 3]
 def Egeldovereenkomst.vergoedingsgeval (o : Egeldovereenkomst) (verzoek : Dag) : Bool :=
   o.einde.all (fun e => decide (verzoek < e)) || (o.eindigtOp.any fun e => o.doorHouderBeeindigd.any fun h => decide (h < e)) || o.einde.any fun e => decide (termijnEinde e 1 < verzoek)
 
-/-- Art. 7:521a lid 3: mag de instelling deze vergoeding vragen? `feitelijkeKosten`: wat zij feitelijk heeft gemaakt; `redelijk`: de vergoeding staat daarmee in redelijke verhouding. Dat is een open norm. -/
+/-- Art. 7:521a lid 3: mag de instelling deze vergoeding vragen? `redelijk`: de vergoeding staat "in redelijke verhouding tot de kosten die de elektronischgeldinstelling feitelijk heeft gemaakt". Dat is een open norm. -/
 @[artikel "7:521a" 3]
 def Egeldovereenkomst.vergoedingMag (o : Egeldovereenkomst) (verzoek : Dag) (vergoeding : Nat) (redelijk : Bool) : Bool :=
   vergoeding == 0 || (o.vergoedingVermeld && o.voorwaardenInOrde && o.vergoedingsgeval verzoek && redelijk)
@@ -1497,6 +1572,11 @@ theorem art7_521a_lid2_voorwaarden :
     (∀ p ∈ [{ o with duidelijk := false }, { o with opvallend := false }, { o with geinformeerdOp := none }, { o with geinformeerdOp := some 100 }], p.voorwaardenInOrde = false ∧ p.vergoedingMag 200 100 true = false ∧ p.vergoedingMag 200 0 true = true) ∧
     { o with vergoedingVermeld := false }.vergoedingMag 200 100 true = false ∧ o.vergoedingMag 200 100 false = false := by decide
 
+/-- **Wie de voorwaarden leest en daarna op dezelfde dag tekent, is op tijd geïnformeerd.** Andersom niet, en een dag later is altijd te laat. -/
+theorem art7_521a_lid2_zelfdeDag :
+    let o : Egeldovereenkomst := { waarde := 5000, geinformeerdOp := some 100, gebondenOp := 100, dezelfdeDagEerder := true }
+    o.voorwaardenInOrde = true ∧ { o with dezelfdeDagEerder := false }.voorwaardenInOrde = false ∧ { o with geinformeerdOp := some 101 }.voorwaardenInOrde = false ∧ { o with geinformeerdOp := some 99, dezelfdeDagEerder := false }.voorwaardenInOrde = true := by decide
+
 /-- **Vanaf de einddag tot en met een jaar erna is terugbetaling gratis.** Loopt de overeenkomst af op 1 maart 2027, dan mag er op 28 februari en vanaf 2 maart 2028 een vergoeding worden gevraagd, en daartussen niet. Stopte de houder zelf eerder dan afgesproken, dan mag het
 steeds; was er geen einddag afgesproken, dan niet. -/
 theorem art7_521a_lid3_wanneer :
@@ -1519,7 +1599,7 @@ theorem art7_521a_terugbetaling :
     o.terugbetaling (Datum.nr ⟨2028, 3, 1⟩) 8000 (some g) = 8000 ∧ o.terugbetaling (Datum.nr ⟨2028, 3, 2⟩) 8000 (some g) = 5000 ∧ o.terugbetaling (e - 1) 8000 (some g) = 5000 ∧
     (∀ h ∈ [{ g with andereActiviteiten := false }, { g with volgensRegels := false }, { g with deelWasDuidelijk := true }], o.terugbetaling e 8000 (some h) = 5000) := by decide +kernel
 
-/-- **Een winkelier die elektronisch geld aanneemt, kan andere afspraken maken over het terugbetalen, maar niet over de vergoeding.** Een consument houdt alle leden. -/
+/-- **Een winkelier die elektronisch geld aanneemt, kan andere afspraken maken dan lid 1 en 2, maar lid 3, 4 en 5 blijven gelden:** wanneer een vergoeding mag, gedeeltelijk terugvragen en het jaar na het einde. Een consument houdt alle leden. -/
 theorem art7_521a_lid6_winkelier : [0, 1, 2, 3, 4, 5, 6].map (art7_521a_lid6_geldt true ⟨false, true⟩) = [false, false, false, true, true, true, false] ∧ [1, 2, 3, 4, 5].all (art7_521a_lid6_geldt true ⟨true, false⟩) = true ∧
     [1, 2, 3, 4, 5].all (art7_521a_lid6_geldt false ⟨false, true⟩) = true := by decide
 
