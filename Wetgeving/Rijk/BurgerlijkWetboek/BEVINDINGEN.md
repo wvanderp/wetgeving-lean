@@ -422,8 +422,9 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
   verminderen het loon wel, met een uitkering en met bespaarde onkosten, maar dat is geen verrekening: het loon zelf is dan lager. Art. 7:632 regelt de verrekening (`art7_625_verrekening`, met `verkeerdeVerwijzing`).
 - **7:623 lid 2 noemt geen grens voor loon dat over meer dan een week en minder dan een maand wordt berekend**, zoals loon per vier weken. De grens van een maand geldt bij "een week of korter", die van een kwartaal bij "een maand of langer". Wij houden de
   maand van lid 1 aan (`art7_623_lid2_verlengen`).
-- **7:631 lid 3 verwijst naar een vervallen artikel.** Het slot noemt "een uitkering … als bedoeld in artikel 75a van de Wet op de arbeidsongeschiktheidsverzekering". Dat artikel is vervallen (Stb. 2010, 867). De verwijzing naar art. 84 van de Wet werk en
-  inkomen naar arbeidsvermogen klopt nog (`art7_631_lid2_lid3`, met `verkeerdeVerwijzing`).
+- **7:631 lid 3 verwijst nog naar art. 75a WAO**, dat is vervallen (Stb. 2010, 867). Voor wie voor 1 januari 2004 arbeidsongeschikt werd, blijft dat artikel gelden zoals het op 31 december 2003 luidde (art. 91b lid 1 WAO; zie ook art. 91c), dus de verwijzing houdt betekenis voor oude gevallen.
+- **7:628b zegt niet of ervan mag worden afgeweken.** Lid 3 verklaart van art. 7:628a alleen "leden 2 tot en met 4 en lid 11" van overeenkomstige toepassing, niet lid 12, dat afwijken ten nadele van de werknemer verbiedt. De artikelen eromheen zeggen het wel (7:628 lid 10, 7:628a lid 12, 7:629 lid 9). Wij lezen het
+  als dwingend (`art7_628b_dwang_als628a`).
 - Redactie: 7:629 lid 5 "enige wettelijke voorgeschreven verzekering" (7:628 lid 2 heeft "wettelijk"); 7:629 lid 6 "het in het lid 1 bedoelde loon".
 
 ### Pakketreis (titel 7A)

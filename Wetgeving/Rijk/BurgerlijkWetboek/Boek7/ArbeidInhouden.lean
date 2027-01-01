@@ -21,6 +21,8 @@ Bedragen in centen.
 7. *Beslag (7:632 lid 3).* Het ingehouden bedrag gaat ook af van het tiende deel voor boetes. Andere lezing: alleen van de ruimte boven het minimumloon en de beslagvrije voet.
 8. *Ruimer beding (7:632 lid 4).* Elke verrekening die zich op het beding beroept, kan apart worden vernietigd, met een eigen termijn van drie jaar (art. 7:614 en 3:52). Wat zonder het beding mocht, blijft staan.
 9. *Afwijken van 7:633 (lid 3).* Elke afwijking is nietig (art. 3:40 lid 2), ook een die de werknemer meer bescherming geeft.
+10. *Beslag bij de achterstand (7:625 lid 1).* Wat de werkgever door een beslag inhoudt, telt bij wat derden toekomt. Art. 7:633, waar 7:625 naar verwijst, gaat letterlijk alleen over rechten die de werknemer zelf toekent. Andere lezing: dan loopt de verhoging ook over het beslagen deel. De volgorde is: eerst
+   de verrekening, dan het beslag, dan een overdracht of verpanding. De wet noemt geen volgorde; een andere volgorde kan het deel van de derde vergroten ten koste van de verrekening.
 
 **Invoer.** De beslagvrije voet (art. 475b tot en met 475da Rv), het minimumloon, of een boete volgens art. 7:650 is verschuldigd (dat hoort bij een latere afdeling), en of een fonds of spaarregeling aan de maatregel van bestuur voldoet (niet gezocht).
 -/
@@ -113,7 +115,7 @@ inductive Loonfonds where
   | pensioenfonds (volgensPensioenwet : Bool)
   /-- b: premie aan een verzekeraar, premiepensioeninstelling of pensioeninstelling uit een andere lidstaat, overeenkomstig de Pensioenwet. -/
   | pensioenpremie (volgensPensioenwet : Bool)
-  /-- c: "enig ander fonds", dat aan de maatregel van bestuur moet voldoen. `voorZiekteOfWia`: het heeft tot doel een uitkering te doen die verband houdt met het loon bij ziekte (art. 7:629 lid 1) of met een uitkering als bedoeld in art. 84 WIA of 75a WAO. -/
+  /-- c: "enig ander fonds", dat aan de maatregel van bestuur moet voldoen. `voorZiekteOfWia`: het heeft tot doel een uitkering te doen, aan de werkgever of aan de werknemer, die verband houdt met het loon "tijdens ziekte, zwangerschap of bevalling" (art. 7:629 lid 1) of met een uitkering als bedoeld in art. 84 WIA of 75a WAO. Art. 75a WAO is vervallen en geldt alleen nog voor oude gevallen (art. 91b lid 1 en 91c WAO). -/
   | anderFonds (volgensMaatregel voorZiekteOfWia : Bool)
   /-- d: een regeling tot sparen; `teZijnenBehoeve`: voor de werknemer zelf. -/
   | sparen (volgensMaatregel teZijnenBehoeve : Bool)
@@ -127,6 +129,7 @@ def Loonfonds.uitgezonderd : Loonfonds → Bool
   | .sparen m eigen => m && eigen
 
 vereist Pensioenwet art "1" voor Loonfonds.uitgezonderd omdat "art. 7:631 lid 3 onder a en b: pensioenfonds, verzekeraar en premiepensioeninstelling"
+vereist WetOpDeArbeidsongeschiktheidsverzekering art "91b" lid 1 voor Loonfonds.uitgezonderd omdat "art. 7:631 lid 3, slot: art. 75a is vervallen, maar blijft gelden voor wie voor 1 januari 2004 arbeidsongeschikt werd"
 vereist WetWerkEnInkomenNaarArbeidsvermogen art "84" voor Loonfonds.uitgezonderd omdat "art. 7:631 lid 3, slot: de uitkering waarvoor geen fonds mag worden gebruikt"
 
 /-- Een beding tussen werkgever en werknemer over wat er met het loon gebeurt. -/
@@ -158,9 +161,7 @@ def Inkomensbeding.inhouding (b : Inkomensbeding) (nodig : Nat) : Nat := match b
 @[artikel "7:631" 4]
 def art7_631_lid4_voldaan (ingehouden afgedragen : Nat) : Bool := decide (ingehouden ≤ afgedragen)
 
-/-- **Winkelnering is nietig, pensioenpremie niet.** Een fonds dat het ziekterisico van de werkgever dekt, mag de werknemer niet meebetalen, ook al voldoet het verder. Sparen moet voor hemzelf zijn. Het maakt niet uit waar het beding staat.
-Het slot van lid 3 noemt ook een uitkering van art. 75a WAO, maar dat artikel is vervallen. -/
-@[verkeerdeVerwijzing in "7:631" lid 3, staat WetOpDeArbeidsongeschiktheidsverzekering "75a", bedoeld geen]
+/-- **Winkelnering is nietig, pensioenpremie niet.** Een fonds dat het ziekterisico van de werkgever dekt, mag de werknemer niet meebetalen, ook al voldoet het verder. Sparen moet voor hemzelf zijn. Het maakt niet uit waar het beding staat. -/
 theorem art7_631_lid2_lid3 (b : Afspraakbron) : let g (x : Inkomensbeding) := x.geldigheid b
     g .inhouden = .nietig ∧ g .besteden = .nietig ∧ g .aanschaffen = .nietig ∧ g (.deelnemen (.pensioenfonds true)) = .geldig ∧ g (.deelnemen (.pensioenfonds false)) = .nietig ∧ g (.deelnemen (.pensioenpremie true)) = .geldig ∧ g (.deelnemen (.pensioenpremie false)) = .nietig ∧
     g (.deelnemen (.anderFonds true false)) = .geldig ∧ g (.deelnemen (.anderFonds false false)) = .nietig ∧ g (.deelnemen (.anderFonds true true)) = .nietig ∧ g (.deelnemen (.sparen true true)) = .geldig ∧ g (.deelnemen (.sparen false true)) = .nietig ∧

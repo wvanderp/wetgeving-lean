@@ -10,9 +10,10 @@ Bedragen in centen. Het loon bij ziekte staat in `ArbeidZiekteloon.lean`, de opr
 
 **Lezingen.**
 1. *Zes maanden (lid 5).* Het tijdvak begint op de eerste dag van de arbeidsovereenkomst zelf en loopt zoals een loontijdvak (`maandenVanaf`): wie op 31 augustus begint, heeft zes maanden tot en met 28 februari.
-2. *In totaal zes maanden (lid 6).* Alleen de tijd telt waarover eerder een uitsluiting was afgesproken; tussenpozen en tijd zonder uitsluiting tellen niet. Wat eerder is gebruikt, telt alsof het direct voor deze overeenkomst lag. Andere lezing: alleen de
-   eerste zes maanden van de hele keten komen in aanmerking, ook als daarin niets was uitgesloten.
-3. *Opvolging (lid 6).* Van art. 7:668a gebruiken wij de tussenpoos van ten hoogste zes maanden en de opvolgende werkgever. Of de overeenkomsten voor bepaalde tijd zijn, telt niet. Andere lezing: alleen overeenkomsten voor bepaalde tijd, want daarover gaat 7:668a lid 1.
+2. *In totaal zes maanden (lid 6).* Alleen de tijd telt waarover eerder een uitsluiting was afgesproken; tussenpozen en tijd zonder uitsluiting tellen niet. Elk eerder stuk telt in hele maanden vanaf zijn eigen begin, plus losse dagen (`maandenEnDagen`). De maanden gaan in maanden van de zes af,
+   en daarna de losse dagen in dagen. Andere lezingen: alles in dagen, zodat zes maanden in de ene tijd van het jaar langer zijn dan in de andere; of alleen de eerste zes maanden van de hele keten komen in aanmerking, ook als daarin niets was uitgesloten.
+3. *Opvolging (lid 6).* Van art. 7:668a gebruiken wij de tussenpoos van ten hoogste zes maanden (lid 1) en de opvolgende werkgever (lid 2). De rest doet niet mee: of de overeenkomsten voor bepaalde tijd zijn, de 36 maanden en het aantal van drie, en de uitzonderingen en afwijkingen van lid 3 en verder.
+   Andere lezing: "als bedoeld in artikel 668a" sluit alles uit waarop dat artikel niet van toepassing is, zoals overeenkomsten voor onbepaalde tijd of een kortere tussenpoos uit de cao. Een baan bij een ander, die geen opvolger is, breekt de keten niet.
 4. *Verlenging (lid 7).* De cao verlengt de tijd waarin mag worden afgeweken; de uitsluiting zelf moet nog steeds op de manier van lid 5 zijn afgesproken. De langere periode geldt ook voor het totaal van lid 6, omdat dat over "een afwijking als bedoeld in lid 5" gaat. Andere
    lezingen: de cao sluit het loon zelf uit; en het totaal van lid 6 blijft zes maanden. Een grens aan de verlenging noemt de wet niet.
 5. *Te lange uitsluiting (lid 5 en 10).* Alleen nietig voor de tijd na de grens; de rest blijft. Andere lezing: het hele beding is nietig.
@@ -82,35 +83,61 @@ structure Dienstverband where
   totEnMet : Option Dag := none
   /-- De werkgever, als nummer. -/
   werkgever : Nat := 1
-  /-- Is de werkgever een andere dan de vorige, dan moeten zij "ten aanzien van de verrichte arbeid redelijkerwijze geacht … worden elkaars opvolger te zijn". Of de nieuwe wist wat hij aan de werknemer had, telt niet. -/
-  opvolgendWerkgever : Bool := false
+  /-- De eerdere werkgevers van wie deze "ten aanzien van de verrichte arbeid redelijkerwijze geacht moet … worden" de opvolger te zijn. Of hij wist wat hij aan de werknemer had, telt niet. -/
+  opvolgerVan : List Nat := []
   /-- Tot en met welke dag het loon zonder arbeid in deze overeenkomst was uitgesloten; `none`: niet. -/
   uitgeslotenTotEnMet : Option Dag := none
+  /-- Waar die uitsluiting stond. -/
+  uitsluitingIn : Afspraakbron := .schriftelijk
   deriving DecidableEq, Repr
 
 /-- Art. 7:628a lid 5 en 6 (en 7:668a lid 1): volgt een overeenkomst die op dag `nieuw` begint, een die op dag `einde` eindigde, op "met tussenpozen van ten hoogste zes maanden"? De tussenpoos begint op de dag na `einde`. -/
 @[artikel "7:628a" 5, artikel "7:628a" 6, artikel "7:668a" 1]
 def binnenZesMaanden (einde nieuw : Dag) : Bool := decide (einde < nieuw) && decide (nieuw ≤ termijnEindeMaanden einde 6 + 1)
 
-/-- Volgt deze overeenkomst op een eerdere, bij dezelfde werkgever of een opvolger (art. 7:628a lid 7, 7:668a lid 2)? -/
+/-- Hoort een eerdere overeenkomst bij dezelfde reeks: bij dezelfde werkgever, of bij een werkgever van wie deze de opvolger is (art. 7:628a lid 7, 7:668a lid 2)? -/
 @[artikel "7:628" 6, artikel "7:628a" 5, artikel "7:628a" 7]
-def Dienstverband.volgtOp (nieuw oud : Dienstverband) : Bool := oud.totEnMet.any (binnenZesMaanden · nieuw.van) && (nieuw.werkgever == oud.werkgever || nieuw.opvolgendWerkgever)
+def Dienstverband.zelfdeReeks (nieuw oud : Dienstverband) : Bool := nieuw.werkgever == oud.werkgever || nieuw.opvolgerVan.contains oud.werkgever
 
-/-- De eerdere overeenkomsten die zonder te lange onderbreking aan deze voorafgaan. `eerdere`: de laatste eerst. -/
+/-- De eerdere overeenkomsten die zonder te lange onderbreking aan deze voorafgaan. `eerdere`: de laatste eerst. Werk bij een ander, die geen opvolger is, telt niet mee en breekt niets: de tussenpoos loopt van de ene overeenkomst in de reeks tot de volgende. -/
 @[artikel "7:628" 6, artikel "7:628a" 5, artikel "7:628a" 7]
 def Dienstverband.voorgangers (nu : Dienstverband) : List Dienstverband → List Dienstverband
   | [] => []
-  | e :: rest => if nu.volgtOp e then e :: e.voorgangers rest else []
+  | e :: rest =>
+    if !nu.zelfdeReeks e then nu.voorgangers rest
+    else if e.totEnMet.any (binnenZesMaanden · nu.van) then e :: e.voorgangers rest else []
+
+/-- Loopt de overeenkomst op dag `op`? -/
+@[artikel "7:628a" 8]
+def Dienstverband.loopt (d : Dienstverband) (op : Dag) : Bool := decide (d.van ≤ op) && d.totEnMet.all (op ≤ ·)
+
+/-- Hoeveel hele maanden, geteld vanaf het begin, en hoeveel dagen daarna er in dit tijdvak zitten. -/
+@[artikel "7:628" 6, artikel "7:628a" 5]
+def maandenEnDagen (van totEnMet : Dag) : Nat × Nat :=
+  let m := ((List.range ((totEnMet + 1 - van) / 28 + 1)).filter fun i => maandenVanaf van (i + 1) ≤ totEnMet).length
+  (m, totEnMet - maandenVanaf van m)
+
+/-- De laatste dag van een tijd van `maanden` maanden die op dag `van` verder loopt, als er al `gebruikt` voorbij is. Is alles op, dan ligt die dag voor `van`. -/
+@[artikel "7:628" 6, artikel "7:628a" 5]
+def eindeNaGebruik (van maanden : Nat) (gebruikt : Nat × Nat) : Dag := (if maanden ≤ gebruikt.1 then van - 1 else maandenVanaf van (maanden - gebruikt.1)) - gebruikt.2
+
+/-- **Zoveel maanden zijn altijd zoveel maanden, in welk deel van het jaar ook**, ook als het tijdvak halverwege of op de 31e begint. Wat overblijft, zijn losse dagen. -/
+theorem maandenEnDagen_telling : ([(1, 1), (2, 1), (3, 15), (7, 1), (8, 31), (10, 31), (12, 1)].all fun (m, d) => (List.range 7).all fun k => let van := (⟨2026, m, d⟩ : Datum).nr; maandenEnDagen van (maandenVanaf van k) == (k, 0)) = true ∧
+    maandenEnDagen (Datum.nr ⟨2026, 2, 1⟩) (Datum.nr ⟨2026, 7, 30⟩) = (5, 30) ∧ maandenEnDagen (Datum.nr ⟨2026, 1, 1⟩) (Datum.nr ⟨2026, 1, 10⟩) = (0, 10) ∧ maandenEnDagen 10 9 = (0, 0) := by decide +kernel
 
 /-- **Precies zes maanden ertussen is nog een opvolging, een dag meer niet.** Eindigt het werk op 31 maart, dan kan het tot en met 1 oktober weer beginnen. Eindigt het op 31 augustus, dan tot en met 1 maart. -/
 theorem binnenZesMaanden_grens : let b (e n : Datum) := binnenZesMaanden e.nr n.nr
     b ⟨2026, 3, 31⟩ ⟨2026, 10, 1⟩ = true ∧ b ⟨2026, 3, 31⟩ ⟨2026, 10, 2⟩ = false ∧ b ⟨2026, 8, 31⟩ ⟨2027, 3, 1⟩ = true ∧ b ⟨2026, 8, 31⟩ ⟨2027, 3, 2⟩ = false ∧ b ⟨2026, 3, 31⟩ ⟨2026, 4, 1⟩ = true ∧ b ⟨2026, 3, 31⟩ ⟨2026, 3, 31⟩ = false := by decide +kernel
 
 /-- **Een andere werkgever telt alleen mee als hij de opvolger is**, en één te lange onderbreking breekt de keten, ook voor alles wat ervoor lag. Een overeenkomst die nog loopt, is geen voorganger. -/
-theorem Dienstverband.voorgangers_keten : let d (v t : Nat) (w : Nat) (o : Bool) : Dienstverband := { van := v, totEnMet := some t, werkgever := w, opvolgendWerkgever := o }
-    let a := d 1 100 1 false; let b := d 110 200 1 false
-    (d 210 300 1 false).voorgangers [b, a] = [b, a] ∧ (d 210 300 2 false).voorgangers [b, a] = [] ∧ (d 210 300 2 true).voorgangers [b, a] = [b, a] ∧ (d 500 600 1 false).voorgangers [b, a] = [] ∧
-    (d 510 600 1 false).voorgangers [d 410 500 1 false, a] = [d 410 500 1 false] ∧ (d 210 300 1 false).voorgangers [{ van := 1 }] = [] := by decide +kernel
+theorem Dienstverband.voorgangers_keten : let d (v t : Nat) (w : Nat) (o : List Nat) : Dienstverband := { van := v, totEnMet := some t, werkgever := w, opvolgerVan := o }
+    let a := d 1 100 1 []; let b := d 110 200 1 []
+    (d 210 300 1 []).voorgangers [b, a] = [b, a] ∧ (d 210 300 2 []).voorgangers [b, a] = [] ∧ (d 210 300 2 [1]).voorgangers [b, a] = [b, a] ∧ (d 500 600 1 []).voorgangers [b, a] = [] ∧
+    (d 510 600 1 []).voorgangers [d 410 500 1 [], a] = [d 410 500 1 []] ∧ (d 210 300 1 []).voorgangers [{ van := 1 }] = [] := by decide +kernel
+
+/-- **Een baantje ergens anders ertussen maakt niets uit.** Wie na een contract even bij een ander werkt en binnen zes maanden terugkomt, begint niet opnieuw. De zes maanden lopen vanaf het einde van het eerste contract, niet van het baantje. -/
+theorem Dienstverband.voorgangers_tussenbaan : let d (v t : Nat) (w : Nat) : Dienstverband := { van := v, totEnMet := some t, werkgever := w }
+    (d 210 300 1).voorgangers [d 110 200 2, d 1 100 1] = [d 1 100 1] ∧ (d 310 400 1).voorgangers [d 110 300 2, d 1 100 1] = [] := by decide +kernel
 
 /-! ## Afwijken: het loon uitsluiten (art. 7:628 lid 5 tot en met 8 en lid 10) -/
 
@@ -157,7 +184,7 @@ def art7_628_lid10_dwang : Arbeidsdwang := .tenNadeleAlleen [] (some .nietig)
 @[artikel "7:628" 5, artikel "7:628" 6, artikel "7:628" 7, artikel "7:628" 8]
 structure Loonuitsluiting where
   bron : Afspraakbron := .schriftelijk
-  /-- De arbeidsovereenkomst waarin het beding staat. -/
+  /-- De arbeidsovereenkomst waarin het beding staat. Geen uitzendovereenkomst: daarvoor is `Loonuitsluitingsweg.uitzendkracht`. -/
   contract : Dienstverband
   /-- Eerdere arbeidsovereenkomsten, de laatste eerst. -/
   eerdere : List Dienstverband := []
@@ -177,16 +204,16 @@ def Loonuitsluiting.maanden (u : Loonuitsluiting) : Nat := match u.verlenging wi
   | some p => if p.mag && !u.ligtStil 7 then max 6 p.maanden else 6
   | none => 6
 
-/-- Art. 7:628 lid 6: hoeveel dagen het loon al was uitgesloten in de overeenkomsten die aan deze voorafgaan. -/
-@[artikel "7:628" 6]
-def Loonuitsluiting.alGebruikt (u : Loonuitsluiting) : Nat :=
-  if u.ligtStil 6 then 0 else ((u.contract.voorgangers u.eerdere).map fun e => match e.uitgeslotenTotEnMet, e.totEnMet with
-    | some x, some t => min x t + 1 - e.van
-    | _, _ => 0).sum
+/-- Art. 7:628 lid 6: hoe lang, in hele maanden en losse dagen, het loon al geldig was uitgesloten in de overeenkomsten die aan deze voorafgaan. Een mondelinge uitsluiting, of een die alleen in een cao stond, was nietig en telt niet. Was een uitsluiting langer dan mocht, dan zijn de maanden hoe dan ook op. -/
+@[artikel "7:628" 6, artikel "7:628" 10]
+def Loonuitsluiting.alGebruikt (u : Loonuitsluiting) : Nat × Nat :=
+  if u.ligtStil 6 then (0, 0) else
+    let stukken := ((u.contract.voorgangers u.eerdere).filter fun e => art7_628_lid5_dwang.beding e.uitsluitingIn true == .geldig).filterMap fun e => e.uitgeslotenTotEnMet.map fun x => maandenEnDagen e.van (min x (e.totEnMet.getD x))
+    ((stukken.map (·.1)).sum, (stukken.map (·.2)).sum)
 
 /-- Art. 7:628 lid 5, 6 en 7: de laatste dag waarop het loon in deze overeenkomst kan zijn uitgesloten (lezing 2). -/
 @[artikel "7:628" 5, artikel "7:628" 6, artikel "7:628" 7]
-def Loonuitsluiting.grens (u : Loonuitsluiting) : Dag := maandenVanaf (u.contract.van - u.alGebruikt) u.maanden
+def Loonuitsluiting.grens (u : Loonuitsluiting) : Dag := eindeNaGebruik u.contract.van u.maanden u.alGebruikt
 
 /-- Art. 7:628 lid 5 tot en met 8 en lid 10: hoe staat de uitsluiting ervoor voor dag `op`? -/
 @[artikel "7:628" 5, artikel "7:628" 6, artikel "7:628" 7, artikel "7:628" 8, artikel "7:628" 10]
@@ -204,12 +231,27 @@ theorem art7_628_lid5_zesMaanden : let u (b : Afspraakbron) : Loonuitsluiting :=
     { u .schriftelijk with totEnMet := some (Datum.nr ⟨2026, 3, 31⟩) }.werkt (Datum.nr ⟨2026, 4, 1⟩) = false ∧ { u .schriftelijk with totEnMet := some (Datum.nr ⟨2026, 3, 31⟩) }.werkt (Datum.nr ⟨2026, 3, 31⟩) = true ∧
     { u .schriftelijk with contract := { van := Datum.nr ⟨2026, 8, 31⟩ } }.grens = Datum.nr ⟨2027, 2, 28⟩ := by decide +kernel
 
-/-- **Een nieuw contract geeft geen nieuwe zes maanden.** Was het loon eerst al drie maanden uitgesloten (januari tot en met maart, 90 dagen), dan blijven er in een contract vanaf 1 mei nog drie over, tot en met 30 juli. Liep er zonder uitsluiting een contract, of meer dan zes maanden geen, dan
-begint de telling opnieuw. Bij een andere werkgever telt het eerdere alleen als hij de opvolger is. -/
+/-- **Een nieuw contract geeft geen nieuwe zes maanden.** Was het loon eerst al drie maanden uitgesloten (januari tot en met maart), dan blijven er in een contract vanaf 1 mei nog drie over, tot en met 31 juli. Liep er zonder uitsluiting een contract, of meer dan zes maanden geen, dan
+begint de telling opnieuw. Bij een andere werkgever telt het eerdere alleen als hij de opvolger is. Waren er tien losse dagen gebruikt, dan eindigt het tien dagen eerder. -/
 theorem art7_628_lid6_samen : let eerst (x : Option Datum) : Dienstverband := { van := Datum.nr ⟨2026, 1, 1⟩, totEnMet := some (Datum.nr ⟨2026, 3, 31⟩), uitgeslotenTotEnMet := x.map Datum.nr }
-    let grens (x : Option Datum) (van : Datum) (w : Nat) (o : Bool) := Kalender.datumVan (Loonuitsluiting.grens { contract := { van := van.nr, werkgever := w, opvolgendWerkgever := o }, eerdere := [eerst x] })
-    grens (some ⟨2026, 3, 31⟩) ⟨2026, 5, 1⟩ 1 false = ⟨2026, 7, 30⟩ ∧ grens (some ⟨2026, 6, 30⟩) ⟨2026, 5, 1⟩ 1 false = ⟨2026, 7, 30⟩ ∧ grens none ⟨2026, 5, 1⟩ 1 false = ⟨2026, 10, 31⟩ ∧ grens (some ⟨2026, 3, 31⟩) ⟨2026, 10, 2⟩ 1 false = ⟨2027, 4, 1⟩ ∧
-    grens (some ⟨2026, 3, 31⟩) ⟨2026, 5, 1⟩ 2 false = ⟨2026, 10, 31⟩ ∧ grens (some ⟨2026, 3, 31⟩) ⟨2026, 5, 1⟩ 2 true = ⟨2026, 7, 30⟩ := by decide +kernel
+    let grens (x : Option Datum) (van : Datum) (w : Nat) (o : List Nat) := Kalender.datumVan (Loonuitsluiting.grens { contract := { van := van.nr, werkgever := w, opvolgerVan := o }, eerdere := [eerst x] })
+    grens (some ⟨2026, 3, 31⟩) ⟨2026, 5, 1⟩ 1 [] = ⟨2026, 7, 31⟩ ∧ grens (some ⟨2026, 6, 30⟩) ⟨2026, 5, 1⟩ 1 [] = ⟨2026, 7, 31⟩ ∧ grens none ⟨2026, 5, 1⟩ 1 [] = ⟨2026, 10, 31⟩ ∧ grens (some ⟨2026, 3, 31⟩) ⟨2026, 10, 2⟩ 1 [] = ⟨2027, 4, 1⟩ ∧
+    grens (some ⟨2026, 3, 31⟩) ⟨2026, 5, 1⟩ 2 [] = ⟨2026, 10, 31⟩ ∧ grens (some ⟨2026, 3, 31⟩) ⟨2026, 5, 1⟩ 2 [1] = ⟨2026, 7, 31⟩ ∧ grens (some ⟨2026, 1, 10⟩) ⟨2026, 5, 1⟩ 1 [] = ⟨2026, 10, 21⟩ := by decide +kernel
+
+/-- **Zijn de maanden op, dan is er vanaf de eerste dag recht op loon**, wanneer de nieuwe overeenkomst ook begint. -/
+theorem art7_628_lid6_nooitMeer (u : Loonuitsluiting) (op : Dag) (h : u.maanden ≤ u.alGebruikt.1) (hv : 0 < u.contract.van) : u.werkt op = false := by
+  by_cases hop : u.contract.van ≤ op
+  · have hk : u.grens ≤ u.contract.van - 1 := by simp [Loonuitsluiting.grens, eindeNaGebruik, h]
+    have hg : ¬ op ≤ u.grens := Nat.not_le.mpr (Nat.lt_of_le_of_lt hk (Nat.lt_of_lt_of_le (Nat.sub_lt hv Nat.one_pos) hop))
+    have hb : art7_628_lid10_dwang.beding u.bron true = .nietig := by cases u.bron <;> rfl
+    simp [Loonuitsluiting.werkt, Loonuitsluiting.geldigheid, hg, hb]
+  · simp [Loonuitsluiting.werkt, hop]
+
+/-- **Februari tot en met juli is zes maanden**, al zijn het maar 181 dagen: een contract vanaf 1 september geeft meteen loon. Ook twee stukken van drie maanden maken het vol. Een mondelinge uitsluiting was nietig, heeft niets gekost en telt dus niet mee. -/
+theorem art7_628_lid6_korteMaanden : let stuk (a b : Datum) (bron : Afspraakbron) : Dienstverband := { van := a.nr, totEnMet := some b.nr, uitgeslotenTotEnMet := some b.nr, uitsluitingIn := bron }
+    let w (l : List Dienstverband) := ({ contract := { van := Datum.nr ⟨2026, 9, 1⟩ }, eerdere := l } : Loonuitsluiting).werkt (Datum.nr ⟨2026, 9, 1⟩)
+    w [stuk ⟨2026, 2, 1⟩ ⟨2026, 7, 31⟩ .schriftelijk] = false ∧ w [stuk ⟨2026, 2, 1⟩ ⟨2026, 7, 15⟩ .schriftelijk] = true ∧ w [stuk ⟨2026, 5, 1⟩ ⟨2026, 7, 31⟩ .schriftelijk, stuk ⟨2026, 1, 1⟩ ⟨2026, 3, 31⟩ .schriftelijk] = false ∧
+    w [stuk ⟨2026, 2, 1⟩ ⟨2026, 7, 31⟩ .mondeling] = true ∧ w [stuk ⟨2026, 2, 1⟩ ⟨2026, 7, 31⟩ .cao] = true := by decide +kernel
 
 /-- **Was alles al opgebruikt, dan is er vanaf de eerste dag recht op loon.** -/
 theorem art7_628_lid6_op : let eerst : Dienstverband := { van := Datum.nr ⟨2026, 1, 1⟩, totEnMet := some (Datum.nr ⟨2026, 6, 30⟩), uitgeslotenTotEnMet := some (Datum.nr ⟨2026, 6, 30⟩) }
@@ -224,8 +266,23 @@ theorem art7_628_lid7_eisen : let u (p : Periodeverlenging) : Loonuitsluiting :=
 /-- **De minister kan een bedrijfstak de uitsluiting helemaal afnemen, of alleen de verlenging**, maar alleen op verzoek van de Stichting van de Arbeid. Zonder lid 6 telt een eerder contract niet mee. Andere leden kan hij niet opzijzetten. -/
 theorem art7_628_lid8_bedrijfstak : let eerst : Dienstverband := { van := Datum.nr ⟨2026, 1, 1⟩, totEnMet := some (Datum.nr ⟨2026, 3, 31⟩), uitgeslotenTotEnMet := some (Datum.nr ⟨2026, 3, 31⟩) }
     let u (s : Sectorregeling) : Loonuitsluiting := { contract := { van := Datum.nr ⟨2026, 5, 1⟩ }, eerdere := [eerst], verlenging := some { maanden := 12 }, sector := some s }; let mei := Datum.nr ⟨2026, 5, 1⟩
-    (u ⟨true, [5]⟩).geldigheid mei = .nietig ∧ (u ⟨false, [5]⟩).geldigheid mei = .geldig ∧ (u ⟨true, [7]⟩).maanden = 6 ∧ (u ⟨true, [7]⟩).geldigheid mei = .geldig ∧ (u ⟨true, [6]⟩).alGebruikt = 0 ∧ (u ⟨true, [7]⟩).alGebruikt = 90 ∧
+    (u ⟨true, [5]⟩).geldigheid mei = .nietig ∧ (u ⟨false, [5]⟩).geldigheid mei = .geldig ∧ (u ⟨true, [7]⟩).maanden = 6 ∧ (u ⟨true, [7]⟩).geldigheid mei = .geldig ∧ (u ⟨true, [6]⟩).alGebruikt = (0, 0) ∧ (u ⟨true, [7]⟩).alGebruikt = (3, 0) ∧
     (Sectorregeling.mk true [1, 2, 4, 10]).sluitUit 2 = false := by decide +kernel
+
+/-- De weg waarlangs het loon zonder arbeid is uitgesloten. Zij gaan niet samen: bij een uitzendovereenkomst is "Artikel 628, leden 5, 6 en 7, … niet van toepassing" (art. 7:691 lid 7). -/
+@[artikel "7:628" 5, artikel "7:691" 7]
+inductive Loonuitsluitingsweg where
+  /-- Art. 7:628 lid 5 tot en met 7. -/
+  | gewoon (u : Loonuitsluiting)
+  /-- Art. 7:691 lid 7. `totEnMet`: de laatste dag waarop het loon volgens dat lid is uitgesloten. Hoe die wordt geteld, hoort bij art. 7:691. -/
+  | uitzendkracht (totEnMet : Dag)
+  deriving DecidableEq, Repr
+
+/-- Is het loon op dag `op` langs deze weg uitgesloten? -/
+@[artikel "7:628" 5, artikel "7:628a" 9, artikel "7:691" 7]
+def Loonuitsluitingsweg.werkt (op : Dag) : Loonuitsluitingsweg → Bool
+  | .gewoon u => u.werkt op
+  | .uitzendkracht tot => decide (op ≤ tot)
 
 /-! ## Hoeveel loon er is verschuldigd (art. 7:628 lid 1 tot en met 4 en lid 9) -/
 
@@ -251,7 +308,7 @@ structure NietGewerkt where
   basis : Loonbasis
   /-- Het niet werken behoort "in redelijkheid voor rekening van de werknemer … te komen" (open norm). Lid 1 maakt dit de uitzondering: blijft het in het midden, dan is er recht op loon. -/
   voorRekeningWerknemer : Bool := false
-  uitsluiting : Option Loonuitsluiting := none
+  uitsluiting : Option Loonuitsluitingsweg := none
   calamiteit : Option Calamiteitenregeling := none
   uitkeringen : List Loonuitkering := []
   /-- Lid 4: "de onkosten die de werknemer zich door het niet-verrichten van de arbeid heeft bespaard". -/
@@ -274,9 +331,9 @@ theorem art7_628_lid2_lid4 : let n (b : Uitkeringsbron) : NietGewerkt := { op :=
     (n .wettelijkeVerzekering).loon = 14000 ∧ (n (.verzekeringOfFonds true true)).loon = 14000 ∧ (n (.verzekeringOfFonds false true)).loon = 19000 ∧ (n .anders).loon = 19000 ∧
     { n .wettelijkeVerzekering with bespaard := 20000 }.loon = 0 ∧ { n .wettelijkeVerzekering with uitkeringen := [⟨.wettelijkeVerzekering, 5000⟩, ⟨.anders, 1⟩, ⟨.wettelijkeVerzekering, 100⟩] }.loon = 13900 := by decide
 
-/-- **Een oproepkracht zonder oproep krijgt de eerste zes maanden niets en daarna zijn loon.** -/
-theorem art7_628_lid5_gevolg : let n (d : Datum) : NietGewerkt := { op := d.nr, basis := .naarTijdruimte 20000, uitsluiting := some { contract := { van := Datum.nr ⟨2026, 1, 1⟩ } } }
-    (n ⟨2026, 6, 30⟩).loon = 0 ∧ (n ⟨2026, 7, 1⟩).loon = 20000 := by decide +kernel
+/-- **Een oproepkracht zonder oproep krijgt de eerste zes maanden niets en daarna zijn loon.** Bij een uitzendkracht telt niet die grens, maar die van art. 7:691 lid 7. -/
+theorem art7_628_lid5_gevolg : let n (d : Datum) : NietGewerkt := { op := d.nr, basis := .naarTijdruimte 20000, uitsluiting := some (.gewoon { contract := { van := Datum.nr ⟨2026, 1, 1⟩ } }) }
+    (n ⟨2026, 6, 30⟩).loon = 0 ∧ (n ⟨2026, 7, 1⟩).loon = 20000 ∧ { n ⟨2026, 7, 1⟩ with uitsluiting := some (.uitzendkracht (Datum.nr ⟨2026, 7, 1⟩)) }.loon = 0 ∧ { n ⟨2026, 7, 2⟩ with uitsluiting := some (.uitzendkracht (Datum.nr ⟨2026, 7, 1⟩)) }.loon = 20000 := by decide +kernel
 
 /-- **Bij extreem weer kan een regeling de werkgever vrijstellen, geheel of voor een deel.** Beide eisen van lid 9 gelden. Een uitkering gaat af van wat dan nog verschuldigd is. -/
 theorem art7_628_lid9_weer : let n (c : Calamiteitenregeling) : NietGewerkt := { op := 1, basis := .naarTijdruimte 20000, calamiteit := some c }
