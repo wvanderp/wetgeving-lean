@@ -257,6 +257,14 @@ theorem art7_650_lid6_naast_6_94 : let b : Arbeidsboetebeding := { voorbeeldBoet
     voorbeeldBoete.naMatiging (o 6000) (some 100) = 6000 ∧ ({ matigingVerlangd := true, billijkBedrag := some 100 } : Boeteverzoek).toegekend 6000 1000 = 1000 ∧ ({ billijkBedrag := some 100 } : Boeteverzoek).toegekend 6000 1000 = 6000 ∧
     { b with schriftelijk := false }.naMatiging (o 1000000) none = 0 ∧ b.naMatiging { o 1000000 with minimumUurloon := 2000 } none = 0 := by decide
 
+/-- **Elke afwijking opent de matiging van lid 6**, ook een andere bestemming (lid 3) of alleen een ruimere weekgrens (lid 5) bij een boete die zelf binnen een half dagloon blijft. Een afwijking van lid 3 die er feitelijk geen is, doet dat niet. -/
+theorem art7_650_lid6_elkeAfwijking : let o : Boeteoplegging := { op := 100, bedrag := 6000, dagloon := 16000, uurloon := 2000, minimumUurloon := 1500 }; let b (lid : Nat) : Arbeidsboetebeding := { voorbeeldBoete with afwijking := some (.schriftelijk, [lid]) }
+    { b 3 with bestemming := { onmiddellijk := [.werkgever] } }.naMatiging o (some 100) = 100 ∧ (b 5).naMatiging o (some 100) = 100 ∧ (b 3).naMatiging o (some 100) = 6000 := by decide
+
+/-- **Ook het bedrag per eenheid mag zonder afwijking van lid 5 niet boven een half dagloon liggen**: bij € 160 per dag kan € 80 per eenheid, een cent meer niet. -/
+theorem art7_650_lid5_perEenheid : let b (n : Nat) : Arbeidsboetebeding := { voorbeeldBoete with bedrag := .perEenheid n, afwijking := some (.schriftelijk, [4]) }
+    (b 8000).geldigheid = .geldig ∧ (b 8001).geldigheid = .nietig := by decide
+
 /-! ## Ook een gewone contractboete (art. 7:650 lid 8) -/
 
 /-- Art. 7:650 lid 8: is dit een boete in de zin van dit artikel? Een boete op een voorschrift van de arbeidsovereenkomst (lid 1), en ook een boetebeding van art. 6:91 dat de werkgever bedingt. Een boete die de werknemer van de werkgever bedingt, niet. -/
