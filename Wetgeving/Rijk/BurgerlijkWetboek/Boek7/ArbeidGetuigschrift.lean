@@ -8,7 +8,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 
 **Lezingen.**
 1. *Bij het einde (lid 1).* De plicht bestaat vanaf de laatste dag van de overeenkomst, zodra de werknemer erom heeft gevraagd, ook als hij dat later doet. De wet noemt geen uiterste dag voor het verzoek. Andere lezing: alleen wie rond het einde vraagt, heeft er recht op.
-   Ook aan een verzoek van lid 3 moet de werkgever voldoen vanaf de dag waarop het is gedaan, maar niet voordat hij het getuigschrift verschuldigd is. Andere lezing: hij heeft er een redelijke tijd voor.
+   Ook aan een verzoek van lid 3 moet de werkgever voldoen vanaf de dag waarop het is gedaan, maar niet voordat hij het getuigschrift verschuldigd is. Reikt hij dan helemaal niets uit, dan negeert hij ook dat verzoek, zelfs als hij niet weigert. Andere lezing: hij heeft er een redelijke tijd voor.
    Het verzoek van lid 3 is iets anders dan dat van lid 1: wie alleen zegt wat erin moet, vroeg nog niet om het getuigschrift. Wie om een getuigschrift met een oordeel vraagt, doet beide verzoeken op dezelfde dag. Andere lezing: een verzoek van lid 3 is altijd ook een verzoek om het getuigschrift zelf.
 2. *Slechts op verzoek (lid 3).* Zonder verzoek mag de werkgever c, d en e niet vermelden. Andere lezing: hij hoeft het dan alleen niet.
    Vraagt een werknemer die zelf opzegde om de reden, dan hoeft de werkgever die niet te vermelden (lid 2 onder e), maar mag hij het wel: het verzoek neemt het bezwaar van lid 3 weg. Andere lezing: onderdeel e laat de reden alleen toe als de werkgever opzegde.
@@ -139,12 +139,12 @@ inductive Getuigschriftfout where
   | verborgenMededeling
   deriving DecidableEq, Repr
 
-/-- Art. 7:656 lid 5: welke fouten maakte de werkgever, bezien op dag `op`? `weigert`: hij geeft het niet af, hoewel hij dat op die dag moest. `gegeven`: het getuigschrift dat hij uitreikte. Aan een verzoek van lid 3 hoeft hij pas te voldoen als het is gedaan en het getuigschrift is verschuldigd. -/
+/-- Art. 7:656 lid 5: welke fouten maakte de werkgever, bezien op dag `op`? `weigert`: hij geeft het niet af, hoewel hij dat op die dag moest. `gegeven`: het getuigschrift dat hij uitreikte. Aan een verzoek van lid 3 hoeft hij pas te voldoen als het is gedaan en het getuigschrift is verschuldigd; dan voldoet hij er ook niet aan als hij niets uitreikt (`gegeven := none`). -/
 @[artikel "7:656" 5]
 def Getuigschriftzaak.fouten (z : Getuigschriftzaak) (op : Dag) (weigert : Bool) (gegeven : Option Getuigschrift) : List Getuigschriftfout :=
-  (if weigert && z.verplicht op then [.geweigerd] else []) ++ gegeven.elim [] fun g =>
-    (if z.verplicht op && Getuigschriftgegeven.alle.any fun x => x.opVerzoek && z.moetErin op x && !g.vermeldt.contains x then [.verzoekGenegeerd] else []) ++
-    (if g.onjuist && g.opzetOfSchuld then [.onjuisteMededeling] else []) ++ (if (g.kenmerk || g.inrichting) && g.omIetsTeZeggen then [.verborgenMededeling] else [])
+  (if weigert && z.verplicht op then [.geweigerd] else []) ++
+    (if z.verplicht op && Getuigschriftgegeven.alle.any fun x => x.opVerzoek && z.moetErin op x && !gegeven.any (·.vermeldt.contains x) then [.verzoekGenegeerd] else []) ++ gegeven.elim [] fun g =>
+      (if g.onjuist && g.opzetOfSchuld then [.onjuisteMededeling] else []) ++ (if (g.kenmerk || g.inrichting) && g.omIetsTeZeggen then [.verborgenMededeling] else [])
 
 /-- Wie schade lijdt. -/
 @[artikel "7:656" 5]
@@ -154,16 +154,16 @@ inductive Getuigschriftbenadeelde where
   | derde
   deriving DecidableEq, Repr
 
-/-- Art. 7:656 lid 5: wat de werkgever moet vergoeden aan deze benadeelde. `schade`: per fout de schade die hij "daardoor" lijdt. De wet maakt tussen "de werknemer" en "derden" geen verschil. -/
+/-- Art. 7:656 lid 5: wat de werkgever moet vergoeden aan deze benadeelde. `schade`: per fout de schade die hij "daardoor" lijdt; komt dezelfde schade door twee fouten, tel haar dan bij een van de twee. De wet maakt tussen "de werknemer" en "derden" geen verschil. -/
 @[artikel "7:656" 5]
 def Getuigschriftzaak.vergoeding (z : Getuigschriftzaak) (op : Dag) (weigert : Bool) (gegeven : Option Getuigschrift) (schade : Getuigschriftbenadeelde → Getuigschriftfout → Nat) (wie : Getuigschriftbenadeelde) : Nat := ((z.fouten op weigert gegeven).map (schade wie)).sum
 
 /-- Een werknemer die op dag 100 door de werkgever is ontslagen en om een oordeel vroeg. -/
 def voorbeeldgetuigschrift : Getuigschriftzaak := { einde := some 100, opgezegdDoor := some .werkgever, verzocht := some 95, gevraagd := [(.functioneren, 95)] }
 
-/-- **Vier fouten maken de werkgever aansprakelijk.** Een vergissing zonder schuld niet, een geheim teken met een bedoeling wel, maar een logo zonder bedoeling niet (lezing 4). Weigeren telt pas als het getuigschrift moet worden gegeven. Ontbreekt alleen de begindatum, dan noemt lid 5 dat niet (lezing 5). -/
+/-- **Vier fouten maken de werkgever aansprakelijk.** Een vergissing zonder schuld niet, een geheim teken met een bedoeling wel, maar een logo zonder bedoeling niet (lezing 4). Weigeren telt pas als het getuigschrift moet worden gegeven. Wie dan niets geeft, laat ook het verzoek om een oordeel liggen, ook als hij niet weigert; was er zo'n verzoek niet, dan is alleen laat zijn nog geen fout van lid 5. Ontbreekt alleen de begindatum, dan noemt lid 5 dat niet (lezing 5). -/
 theorem art7_656_lid5_fouten : let z := voorbeeldgetuigschrift; let goed : Getuigschrift := { vermeldt := [.aardArbeid, .arbeidsduur, .begindatum, .einddatum, .functioneren] }; let f (g : Getuigschrift) := z.fouten 100 false (some g)
-    f goed = [] ∧ goed.inhoudGoed z 100 = true ∧ z.fouten 100 true none = [.geweigerd] ∧ z.fouten 99 true none = [] ∧ z.fouten 100 false none = [] ∧ f { goed with vermeldt := [.aardArbeid, .arbeidsduur, .begindatum, .einddatum] } = [.verzoekGenegeerd] ∧
+    f goed = [] ∧ goed.inhoudGoed z 100 = true ∧ z.fouten 100 true none = [.geweigerd, .verzoekGenegeerd] ∧ z.fouten 99 true none = [] ∧ z.fouten 100 false none = [.verzoekGenegeerd] ∧ { z with gevraagd := [] }.fouten 100 true none = [.geweigerd] ∧ { z with gevraagd := [] }.fouten 100 false none = [] ∧ f { goed with vermeldt := [.aardArbeid, .arbeidsduur, .begindatum, .einddatum] } = [.verzoekGenegeerd] ∧
     f { goed with onjuist := true, opzetOfSchuld := true } = [.onjuisteMededeling] ∧ f { goed with onjuist := true } = [] ∧ f { goed with kenmerk := true, omIetsTeZeggen := true } = [.verborgenMededeling] ∧ f { goed with inrichting := true, omIetsTeZeggen := true } = [.verborgenMededeling] ∧
     f { goed with kenmerk := true, inrichting := true } = [] ∧ f { goed with vermeldt := [.aardArbeid, .arbeidsduur, .einddatum, .functioneren] } = [] ∧ Getuigschrift.inhoudGoed { goed with vermeldt := [.aardArbeid, .arbeidsduur, .einddatum, .functioneren] } z 100 = false ∧
     Getuigschrift.inhoudGoed { goed with vermeldt := .redenOpzegging :: goed.vermeldt } z 100 = false := by decide

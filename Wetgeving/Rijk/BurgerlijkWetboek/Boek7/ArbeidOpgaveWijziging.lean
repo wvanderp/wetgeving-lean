@@ -13,7 +13,7 @@ namespace Wetgeving.BurgerlijkWetboek
 
 /-! ## Wijzigingen (art. 7:655 lid 3, laatste zin) -/
 
-/-- Art. 7:655 lid 3: hoeft deze wijziging niet te worden opgegeven? Een wettelijk voorschrift nooit; een cao of andere regeling alleen als het laatste stuk dat het gegeven voor de wijziging noemt, goed of fout, er goed naar verwijst "op grond van lid 2" (lezing 8 en 15). -/
+/-- Art. 7:655 lid 3: hoeft deze wijziging niet te worden opgegeven? Een wettelijk voorschrift nooit; een cao of andere regeling alleen als het laatste stuk dat het gegeven voor de wijziging noemt, goed of fout, er goed naar verwijst "op grond van lid 2" (lezing 8 en 15). Zijn er twee laatste stukken, met dezelfde `op` en `vanaf`, dan is een goede verwijzing in een van de twee genoeg. -/
 @[artikel "7:655" 2, artikel "7:655" 3]
 def Opgaveverloop.vrijgesteld (v : Opgaveverloop) (w : Gegevenswijziging) : Bool := match w.bron with
   | .wet | .regeling true => true
@@ -25,20 +25,42 @@ def Opgaveverloop.vrijgesteld (v : Opgaveverloop) (w : Gegevenswijziging) : Bool
 def Opgaveverloop.eersteVoorbij (v : Opgaveverloop) (w : Gegevenswijziging) : Bool :=
   w.na.bestaand || (w.na.uiterlijk w.gegeven).any (· < w.ingang) || v.stukken.any fun s => decide (s.op ≤ w.ingang) && decide (s.vanaf < w.ingang) && s.geeft (v.bij s) w.gegeven
 
-/-- Art. 7:655 lid 3: moet de werkgever deze wijziging opgeven? Alleen van een gegeven dat ervoor of erna nodig is. -/
-@[artikel "7:655" 1, artikel "7:655" 3, artikel "7:655" 5]
+/-- Art. 7:655 lid 3: moet de werkgever deze wijziging opgeven? Alleen van een gegeven dat ervoor of erna nodig is, binnen dezelfde overeenkomst (lezing 18), en bij een overeenkomst van lid 10 alleen als zij op of na 1 augustus 2022 ingaat (lezing 12). -/
+@[artikel "7:655" 1, artikel "7:655" 3, artikel "7:655" 5, artikel "7:655" 10]
 def Opgaveverloop.moetMelden (v : Opgaveverloop) (w : Gegevenswijziging) : Bool :=
-  w.na.overeenkomst.leden.contains 3 && ((v.toestand (w.ingang - 1)).nodig w.gegeven || w.na.nodig w.gegeven) && v.eersteVoorbij w && !v.vrijgesteld w
+  w.na.overeenkomst.leden.contains 3 && v.echteWijzigingen.contains w && !(w.na.bestaand && decide (w.ingang < art7_655_lid10_inwerking)) &&
+    ((v.toestand (w.ingang - 1)).nodig w.gegeven || w.na.nodig w.gegeven) && v.eersteVoorbij w && !v.vrijgesteld w
 
 /-- Art. 7:655 lid 3: is deze wijziging op tijd opgegeven: "zo snel mogelijk, doch uiterlijk op de dag waarop de wijziging van kracht wordt"? Het stuk moet de goede ingangsdag noemen (`Opgavestuk.vanaf`). `w` is een van de wijzigingen van `v`. -/
 @[artikel "7:655" 3]
 def Opgaveverloop.voldaan (v : Opgaveverloop) (w : Gegevenswijziging) : Bool :=
-  !v.moetMelden w || v.stukken.any fun s => decide (s.op ≤ min w.mogelijkOp w.ingang) && s.vanaf == w.ingang && s.geeft (v.bij s) w.gegeven
+  !v.moetMelden w || v.stukken.any fun s => decide (s.op ≤ min w.mogelijkOp w.ingang) && s.vanaf == w.ingang && v.meldt s w.gegeven
 
-/-- Art. 7:655 lid 3 en 4: had de werkgever deze wijziging voor dag `nu` moeten opgeven, en weet de werknemer het op die dag nog niet? Een stuk dat te laat kwam, maar het gegeven goed geeft voor de ingangsdag of een dag erna, maakt er een eind aan. -/
+/-- Art. 7:655 lid 3 en 4: is deze wijziging voor dag `nu` ingegaan, had de werkgever haar moeten opgeven, en weet de werknemer het op die dag nog niet (lezing 10)? Een stuk dat te laat kwam, maar het gegeven goed meldt voor de ingangsdag of een dag erna, maakt er een eind aan. -/
 @[artikel "7:655" 3, artikel "7:655" 4]
 def Opgaveverloop.openstaand (v : Opgaveverloop) (w : Gegevenswijziging) (nu : Dag) : Bool :=
-  v.moetMelden w && decide (min w.mogelijkOp w.ingang < nu) && !v.stukken.any fun s => decide (s.op ≤ nu) && decide (w.ingang ≤ s.vanaf) && decide (s.vanaf ≤ max nu w.ingang) && s.geeft (v.bij s) w.gegeven
+  v.moetMelden w && decide (w.ingang < nu) && !v.stukken.any fun s => decide (s.op ≤ nu) && decide (w.ingang ≤ s.vanaf) && decide (s.vanaf ≤ nu) && v.meldt s w.gegeven
+
+/-! ## Schade (art. 7:655 lid 4) -/
+
+/-- Staat dit in een opgave? Die is schriftelijk of elektronisch (lid 1); wat de werkgever zegt of wat in het contract staat, is geen opgave. Een opgave zonder goede handtekening is er wel een. -/
+@[artikel "7:655" 1, artikel "7:655" 4]
+def Gegevensplaats.inOpgave : Gegevensplaats → Bool
+  | .opgave vorm | .verwijzing vorm _ _ => vorm != .mondeling
+  | .overeenkomst _ => false
+
+/-- Staan er op dag `nu` onjuiste mededelingen in een van de opgaven? -/
+@[artikel "7:655" 4]
+def Opgaveverloop.onjuisteOpgave (v : Opgaveverloop) (nu : Dag) : Bool := v.stukken.any fun s => decide (s.op ≤ nu) && s.waar.inOpgave && Opgavegegeven.alle.any (s.fout (v.bij s))
+
+/-- Art. 7:655 lid 4: de schade die de werkgever moet vergoeden. Alleen schade die "daardoor" is veroorzaakt: `doorWeigeren` bij wie weigert terwijl hij op dag `nu` al in gebreke is met de eerste opgave of met een wijziging (lezing 10), `doorOnjuist` bij onjuiste mededelingen in een opgave. Schuld is niet nodig. -/
+@[artikel "7:655" 3, artikel "7:655" 4, artikel "7:655" 5]
+def Opgaveverloop.schade (v : Opgaveverloop) (nu : Dag) (weigert : Bool) (doorWeigeren doorOnjuist : Nat) : Nat :=
+  if v.begin_.overeenkomst.leden.contains 4 then
+    (if weigert && (!(v.tekort nu).isEmpty || v.wijzigingen.any (v.openstaand · nu)) then doorWeigeren else 0) + (if v.onjuisteOpgave nu then doorOnjuist else 0)
+  else 0
+
+/-! ## Wat er moet worden gemeld (art. 7:655 lid 3) -/
 
 /-- Een wijziging van het loon op dag 100 van het voorbeeld, en een verwijzing naar de cao op dag `dag`. -/
 def voorbeeldwijziging (b : Wijzigingsbron) (na : Opgavegeval := voorbeeldopgave) : Gegevenswijziging := { gegeven := .aanvangsloon, na := na, ingang := voorbeeldopgave.aanvang + 100, bron := b }
@@ -66,6 +88,40 @@ theorem art7_655_lid3_laatsteStuk : let v (s : Opgavestuk) := let w := voorbeeld
 theorem art7_655_lid3_zelfdeVanaf : let d := voorbeeldopgave.aanvang; let w := voorbeeldwijziging .cao; let v (l : List Opgavestuk) := (metWijziging w l).vrijgesteld w; let verwijst (op : Nat) := { voorbeeldverwijzing op with vanaf := d + 60 }; let eigen (op : Nat) : Opgavestuk := { op := d + op, vanaf := d + 60 }
     v [verwijst 40, eigen 50] = false ∧ v [eigen 50, verwijst 40] = false ∧ v [verwijst 50, eigen 40] = true ∧ v [eigen 40, verwijst 50] = true := by decide +kernel
 
+/-- Precies de gegevens die `g` nodig heeft, op papier op dag `op`. -/
+def precies (g : Opgavegeval) (op : Dag) : Opgavestuk := { op := op, gegevens := Opgavegegeven.alle.filter g.nodig }
+
+/-- **Kwamen de verwijzing en een eigen bedrag op dezelfde dag, dan telt de verwijzing**, hoe de lijst ook is geordend (lezing 15). -/
+theorem art7_655_lid3_gelijkeStukken : let w := voorbeeldwijziging .cao; let v (l : List Opgavestuk) := (metWijziging w l).vrijgesteld w; let eigen : Opgavestuk := { op := voorbeeldopgave.aanvang }
+    v [eigen, voorbeeldverwijzing 0] = true ∧ v [voorbeeldverwijzing 0, eigen] = true ∧ v [eigen, eigen] = false := by decide +kernel
+
+/-- **Wat voor de eerste werkdag klopte, blijft kloppen.** Dertig dagen ervoor was het contract tijdelijk, en dat stond er ook. Wordt het tien dagen voor het begin vast, dan was die opgave niet onjuist, maar de wijziging moet wel worden gemeld. Zei de werkgever toen al "vast", dan was dat onjuist. -/
+theorem art7_655_lid3_voorAanvang : let d := voorbeeldopgave.aanvang; let tijdelijk := { voorbeeldopgave with overeenkomst := .arbeid .bepaald, aangegaan := d - 30, aanvang := d }; let vast := { tijdelijk with overeenkomst := .arbeid .onbepaald }; let w := { voorbeeldwijziging .anders vast with gegeven := .onbepaaldeTijd, ingang := d - 10 }
+    let v (b : Bool) := metWijziging w [{ op := d - 30, antwoorden := [(.onbepaaldeTijd, b)] }] tijdelijk
+    (v false).onjuisteOpgave d = false ∧ (v true).onjuisteOpgave d = true ∧ (v false).moetMelden w = true ∧ (v false).openstaand w (d - 9) = true ∧ (metWijziging w [] tijdelijk).moetMelden w = false := by decide +kernel
+
+/-- **Wie laat is, hoeft alleen te geven wat dan nog nodig is** (lezing 17). Werd het contract op dag 40 vast, dan hoeft in de eerste opgave van dag 50 geen einddatum; daarmee is ook de wijziging gemeld. Op dag 39 ontbrak die datum nog wel. -/
+theorem art7_655_lid3_laatEnKort : let d := voorbeeldopgave.aanvang; let tijdelijk := { voorbeeldopgave with overeenkomst := .arbeid .bepaald }; let w := { voorbeeldwijziging .anders with gegeven := .eindeOfDuur, ingang := d + 40 }; let v := metWijziging w [precies voorbeeldopgave (d + 50)] tijdelijk
+    (precies voorbeeldopgave (d + 50)).gegevens.contains .eindeOfDuur = false ∧ v.tekort (d + 50) = [] ∧ v.openstaand w (d + 50) = false ∧ v.openstaand w (d + 49) = true ∧ (v.tekort (d + 39)).contains .eindeOfDuur = true ∧ (v.tekort (d + 49)).contains .eindeOfDuur = false ∧ (v.tekort (d + 49)).contains .functie = true := by decide +kernel
+
+/-- **Worden de werktijden voorspelbaar, dan zegt een volledige opgave zonder dagen en uren dat die vervallen.** Ontbreekt er iets anders, of blijven de tijden onvoorspelbaar, dan is dat niet gemeld. -/
+theorem art7_655_lid3_voorspelbaar : let d := voorbeeldopgave.aanvang; let g (o : Bool) := { voorbeeldopgave with werktijd := { onvoorspelbaar := o } }; let eerst := { precies (g true) d with vensters := [⟨.donderdag, 540, 1020⟩] }
+    let m (na : Bool) (nieuw : Opgavestuk) := let w := { voorbeeldwijziging .anders (g na) with gegeven := .dagenEnUren }; let v := metWijziging w [eerst, nieuw] (g true); (v.moetMelden w, v.voldaan w); let p (b : Bool) := precies (g b) (d + 100)
+    m false (p false) = (true, true) ∧ m false { p false with gegevens := (p false).gegevens.erase .normaleArbeidstijd } = (true, false) ∧ m true (p true) = (true, false) := by decide +kernel
+
+/-- **Een wijziging van voor 1 augustus 2022 hoeft bij een overeenkomst van toen niet te worden gemeld**; daarvoor moet de werknemer om de gegevens vragen (lid 10). Vanaf die dag wel. -/
+theorem art7_655_lid10_oudeWijziging : let g := { voorbeeldopgave with aangegaan := Datum.nr ⟨2020, 1, 1⟩, aanvang := Datum.nr ⟨2020, 1, 1⟩ }; let m (ingang : Datum) := let w := { voorbeeldwijziging .anders g with ingang := ingang.nr }; (metWijziging w [{ op := Datum.nr ⟨2020, 1, 1⟩ }] g).moetMelden w
+    m ⟨2022, 7, 31⟩ = false ∧ m ⟨2022, 8, 1⟩ = true := by decide +kernel
+
+/-- **Een vervroegd vertrek wist de plicht niet uit.** Het vertrek van dag 50 wordt op dag 40 naar die dag zelf gehaald, en over het buitenland was nooit iets gegeven: vanaf dag 41 is de werkgever in gebreke. Was er voor de wijziging geen reis, dan gaat het alleen om het melden van de wijziging. -/
+theorem art7_655_lid3_vervroegdVertrek : let d := voorbeeldopgave.aanvang; let g (n vertrek : Nat) := { voorbeeldopgave with dagenBuitenNederland := n, vertrek := some (d + vertrek) }; let w := { voorbeeldwijziging .anders (g 60 40) with gegeven := .landEnDuur, ingang := d + 40 }
+    let t (n dag : Nat) := ((metWijziging w [] (g n 50)).tekort (d + dag)).contains .huisvesting
+    t 60 40 = false ∧ t 60 41 = true ∧ t 21 41 = false ∧ (metWijziging w [] (g 21 50)).moetMelden w = true := by decide +kernel
+
+/-- **Van opdracht naar loondienst is geen wijziging, maar een nieuwe overeenkomst** (lezing 18): in dit verloop is er niets te melden en geen schade, niet voor de ondernemer en niet voor de oppas. In het verloop van de nieuwe overeenkomst is de werkgever na een week in gebreke. -/
+theorem art7_655_lid3_nieuweOvereenkomst : let d := voorbeeldopgave.aanvang; let los (bedrijf : Bool) := { voorbeeldopgave with overeenkomst := .gewoon ⟨.werk .dienst false .onbepaald, .geld⟩ true bedrijf }; let w := voorbeeldwijziging .anders; let s (bedrijf : Bool) := let v := metWijziging w [precies (los bedrijf) d] (los bedrijf); (v.moetMelden w, v.schade (d + 200) true 10000 500)
+    s true = (false, 0) ∧ s false = (false, 0) ∧ (Opgaveverloop.mk voorbeeldopgave [] []).schade (d + 8) true 10000 500 = 10000 := by decide +kernel
+
 /-- **Alleen wat in de opgave hoort, hoeft te worden gemeld.** Wordt de huisvesting voor een reis van drie weken anders, dan niet; was de reis langer dan vier weken, of wordt zij dat, dan wel. -/
 theorem art7_655_lid3_alleenNodig : let m (voor na : Nat) := let g (n : Nat) := { voorbeeldopgave with dagenBuitenNederland := n, vertrek := some (voorbeeldopgave.aanvang + 50) }; let w := { voorbeeldwijziging .anders (g na) with gegeven := .huisvesting }; let v := metWijziging w [] (g voor); (v.moetMelden w, v.voldaan w, v.openstaand w (w.ingang + 1))
     m 21 21 = (false, true, false) ∧ m 60 60 = (true, false, true) ∧ m 60 21 = (true, false, true) ∧ m 21 60 = (true, false, true) := by decide +kernel
@@ -91,24 +147,7 @@ theorem art7_655_lid3_vooraf : let g : Opgavegeval := { aangegaan := Datum.nr �
     let s (b : Bool) : Opgavestuk := { op := juli - 11, vanaf := juli, antwoorden := [(.oproepovereenkomst, b)] }; let w : Gegevenswijziging := { gegeven := .oproepovereenkomst, na := g, ingang := juli, mogelijkOp := juli - 11 }; let v (b : Bool) := (metWijziging w [s b] g).voldaan w
     v false = true ∧ v true = false ∧ (s true).fout g .oproepovereenkomst = true ∧ ({ s true with vanaf := juli - 11 } : Opgavestuk).fout g .oproepovereenkomst = false := by decide +kernel
 
-/-! ## Schade (art. 7:655 lid 4) -/
-
-/-- Staat dit in een opgave? Die is schriftelijk of elektronisch (lid 1); wat de werkgever zegt of wat in het contract staat, is geen opgave. Een opgave zonder goede handtekening is er wel een. -/
-@[artikel "7:655" 1, artikel "7:655" 4]
-def Gegevensplaats.inOpgave : Gegevensplaats → Bool
-  | .opgave vorm | .verwijzing vorm _ _ => vorm != .mondeling
-  | .overeenkomst _ => false
-
-/-- Staan er op dag `nu` onjuiste mededelingen in een van de opgaven? -/
-@[artikel "7:655" 4]
-def Opgaveverloop.onjuisteOpgave (v : Opgaveverloop) (nu : Dag) : Bool := v.stukken.any fun s => decide (s.op ≤ nu) && s.waar.inOpgave && Opgavegegeven.alle.any (s.fout (v.bij s))
-
-/-- Art. 7:655 lid 4: de schade die de werkgever moet vergoeden. Alleen schade die "daardoor" is veroorzaakt: `doorWeigeren` bij wie weigert terwijl hij op dag `nu` al in gebreke is met de eerste opgave of met een wijziging (lezing 10), `doorOnjuist` bij onjuiste mededelingen in een opgave. Schuld is niet nodig. -/
-@[artikel "7:655" 3, artikel "7:655" 4, artikel "7:655" 5]
-def Opgaveverloop.schade (v : Opgaveverloop) (nu : Dag) (weigert : Bool) (doorWeigeren doorOnjuist : Nat) : Nat :=
-  if v.begin_.overeenkomst.leden.contains 4 then
-    (if weigert && (!(v.tekort nu).isEmpty || v.wijzigingen.any (v.openstaand · nu)) then doorWeigeren else 0) + (if v.onjuisteOpgave nu then doorOnjuist else 0)
-  else 0
+/-! ## Hoeveel schade (art. 7:655 lid 4) -/
 
 /-- **Weigeren of onwaarheid opschrijven kost de werkgever de schade, allebei apart.** Wie alleen laat is, weigert nog niet; wie op tijd is maar een fout maakt, betaalt ook zonder opzet. -/
 theorem art7_655_lid4_schadevergoeding : let g := voorbeeldopgave; let d := g.aanvang; let fout : Opgavestuk := { op := d, antwoorden := [(.oproepovereenkomst, true)] }; let s (g : Opgavegeval) (l : List Opgavestuk) (dag : Nat) (w : Bool) := ({ begin_ := g, stukken := l } : Opgaveverloop).schade (d + dag) w 10000 500
@@ -121,10 +160,11 @@ theorem art7_655_lid4_mondeling : let d := voorbeeldopgave.aanvang; let s (w : G
 /-- Een volledige eerste opgave van het voorbeeld, waarin alleen de verwijzing voor het loon kan verschillen. -/
 def voorbeeldeersteopgave : Opgavestuk := { op := voorbeeldopgave.aanvang }
 
-/-- **Ook wie een loonsverlaging verzwijgt of verkeerd opgeeft, betaalt de schade.** Zij gaat in op dag `d + 100`: weigeren telt vanaf de dag erna. Staat zij er goed in, ook al is het te laat, dan is er daarna niets meer te weigeren. -/
+/-- **Ook wie een loonsverlaging verzwijgt of verkeerd opgeeft, betaalt de schade.** Zij gaat in op dag `d + 100`: weigeren telt vanaf de dag erna, ook als de werkgever haar al op dag 90 had kunnen melden (lezing 10). Staat zij er goed in, ook al is het te laat, dan is er daarna niets meer te weigeren. -/
 theorem art7_655_lid4_wijziging : let d := voorbeeldopgave.aanvang; let s (b : Wijzigingsbron) (l : List Opgavestuk) (dag : Nat) (weigert : Bool) := (metWijziging (voorbeeldwijziging b) (voorbeeldeersteopgave :: l)).schade (d + dag) weigert 10000 500; let nieuw (op : Nat) : Opgavestuk := { op := d + op, gegevens := [.aanvangsloon] }
     s .anders [] 100 true = 0 ∧ s .anders [] 101 true = 10000 ∧ s .anders [] 101 false = 0 ∧ s .anders [nieuw 100] 101 true = 0 ∧ s .anders [nieuw 105] 104 true = 10000 ∧ s .anders [nieuw 105] 105 true = 0 ∧ s .anders [{ nieuw 100 with onjuist := [.aanvangsloon] }] 101 true = 10500 ∧
-    s .cao [] 101 true = 10000 ∧ s .wet [] 101 true = 0 := by decide +kernel
+    s .cao [] 101 true = 10000 ∧ s .wet [] 101 true = 0 ∧
+    (let w := { voorbeeldwijziging .anders with mogelijkOp := d + 90 }; let v := metWijziging w [voorbeeldeersteopgave]; v.schade (d + 100) true 10000 500 = 0 ∧ v.schade (d + 101) true 10000 500 = 10000) := by decide +kernel
 
 /-- **Bij meer wijzigingen telt alles wat de werknemer al kreeg.** Eerst een eigen bedrag, op dag 50 een verwijzing naar de cao en op dag 100 een cao-verhoging: niets te melden. Eerst een verwijzing, op dag 50 een eigen bedrag en dan de verhoging: die moet worden gemeld. De volgorde van de lijst maakt niet uit. -/
 theorem art7_655_lid4_meerWijzigingen : let d := voorbeeldopgave.aanvang; let los (s : Opgavestuk) : Opgavestuk := { s with gegevens := [.aanvangsloon] }; let w50 := { voorbeeldwijziging .anders with ingang := d + 50 }

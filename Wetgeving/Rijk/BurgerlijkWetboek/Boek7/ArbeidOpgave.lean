@@ -27,16 +27,17 @@ Wijzigingen, schade, bedingen en benadeling (lid 3, laatste zin, en lid 4, 9 en 
    "tenzij deze overeenkomst wordt aangegaan in beroep of bedrijf" hoort alleen bij de tweede overeenkomst, en gaat over degene die het werk doet. Andere lezingen: het hoort ook bij de afspraak vooraf; of het gaat over elk van de partijen.
    Regelt een afspraak vooraf uitzendovereenkomsten, dan gaan onderdeel m en p over die overeenkomsten, en onderdeel o ook, want alleen een arbeidsovereenkomst kan een oproepovereenkomst zijn. Onderdeel e en n gaan over de duur van de afspraak zelf, want die wordt nu gesloten.
    Andere lezingen: de afspraak zelf is geen uitzend- of oproepovereenkomst, dus is het antwoord "nee"; of e en n gaan ook over de arbeidsovereenkomsten die nog komen.
-10. *Weigeren (7:655 lid 4).* Wie te laat is, weigert nog niet; voor die schade blijft art. 6:74. Weigeren telt pas na de uiterste dag, ook bij een wijziging. Andere lezingen: niet op tijd verstrekken is ook weigeren; of wie al eerder zegt dat hij niets zal geven, is meteen aansprakelijk.
+10. *Weigeren (7:655 lid 4).* Wie te laat is, weigert nog niet; voor die schade blijft art. 6:74. Weigeren telt pas na de uiterste dag, en bij een wijziging na de dag waarop zij ingaat, ook als de werkgever haar eerder had kunnen melden. Andere lezingen: niet op tijd verstrekken is ook weigeren; of wie al eerder zegt dat hij niets zal geven, is meteen aansprakelijk.
 11. *Bewijs bewaren (7:655 lid 7).* Dit hoort bij de elektronische opgave van de eerste zin. Andere lezing: ook bij een opgave op papier.
-12. *Bestaande overeenkomsten (7:655 lid 10).* De overeenkomst "geldt" op 1 augustus 2022 als zij eerder is aangegaan en niet voor die dag is geëindigd, ook als het werk nog moest beginnen. Lid 10 vervangt alleen de termijnen voor de eerste opgave; een latere wijziging moet de werkgever uit zichzelf melden. Andere lezing: ook een
+12. *Bestaande overeenkomsten (7:655 lid 10).* De overeenkomst "geldt" op 1 augustus 2022 als zij eerder is aangegaan en niet voor die dag is geëindigd, ook als het werk nog moest beginnen. Lid 10 vervangt alleen de termijnen voor de eerste opgave; een wijziging die op of na die dag ingaat, moet de werkgever uit zichzelf melden; een eerdere niet, want daarvoor is lid 10 er. Andere lezing: ook een
     wijziging alleen na een verzoek.
     Lid 10 geldt ook voor onderdeel k: een maand na het verzoek, ook als hij eerder vertrekt. Andere lezing: die gegevens moeten er toch voor het vertrek zijn. Een verzoek van voor 1 augustus 2022 telt niet, want toen was er nog geen recht. Andere lezing: dan loopt de maand vanaf die dag.
 13. *Uren die niet goed zijn opgegeven (7:628b lid 2).* De werknemer kan alleen worden verplicht op dagen en uren die volgens art. 7:655 zijn verstrekt. Dat geldt ook bij een overeenkomst van voor 1 augustus 2022: de werkgever hoeft de uren dan pas na een verzoek op te geven, maar kan de werknemer zonder opgave ook niet verplichten. Andere lezingen: een mondelinge afspraak over de uren is ook genoeg; of bij zo'n oude overeenkomst geldt de grens pas na een verzoek.
 14. *Sociale zekerheid (7:655 lid 1 onder s).* "voor zover de werkgever hiervoor verantwoordelijk is" hoort bij de instellingen en bij de bescherming. Andere lezing: bescherming die de werkgever aanbiedt, moet altijd worden vermeld.
-15. *Opnieuw opgegeven (7:655 lid 3, slot).* Voor een wijziging telt het laatste stuk over dat gegeven: wie na een verwijzing naar de cao zelf een bedrag opgaf, ook een verkeerd bedrag of zonder handtekening, moet een wijziging weer melden. Andere lezing: een verwijzing blijft gelden tot zij wordt ingetrokken, of tot er een goede opgave voor in de plaats komt.
+15. *Opnieuw opgegeven (7:655 lid 3, slot).* Voor een wijziging telt het laatste stuk over dat gegeven: wie na een verwijzing naar de cao zelf een bedrag opgaf, ook een verkeerd bedrag of zonder handtekening, moet een wijziging weer melden. Kreeg de werknemer allebei op dezelfde dag, en gelden zij vanaf dezelfde dag, dan telt de verwijzing. Andere lezing: een verwijzing blijft gelden tot zij wordt ingetrokken, of tot er een goede opgave voor in de plaats komt.
 16. *Wijziging voor de eerste opgave (7:655 lid 3).* "Wijziging in de gegevens" vraagt dat het gegeven al is verstrekt of al verstrekt had moeten zijn. Verandert het eerder, dan zet de werkgever het nieuwe gegeven in de eerste opgave, binnen de gewone termijn. Andere lezing: elke wijziging moet op de dag dat zij ingaat zijn opgegeven, ook als de eerste opgave nog niet hoefde.
-17. *Een late eerste opgave (7:655 lid 3).* Een stuk moet kloppen met de toestand op de dag waarvoor het geldt. Wie pas na een wijziging voor het eerst iets opgeeft, geeft dus het nieuwe gegeven. Andere lezing: ook het oude gegeven moet er dan nog in.
+17. *Een late eerste opgave (7:655 lid 3).* Een stuk moet kloppen met de toestand op de dag waarvoor het geldt. Wie pas na een wijziging voor het eerst iets opgeeft, geeft dus het nieuwe gegeven, en hoeft niet te noemen wat intussen niet meer nodig is. Andere lezing: ook het oude gegeven moet er dan nog in.
+18. *Nieuwe overeenkomst (7:655 lid 3 en 5).* Wordt iemand zonder dienstverband werknemer, of een ondernemer iemand die onder lid 5 valt, dan is dat een nieuwe overeenkomst met een eigen opgave, en geen wijziging in de gegevens. Andere lezing: de oude overeenkomst loopt door en alleen de gewijzigde gegevens hoeven te worden opgegeven.
 
 **Invoer.** Feiten over het werk, en of een tijdstip voorspelbaar is. De wet zegt niet of van art. 7:654 mag worden afgeweken; daarover staat hier niets. De Wet allocatie arbeidskrachten door intermediairs (onderdeel l) staat nog niet in Lean. Art. 7:692 (payroll) hoort bij een latere afdeling.
 -/
@@ -387,7 +388,7 @@ inductive Gegevensplaats where
   | opgave (vorm : Gegevensvorm)
   /-- In de overeenkomst. -/
   | overeenkomst (schriftelijk : Bool)
-  /-- In de opgave staat alleen een verwijzing naar een cao of een regeling door of namens een bestuursorgaan. `toepasselijk`: die geldt voor hem; `staatDaar`: het gegeven is daarin vermeld. -/
+  /-- In de opgave staat alleen een verwijzing naar een cao of een regeling door of namens een bestuursorgaan. `toepasselijk`: die geldt voor hem; `staatDaar`: het gegeven is daarin vermeld. Naar welke cao of regeling wordt verwezen, staat er niet bij: dit model gaat ervan uit dat een wijziging uit dezelfde bron komt. -/
   | verwijzing (vorm : Gegevensvorm) (toepasselijk staatDaar : Bool)
   deriving DecidableEq, Repr
 
@@ -524,7 +525,7 @@ structure Gegevenswijziging where
   bron : Wijzigingsbron := .anders
   deriving DecidableEq, Repr
 
-/-- Een overeenkomst in de loop van de tijd: de feiten bij het begin, de wijzigingen en alles wat de werknemer kreeg. -/
+/-- Een overeenkomst in de loop van de tijd: de feiten bij het begin, de wijzigingen en alles wat de werknemer kreeg. Een nieuwe overeenkomst heeft een eigen verloop (lezing 18). -/
 @[artikel "7:655" 1, artikel "7:655" 3]
 structure Opgaveverloop where
   begin_ : Opgavegeval
@@ -533,24 +534,41 @@ structure Opgaveverloop where
   stukken : List Opgavestuk := []
   deriving DecidableEq, Repr
 
+/-- De wijzigingen in de gegevens. Gelden erna andere leden van art. 7:655, dan is er een nieuwe overeenkomst, en telt de wijziging hier niet mee (lezing 18). -/
+@[artikel "7:655" 3, artikel "7:655" 5]
+def Opgaveverloop.echteWijzigingen (v : Opgaveverloop) : List Gegevenswijziging := v.wijzigingen.filter fun w => w.na.overeenkomst.leden == v.begin_.overeenkomst.leden
+
 /-- De feiten zoals zij op dag `dag` zijn. -/
 @[artikel "7:655" 3]
 def Opgaveverloop.toestand (v : Opgaveverloop) (dag : Dag) : Opgavegeval :=
-  (v.wijzigingen.foldl (fun (l : Dag × Opgavegeval) w => if w.ingang ≤ dag && decide (l.1 ≤ w.ingang) then (w.ingang, w.na) else l) (0, v.begin_)).2
+  (v.echteWijzigingen.foldl (fun (l : Dag × Opgavegeval) w => if w.ingang ≤ dag && decide (l.1 ≤ w.ingang) then (w.ingang, w.na) else l) (0, v.begin_)).2
 
 /-- **Een wijziging geldt vanaf de dag zelf waarop zij ingaat**, en tot de volgende, in welke volgorde zij ook in de lijst staan. -/
 theorem Opgaveverloop.toestand_grens : let g (n : Nat) := { voorbeeldopgave with dagenBuitenNederland := n }; let w (dag n : Nat) : Gegevenswijziging := { gegeven := .landEnDuur, na := g n, ingang := dag }; let t (l : List Gegevenswijziging) (dag : Dag) := (({ begin_ := g 1, wijzigingen := l } : Opgaveverloop).toestand dag).dagenBuitenNederland
     [9, 10, 19, 20].map (t [w 10 2, w 20 3]) = [1, 2, 2, 3] ∧ [9, 10, 19, 20].map (t [w 20 3, w 10 2]) = [1, 2, 2, 3] := by decide
 
-/-- De feiten waarmee dit stuk moet kloppen: die van de dag waarvoor het geldt, en niet eerder dan de aanvang (lezing 17). -/
+/-- De feiten waarmee dit stuk moet kloppen: die van de dag waarvoor het geldt (lezing 17). Dat kan ook voor de aanvang van het werk zijn. -/
 @[artikel "7:655" 3, artikel "7:655" 4]
-def Opgaveverloop.bij (v : Opgaveverloop) (s : Opgavestuk) : Opgavegeval := v.toestand (max s.vanaf v.begin_.aanvang)
+def Opgaveverloop.bij (v : Opgaveverloop) (s : Opgavestuk) : Opgavegeval := v.toestand s.vanaf
 
-/-- Art. 7:655 lid 1 tot en met 3: welke gegevens had de werknemer op dag `nu` voor het eerst al moeten hebben, maar heeft hij niet? Wat nodig is, volgt uit de feiten op de uiterste dag zelf (lezing 16). -/
+/-- Art. 7:655 lid 3: moest gegeven `x` voor dag `nu` voor het eerst zijn opgegeven? Van elke toestand telt de uiterste dag als zij dan geldt (lezing 16). Lag die al voor de wijziging, zoals bij een vervroegd vertrek, dan is het te laat vanaf de wijziging, maar alleen als het gegeven daarvoor ook al nodig was. -/
+@[artikel "7:655" 1, artikel "7:655" 3, artikel "7:655" 10]
+def Opgaveverloop.verstreken (v : Opgaveverloop) (nu : Dag) (x : Opgavegegeven) : Bool :=
+  ((0, v.begin_) :: v.echteWijzigingen.map fun w => (w.ingang, w.na)).any fun (ingang, g) => g.nodig x && (g.uiterlijk x).any fun u =>
+    decide (max ingang u < nu) && v.toestand (max ingang u) == g && (decide (ingang ≤ u) || (v.toestand (ingang - 1)).nodig x)
+
+/-- Art. 7:655 lid 1 tot en met 3: welke gegevens had de werknemer op dag `nu` voor het eerst al moeten hebben, maar heeft hij niet? Wat op dag `nu` niet meer nodig is, telt niet (lezing 17). -/
 @[artikel "7:655" 1, artikel "7:655" 2, artikel "7:655" 3, artikel "7:655" 10]
 def Opgaveverloop.tekort (v : Opgaveverloop) (nu : Dag) : List Opgavegegeven :=
-  Opgavegegeven.alle.filter fun x => (v.begin_ :: v.wijzigingen.map (·.na)).any (fun g => g.nodig x && (g.uiterlijk x).any fun u => decide (u < nu) && v.toestand u == g) &&
-    !v.stukken.any fun s => decide (s.op ≤ nu) && decide (s.vanaf ≤ max nu v.begin_.aanvang) && s.geeft (v.bij s) x
+  Opgavegegeven.alle.filter fun x => v.verstreken nu x && (v.toestand nu).nodig x && !v.stukken.any fun s => decide (s.op ≤ nu) && decide (s.vanaf ≤ max nu v.begin_.aanvang) && s.geeft (v.bij s) x
+
+/-- Geeft dit stuk alle gegevens die nodig zijn op de dag waarvoor het geldt? -/
+@[artikel "7:655" 1, artikel "7:655" 3]
+def Opgaveverloop.volledig (v : Opgaveverloop) (s : Opgavestuk) : Bool := Opgavegegeven.alle.all fun x => !(v.bij s).nodig x || s.geeft (v.bij s) x
+
+/-- Weet de werknemer door dit stuk hoe het met gegeven `x` staat? Het geeft `x` goed op, of het is een volledige opgave zonder `x`, omdat `x` niet meer nodig is. Een onvolledig stuk kan ook zeggen dat `x` vervalt; neem `x` dan op in `gegevens`. Voor de dagen en uren kan dat niet. -/
+@[artikel "7:655" 3]
+def Opgaveverloop.meldt (v : Opgaveverloop) (s : Opgavestuk) (x : Opgavegegeven) : Bool := s.geeft (v.bij s) x || (!(v.bij s).nodig x && v.volledig s)
 
 /-- Hetzelfde zonder wijzigingen. -/
 @[artikel "7:655" 1, artikel "7:655" 2, artikel "7:655" 3]
