@@ -14,7 +14,7 @@ De vervreemder is de werkgever tot de overgang, de verkrijger die daarna. Andere
 
 **Lezingen.**
 1. *Het tijdstip (7:663).* De overgang vindt plaats op dag `op`. Vanaf die dag is de verkrijger werkgever. Een verplichting die op die dag ontstaat, is niet "ontstaan vóór dat tijdstip". Andere lezing: op het uur van de overgang.
-2. *Gedurende een jaar na de overgang (7:663).* Tot en met dezelfde datum een jaar later. Daarna is de vervreemder niet meer verbonden, ook niet na een aanmaning: het is geen verjaring. Beslissend is de dag waarop de werknemer hem in rechte aanspreekt. Andere lezingen: een aanmaning binnen het jaar is genoeg; of de
+2. *Gedurende een jaar na de overgang (7:663).* Tot en met dezelfde datum een jaar later; na een overgang op 28 februari 2027 tot en met 29 februari 2028, want het jaar begint op 1 maart (`termijnEinde`). Andere lezing: tot en met 28 februari 2028. Daarna is de vervreemder niet meer verbonden, ook niet na een aanmaning: het is geen verjaring. Beslissend is de dag waarop de werknemer hem in rechte aanspreekt. Andere lezingen: een aanmaning binnen het jaar is genoeg; of de
    vervreemder komt na het jaar ook vrij als er al een procedure loopt. De Algemene termijnenwet verlengt de termijn niet: die geldt niet voor een termijn van een jaar.
 3. *Ontstaan (7:663).* Loon ontstaat naarmate er wordt gewerkt, ook als het later wordt betaald. Voor een maand waarin de overgang valt, zijn er dus twee posten. Voor de dag waarop iets ontstaat, is niemand ervoor verbonden. Andere lezing: de dag waarop het opeisbaar wordt.
 4. *Onderdelen a, b en c (7:664 lid 1).* Eén ervan is genoeg. De wet zet er geen "of" tussen.
@@ -25,7 +25,7 @@ De vervreemder is de werkgever tot de overgang, de verkrijger die daarna. Andere
 9. *Opzeggen bij alleen zeeschepen (7:670 lid 8).* Is de afdeling niet van toepassing, dan is er geen "in artikel 662 … bedoelde overgang" en geldt ook het opzegverbod niet. Andere lezing: het verbod blijft, want alleen art. 7:666 noemt het.
 10. *Failliet verklaard (7:666 onder a).* Uiterlijk op de dag van de overgang. Surseance van betaling noemt de wet niet. Ook voor het opzegverbod van art. 7:670 lid 8 telt de dag van de overgang en niet die van de opzegging: art. 7:666 zet dat lid opzij voor "de overgang van een onderneming indien" de werkgever failliet is.
     Wie voor het faillissement wegens de komende overgang is ontslagen, kan zich dus niet op lid 8 beroepen als de overgang pas daarna volgt. Andere lezing: de toestand op de dag van de opzegging beslist, zodat een opzegging van voor het faillissement verboden blijft.
-11. *Ingesteld krachtens artikel 35c of 35d (7:665a).* De instelling beslist. Was de personeelsvertegenwoordiging geldig ingesteld en is zij er nog, dan telt zij ook als de onderneming daarna vijftig of meer mensen kreeg of een lid vertrok. Andere lezing: zij telt alleen zolang de onderneming binnen de grenzen van die artikelen blijft.
+11. *Ingesteld krachtens artikel 35c of 35d (7:665a).* De instelling beslist. Was de personeelsvertegenwoordiging geldig ingesteld en is zij er nog, dan telt zij ook als de onderneming daarna vijftig of meer mensen kreeg of een lid vertrok. Zij is er nog zolang zij ten minste één lid heeft; zijn alle leden weg, dan is er niemand meer die voor het personeel optreedt en moet de werkgever het zelf inlichten. Andere lezingen: ook zonder leden blijft zij ingesteld; of zij telt alleen zolang de onderneming binnen de grenzen van die artikelen blijft.
 
 **Invoer.** Of de eenheid haar identiteit behoudt, of een wijziging aanmerkelijk is, of een bericht tijdig was, en of een opzegging wegens de overgang is gedaan. Wat er geldt als een werknemer niet mee wil, zegt de tekst niet.
 Art. 7:673 staat nog niet in Lean; het moet het initiatief van `art7_665_initiatief` gebruiken.
@@ -482,41 +482,44 @@ inductive Overgangsbericht where
 @[artikel "7:665a"]
 def Overgangsbericht.alle : List Overgangsbericht := [.voorgenomenBesluit, .voorgenomenDatum, .reden, .juridischeGevolgen, .economischeGevolgen, .socialeGevolgen, .overwogenMaatregelen]
 
-/-- Art. 7:665a: is er "geen ondernemingsraad … noch een personeelsvertegenwoordiging … ingesteld krachtens artikel 35c, eerste lid, of artikel 35d, eerste lid", van de Wet op de ondernemingsraden? `b`: de onderneming nu; `bijInstelling`: toen de vertegenwoordiging werd ingesteld. Toen moest zij aan dat artikel voldoen: ten minste drie gekozen leden, in een onderneming zonder ondernemingsraad en zonder plicht daartoe. Nu moet zij er nog zijn (lezing 11). -/
+/-- Art. 7:665a: is er "geen ondernemingsraad … noch een personeelsvertegenwoordiging … ingesteld krachtens artikel 35c, eerste lid, of artikel 35d, eerste lid", van de Wet op de ondernemingsraden? `b`: de onderneming nu; `bijInstelling`: toen de vertegenwoordiging werd ingesteld. Toen moest zij aan dat artikel voldoen: ten minste drie gekozen leden, in een onderneming zonder ondernemingsraad en zonder plicht daartoe. Nu moet zij er nog zijn, met ten minste één lid (lezing 11). Is er nooit een ingesteld, dan maakt `bijInstelling` niet uit. -/
 @[artikel "7:665a"]
-def art7_665a_zonderVertegenwoordiging (b : Bedrijf) (bijInstelling : Bedrijf := b) : Bool :=
-  !b.ondernemingsraad && !(b.vertegenwoordiging.isSome && bijInstelling.soortVertegenwoordiging.isSome && bijInstelling.vertegenwoordiging.any (·.geldig))
+def art7_665a_zonderVertegenwoordiging (b bijInstelling : Bedrijf) : Bool :=
+  !b.ondernemingsraad && !(b.vertegenwoordiging.any (fun v => decide (0 < v.leden)) && bijInstelling.soortVertegenwoordiging.isSome && bijInstelling.vertegenwoordiging.any (·.geldig))
 
-/-- Art. 7:665a: wat de werkgever een eigen werknemer nog had moeten laten weten. `betrokken`: die is "betrokken … bij de overgang"; `tijdigGemeld`: wat hij tijdig hoorde. -/
+/-- Art. 7:665a: wat de werkgever een eigen werknemer nog had moeten laten weten. `betrokken`: die is "betrokken … bij de overgang"; `tijdigGemeld`: wat hij tijdig hoorde. `b` en `bijInstelling`: zie `art7_665a_zonderVertegenwoordiging`. -/
 @[artikel "7:665a"]
-def art7_665a_ontbreekt (o : Bedrijfsovergang) (opZeeschip : Bool) (b : Bedrijf) (betrokken : Bool) (tijdigGemeld : List Overgangsbericht) (bijInstelling : Bedrijf := b) : List Overgangsbericht :=
+def art7_665a_ontbreekt (o : Bedrijfsovergang) (opZeeschip : Bool) (b bijInstelling : Bedrijf) (betrokken : Bool) (tijdigGemeld : List Overgangsbericht) : List Overgangsbericht :=
   if o.afdelingGeldt opZeeschip && art7_665a_zonderVertegenwoordiging b bijInstelling && betrokken then Overgangsbericht.alle.filter fun m => !tijdigGemeld.contains m else []
 
 /-- **Zonder ondernemingsraad of personeelsvertegenwoordiging moet de werkgever het personeel zelf inlichten.** Een vertegenwoordiging met twee leden, of een die is ingesteld toen het bedrijf al vijftig mensen had en een ondernemingsraad moest hebben, telt niet. Vertelt hij alleen dat en wanneer hij verkoopt, dan ontbreken nog vijf onderwerpen. -/
-theorem art7_665a_wie (d : Dag) : let o : Bedrijfsovergang := { op := d }; let n (b : Bedrijf) := (art7_665a_ontbreekt o false b true []).length
+theorem art7_665a_wie (d : Dag) : let o : Bedrijfsovergang := { op := d }; let n (b : Bedrijf) := (art7_665a_ontbreekt o false b b true []).length
     n ⟨20, false, none⟩ = 7 ∧ n ⟨20, true, none⟩ = 0 ∧ n ⟨20, false, some ⟨3, true⟩⟩ = 0 ∧ n ⟨5, false, some ⟨3, true⟩⟩ = 0 ∧ n ⟨20, false, some ⟨2, true⟩⟩ = 7 ∧ n ⟨50, false, some ⟨3, true⟩⟩ = 7 ∧
-    art7_665a_ontbreekt o false ⟨20, false, none⟩ false [] = [] ∧
-    art7_665a_ontbreekt o false ⟨20, false, none⟩ true [.voorgenomenBesluit, .voorgenomenDatum] = [.reden, .juridischeGevolgen, .economischeGevolgen, .socialeGevolgen, .overwogenMaatregelen] := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    art7_665a_ontbreekt o false ⟨20, false, none⟩ ⟨20, false, none⟩ false [] = [] ∧
+    art7_665a_ontbreekt o false ⟨20, false, none⟩ ⟨20, false, none⟩ true [.voorgenomenBesluit, .voorgenomenDatum] = [.reden, .juridischeGevolgen, .economischeGevolgen, .socialeGevolgen, .overwogenMaatregelen] := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- **Groeit een bedrijf van twintig naar zestig mensen, dan telt de personeelsvertegenwoordiging die het al had nog mee.** Was zij bij de instelling niet geldig, of bestaat zij niet meer, dan moet de werkgever het personeel zelf inlichten. Vertrekt later een van de drie leden, dan blijft zij ingesteld. -/
+/-- **Groeit een bedrijf van twintig naar zestig mensen, dan telt de personeelsvertegenwoordiging die het al had nog mee.** Was zij bij de instelling niet geldig, of bestaat zij niet meer, dan moet de werkgever het personeel zelf inlichten. Vertrekken later een of twee van de drie leden, dan blijft zij ingesteld; zijn ze alle drie weg, dan telt zij niet meer. -/
 theorem art7_665a_naGroei (d : Dag) : let pvt (leden : Nat) : Option WetOpDeOndernemingsraden.Vertegenwoordiging := some ⟨leden, true⟩
-    let n (nu toen : Bedrijf) := (art7_665a_ontbreekt { op := d } false nu true [] toen).length
+    let n (nu toen : Bedrijf) := (art7_665a_ontbreekt { op := d } false nu toen true []).length
     n ⟨60, false, pvt 3⟩ ⟨20, false, pvt 3⟩ = 0 ∧ n ⟨60, false, pvt 3⟩ ⟨50, false, pvt 3⟩ = 7 ∧ n ⟨60, false, pvt 3⟩ ⟨20, false, pvt 2⟩ = 7 ∧ n ⟨60, false, none⟩ ⟨20, false, pvt 3⟩ = 7 ∧ n ⟨20, false, pvt 2⟩ ⟨20, false, pvt 3⟩ = 0 ∧
-    n ⟨60, true, none⟩ ⟨20, false, none⟩ = 0 := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+    n ⟨20, false, pvt 1⟩ ⟨20, false, pvt 3⟩ = 0 ∧ n ⟨20, false, pvt 0⟩ ⟨20, false, pvt 3⟩ = 7 ∧
+    n ⟨60, true, none⟩ ⟨20, false, none⟩ = 0 := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- **Wie volgens de Wet op de ondernemingsraden het hele personeel bijeen moet roepen, moet het ook over een overgang inlichten** (art. 35b lid 1 van die wet). Andersom niet: een bedrijf van vijf hoeft geen vergadering te houden, maar moet zijn mensen wel inlichten. -/
-theorem art7_665a_vergaderplicht (b : Bedrijf) (h : b.vergaderplicht = true) : art7_665a_zonderVertegenwoordiging b = true ∧
-    Bedrijf.vergaderplicht ⟨5, false, none⟩ = false ∧ art7_665a_zonderVertegenwoordiging ⟨5, false, none⟩ = true := by
+/-- **Wie volgens de Wet op de ondernemingsraden het hele personeel bijeen moet roepen, moet het ook over een overgang inlichten, als er nooit een geldige personeelsvertegenwoordiging is ingesteld** (art. 35b lid 1 van die wet). Was die er wel, dan kan het anders zijn (`art7_665a_ledenVertrokken`). Andersom niet: een bedrijf van vijf hoeft geen vergadering te houden, maar moet zijn mensen wel inlichten. -/
+theorem art7_665a_vergaderplicht (b bijInstelling : Bedrijf) (h : b.vergaderplicht = true) (hi : bijInstelling.vertegenwoordiging.any (·.geldig) = false) : art7_665a_zonderVertegenwoordiging b bijInstelling = true ∧
+    Bedrijf.vergaderplicht ⟨5, false, none⟩ = false ∧ art7_665a_zonderVertegenwoordiging ⟨5, false, none⟩ ⟨5, false, none⟩ = true := by
   refine ⟨?_, by decide, by decide⟩
   simp only [WetOpDeOndernemingsraden.Bedrijf.vergaderplicht, Bool.and_eq_true] at h
-  have h2 := h.2
-  simp only [Bool.not_eq_true'] at h2
-  simp only [art7_665a_zonderVertegenwoordiging, h2, Bool.and_false, Bool.not_false, Bool.and_true]
+  simp only [art7_665a_zonderVertegenwoordiging, hi, Bool.and_false, Bool.not_false, Bool.and_true]
   exact h.1.2
+
+/-- **Vertrekt een van de drie leden van de personeelsvertegenwoordiging, dan moet de ondernemer weer personeelsvergaderingen houden, maar hoeft hij het personeel niet zelf over een overgang in te lichten.** Art. 35b lid 1 van de Wet op de ondernemingsraden kijkt hier naar de leden van nu, art. 7:665a naar de instelling (lezing 11). Waren het er bij de instelling al twee, dan moet hij allebei. -/
+theorem art7_665a_ledenVertrokken : let pvt (leden : Nat) : Bedrijf := ⟨20, false, some ⟨leden, true⟩⟩
+    (pvt 2).vergaderplicht = true ∧ art7_665a_zonderVertegenwoordiging (pvt 2) (pvt 3) = false ∧ art7_665a_zonderVertegenwoordiging (pvt 2) (pvt 2) = true := by decide
 
 /-- **Een failliete werkgever moet zijn personeel nog wel inlichten, al gaat het niet mee over.** Art. 7:666 zet art. 7:662 tot en met 7:665 opzij, maar niet art. 7:665a. Gaan er alleen zeeschepen over, dan vervalt ook die plicht (art. 7:666a lid 2). -/
 theorem art7_665a_faillissement (d : Dag) : let b : Bedrijf := ⟨20, false, none⟩; let o : Bedrijfsovergang := { op := d, insolventie := .faillissement d true }
-    o.beschermt = false ∧ art7_665a_ontbreekt o false b true [] = Overgangsbericht.alle ∧ art7_665a_ontbreekt { op := d, zeeschepen := .uitsluitend } true b true [] = [] ∧ art7_665a_ontbreekt { op := d, omvang := .losseZaken } false b true [] = [] := by
+    o.beschermt = false ∧ art7_665a_ontbreekt o false b b true [] = Overgangsbericht.alle ∧ art7_665a_ontbreekt { op := d, zeeschepen := .uitsluitend } true b b true [] = [] ∧ art7_665a_ontbreekt { op := d, omvang := .losseZaken } false b b true [] = [] := by
   refine ⟨?_, rfl, rfl, rfl⟩
   simp [Bedrijfsovergang.beschermt, art7_666_uitgezonderd]
 
