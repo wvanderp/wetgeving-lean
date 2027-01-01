@@ -422,6 +422,11 @@ theorem art7_670_lid2_tweeStukken : let f (van : Datum) (o : Ongeschiktheidsoorz
     let v (f : Opzegfeiten) (op : Datum) := f.verbodenDoor op.nr 2
     v (f ⟨2026, 8, 11⟩ (.zwangerschapNaVerlof (Datum.nr ⟨2026, 4, 1⟩))) ⟨2026, 10, 12⟩ = true ∧ v (f ⟨2026, 8, 11⟩ (.zwangerschapNaVerlof (Datum.nr ⟨2026, 4, 1⟩))) ⟨2026, 10, 13⟩ = false ∧ v (f ⟨2026, 8, 12⟩ (.zwangerschapNaVerlof (Datum.nr ⟨2026, 4, 1⟩))) ⟨2026, 9, 21⟩ = true ∧ v (f ⟨2026, 8, 12⟩ (.zwangerschapNaVerlof (Datum.nr ⟨2026, 4, 1⟩))) ⟨2026, 9, 22⟩ = false ∧ v (f ⟨2026, 8, 11⟩ (.ander 0)) ⟨2026, 9, 22⟩ = false := by decide +kernel
 
+/-- **Werd zij pas tijdens het verlof ziek door de zwangerschap, dan beginnen de zes weken ook na die ziekte.** Het verlof liep van 1 april tot en met 21 juli 2026 en zij was ziek tot en met 31 augustus. Of dat op 1 april, 2 april of 1 juni begon, zij is tot en met 12 oktober beschermd. -/
+theorem art7_670_lid2_ziekInVerlof : ∀ van ∈ [Datum.nr ⟨2026, 4, 1⟩, Datum.nr ⟨2026, 4, 2⟩, Datum.nr ⟨2026, 6, 1⟩],
+    let f : Opzegfeiten := { ziekte := { voorbeeldBevallen.ziekte with perioden := [{ van := van, totEnMet := some (Datum.nr ⟨2026, 8, 31⟩), oorzaak := .zwangerschapVoorVerlof }] }, hervat := [Datum.nr ⟨2026, 9, 1⟩] }
+    f.verbodenDoor (Datum.nr ⟨2026, 10, 12⟩) 2 = true ∧ f.verbodenDoor (Datum.nr ⟨2026, 10, 13⟩) 2 = false := by decide +kernel
+
 /-- **Klachten van een eerdere bevalling verlengen de zes weken na dit verlof niet.** Lid 2 gaat over "de bevalling of de daaraan voorafgaande zwangerschap" die bij dit verlof hoort. Was zij van 22 juli tot en met 31 augustus 2026 ziek van haar eerste bevalling, in 2024, dan zijn de zes weken na het verlof op 2 september voorbij. -/
 theorem art7_670_lid2_eerdereBevalling : let f (verlofVan : Datum) : Opzegfeiten := { ziekte := { voorbeeldBevallen.ziekte with perioden := [{ van := Datum.nr ⟨2026, 7, 22⟩, totEnMet := some (Datum.nr ⟨2026, 8, 31⟩), oorzaak := .zwangerschapNaVerlof verlofVan.nr }] }, hervat := [Datum.nr ⟨2026, 9, 1⟩] }
     (f ⟨2024, 4, 1⟩).verbodenDoor (Datum.nr ⟨2026, 9, 1⟩) 2 = true ∧ (f ⟨2024, 4, 1⟩).verbodenDoor (Datum.nr ⟨2026, 9, 2⟩) 2 = false ∧ (f ⟨2026, 4, 1⟩).verbodenDoor (Datum.nr ⟨2026, 9, 2⟩) 2 = true := by decide +kernel
