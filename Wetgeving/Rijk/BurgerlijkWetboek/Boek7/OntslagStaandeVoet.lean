@@ -204,9 +204,9 @@ def Staandevoetzaak.contracteinde (z : Staandevoetzaak) : Option Dag := if z.die
 def Staandevoetzaak.loonTot (z : Staandevoetzaak) (tot : Option Dag) : Option Nat :=
   tot.map fun t => geldloonOver (inGeldVastgesteld z.loon) (z.handeling.tegen + 1) (z.dienst.tenLaatste z.handeling.tegen t)
 
-/-- Geldt onderdeel a van lid 3? Bij een overeenkomst die tussentijds kan worden opgezegd of voor onbepaalde tijd is, en ook als de afgesproken tijd voor de dag van de opzegging al om was en het contract toch doorliep zonder te zijn voortgezet volgens art. 7:668 lid 5: het eindigt dan niet meer van rechtswege, en is met de gewone termijn op te zeggen. Op de laatste dag zelf is de tijd nog niet om. -/
+/-- Geldt onderdeel a van lid 3? Bij een overeenkomst die tussentijds kan worden opgezegd of voor onbepaalde tijd is, en ook als de afgesproken tijd voor de dag van de opzegging al om was en het contract toch doorliep zonder te zijn voortgezet volgens art. 7:668 lid 5: het eindigt dan niet meer van rechtswege, en is met de gewone termijn op te zeggen (`Opzegduur.geval`). Op de laatste dag zelf is de tijd nog niet om. -/
 @[artikel "7:677" 3, artikel "7:667" 2, artikel "7:668" 5]
-def Staandevoetzaak.onderdeelA (z : Staandevoetzaak) : Bool := z.dienst.tussentijdsOpzegbaar || z.dienst.duur.laatste.any (· < z.handeling.geval.op)
+def Staandevoetzaak.onderdeelA (z : Staandevoetzaak) : Bool := z.dienst.tussentijdsOpzegbaar
 
 /-- Art. 7:677 lid 3: de vergoeding van lid 2, voor de rechter haar bijstelt. Onderdeel a: tot de dag van "regelmatige opzegging". Onderdeel b: tot het einde van het contract; `none`: dat is niet bekend. -/
 @[artikel "7:677" 3]
@@ -290,32 +290,13 @@ theorem Opzegtermijngeval.regelmatigEinde_bekend (g : Opzegtermijngeval) (h : (g
     rw [Arbeidscontract.opzegbaarTegen, ← Arbeidscontract.tussentijdsOpzegbaar, h, Bool.true_or]
   simp only [Opzegtermijngeval.regelmatigEinde, Opzegtermijngeval.regelmatigEindeNa, o, ite_true, Option.isSome_some]
 
-/-- Ook als de afgesproken tijd op dag `t` om is, is de dag van regelmatige opzegging bekend. -/
-theorem Opzegtermijngeval.regelmatigEinde_bekendTegen (g : Opzegtermijngeval) (t : Dag) (h : (g.duur.geval g.op).dienst.opzegbaarTegen t = true) : g.regelmatigEinde.isSome = true := by
-  cases k : (g.duur.geval g.op).dienst.tussentijdsOpzegbaar
-  · rw [Arbeidscontract.opzegbaarTegen, ← Arbeidscontract.tussentijdsOpzegbaar, k, Bool.false_or] at h
-    cases hl : (g.duur.geval g.op).dienst.duur.laatste with
-    | none => simp [hl] at h
-    | some l =>
-      simp only [Opzegtermijngeval.regelmatigEinde, Opzegtermijngeval.regelmatigEindeNa, hl]
-      repeat' split
-      all_goals rfl
-  · exact g.regelmatigEinde_bekend k
-
 /-- De grens van lid 5 onder a is altijd bekend, ook als het bedrag van lid 3 dat niet is. -/
 theorem Staandevoetzaak.bodemLid5_bekend (z : Staandevoetzaak) : z.bodemLid5.isSome = true := by
   unfold Staandevoetzaak.bodemLid5
   split
   · rename_i h
     rw [Staandevoetzaak.loonTot, Option.isSome_map]
-    have k : z.dienst.opzegbaarTegen z.handeling.geval.op = true := by
-      rw [Staandevoetzaak.onderdeelA, Bool.or_eq_true] at h
-      rw [Arbeidscontract.opzegbaarTegen, ← Arbeidscontract.tussentijdsOpzegbaar, Bool.or_eq_true]
-      refine h.imp id fun h => ?_
-      cases hl : z.dienst.duur.laatste with
-      | none => simp [hl] at h
-      | some l => simp only [hl, Option.any_some, decide_eq_true_eq] at h ⊢; exact Nat.le_of_lt h
-    exact Opzegtermijngeval.regelmatigEinde_bekendTegen { z.geldendeHandeling.ervoor with afspraken := {} } _ k
+    exact Opzegtermijngeval.regelmatigEinde_bekend { z.geldendeHandeling.ervoor with afspraken := {} } h
   · rfl
 
 /-- **Alleen de werkgever kan meer moeten betalen dan het loon over de termijn**: zegt de werknemer op door schuld van de werkgever, dan kan de rechter verhogen. Andersom kan hij alleen verlagen. -/
@@ -367,9 +348,9 @@ theorem art7_677_lid4_en_7_675 : let o : Sterfopzegging := { overlijden := { ove
     (z .werknemer none feb).vergoedingLid4 none = some (3100000 * loonnoemer) ∧ (z .werkgever (some { erf with feiten := { ziekte := voorbeeldZiek ⟨2026, 1, 1⟩ } }) feb).inStrijd = true ∧ (z .werknemer (some { o with overlijden := { overleden := Datum.nr ⟨2026, 1, 16⟩ } }) feb).inStrijd = true ∧
     (z .werkgever (some o) feb).inStrijd = true := by decide +kernel
 
-/-- Een contract dat vanzelf eindigt, wordt niet voortgezet. -/
+/-- Een contract dat hier een vaste laatste dag krijgt, rekent verder met die dag: er is geen opzegging nodig, dus lid 5 van art. 7:668 zet het niet voort. Over een voortzetting volgens lid 4 zegt dit niets. -/
 theorem Opzegtermijngeval.eindigendOp_geval (g : Opzegtermijngeval) (dag : Dag) : (g.eindigendOp dag).duur.geval (g.eindigendOp dag).op = (g.eindigendOp dag).duur.einde := by
-  rw [Opzegduur.geval, Opzegduur.opDag_zelf _ _ (.inl rfl)]; rfl
+  rw [Opzegduur.geval, Opzegduur.opDag_zelf _ _ (.inl rfl) rfl]; rfl
 
 /-- Eindigde de overeenkomst al op dag `dag`, dan geeft een opzegging nooit een later einde. -/
 theorem Opzegtermijngeval.eindigendOp_einde (g : Opzegtermijngeval) (dag : Dag) : ∃ e, (g.eindigendOp dag).regelmatigEinde = some e ∧ e ≤ dag := by
@@ -448,7 +429,7 @@ theorem art7_677_eigenEinde (z : Staandevoetzaak) (a : z.handeling.geval.duur.ei
   have i : m.inStrijd = z.inStrijd := by simp only [Staandevoetzaak.inStrijd, h, d]; rfl
   have c : m.doorSchuld = z.doorSchuld := by simp only [Staandevoetzaak.doorSchuld, g]; rfl
   have t (x : Option Dag) : m.loonTot x = z.loonTot x := by simp only [Staandevoetzaak.loonTot, d]; rfl
-  have o : m.onderdeelA = z.onderdeelA := by simp only [Staandevoetzaak.onderdeelA, d]; rfl
+  have o : m.onderdeelA = z.onderdeelA := by simp only [Staandevoetzaak.onderdeelA, d]
   have n : m.contracteinde = z.contracteinde := by simp only [Staandevoetzaak.contracteinde, d]; rfl
   refine ⟨by simp only [Staandevoetzaak.betaler, c, i]; rfl, fun r => ?_, fun r => ?_, fun l => by rw [h], by decide +kernel⟩
   · simp only [Staandevoetzaak.vergoedingLid2, Staandevoetzaak.volgensLid3, Staandevoetzaak.bodemLid5, c, t, o, n, h]; rfl

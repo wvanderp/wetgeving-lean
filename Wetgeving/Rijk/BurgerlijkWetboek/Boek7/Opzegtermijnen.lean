@@ -33,14 +33,14 @@ loon over een deel van een maand in delen van een cent (`loonnoemer`).
 10. *Een contract voor bepaalde tijd.* Loopt de termijn langer door dan het contract, dan eindigt het van rechtswege op zijn laatste dag. Kan het niet tussentijds worden opgezegd, dan is de regelmatige opzegging pas die tegen de laatste dag.
    Is voor het einde opzegging nodig en loopt het contract midden in de maand af, bijvoorbeeld op 15 december, dan is opzeggen tegen die dag goed zolang het eind van de maand na de termijn ervoor ligt en het contract niet tussentijds opzegbaar is. Ligt het eind van de maand na de termijn later dan de laatste dag, dan loopt het contract door tot dat eind (`art7_672_lid1_opzegvereiste`).
    Andere lezing: met de laatste dag is bij overeenkomst "een andere dag" aangewezen, en dan eindigt het op 15 december als de termijn voor die dag om is.
-   Is de tijd om en bleef tijdige opzegging uit, dan is het contract voor dezelfde tijd voortgezet, hoogstens een jaar (art. 7:668 lid 5 met lid 4). Dat past `Opzegduur.opDag` zelf toe, zo nodig vaker, en elke voortzetting telt als schakel in de keten van art. 7:668a. Alleen als partijen de gevolgen uitdrukkelijk hebben geregeld, gebeurt dat niet.
+   Is de tijd om en bleef tijdige opzegging uit, dan is het contract voor dezelfde tijd voortgezet, hoogstens een jaar (art. 7:668 lid 5 met lid 4). Dat past `Opzegduur.opDag` zelf toe, zo nodig vaker, en elke voortzetting telt als schakel in de keten van art. 7:668a. Alleen als partijen de gevolgen uitdrukkelijk hebben geregeld, gebeurt dat niet. Het contract loopt dan door zonder nieuwe einddag en is voor beiden op te zeggen met de gewone termijn; zo rekenen ook art. 7:671b lid 9, 7:675 en 7:677 lid 3.
 11. *Loon over een termijn (lid 11 en 12).* Een hele kalendermaand is een maandloon; een deel van een maand gaat naar kalenderdagen.
 12. *Matigen (lid 12).* De rechter kan verlagen, niet verhogen: was de vergoeding al lager dan de grens, dan blijft zij zoals zij is. "de opzegtermijn, bedoeld in lid 2" is ook bij een opzegging door de werknemer de termijn van de werkgever, en ook na de AOW-leeftijd die van lid 2.
 13. *Wanneer lid 11 niet geldt.* Niet bij een terechte opzegging om een dringende reden (art. 7:677 lid 1) en niet bij een opzegging in de proeftijd tegen een dag die ook nog in de proeftijd ligt (art. 7:676 lid 1: "met onmiddellijke ingang"). Wie in de proeftijd opzegt tegen een dag erna, volgt de gewone regels; zie lezing 1 van `OntslagStaandeVoet.lean`. Bij een contract dat niet tussentijds kan worden opgezegd, geldt art. 7:677 lid 4.
    Is er op de dag van de opzegging geen overeenkomst meer, dan valt er niets op te zeggen: er is geen termijn en geen vergoeding. Was zij al beëindigd tegen een andere dag, dan telt het loon hoogstens tot die dag, want langer had zij niet behoren te duren. Een einde op precies de dag waartegen is opgezegd, geldt als dat van deze opzegging zelf; of het is ingevuld, maakt niets uit (`Opzeghandeling.metEinde_gelijk`). Dat een contract los daarvan al tegen diezelfde dag was beëindigd, kan hier niet worden ingevoerd; dan is er geen schade en geen vergoeding.
    Andere lezing: het loon telt door tot de dag van regelmatige opzegging, omdat de tekst alleen daarnaar verwijst.
 
-**Invoer.** Het maandloon. Afspraken over de termijn in maanden; een cao met een termijn in weken past hier niet in. De dag waarop de werknemer de AOW-leeftijd bereikt.
+**Invoer.** Is een contract volgens art. 7:668 lid 4 voortgezet, dan het contract na `Eindegeval.naVoortzetting`. Was een overeenkomst al beëindigd, dan dat eerdere einde en niet dat van de opzegging die wordt beoordeeld. Het maandloon. Afspraken over de termijn in maanden; een cao met een termijn in weken past hier niet in. De dag waarop de werknemer de AOW-leeftijd bereikt.
 In een faillissement geeft art. 40 van de Faillissementswet eigen regels; die staan hier niet.
 -/
 
@@ -123,7 +123,7 @@ structure Opzegduur where
   gevolgenGeregeld : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:668 lid 5 met lid 4: het contract na hoogstens `n` voortzettingen, zolang de tijd voor dag `op` om is, opzegging nodig was en die niet tijdig is gedaan. Elke voortzetting is een nieuwe schakel in de keten (art. 7:668a). Is het contract daardoor vast geworden, dan houdt het op. -/
+/-- Art. 7:668 lid 5 met lid 4: het contract na hoogstens `n` voortzettingen, zolang de tijd voor dag `op` om is, opzegging nodig was en die niet tijdig is gedaan. Elke voortzetting is een nieuwe schakel in de keten (art. 7:668a), en de vorige schakel eindigde op haar eigen laatste dag. Is het contract daardoor vast geworden, dan houdt het op. -/
 @[artikel "7:668" 4, artikel "7:668" 5, artikel "7:668a" 1]
 def Opzegduur.voortgezet (op : Dag) : Nat → Opzegduur → Opzegduur
   | 0, o => o
@@ -134,17 +134,22 @@ def Opzegduur.voortgezet (op : Dag) : Nat → Opzegduur → Opzegduur
         | none => o
         | some g =>
           let keten : Ketengeval := match o.keten with
-            | none => { eerdere := [{ dienst := o.einde.dienst }], laatste := { dienst := g.dienst } }
-            | some k => { k with eerdere := k.eerdere ++ [k.laatste], laatste := { k.laatste with dienst := g.dienst } }
+            | none => { eerdere := [{ dienst := { o.einde.dienst with andersGeeindigd := none } }], laatste := { dienst := g.dienst } }
+            | some k => { k with eerdere := k.eerdere ++ [{ k.laatste with dienst := { k.laatste.dienst with andersGeeindigd := none } }], laatste := { k.laatste with dienst := g.dienst } }
           Opzegduur.voortgezet op n { o with einde := g, keten := some keten }
+
+/-- Is een contract al eerder voortgezet en is er geen keten ingevuld, dan vormen zijn tijdvakken de keten (art. 7:668a). -/
+@[artikel "7:668" 4, artikel "7:668a" 1]
+def Opzegduur.metKeten (o : Opzegduur) : Opzegduur := { o with keten := o.keten.or (o.einde.oorsprong.map fun _ => { eerdere := o.einde.eerdereTijdvakken.map fun d => { dienst := d }, laatste := { dienst := o.einde.dienst } }) }
 
 /-- Het contract zoals het op dag `op` na voortzetting is. Elke voortzetting duurt ten minste een dag. -/
 @[artikel "7:668" 4, artikel "7:668" 5]
-def Opzegduur.opDag (o : Opzegduur) (op : Dag) : Opzegduur := o.voortgezet op (op - o.einde.dienst.duur.laatste.getD op)
+def Opzegduur.opDag (o : Opzegduur) (op : Dag) : Opzegduur := o.metKeten.voortgezet op (op - o.einde.dienst.duur.laatste.getD op)
 
-/-- Is geen opzegging nodig of is de tijd nog niet om, dan valt er niets voort te zetten. -/
-theorem Opzegduur.opDag_zelf (o : Opzegduur) (op : Dag) (h : o.einde.opzeggingNodig = false ∨ o.einde.dienst.duur.laatste.all (op ≤ ·) = true) : o.opDag op = o := by
-  unfold Opzegduur.opDag
+/-- Is geen opzegging nodig of is de tijd nog niet om, dan valt er niets voort te zetten. Het contract is hier ook niet eerder voortgezet. -/
+theorem Opzegduur.opDag_zelf (o : Opzegduur) (op : Dag) (h : o.einde.opzeggingNodig = false ∨ o.einde.dienst.duur.laatste.all (op ≤ ·) = true) (k : o.einde.oorsprong = none) : o.opDag op = o := by
+  have m : o.metKeten = o := by simp [Opzegduur.metKeten, k]
+  rw [Opzegduur.opDag, m]
   generalize op - o.einde.dienst.duur.laatste.getD op = n
   cases n with
   | zero => rfl
@@ -154,11 +159,12 @@ theorem Opzegduur.opDag_zelf (o : Opzegduur) (op : Dag) (h : o.einde.opzeggingNo
     | none => rfl
     | some e => rcases h with h | h <;> simp_all
 
-/-- De overeenkomst zoals zij op dag `op` geldt: een tijdelijk contract kan volgens art. 7:668 lid 5 zijn voortgezet, en door art. 7:668a voor onbepaalde tijd zijn gaan gelden. -/
+/-- De overeenkomst zoals zij op dag `op` geldt: een tijdelijk contract kan volgens art. 7:668 lid 5 zijn voortgezet, en door art. 7:668a voor onbepaalde tijd zijn gaan gelden. Is de tijd om, was opzegging nodig en is het niet voortgezet, dan loopt het door en kunnen beide partijen het tussentijds opzeggen. -/
 @[artikel "7:672" 2, artikel "7:668a" 1]
 def Opzegduur.geval (o : Opzegduur) (op : Dag) : Eindegeval :=
   let p := o.opDag op
-  { p.einde with dienst := (p.keten.map (·.dienstOp op)).getD p.einde.dienst }
+  let d := (p.keten.map (·.dienstOp op)).getD p.einde.dienst
+  { p.einde with dienst := if p.einde.opzeggingNodig && d.duur.laatste.any (· < op) then { d with tussentijds := [.werkgever, .werknemer] } else d }
 
 /-- Art. 7:672 lid 2 en 10 met 7:667 lid 4 en 7:668a lid 4: de dag vanaf wanneer de duur telt voor een opzegging op dag `op`. Dat is de dag van ingang, na een voortzetting die van de oorspronkelijke overeenkomst; alleen na een vast contract (7:667 lid 4) of in een keten (7:668a lid 4) de dag waarop het eerste contract is gesloten. De voorganger volgt uit het contract zoals partijen het sloten, ook als de keten het later vast maakte. -/
 @[artikel "7:672" 2, artikel "7:672" 10, artikel "7:667" 4, artikel "7:668a" 4]
@@ -206,7 +212,7 @@ theorem art7_672_lid10_herstel (oud nieuw op : Dag) (h : oud ≤ nieuw) : let v 
   have hm : min nieuw oud = oud := Nat.min_eq_right h
   have a : (Opzegherstel.volgens682 != .zelfAfgesproken) = true := rfl
   have b : (Opzegherstel.volgens683 != .zelfAfgesproken) = true := rfl
-  have z (w : Opzegherstel) := Opzegduur.opDag_zelf { einde := { dienst := { ingang := nieuw } }, hersteld := [(w, oud)] } op (.inr rfl)
+  have z (w : Opzegherstel) := Opzegduur.opDag_zelf { einde := { dienst := { ingang := nieuw } }, hersteld := [(w, oud)] } op (.inr rfl) rfl
   simp [Opzegduur.vanaf, z, Eindegeval.gesloten, Eindegeval.onbepaaldeVoorganger, Arbeidscontract.bepaaldeTijd, hm, a, b, List.filter, Option.filter]
 
 /-! ## Andere termijnen afspreken (art. 7:672 lid 3, 4, 7, 8 en 9) -/
@@ -550,6 +556,23 @@ theorem Opzegduur.opDag_voortgezet : let o (r : Bool) : Opzegduur := { einde := 
     let d (r : Bool) (op : Datum) := ((o r).geval op.nr).dienst.duur
     d false ⟨2024, 12, 31⟩ = .totEnMet (Datum.nr ⟨2024, 12, 31⟩) ∧ d false ⟨2025, 1, 1⟩ = .totEnMet (Datum.nr ⟨2025, 12, 31⟩) ∧ d false ⟨2026, 3, 15⟩ = .totEnMet (Datum.nr ⟨2026, 12, 31⟩) ∧ d false ⟨2027, 1, 15⟩ = .onbepaald ∧ d false ⟨2030, 1, 15⟩ = .onbepaald ∧
     (o false).vanaf (Datum.nr ⟨2030, 1, 15⟩) = Datum.nr ⟨2024, 1, 1⟩ ∧ d true ⟨2026, 3, 15⟩ = .totEnMet (Datum.nr ⟨2024, 12, 31⟩) ∧ ((o false).opDag (Datum.nr ⟨2030, 1, 15⟩)).keten.map (·.eerdere.length) = some 3 := by decide +kernel
+
+/-- **Een late opzegging breekt de keten niet.** Het jaarcontract over 2024 is niet op tijd opgezegd en liep telkens een jaar door. Wordt het op 15 januari 2027 opgezegd tegen 28 februari, dan is het op 1 februari toch al vast, sinds 1 januari. Een tijdige opzegging in 2024 voorkomt dat. -/
+theorem Opzegduur.opDag_lateOpzegging : let g : Eindegeval := { dienst := { ingang := Datum.nr ⟨2024, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2024, 12, 31⟩) }, vereiste := { schriftelijkBepaald := true } }; let op := Datum.nr ⟨2027, 2, 1⟩
+    let o (verklaard : Datum) : Opzegduur := { einde := g.beeindigd (.tegen (Datum.nr ⟨2027, 2, 28⟩)) (some verklaard.nr) }; let laat := o ⟨2027, 1, 15⟩; let k : Ketengeval := { laatste := { dienst := laat.einde.dienst } }
+    (laat.geval op).dienst.duur = .onbepaald ∧ (laat.opDag op).keten.bind (·.omgezetOp) = some (Datum.nr ⟨2027, 1, 1⟩) ∧ (laat.geval op).vaststaandEinde = some (Datum.nr ⟨2027, 2, 28⟩) ∧ ({ laat with keten := some k }.opDag op).keten.bind (·.omgezetOp) = some (Datum.nr ⟨2027, 1, 1⟩) ∧
+    ((o ⟨2024, 12, 1⟩).geval op).dienst.duur = .totEnMet (Datum.nr ⟨2024, 12, 31⟩) := by decide +kernel
+
+/-- **Ook wie een al voortgezet contract invoert, hoeft de keten niet uit te schrijven.** Het jaarcontract over 2024 liep drie keer door. In het vierde tijdvak is het vast; in het derde nog niet, maar na afloop daarvan wel. -/
+theorem Opzegduur.metKeten_oorsprong : let g : Eindegeval := { dienst := { ingang := Datum.nr ⟨2024, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2024, 12, 31⟩) }, vereiste := { schriftelijkBepaald := true } }; let door (g : Eindegeval) := (g.naVoortzetting [] {}).getD g
+    let d (g : Eindegeval) (op : Datum) := (({ einde := g } : Opzegduur).geval op.nr).dienst.duur; let drie := door (door g)
+    d drie ⟨2026, 3, 1⟩ = .totEnMet (Datum.nr ⟨2026, 12, 31⟩) ∧ d (door drie) ⟨2027, 3, 1⟩ = .onbepaald ∧ d drie ⟨2027, 3, 1⟩ = .onbepaald ∧ (({ einde := door drie } : Opzegduur).metKeten.keten.map (·.eerdere.length)) = some 3 := by decide +kernel
+
+/-- **Een project waarvan het einde nog niet bekend is, loopt gewoon; het is niet zomaar opzegbaar.** Ook niet als voor het einde opzegging nodig is. Is een contract met een einddatum verstreken terwijl de gevolgen waren geregeld, dan kunnen beiden het wel opzeggen. Werd een contract juist op zijn laatste dag vast, dan blijft dat de dag waarop het vast werd. -/
+theorem Opzegduur.geval_grenzen : let d (j m t : Nat) := Datum.nr ⟨j, m, t⟩; let o (van : Dag) (duur : Dienstduur) : Opzegduur := { einde := { dienst := { ingang := van, duur := duur }, vereiste := { schriftelijkBepaald := true } }, gevolgenGeregeld := true }; let op := d 2027 3 1
+    ((o (d 2026 1 1) (.nietKalender true none)).geval op).dienst.tussentijds = [] ∧ ((o (d 2026 1 1) (.totEnMet (d 2026 12 31))).geval op).dienst.tussentijds = [.werkgever, .werknemer] ∧ ((o (d 2026 1 1) (.totEnMet op)).geval op).dienst.tussentijds = [] ∧
+    (let tweede := { o (d 2025 1 1) (.totEnMet (d 2027 1 1)) with gevolgenGeregeld := false };
+      ({ tweede with keten := some { eerdere := [schakelVan ⟨2024, 1, 1⟩ ⟨2024, 12, 31⟩], laatste := { dienst := tweede.einde.dienst } } }.opDag op).keten.bind (·.omgezetOp) = some (d 2027 1 1)) := by decide +kernel
 
 /-- **Was een werknemer al ontslagen tegen 31 maart en stuurt zijn werkgever hem eind februari weg, dan krijgt hij één maand loon en geen twee.** Zonder dat eerdere ontslag liep de termijn tot en met 30 april. Was het contract al beëindigd tegen een dag voor eind februari, dan kost het niets. Is het einde van eind februari dat van deze opzegging zelf, dan telt de hele termijn. -/
 theorem art7_672_lid11_alBeeindigd : let g := voorbeeldOpzegging .werkgever ⟨2016, 1, 1⟩ ⟨2026, 1, 15⟩; let feb := Datum.nr ⟨2026, 2, 28⟩

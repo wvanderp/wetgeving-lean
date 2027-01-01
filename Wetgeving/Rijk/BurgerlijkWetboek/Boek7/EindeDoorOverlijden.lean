@@ -307,9 +307,9 @@ structure Werkgeversoverlijden where
   verdelingUitgesloten : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:675, eerste zin: de overeenkomst na de dood van de werkgever. Zij eindigt niet, "tenzij uit de overeenkomst het tegendeel voortvloeit". -/
-@[artikel "7:675"]
-def Arbeidscontract.naDoodWerkgever (d : Arbeidscontract) (w : Werkgeversoverlijden) : Arbeidscontract := if w.eindigtVolgensOvereenkomst && !d.laatsteDag.any (· < w.overleden) then { d with andersGeeindigd := some w.overleden } else d
+/-- Art. 7:675, eerste zin: de overeenkomst na de dood van de werkgever. Vloeit het uit de overeenkomst voort, dan eindigt zij op die dag, tenzij haar einde al eerder vaststond. Een contract waarvan de tijd om is maar dat nog moest worden opgezegd, loopt nog. -/
+@[artikel "7:675", artikel "7:667" 2]
+def Eindegeval.naDoodWerkgever (e : Eindegeval) (w : Werkgeversoverlijden) : Eindegeval := if w.eindigtVolgensOvereenkomst && !e.vaststaandEinde.any (· < w.overleden) then { e with dienst := { e.dienst with andersGeeindigd := some w.overleden } } else e
 
 /-- Art. 7:675, tweede en derde zin: wie kan opzeggen? De werknemer altijd; van de andere kant de erfgenamen, of de echtgenoot of partner als de nalatenschap "ingevolge artikel 13 van Boek 4 wordt verdeeld". -/
 @[artikel "7:675", artikel "4:13" 1]
@@ -320,21 +320,22 @@ def Werkgeversoverlijden.bevoegden (w : Werkgeversoverlijden) : List Sterfopzegg
 @[artikel "7:675", artikel "7:667" 3]
 def Opzegtermijngeval.alsOnbepaald (g : Opzegtermijngeval) : Opzegtermijngeval :=
   let e := g.duur.geval g.op
-  if e.dienst.bepaaldeTijd then { g with duur := { g.duur with einde := { e with dienst := { e.dienst with tussentijds := [.werkgever, .werknemer] } }, keten := none } } else g
+  let d := { e.dienst with tussentijds := [.werkgever, .werknemer] }
+  if e.dienst.bepaaldeTijd then { g with duur := { g.duur with einde := { e with dienst := d }, keten := (g.duur.opDag g.op).keten.map fun k => { k with laatste := { k.laatste with dienst := d } } } } else g
 
-/-- Art. 7:675: kan deze opzegger op dag `g.op` opzeggen, en wat is dan de laatste dag? `none`: hij is niet bevoegd, een opzegverbod van art. 7:670 staat in de weg, of de overeenkomst is al geëindigd. Zij hoeft nog niet te zijn ingegaan. Het verbod bindt alleen de kant van de werkgever. Eindigt zij door de dood zelf, dan is er geen later einde. -/
+/-- Art. 7:675: kan deze opzegger op dag `g.op` opzeggen, en wat is dan de laatste dag? `none`: hij is niet bevoegd, een opzegverbod van art. 7:670 staat in de weg, of de overeenkomst is al geëindigd. Is de tijd om maar was opzegging nodig, dan is zij dat niet. Zij hoeft nog niet te zijn ingegaan. Het verbod bindt alleen de kant van de werkgever. Eindigt zij door de dood zelf, dan is er geen later einde. -/
 @[artikel "7:675", artikel "7:670" 1, artikel "7:672" 1]
 def Werkgeversoverlijden.eindeNaOpzegging (w : Werkgeversoverlijden) (door : Sterfopzegger) (g : Opzegtermijngeval) (geval : Opzeggeval) (feiten : Opzegfeiten) : Option Dag :=
-  let d := (g.duur.geval g.op).dienst.naDoodWerkgever w
-  if w.bevoegden.contains door && decide (w.overleden ≤ g.op) && d.laatsteDag.all (g.op ≤ ·) && (door == .werknemer || (Opzeggeval.resterend { geval with op := g.op } feiten).isEmpty) then
-    (Opzegtermijngeval.alsOnbepaald { g with door := door.alsPartij }).regelmatigEinde.map fun e => d.andersGeeindigd.elim e (min e)
+  let n := (g.duur.geval g.op).naDoodWerkgever w
+  if w.bevoegden.contains door && decide (w.overleden ≤ g.op) && n.vaststaandEinde.all (g.op ≤ ·) && (door == .werknemer || (Opzeggeval.resterend { geval with op := g.op } feiten).isEmpty) then
+    (Opzegtermijngeval.alsOnbepaald { g with door := door.alsPartij }).regelmatigEinde.map fun e => n.dienst.andersGeeindigd.elim e (min e)
   else none
 
 /-- **De dood van de werkgever beëindigt de arbeidsovereenkomst niet**, tenzij dat is afgesproken, zoals bij een verpleegster aan huis. Dan is de dag van zijn dood de laatste. Was de overeenkomst al afgelopen, dan verandert er niets. -/
-theorem art7_675_eindigtNiet (d : Arbeidscontract) (w : Werkgeversoverlijden) : (w.eindigtVolgensOvereenkomst = false → d.naDoodWerkgever w = d) ∧
-    (w.eindigtVolgensOvereenkomst = true → d.laatsteDag.any (· < w.overleden) = false → (d.naDoodWerkgever w).laatsteDag = some w.overleden) ∧ (d.laatsteDag.any (· < w.overleden) = true → d.naDoodWerkgever w = d) := by
-  refine ⟨fun h => by simp [Arbeidscontract.naDoodWerkgever, h], fun h k => ?_, fun k => by simp only [Arbeidscontract.naDoodWerkgever, k]; simp⟩
-  have n : d.naDoodWerkgever w = { d with andersGeeindigd := some w.overleden } := by rw [Arbeidscontract.naDoodWerkgever, h, k]; rfl
+theorem art7_675_eindigtNiet (d : Eindegeval) (w : Werkgeversoverlijden) : (w.eindigtVolgensOvereenkomst = false → d.naDoodWerkgever w = d) ∧
+    (w.eindigtVolgensOvereenkomst = true → d.vaststaandEinde.any (· < w.overleden) = false → (d.naDoodWerkgever w).dienst.laatsteDag = some w.overleden) ∧ (d.vaststaandEinde.any (· < w.overleden) = true → d.naDoodWerkgever w = d) := by
+  refine ⟨fun h => by simp [Eindegeval.naDoodWerkgever, h], fun h k => ?_, fun k => by simp only [Eindegeval.naDoodWerkgever, k]; simp⟩
+  have n : d.naDoodWerkgever w = { d with dienst := { d.dienst with andersGeeindigd := some w.overleden } } := by rw [Eindegeval.naDoodWerkgever, h, k]; rfl
   rw [n]; rfl
 
 /-- **Krijgt de weduwe de hele nalatenschap volgens de wettelijke verdeling, dan beslist zij alleen over het personeel.** Zonder kinderen, of als het testament de verdeling uitsluit, beslissen de erfgenamen. Art. 7:438 verdeelt de bevoegdheid bij agentuur op dezelfde manier. -/
@@ -360,15 +361,15 @@ theorem art7_675_opSterfdag (w : Werkgeversoverlijden) (door : Sterfopzegger) (g
     simp only [Bool.and_eq_true, decide_eq_true_eq] at c
     have l := c.1.2
     have o := c.1.1.2
-    cases u : (g.duur.geval g.op).dienst.laatsteDag.any (· < w.overleden) with
+    cases u : (g.duur.geval g.op).vaststaandEinde.any (· < w.overleden) with
     | true =>
-      have n := (art7_675_eindigtNiet (g.duur.geval g.op).dienst w).2.2 u
+      have n := (art7_675_eindigtNiet (g.duur.geval g.op) w).2.2 u
       rw [n] at l
-      cases d : (g.duur.geval g.op).dienst.laatsteDag with
+      cases d : (g.duur.geval g.op).vaststaandEinde with
       | none => rw [d] at u; cases u
       | some x => rw [d] at u l; simp only [Option.any_some, Option.all_some, decide_eq_true_eq] at u l; exact absurd (Nat.lt_of_lt_of_le u o) (Nat.not_lt.2 l)
     | false =>
-      have n : (g.duur.geval g.op).dienst.naDoodWerkgever w = { (g.duur.geval g.op).dienst with andersGeeindigd := some w.overleden } := by rw [Arbeidscontract.naDoodWerkgever, h, u]; rfl
+      have n : (g.duur.geval g.op).naDoodWerkgever w = { g.duur.geval g.op with dienst := { (g.duur.geval g.op).dienst with andersGeeindigd := some w.overleden } } := by rw [Eindegeval.naDoodWerkgever, h, u]; rfl
       rw [n] at k
       simp only [Option.elim_some, Option.map_eq_some_iff] at k
       obtain ⟨x, _, hx⟩ := k
@@ -381,6 +382,12 @@ theorem art7_675_nogNietIngegaan (p : Sterfopzegger) (hp : p ≠ .partnerVanWerk
     e w (g ⟨2026, 5, 1⟩ ⟨2026, 3, 15⟩) = some ⟨2026, 4, 30⟩ ∧ e { w with eindigtVolgensOvereenkomst := true } (g ⟨2024, 1, 1⟩ ⟨2026, 3, 1⟩) = some ⟨2026, 3, 1⟩ ∧ e w (g ⟨2024, 1, 1⟩ ⟨2026, 3, 1⟩) = some ⟨2026, 4, 30⟩ ∧
     e w { g ⟨2024, 1, 1⟩ ⟨2026, 3, 15⟩ with duur := { einde := { dienst := { ingang := Datum.nr ⟨2024, 1, 1⟩ } } } } = some ⟨2026, 4, 30⟩ := by
   cases p <;> first | exact absurd rfl hp | decide +kernel
+
+/-- **Liep een contract door omdat niemand het opzegde, dan kan dat na de dood van de werkgever alsnog.** De tijd was om op 31 december 2025, opzegging was nodig en partijen hadden geregeld dat het gewoon doorliep. Na een opzegging op 15 maart is de werknemer op 30 april vrij. Eindigt het contract volgens afspraak door de dood, dan is dat op 1 maart gebeurd en valt er niets op te zeggen. Zonder vereiste opzegging was het al voorbij. -/
+theorem art7_675_tijdOm : let w : Werkgeversoverlijden := { overleden := Datum.nr ⟨2026, 3, 1⟩ }
+    let e (w : Werkgeversoverlijden) (nodig geregeld : Bool) (op : Datum) := let g : Opzegtermijngeval := { op := op.nr, door := .werknemer, duur := { einde := { dienst := { ingang := Datum.nr ⟨2025, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2025, 12, 31⟩) }, vereiste := { schriftelijkBepaald := nodig } }, gevolgenGeregeld := geregeld } }
+      (w.eindeNaOpzegging .werknemer g { op := g.op } {}).map Kalender.datumVan
+    e w true true ⟨2026, 3, 15⟩ = some ⟨2026, 4, 30⟩ ∧ e w true false ⟨2026, 3, 15⟩ = some ⟨2026, 4, 30⟩ ∧ e w false true ⟨2026, 3, 15⟩ = none ∧ e { w with eindigtVolgensOvereenkomst := true } true true ⟨2026, 3, 15⟩ = none ∧ e { w with eindigtVolgensOvereenkomst := true } true true ⟨2026, 3, 1⟩ = some ⟨2026, 3, 1⟩ := by decide +kernel
 
 /-- **Voor een vast contract verandert art. 7:675 niets aan de opzegtermijn**, en ook niet voor een tijdelijk contract dat al tussentijds kon worden opgezegd. -/
 theorem art7_675_onbepaald (g : Opzegtermijngeval) (h : (g.duur.geval g.op).dienst.bepaaldeTijd = false) : g.alsOnbepaald = g ∧
