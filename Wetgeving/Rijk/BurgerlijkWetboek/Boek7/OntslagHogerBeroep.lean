@@ -105,13 +105,13 @@ structure Beroepsuitspraak where
   eindigt : Option Dag := none
   deriving DecidableEq, Repr
 
-/-- **Art. 7:683 lid 3 tot en met 6**: kan de rechter dit bepalen? Lid 3: herstel of een billijke vergoeding, niet allebei; herstel zoals in art. 7:682 lid 6 (lid 4), en niet voor een bestuurder voor wie Boek 2 het verbiedt. Lid 5 en 6: hij "bepaalt" een einde, niet later dan een einde dat al vaststaat; is de overeenkomst op de dag van de beslissing al geëindigd, dan valt er niets te bepalen. `overeenkomst`: zoals zij op die dag is. `geeindigd`: de dag waarop de overeenkomst na de eerdere beslissing eindigde. -/
+/-- **Art. 7:683 lid 3 tot en met 6**: kan de rechter dit bepalen? Lid 3: herstel of een billijke vergoeding, niet allebei; herstel zoals in art. 7:682 lid 6 (lid 4), en niet voor een bestuurder voor wie Boek 2 het verbiedt. Lid 5 en 6: hij "bepaalt" een einde, niet later dan een einde dat al vaststaat; is de overeenkomst op de dag van de beslissing al geëindigd, dan bepaalt hij geen einde. `overeenkomst`: zoals zij op die dag is. `geeindigd`: de dag waarop de overeenkomst na de eerdere beslissing eindigde. -/
 @[artikel "7:683" 3, artikel "7:683" 4, artikel "7:683" 5, artikel "7:683" 6]
 def Beroepsuitspraak.mogelijk (u : Beroepsuitspraak) (i : Ontslaginstantie) (o : Beroepsoordeel) (geeindigd : Dag) (overeenkomst : Eindegeval) (bestuurder : Bestuurdersfunctie := .geen) : Bool := (i == .hogerBeroep || i == .naVerwijzing) && match o.lid with
   | some 3 => u.eindigt.isNone && match u.herstel with
     | some h => !bestuurder.herstelVerboden && h.voldoet 1 geeindigd && u.billijk == 0
     | none => true
-  | some _ => u.herstel.isNone && u.billijk == 0 && u.eindigt.any fun d => decide (u.beslist ≤ d) && overeenkomst.vaststaandEinde.all (d ≤ ·)
+  | some _ => u.herstel.isNone && u.billijk == 0 && if overeenkomst.vaststaandEinde.any (· < u.beslist) then u.eindigt.isNone else u.eindigt.any fun d => decide (u.beslist ≤ d) && overeenkomst.vaststaandEinde.all (d ≤ ·)
   | none => u.herstel.isNone && u.billijk == 0 && u.eindigt.isNone
 
 /-- **Elke vergissing van de kantonrechter heeft haar eigen herstel.** Ten onrechte ontslagen: terug in dienst of geld. Ten onrechte in dienst gebleven: alsnog een einde. -/
@@ -137,22 +137,21 @@ theorem art7_683_lid5_lid6 (o : Beroepsoordeel) (ho : o.lid = some 5 ∨ o.lid =
     m .hogerBeroep { beslist := d, eindigt := some d, herstel := some h } = false ∧ m .hogerBeroep { beslist := d, eindigt := some d, billijk := n + 1 } = false ∧ (m i { beslist := d, eindigt := some d } = true ↔ i = .hogerBeroep ∨ i = .naVerwijzing) := by
   rcases ho with ho | ho <;> cases i <;> simp [Beroepsuitspraak.mogelijk, ho, hg]
 
-/-- **Is de overeenkomst op de dag van het hof al afgelopen, dan valt er niets meer te beëindigen**, ook niet als de werknemer ten onrechte terug mocht komen. Loopt zij nog tot een vaste dag, dan kan het hof die dag of een eerdere kiezen, maar geen latere. -/
-theorem art7_683_lid5_lid6_afgelopen (o : Beroepsoordeel) (ho : o.lid = some 5 ∨ o.lid = some 6) (e d : Dag) (g : Eindegeval) (x : Dag) (hg : g.vaststaandEinde = some x) (u : Beroepsuitspraak) : (x < u.beslist → u.mogelijk .hogerBeroep o e g = false) ∧
-    (d ≤ x → ({ beslist := d, eindigt := some x } : Beroepsuitspraak).mogelijk .hogerBeroep o e g = true ∧ ({ beslist := d, eindigt := some (x + 1) } : Beroepsuitspraak).mogelijk .hogerBeroep o e g = false) := by
+/-- **Is de overeenkomst op de dag van het hof al afgelopen, dan bepaalt het hof geen einde meer**, ook niet als de werknemer ten onrechte terug mocht komen; het hof kan dan wel uitspreken dat de eerdere beslissing onjuist was. Loopt zij nog tot een vaste dag, dan kiest het hof die dag of een eerdere, maar geen latere, en moet het een dag noemen. -/
+theorem art7_683_lid5_lid6_afgelopen (o : Beroepsoordeel) (ho : o.lid = some 5 ∨ o.lid = some 6) (e d y x : Dag) (g : Eindegeval) (hg : g.vaststaandEinde = some x) (u : Beroepsuitspraak) : (x < u.beslist → u.mogelijk .hogerBeroep o e g = (u.herstel.isNone && u.billijk == 0 && u.eindigt.isNone)) ∧
+    (d ≤ y → y ≤ x → ({ beslist := d, eindigt := some y } : Beroepsuitspraak).mogelijk .hogerBeroep o e g = true) ∧ (d ≤ x → ({ beslist := d, eindigt := some (x + 1) } : Beroepsuitspraak).mogelijk .hogerBeroep o e g = false ∧ ({ beslist := d } : Beroepsuitspraak).mogelijk .hogerBeroep o e g = false) := by
   have k : ¬ x + 1 ≤ x := Nat.not_succ_le_self x
-  refine ⟨fun h => ?_, fun h => ?_⟩
-  · cases hu : u.eindigt with
-    | none => rcases ho with ho | ho <;> simp [Beroepsuitspraak.mogelijk, ho, hu]
-    | some y =>
-      have q : ¬ (u.beslist ≤ y ∧ y ≤ x) := fun ⟨a, b⟩ => Nat.lt_irrefl _ (Nat.lt_of_lt_of_le h (Nat.le_trans a b))
-      have q' : (decide (u.beslist ≤ y) && decide (y ≤ x)) = false := by rw [← Bool.decide_and]; exact decide_eq_false q
-      rcases ho with ho | ho <;> simp only [Beroepsuitspraak.mogelijk, ho, hu, hg, Option.any_some, Option.all_some, q', Bool.and_false]
-  · rcases ho with ho | ho <;> simp [Beroepsuitspraak.mogelijk, ho, hg, h, k]
+  refine ⟨fun h => ?_, fun a b => ?_, fun a => ?_⟩
+  · rcases ho with ho | ho <;> simp [Beroepsuitspraak.mogelijk, ho, hg, h]
+  · have c : ¬ x < d := Nat.not_lt.2 (Nat.le_trans a b)
+    rcases ho with ho | ho <;> simp [Beroepsuitspraak.mogelijk, ho, hg, a, b, c]
+  · have c : ¬ x < d := Nat.not_lt.2 a
+    rcases ho with ho | ho <;> simp [Beroepsuitspraak.mogelijk, ho, hg, k, c]
 
-/-- **Een voorbeeld: de werknemer kwam terug in een jaarcontract over 2026 en het hof vindt dat ten onrechte.** Beslist het hof op 1 december 2026, dan kan het tot en met 31 december een dag kiezen; beslist het op 1 januari 2027, dan is het contract al voorbij. -/
+/-- **Een voorbeeld: de werknemer kwam terug in een jaarcontract over 2026 en het hof vindt dat ten onrechte.** Beslist het hof op 1 december 2026, dan kan het tot en met 31 december een dag kiezen; beslist het op 1 januari 2027, dan is het contract al voorbij en noemt het geen dag meer. -/
 theorem art7_683_lid6_jaarcontract : let m (beslist eindigt : Datum) := ({ beslist := beslist.nr, eindigt := some eindigt.nr } : Beroepsuitspraak).mogelijk .hogerBeroep (.herstel true) 0 voorbeeldJaarcontract
-    m ⟨2026, 12, 1⟩ ⟨2026, 12, 31⟩ = true ∧ m ⟨2026, 12, 1⟩ ⟨2027, 1, 1⟩ = false ∧ m ⟨2027, 1, 1⟩ ⟨2027, 1, 1⟩ = false := by decide +kernel
+    m ⟨2026, 12, 1⟩ ⟨2026, 12, 31⟩ = true ∧ m ⟨2026, 12, 1⟩ ⟨2027, 1, 1⟩ = false ∧ m ⟨2027, 1, 1⟩ ⟨2027, 1, 1⟩ = false ∧ m ⟨2026, 12, 31⟩ ⟨2026, 12, 31⟩ = true ∧
+    ({ beslist := Datum.nr ⟨2027, 1, 1⟩ } : Beroepsuitspraak).mogelijk .hogerBeroep (.herstel true) 0 voorbeeldJaarcontract = true := by decide +kernel
 
 /-- **Klopte de beslissing van de kantonrechter, dan verandert er in beroep niets**: geen herstel, geen vergoeding en geen ander einde. Ook op een ontbinding die de werknemer zelf vroeg, komt de rechter zo niet terug (lid 2). -/
 theorem art7_683_geenLid (o : Beroepsoordeel) (ho : o.lid = none) (e d : Dag) (h : Herstelveroordeling) (n : Nat) (g : Eindegeval) : let m (u : Beroepsuitspraak) := u.mogelijk .hogerBeroep o e g

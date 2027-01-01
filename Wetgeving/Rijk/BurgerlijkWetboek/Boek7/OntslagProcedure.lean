@@ -25,7 +25,7 @@ Art. 7:685 is vervallen.
 6. *De vierde week (lid 5).* Een week loopt van maandag tot en met zondag. De Algemene termijnenwet verlengt dit niet, want de wet noemt een week en geen termijn. Andere lezing: de maandag erna is nog op tijd.
 7. *Een vergoeding (lid 6 en 7).* Alleen de vergoedingen van art. 7:671b en 7:671c. De transitievergoeding volgt uit de wet en wordt niet aan de ontbinding "verbonden". Hoeft de rechter niets mee te delen, dan kan de verzoeker zijn verzoek nog intrekken tot de beschikking (art. 283 Rv). Moet hij dat wel, dan kan het tot het einde van de gestelde termijn. Andere lezing: ook daarna nog, tot de beschikking.
 8. *Art. 3:55 (lid 8).* Bevestigen en een termijn om te kiezen hebben bij art. 7:677 en 7:681 geen gevolg. De werknemer verliest zijn recht dus niet door te laten blijken dat hij in het ontslag berust; alleen de tijd telt.
-9. *De bestuurder van een nv of bv (lid 9).* Art. 2:131 en 2:241 gaan als bijzondere regel voor: zijn zaak hoort bij de rechtbank van de woonplaats van de vennootschap, en bij geen andere. Lid 9 zegt dat niet. Boek 2 noemt "alle rechtsvorderingen betreffende de overeenkomst" en apart de verzoeken van art. 7:671b en 7:671c. Een verzoek van de bestuurder op grond van art. 7:681 of 7:682 rekenen wij tot die rechtsvorderingen; anders zou de rechtbank over zijn ontbinding gaan en de kantonrechter over zijn opzegging. Vraagt hij alleen geld, dan telt het bedrag; vernietiging en herstel hebben geen bepaald bedrag.
+9. *De bestuurder van een nv of bv (lid 9).* Art. 2:131 en 2:241 gaan als bijzondere regel voor: zijn zaak hoort bij de rechtbank van de woonplaats van de vennootschap, en bij geen andere. Lid 9 zegt dat niet. Boek 2 noemt "alle rechtsvorderingen betreffende de overeenkomst" en apart de verzoeken van art. 7:671b en 7:671c. Een verzoek van de bestuurder op grond van art. 7:681 of 7:682 rekenen wij tot die rechtsvorderingen; anders zou de rechtbank over zijn ontbinding gaan en de kantonrechter over zijn opzegging. Vraagt hij alleen geld, dan telt het bedrag, met de vergoeding van art. 7:682 lid 7 erbij; vernietiging, herstel en een vergoeding waarvoor hij geen bedrag noemt, hebben geen bepaald bedrag. Andere lezing: elke vergoeding telt apart.
    Andere lezing: omdat Boek 2 van de verzoeken er maar twee noemt, blijft voor de andere de kantonrechter van lid 9 bevoegd. De vervaltermijnen van lid 4 gelden ook voor hem, al noemt dat lid alleen de kantonrechter.
 
 10. *De uitspraak (`Ontslagzaak`).* Een uitspraak die de wet niet kent, zoals vernietiging én een billijke vergoeding, telt niet mee. De opzegging kan op grond van art. 7:681 en van art. 7:677 lid 4 worden vernietigd; voor beide geldt lid 4 onder a.
@@ -446,17 +446,20 @@ structure Ontslagrechter where
 inductive Bestuurdersontslagzaak where
   /-- Een verzoek op grond van art. 7:671b of 7:671c. -/
   | ontbinding
-  /-- Een verzoek op grond van art. 7:681 of 7:682; `bedrag`: de gevraagde billijke vergoeding, in centen. -/
-  | naOpzegging (verzoek : Ontslagverzoek) (bedrag : Nat)
+  /-- Een verzoek op grond van art. 7:681 of 7:682. `billijk` en `lid7`: de gevraagde billijke vergoeding en die van art. 7:682 lid 7, in centen; `none`: hij vraagt haar zonder een bedrag te noemen. Zij tellen alleen als het verzoek erom vraagt. -/
+  | naOpzegging (verzoek : Ontslagverzoek) (billijk lid7 : Option Nat)
   /-- Een andere vordering; `none`: het bedrag is onbepaald. -/
   | vordering (bedrag : Option Nat)
   deriving DecidableEq, Repr
 
-/-- Art. 2:131 en 2:241: als wat voor zaak dit telt (lezing 9). Alleen wie enkel een billijke vergoeding vraagt, heeft een bepaald bedrag. -/
+/-- Art. 2:131 en 2:241: als wat voor zaak dit telt (lezing 9). Alleen wie enkel geld vraagt en zegt hoeveel, heeft een bepaald bedrag; de twee vergoedingen worden opgeteld. -/
 @[artikel "7:686a" 9, artikel "2:131", artikel "2:241"]
 def Bestuurdersontslagzaak.zaak : Bestuurdersontslagzaak → Bestuurderszaak
   | .ontbinding => .ontbindingsverzoek
-  | .naOpzegging verzoek bedrag => .vordering (if verzoek.vraagt.all (· == .billijkeVergoeding) then some bedrag else none)
+  | .naOpzegging verzoek billijk lid7 =>
+    let b := if verzoek.vraagt.contains .billijkeVergoeding then billijk else some 0
+    let l := if verzoek.vraagtLid7 then lid7 else some 0
+    .vordering (if verzoek.vraagt.all (· == .billijkeVergoeding) then b.bind fun x => l.map (x + ·) else none)
   | .vordering bedrag => .vordering bedrag
 
 /-- Art. 7:686a lid 9: is deze rechter bevoegd voor een verzoek op grond van deze afdeling? `bestuurder`: de zaak is er een tussen een nv of bv en haar bestuurder, met het nummer van de rechtbank van haar woonplaats. Zo'n zaak gaat alleen naar die rechtbank, en niet naar de kantonrechter (art. 2:131 en 2:241, lezing 9). -/
@@ -472,9 +475,16 @@ theorem art7_686a_lid9 : let k (n : Nat) : Ontslagrechter := { volgens := n }; l
     (rb 3).bevoegd (some (.vordering (some 2500001), 3)) = true := by decide
 
 /-- **Ook als een bestuurder zijn opzegging wil laten vernietigen of herstel vraagt, gaat hij naar de rechtbank**, ook als hij daarnaast een klein bedrag vraagt. Vraagt hij alleen een billijke vergoeding, dan gaat dat tot en met € 25.000 naar de kantonrechter en daarboven naar de rechtbank. In de andere lezing is het steeds de kantonrechter. -/
-theorem art7_686a_lid9_bestuurderNaOpzegging (b : Nat) : let k : Ontslagrechter := { volgens := 100 }; let rb : Ontslagrechter := { kantonrechter := false, rechtbank := 3, volgens := 100 }; let z (v : List Ontslaggevolg) (b : Nat) := some (Bestuurdersontslagzaak.naOpzegging { vraagt := v } b, 3)
-    [Ontslaggevolg.vernietiging, .herstel].map (fun g => (rb.bevoegd (z [g] b), k.bevoegd (z [g] b), rb.bevoegd (z [.billijkeVergoeding, g] b))) = [(true, false, true), (true, false, true)] ∧
-    rb.bevoegd (z [.billijkeVergoeding] 2500000) = false ∧ k.bevoegd (z [.billijkeVergoeding] 2500000) = true ∧ rb.bevoegd (z [.billijkeVergoeding] 2500001) = true ∧ k.bevoegd (z [.billijkeVergoeding] 2500001) = false := ⟨rfl, by decide, by decide, by decide, by decide⟩
+theorem art7_686a_lid9_bestuurderNaOpzegging (b : Nat) : let k : Ontslagrechter := { volgens := 100 }; let rb : Ontslagrechter := { kantonrechter := false, rechtbank := 3, volgens := 100 }
+    let z (v : List Ontslaggevolg) (b : Option Nat) := some (Bestuurdersontslagzaak.naOpzegging { vraagt := v } b none, 3)
+    [Ontslaggevolg.vernietiging, .herstel].map (fun g => (rb.bevoegd (z [g] (some b)), k.bevoegd (z [g] (some b)), rb.bevoegd (z [.billijkeVergoeding, g] (some b)))) = [(true, false, true), (true, false, true)] ∧
+    rb.bevoegd (z [.billijkeVergoeding] (some 2500000)) = false ∧ k.bevoegd (z [.billijkeVergoeding] (some 2500000)) = true ∧ rb.bevoegd (z [.billijkeVergoeding] (some 2500001)) = true ∧ k.bevoegd (z [.billijkeVergoeding] (some 2500001)) = false ∧
+    rb.bevoegd (z [.billijkeVergoeding] none) = true ∧ k.bevoegd (z [.billijkeVergoeding] none) = false := ⟨rfl, by decide, by decide, by decide, by decide, by decide, by decide⟩
+
+/-- **De extra vergoeding van art. 7:682 lid 7 telt mee voor de grens van € 25.000.** Wie alleen € 40.000 op grond van lid 7 vraagt, gaat naar de rechtbank; wie € 20.000 billijke vergoeding en € 10.000 op grond van lid 7 vraagt ook. Met € 5.000 erbij is het precies € 25.000 en dus de kantonrechter. Noemt hij bij lid 7 geen bedrag, dan is het onbepaald. Een bedrag waar hij niet om vraagt, telt niet. -/
+theorem art7_686a_lid9_lid7 : let rb : Ontslagrechter := { kantonrechter := false, rechtbank := 3, volgens := 100 }; let k : Ontslagrechter := { volgens := 100 }; let z (v : List Ontslaggevolg) (vraagt7 : Bool) (b l : Option Nat) := some (Bestuurdersontslagzaak.naOpzegging { vraagt := v, vraagtLid7 := vraagt7 } b l, 3); let b := [Ontslaggevolg.billijkeVergoeding]
+    [z [] true none (some 4000000), z b true (some 2000000) (some 1000000), z b true (some 2000000) (some 500000), z [] true none none, z b true (some 1) none, z b false (some 2000000) (some 1000000), z [] true (some 4000000) (some 1)].map (fun x => (rb.bevoegd x, k.bevoegd x)) =
+      [(true, false), (true, false), (false, true), (true, false), (true, false), (false, true), (false, true)] := by decide
 
 /-! ## Hoe alles samenhangt -/
 
