@@ -29,7 +29,8 @@ Bron: BWBR0005290, toestand 9 december 2026.
    op of na de ingangsdag is te laat, een van vóór het voorstel te vroeg; beide tellen als zwijgen. Wie een voorstel aanvaardt dat te laat of in de verkeerde vorm kwam, is er niet aan gebonden. Andere lezing: hij is gebonden, maar kan de
    wijziging vernietigen (7:550 lid 1).
 8. *Gunstige wijziging (7:517 lid 4).* "zonder kennisgeving": ook het voorstel van lid 1 is dan niet nodig.
-9. *Te lange opzegtermijn (7:518 lid 1).* Een langere termijn dan een maand is geen geldige afspraak; de hoofdregel (te allen tijde) geldt dan. Andere lezing: de termijn wordt een maand. Met wie geen consument is, mag wel een langere termijn (7:550 lid 2).
+9. *Te lange opzegtermijn (7:518 lid 1).* Een langere termijn dan een maand is geen geldige afspraak; de hoofdregel (te allen tijde) geldt dan. Andere lezing: de termijn wordt een maand. Met wie geen consument is, mag wel een langere termijn (7:550 lid 2). Wie een wijziging heeft verworpen, kan tot de ingangsdag
+   zonder opzegtermijn weg (7:517 lid 2 onder b: "met ingang van elk moment").
 10. *Minder dan zes maanden in werking (7:518 lid 2).* Gemeten op de dag waarop de overeenkomst eindigt. Andere lezing: op de dag van de opzegging. De einddag telt zelf nog mee als dag waarop de overeenkomst loopt, hier en bij de periodieke kosten van
     lid 4. Andere lezing: wie meteen opzegt, is over die dag niets meer verschuldigd.
 11. *"in overeenstemming met de feitelijke kosten" en "in lijn met" (7:518 lid 2 en 7:520 lid 1).* Niet hoger dan die kosten.
@@ -852,6 +853,96 @@ vereist WetOpHetFinancieelToezicht art "4:22" voor art7_516_rechtOp omdat "art. 
 theorem art7_516_opPapier : art7_516_rechtOp true .voorwaarden .papier = true ∧ art7_516_rechtOp true .informatie4_22 .papier = true ∧ art7_516_rechtOp true .ietsAnders .papier = false ∧ art7_516_rechtOp false .voorwaarden .papier = false ∧
     art7_516_rechtOp true .voorwaarden (.ander true true true true) = true ∧ art7_516_rechtOp true .voorwaarden (.ander true true true false) = false := by decide
 
+/-! ## Instrumenten voor kleine bedragen (art. 7:521); eerst, omdat 7:517 ermee rekent -/
+
+/-- Een betaalinstrument met lage limieten. Bedragen in centen. -/
+@[artikel "7:521" 1, artikel "7:521" 2, artikel "7:521" 3]
+structure Kleinbetaalinstrument where
+  /-- De uitgavenlimiet, als die er is. -/
+  uitgavenlimiet : Option Nat := none
+  /-- Het bedrag dat er ten hoogste tegelijk op kan staan, als dat begrensd is. -/
+  maximumOpgeslagen : Option Nat := none
+  /-- De hoogste afzonderlijke betaling waarvoor het volgens de raamovereenkomst uitsluitend wordt gebruikt. -/
+  maximumPerKeer : Nat
+  /-- Het gaat om nationale betalingstransacties. -/
+  nationaal : Bool := false
+  /-- Het is vooraf betaald. -/
+  voorafBetaald : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7:521 lid 1 tot en met 3: de grens voor de limiet of het saldo, en die per betaling. Gewoon € 150 en € 30, nationaal het dubbele, en vooraf betaald en nationaal € 500 (lezing 13). -/
+@[artikel "7:521" 1, artikel "7:521" 2, artikel "7:521" 3]
+def Kleinbetaalinstrument.grenzen (k : Kleinbetaalinstrument) : Nat × Nat := if k.nationaal then (if k.voorafBetaald then (50000, 50000) else (2 * 15000, 2 * 3000)) else (15000, 3000)
+
+/-- Art. 7:521 lid 1: is het een instrument voor kleine bedragen? De uitgavenlimiet "of" het hoogste saldo blijft onder de grens, "en" elke betaling ook. -/
+@[artikel "7:521" 1, artikel "7:521" 2, artikel "7:521" 3]
+def Kleinbetaalinstrument.isKlein (k : Kleinbetaalinstrument) : Bool := (k.uitgavenlimiet.any (· ≤ k.grenzen.1) || k.maximumOpgeslagen.any (· ≤ k.grenzen.1)) && decide (k.maximumPerKeer ≤ k.grenzen.2)
+
+/-- De afspraken die bij zo'n instrument mogen (art. 7:521 lid 1). -/
+@[artikel "7:521" 1]
+inductive Kleinbedragafspraak where
+  /-- a: niets melden over verlies en diefstal, en geen bescherming na zo'n melding. -/
+  | a_geenMelding
+  /-- b: geen bewijs en geen terugbetaling bij een niet-toegestane transactie. -/
+  | b_geenBewijs
+  /-- c: een weigering niet melden. -/
+  | c_weigeringNietMelden
+  /-- d: niet herroepen. -/
+  | d_nietHerroepen
+  /-- e: andere uitvoeringstermijnen. -/
+  | e_andereTermijnen
+  /-- f: wijzigingen niet voorstellen zoals art. 7:517 wil. -/
+  | f_wijzigenZonderVoorstel
+  deriving DecidableEq, Repr
+
+/-- Alle afspraken van art. 7:521 lid 1. -/
+def Kleinbedragafspraak.alle : List Kleinbedragafspraak := [.a_geenMelding, .b_geenBewijs, .c_weigeringNietMelden, .d_nietHerroepen, .e_andereTermijnen, .f_wijzigenZonderVoorstel]
+
+/-- De omstandigheden waar art. 7:521 lid 1 onder a, b en c naar vraagt. -/
+@[artikel "7:521" 1]
+structure Kleinbedragfeiten where
+  /-- a: het instrument kan worden geblokkeerd. -/
+  blokkerenKan : Bool := true
+  /-- a: verder gebruik kan worden voorkomen. -/
+  gebruikVoorkomenKan : Bool := true
+  /-- b: het wordt anoniem gebruikt. -/
+  anoniem : Bool := false
+  /-- b: om een andere reden die met het instrument verband houdt, is niet te bewijzen dat de betaling was toegestaan. -/
+  andersOnbewijsbaar : Bool := false
+  /-- c: uit de context blijkt duidelijk dat de opdracht niet is uitgevoerd. -/
+  weigeringDuidelijk : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7:521 lid 1: heeft deze afspraak in deze omstandigheden effect? -/
+@[artikel "7:521" 1]
+def Kleinbedragafspraak.werkt (f : Kleinbedragfeiten) : Kleinbedragafspraak → Bool
+  | .a_geenMelding => !f.blokkerenKan || !f.gebruikVoorkomenKan
+  | .b_geenBewijs => f.anoniem || f.andersOnbewijsbaar
+  | .c_weigeringNietMelden => f.weigeringDuidelijk
+  | .d_nietHerroepen | .e_andereTermijnen | .f_wijzigenZonderVoorstel => true
+
+/-- Art. 7:521 lid 1: welke bepaling zet deze afspraak opzij, en `voor` wie? Dat laatste maakt alleen bij d uit: die gaat over "de betaler" (lezing 18). Van 7:517 vervalt alleen lid 1 (lezing 17). -/
+@[artikel "7:521" 1]
+def Kleinbedragafspraak.zetOpzij (b : Betaalbepaling) (voor : Betaalzijde := .betaler) : Kleinbedragafspraak → Bool
+  | .a_geenMelding => (b.vanLid 524 1 && b.onderdeel == some 'b') || (b.vanLid 525 1 && (b.onderdeel == some 'c' || b.onderdeel == some 'e')) || b.vanLid 529 4 || b.vanLid 529 5
+  | .b_geenBewijs => b.vanArtikel 527 || b.vanArtikel 528 || b.vanLid 529 1
+  | .c_weigeringNietMelden => b.vanLid 533 1
+  | .d_nietHerroepen => voor == .betaler && (b.vanLid 534 1 || b.vanLid 534 2 || b.vanLid 534 3 || b.vanLid 534 4)
+  | .e_andereTermijnen => b.vanArtikel 537 || b.vanArtikel 538
+  | .f_wijzigenZonderVoorstel => b.vanLid 517 1
+
+/-- Een instrument voor kleine bedragen met wat erover is afgesproken en hoe het werkt. -/
+@[artikel "7:521" 1]
+structure Kleinbedragregeling where
+  instrument : Kleinbetaalinstrument
+  afspraken : List Kleinbedragafspraak
+  feiten : Kleinbedragfeiten := {}
+  deriving DecidableEq, Repr
+
+/-- Art. 7:521 lid 1 tot en met 3: is deze bepaling voor dit instrument geldig opzijgezet? Dat kan tegenover elke betaaldienstgebruiker, ook een consument. De overige bepalingen blijven gelden. -/
+@[artikel "7:521" 1, artikel "7:521" 2, artikel "7:521" 3]
+def Kleinbedragregeling.opzij (k : Kleinbedragregeling) (b : Betaalbepaling) (voor : Betaalzijde := .betaler) : Bool := k.instrument.isKlein && k.afspraken.any fun a => a.werkt k.feiten && a.zetOpzij b voor
+
 /-! ## De raamovereenkomst wijzigen (art. 7:517) -/
 
 /-- De taal van een mededeling. -/
@@ -900,6 +991,10 @@ vereist WetOpHetFinancieelToezicht art "4:22" voor Raamwijziging omdat "art. 7:5
 @[artikel "7:517" 1]
 def Raamwijziging.goedVoorgesteld (w : Raamwijziging) : Bool := w.mededeling.voldoet && decide (w.voorgesteldOp ≤ maandenEerder w.ingangOp 2)
 
+/-- Art. 7:517 lid 1 met art. 7:521 lid 1 onder f: was het voorstel in orde, of hoefde het niet zo? -/
+@[artikel "7:517" 1, artikel "7:521" 1]
+def Kleinbedragregeling.wijzigingInOrde (k : Kleinbedragregeling) (w : Raamwijziging) : Bool := k.opzij { artikel := 517, lid := 1 } || w.goedVoorgesteld
+
 /-- Wat de gebruiker met het voorstel doet. -/
 @[artikel "7:517" 1, artikel "7:517" 2]
 inductive Raamantwoord where
@@ -916,9 +1011,10 @@ def Raamwijziging.zwijgenTelt (w : Raamwijziging) : Bool := w.zwijgenOvereengeko
 @[artikel "7:517" 1]
 def Raamwijziging.antwoordTelt (w : Raamwijziging) (op : Dag) : Bool := decide (w.voorgesteldOp ≤ op) && decide (op < w.ingangOp)
 
-/-- Art. 7:517 lid 1 en 2: gaat de wijziging in op de voorgestelde dag? Een te vroeg of te laat antwoord telt als zwijgen. Zonder goed voorstel gaat zij nooit in, ook niet na aanvaarding (lezing 7). -/
-@[artikel "7:517" 1, artikel "7:517" 2]
-def Raamwijziging.gaatIn (w : Raamwijziging) (a : Raamantwoord) : Bool := w.goedVoorgesteld && match a with
+/-- Art. 7:517 lid 1 en 2: gaat de wijziging in op de voorgestelde dag? Een te vroeg of te laat antwoord telt als zwijgen. Zonder goed voorstel gaat zij nooit in, ook niet na aanvaarding (lezing 7). Is bij een instrument voor kleine
+bedragen (`klein`) afspraak f gemaakt, dan hoeft het voorstel niet aan lid 1 te voldoen; de rest blijft gelden (lezing 17). -/
+@[artikel "7:517" 1, artikel "7:517" 2, artikel "7:521" 1]
+def Raamwijziging.gaatIn (w : Raamwijziging) (a : Raamantwoord) (klein : Option Kleinbedragregeling := none) : Bool := klein.elim w.goedVoorgesteld (·.wijzigingInOrde w) && match a with
   | .zwijgt => w.zwijgenTelt
   | .aanvaardt op => w.antwoordTelt op || w.zwijgenTelt
   | .verwerpt op => !w.antwoordTelt op && w.zwijgenTelt
@@ -964,8 +1060,20 @@ theorem art7_517_antwoordTeVroeg :
     kaal.gaatIn (.aanvaardt (i - 71)) = false ∧ kaal.gaatIn (.aanvaardt (i - 70)) = true ∧ w.gaatIn (.verwerpt (i - 71)) = true ∧ w.gaatIn (.verwerpt (i - 70)) = false ∧
     w.kosteloosWeg (.verwerpt (i - 71)) (i - 1) = false ∧ w.kosteloosWeg (.verwerpt (i - 70)) (i - 1) = true := by decide +kernel
 
-/-- **Aanvaarden maakt een slecht voorstel niet goed.** Kwam het voorstel te laat of in de verkeerde vorm, dan gaat de wijziging bij geen enkel antwoord in. -/
-theorem art7_517_slechtVoorstel (w : Raamwijziging) (h : w.goedVoorgesteld = false) (a : Raamantwoord) : w.gaatIn a = false := by simp [Raamwijziging.gaatIn, h]
+/-- **Aanvaarden maakt een slecht voorstel niet goed.** Kwam het voorstel te laat of in de verkeerde vorm, dan gaat de wijziging bij geen enkel antwoord in, tenzij art. 7:521 lid 1 onder f de eisen van lid 1 opzijzet. -/
+theorem art7_517_slechtVoorstel (w : Raamwijziging) (h : w.goedVoorgesteld = false) (a : Raamantwoord) : w.gaatIn a = false ∧
+    ∀ k : Kleinbedragregeling, k.opzij { artikel := 517, lid := 1 } = false → w.gaatIn a (some k) = false :=
+  ⟨by simp [Raamwijziging.gaatIn, h], fun k hk => by simp [Raamwijziging.gaatIn, Kleinbedragregeling.wijzigingInOrde, h, hk]⟩
+
+/-- **Bij een kleine betaalkaart met die afspraak kan een wijziging ook ingaan na een voorstel van een week tevoren.** De klant moet haar dan nog wel aanvaarden; zwijgen is alleen genoeg als dat is afgesproken en hij op beide gevolgen is gewezen, en verwerpen helpt.
+Zonder de afspraak, of als de kaart te groot is, gaat zij niet in. -/
+theorem art7_517_kleineKaart :
+    let w : Raamwijziging := { voorgesteldOp := 1000, ingangOp := 1007 }
+    let stil : Raamwijziging := { w with zwijgenOvereengekomen := true, gewezenOpZwijgen := true, gewezenOpOpzeggen := true }
+    let k : Kleinbedragregeling := { instrument := { uitgavenlimiet := some 15000, maximumPerKeer := 3000 }, afspraken := [.f_wijzigenZonderVoorstel] }
+    w.gaatIn (.aanvaardt 1003) (some k) = true ∧ w.gaatIn .zwijgt (some k) = false ∧ stil.gaatIn .zwijgt (some k) = true ∧ { stil with gewezenOpOpzeggen := false }.gaatIn .zwijgt (some k) = false ∧ stil.gaatIn (.verwerpt 1003) (some k) = false ∧
+    w.gaatIn (.aanvaardt 1003) = false ∧ w.gaatIn (.aanvaardt 1003) (some { k with afspraken := [] }) = false ∧ w.gaatIn (.aanvaardt 1003) (some { k with instrument := { uitgavenlimiet := some 15001, maximumPerKeer := 3000 } }) = false ∧
+    { w with ingangOp := 1100 }.gaatIn (.aanvaardt 1003) (some { k with afspraken := [] }) = true := by decide +kernel
 
 /-- Wat er wordt gewijzigd (art. 7:517 lid 3 tot en met 5). -/
 @[artikel "7:517" 3, artikel "7:517" 4]
@@ -1074,11 +1182,14 @@ def Raamovereenkomst.isRaam (r : Raamovereenkomst) : Bool := r.afzonderlijke && 
 @[artikel "7:518" 1]
 def art7_518_lid1_termijnMag (t : Raamtermijn) (op : Dag) : Bool := decide (t.laatsteDag op ≤ termijnEindeMaanden op 1)
 
-/-- Art. 7:518 lid 1: de dag waarop de overeenkomst eindigt, en dus de laatste dag waarop zij loopt, als de gebruiker op dag `op` opzegt: meteen, of na een geldige opzegtermijn (lezing 9). -/
-@[artikel "7:518" 1]
-def Raamovereenkomst.eindeDoorGebruiker (r : Raamovereenkomst) (op : Dag) : Dag := match r.termijnGebruiker with
-  | some t => if art7_518_lid1_termijnMag t op then t.laatsteDag op else op
-  | none => op
+/-- Art. 7:518 lid 1: de dag waarop de overeenkomst eindigt, en dus de laatste dag waarop zij loopt, als de gebruiker op dag `op` opzegt: meteen, of na een geldige opzegtermijn (lezing 9). Kan hij op grond van art. 7:517 lid 2 onder b weg, dan is dat
+"met ingang van elk moment" en geldt de opzegtermijn niet. `naWijziging`: het voorstel waarop hij weggaat en zijn antwoord; `none`: hij gaat om een andere reden. -/
+@[artikel "7:518" 1, artikel "7:517" 2]
+def Raamovereenkomst.eindeDoorGebruiker (r : Raamovereenkomst) (op : Dag) (naWijziging : Option (Raamwijziging × Raamantwoord) := none) : Dag :=
+  if naWijziging.any fun (w, a) => w.kosteloosWeg a op then op
+  else match r.termijnGebruiker with
+    | some t => if art7_518_lid1_termijnMag t op then t.laatsteDag op else op
+    | none => op
 
 /-- "passend en in overeenstemming met de feitelijke kosten" (art. 7:518 lid 2) of "passend en in lijn met de feitelijke kosten" (art. 7:520 lid 1). Lezing 11. -/
 @[artikel "7:518" 2, artikel "7:520" 1]
@@ -1140,6 +1251,15 @@ theorem art7_518_lid2_halfJaar :
 /-- **Wie een wijziging op tijd verwerpt en voor de ingang weggaat, betaalt nooit iets, hoe kort hij ook klant was.** -/
 theorem art7_518_lid2_naVerwerpen (r : Raamovereenkomst) (w : Raamwijziging) (a : Raamantwoord) (einde : Dag) (h : w.kosteloosWeg a einde = true) (kosten feitelijk : Nat) (p : Bool) :
     r.eindkostenMogen einde (kosten + 1) feitelijk p (some (w, a)) = false := by simp [Raamovereenkomst.eindkostenMogen, h]
+
+/-- **Wie een wijziging heeft verworpen, kan meteen weg, ook al is een maand opzegtermijn afgesproken.** Dat kost dan ook niets. Wie zwijgt, of pas op de ingangsdag opzegt, zit wel aan die maand vast. -/
+theorem art7_517_lid2_b_geenTermijn :
+    let i := Datum.nr ⟨2027, 4, 1⟩
+    let r : Raamovereenkomst := { ingang := Datum.nr ⟨2027, 1, 10⟩, termijnGebruiker := some (.maanden 1) }
+    let w : Raamwijziging := { voorgesteldOp := i - 70, ingangOp := i, zwijgenOvereengekomen := true }
+    let weg (a : Raamantwoord) (op : Dag) := r.eindeDoorGebruiker op (some (w, a))
+    weg (.verwerpt (i - 20)) (i - 17) = i - 17 ∧ weg (.verwerpt (i - 20)) (i - 1) = i - 1 ∧ weg (.verwerpt (i - 20)) i = Datum.nr ⟨2027, 5, 1⟩ ∧ weg .zwijgt (i - 17) = Datum.nr ⟨2027, 4, 15⟩ ∧ r.eindeDoorGebruiker (i - 17) = Datum.nr ⟨2027, 4, 15⟩ ∧
+    r.eindkostenMogen (weg (.verwerpt (i - 20)) (i - 17)) 1000 1000 true (some (w, .verwerpt (i - 20))) = false ∧ r.eindkostenMogen (weg .zwijgt (i - 17)) 1000 1000 true (some (w, .zwijgt)) = true := by decide +kernel
 
 /-- **Wie na een voorstel weggaat zonder het te verwerpen, betaalt in het eerste half jaar wel passende kosten.** -/
 theorem art7_518_lid2_zonderVerwerpen :
@@ -1328,95 +1448,7 @@ theorem art7_520_lid3_4_toeslag (g s : Bool) (k : Nat) : (Betaalprikkel.vergoedi
     (Betaalprikkel.vergoeding 0).mag k g s = true ∧ Betaalprikkel.korting.mag k g s = true ∧ (Betaalprikkel.vergoeding k).magBeletten = false ∧ Betaalprikkel.korting.magBeletten = false ∧ Betaalprikkel.anders.magBeletten = true := by
   refine ⟨by decide, by decide, by decide, by decide, ?_, ?_, ?_, ?_, ?_⟩ <;> rfl
 
-/-! ## Instrumenten voor kleine bedragen (art. 7:521) -/
-
-/-- Een betaalinstrument met lage limieten. Bedragen in centen. -/
-@[artikel "7:521" 1, artikel "7:521" 2, artikel "7:521" 3]
-structure Kleinbetaalinstrument where
-  /-- De uitgavenlimiet, als die er is. -/
-  uitgavenlimiet : Option Nat := none
-  /-- Het bedrag dat er ten hoogste tegelijk op kan staan, als dat begrensd is. -/
-  maximumOpgeslagen : Option Nat := none
-  /-- De hoogste afzonderlijke betaling waarvoor het volgens de raamovereenkomst uitsluitend wordt gebruikt. -/
-  maximumPerKeer : Nat
-  /-- Het gaat om nationale betalingstransacties. -/
-  nationaal : Bool := false
-  /-- Het is vooraf betaald. -/
-  voorafBetaald : Bool := false
-  deriving DecidableEq, Repr
-
-/-- Art. 7:521 lid 1 tot en met 3: de grens voor de limiet of het saldo, en die per betaling. Gewoon € 150 en € 30, nationaal het dubbele, en vooraf betaald en nationaal € 500 (lezing 13). -/
-@[artikel "7:521" 1, artikel "7:521" 2, artikel "7:521" 3]
-def Kleinbetaalinstrument.grenzen (k : Kleinbetaalinstrument) : Nat × Nat := if k.nationaal then (if k.voorafBetaald then (50000, 50000) else (2 * 15000, 2 * 3000)) else (15000, 3000)
-
-/-- Art. 7:521 lid 1: is het een instrument voor kleine bedragen? De uitgavenlimiet "of" het hoogste saldo blijft onder de grens, "en" elke betaling ook. -/
-@[artikel "7:521" 1, artikel "7:521" 2, artikel "7:521" 3]
-def Kleinbetaalinstrument.isKlein (k : Kleinbetaalinstrument) : Bool := (k.uitgavenlimiet.any (· ≤ k.grenzen.1) || k.maximumOpgeslagen.any (· ≤ k.grenzen.1)) && decide (k.maximumPerKeer ≤ k.grenzen.2)
-
-/-- De afspraken die bij zo'n instrument mogen (art. 7:521 lid 1). -/
-@[artikel "7:521" 1]
-inductive Kleinbedragafspraak where
-  /-- a: niets melden over verlies en diefstal, en geen bescherming na zo'n melding. -/
-  | a_geenMelding
-  /-- b: geen bewijs en geen terugbetaling bij een niet-toegestane transactie. -/
-  | b_geenBewijs
-  /-- c: een weigering niet melden. -/
-  | c_weigeringNietMelden
-  /-- d: niet herroepen. -/
-  | d_nietHerroepen
-  /-- e: andere uitvoeringstermijnen. -/
-  | e_andereTermijnen
-  /-- f: wijzigingen niet voorstellen zoals art. 7:517 wil. -/
-  | f_wijzigenZonderVoorstel
-  deriving DecidableEq, Repr
-
-/-- Alle afspraken van art. 7:521 lid 1. -/
-def Kleinbedragafspraak.alle : List Kleinbedragafspraak := [.a_geenMelding, .b_geenBewijs, .c_weigeringNietMelden, .d_nietHerroepen, .e_andereTermijnen, .f_wijzigenZonderVoorstel]
-
-/-- De omstandigheden waar art. 7:521 lid 1 onder a, b en c naar vraagt. -/
-@[artikel "7:521" 1]
-structure Kleinbedragfeiten where
-  /-- a: het instrument kan worden geblokkeerd. -/
-  blokkerenKan : Bool := true
-  /-- a: verder gebruik kan worden voorkomen. -/
-  gebruikVoorkomenKan : Bool := true
-  /-- b: het wordt anoniem gebruikt. -/
-  anoniem : Bool := false
-  /-- b: om een andere reden die met het instrument verband houdt, is niet te bewijzen dat de betaling was toegestaan. -/
-  andersOnbewijsbaar : Bool := false
-  /-- c: uit de context blijkt duidelijk dat de opdracht niet is uitgevoerd. -/
-  weigeringDuidelijk : Bool := false
-  deriving DecidableEq, Repr
-
-/-- Art. 7:521 lid 1: heeft deze afspraak in deze omstandigheden effect? -/
-@[artikel "7:521" 1]
-def Kleinbedragafspraak.werkt (f : Kleinbedragfeiten) : Kleinbedragafspraak → Bool
-  | .a_geenMelding => !f.blokkerenKan || !f.gebruikVoorkomenKan
-  | .b_geenBewijs => f.anoniem || f.andersOnbewijsbaar
-  | .c_weigeringNietMelden => f.weigeringDuidelijk
-  | .d_nietHerroepen | .e_andereTermijnen | .f_wijzigenZonderVoorstel => true
-
-/-- Art. 7:521 lid 1: welke bepaling zet deze afspraak opzij, en `voor` wie? Dat laatste maakt alleen bij d uit: die gaat over "de betaler" (lezing 18). Van 7:517 vervalt alleen lid 1 (lezing 17). -/
-@[artikel "7:521" 1]
-def Kleinbedragafspraak.zetOpzij (b : Betaalbepaling) (voor : Betaalzijde := .betaler) : Kleinbedragafspraak → Bool
-  | .a_geenMelding => (b.vanLid 524 1 && b.onderdeel == some 'b') || (b.vanLid 525 1 && (b.onderdeel == some 'c' || b.onderdeel == some 'e')) || b.vanLid 529 4 || b.vanLid 529 5
-  | .b_geenBewijs => b.vanArtikel 527 || b.vanArtikel 528 || b.vanLid 529 1
-  | .c_weigeringNietMelden => b.vanLid 533 1
-  | .d_nietHerroepen => voor == .betaler && (b.vanLid 534 1 || b.vanLid 534 2 || b.vanLid 534 3 || b.vanLid 534 4)
-  | .e_andereTermijnen => b.vanArtikel 537 || b.vanArtikel 538
-  | .f_wijzigenZonderVoorstel => b.vanLid 517 1
-
-/-- Een instrument voor kleine bedragen met wat erover is afgesproken en hoe het werkt. -/
-@[artikel "7:521" 1]
-structure Kleinbedragregeling where
-  instrument : Kleinbetaalinstrument
-  afspraken : List Kleinbedragafspraak
-  feiten : Kleinbedragfeiten := {}
-  deriving DecidableEq, Repr
-
-/-- Art. 7:521 lid 1 tot en met 3: is deze bepaling voor dit instrument geldig opzijgezet? Dat kan tegenover elke betaaldienstgebruiker, ook een consument. De overige bepalingen blijven gelden. -/
-@[artikel "7:521" 1, artikel "7:521" 2, artikel "7:521" 3]
-def Kleinbedragregeling.opzij (k : Kleinbedragregeling) (b : Betaalbepaling) (voor : Betaalzijde := .betaler) : Bool := k.instrument.isKlein && k.afspraken.any fun a => a.werkt k.feiten && a.zetOpzij b voor
+/-! ## Wat een afspraak over kleine bedragen doet (art. 7:521) -/
 
 /-- Art. 7:521 lid 1 onder d: is herroepen nog mogelijk volgens deze afspraak? Niet meer nadat de betaler de opdracht heeft gegeven "of" de begunstigde met de uitvoering heeft ingestemd. Zonder de afspraak, en voor de begunstigde altijd, geldt art. 7:534 (`volgens534`). -/
 @[artikel "7:521" 1]
@@ -1426,10 +1458,6 @@ def Kleinbedragregeling.herroepenKan (k : Kleinbedragregeling) (opdrachtGegeven 
 /-- Art. 7:521 lid 1 onder e: de uitvoeringstermijn in werkdagen: de afgesproken, als die afspraak mag, en anders die van art. 7:537. -/
 @[artikel "7:521" 1]
 def Kleinbedragregeling.uitvoeringstermijn (k : Kleinbedragregeling) (afgesproken volgens537 : Nat) : Nat := if k.opzij { artikel := 537, lid := 1 } then afgesproken else volgens537
-
-/-- Art. 7:517 lid 1 met art. 7:521 lid 1 onder f: was het voorstel in orde, of hoefde het niet zo? -/
-@[artikel "7:517" 1, artikel "7:521" 1]
-def Kleinbedragregeling.wijzigingInOrde (k : Kleinbedragregeling) (w : Raamwijziging) : Bool := k.opzij { artikel := 517, lid := 1 } || w.goedVoorgesteld
 
 /-- **Een pas met een limiet van € 150 en betalingen tot € 30 is klein; voor binnenlandse betalingen is dat € 300 en € 60, en vooraf betaald € 500.** Eén cent meer is te veel. De limiet of het saldo is genoeg, maar zonder een van beide is het instrument niet klein. -/
 theorem art7_521_grenzen :
