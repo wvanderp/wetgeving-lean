@@ -1,29 +1,37 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidGelijkeBehandeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidOntbinding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.OntslagStaandeVoet
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Transitievergoeding
 
 /-!
-# Burgerlijk Wetboek Boek 7, titel 10, afdeling 9: wat de werknemer tegen een ontslag kan doen (art. 7:681 tot en met 7:684)
+# Burgerlijk Wetboek Boek 7, titel 10, afdeling 9: wat de werknemer tegen een ontslag kan doen (art. 7:681, 7:682, 7:682a en 7:684)
 
 Bron: BWBR0005290, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
 
 Art. 7:681 gaat over een opzegging die niet had gemogen: de rechter kan haar vernietigen of een billijke vergoeding toekennen. Art. 7:682 gaat over een opzegging die op zichzelf geldt, maar waarvoor geen goede grond was: de rechter kan de werkgever veroordelen tot herstel, of een vergoeding toekennen.
-Binnen welke tijd de werknemer moet komen, staat in art. 7:686a lid 4 (`OntslagProcedure.lean`). Een vernietiging bij een contract dat niet tussentijds kan worden opgezegd, staat ook in art. 7:677 lid 4 (`OntslagStaandeVoet.lean`).
+Binnen welke tijd de werknemer moet komen, staat in art. 7:686a lid 4 (`OntslagProcedure.lean`), en hoger beroep in art. 7:683 (`OntslagHogerBeroep.lean`). Een vernietiging bij een contract dat niet tussentijds kan worden opgezegd, staat ook in art. 7:677 lid 4 (`OntslagStaandeVoet.lean`).
 
 **Lezingen.**
-1. *Vernietigen of vergoeden (7:681 lid 1, 7:682 en 7:683 lid 3).* De rechter kiest een van beide, uit wat de werknemer vraagt. De vergoeding van art. 7:682 lid 7 staat daar los van.
+1. *Vernietigen of vergoeden (7:681 lid 1, 7:682 en 7:683 lid 3).* De rechter kiest een van beide, uit wat de werknemer vraagt (`Ontslagverzoek.uitspraakMogelijk`). De vergoeding van art. 7:682 lid 7 staat daar los van en moet apart worden gevraagd.
 2. *Een opzegging die wordt geacht niet te hebben plaatsgevonden (7:671 lid 4).* Daar valt niets te vernietigen of te herstellen.
 3. *In strijd met artikel 670 (7:681 lid 1 onder b).* Ook de toepassing van art. 7:670a telt mee: een verbod dat daardoor niet geldt, is niet geschonden. Zegt een andere wet zelf dat de opzegging nietig is, zoals art. 3 lid 13 Wet medezeggenschap op scholen, dan is zij dat zonder verzoek; de werknemer kan dan ook om een vergoeding vragen.
 4. *Binnen 26 weken (7:681 lid 1 onder d en e, 7:682 lid 4 en 5).* Van de dag van de opzegging of van de beschikking, die dag inbegrepen, tot en met 182 dagen later. De Algemene termijnenwet verlengt dit niet: het is langer dan twaalf weken. Andere lezing: tellen vanaf het einde van de overeenkomst.
 5. *In strijd met lid 1 (7:682 lid 1 onder b).* Lid 1 onder a noemt onderdeel a en b, lid 1 onder b alleen onderdeel a. Dat verschil betekent alleen iets als "artikel 669, lid 1" hier op herplaatsing ziet. Was de werknemer niet langdurig ziek en mislukt herstel door de werkgever, dan geeft onderdeel b geen vergoeding.
    Andere lezing: lid 1 eist ook een redelijke grond, zodat elke schending van lid 3 ook een schending van lid 1 is.
 6. *Voorzieningen (7:682 lid 6).* Zij zijn nodig als er een onderbreking is, dus als de overeenkomst later wordt hersteld dan op de dag na haar einde. Eerder dan het einde kan niet.
-7. *Het tijdstip van het einde (7:683 lid 5 en 6).* Niet voor de dag van de beslissing in beroep, want tot die dag liep de overeenkomst. Bij lid 5 is de rechter niet aan de opzegtermijn van art. 7:671b lid 9 gebonden; alleen "ten aanzien van de toekenning van een vergoeding" gelden die artikelen. Andere lezing: ook een eerdere dag kan.
-8. *Langer dan vijf jaren (7:684).* Een contract van precies vijf jaar valt er niet onder, en een project zonder einddatum ook niet. De zes maanden zijn de termijn; tegen welke dag, zegt art. 7:672 lid 1. Andere lezing: na zes maanden eindigt de overeenkomst op de dag zelf.
+7. *Langer dan vijf jaren (7:684).* Een contract van precies vijf jaar valt er niet onder, en een project zonder einddatum ook niet. De zes maanden zijn de termijn; tegen welke dag, zegt art. 7:672 lid 1. Andere lezing: na zes maanden eindigt de overeenkomst op de dag zelf.
+8. *Te vroeg weg na vijf jaar (7:684 met 7:672 lid 11 en 7:677 lid 4).* Na vijf jaar kan de werknemer het contract tussentijds opzeggen. Houdt hij de zes maanden niet aan, dan is dat geen opzegging in strijd met art. 7:677, maar een opzegging tegen een te vroege dag: hij betaalt het loon tot de dag waarop hij wel weg kon. Zo leest `OntslagStaandeVoet.lean` ook art. 7:675.
+   Andere lezing: wie art. 7:684 niet precies volgt, betaalt het loon tot het einde van het contract.
 9. *In strijd met artikel 669 (7:682 lid 2 en 3).* Wie terecht op staande voet opzegt, doet dat op grond van art. 7:677 lid 1 en heeft art. 7:669 niet nodig. Instemming van de werknemer neemt de eis van een redelijke grond niet weg: art. 7:682 lid 2 en 3 kijken alleen naar wat voor werknemer het is. Andere lezing: wie instemde, kan geen herstel vragen.
 
-**Invoer.** De oordelen van de rechter. Of een onderscheid verboden is: art. 7:646, 7:648 en 7:649 staan nog niet in Lean. De ministeriële regels van art. 7:682a: de Ontslagregeling staat niet in Lean; hier staat alleen waar zij op aangrijpen. Of de werkgever een uitzendwerkgever is, volgt uit `art7_690_uitzendovereenkomst`.
+10. *De bestuurder (7:682 en 7:683).* Boek 2 verbiedt de rechter om herstel van de arbeidsovereenkomst van de bestuurder van een vereniging, coöperatie, onderlinge waarborgmaatschappij, nv, bv of stichting uit te spreken. Dat gaat voor, ook als hij met toestemming is ontslagen. Een billijke vergoeding blijft mogelijk waar de wet haar geeft. Voor de bestuurder van een buitenlandse rechtspersoon geldt Boek 2 niet.
+    Vernietigen (7:681) noemt Boek 2 niet, dus een bestuurder die in strijd met een opzegverbod is ontslagen, kan dat vragen. Andere lezing: ook vernietigen is dan uitgesloten.
+11. *Onderscheid (7:681 lid 1 onder c).* De opzegging zelf is het onderscheid, dus gaat het bij art. 7:646 om "de opzegging" en bij art. 7:648 om de voorwaarden bij het opzeggen. Art. 7:649 gaat volgens lezing 6 van `ArbeidGelijkeBehandeling.lean` alleen over arbeidsvoorwaarden; opzeggen omdat iemand tijdelijk werkt, valt er dan niet onder, hoewel art. 7:681 het artikel wel noemt. Andere lezing: dat art. 7:681 het noemt, laat zien dat ook opzeggen eronder valt.
+    Een beroep op art. 7:646, 7:648 of 7:649 is ruimer beschermd dan in die artikelen zelf: art. 7:681 noemt het hele artikel, niet alleen lid 1. Een uitzendkracht is bij art. 7:649 niet beschermd (lid 5). Andere lezing: wel, want art. 7:681 maakt die uitzondering niet.
+12. *De looneis (7:680a).* Die steunt op de vernietigbaarheid als de opzegging kan worden vernietigd, op grond van art. 7:681 of van art. 7:677 lid 4. Is zij al nietig of heeft zij nooit plaatsgevonden, dan valt er niets te vernietigen en kan de rechter niet matigen.
+
+**Invoer.** De oordelen van de rechter. Of een opzegging in strijd is met een ander verbod op onderscheid, zoals art. 5 Algemene wet gelijke behandeling. De ministeriële regels van art. 7:682a: de Ontslagregeling staat niet in Lean; hier staat alleen waar zij op aangrijpen.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -94,43 +102,45 @@ theorem art7_682a_regels (v : Dag) (u : Bool) : let p (bij : Bool) (r : Wederind
 
 /-! ## Vernietigen of een billijke vergoeding (art. 7:681) -/
 
-/-- Een regel over het maken van onderscheid. -/
+/-- Een verbod op onderscheid waarop iemand zich kan beroepen. -/
 @[artikel "7:681" 1]
-inductive Onderscheidsregel where
-  /-- Art. 7:646: mannen en vrouwen. -/
+inductive Onderscheidsverbod where
   | bw646
-  /-- Art. 7:648: arbeidsduur. -/
   | bw648
-  /-- Art. 7:649: bepaalde of onbepaalde tijd. Lid 5 zondert de uitzendovereenkomst uit. -/
   | bw649
-  /-- Art. 5 lid 1 onder c Algemene wet gelijke behandeling: het beëindigen van een arbeidsverhouding. Art. 8 van die wet verklaart art. 7:681 van overeenkomstige toepassing. -/
-  | awgb5
-  /-- "enig ander verbod op onderscheid". -/
-  | anderVerbod
-  /-- Een regel die geen verbod op onderscheid is, zoals een gedragscode van het bedrijf. -/
-  | geenVerbod
+  /-- "enig ander verbod op onderscheid", zoals art. 5 Algemene wet gelijke behandeling. -/
+  | ander
   deriving DecidableEq, Repr
 
-vereist AlgemeneWetGelijkeBehandeling art "5" lid 1 voor Onderscheidsregel omdat "art. 7:681 lid 1 onder c: geen onderscheid bij het beëindigen van een arbeidsverhouding"
-vereist AlgemeneWetGelijkeBehandeling art "8" voor Onderscheidsregel omdat "verklaart art. 7:681 van overeenkomstige toepassing"
-
-/-- Hoe een opzegging met zo'n regel te maken heeft (art. 7:681 lid 1 onder c). -/
+/-- Waarom een opzegging met een verbod op onderscheid botst (art. 7:681 lid 1 onder c). -/
 @[artikel "7:681" 1]
-inductive Onderscheidsverband where
-  /-- De opzegging is "in strijd met" de regel. -/
-  | inStrijd
-  /-- De werknemer deed er "in of buiten rechte een beroep" op. -/
-  | beroepGedaan
-  /-- Hij heeft "ter zake bijstand … verleend", bijvoorbeeld aan een collega. -/
-  | bijstandVerleend
-  deriving DecidableEq, Repr
+inductive Onderscheidsopzegging where
+  /-- De opzegging is onderscheid als bedoeld in art. 7:646, met wat de werkgever ter rechtvaardiging aanvoert (lid 10). -/
+  | geslacht (gedraging : Onderscheidsgedraging) (rechtvaardiging : Option Rechtvaardiging)
+  /-- Opgezegd omdat de werknemer (seksuele) intimidatie afwees of lijdzaam onderging (art. 7:646 lid 9). -/
+  | intimidatie (gedrag : Onderscheidsgedraging) (wegens : Intimidatiereactie)
+  /-- De opzegging is onderscheid naar arbeidsduur (art. 7:648). -/
+  | arbeidsduur (objectiefGerechtvaardigd : Bool)
+  /-- De opzegging hangt samen met onderscheid wegens het tijdelijke karakter (art. 7:649). -/
+  | tijdelijk (punt : Onderscheidspunt) (objectiefGerechtvaardigd : Bool)
+  /-- Een ander verbod op onderscheid. `inStrijd`: de opzegging is er in strijd mee. -/
+  | ander (inStrijd : Bool)
+  /-- Opgezegd omdat de werknemer "in of buiten rechte een beroep heeft gedaan op" zo'n verbod "of … ter zake bijstand heeft verleend". -/
+  | opgekomen (verbod : Onderscheidsverbod) (wegens : Opkomen)
+  deriving Repr
 
-/-- Art. 7:681 lid 1 onder c: raakt dit de opzegging? Elk verband met een verbod telt. De uitzendovereenkomst valt buiten art. 7:649 (lid 5 van dat artikel). -/
-@[artikel "7:681" 1]
-def Onderscheidsregel.beschermt (r : Onderscheidsregel) (uitzend : Bool) : Bool := match r with
-  | .geenVerbod => false
-  | .bw649 => !uitzend
-  | _ => true
+vereist AlgemeneWetGelijkeBehandeling art "5" lid 1 voor Onderscheidsopzegging omdat "art. 7:681 lid 1 onder c: geen onderscheid bij het beëindigen van een arbeidsverhouding"
+vereist AlgemeneWetGelijkeBehandeling art "8" voor Onderscheidsopzegging omdat "verklaart art. 7:681 van overeenkomstige toepassing"
+
+/-- Art. 7:681 lid 1 onder c: is deze opzegging verboden? `c` en `ter`: het contract en de plaatsing bij een derde, voor art. 7:649 lid 5. -/
+@[artikel "7:681" 1, artikel "7:646" 1, artikel "7:646" 9, artikel "7:648" 1, artikel "7:649" 1, artikel "7:649" 5]
+def Onderscheidsopzegging.verboden (o : Onderscheidsopzegging) (c : Contract) (ter : Option Terbeschikkingstelling) : Bool := match o with
+  | .geslacht g rv => Onderscheidsgeval.verboden { gedraging := g, moment := .opzegging, rechtvaardiging := rv }
+  | .intimidatie g wegens => art7_646_lid9_verboden g wegens true
+  | .arbeidsduur goed => art7_648_lid1_verboden { verschil := .arbeidsduur, punt := .bijOpzeggen, objectiefGerechtvaardigd := goed }
+  | .tijdelijk punt goed => art7_649_lid1_verboden { verschil := .tijdelijkKarakter, punt := punt, objectiefGerechtvaardigd := goed } c ter
+  | .ander inStrijd => inStrijd
+  | .opgekomen v wegens => (wegens.wijze == .beroep || wegens.wijze == .bijstand) && (v != .bw649 || art7_649_lid5_geldt c ter)
 
 /-- De onderdelen van art. 7:681 lid 1. -/
 @[artikel "7:681" 1]
@@ -152,12 +162,20 @@ inductive Vernietigingsonderdeel where
 structure Vernietigingsgeval where
   opzegging : Werkgeversopzegging
   feiten : Opzegfeiten := {}
-  /-- Onderdeel c: met welke regels over onderscheid zij te maken heeft, en hoe. -/
-  onderscheid : List (Onderscheidsverband × Onderscheidsregel) := []
-  /-- Het is "een werkgever als bedoeld in artikel 690". -/
-  uitzend : Bool := false
+  /-- Onderdeel c: waarom zij met een verbod op onderscheid botst. -/
+  onderscheid : List Onderscheidsopzegging := []
+  /-- Het contract, om te zien of het een uitzendovereenkomst is. -/
+  contract : Contract := ⟨.werk .dienst true .onbepaald, .geld⟩
+  /-- Hoe de werknemer bij een derde wordt geplaatst; `none`: hij werkt bij de werkgever zelf. -/
+  ter : Option Terbeschikkingstelling := none
   herbezetting : Option Herbezetting := none
-  deriving DecidableEq, Repr
+  /-- Het contract en de dag waartegen is opgezegd, voor art. 7:677 lid 4. De dag van opzegging, de dringende reden en de proeftijd komen uit `opzegging`. -/
+  voortijdig : Option Staandevoetzaak := none
+  deriving Repr
+
+/-- Is het "een werkgever als bedoeld in artikel 690"? -/
+@[artikel "7:681" 1, artikel "7:690"]
+def Vernietigingsgeval.uitzend (v : Vernietigingsgeval) : Bool := v.ter.any (art7_690_uitzendovereenkomst v.contract)
 
 /-- De dag van de opzegging. -/
 @[artikel "7:681" 1]
@@ -168,7 +186,7 @@ def Vernietigingsgeval.op (v : Vernietigingsgeval) : Dag := v.opzegging.geval.op
 def Vernietigingsgeval.valtOnder (v : Vernietigingsgeval) : Vernietigingsonderdeel → Bool
   | .a => v.opzegging.stand v.feiten == .nietRechtsgeldig
   | .b => !(v.opzegging.verboden v.feiten).isEmpty
-  | .c => v.onderscheid.any (·.2.beschermt v.uitzend)
+  | .c => v.onderscheid.any (·.verboden v.contract v.ter)
   | .d => !v.uitzend && v.herbezetting.any (·.gepasseerd false (v.opzegging.geval.grond.map (·.grond)) v.op)
   | .e => v.uitzend && v.herbezetting.any (·.gepasseerd true (v.opzegging.geval.grond.map (·.grond)) v.op)
 
@@ -199,15 +217,25 @@ inductive Ontslaggevolg where
 def Vernietigingsgeval.gevolgen (v : Vernietigingsgeval) : List Ontslaggevolg := if v.onderdelen.isEmpty then [] else [.vernietiging, .billijkeVergoeding]
 
 /-- Een verzoek aan de rechter na een ontslag: wie het doet en wat hij vraagt. -/
-@[artikel "7:681" 1, artikel "7:682" 1]
+@[artikel "7:681" 1, artikel "7:682" 1, artikel "7:682" 7]
 structure Ontslagverzoek where
   door : Arbeidspartij := .werknemer
   vraagt : List Ontslaggevolg
+  /-- Hij vraagt ook de vergoeding van art. 7:682 lid 7. -/
+  vraagtLid7 : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:681 lid 1 en 7:682 lid 1 tot en met 5: kan de rechter dit gevolg uitspreken? Alleen "op verzoek van de werknemer", alleen wat hij vraagt, en alleen wat de wet in dit geval kent (`mogelijk`). Het is steeds één gevolg. -/
+/-- Art. 7:681 lid 1 en 7:682 lid 1 tot en met 5: kan de rechter dit gevolg uitspreken? Alleen "op verzoek van de werknemer", alleen wat hij vraagt, en alleen wat de wet in dit geval kent (`mogelijk`). -/
 @[artikel "7:681" 1, artikel "7:682" 1, artikel "7:682" 2, artikel "7:682" 3, artikel "7:682" 4, artikel "7:682" 5]
 def Ontslagverzoek.toewijsbaar (r : Ontslagverzoek) (mogelijk : List Ontslaggevolg) (g : Ontslaggevolg) : Bool := r.door == .werknemer && r.vraagt.contains g && mogelijk.contains g
+
+/-- Art. 7:681 lid 1 en 7:682 lid 1 tot en met 5, "of": kan de rechter dit alles samen toewijzen? Hoogstens één gevolg. Een leeg lijstje: hij wijst alles af. -/
+@[artikel "7:681" 1, artikel "7:682" 1, artikel "7:682" 2, artikel "7:682" 3, artikel "7:682" 4, artikel "7:682" 5]
+def Ontslagverzoek.uitspraakMogelijk (r : Ontslagverzoek) (mogelijk toegewezen : List Ontslaggevolg) : Bool := decide (toegewezen.length ≤ 1) && toegewezen.all (r.toewijsbaar mogelijk)
+
+/-- **De werknemer krijgt zijn baan terug of geld, niet allebei**, ook als hij beide vraagt en beide kunnen. De rechter kan ook alles afwijzen. -/
+theorem Ontslagverzoek.hoogstensEen (r : Ontslagverzoek) (mogelijk : List Ontslaggevolg) (a b : Ontslaggevolg) (l : List Ontslaggevolg) : r.uitspraakMogelijk mogelijk (a :: b :: l) = false ∧ r.uitspraakMogelijk mogelijk [a] = r.toewijsbaar mogelijk a ∧ r.uitspraakMogelijk mogelijk [] = true := by
+  simp [Ontslagverzoek.uitspraakMogelijk]
 
 /-- Een opzegging op 1 september 2026 zonder toestemming of instemming. -/
 def voorbeeldVernietiging : Vernietigingsgeval := { opzegging := { geval := { op := Datum.nr ⟨2026, 9, 1⟩ } } }
@@ -230,17 +258,29 @@ theorem art7_681_lid1_b_nietig : let v (f : Opzegfeiten) : Vernietigingsgeval :=
     (v { elders := [.wms3lid13 true] }).nietigDoorAndereWet = true ∧ (v { elders := [.wms3lid13 true] }).gevolgen = [.vernietiging, .billijkeVergoeding] ∧ (v { elders := [.wms3lid12 true] }).nietigDoorAndereWet = false ∧
     (v { ziekte := voorbeeldZiek ⟨2026, 8, 1⟩ }).nietigDoorAndereWet = false ∧ (v { ziekte := voorbeeldZiek ⟨2026, 8, 1⟩, elders := [.wms3lid13 true] }).nietigDoorAndereWet = true ∧ (v {}).nietigDoorAndereWet = false := by decide +kernel
 
-/-- **Ontslag om geslacht, arbeidsduur of afkomst is verboden, en ontslag omdat iemand daarover klaagde of een collega hielp ook.** Dat geldt zelfs in de proeftijd en bij een ontslag met toestemming. Een uitzendkracht kan zich niet op art. 7:649 beroepen. -/
-theorem art7_681_lid1_c (k : Onderscheidsverband) (r : Onderscheidsregel) : let w := voorbeeldVernietiging.opzegging; let proef := { w with geval := { w.geval with proeftijdTot := some w.geval.op } }
-    let o (w : Werkgeversopzegging) (u : Bool) := ({ opzegging := w, onderscheid := [(k, r)], uitzend := u } : Vernietigingsgeval).onderdelen
-    (o proef false = [.c] ↔ r ≠ .geenVerbod) ∧ (o { w with toestemming671a := true } false = [.c] ↔ r ≠ .geenVerbod) ∧ (o proef true = [.c] ↔ r ≠ .geenVerbod ∧ r ≠ .bw649) ∧ o proef true = (if r.beschermt true then [.c] else []) := by
-  cases k <;> cases r <;> decide +kernel
+/-- **Ontslag om geslacht, zwangerschap of arbeidsduur is verboden, ook in de proeftijd en met toestemming.** Treft een neutrale maatstaf vooral vrouwen, dan kan een goede reden de werkgever redden; bij openlijk onderscheid niet. Ontslag omdat iemand intimidatie afwees, is ook verboden. -/
+theorem art7_681_lid1_c : let w := voorbeeldVernietiging.opzegging; let proef := { w with geval := { w.geval with proeftijdTot := some w.geval.op } }
+    let o (w : Werkgeversopzegging) (x : Onderscheidsopzegging) := ({ opzegging := w, onderscheid := [x] } : Vernietigingsgeval).onderdelen; let handtastelijk : Onderscheidsgedraging := .seksueleIntimidatie true { gevolg := true }
+    o proef (.geslacht voorbeeldOnderscheid none) = [.c] ∧ o { w with toestemming671a := true } (.geslacht (.behandeling .zwangerschap true false) none) = [.c] ∧ o w (.geslacht voorbeeldOnderscheid none) = [.a, .c] ∧ o proef (.geslacht voorbeeldOnderscheid (some {})) = [.c] ∧
+    o proef (.geslacht (.neutraleMaatstaf true) none) = [.c] ∧ o proef (.geslacht (.neutraleMaatstaf true) (some {})) = [] ∧ o proef (.geslacht (.neutraleMaatstaf false) none) = [] ∧ o proef (.intimidatie handtastelijk .afgewezen) = [.c] ∧ o proef (.intimidatie handtastelijk .anders) = [] ∧
+    o proef (.arbeidsduur false) = [.c] ∧ o proef (.arbeidsduur true) = [] ∧ o proef (.ander true) = [.c] ∧ o proef (.ander false) = [] := by decide +kernel
+
+/-- **Opzeggen omdat iemand tijdelijk werkt, valt volgens de gekozen lezing niet onder art. 7:649**, maar een arbeidsvoorwaarde die tijdelijke werknemers achterstelt wel. Een uitzendkracht kan zich niet op dat artikel beroepen. -/
+theorem art7_681_lid1_c_tijdelijk (p : Onderscheidspunt) : let o (ter : Option Terbeschikkingstelling) (x : Onderscheidsopzegging) := x.verboden voorbeeldTijdelijk ter; let bureau : Option Terbeschikkingstelling := some ⟨true, true, true⟩
+    (o none (.tijdelijk p false) = true ↔ p = .arbeidsvoorwaarde) ∧ o none (.tijdelijk p true) = false ∧ o bureau (.tijdelijk p false) = false ∧ o bureau (.arbeidsduur false) = true := by cases p <;> decide
+
+/-- **Wie zich op een verbod op onderscheid beroept of een collega daarbij helpt, mag daarom niet worden ontslagen.** Alles wat art. 7:646 lid 14, 7:648 lid 4 en 7:649 lid 4 beschermen, telt ook hier. Art. 7:681 gaat verder: ook een beroep op een ander lid telt, zoals op het vermoeden van art. 7:646 lid 12. Alleen klagen zonder beroep op het verbod telt niet. -/
+theorem art7_681_lid1_c_opkomen (o : Opkomen) (c : Contract) (ter : Option Terbeschikkingstelling) : let x (v : Onderscheidsverbod) := (Onderscheidsopzegging.opgekomen v o).verboden c ter
+    (art7_646_lid14.beschermt o = true → x .bw646 = true) ∧ (art7_648_lid4.beschermt o = true → x .bw648 = true) ∧ ((art7_649_lid4 c ter).beschermt o = true → x .bw649 = true) ∧ (o.wijze = .klacht → x .bw646 = false ∧ x .bw648 = false ∧ x .bw649 = false ∧ x .ander = false) ∧
+    (art7_649_lid5_geldt c ter = false → x .bw649 = false) ∧ art7_646_lid14.beschermt ⟨.beroep, 12, false⟩ = false ∧ (Onderscheidsopzegging.opgekomen .bw646 ⟨.beroep, 12, false⟩).verboden c ter = true ∧ (Onderscheidsopzegging.opgekomen .ander ⟨.bijstand, 1, true⟩).verboden c ter = true := by
+  obtain ⟨w, l, i⟩ := o
+  cases w <;> cases h : art7_649_lid5_geldt c ter <;> simp [Onderscheidsopzegging.verboden, Benadelingsverbod.beschermt, art7_646_lid14, art7_648_lid4, art7_649_lid4, h]
 
 /-- **Neemt de werkgever binnen 26 weken een ander aan, dan kan de ontslagen werknemer alsnog vernietiging vragen**, ook al was het ontslag zelf in orde. Voor een uitzendwerkgever geldt onderdeel e, voor een ander onderdeel d; nooit allebei. -/
-theorem art7_681_lid1_d_e : let op := Datum.nr ⟨2026, 9, 1⟩; let v (u : Bool) (d : Dag) (w : Werkgelijkheid) (o : Ontslagomstandigheden) : List Vernietigingsonderdeel := ({ opzegging := voorbeeldOpgezegdMetToestemming o, uitzend := u, herbezetting := some { op := d, werk := w } } : Vernietigingsgeval).onderdelen
+theorem art7_681_lid1_d_e : let op := Datum.nr ⟨2026, 9, 1⟩; let v (u : Bool) (d : Dag) (w : Werkgelijkheid) (o : Ontslagomstandigheden) : List Vernietigingsonderdeel := ({ opzegging := voorbeeldOpgezegdMetToestemming o, ter := if u then some ⟨true, true, true⟩ else none, herbezetting := some { op := d, werk := w } } : Vernietigingsgeval).onderdelen
     let sluiting : Ontslagomstandigheden := .vervallen .eindeOnderneming
     v false (op + 182) .dezelfde sluiting = [.d] ∧ v true (op + 182) .dezelfde sluiting = [.e] ∧ v false (op + 183) .dezelfde sluiting = [] ∧ v true (op + 183) .dezelfde sluiting = [] ∧ v false op .vergelijkbaar sluiting = [] ∧ v true op .vergelijkbaar sluiting = [.e] ∧
-    v false op .dezelfde (.langdurigZiek true ⟨26, 26⟩) = [] := by decide +kernel
+    v false op .dezelfde (.langdurigZiek true ⟨26, 26⟩) = [] ∧ [none, some ⟨true, true, true⟩].map (fun ter => ({ opzegging := voorbeeldOpgezegdMetToestemming sluiting, ter := ter } : Vernietigingsgeval).onderdelen) = [[], []] := by decide +kernel
 
 /-- **Trekt de werknemer zijn instemming op tijd in, dan heeft hij art. 7:681 niet nodig**: er is dan geen opzegging meer om te vernietigen. -/
 theorem art7_681_en_7_671_lid4 (v : Vernietigingsgeval) (h : v.opzegging.stand v.feiten = .geachtNietGedaan) : v.onderdelen = [] ∧ v.gevolgen = [] := by
@@ -261,14 +301,34 @@ theorem art7_681_lid1_verzoek (v : Vernietigingsgeval) (h : v.onderdelen ≠ [])
 @[artikel "7:681" 2]
 def art7_681_lid2_dwang : Arbeidsdwang := .tenNadeleAlleen [] (some .nietig)
 
-/-- Art. 7:680a met 7:681: een looneis van de werknemer na deze opzegging. Zij steunt op de vernietigbaarheid als een onderdeel van art. 7:681 lid 1 zich voordoet; alleen dan kan de rechter haar op grond van art. 7:680a matigen. -/
-@[artikel "7:680a", artikel "7:681" 1]
-def Vernietigingsgeval.looneis (v : Vernietigingsgeval) (e : Loondoorbetalingseis) : Loondoorbetalingseis := { e with opVernietigbaarheid := !v.onderdelen.isEmpty }
+/-- Art. 7:677 lid 4, laatste zin: kan de werknemer deze opzegging ook laten vernietigen omdat een contract dat niet tussentijds kan worden opgezegd, te vroeg is beëindigd? -/
+@[artikel "7:677" 4]
+def Vernietigingsgeval.vernietigbaarLid4 (v : Vernietigingsgeval) : Bool := v.opzegging.stand v.feiten != .geachtNietGedaan && v.voortijdig.any fun z =>
+  Staandevoetzaak.vernietigbaar { z with handeling := { z.handeling with geval := { z.handeling.geval with op := v.op, door := .werkgever }, staandeVoet := v.opzegging.geval.staandeVoet, proeftijdTot := v.opzegging.geval.proeftijdTot } }
 
-/-- **Alleen de looneis na een vernietigbaar ontslag kan de rechter matigen.** Is er geen grond voor vernietiging, of was de opzegging er door het intrekken van de instemming nooit, dan houdt de werknemer recht op alles wat hem toekomt. -/
-theorem art7_680a_en_7_681 (v : Vernietigingsgeval) (e : Loondoorbetalingseis) (b : Option Nat) (h : v.onderdelen = []) : (v.looneis e).teBetalen b = e.toewijsbaar ∧ (voorbeeldVernietiging.looneis e).teBetalen b = { e with opVernietigbaarheid := true }.teBetalen b := by
-  have k : voorbeeldVernietiging.onderdelen = [.a] := by decide +kernel
-  refine ⟨by cases b <;> simp [Vernietigingsgeval.looneis, Loondoorbetalingseis.teBetalen, h], by simp [Vernietigingsgeval.looneis, k]⟩
+/-- Is de opzegging vernietigbaar: geldt zij, tot de rechter haar op verzoek van de werknemer vernietigt? -/
+@[artikel "7:680a", artikel "7:681" 1, artikel "7:677" 4]
+def Vernietigingsgeval.vernietigbaar (v : Vernietigingsgeval) : Bool := !v.nietigDoorAndereWet && (!v.onderdelen.isEmpty || v.vernietigbaarLid4)
+
+/-- Art. 7:680a met 7:681 en 7:677 lid 4: een looneis van de werknemer na deze opzegging. Alleen als zij op de vernietigbaarheid steunt, kan de rechter haar op grond van art. 7:680a matigen. -/
+@[artikel "7:680a", artikel "7:681" 1, artikel "7:677" 4]
+def Vernietigingsgeval.looneis (v : Vernietigingsgeval) (e : Loondoorbetalingseis) : Loondoorbetalingseis := { e with opVernietigbaarheid := v.vernietigbaar }
+
+/-- Een contract voor twee jaar dat niet tussentijds kan worden opgezegd, met toestemming opgezegd tegen 31 oktober 2026. -/
+def voorbeeldVoortijdig : Vernietigingsgeval := { opzegging := voorbeeldOpgezegdMetToestemming (.vervallen .eindeOnderneming), voortijdig := some { voorbeeldStaandeVoet .werkgever (voorbeeldTijdelijkContract []) false with handeling := { (voorbeeldStaandeVoet .werkgever (voorbeeldTijdelijkContract []) false).handeling with tegen := Datum.nr ⟨2026, 10, 31⟩ } } }
+
+/-- **Een tijdelijk contract dat te vroeg wordt opgezegd, kan de werknemer ook laten vernietigen als de werkgever toestemming had.** Dan helpt art. 7:681 niet, maar art. 7:677 lid 4 wel. Eindigt het contract nog in de proeftijd, is er een terecht ontslag op staande voet of kan het contract tussentijds worden opgezegd, dan kan het niet. -/
+theorem art7_677_lid4_naast_7_681 : let v := voorbeeldVoortijdig; let met (f : Opzeggeval → Opzeggeval) : Vernietigingsgeval := { v with opzegging := { v.opzegging with geval := f v.opzegging.geval } }
+    v.onderdelen = [] ∧ v.vernietigbaarLid4 = true ∧ v.vernietigbaar = true ∧ { v with voortijdig := none }.vernietigbaar = false ∧ (met fun g => { g with proeftijdTot := some (Datum.nr ⟨2026, 10, 31⟩) }).vernietigbaarLid4 = false ∧ (met fun g => { g with proeftijdTot := some g.op }).vernietigbaarLid4 = true ∧ (met fun g => { g with staandeVoet := some ⟨true, true, true⟩ }).vernietigbaarLid4 = false ∧
+    { v with voortijdig := some (voorbeeldStaandeVoet .werkgever (voorbeeldTijdelijkContract [.werkgever, .werknemer]) false) }.vernietigbaarLid4 = false ∧
+    { v with opzegging := { v.opzegging with toestemming671a := false, instemming := some { dagtekening := Datum.nr ⟨2026, 9, 1⟩, herroeping := voorbeeldBedenkbrief ⟨2026, 9, 10⟩ } } }.vernietigbaarLid4 = false := by decide +kernel
+
+/-- **Alleen de looneis na een vernietigbaar ontslag kan de rechter matigen**, of zij nu op art. 7:681 of op art. 7:677 lid 4 steunt. Is de opzegging niet te vernietigen, of maakt een andere wet haar al nietig, dan houdt de werknemer recht op alles wat hem toekomt. -/
+theorem art7_680a_en_7_681 (v : Vernietigingsgeval) (e : Loondoorbetalingseis) (b : Option Nat) : (v.vernietigbaar = false → (v.looneis e).teBetalen b = e.toewijsbaar) ∧ (v.nietigDoorAndereWet = true → (v.looneis e).teBetalen b = e.toewijsbaar) ∧
+    (v.vernietigbaar = true → (v.looneis e).teBetalen b = { e with opVernietigbaarheid := true }.teBetalen b) ∧ voorbeeldVernietiging.vernietigbaar = true ∧ voorbeeldVoortijdig.vernietigbaar = true ∧
+    { voorbeeldVernietiging with feiten := { elders := [.wms3lid13 true] } }.vernietigbaar = false ∧ { voorbeeldVernietiging with opzegging := { voorbeeldVernietiging.opzegging with instemming := some voorbeeldHerroepen } }.vernietigbaar = false := by
+  have n (h : v.vernietigbaar = false) : (v.looneis e).teBetalen b = e.toewijsbaar := by cases b <;> simp [Vernietigingsgeval.looneis, Loondoorbetalingseis.teBetalen, h]
+  exact ⟨n, fun h => n (by simp [Vernietigingsgeval.vernietigbaar, h]), fun h => by simp [Vernietigingsgeval.looneis, h], by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 /-! ## Herstel of een vergoeding na opzegging (art. 7:682 lid 1, 2, 3 en 7) -/
 
@@ -318,9 +378,13 @@ def Herstelgeval.gaatOverHem (h : Herstelgeval) (lid : Nat) : Bool := h.opzeggin
   | 7 => [OpzegrouteZonderInstemming.huishouden, .bestuurder, .geestelijkAmbt, .grondslag].any h.opzegging.viaWeg
   | _ => false
 
-/-- Is herstel mogelijk? Lid 1 onder a: bij strijd met art. 7:669 lid 1 of lid 3 onder a of b. Lid 2 onder a: bij elke strijd met art. 7:669. Lid 3 kent geen herstel. -/
+/-- Art. 2:37 lid 6, 2:53a lid 1, 2:134 lid 3, 2:244 lid 3 en 2:298a lid 1: verbiedt Boek 2 de rechter om herstel uit te spreken voor deze bestuurder? Niet bij een buitenlandse rechtspersoon (lezing 10). -/
+@[artikel "7:682" 1, artikel "7:682" 2, artikel "7:682" 4, artikel "7:682" 5, artikel "7:683" 3, artikel "2:134" 3, artikel "2:244" 3, artikel "2:37" 6, artikel "2:298a" 1]
+def Bestuurdersfunctie.herstelVerboden (b : Bestuurdersfunctie) : Bool := b != .vergelijkbaarBuitenlands && b.herstelUitgesloten
+
+/-- Is herstel mogelijk? Nooit als Boek 2 het verbiedt. Lid 1 onder a: bij strijd met art. 7:669 lid 1 of lid 3 onder a of b. Lid 2 onder a: bij elke strijd met art. 7:669. Lid 3 kent geen herstel. -/
 @[artikel "7:682" 1, artikel "7:682" 2, artikel "7:682" 3]
-def Herstelgeval.herstelMogelijk (h : Herstelgeval) (lid : Nat) : Bool := h.gaatOverHem lid && match lid with
+def Herstelgeval.herstelMogelijk (h : Herstelgeval) (lid : Nat) : Bool := h.gaatOverHem lid && !h.opzegging.bestuurder.herstelVerboden && match lid with
   | 1 => h.strijdMetLid1 || h.strijdMetLid3 [.a, .b]
   | 2 => h.strijdMet669
   | _ => false
@@ -352,15 +416,6 @@ theorem art7_682_lid1_b : let r (weken : Nat) : Ontslagomstandigheden := .verval
     g true true (voorbeeldHerstel (r 25)) = [.herstel, .billijkeVergoeding] ∧ g true false (voorbeeldHerstel (r 25)) = [.herstel] ∧ g false true (voorbeeldHerstel (r 25)) = [.herstel] ∧ g true true (voorbeeldHerstel (r 26)) = [] ∧
     g true true ziek = [.herstel] ∧ g true true { ziek with herplaatsing := plek } = [.herstel, .billijkeVergoeding] := by decide +kernel
 
-/-- **Is iemand ziek geworden door ernstig wangedrag van de werkgever, dan is er een billijke vergoeding, ook als het ontslag na twee jaar ziekte terecht is.** Bij een reorganisatie geeft onderdeel c die niet. -/
-theorem art7_682_lid1_c : let ziek : Herstelgeval := { voorbeeldHerstel (.langdurigZiek true ⟨26, 26⟩) with feiten := { ziekte := voorbeeldZiek ⟨2024, 9, 1⟩ }, verwijtWerkgever := true }
-    ziek.strijdMet669 = false ∧ ziek.gevolgen 1 = [.billijkeVergoeding] ∧ { ziek with verwijtWerkgever := false }.gevolgen 1 = [] ∧ { voorbeeldHerstel (.vervallen .eindeOnderneming) with verwijtWerkgever := true }.gevolgen 1 = [] := by decide +kernel
-
-/-- **Noemt de werkgever geen enkele grond, dan is herstel mogelijk**: art. 7:669 lid 1 eist er een. Er is dan geen grond van lid 3 die niet klopt, en geen ontslag wegens langdurige ziekte of een combinatie. Lid 7 geeft alleen zijn eigen vergoeding, geen billijke vergoeding. -/
-theorem art7_682_zonderGrond : let h : Herstelgeval := { opzegging := { voorbeeldVernietiging.opzegging with toestemming671a := true }, verwijtWerkgever := true }
-    h.gevolgen 1 = [.herstel] ∧ h.strijdMetLid1 = true ∧ h.strijdMetLid3 [.a, .b] = false ∧ [RedelijkeOntslaggrond.a, .b, .i].map h.opGrond = [false, false, false] ∧
-    (let b : Herstelgeval := { opzegging := { voorbeeldVernietiging.opzegging with geestelijkAmbt := true }, verwijtWerkgever := true }; b.gaatOverHem 7 = true ∧ b.gevolgen 7 = [] ∧ b.gevolgen 3 = [.billijkeVergoeding]) := by decide +kernel
-
 /-- Een werknemer die zonder toestemming is ontslagen om deze omstandigheden: een hulp in de huishouding, een leraar, een bestuurder of een geestelijke. -/
 def voorbeeldHerstelZonder (route : OpzegrouteZonderInstemming) (o : Ontslagomstandigheden) : Herstelgeval :=
   let w : Werkgeversopzegging := { geval := { op := Datum.nr ⟨2026, 9, 1⟩, grond := some o } }
@@ -370,6 +425,21 @@ def voorbeeldHerstelZonder (route : OpzegrouteZonderInstemming) (o : Ontslagomst
     | .bestuurder => { w with bestuurder := .vanRechtspersoon .beslotenVennootschap }
     | .geestelijkAmbt => { w with geestelijkAmbt := true }
     | _ => w }
+
+/-- **De directeur van een bv, nv, stichting of vereniging krijgt zijn baan nooit terug, ook niet als het UWV ten onrechte toestemming gaf.** Geld kan hij wel krijgen. Voor de directeur van een buitenlands bedrijf en van een kerkgenootschap geldt dat verbod niet. -/
+theorem art7_682_en_2_134 : let h (b : Bestuurdersfunctie) : Herstelgeval := { voorbeeldHerstel (.vervallen (.maatregelen true true true 25)) with opzegging := { voorbeeldOpgezegdMetToestemming (.vervallen (.maatregelen true true true 25)) with bestuurder := b }, herstelOnmogelijk := true, onmogelijkDoorWerkgever := true }
+    ([Rechtsvorm.naamlozeVennootschap, .beslotenVennootschap, .stichting, .vereniging].map fun v => ((h (.vanRechtspersoon v)).gevolgen 1, (h (.vanRechtspersoon v)).gevolgen 3)) = List.replicate 4 ([.billijkeVergoeding], [.billijkeVergoeding]) ∧
+    [Bestuurdersfunctie.geen, .vanAndereRechtspersoon, .vergelijkbaarBuitenlands].map (fun b => (h b).gevolgen 1) = List.replicate 3 [.herstel, .billijkeVergoeding] ∧
+    (let leraar := voorbeeldHerstelZonder .grondslag (.verstoord true false); leraar.gevolgen 2 = [.herstel] ∧ { leraar with opzegging := { leraar.opzegging with bestuurder := .vanRechtspersoon .stichting } }.gevolgen 2 = []) := by decide +kernel
+
+/-- **Is iemand ziek geworden door ernstig wangedrag van de werkgever, dan is er een billijke vergoeding, ook als het ontslag na twee jaar ziekte terecht is.** Bij een reorganisatie geeft onderdeel c die niet. -/
+theorem art7_682_lid1_c : let ziek : Herstelgeval := { voorbeeldHerstel (.langdurigZiek true ⟨26, 26⟩) with feiten := { ziekte := voorbeeldZiek ⟨2024, 9, 1⟩ }, verwijtWerkgever := true }
+    ziek.strijdMet669 = false ∧ ziek.gevolgen 1 = [.billijkeVergoeding] ∧ { ziek with verwijtWerkgever := false }.gevolgen 1 = [] ∧ { voorbeeldHerstel (.vervallen .eindeOnderneming) with verwijtWerkgever := true }.gevolgen 1 = [] := by decide +kernel
+
+/-- **Noemt de werkgever geen enkele grond, dan is herstel mogelijk**: art. 7:669 lid 1 eist er een. Er is dan geen grond van lid 3 die niet klopt, en geen ontslag wegens langdurige ziekte of een combinatie. Lid 7 geeft alleen zijn eigen vergoeding, geen billijke vergoeding. -/
+theorem art7_682_zonderGrond : let h : Herstelgeval := { opzegging := { voorbeeldVernietiging.opzegging with toestemming671a := true }, verwijtWerkgever := true }
+    h.gevolgen 1 = [.herstel] ∧ h.strijdMetLid1 = true ∧ h.strijdMetLid3 [.a, .b] = false ∧ [RedelijkeOntslaggrond.a, .b, .i].map h.opGrond = [false, false, false] ∧
+    (let b : Herstelgeval := { opzegging := { voorbeeldVernietiging.opzegging with geestelijkAmbt := true }, verwijtWerkgever := true }; b.gaatOverHem 7 = true ∧ b.gevolgen 7 = [] ∧ b.gevolgen 3 = [.billijkeVergoeding]) := by decide +kernel
 
 /-- **Een huishoudelijke hulp en een leraar kunnen hun baan terugkrijgen, een bestuurder en een geestelijke niet: die krijgen geld.** Was het ontslag terecht maar schoot de werkgever ernstig tekort, dan krijgen zij alle vier een billijke vergoeding. Elk valt onder zijn eigen lid. -/
 theorem art7_682_lid2_lid3 : let g (r : OpzegrouteZonderInstemming) (grond verwijt : Bool) := [1, 2, 3].map ({ voorbeeldHerstelZonder r (.verstoord true grond) with verwijtWerkgever := verwijt }.gevolgen ·); let alle := [OpzegrouteZonderInstemming.huishouden, .grondslag, .bestuurder, .geestelijkAmbt]
@@ -381,31 +451,33 @@ theorem art7_682_lid2_lid3 : let g (r : OpzegrouteZonderInstemming) (grond verwi
 theorem art7_682_lid2_staandeVoet : let g (reden : Bool) := let h := voorbeeldHerstelZonder .huishouden (.verwijtbaar true false); { h with opzegging := { h.opzegging with geval := { h.opzegging.geval with staandeVoet := some ⟨reden, true, true⟩ } } }.gevolgen 2
     g true = [] ∧ g false = [.herstel] := by decide +kernel
 
-/-- **Art. 7:682 lid 7**: kan de rechter deze extra vergoeding toekennen? Alleen als is opgezegd om een combinatie van gronden, en "ten hoogste de helft van de transitievergoeding, bedoeld in artikel 673, lid 2" (`Transitiegeval.hoogstensHelftTransitie`). In centen. -/
+/-- **Art. 7:682 lid 7**: kan de rechter deze extra vergoeding toekennen? Alleen "op verzoek van een werknemer" die haar vraagt, als is opgezegd om een combinatie van gronden, en "ten hoogste de helft van de transitievergoeding, bedoeld in artikel 673, lid 2" (`Transitiegeval.hoogstensHelftTransitie`). In centen. -/
 @[artikel "7:682" 7]
-def Herstelgeval.lid7Mogelijk (h : Herstelgeval) (t : Transitiegeval) (bedrag : Nat) : Bool := bedrag == 0 || (h.gaatOverHem 7 && h.opGrond .i && t.hoogstensHelftTransitie bedrag)
+def Herstelgeval.lid7Mogelijk (h : Herstelgeval) (r : Ontslagverzoek) (t : Transitiegeval) (bedrag : Nat) : Bool := bedrag == 0 || (r.door == .werknemer && r.vraagtLid7 && h.gaatOverHem 7 && h.opGrond .i && t.hoogstensHelftTransitie bedrag)
 
-/-- **Een bestuurder die om een optelsom van gronden wordt ontslagen, kan de helft van de transitievergoeding extra krijgen.** Dat geldt ook voor de huishoudelijke hulp, de leraar en de geestelijke, maar niet voor wie met toestemming is ontslagen. Bij € 12.000 is het hoogstens € 6.000. -/
-theorem art7_682_lid7 : let t := voorbeeldTransitie voorbeeldTransitiedeel; let i : Ontslagomstandigheden := .combinatie [.d, .g] true; let m (h : Herstelgeval) := h.lid7Mogelijk t
+/-- **Een bestuurder die om een optelsom van gronden wordt ontslagen, kan de helft van de transitievergoeding extra krijgen.** Dat geldt ook voor de huishoudelijke hulp, de leraar en de geestelijke, maar niet voor wie met toestemming is ontslagen. Bij € 12.000 is het hoogstens € 6.000. Hij moet er wel om vragen; de werkgever kan dat niet doen. -/
+theorem art7_682_lid7 : let t := voorbeeldTransitie voorbeeldTransitiedeel; let i : Ontslagomstandigheden := .combinatie [.d, .g] true; let m (h : Herstelgeval) := h.lid7Mogelijk { vraagt := [], vraagtLid7 := true } t; let b := voorbeeldHerstelZonder .bestuurder i
     [OpzegrouteZonderInstemming.huishouden, .bestuurder, .geestelijkAmbt, .grondslag, .dringendeReden].map (fun r => m (voorbeeldHerstelZonder r i) 600000) = [true, true, true, true, false] ∧ m (voorbeeldHerstelZonder .bestuurder i) 600001 = false ∧
-    m (voorbeeldHerstelZonder .bestuurder (.verstoord true true)) 1 = false ∧ m (voorbeeldHerstel i) 1 = false ∧ m (voorbeeldHerstel i) 0 = true := by decide +kernel
+    m (voorbeeldHerstelZonder .bestuurder (.verstoord true true)) 1 = false ∧ m (voorbeeldHerstel i) 1 = false ∧ m (voorbeeldHerstel i) 0 = true ∧
+    b.lid7Mogelijk { vraagt := [.billijkeVergoeding] } t 1 = false ∧ b.lid7Mogelijk { door := .werkgever, vraagt := [], vraagtLid7 := true } t 1 = false := by decide +kernel
 
 /-- **De rechter die ontbindt en de rechter die achteraf oordeelt, hebben bij een combinatie van gronden dezelfde bovengrens** (art. 7:671b lid 8 en 7:682 lid 7). -/
-theorem art7_682_lid7_en_7_671b (h : Herstelgeval) (t : Transitiegeval) (b : Nat) (x : Bedragbreuk) (g : h.gaatOverHem 7 = true) (i : h.opGrond .i = true) (hx : t.lid2Bedrag = some x) (hn : 0 < x.2) : h.lid7Mogelijk t b = art7_671b_lid8_mogelijk .i (x.1 / x.2) b := by
+theorem art7_682_lid7_en_7_671b (h : Herstelgeval) (r : Ontslagverzoek) (t : Transitiegeval) (b : Nat) (x : Bedragbreuk) (hr : r.door = .werknemer) (hv : r.vraagtLid7 = true) (g : h.gaatOverHem 7 = true) (i : h.opGrond .i = true) (hx : t.lid2Bedrag = some x) (hn : 0 < x.2) : h.lid7Mogelijk r t b = art7_671b_lid8_mogelijk .i (x.1 / x.2) b := by
   rw [art7_671b_lid8_en_7_673 t b x hx hn]
-  by_cases k : b = 0 <;> simp [Herstelgeval.lid7Mogelijk, Transitiegeval.hoogstensHelftTransitie, g, i, k, hx]
+  by_cases k : b = 0 <;> simp [Herstelgeval.lid7Mogelijk, Transitiegeval.hoogstensHelftTransitie, g, i, k, hx, hr, hv]
 
 /-! ## Herstel na een ontbinding, en hoe wordt hersteld (art. 7:682 lid 4, 5, 6 en 8) -/
 
-/-- Art. 7:682 lid 4 en 5: wat de kantonrechter kan doen als de overeenkomst is ontbonden op grond a en een ander binnen 26 weken na de datum van de beschikking het werk krijgt. Lid 4 geldt voor een gewone werkgever, lid 5 voor een uitzendwerkgever. -/
+/-- Art. 7:682 lid 4 en 5: wat de kantonrechter kan doen als de overeenkomst is ontbonden op grond a en een ander binnen 26 weken na de datum van de beschikking het werk krijgt. Lid 4 geldt voor een gewone werkgever, lid 5 voor een uitzendwerkgever. Verbiedt Boek 2 herstel, dan blijft de vergoeding over. -/
 @[artikel "7:682" 4, artikel "7:682" 5]
-def Werkgeversontbinding.gevolgenNaHerbezetting (v : Werkgeversontbinding) (uitzend : Bool) (h : Herbezetting) (lid : Nat) : List Ontslaggevolg :=
-  if lid == (if uitzend then 5 else 4) && h.gepasseerd uitzend (some v.grond) v.zaak.dagtekening then [.herstel, .billijkeVergoeding] else []
+def Werkgeversontbinding.gevolgenNaHerbezetting (v : Werkgeversontbinding) (uitzend : Bool) (h : Herbezetting) (lid : Nat) (bestuurder : Bestuurdersfunctie := .geen) : List Ontslaggevolg :=
+  if lid == (if uitzend then 5 else 4) && h.gepasseerd uitzend (some v.grond) v.zaak.dagtekening then (if bestuurder.herstelVerboden then [] else [.herstel]) ++ [.billijkeVergoeding] else []
 
 /-- **Ook na een ontbinding wegens een reorganisatie heeft de werknemer 26 weken voorrang**, geteld vanaf de beschikking en niet vanaf het einde van de overeenkomst. Hier is niet vernietiging maar herstel mogelijk. Na een ontbinding om een conflict geldt dit niet. -/
 theorem art7_682_lid4_lid5 : let d := Datum.nr ⟨2026, 9, 1⟩; let g (o : Ontslagomstandigheden) (u : Bool) (op : Dag) (w : Werkgelijkheid) := [1, 2, 3, 4, 5].map ((voorbeeldOntbinding o).gevolgenNaHerbezetting u { op := op, werk := w } ·); let a : Ontslagomstandigheden := .vervallen .eindeOnderneming
     g a false (d + 182) .dezelfde = [[], [], [], [.herstel, .billijkeVergoeding], []] ∧ g a true (d + 182) .vergelijkbaar = [[], [], [], [], [.herstel, .billijkeVergoeding]] ∧ g a false (d + 183) .dezelfde = List.replicate 5 [] ∧ g a true (d + 183) .dezelfde = List.replicate 5 [] ∧
-    g a false d .vergelijkbaar = List.replicate 5 [] ∧ g (.verstoord true true) false d .dezelfde = List.replicate 5 [] := by decide +kernel
+    g a false d .vergelijkbaar = List.replicate 5 [] ∧ g (.verstoord true true) false d .dezelfde = List.replicate 5 [] ∧
+    (voorbeeldOntbinding a).gevolgenNaHerbezetting false { op := d } 4 (.vanRechtspersoon .beslotenVennootschap) = [.billijkeVergoeding] ∧ (voorbeeldOntbinding a).gevolgenNaHerbezetting true { op := d } 5 (.vanRechtspersoon .naamlozeVennootschap) = [.billijkeVergoeding] := by decide +kernel
 
 /-- Een veroordeling om de arbeidsovereenkomst te herstellen. -/
 @[artikel "7:682" 4, artikel "7:682" 5, artikel "7:682" 6]
@@ -441,8 +513,16 @@ theorem art7_681_lid2_en_7_682_lid8 (b : Afspraakbron) : art7_681_lid2_dwang.bed
 
 /-! ## De weg van art. 7:681 en die van art. 7:682 -/
 
-/-- **Ontslag in strijd met art. 7:671 en ontslag zonder goede grond zijn twee verschillende wegen.** Gaat een van de leden 1, 2, 3 en 7 van art. 7:682 over de werknemer, dan had de werkgever een van de gevallen van art. 7:671 lid 1, en is art. 7:681 lid 1 onder a dicht. -/
-theorem art7_681_onderA_en_7_682 (v : Vernietigingsgeval) (h : Herstelgeval) (ho : h.opzegging = v.opzegging) (lid : Nat) (k : h.gaatOverHem lid = true) : Vernietigingsonderdeel.a ∉ v.onderdelen ∧ (Vernietigingsonderdeel.a ∈ v.onderdelen → h.gevolgen lid = []) := by
+/-- **Ontslag in strijd met art. 7:671 en ontslag zonder goede grond zijn twee verschillende wegen.** Gaat een van de leden 1, 2, 3 en 7 van art. 7:682 over de werknemer, dan had de werkgever een van de gevallen van art. 7:671 lid 1, en is art. 7:681 lid 1 onder a dicht. Andersom: kan de werknemer een beroep doen op onderdeel a, dan geeft geen van die leden hem iets. -/
+theorem art7_681_onderA_en_7_682 (v : Vernietigingsgeval) (h : Herstelgeval) (ho : h.opzegging = v.opzegging) (lid : Nat) : (h.gaatOverHem lid = true → Vernietigingsonderdeel.a ∉ v.onderdelen) ∧ (Vernietigingsonderdeel.a ∈ v.onderdelen → h.gaatOverHem lid = false ∧ h.gevolgen lid = []) := by
+  suffices s : h.gaatOverHem lid = true → Vernietigingsonderdeel.a ∉ v.onderdelen by
+    refine ⟨s, fun m => ?_⟩
+    have g : h.gaatOverHem lid = false := by
+      cases e : h.gaatOverHem lid
+      · rfl
+      · exact absurd m (s e)
+    exact ⟨g, by simp [Herstelgeval.gevolgen, Herstelgeval.herstelMogelijk, Herstelgeval.vergoedingMogelijk, g]⟩
+  intro k
   have weg : ∃ r, v.opzegging.viaWeg r = true := by
     simp only [Herstelgeval.gaatOverHem, ho, Bool.and_eq_true] at k
     have k := k.2
@@ -466,162 +546,12 @@ theorem art7_681_onderA_en_7_682 (v : Vernietigingsgeval) (h : Herstelgeval) (ho
     split
     · simp
     · simp [Vernietigingsgeval.valtOnder, s]
-  exact ⟨n, fun h => absurd h n⟩
+  exact n
 
 /-- **Bij een opzegverbod staan beide wegen open.** Is een zieke werknemer met onterechte toestemming om een reorganisatie ontslagen, dan kan hij de opzegging laten vernietigen of herstel vragen. Stemde hij in, dan is er geen van beide. -/
 theorem art7_681_en_7_682_samen : let h : Herstelgeval := { voorbeeldHerstel (.vervallen (.maatregelen true true true 25)) with feiten := { ziekte := voorbeeldZiek ⟨2026, 8, 1⟩ } }; let v (h : Herstelgeval) : Vernietigingsgeval := { opzegging := h.opzegging, feiten := h.feiten }
     (v h).gevolgen = [.vernietiging, .billijkeVergoeding] ∧ h.gevolgen 1 = [.herstel] ∧
     (let i := { h with opzegging := { h.opzegging with toestemming671a := false, instemming := some { dagtekening := h.opzegging.geval.op } } }; (v i).gevolgen = [] ∧ [1, 2, 3].map (i.gevolgen ·) = [[], [], []]) := by decide +kernel
-
-/-! ## Hoger beroep en cassatie (art. 7:683) -/
-
-/-- Wat de rechter in een ontslagzaak besliste. -/
-@[artikel "7:683" 1, artikel "7:683" 2]
-inductive Ontslagbeschikking where
-  /-- Ontbinding op grond van art. 7:671b (verzoek van de werkgever) of 7:671c (van de werknemer). -/
-  | ontbinding (opVerzoekVan : Arbeidspartij)
-  /-- Vernietiging van de opzegging op grond van art. 7:677 lid 4 of 7:681. -/
-  | vernietiging
-  /-- Herstel op grond van art. 7:682. -/
-  | herstel
-  /-- Iets anders, zoals alleen een vergoeding. -/
-  | ander
-  deriving DecidableEq, Repr
-
-vereist WetboekVanBurgerlijkeRechtsvordering art "360" lid 1 voor Ontslagbeschikking omdat "de gewone regel bij een beschikking: hoger beroep schorst de werking, tenzij zij uitvoerbaar bij voorraad is verklaard"
-
-/-- Art. 7:683 lid 1: schorst hoger beroep of cassatie de tenuitvoerlegging? Bij ontbinding, vernietiging en herstel nooit. Bij een andere beschikking geldt de gewone regel. -/
-@[artikel "7:683" 1]
-def Ontslagbeschikking.beroepSchorst (b : Ontslagbeschikking) (uitvoerbaarBijVoorraad : Bool) : Bool := match b with
-  | .ontbinding _ | .vernietiging | .herstel => false
-  | .ander => !uitvoerbaarBijVoorraad
-
-/-- Waarover iemand in hoger beroep of cassatie wil. -/
-@[artikel "7:683" 2]
-inductive Beroepsonderwerp where
-  /-- Dat er is ontbonden, of tegen welke dag. -/
-  | einde
-  /-- "de vergoeding, bedoeld in artikel 671c, lid 2 of lid 3". -/
-  | vergoeding
-  deriving DecidableEq, Repr
-
-/-- Art. 7:683 lid 2: kan het beroep hierover gaan? Bij "een op verzoek van de werknemer toegewezen ontbinding" alleen over de vergoeding. -/
-@[artikel "7:683" 2]
-def Ontslagbeschikking.beroepMogelijkOver (b : Ontslagbeschikking) (o : Beroepsonderwerp) : Bool := b != .ontbinding .werknemer || o == .vergoeding
-
-/-- **Wie in hoger beroep gaat, houdt het ontslag of de terugkeer daarmee niet tegen.** Moet de werkgever alleen een vergoeding betalen, dan hoeft dat tijdens het beroep niet, tenzij de rechter anders bepaalde. Kreeg de werknemer zelf ontbinding, dan kan het beroep alleen over geld gaan. -/
-theorem art7_683_lid1_lid2 (p : Arbeidspartij) (u : Bool) : [Ontslagbeschikking.ontbinding p, .vernietiging, .herstel].map (·.beroepSchorst u) = [false, false, false] ∧ Ontslagbeschikking.ander.beroepSchorst false = true ∧ Ontslagbeschikking.ander.beroepSchorst true = false ∧
-    ((Ontslagbeschikking.ontbinding p).beroepMogelijkOver .einde = true ↔ p = .werkgever) ∧ (Ontslagbeschikking.ontbinding p).beroepMogelijkOver .vergoeding = true ∧ Ontslagbeschikking.herstel.beroepMogelijkOver .einde = true := by
-  cases p <;> cases u <;> decide
-
-/-- Welke rechter oordeelt. -/
-@[artikel "7:683" 3, artikel "7:683" 5, artikel "7:683" 6]
-inductive Ontslaginstantie where
-  | eersteAanleg
-  /-- "in hoger beroep" -/
-  | hogerBeroep
-  /-- De Hoge Raad zelf. -/
-  | cassatie
-  /-- "na verwijzing in cassatie" -/
-  | naVerwijzing
-  deriving DecidableEq, Repr
-
-/-- Wat de rechter in beroep van de eerdere beslissing vindt: wat daarbij "ten onrechte" is gebeurd. -/
-@[artikel "7:683" 3, artikel "7:683" 5, artikel "7:683" 6]
-inductive Beroepsoordeel where
-  /-- De eerdere beslissing klopt. -/
-  | juist
-  /-- Ontbinding is ten onrechte toegewezen of afgewezen, op verzoek van deze partij. -/
-  | ontbinding (opVerzoekVan : Arbeidspartij) (toegewezen : Bool)
-  /-- Vernietiging van de opzegging is ten onrechte toegewezen of afgewezen. -/
-  | vernietiging (toegewezen : Bool)
-  /-- Herstel is ten onrechte toegewezen of afgewezen. -/
-  | herstel (toegewezen : Bool)
-  deriving DecidableEq, Repr
-
-/-- Art. 7:683 lid 3, 5 en 6: welk lid zegt wat er dan gebeurt? Bij een ontbinding op verzoek van de werknemer die ten onrechte is toegewezen geen: daarover is geen beroep mogelijk (lid 2). -/
-@[artikel "7:683" 3, artikel "7:683" 5, artikel "7:683" 6]
-def Beroepsoordeel.lid : Beroepsoordeel → Option Nat
-  | .ontbinding .werkgever true | .vernietiging false | .herstel false => some 3
-  | .ontbinding _ false => some 5
-  | .vernietiging true | .herstel true => some 6
-  | .juist | .ontbinding .werknemer true => none
-
-/-- Wat de rechter in beroep over de arbeidsovereenkomst bepaalt. De vergoeding van lid 5 staat in `Werkgeversontbinding.inBeroep` en `Werknemersontbinding.inBeroep`. -/
-@[artikel "7:683" 3, artikel "7:683" 4, artikel "7:683" 5, artikel "7:683" 6]
-structure Beroepsuitspraak where
-  /-- De dag van de beslissing in beroep. -/
-  beslist : Dag
-  herstel : Option Herstelveroordeling := none
-  /-- De billijke vergoeding van lid 3, in centen. -/
-  billijk : Nat := 0
-  /-- "op welk tijdstip de arbeidsovereenkomst eindigt". -/
-  eindigt : Option Dag := none
-  deriving DecidableEq, Repr
-
-/-- **Art. 7:683 lid 3 tot en met 6**: kan de rechter dit bepalen? Lid 3: herstel of een billijke vergoeding, niet allebei; herstel zoals in art. 7:682 lid 6 (lid 4). Lid 5 en 6: hij "bepaalt" een einde. `geeindigd`: de dag waarop de overeenkomst na de eerdere beslissing eindigde. -/
-@[artikel "7:683" 3, artikel "7:683" 4, artikel "7:683" 5, artikel "7:683" 6]
-def Beroepsuitspraak.mogelijk (u : Beroepsuitspraak) (i : Ontslaginstantie) (o : Beroepsoordeel) (geeindigd : Dag) : Bool := (i == .hogerBeroep || i == .naVerwijzing) && match o.lid with
-  | some 3 => u.eindigt.isNone && match u.herstel with
-    | some h => h.voldoet 1 geeindigd && u.billijk == 0
-    | none => true
-  | some _ => u.herstel.isNone && u.billijk == 0 && u.eindigt.any (u.beslist ≤ ·)
-  | none => u.herstel.isNone && u.billijk == 0 && u.eindigt.isNone
-
-/-- **Elke vergissing van de kantonrechter heeft haar eigen herstel.** Ten onrechte ontslagen: terug in dienst of geld. Ten onrechte in dienst gebleven: alsnog een einde. -/
-theorem art7_683_welkLid (p : Arbeidspartij) : Beroepsoordeel.lid (.ontbinding .werkgever true) = some 3 ∧ Beroepsoordeel.lid (.vernietiging false) = some 3 ∧ Beroepsoordeel.lid (.herstel false) = some 3 ∧ Beroepsoordeel.lid (.ontbinding p false) = some 5 ∧
-    Beroepsoordeel.lid (.vernietiging true) = some 6 ∧ Beroepsoordeel.lid (.herstel true) = some 6 ∧ Beroepsoordeel.lid (.ontbinding .werknemer true) = none ∧ Beroepsoordeel.juist.lid = none := by cases p <;> decide
-
-/-- **In hoger beroep kan de rechter de opzegging niet meer vernietigen; hij kan de werkgever wel tot herstel veroordelen of geld toekennen.** Zit er tijd tussen het einde en het herstel, dan regelt hij de onderbreking. De Hoge Raad en de kantonrechter kunnen dit niet. -/
-theorem art7_683_lid3_lid4 (o : Beroepsoordeel) (ho : o.lid = some 3) (i : Ontslaginstantie) (e d : Dag) : let m (i : Ontslaginstantie) (h : Option Herstelveroordeling) (b : Nat) (t : Option Dag) := ({ beslist := d, herstel := h, billijk := b, eindigt := t } : Beroepsuitspraak).mogelijk i o e
-    let b := m .hogerBeroep; (b (some { vanaf := e + 2, voorzieningen := true }) 0 none = true ∧ b (some { vanaf := e + 2 }) 0 none = false ∧ b none 5000000 none = true ∧ b (some { vanaf := e + 1 }) 1 none = false ∧ b none 0 (some d) = false) ∧
-    (m i none 1 none = true ↔ i = .hogerBeroep ∨ i = .naVerwijzing) := by
-  have a : ¬ e + 2 ≤ e + 1 := Nat.not_succ_le_self (e + 1)
-  have c : e ≤ e + 2 := Nat.le_add_right e 2
-  cases i <;> simp [Beroepsuitspraak.mogelijk, ho, Herstelveroordeling.voldoet, a, c]
-
-/-- **Had de werknemer niet terug gemogen of had de rechter moeten ontbinden, dan eindigt de overeenkomst alsnog, maar niet met terugwerkende kracht.** De rechter moet een dag noemen. -/
-theorem art7_683_lid5_lid6 (o : Beroepsoordeel) (ho : o.lid = some 5 ∨ o.lid = some 6) (i : Ontslaginstantie) (e d : Dag) (h : Herstelveroordeling) (n : Nat) : let m (i : Ontslaginstantie) (u : Beroepsuitspraak) := u.mogelijk i o e
-    m .hogerBeroep { beslist := d, eindigt := some (d + n) } = true ∧ m .naVerwijzing { beslist := d, eindigt := some d } = true ∧ m .hogerBeroep { beslist := d + 1, eindigt := some d } = false ∧ m .hogerBeroep { beslist := d } = false ∧
-    m .hogerBeroep { beslist := d, eindigt := some d, herstel := some h } = false ∧ m .hogerBeroep { beslist := d, eindigt := some d, billijk := n + 1 } = false ∧ (m i { beslist := d, eindigt := some d } = true ↔ i = .hogerBeroep ∨ i = .naVerwijzing) := by
-  rcases ho with ho | ho <;> cases i <;> simp [Beroepsuitspraak.mogelijk, ho]
-
-/-- **Klopte de beslissing van de kantonrechter, dan verandert er in beroep niets**: geen herstel, geen vergoeding en geen ander einde. Ook op een ontbinding die de werknemer zelf vroeg, komt de rechter zo niet terug (lid 2). -/
-theorem art7_683_geenLid (o : Beroepsoordeel) (ho : o.lid = none) (e d : Dag) (h : Herstelveroordeling) (n : Nat) : let m (u : Beroepsuitspraak) := u.mogelijk .hogerBeroep o e
-    m { beslist := d } = true ∧ m { beslist := d, herstel := some h } = false ∧ m { beslist := d, billijk := n + 1 } = false ∧ m { beslist := d, eindigt := some d } = false := by simp [Beroepsuitspraak.mogelijk, ho]
-
-/-- Art. 7:671b lid 8, 9 onder c en 10: zijn de vergoedingen van deze uitspraak toegestaan, los van de dag van het einde? -/
-@[artikel "7:683" 5, artikel "7:671b" 8, artikel "7:671b" 9, artikel "7:671b" 10]
-def Werkgeversontbinding.vergoedingenMogelijk (v : Werkgeversontbinding) (u : Ontbindingsuitspraak) : Bool :=
-  let vast := !v.zaak.dienst.tussentijdsOpzegbaar
-  v.zaak.billijkMogelijk u.billijk && art7_671b_lid8_mogelijk v.grond v.transitievergoeding u.combinatie && (u.loonvergoeding == 0 || (vast && v.zaak.binnenRestloon u.eindigt u.loonvergoeding)) &&
-    (u.aanWerkgever == 0 || (vast && v.zaak.verwijtWerknemer && v.zaak.binnenRestloon u.eindigt u.aanWerkgever && u.loonvergoeding == 0 && u.billijk == 0))
-
-/-- Art. 7:671c lid 2, 3 en 4: zijn de vergoedingen van deze uitspraak toegestaan, los van de dag van het einde? -/
-@[artikel "7:683" 5, artikel "7:671c" 2, artikel "7:671c" 3, artikel "7:671c" 4]
-def Werknemersontbinding.vergoedingenMogelijk (v : Werknemersontbinding) (u : Ontbindingsuitspraak) : Bool :=
-  v.zaak.billijkMogelijk u.billijk && u.combinatie == 0 && (u.loonvergoeding == 0 || (!v.zaak.dienst.tussentijdsOpzegbaar && v.billijkVoorWerknemer && v.zaak.binnenRestloon u.eindigt u.loonvergoeding)) && (u.aanWerkgever == 0 || v.aanWerkgeverMogelijk u)
-
-/-- **De regels voor de vergoeding zijn in beroep dezelfde als bij de kantonrechter.** Wat art. 7:671b en 7:671c toestaan, is steeds: het verzoek kan worden ingewilligd, de dag klopt, en de vergoedingen kloppen. -/
-theorem art7_683_lid5_zelfdeVergoeding (v : Werkgeversontbinding) (w : Werknemersontbinding) (u : Ontbindingsuitspraak) : v.uitspraakMogelijk u = (v.inwilligbaar && v.zaak.eindeOpVerzoekWerkgever u.eindigt && v.vergoedingenMogelijk u) ∧
-    w.uitspraakMogelijk u = (w.moetSnelEindigen && w.zaak.eindeMogelijk u.eindigt && w.vergoedingenMogelijk u) := by
-  simp only [Werkgeversontbinding.uitspraakMogelijk, Werkgeversontbinding.vergoedingenMogelijk, Werknemersontbinding.uitspraakMogelijk, Werknemersontbinding.vergoedingenMogelijk, Bool.and_assoc, and_self]
-
-/-- Art. 7:683 lid 5: kan de rechter in beroep op dag `beslist` zo ontbinden, als de kantonrechter het verzoek van de werkgever ten onrechte afwees? De dag kiest hij zelf, maar niet na een einde van rechtswege. -/
-@[artikel "7:683" 5]
-def Werkgeversontbinding.inBeroep (v : Werkgeversontbinding) (beslist : Dag) (u : Ontbindingsuitspraak) : Bool := v.inwilligbaar && ({ beslist := beslist, eindigt := some u.eindigt } : Beroepsuitspraak).mogelijk .hogerBeroep (.ontbinding .werkgever false) beslist &&
-  v.zaak.uiterlijkEinde.all (u.eindigt ≤ ·) && v.vergoedingenMogelijk u
-
-/-- Art. 7:683 lid 5: hetzelfde bij een verzoek van de werknemer. -/
-@[artikel "7:683" 5]
-def Werknemersontbinding.inBeroep (v : Werknemersontbinding) (beslist : Dag) (u : Ontbindingsuitspraak) : Bool := v.moetSnelEindigen && ({ beslist := beslist, eindigt := some u.eindigt } : Beroepsuitspraak).mogelijk .hogerBeroep (.ontbinding .werknemer false) beslist &&
-  v.zaak.uiterlijkEinde.all (u.eindigt ≤ ·) && v.vergoedingenMogelijk u
-
-/-- **Het hof hoeft geen opzegtermijn te rekenen, maar moet voor de vergoeding dezelfde regels volgen.** De kantonrechter kon alleen 30 november 2026 kiezen; het hof dat op 1 maart 2027 beslist, kan die dag of elke latere dag nemen. Een billijke vergoeding vraagt ook dan ernstig verwijt van de werkgever. -/
-theorem art7_683_lid5_hof : let v := voorbeeldOntbinding (.verstoord true true); let d := Datum.nr ⟨2027, 3, 1⟩; let fout := { v with zaak := { v.zaak with verwijtWerkgever := true } }; let w : Werknemersontbinding := { zaak := voorbeeldZaak voorbeeldVast }
-    v.uitspraakMogelijk { eindigt := d } = false ∧ v.inBeroep d { eindigt := d } = true ∧ v.inBeroep d { eindigt := d + 30 } = true ∧ v.inBeroep d { eindigt := d - 1 } = false ∧ v.inBeroep d { eindigt := d, billijk := 1 } = false ∧ fout.inBeroep d { eindigt := d, billijk := 1 } = true ∧
-    (voorbeeldOntbinding (.verstoord true false)).inBeroep d { eindigt := d } = false ∧ w.inBeroep d { eindigt := d } = true ∧ w.inBeroep d { eindigt := d - 1 } = false ∧ w.inBeroep d { eindigt := d, billijk := 1 } = false ∧ { w with moetSnelEindigen := false }.inBeroep d { eindigt := d } = false ∧
-    (let t := voorbeeldOntbinding (.verstoord true true) (voorbeeldTijdelijkContract []); let dec := Datum.nr ⟨2027, 12, 31⟩; t.inBeroep d { eindigt := dec } = true ∧ t.inBeroep d { eindigt := dec + 1 } = false ∧ ({ zaak := voorbeeldZaak (voorbeeldTijdelijkContract []) } : Werknemersontbinding).inBeroep d { eindigt := dec } = true ∧ ({ zaak := voorbeeldZaak (voorbeeldTijdelijkContract []) } : Werknemersontbinding).inBeroep d { eindigt := dec + 1 } = false) := by decide +kernel
 
 /-! ## Een heel lang contract (art. 7:684) -/
 
@@ -631,10 +561,10 @@ def Arbeidscontract.langerDanVijfJaar (d : Arbeidscontract) (voorLeven : Bool) :
   | .totEnMet l => decide (maandenVanaf d.ingang 60 < l)
   | _ => false
 
-/-- Art. 7:684 lid 1: de laatste dag van de overeenkomst als op dag `op` op grond van dit artikel wordt opgezegd; `none`: dat kan niet. Alleen de werknemer kan dit, "van het tijdstip waarop vijf jaren sedert haar aanvang zijn verlopen", met zes maanden. Een contract dat eerder afloopt, duurt er niet langer door. -/
+/-- Art. 7:684 lid 1: de laatste dag van de overeenkomst als op dag `op` op grond van dit artikel wordt opgezegd; `none`: dat kan niet. Alleen de werknemer kan dit, "van het tijdstip waarop vijf jaren sedert haar aanvang zijn verlopen", met zes maanden. Een contract dat eerder afloopt, duurt er niet langer door, en een contract dat op dag `op` al was geëindigd, kan niet meer worden opgezegd. -/
 @[artikel "7:684" 1, artikel "7:672" 1]
 def Arbeidscontract.eindeVolgens684 (d : Arbeidscontract) (voorLeven : Bool) (door : Arbeidspartij) (op : Dag) (dag : Option Opzegdagafspraak := none) : Option Dag :=
-  if door == .werknemer && d.langerDanVijfJaar voorLeven && decide (maandenVanaf d.ingang 60 < op) then
+  if door == .werknemer && d.langerDanVijfJaar voorLeven && decide (maandenVanaf d.ingang 60 < op) && d.laatsteDag.all (op ≤ ·) then
     let e := (geldendeOpzegdag dag).eersteVanaf (termijnEindeMaanden op 6)
     some (min e (d.duur.laatste.getD e))
   else none
@@ -643,10 +573,12 @@ def Arbeidscontract.eindeVolgens684 (d : Arbeidscontract) (voorLeven : Bool) (do
 @[artikel "7:684" 2]
 def art7_684_lid2_dwang : Arbeidsdwang := .nooitTenNadele
 
-/-- Art. 7:677 lid 4 met 7:684: wat de werknemer moet betalen als hij een contract voor bepaalde tijd voortijdig opzegt. Zegt hij op volgens art. 7:684, met de juiste termijn, dan is dat niets. `none`: het bedrag is onbekend, omdat het einde van het contract dat is. -/
-@[artikel "7:684" 1, artikel "7:677" 4]
-def Staandevoetzaak.vergoedingLid4Met684 (z : Staandevoetzaak) (voorLeven : Bool) (billijk : Option Nat) : Option Nat :=
-  if (z.dienst.eindeVolgens684 voorLeven z.handeling.geval.door z.handeling.geval.op z.handeling.geval.dag).any (· ≤ z.handeling.tegen) then some 0 else z.vergoedingLid4 billijk
+/-- Art. 7:684 met 7:672 lid 11 en 12 en 7:677 lid 4: wat de opzegger betaalt als een contract dat niet tussentijds kan worden opgezegd, voortijdig wordt opgezegd. Mag de werknemer op grond van art. 7:684 opzeggen, dan kost te vroeg vertrekken hem het loon tot de dag waarop hij weg kon (lezing 8), en kan de rechter dat matigen zoals bij art. 7:672 lid 12. In alle andere gevallen geldt art. 7:677 lid 4. `none`: het bedrag is onbekend. -/
+@[artikel "7:684" 1, artikel "7:677" 4, artikel "7:672" 11, artikel "7:672" 12]
+def Staandevoetzaak.vergoedingMet684 (z : Staandevoetzaak) (voorLeven : Bool) (billijk : Option Nat) : Option Nat :=
+  match z.dienst.eindeVolgens684 voorLeven z.handeling.geval.door z.handeling.geval.op z.handeling.geval.dag with
+  | some e => if z.inStrijd then (z.loonTot (some e)).map fun v => billijk.elim v (gematigdTot v (z.handeling.bodem (inGeldVastgesteld z.loon))) else some 0
+  | none => z.vergoedingLid4 billijk
 
 /-- **Na vijf jaar kan een werknemer altijd weg, ook uit een contract van acht jaar zonder opzegmogelijkheid.** Van een contract vanaf 1 januari 2021 kan hij vanaf 1 januari 2026 af, met zes maanden en tegen het einde van de maand. De werkgever kan dat niet. Een contract van precies vijf jaar valt er niet onder, een dag langer wel, en een contract voor het leven altijd. -/
 theorem art7_684_lid1 : let c (l : Datum) : Arbeidscontract := { ingang := Datum.nr ⟨2021, 1, 1⟩, duur := .totEnMet l.nr }; let e (d : Arbeidscontract) (leven : Bool) (p : Arbeidspartij) (op : Datum) := (d.eindeVolgens684 leven p op.nr).map Kalender.datumVan
@@ -655,10 +587,18 @@ theorem art7_684_lid1 : let c (l : Datum) : Arbeidscontract := { ingang := Datum
     (c ⟨2025, 12, 31⟩).langerDanVijfJaar false = false ∧ (c ⟨2026, 1, 1⟩).langerDanVijfJaar false = true ∧ e leven true .werknemer ⟨2026, 1, 1⟩ = some ⟨2026, 7, 31⟩ ∧ e leven true .werknemer ⟨2025, 12, 31⟩ = none ∧ e leven false .werknemer ⟨2026, 1, 1⟩ = none ∧
     ({ ingang := Datum.nr ⟨2021, 1, 1⟩ } : Arbeidscontract).langerDanVijfJaar true = false ∧ ((acht.eindeVolgens684 false .werknemer (Datum.nr ⟨2026, 1, 1⟩) (some { soort := .elkeDag })).map Kalender.datumVan) = some ⟨2026, 7, 1⟩ := by decide +kernel
 
-/-- **Art. 7:684 is de uitzondering op art. 7:667 lid 3.** Zonder afspraak op papier kan niemand een contract van acht jaar tussentijds opzeggen; na vijf jaar kan de werknemer dat toch, en dan betaalt hij geen vergoeding. Vertrekt hij eerder dan na zes maanden, of zegt de werkgever op, dan wel. -/
-theorem art7_684_en_7_667_lid3 : let d : Arbeidscontract := { ingang := Datum.nr ⟨2021, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2028, 12, 31⟩) }; let juli := Datum.nr ⟨2026, 7, 31⟩
-    let z (p : Arbeidspartij) (tegen : Dag) : Staandevoetzaak := { voorbeeldStaandeVoet p d false with handeling := { geval := { op := Datum.nr ⟨2026, 1, 15⟩, door := p, duur := { einde := { dienst := d } } }, tegen := tegen } }; let b (p : Arbeidspartij) (tegen : Dag) := ((z p tegen).vergoedingLid4Met684 false none).any (0 < ·)
-    d.opzegbaarTegen juli = false ∧ (z .werknemer juli).inStrijd = true ∧ b .werknemer juli = false ∧ b .werknemer (juli - 1) = true ∧ b .werkgever juli = true ∧ (z .werkgever juli).vergoedingLid4Met684 false none = (z .werkgever juli).vergoedingLid4 none := by decide +kernel
+/-- **Een contract dat al is afgelopen, kan niet meer worden opgezegd.** Op de laatste dag kan het nog, maar dan eindigt het toch al. Dat geldt ook als het op een andere manier eerder eindigde. -/
+theorem art7_684_afgelopen : let d : Arbeidscontract := { ingang := Datum.nr ⟨2021, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2028, 12, 31⟩) }; let e (d : Arbeidscontract) (op : Dag) := d.eindeVolgens684 false .werknemer op; let eind := Datum.nr ⟨2028, 12, 31⟩; let mei := Datum.nr ⟨2026, 5, 31⟩
+    e d eind = some eind ∧ e d (eind + 1) = none ∧ e { d with andersGeeindigd := some mei } (mei + 1) = none ∧ (e { d with andersGeeindigd := some mei } mei).isSome = true := by decide +kernel
+
+/-- **Art. 7:684 is de uitzondering op art. 7:667 lid 3, en wie dan een dag te vroeg gaat, betaalt een dag loon.** Zonder afspraak op papier kan niemand een contract van acht jaar tussentijds opzeggen; na vijf jaar kan de werknemer dat toch. Zegt hij op 15 januari 2026 op, dan kan hij op 31 juli weg. Gaat hij op 30 juli, dan is hij € 100 verschuldigd.
+Gaat hij meteen, dan betaalt hij ruim zes maanden loon, en de rechter kan dat verlagen tot drie. De werkgever die hetzelfde doet, en de werknemer die nog geen vijf jaar in dienst is, betalen het loon tot het einde van het contract. Bij een contract voor het leven is het bedrag dankzij dit artikel bekend. -/
+theorem art7_684_en_7_667_lid3 : let d (i : Datum) : Arbeidscontract := { ingang := i.nr, duur := .totEnMet (Datum.nr ⟨2028, 12, 31⟩) }; let juli := Datum.nr ⟨2026, 7, 31⟩; let op := Datum.nr ⟨2026, 1, 15⟩; let oud := d ⟨2021, 1, 1⟩; let nieuw := d ⟨2021, 2, 1⟩
+    let z (d : Arbeidscontract) (p : Arbeidspartij) (tegen : Dag) : Staandevoetzaak := { voorbeeldStaandeVoet p d false with handeling := { geval := { op := op, door := p, duur := { einde := { dienst := d } } }, tegen := tegen } }; let b (z : Staandevoetzaak) := z.vergoedingMet684 false
+    oud.opzegbaarTegen juli = false ∧ b (z oud .werknemer juli) none = some 0 ∧ b (z oud .werknemer (juli - 1)) none = some (10000 * loonnoemer) ∧ b (z oud .werknemer (juli - 1)) (some 0) = some (10000 * loonnoemer) ∧ (z oud .werknemer (juli - 1)).vergoedingLid4 none = some (9000000 * loonnoemer) ∧
+    b (z oud .werknemer op) none = some (2020000 * loonnoemer) ∧ b (z oud .werknemer op) (some 0) = some (930000 * loonnoemer) ∧ b (z oud .werkgever juli) none = (z oud .werkgever juli).vergoedingLid4 none ∧ b (z nieuw .werknemer juli) none = some (8990000 * loonnoemer) ∧
+    b { z oud .werknemer op with handeling := { (z oud .werknemer op).handeling with staandeVoet := some ⟨true, true, true⟩ } } none = some 0 ∧
+    (let leven := z { ingang := Datum.nr ⟨2021, 1, 1⟩, duur := .nietKalender true none } .werknemer (juli - 1); leven.vergoedingMet684 true none = some (10000 * loonnoemer) ∧ leven.vergoedingMet684 false none = none) := by decide +kernel
 
 /-- **Een werknemer kan zich niet voor langer dan vijf jaar vastleggen.** Een beding dat hem dit recht ontneemt, kan hij vernietigen; een kortere termijn mag wel. -/
 theorem art7_684_lid2 (b : Afspraakbron) : art7_684_lid2_dwang.beding b true = .vernietigbaar ∧ art7_684_lid2_dwang.beding b false = .geldig := by cases b <;> decide
