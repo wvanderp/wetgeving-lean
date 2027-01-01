@@ -227,6 +227,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Consumentenkoop
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Consumentenkrediet
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Deeltijdgebruik
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.DigitaleInhoud
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.DringendeReden
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.EindeDoorOverlijden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.EindeVanRechtswege
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.FinancieleZekerheid
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Franchise
@@ -257,6 +259,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Levensverzekering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Lijfrente
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Medehuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.OntslagBegrippen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.OntslagStaandeVoet
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Ontslaggronden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Opdracht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.OpzeggingMetInstemming

@@ -1,12 +1,12 @@
 import Basis.Verwijzing
 
 /-!
-# Burgerlijk Wetboek Boek 7: weer aan het werk na ziekte, en ontslag op staande voet (art. 7:658a, 7:677 en 7:678)
+# Burgerlijk Wetboek Boek 7: weer aan het werk na ziekte (art. 7:658a)
 
 Bron: BWBR0005290, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
 
-De vergoedingen van art. 7:677 lid 2–6 en de redenen voor de werknemer (art. 7:679) zijn niet uitgewerkt.
+Ontslag op staande voet staat in `DringendeReden.lean` en `OntslagStaandeVoet.lean`.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -51,66 +51,5 @@ theorem art7_658a_tweedeSpoor (z : Ziektegeval) (h : z.geenAnderWerkInBedrijf = 
 
 /-- Werk waar iemand om sociale redenen niet toe te dwingen is, telt niet als aanbod. -/
 theorem art7_658a_passend (k : Bool) : art7_658a_lid4_passend k true = false ∧ art7_658a_lid4_passend true false = true := by cases k <;> decide
-
-/-! ## Ontslag op staande voet (art. 7:677 en 7:678) -/
-
-/-- De voorbeelden van een dringende reden voor de werkgever (art. 7:678 lid 2). -/
-@[artikel "7:678" 2]
-inductive OntslagredenWerkgever where
-  /-- a -/ | valseGetuigschriften
-  /-- b -/ | ernstigOngeschikt
-  /-- c -/ | dronkenschap (gewaarschuwd : Bool)
-  /-- d -/ | diefstalOfAnderMisdrijf
-  /-- e -/ | mishandelingBeledigingBedreiging
-  /-- f -/ | verleidingTotStrafbaars
-  /-- g en h: eigendom van de werkgever beschadigen, of zichzelf of anderen in ernstig gevaar brengen. -/
-  | schadeOfGevaar (opzettelijk roekeloos gewaarschuwd : Bool)
-  /-- i -/ | geheimSchenden
-  /-- j -/ | hardnekkigeWeigering
-  /-- k -/ | groveVeronachtzaming
-  /-- l -/ | zichzelfOnbekwaamMaken
-  deriving DecidableEq, Repr
-
-/-- Art. 7:678 lid 2: het voorbeeld doet zich voor. Bij c is een waarschuwing nodig, bij g en h alleen als er geen opzet is. -/
-@[artikel "7:678" 2]
-def OntslagredenWerkgever.vervuld : OntslagredenWerkgever → Bool
-  | .dronkenschap w => w
-  | .schadeOfGevaar o r w => o || (r && w)
-  | _ => true
-
-/-- Art. 7:678 lid 1 en 2: een dringende reden voor de werkgever. De voorbeelden "kunnen" een reden zijn; het blijft de vraag of van de werkgever "redelijkerwijze niet kan
-gevergd worden" dat hij doorgaat. Ook iets buiten de lijst (`none`) kan. -/
-@[artikel "7:678" 1, artikel "7:678" 2]
-def art7_678_dringend (reden : Option OntslagredenWerkgever) (nietTeVergen : Bool) : Bool := nietTeVergen && reden.all (·.vervuld)
-
-/-- Een opzegging om een dringende reden. -/
-@[artikel "7:677" 1]
-structure OpzeggingOpStaandeVoet where
-  dringendeReden : Bool
-  /-- "onverwijld op te zeggen" -/
-  onverwijldOpgezegd : Bool
-  /-- "onder onverwijlde mededeling van die reden aan de wederpartij" -/
-  redenOnverwijldGemeld : Bool
-  deriving DecidableEq, Repr
-
-/-- Art. 7:677 lid 1: de opzegging voldoet. -/
-@[artikel "7:677" 1]
-def OpzeggingOpStaandeVoet.terecht (o : OpzeggingOpStaandeVoet) : Bool := o.dringendeReden && o.onverwijldOpgezegd && o.redenOnverwijldGemeld
-
-/-- Art. 7:677 lid 7 en 7:678 lid 3: een beding dat de bevoegdheid uitsluit of beperkt, of dat de werkgever laat beslissen of er een dringende reden is, is nietig. -/
-@[artikel "7:677" 7, artikel "7:678" 3]
-def ontslagbedingNietig (beperktBevoegdheid werkgeverBeslist : Bool) : Bool := beperktBevoegdheid || werkgeverBeslist
-
-/-- **Een werkgever die een week wacht, is te laat, hoe erg de diefstal ook was.** En de eerste keer dronken op het werk is zonder waarschuwing geen reden uit de lijst. -/
-theorem art7_677_telaat (d m v : Bool) : (OpzeggingOpStaandeVoet.mk (art7_678_dringend (some .diefstalOfAnderMisdrijf) d) false m).terecht = false ∧
-    art7_678_dringend (some (.dronkenschap false)) v = false := by cases d <;> cases m <;> cases v <;> decide
-
-/-- **Roekeloos is pas na een waarschuwing een reden, opzet meteen.** -/
-theorem art7_678_roekeloos (r w : Bool) : (OntslagredenWerkgever.schadeOfGevaar false true false).vervuld = false ∧
-    (OntslagredenWerkgever.schadeOfGevaar false true true).vervuld = true ∧ (OntslagredenWerkgever.schadeOfGevaar true r w).vervuld = true := by
-  cases r <;> cases w <;> decide
-
-/-- De werkgever kan zich niet zelf tot rechter over het ontslag maken. -/
-theorem ontslagbeding_werkgever (b : Bool) : ontslagbedingNietig b true = true ∧ ontslagbedingNietig false false = false := by cases b <;> decide
 
 end Wetgeving.BurgerlijkWetboek

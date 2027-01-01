@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidLoonbetaling
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.DringendeReden
 
 /-!
 # Burgerlijk Wetboek Boek 7, titel 10, afdeling 9: gedeelde begrippen over het einde van de arbeidsovereenkomst

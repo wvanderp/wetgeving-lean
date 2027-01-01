@@ -1,4 +1,4 @@
-import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ZiekteEnOntslag
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.DringendeReden
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.H07.Commissies
 
 /-!
@@ -9,7 +9,7 @@ De voorzitter kan iemand van het secretariaat alleen buiten de ministers om onts
 
 namespace Wetgeving.WetInlichtingenEnVeiligheidsdiensten2017
 
-open BurgerlijkWetboek (OpzeggingOpStaandeVoet art7_678_dringend)
+open BurgerlijkWetboek (Arbeidspartij Dringendheid OpzeggingOpStaandeVoet)
 
 /-- **Wacht de voorzitter te lang, dan zijn de ministers weer aan zet.** Een terechte opzegging op staande voet kan hij alleen doen; anders is een koninklijk besluit nodig. -/
 theorem secretariaat_staandeVoet (o : OpzeggingOpStaandeVoet) : (Secretariaatsbesluit.mk false [] false o.terecht false).inOrde = o.terecht ∧
@@ -18,9 +18,10 @@ theorem secretariaat_staandeVoet (o : OpzeggingOpStaandeVoet) : (Secretariaatsbe
   refine ⟨h, fun hv => ?_⟩
   rw [h]; simp [OpzeggingOpStaandeVoet.terecht, hv]
 
-/-- **Wie geheimen lekt, kan meteen worden ontslagen door de voorzitter alleen**, als van hem niet te vergen is dat het dienstverband doorloopt. -/
-theorem secretariaat_lek (n : Bool) :
-    (Secretariaatsbesluit.mk false [] false (OpzeggingOpStaandeVoet.mk (art7_678_dringend (some .geheimSchenden) n) true true).terecht false).inOrde = n := by
-  cases n <;> decide
+/-- **Wie geheimen lekt, kan meteen worden ontslagen door de voorzitter alleen**, als van de werkgever niet te vergen is dat het dienstverband doorloopt. Een reden die de medewerker zelf heeft om weg te gaan, zoals te laat loon, geeft de voorzitter die bevoegdheid niet. -/
+theorem secretariaat_lek (n : Bool) : let b (r : Dringendheid) := (Secretariaatsbesluit.mk false [] false (r.opzegging .werkgever true true).terecht false).inOrde
+    b (.voorWerkgever (.genoemd (.geheimBekend true)) n) = n ∧ (∀ r, b (.voorWerknemer r n) = false) := by
+  refine ⟨by cases n <;> decide, fun r => ?_⟩
+  simp [Dringendheid.opzegging, Dringendheid.voor, OpzeggingOpStaandeVoet.terecht, Secretariaatsbesluit.inOrde]
 
 end Wetgeving.WetInlichtingenEnVeiligheidsdiensten2017

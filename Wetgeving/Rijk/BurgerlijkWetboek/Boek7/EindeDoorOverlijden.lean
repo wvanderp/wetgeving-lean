@@ -1,0 +1,317 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Afstamming
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.WettelijkeVerdeling
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Opzegtermijnen
+
+/-!
+# Burgerlijk Wetboek Boek 7, titel 10, afdeling 9: de dood van de werknemer of de werkgever (art. 7:674 en 7:675)
+
+Bron: BWBR0005290, toestand 9 december 2026.
+<https://wetten.overheid.nl/BWBR0005290/2026-12-09>
+
+Wie de nagelaten betrekkingen zijn, volgt uit de stamboom en de huwelijken van Boek 1. Personen zijn genummerd. Bedragen van de uitkering zijn in delen van een cent (`loonnoemer`).
+
+**Lezingen.**
+1. *Tot en met één maand na de dag van het overlijden (7:674 lid 2).* De maand begint op de dag na het overlijden en wordt geteld als elke termijn in maanden (`termijnEindeMaanden`): na 30 januari loopt zij tot en met 28 februari, en na 28 februari tot en met 31 maart. Andere lezing: na 28 februari tot en met 28 maart.
+   Over de dag van het overlijden zelf is gewoon loon verschuldigd. Loon over een deel van een maand gaat naar kalenderdagen, zoals in `Opzegtermijnen.lean`.
+2. *Ongehuwd (7:674 lid 3).* Wie een geregistreerd partnerschap heeft, is niet "ongehuwd": de eerste zin stelt partners en echtgenoten gelijk. Wie nog getrouwd is maar duurzaam gescheiden leeft, is ook niet ongehuwd. Zijn nieuwe partner kan dan alleen als lid van het gezinsverband aan de beurt komen.
+   Andere lezing: de geregistreerde partner is wel ongehuwd, want de wet noemt alleen het huwelijk.
+3. *Minderjarige kinderen (7:674 lid 3).* De eigen kinderen van de werknemer, niet zijn kleinkinderen of broers, hoewel ook zij in familierechtelijke betrekking tot hem staan (art. 1:197). Ook het kind dat al was verwekt en later levend wordt geboren, telt mee (art. 1:2).
+4. *Bij ontstentenis.* Is er iemand in een eerdere rang, dan krijgen de latere rangen niets. Binnen een rang is de uitkering voor hen samen; hoe zij haar verdelen, zegt de wet niet.
+5. *Vermindering (7:674 lid 4).* De werkgever "kan" aftrekken en hoeft dat niet. Een levensverzekering of pensioen telt niet mee. Is de andere uitkering hoger, dan is er niets te betalen.
+6. *Ten nadele (7:674 lid 6).* Een beding met een lager bedrag kunnen de nagelaten betrekkingen vernietigen (art. 3:40 lid 2), ook als het in een cao staat.
+7. *Als ware zij aangegaan voor onbepaalde tijd (7:675).* Dat gaat over het opzeggen. Het contract zelf blijft voor bepaalde tijd: komt zijn laatste dag eerder dan het einde van de opzegtermijn, dan eindigt het dan. Andere lezing: dan loopt het door tot het einde van de opzegtermijn.
+8. *Met inachtneming van de artikelen 670 en 672 (7:675).* De opzegverboden gelden met de uitzonderingen van art. 7:670a, en alleen als de erfgenamen of de partner opzeggen. Zij hebben de termijn van de werkgever. Of zij ook toestemming of instemming nodig hebben (art. 7:671), zegt art. 7:675 niet.
+
+**Invoer.** Of de werknemer duurzaam gescheiden leefde, met wie hij een huishouding voerde, en of hij door art. 7:629 lid 3 geen loon kreeg: dat artikel staat nog niet in Lean. De Toeslagenwet staat ook niet in Lean.
+-/
+
+namespace Wetgeving.BurgerlijkWetboek
+
+/-! ## Het einde en het tijdvak (art. 7:674 lid 1 en 2) -/
+
+/-- Art. 7:674 lid 1: de overeenkomst na de dood van de werknemer op dag `overleden`. Was zij al geëindigd, dan verandert er niets. -/
+@[artikel "7:674" 1]
+def Dienstverband.naDoodWerknemer (d : Dienstverband) (overleden : Dag) : Dienstverband := if d.laatsteDag.any (· < overleden) then d else { d with andersGeeindigd := some overleden }
+
+/-- Art. 7:674 lid 2: de laatste dag van de periode "vanaf de dag na overlijden tot en met één maand na de dag van het overlijden". -/
+@[artikel "7:674" 2]
+def uitkeringstijdvakTot (overleden : Dag) : Dag := termijnEindeMaanden overleden 1
+
+/-- **Door de dood van de werknemer eindigt de overeenkomst diezelfde dag**, ook als het contract nog jaren liep. Een contract dat al was afgelopen, blijft op zijn eigen dag geëindigd. -/
+theorem art7_674_lid1 (d : Dienstverband) (o : Dag) (h : d.loopt o = true) : (d.naDoodWerknemer o).laatsteDag = some o ∧ (d.naDoodWerknemer o).loopt o = true ∧ (d.naDoodWerknemer o).loopt (o + 1) = false ∧
+    (∀ e, d.laatsteDag = some e → d.naDoodWerknemer (e + 1) = d) := by
+  simp only [Dienstverband.loopt, Bool.and_eq_true, decide_eq_true_eq] at h
+  have k : d.laatsteDag.any (· < o) = false := by
+    cases l : d.laatsteDag with
+    | none => rfl
+    | some e => have := h.2; rw [l] at this; simpa [Nat.not_lt] using this
+  have n : d.naDoodWerknemer o = { d with andersGeeindigd := some o } := by rw [Dienstverband.naDoodWerknemer, k]; rfl
+  refine ⟨by rw [n]; rfl, ?_, ?_, fun e l => ?_⟩
+  · rw [n]; simp [Dienstverband.loopt, Dienstverband.laatsteDag, h.1]
+  · rw [n]; simp [Dienstverband.loopt, Dienstverband.laatsteDag, Nat.not_succ_le_self]
+  · simp [Dienstverband.naDoodWerknemer, l]
+
+/-- **De uitkering loopt een maand door**, ook over een korte maand: na 15 januari tot en met 15 februari, na 30 of 31 januari tot en met 28 februari, na 28 februari tot en met 31 maart. -/
+theorem art7_674_lid2_tijdvak : let t (d : Datum) := Kalender.datumVan (uitkeringstijdvakTot d.nr)
+    t ⟨2026, 1, 15⟩ = ⟨2026, 2, 15⟩ ∧ t ⟨2026, 1, 30⟩ = ⟨2026, 2, 28⟩ ∧ t ⟨2026, 1, 31⟩ = ⟨2026, 2, 28⟩ ∧ t ⟨2028, 1, 31⟩ = ⟨2028, 2, 29⟩ ∧ t ⟨2026, 2, 28⟩ = ⟨2026, 3, 31⟩ ∧ t ⟨2026, 12, 10⟩ = ⟨2027, 1, 10⟩ := by decide +kernel
+
+/-! ## De nagelaten betrekkingen (art. 7:674 lid 3) -/
+
+/-- Iemand die bij de werknemer woonde. -/
+@[artikel "7:674" 3]
+structure Nabestaandenhuishouden where
+  persoon : Nat
+  /-- Zij hadden "hun hoofdverblijf … in dezelfde woning". -/
+  zelfdeWoning : Bool := true
+  /-- Zij droegen zorg voor elkaar "door middel van het leveren van een bijdrage in de kosten van de huishouding". -/
+  bijdrageKosten : Bool := false
+  /-- "dan wel op andere wijze in elkaars verzorging voorzien" -/
+  andereVerzorging : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7:674 lid 3, derde zin: is er "een gezamenlijke huishouding"? -/
+@[artikel "7:674" 3]
+def Nabestaandenhuishouden.gezamenlijk (h : Nabestaandenhuishouden) : Bool := h.zelfdeWoning && (h.bijdrageKosten || h.andereVerzorging)
+
+/-- De familie en het huishouden van de werknemer, zoals zij vlak voor zijn overlijden waren. -/
+@[artikel "7:674" 3]
+structure Nabestaandenkring where
+  werknemer : Nat
+  overleden : Datum
+  stamboom : Stamboom := []
+  /-- De huwelijken en geregistreerde partnerschappen, van hemzelf en van wie bij hem woonde. Is de ander eerder overleden, dan is de band geëindigd. -/
+  banden : List Partnerband := []
+  /-- Echtgenoten of partners van wie hij "duurzaam gescheiden leefde". -/
+  gescheidenVan : List Nat := []
+  huishouden : List Nabestaandenhuishouden := []
+  /-- Nog levende personen, met hun geboortedatum en of zij meerderjarig zijn verklaard. -/
+  geboren : List (Nat × Datum × Bool) := []
+  /-- Met wie hij "in gezinsverband leefde", en of hij "in wiens kosten van bestaan hij grotendeels voorzag". -/
+  gezinsverband : List (Nat × Bool) := []
+  deriving DecidableEq, Repr
+
+/-- De banden die nog bestaan. -/
+@[artikel "7:674" 3]
+def Nabestaandenkring.partnersNu (k : Nabestaandenkring) (p : Nat) : List Nat := partnersVan (k.banden.filter (!·.geeindigd)) p
+
+/-- Art. 7:674 lid 3, tweede zin: leefde de werknemer met deze persoon ongehuwd samen? Dat kan niet met een bloedverwant "in de eerste graad". -/
+@[artikel "7:674" 3, artikel "1:3" 1]
+def Nabestaandenkring.ongehuwdSamen (k : Nabestaandenkring) (h : Nabestaandenhuishouden) : Bool :=
+  (k.partnersNu k.werknemer).isEmpty && (k.partnersNu h.persoon).isEmpty && h.gezamenlijk && !(k.stamboom.verwantschap k.werknemer h.persoon).any (·.graad == 1)
+
+/-- De eerste rang: de echtgenoot of geregistreerde partner "van wie de werknemer niet duurzaam gescheiden leefde dan wel degene met wie de werknemer ongehuwd samenleefde". -/
+@[artikel "7:674" 3]
+def Nabestaandenkring.levenspartners (k : Nabestaandenkring) : List Nat :=
+  (k.partnersNu k.werknemer).filter (!k.gescheidenVan.contains ·) ++ (k.huishouden.filter k.ongehuwdSamen).map (·.persoon)
+
+/-- De tweede rang: "de minderjarige kinderen tot wie de overledene in familierechtelijke betrekking stond". -/
+@[artikel "7:674" 3, artikel "1:197", artikel "1:233"]
+def Nabestaandenkring.minderjarigeKinderen (k : Nabestaandenkring) : List Nat :=
+  (k.geboren.filter fun (p, g, v) => k.stamboom.isOuder k.werknemer p && art1_233_minderjarig g k.overleden v).map (·.1)
+
+/-- **Art. 7:674 lid 3**: de nagelaten betrekkingen, in de volgorde van de wet. Een latere rang telt alleen "bij ontstentenis" van de eerdere. -/
+@[artikel "7:674" 3]
+def Nabestaandenkring.nagelaten (k : Nabestaandenkring) : List Nat :=
+  if !k.levenspartners.isEmpty then k.levenspartners else if !k.minderjarigeKinderen.isEmpty then k.minderjarigeKinderen else (k.gezinsverband.filter (·.2)).map (·.1)
+
+/-- **Wie getrouwd is, kan niet ook nog ongehuwd samenleven**, hoe lang hij ook al gescheiden leeft. De echtgenoot en een samenwoner staan dus nooit samen in de eerste rang. -/
+theorem art7_674_lid3_nooitBeiden (k : Nabestaandenkring) (p : Nat) (h : p ∈ k.partnersNu k.werknemer) : k.huishouden.filter k.ongehuwdSamen = [] ∧ k.levenspartners = (k.partnersNu k.werknemer).filter (!k.gescheidenVan.contains ·) := by
+  have e : (k.partnersNu k.werknemer).isEmpty = false := by
+    cases l : k.partnersNu k.werknemer with
+    | nil => rw [l] at h; cases h
+    | cons _ _ => rfl
+  have f : k.huishouden.filter k.ongehuwdSamen = [] := by simp [List.filter_eq_nil_iff, Nabestaandenkring.ongehuwdSamen, e]
+  exact ⟨f, by simp [Nabestaandenkring.levenspartners, f]⟩
+
+/-- Werknemer 1, getrouwd met 2. Kind 3 is twaalf, kind 4 volwassen; 5 is het kind van 4. Persoon 6 woont bij hem in. -/
+def voorbeeldNabestaanden : Nabestaandenkring :=
+  { werknemer := 1, overleden := ⟨2026, 3, 10⟩, stamboom := [⟨1, 3, .geboorte⟩, ⟨1, 4, .erkenning⟩, ⟨4, 5, .geboorte⟩], banden := [{ een := 1, ander := 2 }]
+    geboren := [(3, ⟨2014, 1, 1⟩, false), (4, ⟨2000, 1, 1⟩, false), (5, ⟨2025, 1, 1⟩, false)], huishouden := [{ persoon := 6, bijdrageKosten := true }], gezinsverband := [(6, true), (7, false)] }
+
+/-- **Eerst de partner, dan de minderjarige kinderen, dan wie van de werknemer leefde.** Leefde hij duurzaam gescheiden, dan gaat de uitkering naar zijn kind van twaalf en niet naar zijn nieuwe vriendin; zijn er geen minderjarige kinderen, dan krijgt zij haar alleen als hij haar grotendeels onderhield. Was hij al echt gescheiden,
+dan gaat de vriendin voor het kind. Het volwassen kind en het kleinkind krijgen nooit iets. -/
+theorem art7_674_lid3_rangorde : let k := voorbeeldNabestaanden; let apart := { k with gescheidenVan := [2] }; let los := { k with banden := [{ een := 1, ander := 2, geeindigd := true }] }; let ouder (k : Nabestaandenkring) := { k with geboren := [(3, ⟨2008, 3, 10⟩, false), (5, ⟨2025, 1, 1⟩, false)] }
+    k.nagelaten = [2] ∧ apart.nagelaten = [3] ∧ (ouder apart).nagelaten = [6] ∧ { ouder apart with gezinsverband := [(6, false)] }.nagelaten = [] ∧ los.nagelaten = [6] ∧ { los with huishouden := [] }.nagelaten = [3] ∧
+    { los with huishouden := [], geboren := [(3, ⟨2008, 3, 11⟩, false)] }.nagelaten = [3] ∧ { los with huishouden := [], geboren := [(3, ⟨2008, 3, 11⟩, true)], gezinsverband := [] }.nagelaten = [] := by decide +kernel
+
+/-- **Samenwonen is pas een gezamenlijke huishouding als twee mensen ook voor elkaar zorgen.** Meebetalen of elkaar verzorgen is genoeg. Een ouder of kind telt niet als partner, een broer of zus wel. Heeft de ander zelf nog een echtgenoot, dan is het geen ongehuwd samenleven. -/
+theorem art7_674_lid3_samenleven (woning bijdrage zorg : Bool) : let k : Nabestaandenkring := { werknemer := 1, overleden := ⟨2026, 3, 10⟩, stamboom := [⟨9, 1, .geboorte⟩, ⟨9, 8, .geboorte⟩, ⟨1, 7, .adoptie⟩] }; let s (p : Nat) : Nabestaandenhuishouden := { persoon := p, andereVerzorging := true }
+    ({ persoon := 6, zelfdeWoning := woning, bijdrageKosten := bijdrage, andereVerzorging := zorg } : Nabestaandenhuishouden).gezamenlijk = (woning && (bijdrage || zorg)) ∧ k.ongehuwdSamen (s 6) = true ∧ k.ongehuwdSamen (s 9) = false ∧ k.ongehuwdSamen (s 7) = false ∧ k.ongehuwdSamen (s 8) = true ∧
+    k.ongehuwdSamen { persoon := 6 } = false ∧ { k with banden := [{ een := 6, ander := 5 }] }.ongehuwdSamen (s 6) = false ∧ { k with banden := [{ een := 6, ander := 5, geeindigd := true }] }.ongehuwdSamen (s 6) = true := by
+  refine ⟨rfl, ?_⟩; decide +kernel
+
+/-- **Een kind dat de werknemer niet had erkend, hoort er niet bij, en een kind dat na zijn dood wordt geboren wel.** Een kleinkind staat wel in familierechtelijke betrekking tot hem, maar is niet zijn kind. -/
+theorem art7_674_lid3_kinderen : let k (g : Ouderschapsgrond) (d : Datum) : Nabestaandenkring := { werknemer := 1, overleden := ⟨2026, 3, 10⟩, stamboom := [⟨1, 3, g⟩, ⟨3, 5, .geboorte⟩], geboren := [(3, d, false)] }
+    (k .alleenBiologisch ⟨2020, 1, 1⟩).nagelaten = [] ∧ (k .adoptie ⟨2020, 1, 1⟩).nagelaten = [3] ∧ (k .geboorte ⟨2026, 8, 1⟩).nagelaten = [3] ∧
+    art1_197_familierechtelijkeBetrekking (k .geboorte ⟨2000, 1, 1⟩).stamboom 1 5 = true ∧ { k .geboorte ⟨2000, 1, 1⟩ with geboren := [(5, ⟨2025, 1, 1⟩, false)] }.nagelaten = [] := by decide +kernel
+
+/-! ## De uitkering (art. 7:674 lid 2, 4, 5 en 6) -/
+
+/-- Waaruit de nagelaten betrekkingen nog een uitkering krijgen wegens het overlijden. -/
+@[artikel "7:674" 4]
+inductive Nabestaandenbron where
+  /-- "een wettelijk voorgeschreven ziekte- of arbeidsongeschiktheidsverzekering": de Ziektewet. -/
+  | ziektewet
+  /-- De Wet op de arbeidsongeschiktheidsverzekering. -/
+  | wao
+  /-- De Wet werk en inkomen naar arbeidsvermogen. -/
+  | wia
+  | toeslagenwet
+  /-- Iets anders, zoals een levensverzekering of een pensioen. -/
+  | ander
+  deriving DecidableEq, Repr
+
+vereist Ziektewet art "35" lid 1 voor Nabestaandenbron omdat "art. 7:674 lid 4: de overlijdensuitkering die de werkgever mag aftrekken"
+vereist WetOpDeArbeidsongeschiktheidsverzekering art "53" lid 1 voor Nabestaandenbron omdat "art. 7:674 lid 4: de overlijdensuitkering die de werkgever mag aftrekken"
+vereist WetWerkEnInkomenNaarArbeidsvermogen art "74" lid 1 voor Nabestaandenbron omdat "art. 7:674 lid 4: de overlijdensuitkering die de werkgever mag aftrekken"
+
+/-- Art. 7:674 lid 4: mag een uitkering uit deze bron worden afgetrokken? -/
+@[artikel "7:674" 4]
+def Nabestaandenbron.aftrekbaar (b : Nabestaandenbron) : Bool := b != .ander
+
+/-- Het overlijden van een werknemer. -/
+@[artikel "7:674" 2, artikel "7:674" 4, artikel "7:674" 5]
+structure Werknemersoverlijden where
+  dienst : Dienstverband
+  kring : Nabestaandenkring
+  /-- "het loon dat de werknemer laatstelijk rechtens toekwam", in centen per maand, ook wat niet in geld is. -/
+  maandloon : Nat
+  /-- Andere uitkeringen "ter zake van het overlijden" aan de nagelaten betrekkingen, in centen. -/
+  uitkeringen : List (Nabestaandenbron × Nat) := []
+  /-- Lid 5: hij had vlak voor zijn overlijden "door toepassing van artikel 629 lid 3, geen aanspraak … op loon als bedoeld in artikel 629 lid 1". -/
+  geenZiekteloon : Bool := false
+  /-- Lid 5: "ten gevolge van het toedoen van de werknemer" is er geen aanspraak op een uitkering uit een wettelijk voorgeschreven ziekte- of arbeidsongeschiktheidsverzekering. -/
+  geenVerzekeringDoorToedoen : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7:674 lid 2 en 5: is de werkgever een uitkering verschuldigd? De overeenkomst moet op de dag van het overlijden nog lopen, en er moeten nagelaten betrekkingen zijn. -/
+@[artikel "7:674" 2, artikel "7:674" 5]
+def Werknemersoverlijden.verschuldigd (w : Werknemersoverlijden) : Bool := w.dienst.loopt w.kring.overleden.nr && !w.kring.nagelaten.isEmpty && !w.geenZiekteloon && !w.geenVerzekeringDoorToedoen
+
+/-- Art. 7:674 lid 4: wat de werkgever in centen mag aftrekken. -/
+@[artikel "7:674" 4]
+def Werknemersoverlijden.aftrek (w : Werknemersoverlijden) : Nat := ((w.uitkeringen.filter (·.1.aftrekbaar)).map (·.2)).sum
+
+/-- **Art. 7:674 lid 2, 4 en 5**: de uitkering aan de nagelaten betrekkingen samen, in delen van een cent. `verminderd`: de werkgever maakt gebruik van lid 4. -/
+@[artikel "7:674" 2, artikel "7:674" 4, artikel "7:674" 5]
+def Werknemersoverlijden.uitkering (w : Werknemersoverlijden) (verminderd : Bool) : Nat :=
+  let o := w.kring.overleden.nr
+  if w.verschuldigd then geldloonOver w.maandloon (o + 1) (uitkeringstijdvakTot o) - (if verminderd then w.aftrek * loonnoemer else 0) else 0
+
+/-- Art. 7:674 lid 6: van dit artikel kan "niet ten nadele van de nagelaten betrekkingen worden afgeweken". Het nadeel is hier dat van hen, niet dat van de werknemer. -/
+@[artikel "7:674" 6]
+def art7_674_lid6_dwang : Arbeidsdwang := .nooitTenNadele
+
+/-- De uitkering met een beding erbij. `bedongen`: wat volgens het beding wordt betaald. `vernietigd`: de nagelaten betrekkingen hebben het vernietigd. -/
+@[artikel "7:674" 6]
+def art7_674_lid6_uitkering (volgensWet bedongen : Nat) (bron : Afspraakbron) (vernietigd : Bool) : Nat :=
+  if art7_674_lid6_dwang.beding bron (decide (bedongen < volgensWet)) == .geldig || !vernietigd then bedongen else volgensWet
+
+/-- Een werknemer met een vast contract en een loon van € 3.100, overleden op 31 maart 2026. -/
+def voorbeeldOverlijden : Werknemersoverlijden := { dienst := { ingang := Datum.nr ⟨2016, 1, 1⟩ }, kring := { voorbeeldNabestaanden with overleden := ⟨2026, 3, 31⟩ }, maandloon := 310000 }
+
+/-- **De partner krijgt een maand loon.** Een uitkering van het UWV of een toeslag mag de werkgever aftrekken, een levensverzekering niet. Is de uitkering van het UWV hoger, dan blijft er niets over, maar niemand hoeft terug te betalen. -/
+theorem art7_674_lid2_lid4 : let w := voorbeeldOverlijden; let met (u : List (Nabestaandenbron × Nat)) := { w with uitkeringen := u }
+    w.uitkering false = 310000 * loonnoemer ∧ w.uitkering true = 310000 * loonnoemer ∧ (met [(.ziektewet, 100000), (.toeslagenwet, 10000), (.ander, 50000)]).uitkering true = 200000 * loonnoemer ∧ (met [(.wao, 100000), (.wia, 10000)]).uitkering true = 200000 * loonnoemer ∧
+    (met [(.ziektewet, 100000)]).uitkering false = 310000 * loonnoemer ∧ (met [(.wia, 400000)]).uitkering true = 0 := by decide +kernel
+
+/-- **Er is geen uitkering als het contract al voorbij was, als niemand de werknemer overleeft, of als hij zelf zijn recht op ziekteloon of een uitkering verspeelde.** Op de laatste dag van het contract is zij er nog wel. -/
+theorem art7_674_lid5 (w : Werknemersoverlijden) (v : Bool) : { w with geenZiekteloon := true }.uitkering v = 0 ∧ { w with geenVerzekeringDoorToedoen := true }.uitkering v = 0 ∧ (w.kring.nagelaten = [] → w.uitkering v = 0) ∧
+    (let tot (d : Datum) := { voorbeeldOverlijden with dienst := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet d.nr } }.verschuldigd; tot ⟨2026, 3, 31⟩ = true ∧ tot ⟨2026, 3, 30⟩ = false) := by
+  refine ⟨by simp [Werknemersoverlijden.uitkering, Werknemersoverlijden.verschuldigd], by simp [Werknemersoverlijden.uitkering, Werknemersoverlijden.verschuldigd], fun h => by simp [Werknemersoverlijden.uitkering, Werknemersoverlijden.verschuldigd, h], by decide +kernel⟩
+
+/-- **Minder dan een maand loon afspreken houdt geen stand, ook niet in een cao; meer mag altijd.** Zolang niemand het beding vernietigt, geldt het. -/
+theorem art7_674_lid6 (wet bedongen : Nat) (bron : Afspraakbron) : art7_674_lid6_uitkering wet bedongen bron true = max wet bedongen ∧ art7_674_lid6_uitkering wet bedongen bron false = bedongen ∧
+    (bedongen < wet → art7_674_lid6_dwang.beding bron (decide (bedongen < wet)) = .vernietigbaar) := by
+  have n : art7_674_lid6_dwang.beding bron true = .vernietigbaar := by cases bron <;> decide
+  have v : art7_674_lid6_dwang.beding bron false = .geldig := by cases bron <;> decide
+  refine ⟨?_, by simp [art7_674_lid6_uitkering], fun h => by simp [h, n]⟩
+  by_cases h : bedongen < wet
+  · have g : ((Geldigheid.vernietigbaar == .geldig) || !true) = false := rfl
+    simp only [art7_674_lid6_uitkering, h, decide_true, n, g]; exact (Nat.max_eq_left (Nat.le_of_lt h)).symm
+  · simp only [art7_674_lid6_uitkering, h, decide_false, v]; exact (Nat.max_eq_right (Nat.not_lt.1 h)).symm
+
+/-! ## De dood van de werkgever (art. 7:675) -/
+
+/-- Wie na de dood van de werkgever wil opzeggen. -/
+@[artikel "7:675"]
+inductive Sterfopzegger where
+  /-- De erfgenamen van de werkgever. -/
+  | erfgenamen
+  /-- "zijn echtgenoot of geregistreerde partner" -/
+  | partnerVanWerkgever
+  | werknemer
+  deriving DecidableEq, Repr
+
+/-- Met de termijn van welke partij wordt opgezegd. -/
+@[artikel "7:675", artikel "7:672" 2, artikel "7:672" 4]
+def Sterfopzegger.alsPartij : Sterfopzegger → Arbeidspartij
+  | .erfgenamen | .partnerVanWerkgever => .werkgever
+  | .werknemer => .werknemer
+
+/-- De dood van een werkgever. -/
+@[artikel "7:675", artikel "4:13" 1]
+structure Werkgeversoverlijden where
+  overleden : Dag
+  /-- "uit de overeenkomst" vloeit voort dat zij door zijn dood wel eindigt. -/
+  eindigtVolgensOvereenkomst : Bool := false
+  /-- Zijn echtgenoot of geregistreerde partner is erfgenaam. -/
+  echtgenootErft : Bool := false
+  relatie : Relatie := .gehuwd
+  /-- Hoeveel kinderen erven (art. 4:13 lid 1). -/
+  ervendeKinderen : Nat := 0
+  /-- Zijn testament verklaart de wettelijke verdeling niet van toepassing. -/
+  verdelingUitgesloten : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7:675, eerste zin: de overeenkomst na de dood van de werkgever. Zij eindigt niet, "tenzij uit de overeenkomst het tegendeel voortvloeit". -/
+@[artikel "7:675"]
+def Dienstverband.naDoodWerkgever (d : Dienstverband) (w : Werkgeversoverlijden) : Dienstverband := if w.eindigtVolgensOvereenkomst && !d.laatsteDag.any (· < w.overleden) then { d with andersGeeindigd := some w.overleden } else d
+
+/-- Art. 7:675, tweede en derde zin: wie kan opzeggen? De werknemer altijd; van de andere kant de erfgenamen, of de echtgenoot of partner als de nalatenschap "ingevolge artikel 13 van Boek 4 wordt verdeeld". -/
+@[artikel "7:675", artikel "4:13" 1]
+def Werkgeversoverlijden.bevoegden (w : Werkgeversoverlijden) : List Sterfopzegger :=
+  [.werknemer, if art4_13_vanToepassing w.echtgenootErft w.relatie w.ervendeKinderen w.verdelingUitgesloten then .partnerVanWerkgever else .erfgenamen]
+
+/-- Art. 7:675: een opzegging van een contract voor bepaalde tijd "als ware zij aangegaan voor onbepaalde tijd": ieder kan tussentijds opzeggen met de termijn van art. 7:672. -/
+@[artikel "7:675", artikel "7:667" 3]
+def Opzegtermijngeval.alsOnbepaald (g : Opzegtermijngeval) : Opzegtermijngeval :=
+  let e := g.duur.geval g.op
+  if e.dienst.bepaaldeTijd then { g with duur := { g.duur with einde := { e with dienst := { e.dienst with tussentijds := [.werkgever, .werknemer] } }, keten := none } } else g
+
+/-- Art. 7:675: kan deze opzegger op dag `g.op` opzeggen, en wat is dan de laatste dag? `none`: hij is niet bevoegd, een opzegverbod van art. 7:670 staat in de weg, of de overeenkomst loopt niet. Het verbod bindt alleen de kant van de werkgever. -/
+@[artikel "7:675", artikel "7:670" 1, artikel "7:672" 1]
+def Werkgeversoverlijden.eindeNaOpzegging (w : Werkgeversoverlijden) (door : Sterfopzegger) (g : Opzegtermijngeval) (geval : Opzeggeval) (feiten : Opzegfeiten) : Option Dag :=
+  let d := (g.duur.geval g.op).dienst.naDoodWerkgever w
+  if w.bevoegden.contains door && decide (w.overleden ≤ g.op) && d.loopt g.op && (door == .werknemer || (Opzeggeval.resterend { geval with op := g.op } feiten).isEmpty) then
+    (Opzegtermijngeval.alsOnbepaald { g with door := door.alsPartij }).regelmatigEinde
+  else none
+
+/-- **De dood van de werkgever beëindigt de arbeidsovereenkomst niet**, tenzij dat is afgesproken, zoals bij een verpleegster aan huis. Dan is de dag van zijn dood de laatste. Was de overeenkomst al afgelopen, dan verandert er niets. -/
+theorem art7_675_eindigtNiet (d : Dienstverband) (w : Werkgeversoverlijden) : (w.eindigtVolgensOvereenkomst = false → d.naDoodWerkgever w = d) ∧
+    (w.eindigtVolgensOvereenkomst = true → d.laatsteDag.any (· < w.overleden) = false → (d.naDoodWerkgever w).laatsteDag = some w.overleden) ∧ (d.laatsteDag.any (· < w.overleden) = true → d.naDoodWerkgever w = d) := by
+  refine ⟨fun h => by simp [Dienstverband.naDoodWerkgever, h], fun h k => ?_, fun k => by simp only [Dienstverband.naDoodWerkgever, k]; simp⟩
+  have n : d.naDoodWerkgever w = { d with andersGeeindigd := some w.overleden } := by rw [Dienstverband.naDoodWerkgever, h, k]; rfl
+  rw [n]; rfl
+
+/-- **Krijgt de weduwe de hele nalatenschap volgens de wettelijke verdeling, dan beslist zij alleen over het personeel.** Zonder kinderen, of als het testament de verdeling uitsluit, beslissen de erfgenamen. Art. 7:438 verdeelt de bevoegdheid bij agentuur op dezelfde manier. -/
+theorem art7_675_bevoegden (w : Werkgeversoverlijden) : .werknemer ∈ w.bevoegden ∧ (.partnerVanWerkgever ∈ w.bevoegden ↔ .erfgenamen ∉ w.bevoegden) ∧
+    (.partnerVanWerkgever ∈ w.bevoegden ↔ .partnerVanPrincipaal ∈ art7_438_lid2_bevoegden w.echtgenootErft w.relatie w.ervendeKinderen w.verdelingUitgesloten) ∧
+    (let w : Werkgeversoverlijden := { overleden := 0, echtgenootErft := true, ervendeKinderen := 1 }; w.bevoegden = [.werknemer, .partnerVanWerkgever] ∧ { w with ervendeKinderen := 0 }.bevoegden = [.werknemer, .erfgenamen] ∧ { w with verdelingUitgesloten := true }.bevoegden = [.werknemer, .erfgenamen]) := by
+  refine ⟨by simp [Werkgeversoverlijden.bevoegden], ?_, ?_, by decide⟩ <;> cases h : art4_13_vanToepassing w.echtgenootErft w.relatie w.ervendeKinderen w.verdelingUitgesloten <;> simp [Werkgeversoverlijden.bevoegden, art7_438_lid2_bevoegden, h]
+
+/-- **Na de dood van de werkgever zit niemand nog jaren aan een tijdelijk contract vast.** Het contract loopt van 2020 tot en met 2029 en kan niet tussentijds worden opgezegd. De werkgever overlijdt op 1 maart 2026. Zegt de werknemer op 15 maart op, dan is hij op 30 april vrij; de erfgenamen hebben na ruim zes jaar twee maanden nodig, dus tot en met 31 mei.
+Is de werknemer ziek, dan kunnen zij niet opzeggen en hij wel. De weduwe kan hier niet opzeggen, en voor de dood van de werkgever kan niemand het. Eindigt het contract eerder, dan blijft die dag gelden. -/
+theorem art7_675_bepaaldeTijd : let w : Werkgeversoverlijden := { overleden := Datum.nr ⟨2026, 3, 1⟩ }; let op := Datum.nr ⟨2026, 3, 15⟩
+    let g (laatste : Datum) : Opzegtermijngeval := { op := op, door := .werknemer, duur := { einde := { dienst := { ingang := Datum.nr ⟨2020, 1, 1⟩, duur := .totEnMet laatste.nr } } } }; let lang := g ⟨2029, 12, 31⟩
+    let e (p : Sterfopzegger) (g : Opzegtermijngeval) (f : Opzegfeiten) := (w.eindeNaOpzegging p g { op := op } f).map Kalender.datumVan; let ziek : Opzegfeiten := { ziekte := voorbeeldZiek ⟨2026, 2, 1⟩ }
+    e .werknemer lang {} = some ⟨2026, 4, 30⟩ ∧ e .erfgenamen lang {} = some ⟨2026, 5, 31⟩ ∧ e .partnerVanWerkgever lang {} = none ∧ e .erfgenamen lang ziek = none ∧ e .werknemer lang ziek = some ⟨2026, 4, 30⟩ ∧ lang.regelmatigEinde = some (Datum.nr ⟨2029, 12, 31⟩) ∧
+    e .erfgenamen (g ⟨2026, 5, 10⟩) {} = some ⟨2026, 5, 10⟩ ∧ e .werknemer (g ⟨2026, 3, 14⟩) {} = none ∧ e .werknemer { lang with op := Datum.nr ⟨2026, 2, 28⟩ } {} = none ∧ e .werknemer { lang with op := Datum.nr ⟨2026, 3, 1⟩ } {} = some ⟨2026, 4, 30⟩ ∧
+    ({ w with eindigtVolgensOvereenkomst := true }.eindeNaOpzegging .werknemer lang { op := op } {}) = none := by decide +kernel
+
+/-- **Voor een vast contract verandert art. 7:675 niets aan de opzegtermijn**, en ook niet voor een tijdelijk contract dat al tussentijds kon worden opgezegd. -/
+theorem art7_675_onbepaald (g : Opzegtermijngeval) (h : (g.duur.geval g.op).dienst.bepaaldeTijd = false) : g.alsOnbepaald = g ∧
+    (let t : Opzegtermijngeval := { op := Datum.nr ⟨2026, 3, 15⟩, door := .werkgever, duur := { einde := { dienst := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2027, 12, 31⟩), tussentijds := [.werkgever, .werknemer] } } } }; t.alsOnbepaald.regelmatigEinde = t.regelmatigEinde) := by
+  refine ⟨by simp [Opzegtermijngeval.alsOnbepaald, h], by decide +kernel⟩
+
+end Wetgeving.BurgerlijkWetboek
