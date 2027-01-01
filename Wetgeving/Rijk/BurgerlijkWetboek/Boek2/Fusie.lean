@@ -10,10 +10,13 @@ Wat fusie met splitsing deelt, staat in `Herstructurering.lean` en `Herstructure
 lid 2 en 5 (verse cijfers), 2:321 lid 3 en 4 en 2:322. Stukken, verzet, besluit, akte en vernietiging (art. 2:314–2:318 en 2:323) staan in `Fusiebesluit.lean`.
 Art. 2:313a, 2:317a, 2:323a en 2:323b zijn vervallen.
 
-Art. 2:311 lid 2 en 2:313 lid 3 verwijzen naar art. 2:325 lid 4, 2:330a, 2:333, 2:333a (afdeling 3) en 2:333h lid 2 (afdeling 3A). Of een aandeel volgens art. 2:325 lid 4 vervalt, volgt hier uit wie de houder is; de
-uitkomst van de andere komt op één plek binnen: `FusieBijzondereUitkomst`.
+Art. 2:311 lid 2 en 2:313 lid 3 verwijzen naar art. 2:325 lid 4, 2:330a, 2:333, 2:333a (afdeling 3) en 2:333h lid 2 (afdeling 3A). Of een aandeel volgens art. 2:325 lid 4 vervalt, volgt hier uit wie de houder is, en of alles
+in één hand is (art. 2:333 lid 2) uit de houders en de akte (`Fusie.inEenHand`). Wat art. 2:311 lid 2 daarvan nodig heeft, komt op één plek samen: `FusieBijzondereUitkomst`.
 
 Gekozen lezingen, één plek. De andere lezing staat erbij.
+- Art. 2:311 lid 2 met 2:325 lid 4: "de fuserende vennootschappen" zijn letterlijk alleen de nv's en bv's die meedoen. Heeft een fuserende vereniging, coöperatie, onderlinge of stichting aandelen in een andere partij die verdwijnt,
+  dan vervallen die niet door dit lid: daar komen aandelen in de verkrijger voor in de plaats. Verdwijnt zij zelf ook, dan gaan die met haar vermogen naar de verkrijger. Andere lezing: bedoeld zijn alle fuserende rechtspersonen, want de verkrijger heeft
+  niets aan aandelen in zichzelf.
 - Art. 2:312 lid 2 onder c, d en i: is er niemand met een bijzonder recht, niemand met een voordeel of geen goedkeuring nodig, dan hoeft het voorstel daarover
   niets te zeggen. Andere lezing: het voorstel vermeldt dan dat er niets is.
 - Art. 2:312 lid 2 onder g: maatregelen over lidmaatschap of aandeelhouderschap zijn alleen te vermelden als er door de fusie iets van overgaat, dus niet als er alleen stichtingen
@@ -179,6 +182,69 @@ theorem art2_310_lid5_6_eenPartij : let f := fusieVoorbeeld
     (ver { fusiePartij 2 .vereniging [] with organisatie := { fusieOrganisatie with notarieleAkte := false } }).toegestaan = false ∧
     { f with verkrijger := .partij 7 }.toegestaan = false := by decide
 
+/-! ## Alles in één hand, of aandelen van een groepsmaatschappij (art. 2:324, 2:333 lid 2 en 3 en 2:333a lid 1) -/
+
+/-- Art. 2:324: de afdeling geldt "indien een naamloze of besloten vennootschap fuseert". -/
+@[artikel "2:324"]
+def art2_324_geldt (f : Fusie) : Bool := f.partijen.any (·.vennootschap)
+
+/-- Wie volgens de akte aandelen toekent. -/
+@[artikel "2:333" 2, artikel "2:333a" 1]
+inductive Fusietoekenning where
+  /-- De verkrijgende vennootschap. -/
+  | verkrijger
+  /-- Art. 2:333a lid 1: "een groepsmaatschappij van de verkrijgende vennootschap". -/
+  | groepsmaatschappij (partij : Fusiepartij)
+  /-- Art. 2:333 lid 2: er worden "geen aandelen" toegekend. -/
+  | geen
+  deriving DecidableEq, Repr
+
+/-- De groepsmaatschappij die de aandelen toekent, als die er is. -/
+@[artikel "2:333a" 1]
+def Fusietoekenning.groep : Fusietoekenning → Option Fusiepartij
+  | .groepsmaatschappij p => some p
+  | .verkrijger | .geen => none
+
+/-- Art. 2:333 lid 2: `wie` houdt "rechtstreeks of indirect, of een ander voor zijn rekening, alle aandelen" in `van`. Een aandeel telt bij degene voor wiens rekening het wordt gehouden
+(`Aandeelhouding.kapitaalBij`). Het eerste getal begrenst het aantal schakels. -/
+@[artikel "2:333" 2]
+def titel7HoudtAlles (bezit : List Belang) (wie : Nat) : Nat → Nat → Bool
+  | 0, _ => false
+  | schakels + 1, van =>
+    let b := bezit.filter (·.van == van)
+    !b.isEmpty && b.all fun a => let bij := a.houding.kapitaalBij a.houder; bij == wie || titel7HoudtAlles bezit wie schakels bij
+
+/-- De verkrijger bestond al; hij wordt niet bij deze fusie opgericht (art. 2:309). -/
+@[artikel "2:309", artikel "2:333" 2]
+def Fusieverkrijger.bestaat : Fusieverkrijger → Bool
+  | .partij _ => true
+  | .nieuw _ _ => false
+
+/-- Art. 2:333 lid 2: één persoon heeft alle aandelen in alle fuserende vennootschappen, en er worden geen aandelen toegekend. Dat laatste kan niet bij een nieuwe verkrijger. -/
+@[artikel "2:333" 2]
+def Fusie.inEenHand (f : Fusie) (t : Fusietoekenning) (c : Concern) : Bool :=
+  let alles := f.alleBezit c
+  t == .geen && f.verkrijger.bestaat && art2_324_geldt f && (alles.map fun a => a.houding.kapitaalBij a.houder).any fun wie =>
+    (f.partijen.filter (·.vennootschap)).all fun p => titel7HoudtAlles alles wie alles.length p.nummer
+
+/-- Art. 2:333 lid 3: een vereniging, coöperatie, onderlinge waarborgmaatschappij of stichting neemt een nv of bv over "waarvan zij alle aandelen houdt" (art. 2:310 lid 4). -/
+@[artikel "2:333" 3]
+def Fusie.alleenInzage (f : Fusie) : Bool :=
+  f.partijen.any fun v => f.verkrijger == .partij v.nummer && !v.vennootschap && f.verdwijnend.all fun p => !p.vennootschap || art2_310_lid4 v p
+
+/-- Art. 2:333a lid 1 en 2:333 lid 3: de groepsmaatschappij die aandelen toekent, als art. 2:333a voor deze fusie geldt. Doet er geen nv of bv mee, of neemt een vereniging, coöperatie, onderlinge of stichting haar
+eigen nv of bv over, dan geldt het niet. -/
+@[artikel "2:333a" 1, artikel "2:333" 3, artikel "2:324"]
+def Fusie.groep (f : Fusie) (t : Fusietoekenning) : Option Fusiepartij := if art2_324_geldt f && !f.alleenInzage then t.groep else none
+
+/-- **Twee verenigingen zijn nooit "in één hand".** Art. 2:333 lid 2 gaat over aandelen in vennootschappen. Doet er geen nv of bv mee, dan maakt het niet uit wie er lid is en wat de akte over aandelen zegt. Zijn twee bv's van dezelfde
+persoon en komen er geen aandelen bij, dan zijn zij het wel. -/
+theorem art2_333_lid2_nooitVerenigingen (f : Fusie) (t : Fusietoekenning) (c : Concern) (h : ∀ p ∈ f.partijen, p.vennootschap = false) : f.inEenHand t c = false ∧
+    (let g (v : Rechtsvorm) : Fusie := { partijen := [fusiePartij 1 v [9], fusiePartij 2 v [9]], verkrijger := .partij 1 }; (g .vereniging).inEenHand .geen ⟨[], []⟩ = false ∧ (g .beslotenVennootschap).inEenHand .geen ⟨[], []⟩ = true) := by
+  refine ⟨?_, by decide⟩
+  have : art2_324_geldt f = false := by simpa [art2_324_geldt] using h
+  simp [Fusie.inEenHand, this]
+
 /-! ## De leden en aandeelhouders (art. 2:311 lid 2) -/
 
 /-- De uitkomst van artikelen uit afdeling 3 en 3A voor de aandelen van één houder in een verdwijnende vennootschap. Dit is de enige plek waar die artikelen hier
@@ -209,13 +275,23 @@ structure Fusiebelang where
   uitkomst : FusieBijzondereUitkomst := {}
   deriving DecidableEq, Repr
 
+/-- De uitkomst van art. 2:330a lid 3, 2:333 lid 2 en 2:333a lid 1 voor de aandelen van één houder in een verdwijnende vennootschap. Hiermee rekent `Fusie.opvolging` (art. 2:311 lid 2), ook voor
+het voorstel (`Fusie.belangGaatOver`). `vervaltDoor330a`: hij vroeg voor al deze aandelen schadeloosstelling. Dat zijn aandelen volgens art. 2:325 lid 4 vervallen, volgt daar uit wie hij is (`Fusie.vervaltDoor325`). Art. 2:333h lid 2
+hoort bij afdeling 3A. -/
+@[artikel "2:311" 2, artikel "2:330a" 3, artikel "2:333" 2, artikel "2:333a" 1]
+def Fusie.uitkomst (f : Fusie) (t : Fusietoekenning) (c : Concern) (vervaltDoor330a : Bool) : FusieBijzondereUitkomst :=
+  { vervaltDoor330a, inEenHand333 := f.inEenHand t c, groepsmaatschappij333a := (f.groep t).map (·.nummer) }
+
 /-- Wat er van een lidmaatschap of aandelen wordt. -/
 @[artikel "2:311" 2]
 inductive Fusieopvolging where
   /-- Hij had een belang in de verkrijger of in een ander en houdt dat. -/
   | behoudt
   | lidOfAandeelhouderVan (rechtspersoon : Nat)
+  /-- Hij had een belang, en daar komt geen lidmaatschap of aandeel voor in de plaats. -/
   | niets
+  /-- Hij is geen lid of aandeelhouder van deze partij (`Fusiepartij.houders`), en krijgt dus ook niets. -/
+  | geenBelang
   deriving DecidableEq, Repr
 
 /-- Art. 2:325 lid 4: dit aandeel in een verdwijnende vennootschap vervalt: het wordt "gehouden door of voor rekening van de fuserende vennootschappen" (`fuserend`). -/
@@ -231,11 +307,12 @@ def Fusie.vervaltDoor325 (f : Fusie) (b : Fusiebelang) : Bool :=
   vennootschappen.contains b.inRechtspersoon && titel7AandeelVervalt (vennootschappen ++ b.uitkomst.groepsmaatschappij333a.toList) b.houder b.houding
 
 /-- Art. 2:311 lid 2: leden of aandeelhouders van de verdwijnende rechtspersonen "worden door de fusie lid of aandeelhouder van de verkrijgende", behalve in de gevallen
-van art. 2:310 lid 4 en van afdeling 3 en 3A, "of wanneer krachtens de ruilverhouding … zelfs geen recht bestaat op een enkel aandeel". -/
+van art. 2:310 lid 4 en van afdeling 3 en 3A, "of wanneer krachtens de ruilverhouding … zelfs geen recht bestaat op een enkel aandeel". Wie lid of aandeelhouder is, zeggen alleen de `houders` van die partij. -/
 @[artikel "2:311" 2]
 def Fusie.opvolging (f : Fusie) (b : Fusiebelang) : Fusieopvolging :=
   let u := b.uitkomst
-  if !f.verdwijnend.any (·.nummer == b.inRechtspersoon) then .behoudt
+  if f.partijen.any (fun p => p.nummer == b.inRechtspersoon && !p.houders.contains b.houder) then .geenBelang
+  else if !f.verdwijnend.any (·.nummer == b.inRechtspersoon) then .behoudt
   else if f.verdwijnend.any (fun p => p.nummer == b.inRechtspersoon && (f.viaLid4 p || f.eigenDochter p)) || f.vervaltDoor325 b || u.vervaltDoor330a || u.inEenHand333 || u.vervaltDoor333h ||
       b.aandelen.any (fun (aantal, nieuw, oud) => decide (aantal * nieuw < oud)) then .niets
   else .lidOfAandeelhouderVan (u.groepsmaatschappij333a.getD f.verkrijger.nummer)
@@ -244,7 +321,7 @@ def Fusie.opvolging (f : Fusie) (b : Fusiebelang) : Fusieopvolging :=
 nieuw voor drie oude is drie genoeg en twee niet. Slokt een stichting haar eigen bv op, dan krijgt niemand iets. -/
 theorem art2_311_lid2_aandeelhouder : let f := fusieVoorbeeld; let b : Fusiebelang := { inRechtspersoon := 2, houder := 9, aandelen := some (3, 1, 3) }; let u (u : FusieBijzondereUitkomst) := f.opvolging { b with uitkomst := u }
     let s : Fusie := { partijen := [fusiePartij 1 .stichting [], fusiePartij 2 .beslotenVennootschap [1]], verkrijger := .partij 1 }
-    let verenigingen : Fusie := { partijen := [fusiePartij 1 .vereniging [], fusiePartij 2 .vereniging [9]], verkrijger := .nieuw 3 .vereniging }
+    let verenigingen : Fusie := { partijen := [fusiePartij 1 .vereniging [8], fusiePartij 2 .vereniging [9]], verkrijger := .nieuw 3 .vereniging }
     f.opvolging b = .lidOfAandeelhouderVan 1 ∧ f.opvolging { b with aandelen := some (2, 1, 3) } = .niets ∧ f.opvolging { b with inRechtspersoon := 1, houder := 8 } = .behoudt ∧
     u { vervaltDoor330a := true } = .niets ∧ u { inEenHand333 := true } = .niets ∧ u { vervaltDoor333h := true } = .niets ∧
     u { groepsmaatschappij333a := some 5 } = .lidOfAandeelhouderVan 5 ∧ s.opvolging { b with houder := 1, aandelen := some (30, 1, 3) } = .niets ∧
@@ -256,15 +333,21 @@ theorem art2_311_lid2_volleDochter : let f (v : Rechtsvorm) (h : List Nat) : Fus
     let b (houder : Nat) : Fusiebelang := { inRechtspersoon := 2, houder }; let bv := Rechtsvorm.beslotenVennootschap
     (f bv [1]).opvolging (b 1) = .niets ∧ (f .vereniging [1]).opvolging (b 1) = .niets ∧ (f bv [1, 9]).opvolging (b 1) = .niets ∧ (f bv [1, 9]).opvolging (b 9) = .lidOfAandeelhouderVan 1 := by decide
 
-/-- **Wie zelf bij de fusie verdwijnt, krijgt geen aandelen in de bv die overblijft.** Richten een moeder en haar dochter samen een nieuwe bv op, dan vervallen de aandelen van de moeder in de dochter (art. 2:325 lid 4); alleen de
+/-- **Wie geen aandeelhouder is, krijgt niets, wat hij er ook over zegt.** De aandelen in bv 2 zijn van 9; persoon 7 krijgt er dus geen in de bv die blijft, en is in die bv ook geen aandeelhouder. Zijn bank krijgt ook geen vervanging voor een pandrecht op
+aandelen die er niet zijn. Een belang in een rechtspersoon die niet meedoet, blijft zoals het is. -/
+theorem art2_311_lid2_geenHouder (u : FusieBijzondereUitkomst) (hd : Aandeelhouding) : let na (van houder : Nat) := fusieVoorbeeld.opvolging { inRechtspersoon := van, houder, houding := hd, uitkomst := u }
+    na 2 7 = .geenBelang ∧ na 1 9 = .geenBelang ∧ na 1 8 = .behoudt ∧ na 4 7 = .behoudt ∧ (fusieVoorbeeld.opvolging { inRechtspersoon := 2, houder := 9 } = .lidOfAandeelhouderVan 1) := ⟨rfl, rfl, rfl, rfl, by decide⟩
+
+/-- **Is een nv of bv die zelf bij de fusie verdwijnt aandeelhouder van een andere partij, dan krijgt zij geen aandelen in de bv die overblijft.** Richten een moeder en haar dochter samen een nieuwe bv op, dan vervallen de aandelen van de moeder in de dochter (art. 2:325 lid 4); alleen de
 aandeelhouder van de moeder krijgt nieuwe. Dat is ook zo als een stroman ze voor de moeder houdt, en voor de aandelen van een dochter in een kleindochter die allebei verdwijnen. Geeft een groepsmaatschappij de aandelen, dan vervallen ook de
-hare. Een lidmaatschap van een vereniging is geen aandeel en vervalt zo niet. -/
+hare. Een lidmaatschap van een vereniging is geen aandeel en vervalt zo niet. Is de houder die meefuseert geen nv of bv maar een vereniging, dan vervallen haar aandelen ook niet: art. 2:325 lid 4 noemt alleen "de fuserende vennootschappen". -/
 theorem art2_311_lid2_houderFuseertZelf (b : Bool) : let bv := Rechtsvorm.beslotenVennootschap; let p (n : Nat) (v : Rechtsvorm) (h : List Nat) : Fusiepartij := fusiePartij n v h
-    let na (f : Fusie) (van houder : Nat) (houding : Aandeelhouding) := f.opvolging { inRechtspersoon := van, houder, houding }; let nieuw : Fusie := { partijen := [p 1 bv [8], p 2 bv [1]], verkrijger := .nieuw 3 bv }
-    let klein : Fusie := { partijen := [p 1 bv [8], p 2 bv [1], p 3 bv [2]], verkrijger := .partij 1 }; let verenigingen : Fusie := { partijen := [p 1 .vereniging [8], p 2 .vereniging [1, 9]], verkrijger := .nieuw 3 .vereniging }
+    let na (f : Fusie) (van houder : Nat) (houding : Aandeelhouding) := f.opvolging { inRechtspersoon := van, houder, houding }; let nieuw : Fusie := { partijen := [p 1 bv [8], p 2 bv [1, 6]], verkrijger := .nieuw 3 bv }
+    let klein : Fusie := { partijen := [p 1 bv [8], p 2 bv [1], p 3 bv [2, 9]], verkrijger := .partij 1 }; let viaVereniging : Fusie := { partijen := [p 1 bv [8], p 2 .vereniging [1], p 3 bv [2]], verkrijger := .partij 1 }; let vijf : Fusie := { partijen := [p 1 bv [8], p 2 bv [9, 5]], verkrijger := .partij 1 }; let verenigingen : Fusie := { partijen := [p 1 .vereniging [8], p 2 .vereniging [1, 9]], verkrijger := .nieuw 3 .vereniging }
     na nieuw 2 1 .eigenRekening = .niets ∧ na nieuw 1 8 .eigenRekening = .lidOfAandeelhouderVan 3 ∧ na nieuw 2 6 (.voorRekeningVan 1 b) = .niets ∧ na nieuw 2 6 .eigenRekening = .lidOfAandeelhouderVan 3 ∧
     na nieuw 2 1 (.voorRekeningVan 9 b) = .niets ∧ na klein 2 1 .eigenRekening = .niets ∧ na klein 3 2 .eigenRekening = .niets ∧ na klein 3 9 .eigenRekening = .lidOfAandeelhouderVan 1 ∧
-    fusieVoorbeeld.opvolging { inRechtspersoon := 2, houder := 5, uitkomst := { groepsmaatschappij333a := some 5 } } = .niets ∧ fusieVoorbeeld.opvolging { inRechtspersoon := 2, houder := 5 } = .lidOfAandeelhouderVan 1 ∧
+    vijf.opvolging { inRechtspersoon := 2, houder := 5, uitkomst := { groepsmaatschappij333a := some 5 } } = .niets ∧ vijf.opvolging { inRechtspersoon := 2, houder := 5 } = .lidOfAandeelhouderVan 1 ∧
+    na viaVereniging 3 2 .eigenRekening = .lidOfAandeelhouderVan 1 ∧
     na verenigingen 2 9 .eigenRekening = .lidOfAandeelhouderVan 3 ∧ verenigingen.vervaltDoor325 { inRechtspersoon := 2, houder := 1 } = false := by cases b <;> decide
 
 /-! ## Het voorstel (art. 2:312) -/
@@ -296,31 +379,29 @@ inductive Fusievermelding where
   | goodwill | uitkeerbareReserves
   deriving DecidableEq, Repr
 
-/-- Feiten die bepalen of een vermelding nodig is. -/
+/-- Feiten die bepalen of een vermelding nodig is. In een traject staan alleen de eerste twee bij het voorstel; de rest volgt uit de besluiten, de akte en de houders (`Fusietraject.voorstelfeiten`). -/
 @[artikel "2:312" 2]
 structure Fusievoorstelfeiten where
   voordeelToegekend : Bool
   /-- "als er een raad van commissarissen zal zijn". -/
   raadNaFusie : Bool
+  /-- Iemand moet het besluit van een van de partijen goedkeuren. -/
   goedkeuringNodig : Bool
-  /-- Art. 2:333 lid 2: alles is van één persoon en er worden geen aandelen toegekend (`Fusie.inEenHand`). -/
-  inEenHand333 : Bool := false
+  /-- Wie volgens de akte aandelen toekent (art. 2:333 lid 2 en 2:333a). -/
+  toekenning : Fusietoekenning
   /-- Hoe de houders hun aandelen hebben, als dat niet voor eigen rekening is (`Fusie.alleBezit`). -/
-  concern : Concern := ⟨[], []⟩
-  /-- Art. 2:333a: de groepsmaatschappij die de aandelen toekent (`Fusie.groep`). -/
-  groepsmaatschappij333a : Option Nat := none
+  concern : Concern
   deriving DecidableEq, Repr
 
-/-- Voor voorbeelden: geen voordelen, geen raad van commissarissen na de fusie en geen goedkeuring nodig. -/
-def fusieVoorstelKaal : Fusievoorstelfeiten := { voordeelToegekend := false, raadNaFusie := false, goedkeuringNodig := false }
+/-- Voor voorbeelden: geen voordelen, geen raad van commissarissen na de fusie, geen goedkeuring nodig, en de verkrijger kent de aandelen toe. -/
+def fusieVoorstelKaal : Fusievoorstelfeiten := { voordeelToegekend := false, raadNaFusie := false, goedkeuringNodig := false, toekenning := .verkrijger, concern := ⟨[], []⟩ }
 
 /-- Art. 2:312 lid 2 onder g: bij deze verdwijnende partij gaat er een lidmaatschap of aandeelhouderschap over: ten minste een houder krijgt er volgens art. 2:311 lid 2 iets voor in de plaats (`Fusie.opvolging`). Wie schadeloosstelling
 gaat vragen of te weinig aandelen heeft, staat bij het voorstel nog niet vast en telt hier als iemand van wie het overgaat. Zijn er geen houders opgegeven, dan blijft de vermelding nodig. -/
 @[artikel "2:312" 2, artikel "2:311" 2]
 def Fusie.belangGaatOver (f : Fusie) (v : Fusievoorstelfeiten) (p : Fusiepartij) : Bool :=
   let belangen := (f.alleBezit v.concern).filter (·.van == p.nummer)
-  p.vorm != .stichting && (belangen.isEmpty || belangen.any fun b => f.opvolging { inRechtspersoon := p.nummer, houder := b.houder, houding := b.houding
-                                                                                   uitkomst := { inEenHand333 := v.inEenHand333, groepsmaatschappij333a := v.groepsmaatschappij333a } } != .niets)
+  p.vorm != .stichting && (belangen.isEmpty || belangen.any fun b => f.opvolging { inRechtspersoon := p.nummer, houder := b.houder, houding := b.houding, uitkomst := f.uitkomst v.toekenning v.concern false } != .niets)
 
 /-- Art. 2:312 lid 2 onder a–i en lid 4, tweede zin: wat het voorstel in dit geval ten minste vermeldt. Goodwill en uitkeerbare reserves niet als alle fuserende
 rechtspersonen verenigingen of stichtingen zijn. -/
@@ -344,7 +425,7 @@ nieuwe rechtspersoon is er een ontwerpakte in plaats van statuten. -/
 theorem art2_312_lid2_vermeldingen : let k := fusieVoorstelKaal; let metRecht : Fusie := { partijen := [fusiePartij 1 .stichting [], { fusiePartij 2 .stichting [] with bijzonderGerechtigden := [7] }], verkrijger := .nieuw 3 .stichting }; let f := fusieVoorbeeld; let g (v : Rechtsvorm) : Fusie := { partijen := [fusiePartij 1 v [], fusiePartij 2 v []], verkrijger := .nieuw 3 v }
     f.vermeldingen k = [.rechtsvormNaamEnZetel 1, .rechtsvormNaamEnZetel 2, .statutenNu, .statutenNaFusie, .bestuurNaFusie, .cijfersVanaf 2, .maatregelenLidmaatschap, .werkzaamheden, .goodwill, .uitkeerbareReserves] ∧
     (g .vereniging).vermeldingen k = [.rechtsvormNaamEnZetel 1, .rechtsvormNaamEnZetel 2, .ontwerpOprichtingsakte, .bestuurNaFusie, .cijfersVanaf 1, .cijfersVanaf 2, .maatregelenLidmaatschap, .werkzaamheden] ∧
-    metRecht.vermeldingen { voordeelToegekend := true, raadNaFusie := true, goedkeuringNodig := true } = [.rechtsvormNaamEnZetel 1, .rechtsvormNaamEnZetel 2, .ontwerpOprichtingsakte, .rechtenBijzonderGerechtigden, .ingangRechten, .voordelen, .bestuurNaFusie, .raadNaFusie,
+    metRecht.vermeldingen { k with voordeelToegekend := true, raadNaFusie := true, goedkeuringNodig := true } = [.rechtsvormNaamEnZetel 1, .rechtsvormNaamEnZetel 2, .ontwerpOprichtingsakte, .rechtenBijzonderGerechtigden, .ingangRechten, .voordelen, .bestuurNaFusie, .raadNaFusie,
       .cijfersVanaf 1, .cijfersVanaf 2, .werkzaamheden, .goedkeurders] ∧
     ((g .cooperatie).vermeldingen k).contains .goodwill = true ∧ (g .stichting).vermeldingen k = [.rechtsvormNaamEnZetel 1, .rechtsvormNaamEnZetel 2, .ontwerpOprichtingsakte, .bestuurNaFusie, .cijfersVanaf 1, .cijfersVanaf 2, .werkzaamheden] := by decide
 
@@ -353,9 +434,9 @@ aandeel, of verdwijnt er nog een vreemde bv, dan wel. Verdwijnt met de dochter o
 theorem art2_312_lid2_g_overgang : let k := fusieVoorstelKaal; let p (n : Nat) (v : Rechtsvorm) (h : List Nat) : Fusiepartij := fusiePartij n v h; let bv := Rechtsvorm.beslotenVennootschap
     let g (ps : List Fusiepartij) (v : Fusievoorstelfeiten) := (({ partijen := ps, verkrijger := .partij 1 } : Fusie).vermeldingen v).contains .maatregelenLidmaatschap
     g [p 1 .stichting [], p 2 bv [1]] k = false ∧ g [p 1 bv [8], p 2 bv [1]] k = false ∧ g [p 1 bv [8], p 2 .vereniging [1]] k = false ∧ g [p 1 bv [8], p 2 bv [1, 9]] k = true ∧
-    g [p 1 bv [8], p 2 bv [1], p 3 bv [9]] k = true ∧ g [p 1 bv [9], p 2 bv [9]] k = true ∧ g [p 1 bv [9], p 2 bv [9]] { k with inEenHand333 := true } = false ∧
+    g [p 1 bv [8], p 2 bv [1], p 3 bv [9]] k = true ∧ g [p 1 bv [9], p 2 bv [9]] k = true ∧ g [p 1 bv [9], p 2 bv [9]] { k with toekenning := .geen } = false ∧ g [p 1 bv [8], p 2 bv [9]] { k with toekenning := .geen } = true ∧ g [p 1 .vereniging [9], p 2 .vereniging [9]] { k with toekenning := .geen } = true ∧
     g [p 1 bv [8], p 2 bv [1], p 3 bv [2]] k = false ∧ g [p 1 bv [8], p 2 bv [1], p 3 bv [2, 9]] k = true ∧ g [p 1 bv [8], p 2 bv [6]] { k with concern := ⟨[], [{ houder := 6, van := 2, houding := .voorRekeningVan 1 true }]⟩ } = false ∧
-    g [p 1 bv [8], p 2 bv [6]] k = true ∧ g [p 1 bv [8], p 2 bv [5]] { k with groepsmaatschappij333a := some 5 } = false := by decide
+    g [p 1 bv [8], p 2 bv [6]] k = true ∧ g [p 1 bv [8], p 2 bv [5]] { k with toekenning := .groepsmaatschappij (p 5 bv [4]) } = false := by decide
 
 /-- **Vergeet het voorstel één vereist punt, dan is het niet volledig.** Ook één bestuur dat niet meedeed of één ontbrekende ondertekening is een fout. -/
 theorem art2_312_voorstel (m : Fusievermelding) (h : m ∈ fusieVoorbeeld.vermeldingen fusieVoorstelKaal) : let f := fusieVoorbeeld; let k := fusieVoorstelKaal; let alle := f.vermeldingen k; let t : Titel7Ondertekening := ⟨[4], [(4, .gezet)], none⟩
@@ -411,27 +492,29 @@ structure Fusietoelichting where
   deriving DecidableEq, Repr
 
 /-- Art. 2:313 lid 1, 3 en 4: het bestuur van partij `p` moet een toelichting geven. Niet voor een verdwijnende partij "In de gevallen van de artikelen 310 lid 4 en
-333", "tenzij anderen dan de verkrijgende rechtspersoon een bijzonder recht" tegenover haar hebben (`Fusiepartij.bijzonderGerechtigden`), en niet als allen instemmen. -/
+333", "tenzij anderen dan de verkrijgende rechtspersoon een bijzonder recht" tegenover haar hebben (`Fusiepartij.bijzonderGerechtigden`), en niet als allen instemmen. `t` en `c`: wie aandelen toekent en wie ze heeft, voor art. 2:333 lid 2. -/
 @[artikel "2:313" 1, artikel "2:313" 3, artikel "2:313" 4]
-def art2_313_toelichtingNodig (f : Fusie) (p : Fusiepartij) (u : FusieBijzondereUitkomst) (instemmers : List Nat) : Bool :=
+def art2_313_toelichtingNodig (f : Fusie) (p : Fusiepartij) (t : Fusietoekenning) (c : Concern) (instemmers : List Nat) : Bool :=
   !fusieAllenStemmenIn f.partijen instemmers &&
-    !(f.verdwijnend.contains p && (f.viaLid4 p || f.eigenDochter p || u.inEenHand333) && p.bijzonderGerechtigden.all (· == f.verkrijger.nummer))
+    !(f.verdwijnend.contains p && (f.viaLid4 p || f.eigenDochter p || f.inEenHand t c) && p.bijzonderGerechtigden.all (· == f.verkrijger.nummer))
 
-/-- **Slokt een stichting haar eigen bv op, dan legt de bv niets uit en de stichting wel.** Dat geldt ook voor een bv die haar volle dochter overneemt. Heeft iemand anders een winstrecht in die bv, dan moet de
+/-- **Slokt een stichting haar eigen bv op, dan legt de bv niets uit en de stichting wel.** Dat geldt ook voor een bv die haar volle dochter overneemt, en voor twee
+bv's van dezelfde persoon als er geen aandelen bij komen; bij twee verenigingen met hetzelfde enige lid niet. Heeft iemand anders een winstrecht in die bv, dan moet de
 bv het toch uitleggen. Eén aandeelhouder die niet instemt, houdt de toelichting verplicht; twee stichtingen zonder leden moeten haar altijd geven. Stemt de stichting als enige aandeelhouder van haar bv in, dan
 hoeft naar de letter van lid 4 ook zij niets uit te leggen. -/
 theorem art2_313_lid3_4_uitleg : let st (n : Nat) : Fusiepartij := fusiePartij n .stichting []; let bv (n h : Nat) : Fusiepartij := fusiePartij n .beslotenVennootschap [h]
-    let f (a b : Fusiepartij) : Fusie := { partijen := [a, b], verkrijger := .partij 1 }; let s := f (st 1) (bv 2 1); let d := f (bv 1 8) (bv 2 1); let v := f (bv 1 8) (bv 2 9); let n := art2_313_toelichtingNodig
-    let recht (a : Fusiepartij) (g : List Nat) := let b := { bv 2 1 with bijzonderGerechtigden := g }; n (f a b) b {} []
-    n s (bv 2 1) {} [] = false ∧ n s (st 1) {} [] = true ∧ recht (st 1) [1] = false ∧ recht (st 1) [1, 5] = true ∧
-    n d (bv 2 1) {} [] = false ∧ n d (bv 1 8) {} [] = true ∧ recht (bv 1 8) [5] = true ∧
-    n v (bv 2 9) {} [] = true ∧ n v (bv 2 9) { inEenHand333 := true } [] = false ∧ n v (bv 1 8) { inEenHand333 := true } [] = true ∧
-    n v (bv 2 9) {} [8, 9] = false ∧ n v (bv 2 9) {} [9] = true ∧ n s (st 1) {} [1] = false ∧ n (f (st 1) (st 2)) (st 1) {} [8] = true := by decide
+    let f (a b : Fusiepartij) : Fusie := { partijen := [a, b], verkrijger := .partij 1 }; let s := f (st 1) (bv 2 1); let d := f (bv 1 8) (bv 2 1); let v := f (bv 1 8) (bv 2 9); let z := f (bv 1 9) (bv 2 9); let n (f : Fusie) (p : Fusiepartij) (i : List Nat) := art2_313_toelichtingNodig f p .verkrijger ⟨[], []⟩ i; let zonder (f : Fusie) (p : Fusiepartij) := art2_313_toelichtingNodig f p .geen ⟨[], []⟩ []
+    let recht (a : Fusiepartij) (g : List Nat) := let b := { bv 2 1 with bijzonderGerechtigden := g }; n (f a b) b []
+    n s (bv 2 1) [] = false ∧ n s (st 1) [] = true ∧ recht (st 1) [1] = false ∧ recht (st 1) [1, 5] = true ∧
+    n d (bv 2 1) [] = false ∧ n d (bv 1 8) [] = true ∧ recht (bv 1 8) [5] = true ∧
+    n v (bv 2 9) [] = true ∧ zonder v (bv 2 9) = true ∧ zonder z (bv 2 9) = false ∧ zonder z (bv 1 9) = true ∧ n z (bv 2 9) [] = true ∧
+    (let w (i : Nat) := fusiePartij i .vereniging [9]; zonder (f (w 1) (w 2)) (w 2) = true) ∧
+    n v (bv 2 9) [8, 9] = false ∧ n v (bv 2 9) [9] = true ∧ n s (st 1) [1] = false ∧ n (f (st 1) (st 2)) (st 1) [8] = true := by decide
 
 /-- **Heeft iemand een winstrecht in de bv die verdwijnt, dan staat dat in het voorstel én legt die bv de fusie uit.** Dat staat op één plek, bij de bv zelf: het voorstel kan het niet noemen terwijl de toelichting ervan uitgaat dat
 er niemand is. Is het recht van de verkrijger, dan noemt het voorstel het wel, maar hoeft de toelichting niet. Een bijzonder recht tegenover de bv die blijft, telt voor geen van beide. -/
 theorem art2_312_313_eenBron : let f (een twee : List Nat) : Fusie := { partijen := [{ fusiePartij 1 .beslotenVennootschap [8] with bijzonderGerechtigden := een }, { fusiePartij 2 .beslotenVennootschap [1] with bijzonderGerechtigden := twee }], verkrijger := .partij 1 }
-    let zegt (een twee : List Nat) := (((f een twee).vermeldingen fusieVoorstelKaal).contains .rechtenBijzonderGerechtigden, (f een twee).verdwijnend.any fun p => art2_313_toelichtingNodig (f een twee) p {} [])
+    let zegt (een twee : List Nat) := (((f een twee).vermeldingen fusieVoorstelKaal).contains .rechtenBijzonderGerechtigden, (f een twee).verdwijnend.any fun p => art2_313_toelichtingNodig (f een twee) p .verkrijger ⟨[], []⟩ [])
     zegt [] [5] = (true, true) ∧ zegt [] [] = (false, false) ∧ zegt [] [1] = (true, false) ∧ zegt [5] [] = (false, false) := by decide
 
 /-! ## Pandrecht, vruchtgebruik en bijzondere rechten (art. 2:319 en 2:320) -/
@@ -460,12 +543,12 @@ verkrijger een gelijkwaardige vervanging geven. -/
 @[artikel "2:319" 1, artikel "2:319" 2, artikel "2:320" 3]
 def art2_319_beperktRecht (inDePlaats : List FusieInDePlaats) : FusieBeperktRecht := if inDePlaats.isEmpty then .gelijkwaardigeVervanging else .gaatOverOp inDePlaats
 
-/-- Wat voor een belang in een verdwijnende rechtspersoon in de plaats komt, met het geld dat de houder krijgt. `none`: het belang blijft zoals het was. -/
+/-- Wat voor een belang in een verdwijnende rechtspersoon in de plaats komt, met het geld dat de houder krijgt. `none`: het belang blijft zoals het was, of hij had er geen. -/
 @[artikel "2:319" 1]
 def Fusieopvolging.inDePlaats (o : Fusieopvolging) (geld : Nat) : Option (List FusieInDePlaats) :=
   let bij := if geld = 0 then [] else [.geld geld]
   match o with
-  | .behoudt => none
+  | .behoudt | .geenBelang => none
   | .lidOfAandeelhouderVan n => some (.lidmaatschapOfAandelen n :: bij)
   | .niets => some bij
 
@@ -519,7 +602,7 @@ verkrijger de bank iets gelijkwaardigs geven. Een pandrecht op aandelen in de ve
 theorem art2_319_bank : let f := fusieVoorbeeld; let na (b : Fusiebelang) (geld : Nat) := ((f.opvolging b).inDePlaats geld).map art2_319_beperktRecht
     na { inRechtspersoon := 2, houder := 9, aandelen := some (3, 1, 1) } 0 = some (.gaatOverOp [.lidmaatschapOfAandelen 1]) ∧ na { inRechtspersoon := 2, houder := 9, aandelen := some (3, 1, 1) } 50 = some (.gaatOverOp [.lidmaatschapOfAandelen 1, .geld 50]) ∧
     na { inRechtspersoon := 2, houder := 9, aandelen := some (1, 1, 3) } 0 = some .gelijkwaardigeVervanging ∧ na { inRechtspersoon := 2, houder := 9, aandelen := some (1, 1, 3) } 20 = some (.gaatOverOp [.geld 20]) ∧
-    na { inRechtspersoon := 1, houder := 8 } 0 = none := by decide
+    na { inRechtspersoon := 1, houder := 8 } 0 = none ∧ na { inRechtspersoon := 2, houder := 7 } 0 = none := by decide
 
 /-- **Wie een recht op een deel van de winst van de verdwenen bv had, krijgt een even goed recht of geld.** Over het bedrag beslissen zij samen, en anders onafhankelijke
 deskundigen die de voorzieningenrechter benoemt. Een pandrecht op dat winstrecht gaat mee. Wie alleen aandeelhouder is, heeft hier niets aan. -/

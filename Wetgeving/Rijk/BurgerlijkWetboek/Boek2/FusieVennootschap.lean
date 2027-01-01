@@ -45,56 +45,8 @@ namespace Wetgeving.BurgerlijkWetboek
 
 /-! ## Voor welke fusies (art. 2:324 en 2:333) -/
 
--- `titel7NvOfBv`, `Fusiepartij.vennootschap` (art. 2:324), `Fusie.eigenDochter` (art. 2:333 lid 1), `Fusie.alleBezit`, `titel7AandeelVervalt` (art. 2:325 lid 4) en `Fusietoelichting` staan in `Fusie.lean`, omdat
--- art. 2:311 lid 2, 2:312 en 2:313 ermee rekenen.
-
-/-- Art. 2:324: de afdeling geldt "indien een naamloze of besloten vennootschap fuseert". -/
-@[artikel "2:324"]
-def art2_324_geldt (f : Fusie) : Bool := f.partijen.any (·.vennootschap)
-
-/-- Wie volgens de akte aandelen toekent. -/
-@[artikel "2:333" 2, artikel "2:333a" 1]
-inductive Fusietoekenning where
-  /-- De verkrijgende vennootschap. -/
-  | verkrijger
-  /-- Art. 2:333a lid 1: "een groepsmaatschappij van de verkrijgende vennootschap". -/
-  | groepsmaatschappij (partij : Fusiepartij)
-  /-- Art. 2:333 lid 2: er worden "geen aandelen" toegekend. -/
-  | geen
-  deriving DecidableEq, Repr
-
-/-- De groepsmaatschappij die de aandelen toekent, als die er is. -/
-@[artikel "2:333a" 1]
-def Fusietoekenning.groep : Fusietoekenning → Option Fusiepartij
-  | .groepsmaatschappij p => some p
-  | .verkrijger | .geen => none
-
-/-- Art. 2:333 lid 2: `wie` houdt "rechtstreeks of indirect, of een ander voor zijn rekening, alle aandelen" in `van`. Een aandeel telt bij degene voor wiens rekening het wordt gehouden
-(`Aandeelhouding.kapitaalBij`). Het eerste getal begrenst het aantal schakels. -/
-@[artikel "2:333" 2]
-def titel7HoudtAlles (bezit : List Belang) (wie : Nat) : Nat → Nat → Bool
-  | 0, _ => false
-  | schakels + 1, van =>
-    let b := bezit.filter (·.van == van)
-    !b.isEmpty && b.all fun a => let bij := a.houding.kapitaalBij a.houder; bij == wie || titel7HoudtAlles bezit wie schakels bij
-
-/-- De verkrijger bestond al; hij wordt niet bij deze fusie opgericht (art. 2:309). -/
-@[artikel "2:309", artikel "2:333" 2]
-def Fusieverkrijger.bestaat : Fusieverkrijger → Bool
-  | .partij _ => true
-  | .nieuw _ _ => false
-
-/-- Art. 2:333 lid 2: één persoon heeft alle aandelen in alle fuserende vennootschappen, en er worden geen aandelen toegekend. Dat laatste kan niet bij een nieuwe verkrijger. -/
-@[artikel "2:333" 2]
-def Fusie.inEenHand (f : Fusie) (t : Fusietoekenning) (c : Concern) : Bool :=
-  let alles := f.alleBezit c
-  t == .geen && f.verkrijger.bestaat && art2_324_geldt f && (alles.map fun a => a.houding.kapitaalBij a.houder).any fun wie =>
-    (f.partijen.filter (·.vennootschap)).all fun p => titel7HoudtAlles alles wie alles.length p.nummer
-
-/-- Art. 2:333 lid 3: een vereniging, coöperatie, onderlinge waarborgmaatschappij of stichting neemt een nv of bv over "waarvan zij alle aandelen houdt" (art. 2:310 lid 4). -/
-@[artikel "2:333" 3]
-def Fusie.alleenInzage (f : Fusie) : Bool :=
-  f.partijen.any fun v => f.verkrijger == .partij v.nummer && !v.vennootschap && f.verdwijnend.all fun p => !p.vennootschap || art2_310_lid4 v p
+-- `titel7NvOfBv`, `Fusiepartij.vennootschap` en `art2_324_geldt` (art. 2:324), `Fusietoekenning`, `Fusie.eigenDochter` (art. 2:333 lid 1), `Fusie.inEenHand` (lid 2), `Fusie.alleenInzage` (lid 3), `Fusie.groep` (art. 2:333a lid 1),
+-- `Fusie.uitkomst`, `Fusie.alleBezit`, `titel7AandeelVervalt` (art. 2:325 lid 4) en `Fusietoelichting` staan in `Fusie.lean`, omdat art. 2:311 lid 2, 2:312 en 2:313 ermee rekenen.
 
 /-- Art. 2:311 lid 2 en 2:313 lid 3: deze verdwijnende partij is een geval van art. 2:333 lid 1 of 2. -/
 @[artikel "2:333" 1, artikel "2:333" 2]
@@ -197,11 +149,6 @@ theorem art2_333_lid3_stichting : let f (v : Rechtsvorm) (h : List Nat) : Fusie 
     (f .stichting [9]).alleenInzage = false ∧ (f .beslotenVennootschap [1]).alleenInzage = false ∧ (f .stichting [1]).eigenDochter (fusiePartij 2 .naamlozeVennootschap [1]) = false := by decide
 
 /-! ## Een groepsmaatschappij geeft de aandelen (art. 2:333a lid 1 en 3) -/
-
-/-- Art. 2:333a lid 1 en 2:333 lid 3: de groepsmaatschappij die aandelen toekent, als art. 2:333a voor deze fusie geldt. Doet er geen nv of bv mee, of neemt een vereniging, coöperatie, onderlinge of stichting haar
-eigen nv of bv over, dan geldt het niet. -/
-@[artikel "2:333a" 1, artikel "2:333" 3, artikel "2:324"]
-def Fusie.groep (f : Fusie) (t : Fusietoekenning) : Option Fusiepartij := if art2_324_geldt f && !f.alleenInzage then t.groep else none
 
 /-- Art. 2:333a lid 3, eerste zin: alle fuserende rechtspersonen: de partijen, en de groepsmaatschappij die "naast de verkrijgende vennootschap als fuserende rechtspersoon" geldt. -/
 @[artikel "2:333a" 3]
@@ -599,13 +546,6 @@ def Titel7Aandelenfeiten.betalingen (a : Titel7Aandelenfeiten) : Nat := a.geld +
 @[artikel "2:326"]
 def Titel7Aandelenfeiten.ingetrokken (a : Titel7Aandelenfeiten) : Nat := ((a.intrekking.toList.flatMap (·.ingetrokken)).map (·.2.1)).sum
 
-/-- De uitkomst van art. 2:330a lid 3, 2:333 lid 2 en 2:333a lid 1 voor de aandelen van één houder in een verdwijnende vennootschap. Hiermee rekenen `Fusie.opvolging` (art. 2:311 lid 2) en
-`art2_313_toelichtingNodig` (art. 2:313 lid 3). `vervaltDoor330a`: hij vroeg voor al deze aandelen schadeloosstelling. Dat zijn aandelen volgens art. 2:325 lid 4 vervallen, volgt daar uit wie hij is (`Fusie.vervaltDoor325`). Art. 2:333h lid 2
-hoort bij afdeling 3A. -/
-@[artikel "2:311" 2, artikel "2:330a" 3, artikel "2:333" 2, artikel "2:333a" 1]
-def Fusie.uitkomst (f : Fusie) (t : Fusietoekenning) (c : Concern) (vervaltDoor330a : Bool) : FusieBijzondereUitkomst :=
-  { vervaltDoor330a, inEenHand333 := f.inEenHand t c, groepsmaatschappij333a := (f.groep t).map (·.nummer) }
-
 /-- Alle aandelen van dezelfde houder in dezelfde vennootschap, van dezelfde soort en aanduiding als `b`. -/
 @[artikel "2:311" 2, artikel "2:330a" 3]
 def Fusie.zelfdeAandelen (f : Fusie) (c : Concern) (b : Belang) : List Belang :=
@@ -729,8 +669,8 @@ def Fusie.voorstelMetAandelen (f : Fusie) (t : Fusietoekenning) (c : Concern) (v
     (inVoorstel : List Fusievermelding) (overAandelen : List Titel7Aandelenvermelding) (os : List Titel7Ondertekening) : Bool :=
   (f.aandelenvermeldingen t c a).all overAandelen.contains && overAandelen.all (f.vermeldingKlopt t c a) && f.schadeloosstellingBepaald t c a && match f.groep t with
     | some g => (f.fuserend t).all (fun p => opgesteldDoor.contains p.nummer) &&
-        (.rechtsvormNaamEnZetel g.nummer :: (f.vermeldingen { v with inEenHand333 := f.inEenHand t c, concern := c, groepsmaatschappij333a := some g.nummer }).filter (!·.onderB)).all inVoorstel.contains && os.length == (f.fuserend t).length && titel7VoorstelGetekend ((f.fuserend t).map (·.vorm)) os
-    | none => f.voorstelInOrde { v with inEenHand333 := f.inEenHand t c, concern := c, groepsmaatschappij333a := none } opgesteldDoor inVoorstel os
+        (.rechtsvormNaamEnZetel g.nummer :: (f.vermeldingen { v with toekenning := t, concern := c }).filter (!·.onderB)).all inVoorstel.contains && os.length == (f.fuserend t).length && titel7VoorstelGetekend ((f.fuserend t).map (·.vorm)) os
+    | none => f.voorstelInOrde { v with toekenning := t, concern := c } opgesteldDoor inVoorstel os
 
 /-- **Vergeet het voorstel de ruilverhouding, dan is het niet volledig, ook al staat alles van art. 2:312 erin.** Neemt een bv haar eigen dochter over, dan hoeft het niet. Geeft de moeder de
 aandelen, dan tekent haar bestuur mee, en gaat het om haar statuten, haar winst, haar bestuur en haar reserves. -/
@@ -782,7 +722,7 @@ def titel7RuilmededelingenVolledig (methoden : List String) (bijzondereMoeilijkh
 toelichting. -/
 @[artikel "2:313" 1, artikel "2:313" 3, artikel "2:313" 4, artikel "2:333a" 3]
 def Fusie.toelichtingNodig (f : Fusie) (t : Fusietoekenning) (c : Concern) (p : Fusiepartij) (instemmers : List Nat) : Bool :=
-  !fusieAllenStemmenIn (f.fuserend t) instemmers && art2_313_toelichtingNodig f p { inEenHand333 := f.inEenHand t c } []
+  !fusieAllenStemmenIn (f.fuserend t) instemmers && art2_313_toelichtingNodig f p t c []
 
 /-- Art. 2:313 lid 1, 3 en 4 en 2:327: de toelichting van het bestuur van partij `p` is in orde: zij is niet nodig, of bevat alles van art. 2:313 lid 1 en, als art. 2:327 geldt, ook de
 mededelingen over de ruilverhouding. -/

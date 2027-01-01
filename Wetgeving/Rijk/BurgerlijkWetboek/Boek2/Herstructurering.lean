@@ -28,7 +28,9 @@ Gekozen lezingen, één plek. De andere lezing staat erbij.
 - Art. 2:314 lid 3: het adres hoort in elke aankondiging zodra er bij een van de partijen stukken "krachtens lid 2" liggen; een stichting die met haar eigen bv fuseert, noemt dus het adres
   van de bv. Andere lezing: een stichting hoeft nooit een adres te noemen.
 - Art. 2:314 lid 3 met 2:316 lid 2 en 2:317 lid 2: de maand loopt na de aankondiging van "de nederlegging of openbaarmaking van het voorstel tot fusie". Nodig zijn dus het voorstel bij het register en een goede
-  aankondiging. Ontbreekt er een ander stuk, zoals een jaarverslag, dan loopt de termijn toch, maar kan de akte niet (art. 2:318 lid 2). Andere lezing: de aankondiging telt pas als alle stukken er liggen.
+  aankondiging. Ontbreekt er een ander stuk, zoals een jaarverslag, dan loopt de termijn toch, maar kan de akte niet zolang het er niet is (art. 2:318 lid 2). Andere lezing: de aankondiging telt pas als alle stukken er liggen.
+- Art. 2:314 lid 1 en 2: een vergeten stuk mag later worden aangevuld (`Titel7Aanvulling`), zonder nieuwe aankondiging en zonder nieuwe maand, want het voorstel zelf verandert niet (lid 5). Het moet er uiterlijk op de dag van de akte
+  liggen. De wet zegt niet dat het er voor het besluit moet zijn. Andere lezing: "Tegelijkertijd" in lid 2 maakt te laat neerleggen onherstelbaar, en dan moet de hele nederlegging met aankondiging opnieuw.
 - Art. 2:314 lid 4: "onmiddellijk na ontvangst" is dezelfde dag.
 - Art. 2:314 lid 5 met 2:316 lid 2: verzet dat is gedaan voordat het voorstel werd gewijzigd, telt ook voor het gewijzigde voorstel en houdt de akte tegen. Andere lezing: het was gericht tegen
   een voorstel dat er niet meer is, en de schuldeiser moet opnieuw in verzet komen.
@@ -370,8 +372,6 @@ structure Titel7Cijfers where
   jaarrekeningMoetTerInzage : Bool
   /-- De jaarrekening of tussentijdse vermogensopstelling die het bestuur maakte omdat de laatste cijfers te oud waren. -/
   tussenstand : Option Titel7Tussenstand := none
-  /-- Het bestuur van deze partij maakte een toelichting. -/
-  toelichting : Bool := true
   deriving DecidableEq, Repr
 
 /-- Art. 2:314 lid 1 onder b tot en met d: de stukken van één partij: "de laatste drie vastgestelde jaarrekeningen", "de jaarverslagen … over de laatste drie
@@ -385,19 +385,21 @@ def Titel7Cijfers.stukken (c : Titel7Cijfers) (ookNietOpenbaar : Bool) : List Ti
   ((c.boekjaren.take 3).filter fun b => b.jaarverslag && (ookNietOpenbaar || b.verslagLigt || b.verslagMoet)).map (fun b => .jaarverslag c.partij b.jaar) ++
   (if c.stand.tussentijdsNodig && (ookNietOpenbaar || c.jaarrekeningMoetTerInzage) then [.tussentijds c.partij] else [])
 
-/-- Art. 2:313 lid 2: de cijfers van deze partij zijn vers genoeg: er zijn geen nieuwe nodig, of het bestuur maakte ze goed en legde ze met het voorstel neer. -/
+/-- Art. 2:313 lid 2: de cijfers van deze partij zijn vers genoeg: er zijn geen nieuwe nodig, of het bestuur maakte ze goed. `neergelegd`: de dag waarop het ze echt neerlegde, met het voorstel of als aanvulling daarna. Vanaf die dag
+wordt gerekend hoe oud zij mogen zijn. -/
 @[artikel "2:313" 2, artikel "2:314" 1]
-def Titel7Cijfers.versInOrde (c : Titel7Cijfers) : Bool :=
-  !c.stand.tussentijdsNodig || c.tussenstand.any fun t => t.inOrde && t.neergelegd == c.stand.voorstelNeergelegd
+def Titel7Cijfers.versInOrde (c : Titel7Cijfers) (neergelegd : Dag) : Bool :=
+  !c.stand.tussentijdsNodig || c.tussenstand.any fun t => t.inOrde && t.neergelegd == neergelegd && decide (c.stand.voorstelNeergelegd ≤ t.neergelegd)
 
 /-- Art. 2:314 lid 1: wat "Elke te fuseren rechtspersoon" bij het handelsregister neerlegt of openbaar maakt: het voorstel en de stukken van alle partijen. -/
 @[artikel "2:314" 1]
 def titel7RegisterStukken (cs : List Titel7Cijfers) : List Titel7Stuk := .voorstel :: cs.flatMap (·.stukken false)
 
-/-- Art. 2:314 lid 2, eerste zin: wat het bestuur op kantoor neerlegt: dezelfde stukken, ook de niet openbare, "samen met de toelichtingen van de besturen". -/
+/-- Art. 2:314 lid 2, eerste zin: wat het bestuur op kantoor neerlegt: dezelfde stukken, ook de niet openbare, "samen met de toelichtingen van de besturen". `toelichtingen`: de partijen waarvan het bestuur een toelichting
+gaf of moet geven (bij fusie: `Fusietraject.toelichtingen`). -/
 @[artikel "2:314" 2]
-def titel7KantoorStukken (cs : List Titel7Cijfers) : List Titel7Stuk :=
-  .voorstel :: cs.flatMap fun c => c.stukken true ++ if c.toelichting then [.toelichting c.partij] else []
+def titel7KantoorStukken (cs : List Titel7Cijfers) (toelichtingen : List Nat) : List Titel7Stuk :=
+  .voorstel :: cs.flatMap (·.stukken true) ++ toelichtingen.map .toelichting
 
 /-- **Is de laatste jaarrekening nog niet vastgesteld, dan gaat de teller voor jaarrekeningen een jaar verder terug, die voor jaarverslagen niet.** De cijfers
 over 2025 wachten nog op vaststelling: bij het register komen de jaarrekeningen over 2024, 2023 en 2022, maar de jaarverslagen over 2025, 2024 en 2023. -/
@@ -409,24 +411,26 @@ theorem art2_314_lid1_drieJaar : let j (n : Nat) (v : Bool) : Titel7Boekjaar := 
 /-- **Een accountantsverklaring gaat alleen naar het register als zij zelf openbaar is of moet zijn.** Publiceert een kleine bv haar jaarrekening zonder de verklaring, dan blijft die verklaring op
 kantoor. Ligt zij wel ter inzage, ook onverplicht, dan hoort zij erbij. -/
 theorem art2_314_lid1_verklaringApart : let j : Titel7Boekjaar := { jaar := 2025, accountantsverklaring := true, jaarrekeningMoet := true, verklaringMoet := false, jaarverslag := false, verslagMoet := false }
-    let c (j : Titel7Boekjaar) : Titel7Cijfers := { partij := 1, boekjaren := [j], stand := ⟨some (Datum.nr ⟨2025, 12, 31⟩), Datum.nr ⟨2026, 5, 1⟩, false⟩, jaarrekeningMoetTerInzage := true, toelichting := false }
-    titel7RegisterStukken [c j] = [.voorstel, .jaarrekening 1 2025] ∧ titel7KantoorStukken [c j] = [.voorstel, .jaarrekening 1 2025, .accountantsverklaring 1 2025] ∧
+    let c (j : Titel7Boekjaar) : Titel7Cijfers := { partij := 1, boekjaren := [j], stand := ⟨some (Datum.nr ⟨2025, 12, 31⟩), Datum.nr ⟨2026, 5, 1⟩, false⟩, jaarrekeningMoetTerInzage := true }
+    titel7RegisterStukken [c j] = [.voorstel, .jaarrekening 1 2025] ∧ titel7KantoorStukken [c j] [] = [.voorstel, .jaarrekening 1 2025, .accountantsverklaring 1 2025] ∧
     titel7RegisterStukken [c { j with verklaringMoet := true }] = [.voorstel, .jaarrekening 1 2025, .accountantsverklaring 1 2025] ∧
     titel7RegisterStukken [c { j with verklaringLigt := true }] = [.voorstel, .jaarrekening 1 2025, .accountantsverklaring 1 2025] ∧
     titel7RegisterStukken [c { j with verklaringLigt := true, accountantsverklaring := false }] = [.voorstel, .jaarrekening 1 2025] := by decide +kernel
 
-/-- **Oude cijfers opnieuw neerleggen helpt niet.** Is het laatste boekjaar te lang voorbij, dan moet er een opstelling van de laatste maanden zijn, die met dit voorstel wordt neergelegd. -/
+/-- **Oude cijfers opnieuw neerleggen helpt niet.** Is het laatste boekjaar te lang voorbij, dan moet er een opstelling van de laatste maanden zijn, die met dit voorstel wordt neergelegd. Vergat het
+bestuur haar en legt het haar later neer, dan telt de maand van die dag: een opstelling per 1 juni is op 30 september nog goed en op 1 oktober te oud. -/
 theorem art2_313_lid2_versInOrde : let d := Datum.nr ⟨2026, 9, 1⟩; let c : Titel7Cijfers := { partij := 1, boekjaren := [], stand := ⟨some (Datum.nr ⟨2025, 12, 31⟩), d, false⟩, jaarrekeningMoetTerInzage := true }
     let t (per op : Dag) : Titel7Cijfers := { c with tussenstand := some (titel7Voorbeeldstand per op) }
-    c.versInOrde = false ∧ (t (Datum.nr ⟨2026, 6, 1⟩) d).versInOrde = true ∧ (t (Datum.nr ⟨2026, 5, 31⟩) d).versInOrde = false ∧ (t (Datum.nr ⟨2026, 6, 1⟩) (d - 1)).versInOrde = false ∧
-    { c with stand := ⟨some (Datum.nr ⟨2026, 3, 31⟩), d, false⟩ }.versInOrde = true := by decide +kernel
+    c.versInOrde d = false ∧ (t (Datum.nr ⟨2026, 6, 1⟩) d).versInOrde d = true ∧ (t (Datum.nr ⟨2026, 5, 31⟩) d).versInOrde d = false ∧ (t (Datum.nr ⟨2026, 6, 1⟩) (d - 1)).versInOrde (d - 1) = false ∧
+    (t (Datum.nr ⟨2026, 6, 1⟩) d).versInOrde (d + 1) = false ∧ (t (Datum.nr ⟨2026, 6, 1⟩) (d + 29)).versInOrde (d + 29) = true ∧ (t (Datum.nr ⟨2026, 6, 1⟩) (d + 30)).versInOrde (d + 30) = false ∧
+    { c with stand := ⟨some (Datum.nr ⟨2026, 3, 31⟩), d, false⟩ }.versInOrde d = true := by decide +kernel
 
 /-- **Wat niet openbaar hoeft te zijn, ligt wel op kantoor.** Een kleine vereniging zonder publicatieplicht legt bij het register alleen het voorstel neer; op kantoor liggen ook haar cijfers en
 de toelichting. (Een stichting hoeft niets op kantoor te leggen: `Titel7Neerlegging.inOrde`.) Wat onverplicht ter inzage ligt, gaat ook naar het register. Een partij legt ook de stukken van de ander neer. -/
 theorem art2_314_lid2_ookNietOpenbaar : let j : Titel7Boekjaar := { jaar := 2025, accountantsverklaring := false, jaarrekeningMoet := false, verklaringMoet := false, jaarverslag := true, verslagMoet := false }
     let c (p : Nat) (j : Titel7Boekjaar) : Titel7Cijfers := { partij := p, boekjaren := [j], stand := ⟨some (Datum.nr ⟨2025, 12, 31⟩), Datum.nr ⟨2026, 9, 1⟩, false⟩, jaarrekeningMoetTerInzage := false }
-    titel7RegisterStukken [c 1 j] = [.voorstel] ∧ titel7KantoorStukken [c 1 j] = [.voorstel, .jaarrekening 1 2025, .jaarverslag 1 2025, .tussentijds 1, .toelichting 1] ∧
-    titel7KantoorStukken [{ c 1 j with toelichting := false }] = [.voorstel, .jaarrekening 1 2025, .jaarverslag 1 2025, .tussentijds 1] ∧
+    titel7RegisterStukken [c 1 j] = [.voorstel] ∧ titel7KantoorStukken [c 1 j] [1] = [.voorstel, .jaarrekening 1 2025, .jaarverslag 1 2025, .tussentijds 1, .toelichting 1] ∧
+    titel7KantoorStukken [c 1 j] [] = [.voorstel, .jaarrekening 1 2025, .jaarverslag 1 2025, .tussentijds 1] ∧
     titel7RegisterStukken [c 1 j, c 2 { j with jaarrekeningLigt := true }] = [.voorstel, .jaarrekening 2 2025] ∧
     titel7RegisterStukken [c 1 { j with verslagLigt := true }] = [.voorstel, .jaarverslag 1 2025] ∧
     titel7RegisterStukken [c 1 { j with jaarverslag := false, verslagMoet := true }] = [.voorstel] := by decide +kernel
@@ -448,6 +452,14 @@ def Titel7Plaats.goed (heeftKantoor : Bool) : Titel7Plaats → Bool
   | .elektronisch => true
   | .elders => false
 
+/-- Stukken die een partij later alsnog neerlegde, bij hetzelfde voorstel. -/
+@[artikel "2:314" 1, artikel "2:314" 2]
+structure Titel7Aanvulling where
+  op : Dag
+  bijRegister : List Titel7Stuk
+  opKantoor : List Titel7Stuk
+  deriving DecidableEq, Repr
+
 /-- Wat één partij neerlegde. -/
 @[artikel "2:314" 1, artikel "2:314" 2]
 structure Titel7Neerlegging where
@@ -459,23 +471,45 @@ structure Titel7Neerlegging where
   opKantoor : List Titel7Stuk := []
   plaats : Titel7Plaats := .elders
   heeftKantoor : Bool := true
+  /-- Wat er eerst ontbrak en later alsnog is neergelegd. -/
+  aanvullingen : List Titel7Aanvulling := []
   deriving DecidableEq, Repr
 
-/-- Art. 2:314 lid 1, 2 en 6: de partij met deze rechtsvorm legde alles neer, op kantoor "Tegelijkertijd" met het register. Lid 2 geldt niet voor een stichting. -/
-@[artikel "2:314" 1, artikel "2:314" 2, artikel "2:314" 6]
-def Titel7Neerlegging.inOrde (n : Titel7Neerlegging) (vorm : Rechtsvorm) (cs : List Titel7Cijfers) : Bool :=
-  (titel7RegisterStukken cs).all n.bijRegister.contains &&
-    (vorm == .stichting || (n.kantoorOp == some n.registerOp && n.plaats.goed n.heeftKantoor && (titel7KantoorStukken cs).all n.opKantoor.contains))
+/-- Vanaf welke dag dit stuk bij het register ligt. `none`: het ligt er niet. -/
+@[artikel "2:314" 1]
+def Titel7Neerlegging.registerdag (n : Titel7Neerlegging) (s : Titel7Stuk) : Option Dag :=
+  ((if n.bijRegister.contains s then [n.registerOp] else []) ++ (n.aanvullingen.filter (·.bijRegister.contains s)).map (·.op)).min?
 
-/-- **Een bv legt de stukken op dezelfde dag ook op kantoor, een stichting alleen bij het register.** Thuis bij een bestuurder mag alleen als er geen kantoor is;
+/-- Vanaf welke dag dit stuk op kantoor ligt. `none`: het ligt er niet. -/
+@[artikel "2:314" 2]
+def Titel7Neerlegging.kantoordag (n : Titel7Neerlegging) (s : Titel7Stuk) : Option Dag :=
+  ((if n.opKantoor.contains s then n.kantoorOp.toList else []) ++ (n.aanvullingen.filter (·.opKantoor.contains s)).map (·.op)).min?
+
+/-- Art. 2:314 lid 1, 2 en 6: de partij met deze rechtsvorm heeft op dag `op` alles neergelegd. Dat hoort op kantoor "Tegelijkertijd" met het register te gebeuren; wat te laat kwam, telt vanaf de dag dat het er ligt. Lid 2 geldt niet voor
+een stichting. `toelichtingen`: de partijen waarvan er een toelichting bij hoort (`titel7KantoorStukken`). -/
+@[artikel "2:314" 1, artikel "2:314" 2, artikel "2:314" 6]
+def Titel7Neerlegging.inOrde (n : Titel7Neerlegging) (vorm : Rechtsvorm) (cs : List Titel7Cijfers) (toelichtingen : List Nat) (op : Dag) : Bool :=
+  (titel7RegisterStukken cs).all (fun s => (n.registerdag s).any (· ≤ op)) &&
+    (vorm == .stichting || (n.plaats.goed n.heeftKantoor && (titel7KantoorStukken cs toelichtingen).all fun s => (n.kantoordag s).any (· ≤ op)))
+
+/-- **Een bv legt de stukken op dezelfde dag ook op kantoor, een stichting alleen bij het register.** Doet de bv dat een dag later, dan is het pas die dag in orde. Thuis bij een bestuurder mag alleen als er geen kantoor is;
 op een website mag altijd. -/
 theorem art2_314_lid2_tegelijk : let d := Datum.nr ⟨2026, 5, 1⟩; let cs : List Titel7Cijfers := [{ partij := 1, boekjaren := [], stand := ⟨none, d, false⟩, jaarrekeningMoetTerInzage := true }]
     let n : Titel7Neerlegging := { registerOp := d, bijRegister := [.voorstel], kantoorOp := some d, opKantoor := [.voorstel, .toelichting 1], plaats := .kantoor }
-    n.inOrde .beslotenVennootschap cs = true ∧ { n with kantoorOp := some (d + 1) }.inOrde .beslotenVennootschap cs = false ∧ { n with kantoorOp := none }.inOrde .beslotenVennootschap cs = false ∧
-    { n with kantoorOp := none }.inOrde .stichting cs = true ∧ { n with bijRegister := [] }.inOrde .stichting cs = false ∧ { n with opKantoor := [.voorstel] }.inOrde .vereniging cs = false ∧
-    { n with plaats := .woonplaatsBestuurder }.inOrde .vereniging cs = false ∧ { n with plaats := .woonplaatsBestuurder, heeftKantoor := false }.inOrde .vereniging cs = true ∧
-    { n with heeftKantoor := false }.inOrde .vereniging cs = false ∧ { n with plaats := .elektronisch }.inOrde .vereniging cs = true ∧
-    { n with plaats := .elektronisch, heeftKantoor := false }.inOrde .vereniging cs = true ∧ { n with plaats := .elders }.inOrde .vereniging cs = false := by decide +kernel
+    let goed (n : Titel7Neerlegging) (v : Rechtsvorm) := n.inOrde v cs [1] d; let bv := Rechtsvorm.beslotenVennootschap
+    goed n bv = true ∧ goed { n with kantoorOp := some (d + 1) } bv = false ∧ { n with kantoorOp := some (d + 1) }.inOrde bv cs [1] (d + 1) = true ∧ { n with kantoorOp := none }.inOrde bv cs [1] (d + 1) = false ∧
+    goed { n with kantoorOp := none } .stichting = true ∧ goed { n with bijRegister := [] } .stichting = false ∧ goed { n with opKantoor := [.voorstel] } .vereniging = false ∧
+    goed { n with plaats := .woonplaatsBestuurder } .vereniging = false ∧ goed { n with plaats := .woonplaatsBestuurder, heeftKantoor := false } .vereniging = true ∧
+    goed { n with heeftKantoor := false } .vereniging = false ∧ goed { n with plaats := .elektronisch } .vereniging = true ∧
+    goed { n with plaats := .elektronisch, heeftKantoor := false } .vereniging = true ∧ goed { n with plaats := .elders } .vereniging = false := by decide +kernel
+
+/-- **Een vergeten stuk kan later alsnog worden neergelegd, en dan telt het vanaf die dag.** Dat geldt voor het register en voor het kantoor, en voor elk apart: een aanvulling op kantoor helpt niet voor het register. Hoeft een bestuur
+niets toe te lichten, dan hoeft er ook geen toelichting te liggen. -/
+theorem art2_314_lid2_aanvulling : let d := Datum.nr ⟨2026, 5, 1⟩; let cs : List Titel7Cijfers := [{ partij := 1, boekjaren := [], stand := ⟨none, d, false⟩, jaarrekeningMoetTerInzage := true }]; let bv := Rechtsvorm.beslotenVennootschap
+    let n : Titel7Neerlegging := { registerOp := d, bijRegister := [.voorstel], kantoorOp := some d, opKantoor := [.voorstel], plaats := .kantoor }; let later (register kantoor : List Titel7Stuk) : Titel7Neerlegging := { n with aanvullingen := [⟨d + 9, register, kantoor⟩] }
+    n.inOrde bv cs [1] (d + 9) = false ∧ n.inOrde bv cs [] d = true ∧ (later [] [.toelichting 1]).inOrde bv cs [1] (d + 9) = true ∧ (later [] [.toelichting 1]).inOrde bv cs [1] (d + 8) = false ∧ (later [.toelichting 1] []).inOrde bv cs [1] (d + 9) = false ∧
+    { later [.voorstel] [] with bijRegister := [] }.inOrde bv cs [] (d + 9) = true ∧ { later [.voorstel] [] with bijRegister := [] }.inOrde bv cs [] (d + 8) = false ∧ { later [] [.voorstel] with bijRegister := [] }.inOrde bv cs [] (d + 9) = false ∧
+    (later [.voorstel] []).registerdag .voorstel = some d := by decide +kernel
 
 /-- Als wie iemand de stukken wil zien. Bij welke rechtspersoon hij dat is, telt ook: `titel7InzageBij`. -/
 @[artikel "2:314" 2]
@@ -593,17 +627,24 @@ structure Titel7Ronde where
 @[artikel "2:314" 1, artikel "2:314" 3]
 def titel7RondeVan (ps : List Titel7Ronde) (partij : Nat) : Option Titel7Ronde := ps.find? (·.cijfers.partij == partij)
 
-/-- Art. 2:313 lid 2 en 2:314 lid 1, 2 en 6: "Elke" partij legde alles neer, met de stukken van alle partijen en met cijfers die vers genoeg zijn. `partijen`: nummer en rechtsvorm. -/
+/-- Art. 2:313 lid 2: de dag waarop deze partij haar verse cijfers neerlegde: de eerste dag waarop zij bij het register of op kantoor liggen. Hoeven zij nergens te liggen, dan telt de dag van het voorstel. -/
+@[artikel "2:313" 2]
+def Titel7Ronde.cijfersNeergelegd (r : Titel7Ronde) : Dag :=
+  let s := Titel7Stuk.tussentijds r.cijfers.partij
+  ((r.neerlegging.registerdag s).toList ++ (r.neerlegging.kantoordag s).toList).min?.getD r.cijfers.stand.voorstelNeergelegd
+
+/-- Art. 2:313 lid 2 en 2:314 lid 1, 2 en 6: "Elke" partij heeft op dag `op` alles neergelegd, met de stukken van alle partijen en met cijfers die vers genoeg zijn. `partijen`: nummer en rechtsvorm; `toelichtingen`: van wie er een toelichting
+bij hoort. -/
 @[artikel "2:313" 2, artikel "2:314" 1, artikel "2:314" 2, artikel "2:314" 6]
-def titel7StukkenLiggen (partijen : List (Nat × Rechtsvorm)) (ps : List Titel7Ronde) : Bool :=
+def titel7StukkenLiggen (partijen : List (Nat × Rechtsvorm)) (ps : List Titel7Ronde) (toelichtingen : List Nat) (op : Dag) : Bool :=
   partijen.all fun (n, vorm) => (titel7RondeVan ps n).any fun r =>
-    r.neerlegging.inOrde vorm (ps.map (·.cijfers)) && r.cijfers.versInOrde && r.cijfers.stand.voorstelNeergelegd == r.neerlegging.registerOp
+    r.neerlegging.inOrde vorm (ps.map (·.cijfers)) toelichtingen op && r.cijfers.versInOrde r.cijfersNeergelegd && r.neerlegging.registerdag .voorstel == some r.cijfers.stand.voorstelNeergelegd
 
 /-- Art. 2:316 lid 2 en 2:317 lid 2: de dag waarop deze partij "de nederlegging of openbaarmaking van het voorstel" goed aankondigde. Het voorstel moet dan bij het register liggen; of alle andere stukken er ook
 liggen, zegt `titel7StukkenLiggen`. -/
 @[artikel "2:314" 3, artikel "2:316" 2, artikel "2:317" 2]
 def Titel7Ronde.voorstelAangekondigdOp (r : Titel7Ronde) (adresNodig : Bool) (blad : Titel7Blad := .landelijkDagblad) : Option Dag :=
-  if r.neerlegging.bijRegister.contains .voorstel then (r.aankondiging.filter (·.telt r.neerlegging.registerOp adresNodig blad)).map (·.op) else none
+  (r.neerlegging.registerdag .voorstel).bind fun neergelegd => (r.aankondiging.filter (·.telt neergelegd adresNodig blad)).map (·.op)
 
 /-- De dag waarop "alle" partijen hun voorstel hebben aangekondigd: die van de laatste. `none`: er ontbreekt er nog een. -/
 @[artikel "2:314" 3, artikel "2:316" 2, artikel "2:317" 2]
@@ -646,7 +687,7 @@ theorem art2_314_lid3_adres : let d := Datum.nr ⟨2026, 5, 1⟩; let r (n : Nat
 /-- **De termijn loopt zodra het voorstel er ligt en dat is aangekondigd, ook als er een ander stuk ontbreekt.** Vergeet een partij een jaarverslag, legt zij op kantoor niets neer of zijn haar cijfers te oud, dan begint de maand
 voor schuldeisers gewoon, maar zijn de stukken niet compleet. Ligt het voorstel zelf niet bij het register, dan is er niets aangekondigd. -/
 theorem art2_316_lid2_alleenVoorstel : let d := Datum.nr ⟨2026, 9, 1⟩; let r := titel7Voorbeeldronde; let bvs := [(1, Rechtsvorm.beslotenVennootschap), (2, Rechtsvorm.beslotenVennootschap)]
-    let uit (ps : List Titel7Ronde) := (titel7Aangekondigd bvs [ps], titel7StukkenLiggen bvs ps); let na (x : Titel7Ronde) := uit [r 1 d, x]; let n := (r 2 d).neerlegging
+    let uit (ps : List Titel7Ronde) := (titel7Aangekondigd bvs [ps], titel7StukkenLiggen bvs ps [1, 2] d); let na (x : Titel7Ronde) := uit [r 1 d, x]; let n := (r 2 d).neerlegging
     let jaar : Titel7Boekjaar := { jaar := 2025, accountantsverklaring := false, jaarrekeningMoet := false, verklaringMoet := false, jaarverslag := true, verslagMoet := true }
     let oud (per : Dag) : List Titel7Ronde := [1, 2].map fun p => { r p d with
       cijfers := { (r p d).cijfers with stand := ⟨some (Datum.nr ⟨2025, 12, 31⟩), d, false⟩, tussenstand := some (titel7Voorbeeldstand per d) }
@@ -655,6 +696,17 @@ theorem art2_316_lid2_alleenVoorstel : let d := Datum.nr ⟨2026, 9, 1⟩; let r
     na { r 2 d with neerlegging := { n with bijRegister := [] } } = (none, false) ∧ na { r 2 d with neerlegging := { n with bijRegister := [.tussentijds 2] } } = (none, false) ∧
     na { r 2 d with neerlegging := { n with registerOp := d - 1, kantoorOp := some (d - 1) } } = (some d, false) ∧
     uit (oud (Datum.nr ⟨2026, 6, 1⟩)) = (some d, true) ∧ uit (oud (Datum.nr ⟨2026, 5, 31⟩)) = (some d, false) := by decide +kernel
+
+/-- **Wie een stuk vergat, kan dat herstellen zonder opnieuw aan te kondigen.** Legt een bv haar toelichting of haar tussentijdse cijfers pas op 20 september neer, dan blijft de aankondiging van 1 september tellen en zijn de stukken vanaf 20 september
+compleet. De cijfers moeten dan wel van die dag zijn. Ligt het voorstel zelf pas op 20 september bij het register, dan telt een aankondiging van daarvoor niet. -/
+theorem art2_314_lid2_aanvullingZonderNieuweMaand : let d := Datum.nr ⟨2026, 9, 1⟩; let later := Datum.nr ⟨2026, 9, 20⟩; let r := titel7Voorbeeldronde; let bvs := [(1, Rechtsvorm.beslotenVennootschap), (2, Rechtsvorm.beslotenVennootschap)]; let n := (r 2 d).neerlegging
+    let na (ps : List Titel7Ronde) (op : Dag) := (titel7Aangekondigd bvs [ps], titel7StukkenLiggen bvs ps [1, 2] op); let met (n : Titel7Neerlegging) := na [r 1 d, { r 2 d with neerlegging := n }]
+    let cijfers (neergelegd : Dag) : List Titel7Ronde := [1, 2].map fun p => { r p d with
+      cijfers := { (r p d).cijfers with stand := ⟨some (Datum.nr ⟨2025, 12, 31⟩), d, false⟩, tussenstand := some (titel7Voorbeeldstand (Datum.nr ⟨2026, 6, 30⟩) neergelegd) }
+      neerlegging := { n with aanvullingen := [⟨later, [.tussentijds 1, .tussentijds 2], [.tussentijds 1, .tussentijds 2]⟩] } }
+    let toelichting : Titel7Neerlegging := { n with opKantoor := [.voorstel, .toelichting 1], aanvullingen := [⟨later, [], [.toelichting 2]⟩] }; let voorstel : Titel7Neerlegging := { n with bijRegister := [], aanvullingen := [⟨later, [.voorstel], []⟩] }
+    met toelichting (later - 1) = (some d, false) ∧ met toelichting later = (some d, true) ∧ na (cijfers later) (later - 1) = (some d, false) ∧ na (cijfers later) later = (some d, true) ∧ na (cijfers d) later = (some d, false) ∧
+    (met voorstel later).1 = none ∧ (na [r 1 d, { r 2 d with neerlegging := voorstel, aankondiging := some (titel7Goedeaankondiging later) }] later).1 = some later := by decide +kernel
 
 /-! ## Het advies van de werknemers (art. 2:314 lid 4) -/
 
