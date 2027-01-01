@@ -17,13 +17,14 @@ Wanneer een cao de transitievergoeding vervangt (`Transitiecao.vervangt`), wanne
 3. *Niet langer verschuldigd (7:673c lid 1).* Wat nog niet is betaald, vervalt en herleeft niet; wat is betaald, blijft betaald. Alleen een insolventie die nog duurde op de dag na het einde van de arbeidsovereenkomst, of die later begon, telt. Zo leest `EindeVanRechtswege.lean` dezelfde woorden in art. 7:668 lid 3. Andere lezing: na de insolventie is zij weer verschuldigd.
 4. *In termijnen (7:673c lid 2).* Het bedrag blijft gelijk, tenzij de regeling een verhoging geeft; alleen de dagen waarop delen opeisbaar worden, verschuiven. Na de laatste dag is alles opeisbaar.
 5. *Na de periode (7:673e lid 1 onder a).* De periode van art. 7:670 lid 1 en 11 is verstreken op de laatste dag van de arbeidsovereenkomst, of al op de dag van de opzegging, de ontbinding of het sluiten van de beëindigingsovereenkomst. Dat laatste telt als de werknemer daarna nog opknapte. Bij een einde van rechtswege telt alleen de laatste dag.
-6. *De dag na twee jaar (7:673e lid 2).* De eerste dag nadat twee jaar ongeschiktheid is verstreken, geteld zoals in art. 7:670 lid 1, met de samentelling van de laatste zin. De verlenging van lid 11 telt hier niet: de tekst noemt alleen "de termijn van twee jaar, bedoeld in artikel 670, lid 1, onderdeel a". De zes weken na de AOW-leeftijd zijn ook geen termijn van twee jaar. Gerekend wordt met de overeenkomst die op die dag liep: latere overeenkomsten en wat daarbij is betaald, tellen niet mee, en van eerdere telt de tijd tot en met die dag.
+6. *De dag na twee jaar (7:673e lid 2).* De eerste dag nadat twee jaar ongeschiktheid is verstreken, geteld zoals in art. 7:670 lid 1, met de samentelling van de laatste zin. De verlenging van lid 11 telt hier niet: de tekst noemt alleen "de termijn van twee jaar, bedoeld in artikel 670, lid 1, onderdeel a". De zes weken na de AOW-leeftijd zijn ook geen termijn van twee jaar. Gerekend wordt met de overeenkomst met dezelfde of een opvolgende werkgever die op die dag liep; werk bij een ander telt niet. Was er toen nog geen, dan is dit maximum nul. Viel de dag in een tussenpoos, dan telt de tijd tot die tussenpoos. Latere overeenkomsten en wat daarbij is betaald, tellen niet mee, en van eerdere telt de tijd tot en met die dag.
 7. *Wat is verstrekt (7:673e lid 2).* Het geld dat de werknemer kreeg. Kosten die de werkgever in mindering bracht, horen daar niet bij; zij verhogen alleen het maximum, zodat wie ze niet aftrok de volle vergoeding terugkrijgt. Andere lezing: de afgetrokken kosten worden ook vergoed.
 8. *Beëindigingsovereenkomst (7:673e lid 3).* Gerekend alsof de werkgever op dezelfde dag had opgezegd. Andere lezing: als de werknemer het initiatief nam, is er ook dan niets verschuldigd.
 9. *Onder b, 2°.* Dit onderdeel is nog niet in werking en geeft dus geen vergoeding.
 10. *Bereikt of is overleden (7:673e lid 1 onder b, 1° en 3°).* De leeftijd is bereikt, of de werkgever overleden, uiterlijk op de laatste dag van de arbeidsovereenkomst, tenzij de algemene maatregel van bestuur van lid 4 een andere dag geeft.
 11. *Dertien weken (7:673e lid 6).* Alleen lid 1 van art. 7:10 Awb wijkt. Verdagen, opschorten en verder uitstel (lid 2 tot en met 4) kunnen nog. Dertien weken is te lang voor de Algemene termijnenwet: een einde in het weekend schuift niet door.
 12. *Een te hoog bedrag (7:673e lid 5).* Het UWV betaalt hele centen en mag een deel van een cent naar boven afronden. Pas wat daarboven komt, is te hoog. Andere lezing: elk verschil telt.
+13. *Onverschuldigd betaald (7:673e lid 5, tweede zin).* Ook wat boven een juiste toekenning is betaald: voor dat deel is er geen besluit dat de betaling draagt. Andere lezing: dit lid geldt alleen na een herziening, en voor een te hoge betaling geldt het gewone recht. Is de vergoeding niet te zeggen omdat een maximum ontbreekt, dan staat wel vast dat zij niet hoger is dan wat is verstrekt; herzien en terugvorderen kan dan voor zover dat vaststaat.
 
 **Invoer.** Of de cao voor deze werknemer geldt. Hoeveel werknemers de werkgever van onderdeel b hooguit mag hebben, de voorwaarden voor betaling in termijnen en het percentage van de verhoging: die staan in regelingen die niet in Lean staan. Het loon op de dag na twee jaar ziekte. Of de betaling tot onaanvaardbare gevolgen leidt.
 Voor de wettelijke rente van art. 7:686a lid 1: `Transitieschuld.openstaand`.
@@ -222,14 +223,32 @@ def Transitiedeel.totDag (d : Transitiedeel) (dag : Dag) : Transitiedeel :=
 theorem Transitiedeel.totDag_grenzen : let d : Transitiedeel := { dienst := { ingang := 10, duur := .totEnMet 20 }, maandloon := 1, betaald := true, voorziening := some 5 }; let na (d : Transitiedeel) (dag : Dag) := let t := d.totDag dag; (t.dienst.laatsteDag, t.betaald, t.voorziening)
     na d 20 = (some 20, true, some 5) ∧ na d 21 = (some 20, true, some 5) ∧ na d 19 = (some 19, false, none) ∧ na { d with dienst := { ingang := 10 } } 15 = (some 15, false, none) := by decide
 
-/-- Art. 7:673e lid 2, tweede zin: het geval zoals het was geweest "bij het beëindigen of niet voortzetten van de arbeidsovereenkomst op" dag `dag`, met het loon van toen. De overeenkomst van die dag eindigt dan op de manier waarop de laatste echt eindigde; wat later inging, telt niet mee. `none`: er was toen nog geen overeenkomst. -/
+/-- De overeenkomst die het laatst eindigt; `none`: de lijst is leeg. Bij gelijke stand de eerste. -/
+def Transitiedeel.langstLopend (l : List Transitiedeel) : Option Transitiedeel := l.foldl (fun beste d => match beste with
+  | none => some d
+  | some b => if b.dienst.laatsteDag.any fun x => d.dienst.laatsteDag.all (x < ·) then some d else some b) none
+
+/-- **Een overeenkomst zonder einde loopt het langst; eindigen er twee op dezelfde dag, dan telt de eerste.** Het maakt niet uit in welke volgorde zij staan. -/
+theorem Transitiedeel.langstLopend_grenzen : let c (w : Nat) (d : Dienstduur) : Transitiedeel := { dienst := { ingang := 1, duur := d, werkgever := w }, maandloon := 1 }; let wie (l : List Transitiedeel) := (Transitiedeel.langstLopend l).map (·.dienst.werkgever)
+    wie [] = none ∧ wie [c 1 (.totEnMet 10), c 2 (.totEnMet 20)] = some 2 ∧ wie [c 1 (.totEnMet 20), c 2 (.totEnMet 10)] = some 1 ∧ wie [c 1 (.totEnMet 10), c 2 (.totEnMet 10)] = some 1 ∧
+    wie [c 1 (.totEnMet 10), c 2 .onbepaald] = some 2 ∧ wie [c 1 .onbepaald, c 2 (.totEnMet 10)] = some 1 := by decide
+
+/-- Art. 7:673e lid 2, tweede zin: "de arbeidsovereenkomst" waarvan het einde op dag `dag` wordt gedacht. Dat is de laatste, als die toen al liep. Anders de overeenkomst met dezelfde of een opvolgende werkgever die op die dag liep, en bij meer de langst lopende. Viel de dag in een tussenpoos, dan de samengetelde overeenkomst die daarvoor het laatst eindigde (lezing 6). -/
 @[artikel "7:673e" 2]
-def Transitiegeval.metEindeOp (g : Transitiegeval) (dag : Dag) (loon : Nat) : Option Transitiegeval :=
-  match (((g.eerdere ++ [g.laatste]).filter (·.dienst.ingang ≤ dag)).map (·.totDag dag)).reverse with
-  | [] => none
-  | nu :: eerder =>
-    let dienst := if g.laatste.wijze == .nietVoortgezet then { nu.dienst with duur := .totEnMet (nu.dienst.laatsteDag.getD dag), andersGeeindigd := none } else nu.dienst
-    some { g with eerdere := eerder.reverse, laatste := { g.laatste with dienst := dienst, maandloon := loon, opvolgend := none, vereiste := {}, naVast := [] } }
+def Transitiegeval.overeenkomstOp (g : Transitiegeval) (dag : Dag) : Option Transitiedeel :=
+  let keten := (g.reeks g.posten g.laatste).map (·.1)
+  if g.laatste.dienst.loopt dag then some g.laatste else
+    Transitiedeel.langstLopend (g.eerdere.filter fun d => d.dienst.loopt dag && (({ opvolgers := g.opvolgers } : Opvolgmaat).verwant d.dienst.werkgever g.laatste.dienst.werkgever || keten.contains d)) <|>
+    Transitiedeel.langstLopend (keten.filter (·.dienst.laatsteDag.any (· < dag)))
+
+/-- Art. 7:673e lid 2, tweede zin: het geval zoals het was geweest "bij het beëindigen of niet voortzetten van de arbeidsovereenkomst op" dag `dag`, met het loon van toen. De overeenkomst van die dag (`overeenkomstOp`) eindigt dan op de manier waarop de laatste echt eindigde; wat later inging, telt niet mee. `none`: er was toen nog geen overeenkomst met deze of een opvolgende werkgever. -/
+@[artikel "7:673e" 2]
+def Transitiegeval.metEindeOp (g : Transitiegeval) (dag : Dag) (loon : Nat) : Option Transitiegeval := (g.overeenkomstOp dag).map fun d =>
+  let nu := (d.totDag dag).dienst
+  let dienst := if g.laatste.wijze == .nietVoortgezet then { nu with duur := .totEnMet (nu.laatsteDag.getD dag), andersGeeindigd := none } else nu
+  { g with
+    eerdere := (((g.eerdere ++ [g.laatste]).erase d).filter (·.dienst.ingang ≤ dag)).map (·.totDag dag)
+    laatste := { g.laatste with dienst := dienst, maandloon := loon, opvolgend := none, vereiste := {}, naVast := [], oorsprong := none } }
 
 /-- De eerste dag waarop er in deze stukken `n` dagen zijn geteld. -/
 @[artikel "7:673e" 2, artikel "7:670" 1]
@@ -284,7 +303,7 @@ def Compensatieverzoek.maximumdag (v : Compensatieverzoek) : Option Dag := match
   | .ziekte z ziek besloten => (ziektedagNaPeriode v.rekengeval.laatste z ziek besloten).bind z.dagNaTweeJaar
   | .bedrijfseinde .. => none
 
-/-- Art. 7:673e lid 2, tweede zin: het bedrag, voor aftrek van kosten, als de overeenkomst op dag `dag` was geëindigd. Was de werknemer toen nog niet in dienst, dan is dat nul. -/
+/-- Art. 7:673e lid 2, tweede zin: het bedrag, voor aftrek van kosten, als de overeenkomst op dag `dag` was geëindigd. Was de werknemer toen nog niet bij deze of een opvolgende werkgever in dienst, dan is dat nul. -/
 @[artikel "7:673e" 2]
 def Compensatieverzoek.tweedeMaximum (v : Compensatieverzoek) (dag : Dag) : Option Bedragbreuk := match v.rekengeval.metEindeOp dag v.loonToen with
   | some g => g.voorKosten
@@ -318,8 +337,17 @@ theorem art7_673e_lid2_eerderContract (w : Arbeidseindewijze) (h : w ≠ .wederz
     aan.tweedeMaximum (Datum.nr ⟨2021, 12, 31⟩) = some (0, 1) ∧ aan.tweedeMaximum (Datum.nr ⟨2025, 7, 1⟩) = some (420000 * 31 + 10000, 31) := by
   cases w <;> first | exact absurd rfl h | decide +kernel
 
+/-- **Een baan bij een ander en een kort contract ernaast veranderen het maximum niet.** Het lange contract loopt van 1 januari 2022 tot en met 30 juni 2026 en de dag is 1 januari 2025: 36 maanden en een dag, wat er ook naast loopt of liep. Is het lange contract al op 30 juni 2025 opgevolgd door een nieuw, dan is het ook zo. Werkte hij op die dag nog alleen bij een vreemde werkgever, dan is het maximum nul; was dat een opvolger, dan telt die tijd mee. Viel de dag tussen twee contracten, dan telt de tijd daarvoor, hier 35 maanden. -/
+theorem art7_673e_lid2_welkeOvereenkomst : let d (j m t : Nat) := Datum.nr ⟨j, m, t⟩; let c (w : Nat) (van tot : Dag) : Transitiedeel := { voorbeeldTransitiedeel with dienst := { ingang := van, duur := .totEnMet tot, werkgever := w } }; let dag := d 2025 1 1
+    let t (l : List Transitiedeel) (laatste : Transitiedeel) (o : List (Nat × Nat)) := ({ geval := { voorbeeldTransitie laatste with eerdere := l, opvolgers := o }, grond := .ziekte (voorbeeldZiek ⟨2023, 1, 1⟩) true none, verstrekt := 9900000 } : Compensatieverzoek).tweedeMaximum dag
+    let lang := c 0 (d 2022 1 1) (d 2026 6 30); let een := c 0 (d 2022 1 1) (d 2025 6 30); let twee := c 0 (d 2025 7 1) (d 2026 6 30); let goed := some (360000 * 31 + 10000, 31)
+    (∀ w ∈ [0, 1], ∀ tot ∈ [d 2024 8 31, dag, d 2025 3 31], t [c w (d 2024 6 1) tot] lang [] = goed ∧ t [een, c w (d 2024 6 1) tot] twee [] = goed) ∧ t [een, c 1 (d 2024 6 1) (d 2025 8 31)] twee [] = goed ∧
+    t [c 1 (d 2022 1 1) (d 2025 6 30)] twee [] = some (0, 1) ∧ t [c 1 (d 2022 1 1) (d 2025 6 30)] twee [(1, 0)] = goed ∧ t [c 1 (d 2022 1 1) (d 2024 6 30), c 2 (d 2024 7 1) (d 2025 6 30)] twee [(1, 2), (2, 0)] = goed ∧
+    t [c 2 (d 2022 1 1) (d 2025 2 28), c 1 (d 2025 3 1) (d 2025 6 30)] twee [(2, 1), (1, 0)] = goed ∧
+    t [c 0 (d 2022 1 1) (d 2024 11 30)] (c 0 (d 2025 3 1) (d 2026 6 30)) [] = some (350000, 1) ∧ t [c 0 (d 2012 1 1) (d 2014 12 31)] twee [] = some (0, 1) := by decide +kernel
+
 /-- **Een jaar loonsanctie schuift de compensatie op, maar verhoogt haar niet.** Het UWV vergoedt pas als ook de verlenging van art. 7:670 lid 11 voorbij is, en rekent dan toch tot de dag na twee jaar. -/
-theorem art7_673e_loonsanctie : let v (tot : Datum) := { voorbeeldCompensatie tot 9900000 with grond := .ziekte { voorbeeldZiek ⟨2024, 1, 1⟩ with verlenging := { tekortkomingWia := 364 } } true none }.vergoeding
+theorem art7_673e_loonsanctie : let v (tot : Datum) := { voorbeeldCompensatie tot 9900000 with grond := .ziekte { voorbeeldZiek ⟨2024, 1, 1⟩ with verlengingen := [{ eersteDag := Datum.nr ⟨2024, 1, 1⟩, wiaTekortWerkgever := 364 }] } true none }.vergoeding
     v ⟨2026, 12, 30⟩ = some (0, 1) ∧ v ⟨2026, 12, 31⟩ = some (720000 * 31 + 10000, 31) := by decide +kernel
 
 /-- **Kosten die de werkgever had mogen aftrekken maar niet aftrok, krijgt hij ook terug.** Trok hij ze wel af, dan krijgt hij terug wat hij de werknemer betaalde. -/
@@ -389,35 +417,70 @@ theorem Compensatieverzoek.hoogstensVerstrekt (v : Compensatieverzoek) (b : Bedr
 
 /-! ## Herzien, terugvorderen en bezwaar (art. 7:673e lid 5 en 6) -/
 
-/-- Art. 7:673e lid 5: het hoogste bedrag in hele centen dat niet "tot een te hoog bedrag" is: de vergoeding, met een deel van een cent naar boven afgerond (lezing 12). -/
-@[artikel "7:673e" 5]
-def Compensatieverzoek.toekenbaar (v : Compensatieverzoek) : Option Nat := v.vergoeding.map fun b => (b.1 + b.2 - 1) / b.2
+/-- Een bedrag in hele centen, met een deel van een cent naar boven afgerond. -/
+def Bedragbreuk.heleCenten (b : Bedragbreuk) : Nat := (b.1 + b.2 - 1) / b.2
 
-/-- Art. 7:673e lid 5, eerste zin: herziet het UWV het besluit, omdat `toegekend` "ten onrechte of tot een te hoog bedrag" is? -/
+/-- Art. 7:673e lid 5: het hoogste bedrag in hele centen dat niet "tot een te hoog bedrag" is: de vergoeding, naar boven afgerond (lezing 12). `none`: dat is niet te zeggen. -/
 @[artikel "7:673e" 5]
-def Compensatieverzoek.herzien (v : Compensatieverzoek) (toegekend : Nat) : Bool := v.toekenbaar.any (· < toegekend)
+def Compensatieverzoek.toekenbaar (v : Compensatieverzoek) : Option Nat := v.vergoeding.map Bedragbreuk.heleCenten
 
-/-- Art. 7:673e lid 5, tweede zin: wat van het betaalde bedrag "wordt teruggevorderd". Zonder te hoge toekenning is dat niets. -/
+/-- Art. 7:673e lid 2 en 5: het bedrag waarvan vaststaat dat de vergoeding niet hoger is. Is zij bekend, dan is dat de vergoeding zelf; anders wat is verstrekt, of het tweede maximum als dat wel bekend en lager is (lezing 13). -/
+@[artikel "7:673e" 2, artikel "7:673e" 5]
+def Compensatieverzoek.bovengrens (v : Compensatieverzoek) : Nat :=
+  v.toekenbaar.getD ((v.maximumdag.bind v.tweedeMaximum).elim v.verstrekt fun t => min v.verstrekt (Bedragbreuk.heleCenten t))
+
+/-- Art. 7:673e lid 5, eerste zin: herziet het UWV het besluit, omdat `toegekend` "ten onrechte of tot een te hoog bedrag" is? Alleen als dat vaststaat. -/
 @[artikel "7:673e" 5]
-def Compensatieverzoek.terugvordering (v : Compensatieverzoek) (toegekend betaald : Nat) : Option Nat := v.toekenbaar.map fun t => if v.herzien toegekend then betaald - t else 0
+def Compensatieverzoek.herzien (v : Compensatieverzoek) (toegekend : Nat) : Bool := decide (v.bovengrens < toegekend)
+
+/-- Art. 7:673e lid 5, tweede zin: wat van het betaalde bedrag "onverschuldigd" is betaald en "wordt teruggevorderd": alles boven de toekenning, na een herziening boven de herziene toekenning (lezing 13). Is de vergoeding zelf niet te zeggen, dan is dit wat in elk geval terug moet. -/
+@[artikel "7:673e" 5]
+def Compensatieverzoek.terugvordering (v : Compensatieverzoek) (toegekend betaald : Nat) : Nat := betaald - if v.herzien toegekend then v.bovengrens else toegekend
 
 /-- Art. 7:673e lid 5, slot: de terugvordering "kan vervolgens bij dwangbevel worden ingevorderd". De rest regelt art. 4:117 Awb: `aangemaandTot` is de laatste dag van de aanmaningstermijn. -/
 @[artikel "7:673e" 5]
 def Compensatieverzoek.dwangbevelfeiten (v : Compensatieverzoek) (toegekend betaald : Nat) (aangemaandTot terugbetaald : Option Dag) : Awb.Art4_117_Feiten :=
-  { bijWetToegekend := (v.terugvordering toegekend betaald).any (0 < ·), eindeAanmaning := aangemaandTot, volledigBetaald := terugbetaald }
+  { bijWetToegekend := decide (0 < v.terugvordering toegekend betaald), eindeAanmaning := aangemaandTot, volledigBetaald := terugbetaald }
 
 /-- **Wat het UWV te veel betaalde, haalt het terug, zo nodig met een dwangbevel.** Dat kan pas na de aanmaningstermijn van de Algemene wet bestuursrecht, en niet als alles is terugbetaald. Was de toekenning juist, dan is er niets terug te halen. Was er nergens recht op, dan gaat alles terug. -/
 theorem art7_673e_lid5 : let v := voorbeeldCompensatie ⟨2026, 6, 30⟩ 700000; let gezond := { v with grond := .ziekte {} true none }; let m (toe : Nat) (tot terug : Option Dag) := (v.dwangbevelfeiten toe toe tot terug).magUitvaardigen 100
-    v.herzien 700000 = false ∧ v.herzien 700001 = true ∧ v.terugvordering 750000 750000 = some 50000 ∧ v.terugvordering 750000 720000 = some 20000 ∧ m 700001 (some 99) none = true ∧ v.terugvordering 700000 700000 = some 0 ∧ gezond.terugvordering 700000 700000 = some 700000 ∧
+    v.herzien 700000 = false ∧ v.herzien 700001 = true ∧ v.terugvordering 750000 750000 = 50000 ∧ v.terugvordering 750000 720000 = 20000 ∧ m 700001 (some 99) none = true ∧ v.terugvordering 700000 700000 = 0 ∧ gezond.terugvordering 700000 700000 = 700000 ∧
     m 750000 (some 99) none = true ∧ m 750000 (some 100) none = false ∧ m 750000 none none = false ∧ m 750000 (some 99) (some 100) = false ∧ m 700000 (some 99) none = false := by decide +kernel
 
 /-- **Een cent naar boven afronden is geen fout.** De vergoeding is hier 720.322 en achttien eenendertigste cent. Het UWV mag 720.323 cent toekennen; bij 720.324 herziet het en haalt het één cent terug. Het afgeronde bedrag is nooit een hele cent te veel. -/
 theorem art7_673e_lid5_afronding : let v := voorbeeldCompensatie ⟨2026, 6, 30⟩ 780000
-    v.vergoeding = some (720322 * 31 + 18, 31) ∧ v.toekenbaar = some 720323 ∧ v.herzien 720322 = false ∧ v.herzien 720323 = false ∧ v.terugvordering 720323 720323 = some 0 ∧ v.herzien 720324 = true ∧ v.terugvordering 720324 720324 = some 1 := by decide +kernel
+    v.vergoeding = some (720322 * 31 + 18, 31) ∧ v.toekenbaar = some 720323 ∧ v.herzien 720322 = false ∧ v.herzien 720323 = false ∧ v.terugvordering 720323 720323 = 0 ∧ v.herzien 720324 = true ∧ v.terugvordering 720324 720324 = 1 := by decide +kernel
 
-/-- **Is het maximum van art. 7:673 lid 2 onbekend, dan staat niet vast dat te veel is toegekend**, en kan er dus ook geen dwangbevel komen. Hier duurde het dienstverband meer dan 36 jaar. -/
-theorem art7_673e_lid5_onbekend : let v := voorbeeldCompensatie ⟨2026, 6, 30⟩ 9900000; let oud := { v with geval := { v.geval with geboren := ⟨1960, 5, 1⟩, maxima := [], laatste := { v.geval.laatste with dienst := { v.geval.laatste.dienst with ingang := Datum.nr ⟨1985, 1, 1⟩ } } } }
-    oud.vergoeding = none ∧ oud.herzien 9900000 = false ∧ oud.terugvordering 9900000 9900000 = none ∧ (oud.dwangbevelfeiten 9900000 9900000 (some 99) none).magUitvaardigen 100 = false := by decide +kernel
+/-- **Betaalt het UWV meer uit dan het toekende, dan moet het meerdere ook terug**, hoewel de toekenning klopt en niet wordt herzien. Bij € 7.000 toegekend en € 7.500 betaald is dat € 500. Dat geldt ook als er meer had kunnen worden toegekend. -/
+theorem art7_673e_lid5_teVeelBetaald : let v := voorbeeldCompensatie ⟨2026, 6, 30⟩ 700000
+    v.herzien 700000 = false ∧ v.terugvordering 700000 750000 = 50000 ∧ v.terugvordering 600000 650000 = 50000 ∧ v.terugvordering 700000 600000 = 0 ∧ (v.dwangbevelfeiten 700000 750000 (some 99) none).magUitvaardigen 100 = true := by decide +kernel
+
+/-- **Kende het UWV meer toe dan de werkgever de werknemer gaf, dan herziet het altijd**, ook als de vergoeding zelf niet is te berekenen. -/
+theorem art7_673e_lid5_bovenVerstrekt (v : Compensatieverzoek) (toegekend : Nat) (h : v.verstrekt < toegekend) : v.herzien toegekend = true := by
+  have g : v.bovengrens ≤ v.verstrekt := by
+    unfold Compensatieverzoek.bovengrens Compensatieverzoek.toekenbaar
+    cases hv : v.vergoeding with
+    | some b =>
+      have hb := v.hoogstensVerstrekt b hv
+      simp only [Option.map_some, Option.getD_some, Bedragbreuk.heleCenten]
+      rcases Nat.eq_zero_or_pos b.2 with h0 | hp
+      · simp [h0]
+      · refine Nat.le_of_lt_succ (Nat.div_lt_of_lt_mul ?_)
+        rw [Nat.mul_succ, Nat.mul_comm]
+        omega
+    | none =>
+      simp only [Option.map_none, Option.getD_none]
+      cases v.maximumdag.bind v.tweedeMaximum with
+      | none => exact Nat.le_refl _
+      | some t => exact Nat.min_le_left _ _
+  simp only [Compensatieverzoek.herzien, decide_eq_true_eq]
+  omega
+
+/-- **Is het maximum van art. 7:673 lid 2 onbekend, dan herziet het UWV alleen voor zover vaststaat dat het te veel is.** Hier duurde het dienstverband meer dan 36 jaar. Was er € 1 verstrekt en € 99.000 toegekend, dan moet de rest terug; was er € 99.000 verstrekt, dan staat niets vast. Was op de dag na twee jaar ziekte nog geen 36 jaar voorbij, dan is dat maximum wel bekend en telt het. -/
+theorem art7_673e_lid5_onbekend : let v (j n : Nat) := let v := voorbeeldCompensatie ⟨2026, 6, 30⟩ n; { v with geval := { v.geval with geboren := ⟨1960, 5, 1⟩, maxima := [], laatste := { v.geval.laatste with dienst := { v.geval.laatste.dienst with ingang := Datum.nr ⟨j, 2, 1⟩ } } } }
+    (v 1985 9900000).vergoeding = none ∧ (v 1985 9900000).herzien 9900000 = false ∧ (v 1985 9900000).terugvordering 9900000 9900000 = 0 ∧ ((v 1985 9900000).dwangbevelfeiten 9900000 9900000 (some 99) none).magUitvaardigen 100 = false ∧
+    (v 1985 100).vergoeding = none ∧ (v 1985 100).herzien 9900000 = true ∧ (v 1985 100).herzien 100 = false ∧ (v 1985 100).terugvordering 9900000 9900000 = 9899900 ∧
+    (v 1990 9900000).vergoeding = none ∧ (v 1990 9900000).bovengrens = 4310323 ∧ (v 1990 9900000).herzien 4310323 = false ∧ (v 1990 9900000).herzien 4310324 = true := by decide +kernel
 
 /-- Art. 7:673e lid 6: de termijn voor de beslissing op bezwaar: dertien weken, "gerekend vanaf de dag na die waarop de termijn voor het indienen van het bezwaarschrift is verstreken". De verdaging van art. 7:10 lid 3 Awb blijft ten hoogste zes weken. -/
 @[artikel "7:673e" 6]

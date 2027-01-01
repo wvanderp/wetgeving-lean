@@ -26,7 +26,8 @@ Bedragen in centen, als breuk (teller, noemer) zonder afronding. `none`: het bed
 13. *De billijke vergoeding (lid 9).* Onderdeel a vraagt dat er recht is op de transitievergoeding, onderdeel b dat alleen lid 7 onder a dat recht wegneemt. Wie om een andere reden geen recht heeft, zoals de AOW-leeftijd, valt buiten dit lid. Hetzelfde geldt voor wie behalve onderdeel a ook onderdeel b of c tegen zich heeft. Andere lezing: dan kan de vergoeding er zonder transitievergoeding komen.
 14. *Tijdens de arbeidsovereenkomst gemaakt (lid 6 onder b).* Tijdens de overeenkomst die eindigt. Andere lezing: ook tijdens de eerdere overeenkomsten die zijn samengeteld.
 15. *Einde van rechtswege (lid 1 onder a en b, 3°, en lid 9).* De afgesproken tijd van een overeenkomst voor bepaalde tijd is verstreken en er was geen opzegging nodig (art. 7:667, `Eindegeval.vanRechtswege`). Een overeenkomst voor onbepaalde tijd die door een beding eindigt, valt hier niet onder. Andere lezing: wel, want ook dat is een einde van rechtswege.
-16. *De helft (7:671b lid 8 en 7:682 lid 7).* De helft van het bedrag van lid 2, zonder de aftrek van lid 5 en 6, en ook als er volgens lid 7 geen recht is, zoals na de AOW-leeftijd: die artikelen noemen alleen lid 2. Andere lezing: zonder recht op de transitievergoeding is ook de helft nul.
+16. *De helft (7:671b lid 8 en 7:682 lid 7).* De helft van het bedrag van lid 2, zonder de aftrek van lid 5 en 6, en ook als er volgens lid 7 geen recht is, zoals na de AOW-leeftijd: die artikelen noemen alleen lid 2. Andere lezing: zonder recht op de transitievergoeding is ook de helft nul. Ontbreekt het maximum en doet het ertoe, dan is het bedrag van lid 2 toch minstens twaalf maandlonen, en de helft dus minstens zes.
+17. *Proeftijd.* Zegt de werkgever op in de proeftijd, dan is de vergoeding gewoon verschuldigd: lid 1 noemt elke opzegging door de werkgever, en lid 7 maakt geen uitzondering.
 
 **Invoer.** Het loon per maand en de voorwaarden voor het aftrekken van kosten: de algemene maatregelen van bestuur van lid 2, 6 en 10 staan niet in Lean. Het maximum voor een ander jaar dan 2026 (`maxima`). Of er ernstig verwijtbaar is gehandeld en of niet toekennen onaanvaardbaar is.
 Voor de rechter bij ontbinding of een vernietigbare opzegging (art. 7:671b lid 8 en 7:682 lid 7): `hoogstensHelftTransitie`.
@@ -80,6 +81,8 @@ structure Transitiedeel where
   vereiste : Opzegvereiste := {}
   /-- En art. 7:667 lid 4: eerdere overeenkomsten voor onbepaalde tijd, en hoe zij eindigden. -/
   naVast : List (Arbeidscontract × OnbepaaldEinde) := []
+  /-- En is `dienst` een voortzetting volgens art. 7:668 lid 4 of 5: de overeenkomst die partijen eerst sloten. -/
+  oorsprong : Option Arbeidscontract := none
   /-- Lid 1 onder b en lid 9: het einde is "het gevolg van ernstig verwijtbaar handelen of nalaten van de werkgever". -/
   verwijtWerkgever : Bool := false
   /-- Lid 7 onder c: het is het gevolg van dat van de werknemer. -/
@@ -109,7 +112,7 @@ def Transitiedeel.geldendInitiatief (d : Transitiedeel) : Arbeidspartij := match
 /-- Art. 7:673 lid 1 onder a en b, 3°: is zij "na een einde van rechtswege" niet doorgegaan? De afgesproken tijd is dan verstreken en opzegging was niet nodig (art. 7:667). `andere`: alle overeenkomsten van de werknemer. -/
 @[artikel "7:673" 1, artikel "7:673" 9, artikel "7:667" 1]
 def Transitiedeel.vanRechtswege (d : Transitiedeel) (andere : List Arbeidscontract) (opvolgers : List (Nat × Nat)) : Bool :=
-  (Eindegeval.vanRechtswege { dienst := d.dienst, vereiste := d.vereiste, eerder := d.naVast, andere := andere, opvolgers := opvolgers }).isSome
+  (Eindegeval.vanRechtswege { dienst := d.dienst, vereiste := d.vereiste, eerder := d.naVast, andere := andere, opvolgers := opvolgers, oorsprong := d.oorsprong }).isSome
 
 /-- Art. 7:673 lid 1 onder a en b, 3°: is zij "aansluitend voortgezet"? Dan gaat een latere overeenkomst met dezelfde werkgever in op de dag na de laatste dag of eerder, en loopt zij door na die dag. -/
 @[artikel "7:673" 1]
@@ -180,6 +183,11 @@ theorem art7_673_lid1_vanRechtswege : let d := voorbeeldJaarNietVoortgezet; let 
     { d with dienst := { d.dienst with andersGeeindigd := some (Datum.nr ⟨2026, 3, 31⟩) } }.lid1 = false ∧ { d with vereiste := { schriftelijkBepaald := true } }.lid1 = false ∧
     { d with naVast := [(vast, .wederzijdsGoedvinden)] }.lid1 = false ∧ { d with naVast := [(vast, .ontbonden)] }.lid1 = true ∧
     { d with naVast := [({ vast with werkgever := 1 }, .wederzijdsGoedvinden)] }.lid1 [] [(0, 1)] = false ∧ { d with naVast := [({ vast with werkgever := 1 }, .wederzijdsGoedvinden)] }.lid1 = true := by decide +kernel
+
+/-- **Stilzwijgend doorgaan kost de werknemer de bescherming van zijn vaste contract niet.** Na een vast contract dat met wederzijds goedvinden eindigde, kwam een jaarcontract, en dat liep een jaar door. Ook het tweede jaar eindigt dan niet van rechtswege (art. 7:667 lid 4), zodat er geen vergoeding wegens niet voortzetten is: er loopt nog een overeenkomst. Was het tweede jaar een nieuw contract, dan wel. -/
+theorem art7_673_lid1_naVoortzetting : let vast : Arbeidscontract := { ingang := Datum.nr ⟨2016, 7, 1⟩, andersGeeindigd := some (Datum.nr ⟨2024, 6, 30⟩) }; let eerst : Arbeidscontract := { ingang := Datum.nr ⟨2024, 7, 1⟩, duur := .totEnMet (Datum.nr ⟨2025, 6, 30⟩) }
+    let d := { voorbeeldJaarNietVoortgezet with naVast := [(vast, .wederzijdsGoedvinden)] }
+    d.lid1 = true ∧ { d with oorsprong := some eerst }.lid1 = false ∧ { d with oorsprong := some eerst, naVast := [(vast, .ontbonden)] }.lid1 = true := by decide +kernel
 
 /-! ## De werknemer en zijn overeenkomsten -/
 
@@ -447,6 +455,20 @@ theorem art7_673_lid2_jaren (loon jaren : Nat) (maximum : Option Nat) (h : jaren
       simp only [Option.map_some, Bedragbreuk.laagste, Nat.mul_one]
       rw [ite_eq_left hx]
 
+/-- **Is het maximum niet bekend en doet het ertoe, dan is de vergoeding toch minstens twaalf maandlonen**, hoe hoog het maximum ook blijkt te zijn. -/
+theorem transitiebedrag_ondergrens (loon m : Nat) (maanden b : Bedragbreuk) (h : transitiebedrag loon maanden none = none) (hb : transitiebedrag loon maanden (some m) = some b) : 12 * loon * b.2 ≤ b.1 := by
+  simp only [transitiebedrag] at h hb
+  generalize Bedragbreuk.vereenvoudigd (loon * maanden.1, 36 * maanden.2) = x at h hb
+  by_cases hc : x.1 ≤ 12 * loon * x.2
+  · simp [hc] at h
+  · simp only [hc, ite_false, Option.map_some, Option.some.injEq] at hb
+    subst hb
+    unfold Bedragbreuk.laagste
+    split
+    · omega
+    · simp only [Nat.mul_one]
+      omega
+
 /-- **Nooit meer dan € 102.000, behalve voor wie in een jaar meer verdient.** Bij € 8.500 per maand is het jaarloon precies dat bedrag; een cent per maand meer, en het jaarloon is de grens. -/
 theorem art7_673_lid2_maximum : let b (loon jaren : Nat) := transitiebedrag loon (12 * jaren, 1) (transitiemaximumOp [transitiemaximumInTekst] (Datum.nr ⟨2026, 6, 30⟩))
     b 800000 38 = some (30400000, 3) ∧ b 800000 39 = some (10200000, 1) ∧ b 850000 40 = some (10200000, 1) ∧ b 850001 40 = some (10200012, 1) ∧ b 2000000 40 = some (24000000, 1) ∧ b 2000000 35 = some (70000000, 3) := by decide +kernel
@@ -578,6 +600,11 @@ theorem art7_673_lid9_b_alleenOnderA : let s := voorbeeldScholier ⟨2026, 3, 15
     met ({ · with dienst := { ingang := Datum.nr ⟨2026, 1, 1⟩, andersGeeindigd := some (Datum.nr ⟨2026, 3, 15⟩) } }) = none ∧
     (voorbeeldTransitie { voorbeeldTransitiedeel with wijze := .nietVoortgezet, verwijtWerkgever := true }).lid9 = none := by decide +kernel
 
+/-- **Ook wie in de proeftijd wordt ontslagen, krijgt een transitievergoeding.** De werkgever heeft dan geen redelijke grond nodig (art. 7:669 lid 7), maar lid 7 van art. 7:673 noemt de proeftijd niet. Na twintig dagen in januari is dat twintig eenendertigste van een maand. Vertrekt de werknemer zelf, dan krijgt hij niets. -/
+theorem art7_673_proeftijd : let eind := Datum.nr ⟨2026, 1, 20⟩; let d := { voorbeeldTransitiedeel with dienst := { ingang := Datum.nr ⟨2026, 1, 1⟩, andersGeeindigd := some eind } }
+    art7_669_toegestaan none none (some (Datum.nr ⟨2026, 2, 28⟩)) eind = true ∧ art7_669_toegestaan none none none eind = false ∧ (voorbeeldTransitie d).recht = true ∧ (voorbeeldTransitie d).verschuldigd = some (200000, 31) ∧
+    (voorbeeldTransitie { d with initiatief := .werknemer }).verschuldigd = some (0, 1) := by decide +kernel
+
 /-- **Zonder recht geen bedrag**, hoe lang het dienstverband ook duurde en welke kosten er ook waren. -/
 theorem art7_673_zonderRecht (g : Transitiegeval) (h : g.recht = false) : g.voorKosten = some (0, 1) ∧ g.verschuldigd = some (0, 1) := by
   have e : g.voorKosten = some (0, 1) := by
@@ -588,9 +615,11 @@ theorem art7_673_zonderRecht (g : Transitiegeval) (h : g.recht = false) : g.voor
 
 /-! ## De helft voor de rechter (art. 7:671b lid 8 en 7:682 lid 7) -/
 
-/-- "ten hoogste de helft van de transitievergoeding, bedoeld in artikel 673, lid 2". Dat is het bedrag van lid 2, dus zonder de aftrek van lid 5 en 6 en ook als er geen recht op is (lezing 16). Is dat bedrag onbekend, dan staat alleen nul vast. -/
+/-- "ten hoogste de helft van de transitievergoeding, bedoeld in artikel 673, lid 2". Dat is het bedrag van lid 2, dus zonder de aftrek van lid 5 en 6 en ook als er geen recht op is (lezing 16). Is dat bedrag onbekend, dan is het minstens twaalf maandlonen (`transitiebedrag_ondergrens`), en staat zes maandlonen dus vast. -/
 @[artikel "7:671b" 8, artikel "7:682" 7, artikel "7:673" 2]
-def Transitiegeval.hoogstensHelftTransitie (g : Transitiegeval) (bedrag : Nat) : Bool := bedrag == 0 || g.lid2Bedrag.any fun b => decide (2 * bedrag * b.2 ≤ b.1)
+def Transitiegeval.hoogstensHelftTransitie (g : Transitiegeval) (bedrag : Nat) : Bool := bedrag == 0 || match g.lid2Bedrag with
+  | some b => decide (2 * bedrag * b.2 ≤ b.1)
+  | none => decide (bedrag ≤ 6 * g.laatste.maandloon)
 
 /-- **Een combinatie van halve gronden kost de werkgever tot de helft extra, en die helft volgt uit art. 7:673.** Art. 7:671b lid 8 rekent in hele centen; daarvoor mag de transitievergoeding naar beneden worden afgerond, zonder dat de grens verschuift. -/
 theorem art7_671b_lid8_en_7_673 (g : Transitiegeval) (b : Nat) (t : Bedragbreuk) (ht : g.lid2Bedrag = some t) (hn : 0 < t.2) : art7_671b_lid8_mogelijk .i (t.1 / t.2) b = g.hoogstensHelftTransitie b := by
@@ -601,9 +630,10 @@ theorem art7_671b_lid8_en_7_673 (g : Transitiegeval) (b : Nat) (t : Bedragbreuk)
 theorem hoogstensHelftTransitie_grens : let g := { voorbeeldTransitie voorbeeldTransitiedeel with kosten := [{ soort := .maatregel true true, bedrag := 500000 }] }
     g.hoogstensHelftTransitie 600000 = true ∧ g.hoogstensHelftTransitie 600001 = false ∧ g.verschuldigd = some (700000, 1) := by decide +kernel
 
-/-- **Ook wie na zijn AOW-leeftijd geen transitievergoeding krijgt, kan de helft krijgen** als de rechter ontbindt om een combinatie van gronden (lezing 16). Is het bedrag van lid 2 niet bekend, dan valt over de helft niets te zeggen. -/
-theorem hoogstensHelftTransitie_zonderRecht : let g := { voorbeeldTransitie voorbeeldTransitiedeel with aow := some (Datum.nr ⟨2026, 1, 1⟩) }; let oud := { voorbeeldTransitie { voorbeeldTransitiedeel with dienst := { ingang := Datum.nr ⟨1980, 1, 1⟩, andersGeeindigd := some (Datum.nr ⟨2025, 1, 1⟩) } } with geboren := ⟨1960, 5, 1⟩ }
-    g.recht = false ∧ g.verschuldigd = some (0, 1) ∧ g.hoogstensHelftTransitie 600000 = true ∧ g.hoogstensHelftTransitie 600001 = false ∧ oud.hoogstensHelftTransitie 1 = false ∧ oud.hoogstensHelftTransitie 0 = true := by decide +kernel
+/-- **Ook wie na zijn AOW-leeftijd geen transitievergoeding krijgt, kan de helft krijgen** als de rechter ontbindt om een combinatie van gronden (lezing 16). Is het maximum niet bekend, dan staan zes maandlonen vast, hier € 21.600, en meer niet. Bij hoogstens 36 jaar is het bedrag van lid 2 ook zonder maximum bekend. -/
+theorem hoogstensHelftTransitie_zonderRecht : let g := { voorbeeldTransitie voorbeeldTransitiedeel with aow := some (Datum.nr ⟨2026, 1, 1⟩) }; let vanaf (j : Nat) := { voorbeeldTransitie { voorbeeldTransitiedeel with dienst := { ingang := Datum.nr ⟨j, 1, 1⟩, andersGeeindigd := some (Datum.nr ⟨2024, 12, 31⟩) } } with geboren := ⟨1960, 5, 1⟩ }; let oud := vanaf 1980
+    g.recht = false ∧ g.verschuldigd = some (0, 1) ∧ g.hoogstensHelftTransitie 600000 = true ∧ g.hoogstensHelftTransitie 600001 = false ∧ oud.lid2Bedrag = none ∧ oud.hoogstensHelftTransitie 2160000 = true ∧ oud.hoogstensHelftTransitie 2160001 = false ∧ oud.hoogstensHelftTransitie 0 = true ∧
+    (vanaf 1989).lid2Bedrag = some (4320000, 1) ∧ (vanaf 1995).lid2Bedrag = some (3600000, 1) ∧ (vanaf 1995).hoogstensHelftTransitie 1800000 = true ∧ (vanaf 1995).hoogstensHelftTransitie 1800001 = false := by decide +kernel
 
 /-! ## Nadere regels (art. 7:673 lid 2, 3, 6 en 10) -/
 
