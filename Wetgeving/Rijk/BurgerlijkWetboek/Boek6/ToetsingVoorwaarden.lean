@@ -414,7 +414,7 @@ theorem art6_233_kern (v : Voorwaardengeval) (h : v.beding = ⟨true, true, true
 
 /-- Art. 6:235 lid 4: de drie jaar om te vernietigen beginnen pas de dag nadat de gebruiker een beroep op het beding deed. -/
 @[artikel "6:235" 4]
-def art6_235_lid4_grond (beroepOpBeding : Option Dag) : Vernietigingsgrond := .andere beroepOpBeding
+def art6_235_lid4_grond (beroepOpBeding : Option Dag) : Vernietigingsgrond := .andereNaBeroep beroepOpBeding
 
 /-- **Een beding dat jaren sluimerde, is nog te vernietigen als de ondernemer het voor het eerst gebruikt.** Daarna is er drie jaar tijd. -/
 theorem art6_235_lid4_sluimerend (d op : Dag) : Vernietigingspoging.slaagt { weg := .verklaring { partijen := true }, grond := art6_235_lid4_grond none, op := op } = true ∧ (art6_235_lid4_grond (some d)).laatsteDag = some (termijnEinde d 3) := by

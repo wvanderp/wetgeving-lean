@@ -34,8 +34,8 @@ def bewaringVoorbeeldGedrag : Gedraging := { inbreukOpRecht := true }
 /-- Art. 7:600: bewaarneming is de overeenkomst waarbij de bewaarnemer zich verbindt een zaak die de bewaargever hem toevertrouwt
 of zal toevertrouwen, te bewaren en terug te geven. Bewaren is een soort werk dat 7:400 lid 1 uit de opdracht houdt. Het object is een
 zaak in de zin van 3:2a lid 2, dus ook een dier. Wie in dienst tegen loon voor bepaalde of onbepaalde tijd bewaart, voldoet ook aan de omschrijving van
-7:610 lid 1. Volgens 7:610 lid 2 gelden de bepalingen van beide soorten dan naast elkaar, en bij strijd gaat 7:610 voor. Die strijd
-beslist deze regel niet. De teruggave zelf is 7:605 lid 1. -/
+7:610 lid 1. Volgens 7:610 lid 2 gelden de bepalingen van beide soorten dan naast elkaar, en bij strijd gaat titel 10 voor:
+`art7_610_lid2_bepalingen` in `ArbeidAlgemeen.lean`. De teruggave zelf is 7:605 lid 1. -/
 @[artikel "7:600", artikel "7:400" 1]
 def art7_600_bewaarneming (c : Contract) (zaak : Object) : Bool :=
   match c.prestatie with

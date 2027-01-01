@@ -191,6 +191,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.WettelijkeRente
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Zaakwaarneming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.AannemingVanWerk
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Agentuur
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidAfwijken
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidAlgemeen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Behandeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.BehandelingDossier
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.BehandelingToestemming

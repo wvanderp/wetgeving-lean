@@ -29,6 +29,8 @@ inductive Vernietigingsgrond where
   | bedrogDwalingOfBenadeling (ontdekt : Option Dag)
   /-- d: elke andere grond; de dag waarop de bevoegdheid om te vernietigen ten dienste kwam. -/
   | andere (tenDienste : Option Dag)
+  /-- d, waar de wet de termijn zelf laat beginnen "met de aanvang van de dag volgende op die waarop een beroep op het beding is gedaan" (art. 6:235 lid 4 en 7:614); de dag van dat beroep. -/
+  | andereNaBeroep (beroepOpBeding : Option Dag)
   deriving DecidableEq, Repr
 
 /-- De dag waarop de drie jaar beginnen. Leeskeuze bij a: hoort de vertegenwoordiger pas na het einde van de onbekwaamheid van de handeling, of nooit, dan telt dat einde; de onbekwame heeft dan geen vertegenwoordiger meer. Andere lezing: dan telt alsnog die latere kennis. -/
@@ -36,10 +38,13 @@ inductive Vernietigingsgrond where
 def Vernietigingsgrond.begint : Vernietigingsgrond → Option Dag
   | .onbekwaamheid geeindigd heeft kennis => if heeft then eerste kennis geeindigd else geeindigd
   | .bedreiging d | .misbruikVanOmstandigheden d | .bedrogDwalingOfBenadeling d | .andere d => d
+  | .andereNaBeroep d => d.map (· + 1)
 
 /-- Art. 3:52 lid 1: de laatste dag van de vordering tot vernietiging, zonder stuiting of verlenging, geteld zoals in titel 11 (`termijnEinde`); daarmee: `Vernietigingspoging.laatsteDag`. -/
 @[artikel "3:52" 1]
-def Vernietigingsgrond.laatsteDag (g : Vernietigingsgrond) : Option Dag := g.begint.map (termijnEinde · 3)
+def Vernietigingsgrond.laatsteDag (g : Vernietigingsgrond) : Option Dag := match g with
+  | .andereNaBeroep d => d.map (termijnEinde · 3)
+  | g => g.begint.map (termijnEinde · 3)
 
 /-- Onder welke letter een gebrek valt. Een geestelijke stoornis (art. 3:34) is geen onbekwaamheid en valt dus onder d. `dag`: het einde van de onbekwaamheid of invloed, de ontdekking, of de dag waarop de bevoegdheid ten dienste kwam.
 `heeftVertegenwoordiger` en `kennisVertegenwoordiger` tellen alleen bij onbekwaamheid. `none`: dit gebrek maakt nietig of heeft geen gevolg, en is dus niet vernietigbaar. -/
