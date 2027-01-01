@@ -39,7 +39,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 14. *Vergoeding bij elektronisch geld (7:521a lid 3).* Eindigt de overeenkomst op de afgesproken dag en komt het verzoek op die dag of binnen een jaar erna, dan is terugbetaling gratis. Eindigde de houder haar eerder, dan mag steeds een vergoeding.
 15. *Niet-consument (7:521a lid 6).* "onverminderd de leden 3, 4 en 5": die blijven gelden; in plaats van lid 1 en 2 komt de afspraak.
 16. *Te korte opzegtermijn voor de betaaldienstverlener (7:518 lid 3).* Is minder dan twee maanden afgesproken, dan kan hij wel opzeggen, maar met twee maanden. Andere lezing: dan is er geen geldige afspraak en kan hij helemaal niet opzeggen.
-17. *Wijzigen bij kleine bedragen (7:521 lid 1 onder f).* Alleen "voor te stellen op de wijze als in artikel 517 bedoeld" vervalt: de vorm en de twee maanden van lid 1. Lid 2 tot en met 5 blijven gelden. Andere lezingen: alleen de vorm vervalt, of ook
+17. *Wijzigen bij kleine bedragen (7:521 lid 1 onder f).* Alleen "voor te stellen op de wijze als in artikel 517 bedoeld" vervalt: de vorm en de twee maanden van lid 1. Het voorstel komt nog wel vóór de ingangsdag, en lid 2 tot en met 5 blijven gelden. Andere lezingen: alleen de vorm vervalt, of ook
     de mededelingen van lid 2.
 18. *Niet herroepen bij kleine bedragen (7:521 lid 1 onder d).* De afspraak raakt alleen de betaler. Zij zet voor hem 7:534 lid 1 tot en met 4 opzij. Lid 5 laat herroepen alleen toe als dat is overeengekomen en botst er dus niet mee; lid 6 gaat over kosten.
 
@@ -991,9 +991,9 @@ vereist WetOpHetFinancieelToezicht art "4:22" voor Raamwijziging omdat "art. 7:5
 @[artikel "7:517" 1]
 def Raamwijziging.goedVoorgesteld (w : Raamwijziging) : Bool := w.mededeling.voldoet && decide (w.voorgesteldOp ≤ maandenEerder w.ingangOp 2)
 
-/-- Art. 7:517 lid 1 met art. 7:521 lid 1 onder f: was het voorstel in orde, of hoefde het niet zo? -/
+/-- Art. 7:517 lid 1 met art. 7:521 lid 1 onder f: was het voorstel in orde, of hoefde het niet zo? Ook met afspraak f komt het vóór de ingangsdag: volgens lid 2 moet de gebruiker de wijziging vóór die dag kunnen verwerpen. -/
 @[artikel "7:517" 1, artikel "7:521" 1]
-def Kleinbedragregeling.wijzigingInOrde (k : Kleinbedragregeling) (w : Raamwijziging) : Bool := k.opzij { artikel := 517, lid := 1 } || w.goedVoorgesteld
+def Kleinbedragregeling.wijzigingInOrde (k : Kleinbedragregeling) (w : Raamwijziging) : Bool := (k.opzij { artikel := 517, lid := 1 } && decide (w.voorgesteldOp < w.ingangOp)) || w.goedVoorgesteld
 
 /-- Wat de gebruiker met het voorstel doet. -/
 @[artikel "7:517" 1, artikel "7:517" 2]
@@ -1074,6 +1074,13 @@ theorem art7_517_kleineKaart :
     w.gaatIn (.aanvaardt 1003) (some k) = true ∧ w.gaatIn .zwijgt (some k) = false ∧ stil.gaatIn .zwijgt (some k) = true ∧ { stil with gewezenOpOpzeggen := false }.gaatIn .zwijgt (some k) = false ∧ stil.gaatIn (.verwerpt 1003) (some k) = false ∧
     w.gaatIn (.aanvaardt 1003) = false ∧ w.gaatIn (.aanvaardt 1003) (some { k with afspraken := [] }) = false ∧ w.gaatIn (.aanvaardt 1003) (some { k with instrument := { uitgavenlimiet := some 15001, maximumPerKeer := 3000 } }) = false ∧
     { w with ingangOp := 1100 }.gaatIn (.aanvaardt 1003) (some { k with afspraken := [] }) = true := by decide +kernel
+
+/-- **Ook bij een kleine betaalkaart kan de bank niet achteraf wijzigen.** Komt het voorstel op of na de ingangsdag, dan gaat de wijziging niet in, wat de klant ook doet of laat. Komt het een dag ervoor, dan kan hij die dag nog verwerpen en telt zwijgen. -/
+theorem art7_517_kleineKaartNietAchteraf :
+    let w (op : Dag) : Raamwijziging := { voorgesteldOp := op, ingangOp := 1007, zwijgenOvereengekomen := true, gewezenOpZwijgen := true, gewezenOpOpzeggen := true }
+    let k : Kleinbedragregeling := { instrument := { uitgavenlimiet := some 15000, maximumPerKeer := 3000 }, afspraken := [.f_wijzigenZonderVoorstel] }
+    (∀ op ∈ [1007, 1008, 1010], ∀ a ∈ [Raamantwoord.zwijgt, .verwerpt 1006, .verwerpt 1012, .aanvaardt 1006, .aanvaardt 1012], (w op).gaatIn a (some k) = false) ∧
+    (w 1006).gaatIn .zwijgt (some k) = true ∧ (w 1006).gaatIn (.verwerpt 1006) (some k) = false ∧ (w 1006).gaatIn (.verwerpt 1007) (some k) = true := by decide +kernel
 
 /-- Wat er wordt gewijzigd (art. 7:517 lid 3 tot en met 5). -/
 @[artikel "7:517" 3, artikel "7:517" 4]
@@ -1500,7 +1507,7 @@ theorem art7_521_lid1_effect :
 /-- **Met een reiskaart met zo'n limiet kan de klant een betaling niet meer terugdraaien, mag de bank trager zijn, en kan zij de voorwaarden wijzigen zonder voorstel.** Is het niet afgesproken, dan gelden 7:534, 7:537 en 7:517. -/
 theorem art7_521_lid1_d_e_f (v : Bool) :
     let k (a : List Kleinbedragafspraak) : Kleinbedragregeling := { instrument := { uitgavenlimiet := some 15000, maximumPerKeer := 3000 }, afspraken := a }
-    let laat : Raamwijziging := { voorgesteldOp := 100, ingangOp := 100 }
+    let laat : Raamwijziging := { voorgesteldOp := 100, ingangOp := 101 }
     (k [.d_nietHerroepen]).herroepenKan true false v = false ∧ (k [.d_nietHerroepen]).herroepenKan false true v = false ∧ (k [.d_nietHerroepen]).herroepenKan false false v = true ∧ (k []).herroepenKan true true v = v ∧
     (k [.e_andereTermijnen]).uitvoeringstermijn 5 1 = 5 ∧ (k [.d_nietHerroepen]).uitvoeringstermijn 5 1 = 1 ∧
     (k [.f_wijzigenZonderVoorstel]).wijzigingInOrde laat = true ∧ (k []).wijzigingInOrde laat = false ∧ (k []).wijzigingInOrde { laat with ingangOp := 200 } = true := by cases v <;> decide +kernel
