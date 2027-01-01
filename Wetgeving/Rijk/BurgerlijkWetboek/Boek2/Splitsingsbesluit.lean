@@ -256,11 +256,12 @@ gewijzigd, dan ligt dit voorstel er niet. -/
 def Splitsingstraject.stukkenLiggen (t : Splitsingstraject) (op : Dag) : Bool :=
   t.splitsing.partijen.all (fun p => (t.voorstelNeergelegd p.nummer).any (t.plan.op ≤ ·)) && t.rondes.getLast?.any fun ronde => titel7StukkenLiggen t.splitsing.partijvormen (ronde.map t.splitsing.metVrijstelling) (t.splitsing.partijen.map (·.nummer)) op
 
-/-- Art. 2:334f lid 2 onder e: de dag waarop "de in artikel 334g lid 2 bedoelde jaarrekening of tussentijdse vermogensopstelling van de splitsende rechtspersoon betrekking heeft": die van de verse cijfers als die nodig waren, en anders het eind van het laatste boekjaar met vastgestelde cijfers. -/
+/-- Art. 2:334f lid 2 onder e: de dag waarop "de in artikel 334g lid 2 bedoelde jaarrekening of tussentijdse vermogensopstelling van de splitsende rechtspersoon betrekking heeft": die van de verse cijfers als die nodig waren, en anders het eind van het laatste boekjaar met vastgestelde cijfers. Is er
+nog nooit een jaarrekening vastgesteld, dan telt de opstelling die het bestuur of de curator toch maakte. -/
 @[artikel "2:334f" 2]
 def Splitsingstraject.waardePer (t : Splitsingstraject) : Option Dag :=
   (t.rondes.getLast?.bind (titel7RondeVan · t.splitsing.splitser.nummer)).bind fun r =>
-    if (t.splitsing.metVrijstelling r).cijfers.stand.tussentijdsNodig then r.cijfers.tussenstand.map (·.standPer) else r.cijfers.stand.eindeLaatsteVastgesteld
+    if (t.splitsing.metVrijstelling r).cijfers.stand.tussentijdsNodig then r.cijfers.tussenstand.map (·.standPer) else r.cijfers.stand.eindeLaatsteVastgesteld.or (r.cijfers.tussenstand.map (·.standPer))
 
 /-- Art. 2:334m lid 1–4: deze partij besloot op dag `op` of eerder zelf goed tot de splitsing, over het voorstel dat voor alle partijen hetzelfde is. -/
 @[artikel "2:334m" 1, artikel "2:334m" 2, artikel "2:334m" 3, artikel "2:334m" 4]
@@ -411,6 +412,12 @@ theorem art2_334f_lid2_e_dag : let een := Datum.nr ⟨2026, 9, 1⟩; let juni :=
       rondes := [[{ r with cijfers := { r.cijfers with stand := ⟨some eind, een, false⟩, tussenstand := tussen.map (titel7Voorbeeldstand · een) }, neerlegging := if tussen.isSome then { n with bijRegister := [.voorstel, .tussentijds 1], opKantoor := .tussentijds 1 :: n.opKantoor } else n }]] }
     let kan (t : Splitsingstraject) := (t.waardePer, t.akteMag (Datum.nr ⟨2026, 10, 2⟩)); let dec := Datum.nr ⟨2025, 12, 31⟩; let mrt := Datum.nr ⟨2026, 3, 31⟩
     kan (t dec (some juni) juni) = (some juni, true) ∧ kan (t dec (some juni) dec) = (some juni, false) ∧ kan (t dec none dec) = (none, false) ∧ kan { t dec none dec with plan := { (t dec none dec).plan with vermeldingen := z.vermeldingen { splitsingKaleFeiten with waardePer := none } } } = (none, false) ∧ kan (t mrt none mrt) = (some mrt, true) ∧ kan (t mrt none juni) = (some mrt, false) := by decide +kernel
+
+/-- **Een jonge bv zonder jaarrekening kan zich splitsen als zij een opstelling maakt.** De waarden in het voorstel horen dan bij de dag van die opstelling, ook als zij failliet is. Zonder opstelling is er geen dag, en dan kan het niet. -/
+theorem art2_334f_lid2_e_jongeBv : let een := Datum.nr ⟨2026, 9, 1⟩; let twee := Datum.nr ⟨2026, 10, 2⟩; let juni := Datum.nr ⟨2026, 6, 30⟩; let r := splitsingRonde 1 een
+    let t (i : Titel7Insolventie) (tussen : Option Dag) : Splitsingstraject := let t := splitsingTraject (splitsingUitzakking.metInsolventie i); { t with curatorbesluit := some ⟨twee, ["splitsing"]⟩, plan := { t.plan with vermeldingen := t.splitsing.vermeldingen { splitsingKaleFeiten with waardePer := tussen } }, rondes := [[{ r with cijfers := { r.cijfers with stand := ⟨none, een, false⟩, tussenstand := tussen.map (titel7Voorbeeldstand · een) } }]] }
+    let kan (t : Splitsingstraject) := (t.waardePer, t.akteMag twee)
+    kan (t .geen (some juni)) = (some juni, true) ∧ kan (t .geen none) = (none, false) ∧ kan (t .faillissement (some juni)) = (some juni, true) ∧ kan (t .faillissement none) = (none, false) := by decide +kernel
 
 /-- **Een curator kan het bedrijf van een failliete bv in een schone dochter zetten zonder haar aandeelhouders.** Hij besluit zelf, na een maand, over het voorstel zoals het er ligt, en hoeft geen verse cijfers te maken. Is de bv niet failliet of heeft zij surseance, dan telt zijn besluit niet, en een besluit van voor zijn
 benoeming ook niet. Krijgen de aandeelhouders aandelen, dan kan het in faillissement niet. -/

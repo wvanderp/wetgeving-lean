@@ -152,12 +152,17 @@ structure Fusietraject where
 @[artikel "2:314" 3, artikel "2:314" 5]
 def Fusietraject.aangekondigd (t : Fusietraject) : Option Dag := titel7Aangekondigd t.fusie.partijvormen t.rondes t.fusie.blad
 
+/-- Art. 2:317 lid 5: de dag waarop de rechtbank de fusie van deze stichting goedkeurde. Gekozen lezing: een goedkeuring van voor de dag waarop het (laatste) voorstel bij het handelsregister ligt, gaat over een ander voorstel en telt niet. Andere lezing: zij blijft gelden als de wijziging klein is. -/
+@[artikel "2:317" 5]
+def Fusietraject.rechtbankGoedgekeurdOp (t : Fusietraject) (p : Fusiepartij) : Option Dag :=
+  (titel7GoedgekeurdOp (t.stichting p.nummer).verzoek).filter fun d => ((t.rondes.getLast?.bind (titel7RondeVan · p.nummer)).bind (·.neerlegging.registerdag .voorstel)).any (· ≤ d)
+
 /-- Art. 2:317 lid 1–6: deze partij besloot op dag `op` of eerder goed tot de fusie, over het voorstel dat voor alle partijen hetzelfde is, en de rechtbank keurde dat zo nodig op dag `op` of eerder goed. -/
 @[artikel "2:317" 1, artikel "2:317" 2, artikel "2:317" 3, artikel "2:317" 5, artikel "2:317" 6]
 def Fusietraject.besloten (t : Fusietraject) (p : Fusiepartij) (op : Dag) : Bool :=
   let b := t.besluit p.nummer; let s := t.stichting p.nummer
   b.vorm == p.vorm && decide (b.op ≤ op) && b.voorstel == t.voorstel.inhoud && b.inOrde t.aangekondigd (art2_317_lid6_plafond (t.icbe p.nummer)) &&
-    (!titel7RechtbankNodig p.vorm s.alleBepalingenWijzigbaar || (titel7GoedgekeurdOp s.verzoek).any (· ≤ op))
+    (!titel7RechtbankNodig p.vorm s.alleBepalingenWijzigbaar || (t.rechtbankGoedgekeurdOp p).any (· ≤ op))
 
 /-- Art. 2:313 lid 1, 3 en 4: het bestuur van partij `n` moet een toelichting geven (`art2_313_toelichtingNodig`). -/
 @[artikel "2:313" 1, artikel "2:313" 3, artikel "2:313" 4]
@@ -321,6 +326,13 @@ theorem art2_317_lid5_6_inTraject : let t := fusieVoorbeeldtraject; let twee := 
     (st { verzoek := some { beslistOp := some twee, gegrondeRedenenStrijdMetBelang := true } }).akteMag twee = false ∧
     (fonds 15 true).akteMag twee = true ∧ (fonds 15 false).akteMag twee = false ∧ (fonds 14 true).akteMag twee = false ∧ (fonds 16 false).akteMag twee = true := by decide +kernel
 
+/-- **Wijzigen twee stichtingen hun voorstel, dan moet de rechtbank opnieuw kijken.** Keurde zij op 10 september goed en is het voorstel op 20 september gewijzigd, dan telt die goedkeuring niet meer; een van 20 september of later wel. Zonder wijziging was die van 10 september genoeg. -/
+theorem art2_317_lid5_ouderVoorstel : let een := Datum.nr ⟨2026, 9, 1⟩; let later := Datum.nr ⟨2026, 10, 21⟩; let t := fusieVoorbeeldtraject; let ronde (d : Dag) := [1, 2].map (titel7Voorbeeldronde · d)
+    let kan (gewijzigd : Bool) (goedgekeurd : Dag) := ({ t with
+      fusie := { partijen := [fusiePartij 1 .stichting [], fusiePartij 2 .stichting []], verkrijger := .partij 1 }, voorstel := { t.voorstel with vermeldingen := .goedkeurders :: t.voorstel.vermeldingen }, rondes := ronde een :: if gewijzigd then [ronde (een + 19)] else []
+      besluit := fun _ => { titel7Ledenbesluit with vorm := .stichting, door := .bestuur, op := later }, stichting := fun _ => { verzoek := some { beslistOp := some goedgekeurd } } } : Fusietraject).akteMag later
+    kan false (een + 9) = true ∧ kan true (een + 9) = false ∧ kan true (een + 18) = false ∧ kan true (een + 19) = true ∧ kan false (een - 1) = false := by decide +kernel
+
 /-- Art. 2:318 lid 3: "De verkrijgende rechtspersoon" liet deze fusie goed in het handelsregister inschrijven. -/
 @[artikel "2:318" 3]
 def Fusie.ingeschreven (f : Fusie) (akteOp : Dag) (i : Titel7Inschrijving) : Bool := titel7Ingeschreven f.verkrijger.nummer akteOp i
@@ -353,7 +365,7 @@ theorem art2_323_lid7_leverancier (d : Dag) : let f := fusieVoorbeeld
 /-- Een partij van dit traject, voor de vraag of de fusie te vernietigen is (art. 2:323 lid 1). -/
 @[artikel "2:323" 1]
 def Fusietraject.gefuseerde (t : Fusietraject) (p : Fusiepartij) : Titel7Gefuseerde :=
-  { nummer := p.nummer, vorm := p.vorm, toestand := p.toestand, beslisser := titel7Beslisser p.vorm (t.besluit p.nummer).magStatutenWijzigen, alleBepalingenWijzigbaar := (t.stichting p.nummer).alleBepalingenWijzigbaar, rechtbankGoedgekeurdOp := titel7GoedgekeurdOp (t.stichting p.nummer).verzoek }
+  { nummer := p.nummer, vorm := p.vorm, toestand := p.toestand, beslisser := titel7Beslisser p.vorm (t.besluit p.nummer).magStatutenWijzigen, alleBepalingenWijzigbaar := (t.stichting p.nummer).alleBepalingenWijzigbaar, rechtbankGoedgekeurdOp := t.rechtbankGoedgekeurdOp p }
 
 /-- Alle partijen van dit traject (art. 2:323 lid 1). Doet er een nv of bv mee, dan kan ook het bestuur hebben besloten: reken dan met `FusieVennootschapstraject.gefuseerden`. -/
 @[artikel "2:323" 1]

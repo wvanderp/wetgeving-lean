@@ -1107,7 +1107,7 @@ theorem art2_323_lid1_naGeldigeWegAfdeling3 (t : FusieVennootschapstraject) (v :
         simp only [hw, Bool.false_eq_true, ite_false] at hmem
         refine ⟨(hp p hpm).1.2, (hp p hpm).2, art2_323_lid1_goedBesluit _ _ _ hgaaf _ hmem rfl (by simp [Fusietraject.gefuseerde, hd, hvorm]) (of_decide_eq_true ho), ?_⟩
         revert hr
-        cases hn : titel7RechtbankNodig p.vorm (t.basis.stichting p.nummer).alleBepalingenWijzigbaar <;> simp [Fusietraject.gefuseerde, hn]
+        cases hn : titel7RechtbankNodig p.vorm (t.basis.stichting p.nummer).alleBepalingenWijzigbaar <;> simp [Fusietraject.gefuseerde, Fusietraject.rechtbankGoedgekeurdOp, hn]
     · obtain ⟨m, hmm, h1, h2, h3, h4⟩ := hmoeder q hq
       obtain ⟨hd, ho⟩ := art2_331_besluitDoorBeslisser _ h1 _ _ _ _ _ _ q.nummer none h4
       have hs : q.vorm ≠ .stichting := by intro e; rw [Fusiepartij.vennootschap, e] at h1; exact absurd h1 (by decide)
