@@ -1192,10 +1192,11 @@ De volgende lezingen vonden nog fouten, waarvan een deel door het herstel zelf. 
 
 ### Breekproef op Boek 5
 
-Op 1 januari 2027, na het herstel, met `tools/breek.py --alles` op elk bestand, behalve `Rechten.lean`. Wat de betekenis raakte, heeft daarna een stelling gekregen en is opnieuw geprobeerd.
+Op 1 januari 2027, na het herstel, met `tools/breek.py --alles` op elk bestand. Wat de betekenis raakte, heeft daarna een stelling gekregen en is opnieuw geprobeerd.
 
 | Bestand | Geprobeerd | Eerst gemist | Na nieuwe stellingen | Ongeldig |
 |---|---|---|---|---|
+| `Rechten.lean` | 17 | 0 | 0 | 0 |
 | `Eigendom.lean` | 23 | 2 | 1 | 0 |
 | `RoerendeZaken.lean` | 20 | 2 | 1 | 0 |
 | `Vinderschap.lean` | 97 | 6 | 2 | 0 |
@@ -1210,13 +1211,13 @@ Op 1 januari 2027, na het herstel, met `tools/breek.py --alles` op elk bestand, 
 | `Appartementsrechten.lean` | 148 | 2 | 2 | 10 |
 | `VerenigingVanEigenaars.lean` | 177 | 4 | 4 | 4 |
 | `WijzigingEnOpheffing.lean` | 111 | 3 | 3 | 0 |
-| **Samen** | **1059** | **44** | **19** | **14** |
+| **Samen** | **1076** | **44** | **19** | **14** |
 
 Wat overblijft, verandert de uitkomst niet. Dat is een oordeel, geen bewijs:
 
 - Een einddag die er altijd is, of een lijst die nooit leeg is: 5:10 lid 1, 5:11, 5:31 lid 1, 5:87 lid 2, 5:116 lid 4, 5:121 lid 2 en 5:130 lid 2. Ook bij 5:65 en 5:140b lid 2 komt de waarde voor "ontbreekt" nooit in de uitkomst.
 - Een waarde waar de gebruikte regel niet naar kijkt: of een natuurlijke vrucht opeisbaar is (5:17), het aantal schuldenaren bij hoofdelijkheid (5:77 en 5:92) en één van twee voorwaarden uit 2:23b die allebei nodig zijn (5:147 lid 3, twee keer).
-- Een grens die een andere voorwaarde al trekt: gelijke waarde bij 5:14 lid 3, de bovengrens van titel 2 en lid 3 van 2:42 bij 5:124 lid 3, en 5:87 en 5:88 bij opstal, die altijd samen gelden (5:104 lid 2).
+- Een grens die een andere voorwaarde al trekt: gelijke waarde bij 5:14 lid 3, de bovengrens van titel 2 en lid 3 van 2:42 bij 5:124 lid 3, en 5:87 en 5:88 bij opstal, die altijd samen gelden (5:104 lid 2). `Opstal.lean` is na de nieuwe lezing van 5:101 lid 2 opnieuw geprobeerd: 18 veranderingen, en alleen deze wordt gemist.
 - De dag waarop de canon in het voorbeeld `onbetaaldeCanon` opeisbaar wordt, 1 of 2 januari: de betaaltermijn loopt tot en met 1 januari, dus het verzuim begint hoe dan ook op 2 januari.
 
 ## Boek 6: verbintenissenrecht
@@ -1403,7 +1404,7 @@ De volgende lezingen vonden nog fouten, waarvan een deel door het herstel zelf. 
 
 ### Breekproef op Boek 6
 
-Op 1 januari 2027, na het herstel, met `tools/breek.py --alles` op elk bestand, behalve `OnrechtmatigeDaad.lean`, `AlgemeneVoorwaarden.lean` en `ElektronischeVorm.lean`. De twee gemiste veranderingen die de betekenis raakten (6:260 lid 2), hebben een stelling gekregen en zijn opnieuw geprobeerd.
+Op 1 januari 2027, na het herstel, met `tools/breek.py --alles` op elk bestand. De twee gemiste veranderingen die de betekenis raakten (6:260 lid 2), hebben een stelling gekregen en zijn opnieuw geprobeerd.
 
 | Bestand | Geprobeerd | Eerst gemist | Na nieuwe stellingen | Ongeldig |
 |---|---|---|---|---|
@@ -1424,6 +1425,7 @@ Op 1 januari 2027, na het herstel, met `tools/breek.py --alles` op elk bestand, 
 | `VerrekeningGevolgen.lean` | 80 | 0 | 0 | 0 |
 | `OvergangVorderingen.lean` | 28 | 0 | 0 | 0 |
 | `OvergangSchulden.lean` | 60 | 1 | 1 | 0 |
+| `OnrechtmatigeDaad.lean` | 7 | 0 | 0 | 0 |
 | `OnrechtmatigeDaadGevolgen.lean` | 36 | 1 | 1 | 0 |
 | `AansprakelijkheidVoorPersonen.lean` | 23 | 0 | 0 | 0 |
 | `AansprakelijkheidVoorZaken.lean` | 42 | 0 | 0 | 0 |
@@ -1440,6 +1442,8 @@ Op 1 januari 2027, na het herstel, met `tools/breek.py --alles` op elk bestand, 
 | `AanbodEnAanvaarding.lean` | 69 | 0 | 0 | 0 |
 | `ElektronischContracteren.lean` | 53 | 0 | 0 | 0 |
 | `Overeenkomst.lean` | 25 | 0 | 0 | 0 |
+| `ElektronischeVorm.lean` | 3 | 0 | 0 | 0 |
+| `AlgemeneVoorwaarden.lean` | 10 | 0 | 0 | 0 |
 | `ToetsingVoorwaarden.lean` | 187 | 6 | 6 | 0 |
 | `GevolgenOvereenkomst.lean` | 131 | 8 | 6 | 0 |
 | `Dienstverrichters.lean` | 51 | 0 | 0 | 0 |
@@ -1447,7 +1451,7 @@ Op 1 januari 2027, na het herstel, met `tools/breek.py --alles` op elk bestand, 
 | `Bedenktijd.lean` | 72 | 1 | 1 | 0 |
 | `FinancieleDienstOpAfstand.lean` | 53 | 2 | 2 | 4 |
 | `Ontbinding.lean` | 83 | 4 | 4 | 0 |
-| **Samen** | **2358** | **40** | **38** | **10** |
+| **Samen** | **2378** | **40** | **38** | **10** |
 
 Wat overblijft, verandert de uitkomst niet. Dat is een oordeel, geen bewijs:
 
@@ -1508,11 +1512,11 @@ Welke partijen titel 2 onder c en d van 7:52 bedoelt, hangt af van art. 1:1 Wet 
 - **7:39 lid 1 met 6:273**: schade aan de zaak van vóór de verklaring van de verkoper telt niet mee: dat deel is niet meer in dezelfde staat en komt niet terug (7:41). Andere lezing: een kleine kras verandert de staat niet, en dan geldt de zorgplicht al vanaf het tijdstip dat de koper met ontbinding rekening moest houden.
 - **7:39 lid 2 en 3**: het evenredige deel gaat in hele delen, naar beneden afgerond. Komt er geen enkel deel uit, dan geldt lid 3: alles terug tegen teruggave van het betaalde. Andere lezing: lid 3 geldt al zodra het deel niet precies uitkomt.
 - **7:41**: is een deel van de prijs betaald en kan daarom alleen het geheel terug (7:39 lid 3), dan moet ook het geheel nog in dezelfde staat zijn.
-- **7:42 lid 1**: alleen wie de zaak zelf koopt, laat de reclame vervallen, niet wie een aandeel of een bestaand vruchtgebruik koopt. Andere lezing: via 3:96 en 3:98 geldt voor hem hetzelfde.
+- **7:42 lid 1**: alleen wie de zaak zelf koopt, laat de reclame vervallen, niet wie een aandeel of een bestaand vruchtgebruik koopt. Andere lezing: via 3:96 en 3:98 geldt voor hem hetzelfde. Bij lid 2 telt alleen pand of vruchtgebruik op de zaak zelf.
 - **7:44**: de dag van de opslag telt zelf niet mee, en de Algemene termijnenwet geldt voor beide termijnen.
 - **7:45**: komen goedkeuring en weigering op dezelfde dag, dan telt de goedkeuring; de regel rekent in dagen.
 - **7:50d lid 2 en 3**: ontbreken informatie en formulier allebei, dan telt de langste verlenging.
-- **7:50g lid 2**: van een te hoge jaarbetaling is alleen het meerdere onverschuldigd. Andere lezing: de hele afwijkende betaling.
+- **7:50g lid 2**: van een te hoge jaarbetaling is alleen het meerdere onverschuldigd. Andere lezing: de hele afwijkende betaling. De gelijke termijn is naar boven afgerond op een cent; andere lezing: naar beneden.
 - **7:50h onder b 2°**: de enkele termijn is die van 7:50d lid 1, gerekend vanaf het beginpunt van de timeshare en zonder de verlengingen van lid 2 en 3. Zij geldt voor beide overeenkomsten, en ook voor het verbod van vooruitbetaling (7:50f). Andere lezing: lid 2 en 3 verlengen ook deze termijn, want 7:50h verklaart heel 7:50d van toepassing.
 - **7:50ab lid 1 onder c**: een drager, zoals een dvd, valt onder de titel zonder dat de consument betaalt of gegevens geeft; de tekst vraagt dat niet. Andere lezing: ook dan is een tegenprestatie van onder a of b nodig.
 - **7:50ac lid 1**: "onverwijld" is zonder andere afspraak de dag van het sluiten zelf.
@@ -1535,7 +1539,24 @@ Constructoren, standaardwaarden, docstrings en de keuze van invoer raakt die pro
 
 De zes die overblijven, veranderen de uitkomst niet, bijvoorbeeld een ander niet-bestaand lid of een grens waar de rente toch nul is. De proef bracht één fout aan het licht: herstelde de verkoper op de dag zelf, dan kon de koper bij 7:21 lid 6 toch nog kosten verhalen.
 
-Deze proef is van vóór het herstel van 1 januari 2027. De volledige proef op de herstelde regels is nog niet gedaan.
+Op 1 januari 2027, na het herstel, is de proef herhaald met `tools/breek.py --alles` op elk bestand van deze titels, behalve `Overeenkomsten.lean`. Wat de betekenis raakte, heeft daarna een stelling gekregen en is opnieuw geprobeerd.
+
+| Titel | Geprobeerd | Eerst gemist | Nog over | Ongeldig |
+|---|---|---|---|---|
+| 1 (zonder `AannemingVanWerk.lean`) | 471 | 9 | 6 | 0 |
+| 1AA | 104 | 0 | 0 | 0 |
+| 1A | 100 | 3 | 2 | 0 |
+| 2 | 76 | 2 | 2 | 0 |
+| **Samen** | **751** | **14** | **10** | **0** |
+
+De proef bracht één fout aan het licht: ook pand of vruchtgebruik op toonderpapier liet de reclame vervallen, terwijl 7:42 lid 2 over "de zaak" gaat (`art7_42_lid2_alleenDeZaak`). Wat overblijft, verandert de uitkomst niet:
+
+- 7:42 (twee keer): endossement doet er bij een zaak niet toe, alleen bij orderpapier.
+- 7:44: er is altijd een laatste dag (`art7_44_altijdEinde`).
+- 7:39 lid 1 met 6:276: het voordeel van een onbekwame telt alleen als hij onbekwaam is.
+- 7:2 lid 1: of iets een registergoed is, maakt voor het gevolg van een vormgebrek niet uit. 7:3 lid 1: een toekomstig registergoed is nooit bij voorbaat te leveren, wat de andere invoer ook is.
+- 7:50e lid 2 onder c: de bepaling over krediet geldt voor elke soort overeenkomst. 7:50g lid 2: gelijke termijnen met "elke" of "een" verschilt alleen bij een schema zonder termijnen, en dan is er niets betaald.
+- 7:53 lid 2 en 4: verrekenen kan nooit later dan de dag van voldoen, en het tekort begint pas de dag daarna. 7:54 lid 5: art. 3:235 is in zijn geheel uitgezonderd, dus het lid maakt niet uit.
 
 ## Boek 7, titel 12: aanneming van werk
 
@@ -1759,7 +1780,24 @@ Per verandering zijn alleen de stellingen gecontroleerd die van de veranderde re
 
 De vijf die overblijven, veranderen de uitkomst niet: zij raken een argument dat voor dat geval niet meetelt, of een grens die de regel ernaast al dekt.
 
-Deze proef is van vóór het herstel van 1 januari 2027. De volledige proef op de herstelde regels is nog niet gedaan.
+Op 1 januari 2027, na het herstel, is de proef herhaald met `tools/breek.py --alles` op elk bestand van deze titels, behalve `Overeenkomsten.lean`, en op `Samenhang/SchenkingEnErfrecht.lean` (bij titel 3). Wat de betekenis raakte, heeft daarna een stelling gekregen en is opnieuw geprobeerd.
+
+| Titel | Geprobeerd | Eerst gemist | Nog over | Ongeldig |
+|---|---|---|---|---|
+| 2A | 298 | 3 | 3 | 2 |
+| 2B | 280 | 6 | 5 | 0 |
+| 2C | 11 | 0 | 0 | 0 |
+| 2D | 71 | 0 | 0 | 0 |
+| 3 | 87 | 4 | 3 | 0 |
+| **Samen** | **747** | **13** | **11** | **2** |
+
+Wat overblijft, verandert de uitkomst niet:
+
+- Een einddag die er altijd is: 7:95 lid 1 en 7:122 lid 5.
+- Een lijst met precies één onderdeel, zodat "elk" en "een" hetzelfde zijn: 7:70 lid 1.
+- Een waarde waar de gebruikte regel niet naar kijkt: wie de bepaling beschermt bij een eenzijdige handeling (7:78, altijd nietig), wat andere pandhouders krijgen (7:80), de koopplicht bij huur als het om een samenstel gaat (7:99), de termijn van drie maanden bij uitzonderingen die daar niet van afhangen (7:119 lid 2), en of er al is herroepen of begonnen voor de vraag óf een uitloving vervalt (7:179 lid 2, twee keer).
+- Een grens die een andere voorwaarde al trekt: één kredietgever is al verbonden (7:118 lid 1 onder f).
+- Een bewind van de soort "overig" is hoe dan ook niet op te zeggen (7:182 lid 2).
 
 ## Boek 7, titel 4: huur
 
@@ -1852,6 +1890,7 @@ liberalisatiegrens, het puntenstelsel, de besluiten over kleine herstellingen (7
 - **7:300 lid 1 en 2**: wordt tegen het einde van een nieuwe bepaalde tijd niet opgezegd, dan kan het daarna tegen elke dag. Andere lezing: er begint weer zo'n termijn.
 - **7:300 lid 3**: na een huur van tien jaar of langer gelden de ruimere gronden van 7:296 lid 3 en 4.
 - **7:300 lid 4**: de wachttijd na een afwijzing geldt alleen voor de verhuurder. Andere lezing: ook voor de huurder. Na een afwijzing tegen het einde van de eerste termijn geldt zij niet, omdat de tweede termijn volgt. Andere lezing: die termijn volgt uit de wet en niet uit de overeenkomst, dus de wachttijd geldt.
+- **7:301 lid 3**: is voor een nieuwe, afwijkende overeenkomst goedkeuring gevraagd, dan is de huur vanaf die dag niet meer kort en gelden 7:291–7:300. Andere lezing: lid 3 houdt alleen de omzetting van lid 2 tegen.
 - **7:303 lid 1**: is de huur op of na de afloop van de afgesproken duur opnieuw vastgesteld, dan geldt daarna de vijf jaar van onder b. Andere lezing: na de afloop kan het telkens opnieuw.
 - **7:309 lid 3**: ook sloop van voor de opzegging geeft het vermoeden. Andere lezing: alleen sloop die daarna begint.
 - **5:94 lid 4 en 3:217 lid 5**: tijdens de proeftijd bij een hospita is er geen bescherming.
@@ -1862,7 +1901,35 @@ Termijnen die terugtellen, zoals in 7:252 lid 1, 7:257 lid 3, 7:258 en 7:303 lid
 
 Op 30 december 2026 zijn alle 999 veranderingen geprobeerd die het script kon maken (een getal, teken, voorwaarde of `true`/`false`) in 239 regels. 937 werden meteen gevangen, 62 niet. Na nieuwe stellingen zijn die 62 opnieuw geprobeerd: 47 gevangen, 15 niet. Die 15 veranderen de betekenis niet: gelijkwaardige formules, een leeg tijdvak en voorbeeldconstanten.
 
-Deze proef is van vóór het herstel van 1 januari 2027. De volledige proef op de herstelde regels is nog niet gedaan.
+Op 1 januari 2027, na het herstel, is de proef herhaald met `tools/breek.py --alles` op elk bestand van titel 4, en op `Samenhang/HuurNaOverlijden.lean` en `Samenhang/RenovatieEnOpzegging.lean`. Wat de betekenis raakte, heeft daarna een stelling gekregen en is opnieuw geprobeerd.
+
+| Bestand | Geprobeerd | Eerst gemist | Nog over | Ongeldig |
+|---|---|---|---|---|
+| `Verhuurobject.lean` | 10 | 0 | 0 | 0 |
+| `HuurGebreken.lean` | 82 | 2 | 1 | 0 |
+| `HuurHuurder.lean` | 103 | 3 | 0 | 0 |
+| `HuurOvergang.lean` | 142 | 4 | 2 | 0 |
+| `HuurAfwijken.lean` | 26 | 0 | 0 | 0 |
+| `Woonruimte.lean` | 44 | 1 | 1 | 0 |
+| `Huurprijs.lean` | 160 | 4 | 4 | 0 |
+| `Servicekosten.lean` | 85 | 2 | 2 | 0 |
+| `Medehuur.lean` | 104 | 1 | 1 | 2 |
+| `HuurEindeWoonruimte.lean` | 207 | 3 | 1 | 0 |
+| `HuurOpzeggingsgronden.lean` | 125 | 0 | 0 | 0 |
+| `HuurBedrijfsruimte.lean` | 178 | 3 | 2 | 2 |
+| `HuurNaOverlijden.lean` | 11 | 0 | 0 | 0 |
+| `RenovatieEnOpzegging.lean` | 14 | 1 | 0 | 0 |
+| **Samen** | **1291** | **24** | **14** | **4** |
+
+Wat overblijft, verandert de uitkomst niet:
+
+- Een andere voorwaarde in dezelfde regel eist al dat de dag er is: het verzoek en de herinnering bij 7:253 (twee keer), het samenwonen bij 7:267 lid 3 en de overgang bij 7:309 lid 1.
+- Een eerdere tak vangt het geval al: 7:293 lid 1, op het einde van de tweede termijn zelf.
+- 7:205: wie op de dag van opeisbaarheid nakomt, schiet niet tekort, dus dan is er ook geen grond om te ontbinden.
+- 7:230a lid 1: wat geen zaak is, valt al buiten "overig onroerend". Voor deze termijn en die van 7:253 en 7:267 (`huurtermijnNa`) maakt de eerste dag alleen uit bij een termijn van een paar dagen.
+- 7:252b lid 1 (twee keer): onderdeel 1° voegt niets toe aan onderdeel 2° (`art7_252b_onderdeel1`).
+- 7:259 lid 2 en 3: een dertiende maand bestaat niet, en `Datum.nr` geeft dan het dagnummer van december.
+- De lijst met betaaldagen van 2026 is een voorbeeld, geen regel.
 
 ### Zonder regel in Boek 7, titel 1 tot en met 4
 
