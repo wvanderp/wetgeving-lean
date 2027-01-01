@@ -1,0 +1,441 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Agentuur
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidLoon
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Ketenregeling
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Ontslagtoestemming
+
+/-!
+# Burgerlijk Wetboek Boek 7, titel 10, afdeling 9: de opzegtermijn (art. 7:672)
+
+Bron: BWBR0005290, toestand 9 december 2026.
+<https://wetten.overheid.nl/BWBR0005290/2026-12-09>
+
+`Opzegtermijngeval.regelmatigEinde` geeft de laatste dag van het dienstverband als op een bepaalde dag volgens de regels wordt opgezegd. Daarmee rekenen ook art. 7:671b lid 9, 7:677 lid 3 en 5, 7:680a en 7:686a. Bedragen in centen;
+loon over een deel van een maand in delen van een cent (`loonnoemer`).
+
+**Lezingen.**
+1. *Hoe de termijn loopt.* Hij begint op de dag na de opzegging en duurt een aantal maanden. De overeenkomst eindigt op de eerste dag daarna of op de laatste dag ervan waartegen mag worden opgezegd. Wie op 15 januari opzegt met een maand, zegt op tegen 28 februari.
+   De Algemene termijnenwet schuift het einde niet op: het gaat om een tijd die in acht moet worden genomen, niet om een termijn waarbinnen iemand iets moet doen. Andere lezing: eindigt de termijn in een weekend, dan loopt hij door tot maandag.
+2. *De volgorde (lid 1 en 6).* Eerst de termijn in maanden, dan gaat de proceduretijd eraf, dan wordt gekeken of nog een maand resteert, en pas dan schuift het einde naar het eind van de maand. Lid 6 verkort "de termijn van opzegging"; het eind van de maand hoort niet bij de termijn, maar bij de dag waartegen wordt opgezegd.
+   Andere lezing: eerst het eind van de maand bepalen en daar de proceduretijd van aftrekken, en dan weer naar het eind van de maand.
+3. *De proceduretijd (lid 6).* De dag van ontvangst van het volledige verzoek en de dag van dagtekening tellen allebei mee. "een termijn van ten minste een maand": was de termijn al een maand of korter, dan gaat er niets af, en hij wordt ook niet langer.
+4. *Vijf, tien en vijftien jaar (lid 2).* Die jaren moeten om zijn voor de dag van de opzegging. Wie op 1 januari 2021 begon, heeft op 1 januari 2026 vijf jaar, op 31 december 2025 nog niet. De duur telt vanaf de dag die `Eindegeval.opzegtermijnVanaf` geeft: de dag van totstandkoming. Andere lezing: zonder voorafgaand contract telt de eerste werkdag.
+5. *Herstel (lid 10).* De hele duur van de eerdere overeenkomst telt mee, en ook de tijd ertussen. Spraken partijen zelf een nieuw contract af, dan geldt lid 10 niet.
+6. *Oproepkrachten (lid 5).* "Lid 1 is niet van toepassing" gaat over de opzegging door de werknemer, zoals de zin ervoor. De werkgever zegt ook dan op tegen het einde van de maand. Andere lezing: lid 1 geldt voor geen van beiden. Lid 8 laat alleen afwijken van de termijn van lid 4, dus niet van die van lid 5.
+   Een termijn in uren wordt naar boven afgerond op hele dagen.
+7. *Verlengen (lid 7 en 8).* "schriftelijk" is elke schriftelijke afspraak, ook een cao. Een mondelinge verlenging is nietig (art. 3:39). De termijn van de werknemer wordt vergeleken met die van de werkgever zoals die op de dag van opzegging is, uit een afspraak of uit de wet. Andere lezing: die van de dag waarop de afspraak werd gemaakt.
+8. *Een ongeldige verlenging (lid 8).* De grens beschermt de werknemer: hij kan het beding vernietigen (art. 3:40 lid 2), en dan geldt voor hem weer een maand. Andere lezing: het beding blijft en de werkgever krijgt het dubbele, of de termijn wordt ingekort tot zes maanden.
+9. *Bij schriftelijke overeenkomst een andere dag (lid 1).* Een cao valt daar niet onder (zie `ArbeidAfwijken.lean`). Andere lezing: wel.
+10. *Een contract voor bepaalde tijd.* Loopt de termijn langer door dan het contract, dan eindigt het van rechtswege op zijn laatste dag. Kan het niet tussentijds worden opgezegd, dan is de regelmatige opzegging pas die tegen de laatste dag.
+11. *Loon over een termijn (lid 11 en 12).* Een hele kalendermaand is een maandloon; een deel van een maand gaat naar kalenderdagen.
+12. *Matigen (lid 12).* De rechter kan verlagen, niet verhogen: was de vergoeding al lager dan de grens, dan blijft zij zoals zij is. "de opzegtermijn, bedoeld in lid 2" is ook bij een opzegging door de werknemer de termijn van de werkgever, en ook na de AOW-leeftijd die van lid 2.
+13. *Wanneer lid 11 niet geldt.* Niet bij een terechte opzegging om een dringende reden (art. 7:677 lid 1) en niet tijdens de proeftijd (art. 7:676 lid 1). Bij een contract dat niet tussentijds kan worden opgezegd, geldt art. 7:677 lid 4.
+
+**Invoer.** Of de Minister of een cao een oproepfunctie aanwees en de verkorte oproeptermijn: art. 7:628a staat nog niet in Lean. Het maandloon. Afspraken over de termijn in maanden; een cao met een termijn in weken past hier niet in. De dag waarop de werknemer de AOW-leeftijd bereikt.
+In een faillissement geeft art. 40 van de Faillissementswet eigen regels; die staan hier niet.
+-/
+
+namespace Wetgeving.BurgerlijkWetboek
+
+/-! ## Tegen welke dag (art. 7:672 lid 1) -/
+
+/-- Tegen welke dagen kan worden opgezegd (art. 7:672 lid 1). -/
+@[artikel "7:672" 1]
+inductive Opzegdagsoort where
+  /-- "tegen het einde van de maand" -/
+  | eindeMaand
+  /-- Een vaste dag van de maand; in een kortere maand de laatste dag. -/
+  | dagVanMaand (n : Nat)
+  | weekdag (w : Weekdag)
+  | elkeDag
+  deriving DecidableEq, Repr
+
+/-- De eerste dag vanaf dag `d` waartegen kan worden opgezegd. -/
+@[artikel "7:672" 1]
+def Opzegdagsoort.eersteVanaf (s : Opzegdagsoort) (d : Dag) : Dag := match s with
+  | .eindeMaand => kalendermaandEinde d
+  | .dagVanMaand n =>
+    let inMaand (x : Datum) : Dag := Datum.nr ⟨x.jaar, x.maand, min n (Kalender.maandLengte x.jaar x.maand)⟩
+    let x := Kalender.datumVan d
+    if d ≤ inMaand x then inMaand x else inMaand (Datum.plusMaanden ⟨x.jaar, x.maand, 1⟩ 1)
+  | .weekdag w => (((List.range 7).map (d + ·)).find? (Kalender.weekdag · == w)).getD d
+  | .elkeDag => d
+
+/-- Waaruit een andere dag volgt (art. 7:672 lid 1). -/
+@[artikel "7:672" 1]
+inductive Opzegdagbron where
+  | afspraak (b : Afspraakbron)
+  /-- "door het gebruik" -/
+  | gebruik
+  deriving DecidableEq, Repr
+
+/-- Een andere dag dan het einde van de maand. -/
+@[artikel "7:672" 1]
+structure Opzegdagafspraak where
+  soort : Opzegdagsoort
+  bron : Opzegdagbron := .afspraak .schriftelijk
+  deriving DecidableEq, Repr
+
+/-- Art. 7:672 lid 1: tegen welke dagen kan worden opgezegd? Alleen "bij schriftelijke overeenkomst of door het gebruik" is dat anders dan het einde van de maand. -/
+@[artikel "7:672" 1]
+def geldendeOpzegdag : Option Opzegdagafspraak → Opzegdagsoort
+  | some a => if a.bron == .gebruik || a.bron == .afspraak .schriftelijk then a.soort else .eindeMaand
+  | none => .eindeMaand
+
+/-- **Opzeggen gaat tegen het einde van de maand, tenzij op papier of door het gebruik iets anders geldt.** Mondeling kan geen andere dag worden afgesproken. Staat de 31e in het contract, dan is het in april de 30e. -/
+theorem art7_672_lid1_dagen : let e (s : Opzegdagsoort) (d : Datum) := Kalender.datumVan (s.eersteVanaf d.nr); let g (b : Opzegdagbron) := geldendeOpzegdag (some { soort := .dagVanMaand 15, bron := b })
+    e .eindeMaand ⟨2026, 2, 1⟩ = ⟨2026, 2, 28⟩ ∧ e .eindeMaand ⟨2028, 2, 29⟩ = ⟨2028, 2, 29⟩ ∧ e (.dagVanMaand 15) ⟨2026, 12, 15⟩ = ⟨2026, 12, 15⟩ ∧ e (.dagVanMaand 15) ⟨2026, 12, 16⟩ = ⟨2027, 1, 15⟩ ∧
+    e (.dagVanMaand 31) ⟨2026, 4, 2⟩ = ⟨2026, 4, 30⟩ ∧ e (.dagVanMaand 30) ⟨2026, 1, 31⟩ = ⟨2026, 2, 28⟩ ∧ e (.weekdag .zondag) ⟨2026, 9, 1⟩ = ⟨2026, 9, 6⟩ ∧ e (.weekdag .dinsdag) ⟨2026, 9, 1⟩ = ⟨2026, 9, 1⟩ ∧ e (.weekdag .maandag) ⟨2026, 9, 1⟩ = ⟨2026, 9, 7⟩ ∧ e .elkeDag ⟨2026, 9, 1⟩ = ⟨2026, 9, 1⟩ ∧
+    g .gebruik = .dagVanMaand 15 ∧ g (.afspraak .schriftelijk) = .dagVanMaand 15 ∧ g (.afspraak .mondeling) = .eindeMaand ∧ g (.afspraak .cao) = .eindeMaand ∧ geldendeOpzegdag none = .eindeMaand := by decide +kernel
+
+/-! ## Hoelang de arbeidsovereenkomst heeft geduurd (art. 7:672 lid 2 en 10) -/
+
+/-- Waardoor de arbeidsovereenkomst na een einde weer doorloopt (art. 7:672 lid 10). -/
+@[artikel "7:672" 10]
+inductive Opzegherstel where
+  /-- "herstel van de arbeidsovereenkomst ingevolge artikel 682" -/
+  | volgens682
+  /-- "of artikel 683" -/
+  | volgens683
+  /-- Partijen sloten zelf een nieuwe overeenkomst. -/
+  | zelfAfgesproken
+  deriving DecidableEq, Repr
+
+/-- Een arbeidsovereenkomst met alles wat voor haar duur van belang is. -/
+@[artikel "7:672" 2, artikel "7:672" 10]
+structure Opzegduur where
+  /-- De overeenkomst en de vaste contracten ervoor (art. 7:667 lid 4). -/
+  einde : Eindegeval
+  /-- De keten waarvan zij de laatste is (art. 7:668a), met dezelfde overeenkomst als `laatste`. -/
+  keten : Option Ketengeval := none
+  /-- Lid 10: eerdere overeenkomsten die zijn hersteld, met de dag vanaf wanneer hun duur telt. -/
+  hersteld : List (Opzegherstel × Dag) := []
+  deriving DecidableEq, Repr
+
+/-- De overeenkomst zoals zij op dag `op` geldt: een tijdelijk contract kan door art. 7:668a voor onbepaalde tijd zijn gaan gelden. -/
+@[artikel "7:672" 2, artikel "7:668a" 1]
+def Opzegduur.geval (o : Opzegduur) (op : Dag) : Eindegeval := { o.einde with dienst := (o.keten.map (·.dienstOp op)).getD o.einde.dienst }
+
+/-- Art. 7:672 lid 2 en 10 met 7:667 lid 4 en 7:668a lid 4: de dag vanaf wanneer de duur telt voor een opzegging op dag `op`. -/
+@[artikel "7:672" 2, artikel "7:672" 10, artikel "7:667" 4, artikel "7:668a" 4]
+def Opzegduur.vanaf (o : Opzegduur) (op : Dag) : Dag :=
+  let keten := (o.keten.filter fun k => k.omgezetOp.any (· ≤ op)).bind (·.opzegtermijnVanaf)
+  (keten.toList ++ (o.hersteld.filter (·.1 != .zelfAfgesproken)).map (·.2)).foldl min (o.geval op).opzegtermijnVanaf
+
+/-- Art. 7:672 lid 2: heeft een overeenkomst die telt vanaf dag `vanaf`, "op de dag van opzegging" zoveel jaar of langer geduurd? -/
+@[artikel "7:672" 2]
+def heeftGeduurd (vanaf op : Dag) (jaren : Nat) : Bool := decide (termijnEinde (vanaf - 1) jaren < op)
+
+/-- **Art. 7:672 lid 2**: de opzegtermijn van de werkgever in maanden. -/
+@[artikel "7:672" 2]
+def art7_672_lid2_maanden (vanaf op : Dag) : Nat :=
+  if heeftGeduurd vanaf op 15 then 4 else if heeftGeduurd vanaf op 10 then 3 else if heeftGeduurd vanaf op 5 then 2 else 1
+
+/-- **Elke vijf jaar dienst geeft een maand extra opzegtermijn, tot vier maanden na vijftien jaar.** De nieuwe termijn geldt vanaf de dag waarop de jaren vol zijn, niet de dag ervoor. Wie op 29 februari begon, heeft in een gewoon jaar op 1 maart vijf jaar. -/
+theorem art7_672_lid2_grenzen : let m (op : Datum) := art7_672_lid2_maanden (Datum.nr ⟨2021, 1, 1⟩) op.nr; let s (op : Datum) := art7_672_lid2_maanden (Datum.nr ⟨2024, 2, 29⟩) op.nr
+    m ⟨2021, 1, 1⟩ = 1 ∧ m ⟨2025, 12, 31⟩ = 1 ∧ m ⟨2026, 1, 1⟩ = 2 ∧ m ⟨2030, 12, 31⟩ = 2 ∧ m ⟨2031, 1, 1⟩ = 3 ∧ m ⟨2035, 12, 31⟩ = 3 ∧ m ⟨2036, 1, 1⟩ = 4 ∧ m ⟨2066, 1, 1⟩ = 4 ∧
+    s ⟨2029, 2, 28⟩ = 1 ∧ s ⟨2029, 3, 1⟩ = 2 := by decide +kernel
+
+/-- **Een reeks tijdelijke contracten die vast werd, telt vanaf het eerste contract**, en een tijdelijk contract na een vast contract vanaf het vaste. Voordat de keten een vast contract oplevert, telt alleen het laatste. -/
+theorem art7_672_lid2_eersteContract : let k : Ketengeval := vierMaandcontracten 0; let d := k.laatste.dienst; let o : Opzegduur := { einde := { dienst := d }, keten := some k }; let april := Datum.nr ⟨2026, 4, 1⟩
+    o.vanaf april = Datum.nr ⟨2026, 1, 1⟩ ∧ (o.geval april).dienst.bepaaldeTijd = false ∧ o.vanaf (april - 1) = april ∧ { o with keten := none }.vanaf april = april ∧
+    ({ einde := voorbeeldVastDanTijdelijk .wederzijdsGoedvinden ⟨2026, 2, 1⟩ 0 [] } : Opzegduur).vanaf april = Datum.nr ⟨2016, 2, 10⟩ ∧
+    art7_672_lid2_maanden (({ einde := voorbeeldVastDanTijdelijk .wederzijdsGoedvinden ⟨2026, 2, 1⟩ 0 [] } : Opzegduur).vanaf april) april = 3 ∧
+    art7_672_lid2_maanden (({ einde := voorbeeldVastDanTijdelijk .ontbonden ⟨2026, 2, 1⟩ 0 [] } : Opzegduur).vanaf april) april = 1 := by decide +kernel
+
+/-- **Herstelt de rechter een arbeidsovereenkomst, dan begint de teller niet opnieuw.** Komt iemand terug op een nieuw contract dat partijen zelf sloten, dan wel. -/
+theorem art7_672_lid10_herstel (oud nieuw op : Dag) (h : oud ≤ nieuw) : let v (w : Opzegherstel) := ({ einde := { dienst := { ingang := nieuw } }, hersteld := [(w, oud)] } : Opzegduur).vanaf op
+    v .volgens682 = oud ∧ v .volgens683 = oud ∧ v .zelfAfgesproken = nieuw := by
+  have hm : min nieuw oud = oud := Nat.min_eq_right h
+  have a : (Opzegherstel.volgens682 != .zelfAfgesproken) = true := rfl
+  have b : (Opzegherstel.volgens683 != .zelfAfgesproken) = true := rfl
+  simp [Opzegduur.vanaf, Opzegduur.geval, Eindegeval.opzegtermijnVanaf, Eindegeval.onbepaaldeVoorganger, Dienstverband.bepaaldeTijd, hm, a, b, List.filter, Option.filter]
+
+/-! ## Andere termijnen afspreken (art. 7:672 lid 3, 4, 7, 8 en 9) -/
+
+/-- Art. 7:672 lid 2 en 3: de wettelijke termijn van de werkgever in maanden. `aow`: de dag waarop de werknemer de AOW-leeftijd bereikt of bereikte. -/
+@[artikel "7:672" 2, artikel "7:672" 3]
+def werkgeversopzegtermijn (vanaf op : Dag) (aow : Option Dag) : Nat := if aow.any (· ≤ op) then 1 else art7_672_lid2_maanden vanaf op
+
+vereist AlgemeneOuderdomswet art "7a" lid 1 voor werkgeversopzegtermijn omdat "art. 7:672 lid 3: de pensioengerechtigde leeftijd"
+
+/-- Art. 7:672 lid 4: de wettelijke termijn van de werknemer in maanden. -/
+@[artikel "7:672" 4]
+def werknemersopzegtermijn : Nat := 1
+
+/-- Een afspraak over de opzegtermijn van één van de partijen. -/
+@[artikel "7:672" 7, artikel "7:672" 8]
+structure Opzegtermijnafspraak where
+  bron : Afspraakbron := .schriftelijk
+  maanden : Nat
+  /-- De werknemer heeft haar vernietigd. -/
+  vernietigd : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7:672 lid 7: geldt een andere termijn voor de werkgever? Korter kan "slechts … bij collectieve arbeidsovereenkomst of bij regeling", langer kan "schriftelijk". -/
+@[artikel "7:672" 7]
+def Opzegtermijnafspraak.geldigheidWerkgever (a : Opzegtermijnafspraak) (wettelijk : Nat) : Geldigheid :=
+  if a.maanden ≤ wettelijk then (Arbeidsdwang.tenNadeleAlleen collectieveBronnen none).beding a.bron (decide (a.maanden < wettelijk))
+  else if a.bron == .mondeling then (Gebrek.vorm none).gevolg .meerzijdig else .geldig
+
+/-- Art. 7:672 lid 8 en 9: geldt een andere termijn voor de werknemer? Langer dan een maand mag tot zes maanden, en alleen als de termijn van de werkgever (`werkgever`) ten minste het dubbele is, of, als die in een cao of regeling staat (`collectief`), ten minste even lang. -/
+@[artikel "7:672" 8, artikel "7:672" 9]
+def Opzegtermijnafspraak.geldigheidWerknemer (a : Opzegtermijnafspraak) (werkgever : Nat) (collectief : Bool) : Geldigheid :=
+  if a.bron == .mondeling && a.maanden != werknemersopzegtermijn then (Gebrek.vorm none).gevolg .meerzijdig
+  else halfdwingend (decide (werknemersopzegtermijn < a.maanden)) (decide (a.maanden ≤ 6) && (decide (2 * a.maanden ≤ werkgever) || (collectief && decide (a.maanden ≤ werkgever))))
+
+/-- De afspraken over de opzegtermijn. -/
+@[artikel "7:672" 7, artikel "7:672" 8, artikel "7:672" 9]
+structure Opzegafspraken where
+  werkgever : Option Opzegtermijnafspraak := none
+  werknemer : Option Opzegtermijnafspraak := none
+  deriving DecidableEq, Repr
+
+/-- De afspraak over de termijn van de werkgever, als zij werkt. -/
+@[artikel "7:672" 7]
+def Opzegafspraken.vanWerkgever (a : Opzegafspraken) (wettelijk : Nat) : Option Opzegtermijnafspraak := a.werkgever.filter fun x => ketenafspraakWerkt (x.geldigheidWerkgever wettelijk) x.vernietigd
+
+/-- Art. 7:672 lid 2, 3, 4 en 7 tot en met 9: de termijn in maanden die geldt voor wie opzegt. `wettelijk`: de wettelijke termijn van de werkgever. -/
+@[artikel "7:672" 7, artikel "7:672" 8, artikel "7:672" 9]
+def Opzegafspraken.maanden (a : Opzegafspraken) (wettelijk : Nat) (door : Arbeidspartij) : Nat :=
+  let werkgever := ((a.vanWerkgever wettelijk).map (·.maanden)).getD wettelijk
+  match door with
+  | .werkgever => werkgever
+  | .werknemer => ((a.werknemer.filter fun x => ketenafspraakWerkt (x.geldigheidWerknemer werkgever ((a.vanWerkgever wettelijk).any (collectieveBronnen.contains ·.bron))) x.vernietigd).map (·.maanden)).getD werknemersopzegtermijn
+
+/-- **Zonder afspraken heeft de werkgever de termijn van lid 2, of een maand na de AOW-leeftijd, en de werknemer altijd een maand.** -/
+theorem art7_672_lid3_lid4 (vanaf op : Dag) : let m (aow : Option Dag) (p : Arbeidspartij) := Opzegafspraken.maanden {} (werkgeversopzegtermijn vanaf op aow) p
+    m none .werkgever = art7_672_lid2_maanden vanaf op ∧ m (some op) .werkgever = 1 ∧ m (some (op + 1)) .werkgever = art7_672_lid2_maanden vanaf op ∧ m none .werknemer = 1 ∧ m (some op) .werknemer = 1 := by
+  have h : ¬ op + 1 ≤ op := Nat.not_succ_le_self op
+  simp [Opzegafspraken.maanden, Opzegafspraken.vanWerkgever, werkgeversopzegtermijn, werknemersopzegtermijn, h]
+
+/-- **De werkgever kan zijn opzegtermijn alleen in een cao verkorten, maar op papier altijd verlengen.** Een kortere termijn in het contract kan de werknemer vernietigen; een mondelinge verlenging is nietig. -/
+theorem art7_672_lid7 : let g (b : Afspraakbron) (n : Nat) := Opzegtermijnafspraak.geldigheidWerkgever { bron := b, maanden := n } 3; let m (b : Afspraakbron) (n : Nat) := Opzegafspraken.maanden { werkgever := some { bron := b, maanden := n, vernietigd := true } } 3 .werkgever
+    g .cao 1 = .geldig ∧ g .bestuursorgaan 1 = .geldig ∧ g .schriftelijk 2 = .vernietigbaar ∧ g .mondeling 2 = .vernietigbaar ∧ g .mondeling 3 = .geldig ∧ g .schriftelijk 4 = .geldig ∧ g .cao 4 = .geldig ∧ g .mondeling 4 = .nietig ∧
+    m .cao 1 = 1 ∧ m .schriftelijk 2 = 3 ∧ m .schriftelijk 12 = 12 ∧ m .mondeling 4 = 3 ∧ Opzegafspraken.maanden { werkgever := some { maanden := 2 } } 3 .werkgever = 2 := by decide
+
+/-- **Een langere opzegtermijn voor de werknemer mag tot zes maanden en alleen als de werkgever het dubbele heeft.** Dat dubbele kan ook uit de wet komen: na vijftien jaar dienst is twee maanden voor de werknemer goed. Is het beding ongeldig, dan kan hij het vernietigen en zegt hij op met een maand. Korter mag op papier altijd. -/
+theorem art7_672_lid8 : let g (w : Nat) (n : Nat) := Opzegtermijnafspraak.geldigheidWerknemer { maanden := n } w false
+    let m (wettelijk : Nat) (wg : Option Nat) (b : Afspraakbron) (n : Nat) (v : Bool) := Opzegafspraken.maanden { werkgever := wg.map fun w => { maanden := w }, werknemer := some { bron := b, maanden := n, vernietigd := v } } wettelijk .werknemer
+    g 12 6 = .geldig ∧ g 14 7 = .vernietigbaar ∧ g 11 6 = .vernietigbaar ∧ g 4 2 = .geldig ∧ g 3 2 = .vernietigbaar ∧ g 1 1 = .geldig ∧ g 1 0 = .geldig ∧
+    m 1 (some 6) .schriftelijk 3 true = 3 ∧ m 1 (some 5) .schriftelijk 3 true = 1 ∧ m 1 (some 5) .schriftelijk 3 false = 3 ∧ m 4 none .schriftelijk 2 true = 2 ∧ m 3 none .schriftelijk 2 true = 1 ∧ m 1 (some 4) .mondeling 2 false = 1 ∧
+    m 1 none .schriftelijk 0 true = 0 ∧ m 1 none .mondeling 0 false = 1 ∧ m 1 (some 14) .schriftelijk 7 true = 1 := by decide
+
+/-- **In een cao hoeft de termijn van de werkgever niet het dubbele te zijn, maar korter dan die van de werknemer mag niet.** Die ruimte is er alleen als de termijn van de werkgever zelf in de cao staat. Boven zes maanden voor de werknemer helpt ook een cao niet. -/
+theorem art7_672_lid9 : let m (bw : Afspraakbron) (w n : Nat) := Opzegafspraken.maanden { werkgever := some { bron := bw, maanden := w }, werknemer := some { maanden := n, vernietigd := true } } 1 .werknemer
+    m .cao 3 3 = 3 ∧ m .bestuursorgaan 3 3 = 3 ∧ m .cao 2 3 = 1 ∧ m .schriftelijk 3 3 = 1 ∧ m .cao 7 7 = 1 ∧ Opzegafspraken.maanden { werknemer := some { bron := .cao, maanden := 3, vernietigd := true } } 4 .werknemer = 1 := by decide
+
+/-! ## Oproepkrachten (art. 7:672 lid 5) -/
+
+/-- Een arbeidsovereenkomst waarin "de omvang van de arbeid niet is vastgelegd". -/
+@[artikel "7:672" 5]
+structure Oproeptermijn where
+  /-- Art. 7:628a lid 4: een andere termijn in uren dan vier dagen, met de bron. -/
+  verkort : Option (Afspraakbron × Nat) := none
+  /-- Art. 7:628a lid 11: de functie is in een cao of regeling aangewezen. -/
+  aangewezenFunctie : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7:672 lid 5: de opzegtermijn van de werknemer in uren. Vier dagen, of de kortere termijn van art. 7:628a lid 4: in een cao of regeling, en "niet korter … dan 24 uur". Voor een aangewezen functie altijd vier dagen. -/
+@[artikel "7:672" 5, artikel "7:628a" 4]
+def Oproeptermijn.uren (o : Oproeptermijn) : Nat := match o.verkort with
+  | some (b, n) => if !o.aangewezenFunctie && collectieveBronnen.contains b && decide (24 ≤ n) then min 96 n else 96
+  | none => 96
+
+/-- Dezelfde termijn in hele dagen. -/
+@[artikel "7:672" 5]
+def Oproeptermijn.dagen (o : Oproeptermijn) : Nat := (o.uren + 23) / 24
+
+/-- **Een oproepkracht kan met vier dagen weg, en met een cao soms al na een dag.** Korter dan 24 uur kan niet, en in het contract zelf kan de termijn niet worden verkort. Voor een aangewezen seizoensfunctie blijft het vier dagen. -/
+theorem art7_672_lid5_termijn : let d (v : Option (Afspraakbron × Nat)) (a : Bool) := Oproeptermijn.dagen { verkort := v, aangewezenFunctie := a }
+    d none false = 4 ∧ d (some (.cao, 24)) false = 1 ∧ d (some (.bestuursorgaan, 25)) false = 2 ∧ d (some (.cao, 23)) false = 4 ∧ d (some (.schriftelijk, 24)) false = 4 ∧ d (some (.cao, 24)) true = 4 ∧ d (some (.cao, 240)) false = 4 ∧ d none true = 4 := by decide
+
+/-! ## Het einde bij regelmatige opzegging (art. 7:672 lid 1 tot en met 10) -/
+
+/-- Art. 7:672 lid 6 en 7:671b lid 9 onder a: "de duur van de periode die aanvangt op" dag `van` "en eindigt op" dag `tot`, in dagen. -/
+@[artikel "7:672" 6, artikel "7:671b" 9]
+def proceduredagen (van tot : Dag) : Nat := tot + 1 - van
+
+/-- Art. 7:672 lid 6 en 7:671b lid 9 onder a: de laatste dag van de termijn die op dag `vol` zou eindigen, na aftrek van `dagen`, "met dien verstande dat een termijn van ten minste een maand resteert". -/
+@[artikel "7:672" 6, artikel "7:671b" 9]
+def termijnNaAftrek (op vol : Dag) (dagen : Nat) : Dag := min vol (max (termijnEindeMaanden op 1) (vol - dagen))
+
+/-- Een opzegging waarvoor een termijn moet worden berekend. -/
+@[artikel "7:672" 1, artikel "7:672" 2, artikel "7:672" 3, artikel "7:672" 4, artikel "7:672" 5, artikel "7:672" 6]
+structure Opzegtermijngeval where
+  /-- De dag van de opzegging. -/
+  op : Dag
+  door : Arbeidspartij
+  duur : Opzegduur
+  /-- Lid 3: de dag waarop de werknemer de AOW-leeftijd bereikt of bereikte. -/
+  aow : Option Dag := none
+  /-- Lid 5: de omvang van de arbeid is niet vastgelegd. -/
+  oproep : Option Oproeptermijn := none
+  afspraken : Opzegafspraken := {}
+  /-- Lid 1: een andere dag dan het einde van de maand. -/
+  dag : Option Opzegdagafspraak := none
+  /-- Lid 6: de toestemming van het UWV of de commissie. -/
+  toestemming : Option Toestemmingsbeslissing := none
+  deriving DecidableEq, Repr
+
+/-- De wettelijke termijn van de werkgever op de dag van deze opzegging. -/
+@[artikel "7:672" 2, artikel "7:672" 3]
+def Opzegtermijngeval.wettelijk (g : Opzegtermijngeval) : Nat := werkgeversopzegtermijn (g.duur.vanaf g.op) g.op g.aow
+
+/-- Art. 7:672 lid 5: zegt een werknemer op van wie de arbeidsomvang niet vastligt? -/
+@[artikel "7:672" 5]
+def Opzegtermijngeval.oproepkracht (g : Opzegtermijngeval) : Option Oproeptermijn := if g.door == .werknemer then g.oproep else none
+
+/-- Art. 7:672 lid 2 tot en met 5 en 7 tot en met 9: de laatste dag van de termijn, voor de aftrek van lid 6. -/
+@[artikel "7:672" 2, artikel "7:672" 3, artikel "7:672" 4, artikel "7:672" 5]
+def Opzegtermijngeval.termijnTot (g : Opzegtermijngeval) : Dag := match g.oproepkracht with
+  | some o => g.op + o.dagen
+  | none => termijnEindeMaanden g.op (g.afspraken.maanden g.wettelijk g.door)
+
+/-- Art. 7:672 lid 6: hoeveel dagen gaan er van de termijn van de werkgever af? Alleen als de toestemming is verleend en de opzegging erop steunt. -/
+@[artikel "7:672" 6]
+def Opzegtermijngeval.aftrek (g : Opzegtermijngeval) : Nat := match g.door, g.toestemming with
+  | .werkgever, some b => if b.draagt g.op (some b.verzoek.grond) then proceduredagen b.verzoek.volledigOntvangen b.dagtekening else 0
+  | _, _ => 0
+
+/-- De laatste dag van het dienstverband bij opzegging op dag `g.op` met de juiste termijn, als daarvan `aftrek` dagen af gaan. `none`: de overeenkomst kan niet tussentijds worden opgezegd en haar einde is nog niet bekend. -/
+@[artikel "7:672" 1, artikel "7:672" 5, artikel "7:672" 6, artikel "7:671b" 9]
+def Opzegtermijngeval.regelmatigEindeNa (g : Opzegtermijngeval) (aftrek : Nat) : Option Dag :=
+  let termijn := termijnNaAftrek g.op g.termijnTot aftrek
+  let dag := if g.oproepkracht.isSome then termijn else (geldendeOpzegdag g.dag).eersteVanaf termijn
+  let e := g.duur.geval g.op
+  if e.dienst.opzegbaarTegen dag then some (min dag (e.vanRechtswege.getD dag)) else e.dienst.duur.laatste
+
+/-- **Art. 7:672**: de laatste dag van het dienstverband als op dag `g.op` regelmatig wordt opgezegd. Hiermee rekenen ook art. 7:671b lid 9, 7:677 lid 3 en 5, 7:680a en 7:686a. -/
+@[artikel "7:672" 1, artikel "7:672" 2, artikel "7:672" 6, artikel "7:672" 11]
+def Opzegtermijngeval.regelmatigEinde (g : Opzegtermijngeval) : Option Dag := g.regelmatigEindeNa g.aftrek
+
+/-- Een vast contract vanaf dag `ingang`, opgezegd op dag `op`. -/
+def voorbeeldOpzegging (door : Arbeidspartij) (ingang op : Datum) : Opzegtermijngeval := { op := op.nr, door := door, duur := { einde := { dienst := { ingang := ingang.nr } } } }
+
+/-- **Eerst de maand, dan het einde van de maand.** Wie op 15 januari opzegt met een maand, is op 28 februari vrij; wie op 31 januari opzegt ook. Op 1 februari opzeggen kost een maand extra. Na tien jaar dienst heeft de werkgever drie maanden nodig en de werknemer nog steeds een. -/
+theorem art7_672_regelmatigEinde : let e (p : Arbeidspartij) (op : Datum) := (voorbeeldOpzegging p ⟨2016, 1, 1⟩ op).regelmatigEinde.map Kalender.datumVan
+    e .werknemer ⟨2026, 1, 15⟩ = some ⟨2026, 2, 28⟩ ∧ e .werknemer ⟨2026, 1, 31⟩ = some ⟨2026, 2, 28⟩ ∧ e .werknemer ⟨2026, 2, 1⟩ = some ⟨2026, 3, 31⟩ ∧ e .werknemer ⟨2026, 2, 28⟩ = some ⟨2026, 3, 31⟩ ∧
+    e .werkgever ⟨2026, 1, 15⟩ = some ⟨2026, 4, 30⟩ ∧ e .werkgever ⟨2025, 12, 31⟩ = some ⟨2026, 2, 28⟩ ∧ e .werkgever ⟨2026, 1, 31⟩ = some ⟨2026, 4, 30⟩ := by decide +kernel
+
+/-- **Na de AOW-leeftijd kan de werkgever met een maand opzeggen, een andere opzegdag geldt ook voor hem, en een oproepkracht hoeft niet tot het einde van de maand te wachten.** Zegt de werkgever een oproepkracht op, dan gelden de gewone termijn en het einde van de maand. Een langere termijn op papier helpt de werkgever van een oproepkracht niet. -/
+theorem art7_672_lid1_lid3_lid5 : let g (p : Arbeidspartij) := voorbeeldOpzegging p ⟨2016, 1, 1⟩ ⟨2026, 1, 15⟩; let e (g : Opzegtermijngeval) := g.regelmatigEinde.map Kalender.datumVan
+    e { g .werkgever with aow := some (Datum.nr ⟨2026, 1, 15⟩) } = some ⟨2026, 2, 28⟩ ∧ e { g .werkgever with aow := some (Datum.nr ⟨2026, 1, 16⟩) } = some ⟨2026, 4, 30⟩ ∧ e { g .werkgever with dag := some { soort := .dagVanMaand 15 } } = some ⟨2026, 4, 15⟩ ∧
+    e { g .werknemer with oproep := some {} } = some ⟨2026, 1, 19⟩ ∧ e { g .werkgever with oproep := some {} } = some ⟨2026, 4, 30⟩ ∧
+    e { g .werknemer with oproep := some {}, afspraken := { werkgever := some { maanden := 4 }, werknemer := some { maanden := 2 } } } = some ⟨2026, 1, 19⟩ ∧ e { g .werknemer with afspraken := { werkgever := some { maanden := 4 }, werknemer := some { maanden := 2 } } } = some ⟨2026, 3, 31⟩ := by decide +kernel
+
+/-- **De tijd die de procedure bij het UWV kostte, gaat van de termijn af, maar er blijft minstens een maand over.** Een termijn van een maand of korter wordt niet langer of korter. -/
+theorem art7_672_lid6_minstensEenMaand (op vol : Dag) (n : Nat) : (termijnEindeMaanden op 1 ≤ vol → termijnEindeMaanden op 1 ≤ termijnNaAftrek op vol n) ∧ termijnNaAftrek op vol n ≤ vol ∧ termijnNaAftrek op vol 0 = vol ∧
+    (vol ≤ termijnEindeMaanden op 1 → termijnNaAftrek op vol n = vol) ∧ (termijnEindeMaanden op 1 + n ≤ vol → termijnNaAftrek op vol n = vol - n) := by
+  simp only [termijnNaAftrek]
+  generalize termijnEindeMaanden op 1 = m
+  refine ⟨fun h => ?_, Nat.min_le_left .., ?_, fun h => ?_, fun h => ?_⟩
+  · exact Nat.le_min.2 ⟨h, Nat.le_max_left ..⟩
+  · exact Nat.min_eq_left (Nat.le_max_right ..)
+  · exact Nat.min_eq_left (Nat.le_trans h (Nat.le_max_left ..))
+  · have a : m ≤ vol - n := Nat.le_sub_of_add_le h
+    rw [Nat.max_eq_right a]; exact Nat.min_eq_right (Nat.sub_le ..)
+
+/-- Een opzegging door de werkgever op dag `op` na vijftien jaar dienst, met toestemming op een volledig verzoek van dag `volledig`, gedagtekend op dag `besloten`. -/
+def voorbeeldMetToestemming (volledig besloten op : Datum) : Opzegtermijngeval :=
+  { voorbeeldOpzegging .werkgever ⟨2011, 1, 1⟩ op with toestemming := some { verzoek := { voorbeeldVerzoek with volledigOntvangen := volledig.nr }, dagtekening := besloten.nr } }
+
+/-- **De proceduretijd gaat eraf voordat naar het einde van de maand wordt gekeken.** Bij opzegging op 2 september 2026 met vier maanden loopt de termijn tot en met 2 januari 2027. Het UWV deed er van 10 juli tot en met 1 september over, 54 dagen; dan eindigt hij op 9 november en de overeenkomst op 30 november. Duurde de procedure erg lang, dan blijft een maand over en wordt het 31 oktober.
+Een kort traject van één of twee dagen scheelt net wel of net geen maand: beide dagen van de periode tellen mee. -/
+theorem art7_672_lid6_volgorde : let e (g : Opzegtermijngeval) := g.regelmatigEinde.map Kalender.datumVan; let g := voorbeeldMetToestemming ⟨2026, 7, 10⟩ ⟨2026, 9, 1⟩ ⟨2026, 9, 2⟩
+    g.aftrek = 54 ∧ e g = some ⟨2026, 11, 30⟩ ∧ e { g with toestemming := none } = some ⟨2027, 1, 31⟩ ∧ e (voorbeeldMetToestemming ⟨2026, 1, 1⟩ ⟨2026, 9, 1⟩ ⟨2026, 9, 2⟩) = some ⟨2026, 10, 31⟩ ∧
+    e (voorbeeldMetToestemming ⟨2026, 9, 1⟩ ⟨2026, 9, 1⟩ ⟨2026, 9, 2⟩) = some ⟨2027, 1, 31⟩ ∧ e (voorbeeldMetToestemming ⟨2026, 8, 31⟩ ⟨2026, 9, 1⟩ ⟨2026, 9, 2⟩) = some ⟨2026, 12, 31⟩ := by decide +kernel
+
+/-- **Zonder geldige toestemming gaat er niets af**: niet als zij is geweigerd, niet als de vier weken voorbij zijn, en niet als de werknemer zelf opzegt. -/
+theorem art7_672_lid6_alleenVerleend : let g := voorbeeldMetToestemming ⟨2026, 7, 10⟩ ⟨2026, 9, 1⟩ ⟨2026, 9, 29⟩
+    g.aftrek = 54 ∧ { g with op := g.op + 1 }.aftrek = 0 ∧ { g with toestemming := g.toestemming.map fun (b : Toestemmingsbeslissing) => { b with verleend := false } }.aftrek = 0 ∧ { g with door := .werknemer }.aftrek = 0 := by decide +kernel
+
+/-- **Een tijdelijk contract loopt door opzeggen nooit langer door dan zijn laatste dag.** Kan het tussentijds worden opgezegd, dan telt de gewone termijn; kan dat niet, dan is het de laatste dag. Loopt het tot het einde van een project, dan is er zonder zo'n afspraak geen dag te noemen. Is een vast contract ingeruild voor een tijdelijk contract, dan kan het wel langer doorlopen. -/
+theorem art7_672_bepaaldeTijd : let d (t : List Arbeidspartij) : Dienstverband := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, 12, 15⟩), tussentijds := t }; let beide : List Arbeidspartij := [.werkgever, .werknemer]
+    let e (d : Dienstverband) (op : Datum) := ({ op := op.nr, door := .werkgever, duur := { einde := { dienst := d } } } : Opzegtermijngeval).regelmatigEinde.map Kalender.datumVan
+    e (d beide) ⟨2026, 6, 10⟩ = some ⟨2026, 7, 31⟩ ∧ e (d beide) ⟨2026, 11, 20⟩ = some ⟨2026, 12, 15⟩ ∧ e (d []) ⟨2026, 6, 10⟩ = some ⟨2026, 12, 15⟩ ∧ e { d [] with duur := .nietKalender true none } ⟨2026, 6, 10⟩ = none ∧
+    e { d beide with duur := .nietKalender true none } ⟨2026, 6, 10⟩ = some ⟨2026, 7, 31⟩ ∧
+    ({ op := Datum.nr ⟨2026, 11, 20⟩, door := .werkgever, duur := { einde := voorbeeldVastDanTijdelijk .wederzijdsGoedvinden ⟨2026, 2, 1⟩ 0 [] } } : Opzegtermijngeval).regelmatigEinde = some (Datum.nr ⟨2027, 2, 28⟩) := by decide +kernel
+
+/-! ## Te vroeg opzeggen (art. 7:672 lid 11 en 12) -/
+
+/-- Het "in geld vastgestelde loon": wat van het loon volgens art. 7:617 lid 1 in geld is, in centen per maand. -/
+@[artikel "7:672" 11, artikel "7:672" 12, artikel "7:617" 1]
+def inGeldVastgesteld (loon : List (Loonvorm × Nat)) : Nat := ((loon.filter (·.1 == .geld)).map (·.2)).sum
+
+/-- In hoeveel delen een cent hier wordt verdeeld, zodat een dag van elke maand een heel getal is: 28 × 29 × 15 × 31. -/
+@[artikel "7:672" 11]
+def loonnoemer : Nat := 377580
+
+/-- Dag `van` tot en met dag `tot` in maanden, in delen van `loonnoemer`: elke dag telt als een deel van haar eigen maand. -/
+@[artikel "7:672" 11]
+def maanddelen (van tot : Dag) : Nat := ((List.range (tot + 1 - van)).map fun k => let x := Kalender.datumVan (van + k); loonnoemer / Kalender.maandLengte x.jaar x.maand).sum
+
+/-- Het loon van dag `van` tot en met dag `tot`, in delen van een cent, bij dit maandloon in centen. -/
+@[artikel "7:672" 11, artikel "7:671b" 10, artikel "7:671c" 3]
+def geldloonOver (maandloon : Nat) (van tot : Dag) : Nat := maandloon * maanddelen van tot
+
+/-- **Een hele maand is een maandloon, hoeveel dagen die ook heeft, en een halve april de helft.** De auto van de zaak en kost en inwoning tellen niet mee. -/
+theorem geldloonOver_maanden : let d (m t : Nat) := Datum.nr ⟨2026, m, t⟩
+    maanddelen (d 2 1) (d 2 28) = loonnoemer ∧ maanddelen (Datum.nr ⟨2028, 2, 1⟩) (Datum.nr ⟨2028, 2, 29⟩) = loonnoemer ∧ maanddelen (d 3 1) (d 4 30) = 2 * loonnoemer ∧ 2 * maanddelen (d 4 16) (d 4 30) = loonnoemer ∧ maanddelen (d 5 1) (d 4 30) = 0 ∧
+    inGeldVastgesteld [(.geld, 300000), (.diensten .kost true, 50000), (.geld, 20000), (.ander, 60000)] = 320000 := by decide +kernel
+
+/-- Een opzegging tegen een bepaalde dag. -/
+@[artikel "7:672" 11]
+structure Opzeghandeling where
+  geval : Opzegtermijngeval
+  /-- De dag waartegen wordt opgezegd: de laatste dag van het dienstverband. -/
+  tegen : Dag
+  /-- Een opzegging om een dringende reden (art. 7:677 lid 1). -/
+  staandeVoet : Option OpzeggingOpStaandeVoet := none
+  /-- De laatste dag van de proeftijd (art. 7:676 lid 1). -/
+  proeftijdTot : Option Dag := none
+  deriving DecidableEq, Repr
+
+/-- Hoeft de opzegger geen termijn in acht te nemen? Om een dringende reden "onverwijld", in de proeftijd "met onmiddellijke ingang". -/
+@[artikel "7:677" 1, artikel "7:676" 1]
+def Opzeghandeling.zonderTermijn (h : Opzeghandeling) : Bool := h.staandeVoet.any (·.terecht) || tijdensProeftijd h.proeftijdTot h.geval.op
+
+/-- Art. 7:672 lid 11: tot en met welke dag had de overeenkomst nog "behoren voort te duren"? `none`: er is niet te vroeg opgezegd, of lid 11 geldt niet. -/
+@[artikel "7:672" 11]
+def Opzeghandeling.teVroegVoor (h : Opzeghandeling) : Option Dag :=
+  if h.zonderTermijn || !(h.geval.duur.geval h.geval.op).dienst.opzegbaarTegen h.tegen then none else h.geval.regelmatigEinde.filter (h.tegen < ·)
+
+/-- **Art. 7:672 lid 11**: de vergoeding die de opzegger aan de ander verschuldigd is, in delen van een cent. -/
+@[artikel "7:672" 11]
+def Opzeghandeling.vergoeding (h : Opzeghandeling) (maandloon : Nat) : Nat := match h.teVroegVoor with
+  | some e => geldloonOver maandloon (h.tegen + 1) e
+  | none => 0
+
+/-- Wat na matiging overblijft: wat de rechter billijk vindt, maar niet minder dan de grens van de wet en nooit meer dan de vergoeding zelf. -/
+@[artikel "7:672" 12]
+def gematigdTot (vergoeding bodem billijk : Nat) : Nat := min vergoeding (max bodem billijk)
+
+/-- Art. 7:672 lid 12: de grens: het loon "over de opzegtermijn, bedoeld in lid 2, noch minder dan … voor drie maanden", in delen van een cent. -/
+@[artikel "7:672" 12]
+def Opzeghandeling.bodem (h : Opzeghandeling) (maandloon : Nat) : Nat := maandloon * loonnoemer * max 3 (art7_672_lid2_maanden (h.geval.duur.vanaf h.geval.op) h.geval.op)
+
+/-- Art. 7:672 lid 11 en 12: wat de opzegger betaalt. `billijk`: wat de kantonrechter met het oog op de omstandigheden billijk vindt; `none`: hij matigt niet. -/
+@[artikel "7:672" 11, artikel "7:672" 12]
+def Opzeghandeling.teBetalen (h : Opzeghandeling) (maandloon : Nat) (billijk : Option Nat) : Nat := (billijk.map (gematigdTot (h.vergoeding maandloon) (h.bodem maandloon))).getD (h.vergoeding maandloon)
+
+/-- **Wie te vroeg vertrekt of ontslaat, betaalt het loon tot de juiste dag.** De werkgever had tot en met 30 april moeten wachten en zegt op tegen 28 februari: twee maanden loon. Een werknemer die per direct weggaat, betaalt ook. Wie op tijd opzegt, een geldige dringende reden heeft of nog in de proeftijd zit, betaalt niets.
+Kan een tijdelijk contract niet tussentijds worden opgezegd, dan geldt niet dit lid maar art. 7:677 lid 4. -/
+theorem art7_672_lid11 : let g (p : Arbeidspartij) := voorbeeldOpzegging p ⟨2016, 1, 1⟩ ⟨2026, 1, 15⟩; let v (h : Opzeghandeling) := h.vergoeding 300000; let feb := Datum.nr ⟨2026, 2, 28⟩; let apr := Datum.nr ⟨2026, 4, 30⟩
+    v { geval := g .werkgever, tegen := feb } = 600000 * loonnoemer ∧ v { geval := g .werkgever, tegen := apr } = 0 ∧ ({ geval := g .werkgever, tegen := apr } : Opzeghandeling).teVroegVoor = none ∧ v { geval := g .werkgever, tegen := apr + 1 } = 0 ∧ v { geval := g .werkgever, tegen := apr - 1 } = 10000 * loonnoemer ∧
+    v { geval := g .werknemer, tegen := feb } = 0 ∧ v { geval := g .werknemer, tegen := Datum.nr ⟨2026, 1, 31⟩ } = 300000 * loonnoemer ∧ v { geval := g .werkgever, tegen := feb, staandeVoet := some ⟨true, true, true⟩ } = 0 ∧
+    v { geval := g .werkgever, tegen := feb, staandeVoet := some ⟨false, true, true⟩ } = 600000 * loonnoemer ∧ v { geval := g .werkgever, tegen := feb, proeftijdTot := some (Datum.nr ⟨2026, 1, 15⟩) } = 0 ∧ v { geval := g .werkgever, tegen := feb, proeftijdTot := some (Datum.nr ⟨2026, 1, 14⟩) } = 600000 * loonnoemer ∧
+    v { geval := { g .werkgever with duur := { einde := { dienst := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet apr } } } }, tegen := feb } = 0 := by decide +kernel
+
+/-- **De rechter kan de vergoeding verlagen tot drie maanden loon, na vijftien jaar dienst tot vier.** Was zij al lager, dan verandert er niets. -/
+theorem art7_672_lid12 (h : Opzeghandeling) (m b : Nat) : h.teBetalen m none = h.vergoeding m ∧ h.teBetalen m (some b) ≤ h.vergoeding m ∧ (h.bodem m ≤ h.vergoeding m → h.bodem m ≤ h.teBetalen m (some b)) ∧
+    (h.vergoeding m ≤ h.bodem m → h.teBetalen m (some b) = h.vergoeding m) ∧ 3 * (m * loonnoemer) ≤ h.bodem m := by
+  refine ⟨rfl, Nat.min_le_left .., fun k => Nat.le_min.2 ⟨k, Nat.le_max_left ..⟩, fun k => Nat.min_eq_left (Nat.le_trans k (Nat.le_max_left ..)), ?_⟩
+  rw [Opzeghandeling.bodem, Nat.mul_comm 3]
+  exact Nat.mul_le_mul_left _ (Nat.le_max_left ..)
+
+/-- **Is een termijn van zes maanden afgesproken en gaat de ander per direct weg, dan kan de rechter zes maanden loon terugbrengen tot drie maanden**, niet tot een. Na vijftien jaar dienst is de grens vier maanden, ook als de werknemer zelf opzegt en ook na zijn AOW-leeftijd. -/
+theorem art7_672_lid12_bodem : let h (ingang : Datum) : Opzeghandeling := { geval := { voorbeeldOpzegging .werknemer ingang ⟨2026, 1, 15⟩ with afspraken := { werkgever := some { maanden := 12 }, werknemer := some { maanden := 6 } }, aow := some 0 }, tegen := Datum.nr ⟨2026, 1, 31⟩ }
+    let b (ingang : Datum) (billijk : Nat) := (h ingang).teBetalen 1 (some (billijk * loonnoemer))
+    (h ⟨2024, 1, 1⟩).vergoeding 1 = 6 * loonnoemer ∧ b ⟨2024, 1, 1⟩ 1 = 3 * loonnoemer ∧ b ⟨2024, 1, 1⟩ 5 = 5 * loonnoemer ∧ b ⟨2024, 1, 1⟩ 7 = 6 * loonnoemer ∧ b ⟨2011, 1, 1⟩ 1 = 4 * loonnoemer ∧ b ⟨2016, 1, 1⟩ 1 = 3 * loonnoemer := by decide +kernel
+
+end Wetgeving.BurgerlijkWetboek
