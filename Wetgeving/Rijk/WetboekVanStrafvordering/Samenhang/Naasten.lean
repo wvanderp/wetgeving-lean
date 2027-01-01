@@ -36,7 +36,7 @@ theorem ouder_affectieschade (e : Bool) : (Naastenvordering.bijOverlijden (.affe
 
 /-- **Overlijdt het slachtoffer, dan kan een naaste zich niet meer voegen voor affectieschade wegens letsel**, alleen nog voor die van art. 6:108 BW. -/
 theorem overlijden_anderePost (b : Naastenband) (e : Bool) : (Naastenvordering.bijLetsel (.affectieschade b e)).toewijsbaar .overleden = false ∧
-    (Naastenvordering.bijOverlijden (.affectieschade b)).toewijsbaar .overleden = b.isNaaste := by
+    (Naastenvordering.bijOverlijden (.affectieschade b)).toewijsbaar .overleden = b.isNaasteBijOverlijden := by
   simp [Naastenvordering.toewijsbaar, Voeger.kanZichVoegen, Voeger.namensGetroffene, Overlijdenspost.vergoed]
 
 end Wetgeving.WetboekVanStrafvordering

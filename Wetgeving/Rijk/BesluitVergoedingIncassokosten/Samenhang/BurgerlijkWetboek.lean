@@ -11,20 +11,19 @@ namespace Wetgeving.BesluitVergoedingIncassokosten
 
 open BurgerlijkWetboek
 
-/-- De incassokosten van een vordering uit overeenkomst, in centen. -/
-def incassokosten (consument handelsovereenkomst inVerzuim redelijk : Bool) (aanmaning : Option Aanmaning) (betaaldOp : Option Dag) (bedongen : Option Nat)
+/-- De incassokosten van een vordering uit overeenkomst, in centen. `handel`: bij een handelsovereenkomst de uiterste dag van betaling. -/
+def incassokosten (consument : Bool) (handel : Option Dag) (verzuimIngetreden redelijk : Bool) (aanmaning : Option Aanmaning) (betaaldOp : Option Dag) (bedongen : Option Nat)
     (hoofdsom : Nat) (d : Dag) : Nat :=
-  if art6_96_kostenVerschuldigd consument inVerzuim redelijk aanmaning betaaldOp d
-  then art6_96_hoogte consument handelsovereenkomst (art2_vergoeding hoofdsom) bedongen else 0
+  art6_96_bedrag consument handel verzuimIngetreden redelijk aanmaning betaaldOp (art2_vergoeding hoofdsom) bedongen d
 
 /-- **Een beding in de kleine letters helpt niet tegen een consument.** Hij betaalt nooit meer dan het besluit, dus nooit meer dan € 6.775. -/
-theorem incassokosten_consument (h v r : Bool) (a : Option Aanmaning) (p : Option Dag) (b : Option Nat) (s : Nat) (d : Dag) :
+theorem incassokosten_consument (h : Option Dag) (v r : Bool) (a : Option Aanmaning) (p : Option Dag) (b : Option Nat) (s : Nat) (d : Dag) :
     incassokosten true h v r a p b s d ≤ art2_vergoeding s ∧ art2_vergoeding s ≤ 677500 := by
   refine ⟨?_, art2_hoogstens s⟩
-  unfold incassokosten
+  simp only [incassokosten, art6_96_bedrag, ite_true]
   generalize art2_vergoeding s = w
   split
-  · exact (art6_96_grenzen h _ b).1
+  · exact (art6_96_grenzen h.isSome _ b).1
   · exact Nat.zero_le _
 
 private theorem hoogte_handel (v : Nat) (h : 4000 ≤ v) : art6_96_hoogte false true v none = v ∧ art6_96_hoogte false true v (some 1000) = 4000 := by
@@ -37,8 +36,8 @@ bedrag afspraken. -/
 theorem minimum_gelijk (s : Nat) : art6_96_hoogte false true (art2_vergoeding s) none = art2_vergoeding s ∧
     art6_96_hoogte false true (art2_vergoeding s) (some 1000) = 4000 := hoogte_handel _ (art2_minstens s)
 
-/-- **De eerste gemiste termijn kost € 40, de volgende € 20, en na een half jaar rust weer € 40.** Art. 6:96 lid 8 BW zegt welke eerdere aanmaningen tellen, art. 2a het bedrag. -/
-theorem termijnen_naHalfJaar : let kosten (op : Datum) := art2a_lid1_vergoeding (art6_96_lid8_eerdere [⟨Datum.nr ⟨2026, 1, 10⟩, true⟩] op.nr)
+/-- **De eerste gemiste termijn van € 50 kost € 40, de volgende € 20, en na een half jaar rust weer € 40.** Art. 6:96 lid 8 BW zegt welke eerdere aanmaningen tellen, art. 2a het bedrag. -/
+theorem termijnen_naHalfJaar : let kosten (op : Datum) := art6_96_lid8_vergoeding (art2_vergoeding 5000) 4000 art2a_lid1_vergoeding [⟨Datum.nr ⟨2026, 1, 10⟩, true, true⟩] op.nr none
     kosten ⟨2026, 1, 10⟩ = 4000 ∧ kosten ⟨2026, 2, 10⟩ = 2000 ∧ kosten ⟨2026, 7, 10⟩ = 2000 ∧ kosten ⟨2026, 7, 11⟩ = 4000 := by decide +kernel
 
 end Wetgeving.BesluitVergoedingIncassokosten

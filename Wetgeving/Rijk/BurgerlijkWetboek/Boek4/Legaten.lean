@@ -232,7 +232,7 @@ def Legaatwijziging.mogelijk (l : Legaatwijziging) : Bool := l.doorPartij && l.n
 /-- Wat de rechter aan een legaat of last verandert (art. 4:123 lid 2 en 3 en 4:134 lid 2 en 3). -/
 @[artikel "4:123" 2, artikel "4:123" 3, artikel "4:134" 2, artikel "4:134" 3]
 structure Erfrechtwijziging where
-  /-- Vanaf wanneer zij volgens de uitspraak geldt; dat kan met terugwerkende kracht (art. 6:258 lid 1, tweede zin). -/
+  /-- Vanaf wanneer zij volgens de uitspraak geldt; dat kan met terugwerkende kracht (art. 6:258 lid 1, tweede zin), of pas later. -/
   werktVanaf : Dag
   /-- Met voorwaarden en een termijn om er geheel van af te zien (art. 6:260 lid 1 en 2). -/
   uitspraak : Wijzigingsuitspraak
@@ -244,13 +244,15 @@ structure Erfrechtwijziging where
 @[artikel "4:123" 2, artikel "4:134" 2]
 def Erfrechtwijziging.juist (e : Erfrechtwijziging) : Bool := e.naarBedoelingErflater
 
-/-- Art. 4:123 lid 3 en 4:134 lid 3 met art. 6:258 lid 1 en 6:260: hoe de verbintenis er op dag `bekekenOp` voor staat, voor een prestatie van dag `prestatie`. De regels van een gewijzigd contract gelden; staat de wijziging vast, dan telt zij ook voor wat er vanaf `werktVanaf` moest gebeuren. -/
+/-- Art. 4:123 lid 3 en 4:134 lid 3 met art. 6:258 lid 1 en 6:260: hoe de verbintenis er op dag `bekekenOp` voor staat, voor een prestatie van dag `prestatie`. De regels van een gewijzigd contract gelden; staat de wijziging vast, dan telt zij ook voor wat er vanaf `werktVanaf` moest gebeuren. Ziet een partij zelf van alles af, dan werkt dat vanaf haar eigen verklaring, zoals bij een contract (`Wijzigingsuitspraak.standVoor`): de terugwerkende kracht is die van de uitspraak. -/
 @[artikel "4:123" 3, artikel "4:134" 3]
-def Erfrechtwijziging.stand (e : Erfrechtwijziging) (prestatie bekekenOp : Dag) : Contractstand := if prestatie < e.werktVanaf then .ongewijzigd else e.uitspraak.stand bekekenOp
+def Erfrechtwijziging.stand (e : Erfrechtwijziging) (prestatie bekekenOp : Dag) : Contractstand :=
+  if e.uitspraak.uitstap.isNone && decide (prestatie < e.werktVanaf) then .ongewijzigd else { e.uitspraak with terugTot := some e.werktVanaf }.standVoor prestatie bekekenOp
 
-/-- **De rechter kan een maandelijkse uitkering ook voor de afgelopen maanden verlagen**, en de legataris een maand geven om er liever helemaal van af te zien; tot dan verandert er niets. -/
+/-- **De rechter kan een maandelijkse uitkering ook voor de afgelopen maanden verlagen**, en de legataris een maand geven om er liever helemaal van af te zien; tot dan verandert er niets. Ziet hij ervan af, dan houdt hij recht op de maanden van daarvoor. -/
 theorem art4_123_terugwerkend : let e : Erfrechtwijziging := { werktVanaf := 100, uitspraak := { uitspraak := 200, uitstapTot := some 230 }, naarBedoelingErflater := true }
-    e.stand 150 231 = .gewijzigd ∧ e.stand 150 230 = .ongewijzigd ∧ e.stand 99 231 = .ongewijzigd ∧ { e with uitspraak := { e.uitspraak with uitgestaptOp := some 220 } }.stand 150 231 = .geheelOntbonden ∧
+    e.stand 150 231 = .gewijzigd ∧ e.stand 150 230 = .ongewijzigd ∧ e.stand 99 231 = .ongewijzigd ∧ { e with uitspraak := { e.uitspraak with uitgestaptOp := some 220 } }.stand 150 231 = .ongewijzigd ∧ { e with uitspraak := { e.uitspraak with uitgestaptOp := some 220 } }.stand 220 231 = .geheelOntbonden ∧
+    { e with werktVanaf := 300 }.stand 250 400 = .ongewijzigd ∧ { e with werktVanaf := 300 }.stand 300 400 = .gewijzigd ∧ { e with werktVanaf := 300, uitspraak := { e.uitspraak with uitgestaptOp := some 220 } }.stand 250 400 = .geheelOntbonden ∧
     { e with uitspraak := { uitspraak := 200, voorwaardeVervuld := some false } }.stand 150 300 = .ongewijzigd ∧ e.juist = true ∧ { e with naarBedoelingErflater := false }.juist = false := by decide
 
 /-- **Was het probleem er al bij het overlijden, dan kan de rechter het legaat niet aanpassen.** Voor een testamentaire last is dat anders als hij door inkorting onuitvoerbaar werd (art. 4:134). -/

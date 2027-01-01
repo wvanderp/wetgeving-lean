@@ -16,7 +16,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 
 Afdelingen 1 (art. 7:850–7:856), 2 (art. 7:857–7:864) en 3 (art. 7:865–7:870) staan hier.
 
-Koppelingen. De hoofdelijkheid van de borg met de hoofdschuldenaar is art. 6:6 (`art6_6_verdeling`); art. 7:850 lid 3 maakt die bepalingen van toepassing, dus ook art. 6:7 lid 2 (`art6_7_restMedeschuld`) en art. 6:9 lid 1 en 2 (`art6_9_medeschuldenaar`). Het verzuim (art. 6:81–6:83, `Tekortkoming`, `Ingebrekestelling`), de rente (art. 6:119, `art6_119_rente`), de schadeplicht (art. 6:74, `Tekortkoming.schadeplichtig`) en de opschorting (art. 6:52 en 6:262–6:263, `Opschortingsgrond`) komen uit de bestaande regels. Ook de verjaring (art. 3:52 en 3:319 e.v.) en de vernietiging (art. 3:49 e.v.) komen daar vandaan. Het verhaal van de borg (art. 6:10 en 6:12) gebruiken art. 7:866 en 7:869; die staan in afdeling 3.
+Koppelingen. De hoofdelijkheid van de borg met de hoofdschuldenaar is art. 6:6 (`art6_6_verdeling`); art. 7:850 lid 3 maakt die bepalingen van toepassing, dus ook art. 6:7 lid 2 (`art6_7_restMedeschuld`) en art. 6:9 lid 1 en 2 (`art6_9_medeschuldenaar`). Het verzuim (art. 6:81–6:83, `Tekortkoming`, `Ingebrekestelling`), de rente (art. 6:119, `art6_119_rente`), de vordering tot schadevergoeding (art. 6:74, `Tekortkoming.heeftSchadevorderingBij`) en de opschorting (art. 6:52 en 6:262–6:263, `Opschortingsgrond`) komen uit de bestaande regels. Ook de verjaring (art. 3:52 en 3:319 e.v.) en de vernietiging (art. 3:49 e.v.) komen daar vandaan. Het verhaal van de borg (art. 6:10 en 6:12) gebruiken art. 7:866 en 7:869; die staan in afdeling 3.
 
 Bedragen in centen; een percentage is naar beneden afgerond. Open normen ("redelijk", "tijdig", "voldoende bepaalbaar", de kosten) zijn invoer. Een lid zonder regel heeft een docstring met de reden. Tijden zijn hele dagen, zoals in `Tekortkoming`.
 
@@ -25,7 +25,7 @@ Leeskeuzes, op één plek:
 - Art. 7:851 lid 1: de borgverplichting bestaat op een dag alleen als de hoofdverbintenis er op die dag is en de borgtocht niet teniet is (art. 7:853). De hoofdverbintenis is invoer.
 - Art. 7:852 lid 2: de borg schort op gedurende de termijn, de dag van stellen en de laatste dag inbegrepen. De hoofdschuldenaar is bevoegd zolang de vernietigingsgrond niet is verjaard, stuiting en verlenging meegerekend (art. 3:52 en 3:316 e.v., `Vernietigingspoging.laatsteDag`). Is de bevoegdheid vervallen door opheffing van het nadeel (art. 3:54), bevestiging of een verlopen keuzetermijn (art. 3:55, `Vernietigingspoging.vervallen`), dan schort de borg ook niet meer op. Leeskeuze: "bevoegd om ... een beroep op een vernietigingsgrond te doen" is het zwaard, de vordering of de verklaring, en dat verjaart. Art. 3:51 lid 3 laat het verweer "te allen tijde" toe, en dat blijft na verjaring (`art3_51_schild`). De termijn van lid 2 geldt "ter uitoefening van die bevoegdheid", en een verweer krijgt geen termijn. Andere lezing: ook na verjaring schort de borg op binnen de termijn, zolang de hoofdschuldenaar zich ter afwering kan beroepen. Zie `art7_852_lid2_verweerBlijft`.
 - Art. 7:853: "voltooiing van de verjaring" is de dag ná de laatste dag van de termijn. De laatste dag komt van `Vordering.laatsteDag` of `verjaringMet` (met stuiting), in Boek 3.
-- Art. 7:854: de schadeplicht is die van art. 6:74 (`Tekortkoming.schadeplichtig`). De vorm in geld (art. 6:103) blijft buiten beschouwing.
+- Art. 7:854: de vordering tot schadevergoeding is die van art. 6:74, ook wegens vertraging of een gebrek (`Tekortkoming.heeftSchadevorderingBij`). De vorm in geld (art. 6:103) blijft buiten beschouwing.
 - Art. 7:855 lid 1: "tekort geschoten" is: de prestatie is op de dag van opeisbaarheid niet verricht. Toerekening en verzuim doen er niet aan af. Overmacht maakt de hoofdschuldenaar dus ook tekort. De tekst zegt dat niet uitdrukkelijk. Leeskeuze: die tekortkoming is die van art. 6:74 lid 1, dat haar van de toerekening scheidt. Schuldeisersverzuim van de hoofdschuldenaar (art. 6:58) doet er ook niet aan af: hij is dan tekort, maar niet in verzuim (art. 6:61). Andere lezing: art. 6:80 lid 1 laat de gevolgen van niet-nakoming al vóór de opeisbaarheid intreden (een mededeling dat hij zal tekortschieten, of vrees na een schriftelijke aanmaning). Dan is de hoofdschuldenaar tekort vanaf die dag (`Tekortkoming.vervroegd`), en is de borg eerder vorderbaar. De regel volgt de eerste lezing.
 - Art. 7:855 lid 2: "overeenkomstig artikel 82" betekent een ingebrekestelling die verzuim geeft (`verzuimVanaf`). "Tegelijkertijd" is: de borg heeft de mededeling (`borgMedeOp`) uiterlijk op de dag waarop de ingebrekestelling werkt (`bezorgdOp`). Dat de mededeling over deze ingebrekestelling gaat, is verondersteld; een algemene waarschuwing lang ervoor is het niet. Andere lezing: de dag van verzending telt.
 - Art. 7:856 lid 1: de borg betaalt rente over de dagen dat hij zelf in verzuim is, en daarnaast over de dagen dat de hoofdschuldenaar krachtens art. 6:83 onder b in verzuim is. Beide tijdvakken (`Tekortkoming.verzuimtijdvakken`) beginnen en eindigen volgens art. 6:81 en 6:61: het verzuim stopt bij nakoming, bij schuldeisersverzuim en bij blijvende onmogelijkheid. Leeskeuze: schuldeisersverzuim tegenover de hoofdschuldenaar raakt het eigen verzuim van de borg niet. Andere lezing: dan stopt ook dat.
@@ -41,7 +41,7 @@ Afdeling 2 (art. 7:857–7:864), leeskeuzes:
 - Art. 7:861 lid 1, onder b: "na vijf jaren" is vanaf de dag `jarenLater aangegaan 5`, en die dag zelf telt mee. Andere lezing: pas de dag erna. Boek 3 rekent een termijn van vijf jaar zo dat de vijfde verjaardag de laatste dag is (`Verjaringstermijn.laatsteDag` in `Boek3/Verjaring.lean`), en dat steunt die andere lezing. De Algemene termijnenwet geldt niet voor termijnen van jaren (art. 4 onder a van die wet) en beslist dit niet. Het recht van opzegging is dat van de borg ("kan").
 - Art. 7:861 lid 2: "reeds ontstaan" is vóór de dag van opzegging. Een verbintenis die op die dag ontstaat, telt niet mee.
 - Art. 7:861 lid 4: "nadat" is op een dag vóór die van de rechtshandeling. Op dezelfde dag telt het niet.
-- Art. 7:862, onder b: de borg wordt gesubrogeerd als hij de schuld voldoet (art. 7:850 lid 3 met 6:12; art. 7:866 lid 2 noemt artikel 12). De plichten van art. 6:154 gelden dus jegens elke borg, ook vóór de voldoening ("mogelijke subrogatie").
+- Art. 7:862, onder b: de borg wordt gesubrogeerd als hij de schuld voldoet (art. 7:850 lid 3 met 6:12; art. 7:866 lid 2 noemt artikel 12). De plichten van art. 6:154 gelden dus ook jegens de borg, al vóór de voldoening ("mogelijke subrogatie"), behalve als de hele schuld hem zelf aangaat: dan gaat er niets op hem over.
 - Art. 7:863: "met een andere inhoud" is een eis; een overeenkomst met dezelfde inhoud valt er niet onder.
 - Art. 7:864 lid 1, eerste zin: wat de afdeling de opdrachtgever als borg zou hebben belet, is invoer (`geblokkeerd`). Een voorbeeld rekent het uit met art. 7:858 lid 1. Dat is het effect van de hele afdeling; wat de opdrachtnemer verder terugkrijgt, volgt uit andere regels en is hier niet gemodelleerd.
 - Art. 7:864 lid 1, tweede zin: de opzegging van art. 7:861 geldt onder dezelfde voorwaarden als de eerste zin (`geldt`). Gekozen is de naaste lezing: de tweede zin volgt op die voorwaarden in hetzelfde lid. Andere lezing: de tweede zin staat op zichzelf en geldt ook als de opdrachtgever geen persoon onder art. 7:857 is, of geen opdracht voor rekening. Lid 2 laat afwijken "van het eerste lid", en dat lid bevat ook de tweede zin; bij een geldige afwijking geeft de tweede zin dus geen opzegrecht meer en beslist de afspraak.
@@ -219,10 +219,10 @@ theorem art7_851_lid1_afhankelijk (e : Dag) :
 
 /-! ### Schadevergoeding in plaats van de prestatie (art. 7:854) -/
 
-/-- Art. 7:854: "Strekt de verbintenis van de hoofdschuldenaar tot iets anders dan tot betaling van een geldsom, dan geldt de borgtocht voor de vordering tot schadevergoeding in geld, verschuldigd op grond van niet-nakoming van die verbintenis, tenzij uitdrukkelijk anders is bedongen." De schadeplicht is die van art. 6:74 (`Tekortkoming.schadeplichtig`); de vorm in geld (art. 6:103) blijft buiten beschouwing. Bij een geldsom zegt dit artikel niets. Ook als het verzuim voorbij is, bijvoorbeeld omdat de hoofdschuldenaar alsnog nakwam, blijft de schade over de dagen van zijn verzuim verschuldigd (art. 6:85, `Tekortkoming.verzuimdagen`) en blijft de borg daarvoor instaan. -/
+/-- Art. 7:854: "Strekt de verbintenis van de hoofdschuldenaar tot iets anders dan tot betaling van een geldsom, dan geldt de borgtocht voor de vordering tot schadevergoeding in geld, verschuldigd op grond van niet-nakoming van die verbintenis, tenzij uitdrukkelijk anders is bedongen." De vordering is die van art. 6:74 (`Tekortkoming.heeftSchadevorderingBij`), ook als één dag te laat is nagekomen. `gebrek`: de prestatie was gebrekkig; ook die schade is er "op grond van niet-nakoming", als er op tijd is geklaagd (art. 6:89); de vorm in geld (art. 6:103) blijft buiten beschouwing. Bij een geldsom zegt dit artikel niets. Ook als het verzuim voorbij is, bijvoorbeeld omdat de hoofdschuldenaar alsnog nakwam, blijft de schade over de dagen van zijn verzuim verschuldigd (art. 6:85, `Tekortkoming.vertragingsdagen`) en blijft de borg daarvoor instaan. -/
 @[artikel "7:854"]
-def art7_854_dekt (t : Tekortkoming) (d : Dag) (geldsom uitdrukkelijkAnders : Bool) : Bool :=
-  !geldsom && !uitdrukkelijkAnders && (t.schadeplichtig d || decide (0 < t.verzuimdagen (d + 1)))
+def art7_854_dekt (t : Tekortkoming) (d : Dag) (geldsom uitdrukkelijkAnders : Bool) (gebrek : Option Prestatiegebrek := none) : Bool :=
+  !geldsom && !uitdrukkelijkAnders && t.heeftSchadevorderingBij gebrek d
 
 /-- **Bij een niet-geldsom verbintenis dekt de borgtocht de schade wegens niet-nakoming, tenzij uitdrukkelijk anders is bedongen. Een geldsom valt hier niet onder, en schade zonder toerekening (overmacht) ook niet. Levert de hoofdschuldenaar te laat, dan dekt zij nog de schade van de vertraging.** -/
 theorem art7_854_schade :
@@ -236,6 +236,12 @@ theorem art7_854_schade :
     art7_854_dekt { opeisbaar := 10, oorzaak := { schuld := true }, vervroeging := some (.mededeling 5), nagekomen := some 8 } 25 false false = false ∧
     art7_854_dekt { opeisbaar := 10, oorzaak := { schuld := true }, gronden := [.termijn 9] } 9 false false = false ∧ art7_854_dekt { opeisbaar := 10, oorzaak := { schuld := true }, gronden := [.termijn 9] } 10 false false = true ∧
     art7_854_dekt { opeisbaar := 10, gronden := [.termijn 9] } 12 false false = false := by decide
+
+/-- **De borg staat ook in voor de waterschade door de lekkende leiding**, zonder dat de loodgieter in verzuim is (art. 6:74 lid 2), maar niet als er niet op tijd is geklaagd (art. 6:89). Het werk was klaar op dag 10; klagen kon tot en met dag 25. -/
+theorem art7_854_gebrek : let t : Tekortkoming := { opeisbaar := 10, oorzaak := { schuld := true } }
+    let lek (protest : Option Dag) : Prestatiegebrek := { geleverd := 10, blijvendeSchade := 700, hadMoetenOntdekken := 11, bekwameDagen := 14, protest }
+    art7_854_dekt t 15 false false (some (lek (some 12))) = true ∧ art7_854_dekt t 15 false false = false ∧ art7_854_dekt t 26 false false (some (lek (some 12))) = true ∧ art7_854_dekt t 26 false false (some (lek none)) = false ∧
+    art7_854_dekt t 15 true false (some (lek (some 12))) = false ∧ art7_854_dekt t 15 false true (some (lek (some 12))) = false := by decide
 
 /-! ### Pas na tekortkoming, en de mededeling aan de borg (art. 7:855) -/
 
@@ -553,16 +559,31 @@ theorem art7_862_a_lijst (n : Nat) (t : Bool) :
     art7_862_a_verboden true n false = false ∧ art7_862_a_verboden false n t = false := by
   simp [art7_862_a_verboden]
 
-/-- Art. 7:862, onder b: ook van "de verplichtingen die de schuldeiser krachtens artikel 154 van Boek 6 jegens de borg heeft met het oog op diens mogelijke subrogatie", kan niet ten nadele van de borg worden afgeweken. Het gaat om een beding dat de schuldeiser iets toestaat wat zonder dat beding art. 6:154 schendt (`doetAfbreuk`, `mochtRechtVerwachten`). De borg wordt gesubrogeerd volgens art. 6:12: voor de `schuld` die hij voldoet, min wat haar hemzelf aangaat (`eigenDeel`). -/
+/-- Wat een beding met de plichten van art. 6:154 doet (art. 7:862 onder b). -/
 @[artikel "7:862"]
-def art7_862_b_verboden (scope : Bool) (schuld eigenDeel : Nat) (doetAfbreuk mochtRechtVerwachten tenNadeel : Bool) : Bool :=
-  scope && art6_154_geschonden (art6_12_subrogatie schuld eigenDeel (schuld - eigenDeel)) doetAfbreuk mochtRechtVerwachten && tenNadeel
+inductive Beding154 where
+  /-- Het staat de schuldeiser een gedraging toe, zoals het vrijgeven van een pand. -/
+  | staatToe (doetAfbreuk mochtRechtVerwachten : Bool)
+  /-- Het sluit de plicht zelf of het gevolg van een schending uit of beperkt het, zoals "hoogstens € 1.000 schadevergoeding". -/
+  | beperktPlicht
+  deriving DecidableEq, Repr
 
-/-- **De bank kan met een particuliere borg niet afspreken dat zij het pand van de schuldenaar mag vrijgeven**, als de borg daarop mocht rekenen: betaalt hij, dan krijgt hij haar rechten (art. 6:12), dus geldt art. 6:154 tegenover hem. Met een bank of bv als borg kan het wel, en ook als het beding niet nadelig is, de borg op dat pand niet mocht rekenen of de hele schuld hem zelf aangaat. -/
-theorem art7_862_b_subrogatie (schuld : Nat) (h : 0 < schuld) (scope a v n : Bool) :
-    art7_862_b_verboden scope schuld 0 a v n = (scope && a && v && n) ∧ art7_862_b_verboden scope schuld schuld a v n = false ∧
-    art7_862_b_verboden true schuld 0 a v true = art6_154_geschonden schuld a v := by
-  simp [art7_862_b_verboden, art6_154_geschonden, art6_12_subrogatie, h, Bool.and_assoc]
+/-- Wijkt het beding af van art. 6:154, als er `gaatOver` op de borg zou overgaan? Toestaan is alleen afwijken als de gedraging anders een schending is; een beperking van de plicht zelf is dat altijd, zolang de plicht tegenover hem bestaat. -/
+@[artikel "7:862"]
+def Beding154.wijktAf (gaatOver : Nat) : Beding154 → Bool
+  | .staatToe a v => art6_154_geschonden gaatOver a v
+  | .beperktPlicht => art6_154_geschonden gaatOver true true
+
+/-- Art. 7:862, onder b: ook van "de verplichtingen die de schuldeiser krachtens artikel 154 van Boek 6 jegens de borg heeft met het oog op diens mogelijke subrogatie", kan niet ten nadele van de borg worden afgeweken. De borg wordt gesubrogeerd volgens art. 6:12: voor de `schuld` die hij voldoet, min wat haar hemzelf aangaat (`eigenDeel`). -/
+@[artikel "7:862"]
+def art7_862_b_verboden (scope : Bool) (schuld eigenDeel : Nat) (beding : Beding154) (tenNadeel : Bool) : Bool :=
+  scope && beding.wijktAf (art6_12_subrogatie schuld eigenDeel (schuld - eigenDeel)) && tenNadeel
+
+/-- **De bank kan met een particuliere borg niet afspreken dat zij het pand van de schuldenaar mag vrijgeven**, als de borg daarop mocht rekenen: betaalt hij, dan krijgt hij haar rechten (art. 6:12), dus geldt art. 6:154 tegenover hem. Haar schadevergoeding vooraf beperken kan ook niet. Met een bank of bv als borg kan het wel, en ook als het beding niet nadelig is, de borg op dat pand niet mocht rekenen of de hele schuld hem zelf aangaat. -/
+theorem art7_862_b_subrogatie (schuld : Nat) (h : 0 < schuld) (scope a v n : Bool) (b : Beding154) :
+    art7_862_b_verboden scope schuld 0 (.staatToe a v) n = (scope && a && v && n) ∧ art7_862_b_verboden scope schuld 0 .beperktPlicht n = (scope && n) ∧
+    art7_862_b_verboden scope schuld schuld b n = false ∧ art7_862_b_verboden true schuld 0 (.staatToe a v) true = art6_154_geschonden schuld a v := by
+  cases b <;> simp [art7_862_b_verboden, Beding154.wijktAf, art6_154_geschonden, art6_12_subrogatie, h, Bool.and_assoc]
 
 /-! ### Overeenkomsten als een borgtocht (art. 7:863) -/
 

@@ -9,7 +9,7 @@ BWBR0005288, toestand van 2026-12-09, [brontekst](https://wetten.overheid.nl/BWB
 - `Boek1/CurateleEnGezag.lean`: `staatOnderCuratele` voor 3:7 lid 1 a, `ontzet_letterlijk` en `ontzet_ruim` voor 3:7 lid 1 b. `art3_3_onroerend` en `rechtsgrondVanZeggenschap` voor 3:6 lid 2 j en 3:22 lid 1.
 - `Boek1/Naamgebruik.lean` (1:9) en `Boek1/BeedigdeVerklaring.lean` (1:45) voor de [Wet BRP](../WetBasisregistratiePersonen/README.md); `Boek1/Minderjarigheid.lean` (1:233) voor de [Wet tijdelijk huisverbod](../WetTijdelijkHuisverbod/README.md).
 - `art3_296_lid1_veroordeling` in `Boek3/Rechtsvorderingen.lean` (veroordeling tot nakoming) en `Boek6/OnrechtmatigeDaad.lean` (6:162) voor de [zaak over consulaire bijstand in Gaza](../../../Rechtspraak/RechtbankDenHaag/ConsulaireBijstandGazaRb2026/README.md).
-- `Boek6/Incassokosten.lean` (6:96 lid 2 onder c en lid 4–7): wanneer een consument incassokosten moet betalen. De hoogte staat in het [Besluit vergoeding voor buitengerechtelijke incassokosten](../BesluitVergoedingIncassokosten/README.md). Toestand 9-12-2026.
+- `Boek6/Incassokosten.lean` (6:96 lid 2 onder c en lid 4–8): wanneer een consument of een bedrijf incassokosten moet betalen. De hoogte staat in het [Besluit vergoeding voor buitengerechtelijke incassokosten](../BesluitVergoedingIncassokosten/README.md). Toestand 9-12-2026.
 - `Boek6/AlgemeneVoorwaarden.lean` (6:231 onder a, 6:236 aanhef en 6:238 lid 2): bij twijfel geldt de uitleg die voor de consument het gunstigst is. Gebruikt in het [scenario over decemberzegels](../Postwet2009/Scenarios/DecemberzegelsVanVorigJaar.lean). Toestand 9-12-2026.
 - Spel en weddenschap (7A:1825, 7A:1826 lid 1, 7A:1828) in `Boek7A/SpelEnWeddenschap.lean`, voor de [Wet op de kansspelen](../WetOpDeKansspelen/README.md). Gelezen in de toestand van 1-7-2025; die van 1-1-2019 luidt hetzelfde.
 
@@ -391,6 +391,7 @@ De schakelbepalingen 3:15, 3:15c, 3:59, 3:79 en 3:326 staan samen in `Schakelbep
 - **3:17 lid 1 onder e**: de griffier kan verklaren op de dag waarop de drie maanden vol zijn. Andere lezing: pas de dag erna. Een ingesteld rechtsmiddel is altijd in te schrijven; "mits" slaat alleen op de uitspraak.
 - **3:21 lid 2**: twee hypotheken van verschillende houders gelden als onverenigbare rechten.
 - **3:29 lid 3 en 5:32 lid 4**: de ruimere verzettermijn geldt alleen bij betekening aan een ingeschreven verweerder. Is een bevel van de rechter over de betekening niet nageleefd, dan geldt gewoon art. 143 Rv.
+- **3:32 met 1:381 lid 3**: beschikt iemand onder curatele over een registergoed, effect of hypothecaire vordering, dan geldt dat als een handeling waarvoor de curator een machtiging nodig heeft, tenzij de handeling zelf een uitzondering noemt (`Curandushandeling.voorSoort`). Voor de verkoop van een ander goed moet de handeling zelf `.beschikken` noemen.
 - **3:37 lid 3**: komt een verklaring door toedoen van de ontvanger niet of te laat aan, dan werkt zij vanaf de dag waarop zij anders was aangekomen.
 - **3:37 lid 5**: kwam de verklaring door toedoen van de ontvanger nooit aan, dan moet de intrekking er zijn op de dag waarop zij was aangekomen. Andere lezing: elke intrekking is dan op tijd.
 - **3:45 lid 3 en 4**: eerst gaat eraf waarvoor de begiftigde niet meer is gebaat, daarna is het tekort van de schuldeiser de grens.
@@ -422,8 +423,7 @@ De schakelbepalingen 3:15, 3:15c, 3:59, 3:79 en 3:326 staan samen in `Schakelbep
 - **3:120 lid 3**: opschorten kan niet voor kosten van na het inroepen, want daarvoor geldt 3:121.
 - **3:124**: afgedragen vruchten gaan niet van de vergoeding van de houder af.
 - **3:170 lid 1**: onderhoud dat een deelgenoot niet zelfstandig hoeft te doen, telt als beheer.
-- **3:32 met 1:381 lid 3**: beschikt iemand onder curatele over een registergoed, effect of hypothecaire vordering, dan geldt dat als een handeling waarvoor de curator een machtiging nodig heeft, tenzij de handeling zelf een uitzondering noemt (`Curandushandeling.voorSoort`).
-- **3:171**: onder bewind procedeert alleen de bewindvoerder. De verjaring stuiten kan hij, en ook iedere deelgenoot (3:170 lid 1). Andere lezing: een deelgenoot kan ook zelf procederen.
+- **3:171**: onder bewind procedeert alleen de bewindvoerder, tenzij de regeling anders bepaalt. De verjaring stuiten kan hij, en ook iedere deelgenoot (3:170 lid 1). Andere lezing: een deelgenoot kan ook zelf procederen.
 - **3:175 lid 3**: geldt ook bij uitwinning van een aandeel in het geheel.
 - **3:178 lid 5**: een afspraak bindt alleen wie meedeed en wie daarna van hem verkrijgt, ook op de dag van de afspraak.
 - **3:178 lid 3 en 5**: van een te lange uitsluiting van verdeling blijft het toegestane deel over. Andere lezing: zij is helemaal nietig.
@@ -1114,41 +1114,96 @@ Elk geldend artikel van Boek 5 heeft een regel. Art. 5:137 komt in de geldende t
 
 `Samenhang/Erftoegang.lean` vergelijkt het betreden van een erf (5:22) met verboden toegang (art. 461 [Wetboek van Strafrecht](../WetboekVanStrafrecht/README.md)).
 
-Om te hergebruiken: `art5_2_kanOpeisen` met een `Houdtitel` (ook retentierecht), `Eigenaarsgebruik.vrij`, `Toestemming.voldoende` (toestemming of een machtiging van de kantonrechter), `Splitsingsakte.voldoet` en `Appartementsverdeling.bijdragen`.
+Om te hergebruiken: `art5_2_kanOpeisen` met een `Houdtitel` (ook retentierecht), `Eigenaarsgebruik.vrij`, `Toestemming.voldoende` (toestemming of een machtiging van de kantonrechter), `Splitsingsakte.voldoet` (met tekening), `Splitsingsakte.inhoudVoldoet` (alleen 5:111 en 5:112), `gebouwKantonrechter` en `Appartementsverdeling.bijdragen`.
 
 ### Nog niet gekoppeld in Boek 5
 
-- **5:12**: het Besluit gevonden voorwerpen (BWBR0005172) staat niet in Lean. Welke zaken niet kostbaar zijn en wie is vrijgesteld van aangifte, is daarom invoer van `Vondst`.
+- **5:12**: het Besluit gevonden voorwerpen (BWBR0005172) staat niet in Lean. Welke zaken niet kostbaar zijn, wie is vrijgesteld van aangifte, welke instelling met een gemeente is gelijkgesteld en welke niet afgehaalde zaken als gevonden gelden, is daarom invoer. Onder a geeft alleen de bevoegdheid om nadere regels te stellen en heeft geen eigen regel.
 - **5:21 lid 3, 5:33, 5:40, 5:109, 5:121, 5:126, 5:127a en 5:147**: `vereist` naar de Wet luchtvaart, Omgevingswet, Kadasterwet, Wet op het financieel toezicht en het Wetboek van Burgerlijke Rechtsvordering; die artikelen staan nog niet in Lean.
-
-Nagekeken op 30 december 2026 met een breekproef: in 65 getrokken regels één getal, teken of voorwaarde veranderd. Tien veranderingen bleven eerst onopgemerkt; twee daarvan maakten geen verschil, voor de andere acht zijn stellingen toegevoegd.
 
 ### Gekozen lezingen in Boek 5
 
-- **5:6 lid 1**: zijn aangifte en mededeling beide gedaan, dan loopt het jaar vanaf de eerste.
+- **5:1 lid 2**: ook een vordering uit een contract is een recht van een ander, maar wie alleen die schendt, maakt daardoor nog geen "inbreuk op een recht" in de zin van 6:162.
+- **5:5 lid 1 onder c en 5:12 onder c**: een met een gemeente gelijkgestelde instelling kan een vondst ook opvorderen, als de gelijkstelling dat omvat. Andere lezing: alleen een gemeente kan dat.
+- **5:6 lid 1**: zijn aangifte en mededeling beide gedaan, dan loopt het jaar vanaf de eerste. Wie van aangifte is vrijgesteld en haar toch doet, hoeft dat niet met bekwame spoed te doen; ook dan begint het jaar. Andere lezing: alleen een spoedige aangifte telt.
+- **5:7**: wie de zaak ter plaatse afgeeft, doet daarmee ook de mededeling van 5:5 lid 1 onder b, die op tijd is als dat met bekwame spoed gebeurt. Andere lezing: die moet apart worden gedaan. Was de afgifte te laat voor 5:7 en houdt de winkelier de zaak voor de vinder, dan is zij nog in de macht van de vinder (5:6 lid 1).
 - **5:9**: de verplichting tegenover een vinder die eigenaar werd, vervalt met de maand van 5:11.
+- **5:13 lid 3**: een mededeling terstond aan wie de ontdekker als eigenaar mocht beschouwen, telt als aangifte. De vrijstelling van 5:12 onder c geldt niet voor de ontdekker van een schat. Andere lezing: "overeenkomstig artikel 5 lid 1 onder a" neemt die vrijstelling mee.
 - **5:14 lid 3**: wijzen waarde en verkeersopvatting een andere hoofdzaak aan, dan beslist de verkeersopvatting.
 - **5:28 lid 2**: "aan wie het onderhoud is overgenomen" is gelezen als "van wie".
-- **5:29**: een overstroming geldt tot tien jaar als tijdelijk. Andere lezing: de rechter kan eerder vaststellen dat zij blijvend is.
-- **5:36 en 5:59**: "niet bevaarbaar" is bij elke watergang één kenmerk, zonder onderscheid tussen stromend water, sloot en gracht.
+- **5:29**: een overstroming geldt tot tien jaar als tijdelijk. Of het land nog onder water staat en de drooglegging niet is begonnen, wordt bekeken op de dag dat de tien jaar vol zijn. Een latere drooglegging draait de verplaatsing niet terug; vanzelf droogvallen is een nieuwe verschuiving. Een vastlegging van na die dag maakt de verplaatsing niet vanzelf ongedaan (5:30 lid 1), tenzij de akte zelf een andere grens beschrijft (5:31 lid 3). Andere lezing: de rechter kan eerder vaststellen dat de overstroming blijvend is.
+- **5:36 en 5:59**: "niet bevaarbaar" geldt voor elke watergang. Andere lezing, naar de letter: alleen voor stromend water, zodat een bevaarbare gracht er wel onder valt.
+- **5:42 lid 4**: voor beplanting die niet boven de scheidsmuur uitkomt, is geen vergoeding verschuldigd. Andere lezing: de toestand blijft ongeoorloofd volgens lid 1.
+- **5:49 lid 1**: regelt een verordening of gewoonte de wijze of hoogte anders, dan kan de afscheiding worden gevorderd zoals die haar geeft. Andere lezing: de vordering vervalt in zoverre. De twee meter geldt alleen voor de scheidsmuur, niet voor een andere wijze van afscheiden.
+- **5:50 lid 4**: of de nabuur wegneming kon vorderen, wordt bekeken op de laatste dag van de verjaringstermijn; een muur van daarna telt niet.
+- **5:57 lid 1 en 5:58 lid 1**: "vooraf te betalen of te verzekeren" is voor het gebruik van de weg of leiding; de rechter kan eerder toewijzen. Andere lezing: voor de aanwijzing zelf.
+- **5:58 lid 1**: een leiding is alleen toewijsbaar als zij nodig is, omdat zij anders door lid 2 meteen zou vervallen. Andere lezing, naar de letter: lid 1 vraagt alleen dat de eigenaar "wil aanvoeren".
+- **5:60**: alle eigenaars van elk erf moeten deelgenoot zijn, en elke deelgenoot moet een erf hebben.
+- **5:67 lid 2**: alleen bij werk in de muur kan de ander eerst deskundigen verlangen. Andere lezing: ook bij aanbouwen.
 - **5:71 lid 1**: een plicht tot aanbrengen bestaat alleen naast een last om te dulden of niet te doen ("bovendien"); een onderhoudsplicht (lid 2) kan de enige last zijn.
-- **5:75 lid 6**: bij mandeligheid mogen beiden het aangebrachte gebruiken en haalt niemand het alleen weg.
+- **5:75 lid 6**: is het aangebrachte mandelig, dan mogen beiden het gebruiken, haalt niemand het alleen weg en delen zij het onderhoud naar hun aandeel (5:65). Over gebruik en onderhoud kan een beheersregeling anders bepalen (5:69). Wat de vestigingsakte in afwijking van lid 3 en 4 bepaalt, telt dan niet.
+- **5:81 lid 1 en 5:97 lid 2**: zolang aan een voorwaarde van de rechter niet is voldaan, verandert het recht niet. Andere lezing: hij kan ook een voorwaarde stellen die achteraf iets ongedaan maakt.
+- **5:82 lid 2**: "de eerste twintig jaren" zijn voorbij op dezelfde datum twintig jaar later, net als bij 5:78 onder b.
+- **5:83**: hebben meer derden een erf in gebruik, dan vervalt de erfdienstbaarheid pas als het laatste gebruik eindigt.
 - **5:87 lid 2**: "in verzuim … over twee achtereenvolgende jaren" vraagt voor elk van de twee jaren verzuim in de zin van 6:81.
 - **5:89 lid 2**: de akte kan geen andere bestemming toestaan zonder toestemming; lid 1 en 3 noemen de akte, lid 2 niet. Toestemming in de akte zelf is toestemming van de eigenaar.
+- **5:90 lid 1**: ook een roerend voordeel is alleen van de erfpachter als het tijdens de erfpacht opkomt; de tekst noemt de duur alleen bij vruchten. De einddag zelf hoort niet meer bij de duur: een erfpacht van vijftig jaar vanaf 1 maart 1976 loopt tot en met 28 februari 2026, zoals bij 5:98.
 - **5:94**: gelezen als 3:217, waarmee de tekst vrijwel gelijk is.
+- **5:98 lid 1**: de verlengde erfpacht kan worden opgezegd zodra de afgesproken tijd om is, zonder grond uit 5:87. Andere lezing: opzeggen kan ook eerder, tegen een dag daarna.
+- **5:98 lid 1 met 5:87 lid 2**: de termijn van een maand en de betekening aan de ingeschrevenen horen bij echt tekortschieten. Voert de eigenaar na verlenging tekortschieten aan dat er niet is, dan geldt zijn opzegging als een zonder grond, met een jaar en zonder betekening. Andere lezing: de aangevoerde grond beslist, en dan moet er ook in dat geval worden betekend.
+- **5:99 lid 2 onder b**: per gebouw, werk of beplanting bekeken. Andere lezing: alleen als de erfpachter niets zelf bekostigde. Onder d geldt "voor zover" ook per zaak. Wat de eigenaar te vorderen heeft, gaat één keer van het totaal af (lid 3).
 - **5:101 lid 2**: een "ander zakelijk recht" is elk beperkt recht behalve opstal zelf, en het appartementsrecht.
+- **5:113 lid 6**: de geldlening van de vereniging is ook voor lid 5 deelbaar, hoewel lid 6 alleen lid 2 en 3 noemt. Andere lezing: bij lid 5 telt of de prestatie zelf deelbaar is; bij geld is de uitkomst gewoonlijk gelijk.
+- **5:115 lid 1**: een canon die op de dag van inschrijving opeisbaar wordt, is niet "daarna" opeisbaar en wordt niet verdeeld.
 - **5:119 lid 2**: alleen een hogere premie komt voor rekening van wie verbouwde.
-- **5:122 lid 5**: zonder verklaring van het bestuur is de koper niet beperkt aansprakelijk. Andere lezing: hij is dan nergens voor aansprakelijk.
+- **5:121 lid 1**: een bepaling dat het gebruik kan worden ontzegd, telt ook als beding van 5:112 lid 4.
+- **5:121 lid 2**: verdeelt de rechter de kosten niet, dan geldt 5:113 lid 2, maar alleen voor kosten van de gezamenlijke eigenaars.
+- **5:122 lid 5**: zonder verklaring van het bestuur is de koper niet beperkt aansprakelijk. Andere lezing: hij is dan nergens voor aansprakelijk. Ontbreekt in de verklaring een post, dan is hij voor die post niet aansprakelijk. De grens geldt niet voor bijdragen die na de overdracht opeisbaar worden, ook niet in hetzelfde boekjaar: de opgave noemt wat op de dag van de overdracht schuldig is. Andere lezing: de grens geldt voor alles van lid 3.
+- **5:126 lid 7**: twee derde van de appartementsrechten en ook van de stemmen moet zijn overgedragen. Andere lezing: alleen de rechten tellen.
+- **5:129 lid 1**: strijd met de splitsingsakte buiten de statuten maakt een besluit altijd nietig, ook als de bepaling over de totstandkoming van besluiten gaat. Andere lezing: dan is het vernietigbaar (2:15 lid 1 onder a), zoals bij de wet en de statuten.
+- **5:131 lid 3 en 4**: regelen de statuten het beheer van het geld zelf, dan kan de vergadering daar niet bij besluit van afwijken. Andere lezing: lid 4 laat dat toe.
 - **5:133 lid 2**: bij een tegenstrijdig belang geldt een andere voorziening uit lid 1 niet.
-- **5:136 lid 4 onder b**: na het besluit om niet te herstellen moeten drie volle maanden voorbij zijn.
+- **5:136 lid 4**: het geld wordt verdeeld naar de aandelen van 5:113 lid 1, niet naar de verhouding waarin de eigenaars de kosten dragen (lid 2).
+- **5:136 lid 4 onder b**: na het besluit om niet te herstellen moeten drie hele maanden voorbij zijn, geteld vanaf de dag erna. Andere lezing: de dag van het besluit telt mee en uitkeren kan een dag eerder.
 - **5:139 lid 2**: een voltallige en eenstemmige vergadering mag via 2:42 lid 3 ook de vijftien dagen overslaan.
-- **5:141**: een wijziging zonder vereiste medewerking of toestemming is vernietigbaar; zonder akte of inschrijving is er geen wijziging.
+- **5:139 lid 5**: een gebrek in de nieuwe tekening houdt de wijziging niet tegen, net als bij de splitsing (`Splitsingsakte.ontstaan`). Andere lezing: zonder goede tekening is er geen wijziging.
+- **5:141**: een wijziging zonder vereiste medewerking of toestemming is vernietigbaar, ook als geen enkele eigenaar meewerkte; zonder akte of inschrijving is er geen wijziging. 5:145 lid 1 noemt wat 5:139 lid 1 vraagt ook "toestemming". Andere lezing: zonder medewerking van de eigenaars of het bestuur is er geen wijziging.
 - **5:143 lid 2**: noemt 5:139 lid 2 niet, zodat een meerderheid de splitsing niet kan opheffen.
+- **5:144 lid 1 onder d**: de dag van inschrijving telt niet mee, zoals bij 3:86 lid 3, dus voltooien kan nog op dezelfde datum drie jaar later. Andere lezing: die dag telt mee en de termijn is een dag eerder om, zoals 1:46 is gelezen.
+- **5:145 lid 1**: de toestemming is pas overbodig als het bevel in kracht van gewijsde is. Andere lezing: zodra het is gegeven. Een onvervulde voorwaarde van de rechter (5:144 lid 2) maakt haar niet weer nodig.
 - Een termijn waarna iets mag (5:6, 5:8) loopt tot dezelfde datum later. Een termijn waarbinnen iets moet (5:10, 5:11, 5:31) volgt de Algemene termijnenwet.
+
+### Nagekeken in Boek 5
+
+Op 1 januari 2027: elk lid, door een lezer die de regels niet schreef. De herstelde regels zijn daarna een of twee keer door anderen gelezen. Elke fout is hersteld met een stelling die haar vangt. Een streepje betekent dat het aantal niet is geteld.
+
+| Artikelen | Leden | Fout in de eerste lezing | Zonder regel | Belangrijkste |
+|---|---|---|---|---|
+| steekproef vooraf, twintig artikelen | 56 | 7 | 4 | de eigenaar kon een verlengde erfpacht niet opzeggen (5:98 lid 1); een verzoek telde als een verleende machtiging (5:140 lid 1); de grens voor de koper gold niet tegenover de bank (5:122 lid 5) |
+| 5:1–5:59 | 100 | 11 | 8 | de eigenaar kon een verpand horloge bij de pandhouder opeisen (5:2); een late aangifte telde als geen aangifte (5:13 lid 3); een poort mocht dicht ondanks een recht van weg (5:48) |
+| 5:60–5:105 | – | 7 | 7 | een gezamenlijke fiets maakte een perceel mandelig (5:60); een nieuwe erfpachter stond in voor canon van voor zijn tijd (5:92 lid 1); vruchten van na het einde waren nog voor de erfpachter (5:90 lid 1) |
+| 5:106–5:147 | 119 | 6 | 18 | "kennelijk" ontbrak bij de weigering van de grondeigenaar (5:106 lid 7); ondersplitsing veranderde het aantal stemmen (5:127 lid 3); een gebrek in de tekening was grond voor een bevel (5:144 lid 1 onder a) |
+
+De artikelen van de steekproef tellen in de andere rijen niet mee. "Zonder regel" telt de meldingen van leden, zinnen of begrippen zonder volledige regel. Zij kregen er een, behalve 5:12 onder a.
+
+De volgende lezingen vonden nog fouten, waarvan een deel door het herstel zelf. De belangrijkste: wie een vondst bij een andere gemeente inleverde dan die haar vorderde, voldeed toch (5:5 lid 1 onder c); de toelichting zei niet dat een akte zelf een andere grens dan de oeverlijn kan vastleggen (5:30 lid 1 en 5:31 lid 3); een muur van na de verjaring telde mee (5:50 lid 4); een beheersregeling over het onderhoud telde niet (5:75 lid 6); de erfpachter kreeg ook de opbrengst van de einddag (5:90 lid 1); de vereniging kon meebetalen aan later onderhoud, terwijl lid 3 alleen de eigenaars noemt (5:121); en een onvervulde voorwaarde maakte de toestemming weer nodig (5:145 lid 1). Ook die zijn hersteld. Rechtspraak en parlementaire stukken zijn niet geraadpleegd.
+
+### Breekproef op Boek 5
+
+Na de laatste wijzigingen is de proef nog niet geheel herhaald. Voor 5:1 tot en met 5:59 is er na het herstel nog geen gedaan.
+
+| Bestand | Geprobeerd | Gemist na nieuwe stellingen | Ongeldig |
+|---|---|---|---|
+| `Appartementsrechten.lean` | 142 | 2 | 10 |
+| `VerenigingVanEigenaars.lean` | 175 | 4 | 4 |
+| `WijzigingEnOpheffing.lean` | 110 | 3 | 0 |
+
+- De negen die hier overblijven, veranderen de betekenis niet. Na een volgende ronde zijn de toen gewijzigde regels opnieuw geprobeerd: 50 veranderingen, 1 gemist, een van diezelfde negen.
+- Bij 5:60 tot en met 5:105 zijn alleen de gewijzigde definities geprobeerd, met de stellingen in hetzelfde bestand: 211 veranderingen, 7 gemist. Vier daarvan zijn daarna afgedekt; de andere drie veranderen de uitkomst niet. Na de tweede lezing volgden nog 22 veranderingen, met 1 gemist, een van diezelfde drie.
 
 ## Boek 6: verbintenissenrecht
 
-Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hier niet staat, staat in de tabel onder [Boeken 2, 4, 6, 7 en 10](#boeken-2-4-6-7-en-10-overige-regels-en-definities).
+Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hier niet staat, staat in de tabel onder [Boeken 2, 6, 7 en 10](#boeken-2-6-7-en-10-overige-regels-en-definities).
 
 | Titel | Artikelen | Bestand |
 |---|---|---|
@@ -1169,7 +1224,7 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 | 4 Zaakwaarneming | 6:198–6:202 | `Zaakwaarneming.lean` |
 | 4 Onverschuldigde betaling en verrijking | 6:203–6:212 | `OnverschuldigdeBetaling.lean`, `Verrijking.lean` |
 | 5 Informatie van dienstverrichters, toegankelijke webwinkels | 6:230a–6:230fd | `Dienstverrichters.lean` |
-| 5 Handelaar en consument | 6:230g–6:230n, 6:230u, 6:230v | `Consumenteninformatie.lean`, `Overeenkomst.lean` (6:230g) |
+| 5 Handelaar en consument | 6:230g–6:230n, 6:230t lid 1 en 2, 6:230u, 6:230v lid 1–7, 6:230w lid 2 | `Consumenteninformatie.lean`, `Overeenkomst.lean` (6:230g) |
 | 5 Bedenktijd | 6:230o–6:230t, 6:230v lid 8 | `Bedenktijd.lean` |
 | 5 Financiële diensten op afstand | 6:230w–6:230z | `FinancieleDienstOpAfstand.lean` |
 | 5 Algemene voorwaarden | 6:231–6:247 | `AlgemeneVoorwaarden.lean` (6:231 onder a, 6:238 lid 2), `ToetsingVoorwaarden.lean` |
@@ -1181,63 +1236,201 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 - `Geldschuldplaats.plaats`, `Geldbetaling.betaaldOp` en `Koersbron.omgerekend` voor waar, wanneer en in welk geld is betaald; `Handelsvertraging.rente` voor bedrijven en overheden.
 - `Verrekeningsverklaring.rest` en `RekeningCourant` voor verrekening.
 - `Nevenrecht.gaatMee`, `Verweermiddel.tegenwerpbaar` en `Subrogatiegrond.overgegaan` bij een andere schuldeiser; `Schuldoverneming.werktVanaf` en `Contractsoverneming.overgegaanOp` bij een andere schuldenaar.
-- `OnrechtmatigeDaad.vergoedingsplicht`, `Dader.toerekenbaar`, `Werkverband.aansprakelijk` en `Risicobron.vestigt` met `Risicobron.wie` voor wie waarvoor betaalt; `gebruikerOp` zoekt wie op een dag gebruiker of exploitant was. `Productgeval.aansprakelijk` voor producten.
+- `OnrechtmatigeDaad.vergoedingsplicht`, `Dader.toerekenbaar`, `Werkverband.aansprakelijk` en `Risicobron.vestigt` met `Risicobron.wie` voor wie waarvoor betaalt; `gebruikerOp` zoekt wie op een dag gebruikers of exploitanten waren. `Productgeval.aansprakelijk` voor producten.
 - `Oneerlijkheidsgrond.oneerlijk` met `Handelspraktijk.overeenkomst` voor misleiding en agressie; `Kartelvordering.laatsteDag`; `Aansprakelijkheidsregel.alleenVoorSlachtoffer` voor wat bij verhaal en subrogatie (Boek 7) niet telt; `Belangenbehartiging.zaakwaarneming`.
 - `Consumentencontract.regelGeldt` (welke consumentenregels gelden), `Informatieverstrekking.voldoet`, `Bedenktijd.laatsteDag` en `Consumentencontract.ontbonden` voor Boek 7; `Voorwaardengeval.vernietigbaar` met `ZwartBeding` en `GrijsBeding`; `Contractregel.geldt`, `KwalitatieveVerplichting.bindt`, `Derdenbeding.vanaf` en `Omstandighedenverzoek.toewijsbaar`.
 
 ### Zonder regel in Boek 6
 
 - 6:113, 6:196b en 6:196c: vervallen.
+- 6:64: tijdelijke onmogelijkheid tijdens het verzuim van de schuldeiser. Voor ontbinding is zij wel uitgewerkt (6:266 lid 2).
+- 6:92 en 6:93: van de afwijkende afspraken is alleen de boete naast de schadevergoeding uitgewerkt.
+- 6:110, tweede zin, en 6:230k lid 2, tweede zin: een bevoegdheid om bedragen of nadere regels vast te stellen.
+- 6:125: hoe hoog de schade door een koersdaling is.
+- 6:229: er is een regel, maar geen koppeling met de vernietiging in Boek 3.
+
+Deze begrippen zijn alleen een definitie. Zij omschrijven een woord, geven een open norm of verwijzen naar een andere regeling; of iets eronder valt, is een feit dat de regels als invoer krijgen.
+
+- 6:184a lid 1 onder f, g, i, j, s en t: verwijzingen naar EU-recht.
+- 6:193a lid 1 onder c, e, f, j, k, l, n, o, p, v, w, x en y: onder meer product, besluit over een overeenkomst, professionele toewijding, rangschikking en software-update.
+- 6:230a: bevoegde instantie, centraal loket, vergunning en vergunningstelsel; 6:230fa onder a en c: personen met een handicap en dienstverlener.
+- 6:230g lid 1 onder j tot en met p, t tot en met x en z tot en met ad: onder meer openbare veiling, commerciële garantie, duurzaamheid, persoonsgegevens, onlinemarktplaats en interoperabiliteit. Een digitale dienst (onder y) valt onder `Contractsoort.dienst`.
+
+Deze regelingen staan nog niet in Lean, zodat de verwijzing ernaar niet is gekoppeld:
+
+- 6:175, 6:176 en 6:197: de afdelingen van Boek 8 over gevaarlijke stoffen. Of Boek 8 iemand aansprakelijk maakt, is invoer.
+- 6:184a–6:193j: Geneesmiddelenwet, Prijzenwet, de genoemde EU-verordeningen en Richtlijn 97/67/EG, de verdragen over kernenergie en 7:502.
+- 6:193k: Mededingingswet, Verordening (EG) nr. 1/2003 en het VWEU.
+- 6:197 lid 1: Wet arbeidsongeschiktheidsverzekering zelfstandigen, Wet werk en arbeidsondersteuning jonggehandicapten, Algemene nabestaandenwet, Wet langdurige zorg, Wet maatschappelijke ondersteuning 2015, Wet arbeidsongeschiktheidsvoorziening militairen, Verhaalswet ongevallen ambtenaren en Wet privatisering ABP.
 
 ### Gekozen lezingen in Boek 6
 
+- **6:11 lid 3**: of de verjaring "had kunnen" worden ingeroepen, hangt af van voltooiing en afstand op het moment dat de bijdrageplicht ontstond. Of iemand het deed, telt niet.
+- **6:13**: de betaler deelt mee in de omslag, ook bij lid 2. Er wordt naar beneden afgerond op centen; de rest wordt niet omgeslagen.
+- **6:27**: een onzorgvuldigheid op de dag van aflevering telt als gebeurd voor de aflevering.
+- **6:35 lid 2**: de schuldenaar is bij betaling door een derde alleen bevrijd als de derde én hijzelf aan 6:34 voldoen ("ook wat hem betreft"). Andere lezing: alleen de schuldenaar telt. Rechtspraak en parlementaire stukken zijn niet geraadpleegd.
+- **6:40**: het verval werkt alleen tegen de schuldenaar. Was vroeg aflossen uitgesloten, dan geeft zijn eigen verval hem dat recht niet.
+- **6:43 lid 1**: wat na de aangewezen schuld overblijft, wordt niet vanzelf op andere schulden toegerekend. Andere lezing: voor die rest geldt lid 2 (`art6_43_overschotNaAanwijzing`).
+- **6:49**: opschorten kan alleen als de schuldenaar eiste wat hij niet kreeg; bij een losse kwijting alleen als hij bewijs of zekerheid verlangde.
+- **6:51 lid 1**: de vrije keuze geldt voor zekerheid uit de wet. Laat een bijzondere bepaling de rechter de soort vaststellen, zoals 1:363, dan gaat die voor; dat is niet gemodelleerd.
+- **6:96 lid 2 onder c**: ook een bedrijf is pas incassokosten verschuldigd na verzuim; de vervroegde gevolgen van 6:80 zijn niet genoeg. Andere lezing: dat geldt alleen voor de consument van lid 6.
+- **6:96 lid 3 en 5**: art. 241 Rv geldt niet voor de incassokosten van een consument, maar wel voor die van een ander. Andere lezing: art. 241, tweede volzin, Rv zondert deze kosten uit voor elke schuldenaar.
+- **6:96 lid 8**: de zes maanden gaan over de dag van de eerdere aanmaning. Andere lezing: zij gaan over het onbetaald blijven; dan telt een oudere aanmaning mee zolang de termijn openstaat.
 - **6:98 en 6:109**: of schade is toe te rekenen en of een gevolg kennelijk onaanvaardbaar is, is een oordeel en dus invoer.
 - **6:100, 6:101, 6:109 en 6:110**: eerst het voordeel eraf, dan de verdeling naar schuld, dan een wettelijk maximum en als laatste de matiging. De wet geeft geen volgorde, en zij maakt uit (`Schadebegroting.volgorde`).
 - **6:106 onder c**: "tot in de tweede graad" is tot en met de tweede graad, zoals bij 3:46.
+- **6:107a**: eerst gaat het loon van de schade af, dan volgt de verdeling naar eigen schuld, zoals bij 6:100 en 6:101. Andere lezing: eerst verdelen en dan het hele loon aftrekken (`art6_107a_eigenSchuld`).
+- **6:119 lid 3**: de afgesproken en de wettelijke rente worden vergeleken als bedragen over hetzelfde tijdvak, dus met rente op rente. Andere lezing: vergelijk de rentevoeten.
 - **6:119a lid 4**: spreekt de schuldenaar zich niet uit en is de keuringstermijn te lang, dan telt de toegestane termijn. Andere lezing: het beding is nietig en er is geen keuringstermijn.
+- **6:119a lid 5 en 6:119b lid 5**: een te lange betaaltermijn telt niet, zoals lid 6 van 6:119a uitdrukkelijk zegt; dan geldt lid 2. Andere lezing: de termijn wordt ingekort tot het maximum.
+- **6:119a lid 6**: alleen de balansdata tot en met de dag waarop de termijn is overeengekomen, tellen. "Die periode" is het laatste paar balansdata waarop de schuldenaar te groot was. De eis aan de cijfers geldt ook voor een schuldeiser die natuurlijk persoon is.
+- **6:119a lid 7 en 8**: verzuim van de schuldeiser en vertraging die niet is toe te rekenen, tellen dag voor dag.
 - **6:119b lid 5**: "langer" en "gerechtvaardigd" moeten beide; ook dan is zestig dagen het maximum.
-- **6:130 lid 1**: bij een stille cessie telt de dag waarop de vordering overging, niet die van de mededeling (`art6_130_stilleCessie`). Andere lezing: 3:94 lid 3 beschermt de schuldenaar tot de mededeling, dus telt die dag.
+- **6:130 lid 1**: verrekent de schuldenaar voordat een stille cessie hem is meegedeeld, dan telt zij voor hem niet (3:94 lid 3, `Cessie.wisselVoorSchuldenaar`). Verrekent hij daarna, dan telt de dag waarop de vordering overging (`art6_130_stilleCessie`), ook al kende hij die niet. Andere lezing: dan telt de dag van de mededeling.
+- **6:130 lid 2**: bij een beperkt recht telt de dag van de mededeling. Andere lezing: de dag van de vestiging.
 - **6:131 lid 1**: een verjaarde vordering is te verrekenen als de bevoegdheid er al voor de verjaring was.
+- **6:134**: wie voor een deel van de schuld bevoegd is te verrekenen, kan de ontbinding haar werking ontnemen. Andere lezing: voor de rest blijft de ontbinding staan.
+- **6:140 lid 3**: zonder volledige opgave van de nieuwe posten komt het saldo niet vast te staan. Andere lezing: het staat vast, behalve voor de vergeten post.
+- **6:140 lid 4**: de vijf jaar lopen naar de letter een dag langer dan bij 3:307 (`art6_140_lid4_verjaring`). Andere lezing: hetzelfde als 3:307.
+- **6:146 lid 1 en 6:147**: is het verweer bij één verkrijger weg, dan ook bij wie na hem komt, zelfs als die het kende.
 - **6:146 lid 2**: onbekwaamheid werkt tegen de verkrijger als hij haar kende, het papier haar toonde of zij in het register stond.
 - **6:153**: rente over een tijdvak loopt dag voor dag; de dag van de overgang telt nog voor de oude schuldeiser.
-- **6:155**: een toestemming van vóór de kennisgeving is een toestemming bij voorbaat (6:156) en vraagt dan een schriftelijke kennisgeving.
+- **6:155**: tussen de oude en de nieuwe schuldenaar gaat de schuld over zodra zij het eens zijn. Een toestemming van vóór de kennisgeving is een toestemming bij voorbaat (6:156) en vraagt voor de werking tegen de schuldeiser een schriftelijke kennisgeving. Andere lezing: 6:156 lid 1 stelt dan de hele overgang uit.
 - **6:157 lid 4**: "bedongen rechten" is gelezen als "bedongen renten".
-- **6:165 lid 1**: bij een nalaten kan een geestelijke of lichamelijke tekortkoming de schuld wegnemen; een oorzaak die voor rekening van de dader komt, blijft dan over.
+- **6:159 lid 1 en 3**: medewerking van vóór de akte is medewerking bij voorbaat en vraagt volgens 6:156 lid 1 een schriftelijke kennisgeving. Andere lezing: wie voor precies deze overdracht al tekende, werkte gewoon mee, en het contract gaat over op de dag van de akte.
+- **6:165 lid 1**: bij een nalaten beslist een oordeel of een geestelijke of lichamelijke tekortkoming de schuld wegneemt; een oorzaak die voor rekening van de dader komt, blijft dan over.
+- **6:165 lid 2**: "de dader" is die van lid 1, die onder invloed van een geestelijke of lichamelijke tekortkoming iets deed; voor een ander, en bij een nalaten, geldt 6:102. Dader en derde delen alleen de schade waarvoor beiden aansprakelijk zijn.
+- **6:166 lid 2**: gelijke delen zijn naar beneden afgerond op hele centen.
+- **6:167 lid 3**: ook de tweede zin, over verhaal, gaat alleen over het geval van lid 2.
+- **6:168 lid 3**: na een afwijzing volgens lid 1 kan het verbod alleen alsnog als de vergoeding of zekerheid uitblijft, zolang de gedraging behoort te worden geduld.
 - **6:173, 6:174 en 6:179**: of de bezitter ook bij kennis van het gevaar niet aansprakelijk was geweest, is een oordeel en dus invoer.
+- **6:174 lid 3**: een ondergronds werk dat nooit in een bedrijf is gebruikt, valt onder lid 1, of bij erfpacht onder de eerste zin van lid 2.
+- **6:175 lid 2 en 3**: de bewaarder, vervoerder of leidingbeheerder komt in de plaats van de gebruiker; tussen een bewaarder en een leidingbeheerder kiest de tekst niet, en dan zijn beiden aansprakelijk.
+- **6:175 lid 2 met 8:621, 8:1031, 8:1211 en 8:1671**: Boek 8 zet 6:175 opzij voor een stof aan boord die voor Boek 8 als gevaarlijke stof is aangewezen, ook als de eiser een exploitatieovereenkomst heeft. Andere lezingen: het geldt voor elke stof van 6:175, en bij een exploitatieovereenkomst geldt 6:175 weer (`StofAanBoord.boek8Geldt`).
+- **6:175 lid 6**: een ingedeelde stof kan altijd worden aangewezen. Voor een andere stof beslist het oordeel van de regering. Andere lezing: alleen als zij al aan de omschrijving van lid 1 voldoet.
+- **6:176 lid 5**: de aansprakelijke exploitant komt voor 6:173 en 6:175 in de plaats van de bezitter en de storter, ook als de stort niet wettelijk is toegelaten. Andere lezing: bij een illegale stort is de storter naast de exploitant aansprakelijk. De tweede zin geldt alleen voor schade door verontreiniging. Andere lezing: ook voor ander gevaar, zoals een ontploffing.
 - **6:177 lid 2 onder b**: "daarmee niet bekend was of behoorde te zijn" slaat op het ontbreken van de vergunning bij de opdrachtgever.
-- **6:177 lid 7**: een passage die volgens de Woo gesloten blijft, komt ook hier niet beschikbaar.
+- **6:177 lid 7**: alleen art. 5.1 en 5.2 van de Woo houden een passage gesloten, want alleen die noemt het lid, ook als 8.8 Woo ze opzijzet. Andere lezing: wat volgens de Woo om een andere reden gesloten is, blijft dat ook hier.
 - **6:177a lid 3**: in een aangewezen gebied hoeft niet meer te worden getoetst of de schade naar haar aard door bodembeweging kan zijn ontstaan; de medewerking van lid 2 blijft nodig.
+- **6:178 onder e**: opzet van een ondergeschikte of opdrachtnemer (6:170 en 6:171) bevrijdt niet van 6:175–6:177. Andere lezing: dan blijft alleen 6:170 of 6:171 over.
 - **6:184a–6:193**: alleen het nieuwe recht is uitgewerkt. Voor producten van vóór 9 december 2026 geldt het oude ([Overgangswet](../OvergangswetNieuwBurgerlijkWetboek/README.md) 189aa); dat ontbreekt.
-- **6:187 lid 3**: de Algemene termijnenwet verlengt de maand van de distributeur.
+- **6:184a lid 1 onder h**: uitgezonderd zijn postdiensten en vervoersdiensten, niet de bedrijven die ze aanbieden. Een pakketbedrijf dat ook opslaat en inpakt, is daarvoor fulfilmentdienstverlener.
+- **6:187 lid 1**: voor een component staat de fabrikant van het product alleen in als hij zeggenschap over het product heeft; dat hij updates kan leveren, is genoeg. De importeur en de distributeur staan in voor elk gebrekkig product, ook als de fabrikant niets over de component te zeggen had (`Productketen.gebrekkigProduct`). Andere lezing: "gebrekkig product" betekent overal hetzelfde.
+- **6:187 lid 1 onder b**: "de fabrikant" die zeggenschap heeft, is die van het product, zoals in 6:184a lid 2, of wie volgens lid 2 door zijn wijziging als fabrikant geldt. Schade door de losse component zelf valt onder a, met een eigen `Productketen`.
+- **6:187 lid 2**: wie een product ingrijpend wijzigt, geldt niet als fabrikant als de fabrikant zeggenschap heeft over die wijziging. Dat hij updates kan leveren, telt alleen als de wijziging zelf een update is; naar de letter van 6:184a lid 2 onder b zou het altijd tellen.
+- **6:187 lid 3**: zolang niemand de distributeur om een naam vroeg of de maand nog loopt, is hij niet aansprakelijk. De Algemene termijnenwet verlengt die maand.
+- **6:188 lid 2 en 3**: het vermoeden van lid 2 onder a geldt al als de gedaagde de gegevens volgens art. 194 Rv moest geven, ook zonder bevel van de rechter (195 Rv). "Vastgesteld" in lid 3 is ook een gebrek dat volgens lid 2 of 4 wordt vermoed.
 - **6:191 en 6:191a**: de termijnen beginnen op de dag zelf ("de aanvang van de dag waarop"), dus een dag eerder dan bij 3:310.
-- **6:193c lid 2**: de eis dat de consument anders had besloten, geldt alleen voor onder b, omdat de zin in de tekst bij dat onderdeel hoort.
-- **6:193g**: elk onderdeel is een constructor; de voorwaarden en uitzonderingen die de tekst noemt, zijn invoer.
+- **6:191a lid 1 onder b**: na een ingrijpende wijziging tellen de tien jaar voor iedereen vanaf de dag daarna. Of het nieuwe recht geldt, hangt af van het product waarvoor de aangesprokene zelf instaat.
+- **6:193c lid 2**: de eis dat de consument anders had besloten, geldt alleen voor onder b, omdat de zin in de tekst bij dat onderdeel hoort. Andere lezing: hij geldt voor alle onderdelen, zoals in de richtlijn.
+- **6:193f onder d**: de genoemde artikelen van de Geneesmiddelenwet zijn vervallen; het onderdeel maakt dus niets essentieel.
+- **6:193g**: elk onderdeel is een constructor; de voorwaarden en uitzonderingen die de tekst noemt, zijn invoer. Bij "bedrieglijk" is een onware bewering genoeg. Onder f hoort de bedoeling een ander product aan te prijzen bij alle drie de gevallen, zoals in de richtlijn. Onder ab mag een keurmerk als er een certificeringsregeling achter zit of de overheid het heeft ingesteld.
+- **6:193m lid 2 en 4**: een kleine onderneming die ook immuniteit kreeg, houdt beide beperkingen en is dus alleen jegens haar afnemers aansprakelijk. Andere lezing: lid 4 gaat voor, en zij is het ook jegens haar leveranciers.
+- **6:193o lid 3**: kunnen de anderen niet de hele rest betalen, dan is de schikkende partij naast hen voor de hele rest aansprakelijk ("ook aansprakelijk voor deze schade"). Andere lezing: alleen voor het tekort.
 - **6:193s**: vijf jaar vanaf de laatste van twee dagen: het einde van de inbreuk en de bekendheid.
 - **6:193t lid 2**: de verlenging telt vanaf het einde van de gewone termijn en geldt alleen als de procedure begon voordat die voorbij was.
+- **6:194**: lid 2 en 3 zeggen ook voor een beroep of organisatie wanneer een mededeling misleidend is, maar onrechtmatig is zij alleen jegens wie in zijn bedrijf handelt (lid 1). Andere lezing: lid 2 en 3 beschermen hen ook.
 - **6:200**: is een deel van het belang niet goed behartigd, dan is dat een aparte waarneming.
-- **6:202**: stelt de zaakwaarnemer een termijn en zwijgt de belanghebbende, dan verliest deze zijn recht niet. De wet zegt niet wat er dan gebeurt.
+- **6:202**: stelt de zaakwaarnemer een termijn en zwijgt de belanghebbende, dan verliest deze zijn recht niet, en hij kan ook daarna nog goedkeuren (`art6_202_zwijgen`). De wet zegt niet wat er dan gebeurt. Andere lezing: het recht vervalt, zoals bij 3:55 lid 2.
+- **6:216**: "deze en de volgende vijf afdelingen" is gelezen als heel titel 5. Naar de letter vallen de afdelingen 4 en 5 erbuiten (`art6_216_telling`).
+- **6:220 lid 1**: gewichtige redenen heffen alleen de onherroepelijkheid van 6:219 lid 1 op. Is de uitloving aanvaard of de aanvaarding verzonden, dan is herroepen te laat (6:219 lid 2, `art6_220_alAanvaard`).
+- **6:220 lid 2**: de schadeloosstelling geldt voor elke uitloving, ook zonder bepaalde tijd. Mocht de uitloving niet worden herroepen, dan blijft het aanbod staan en is er geen schadeloosstelling.
+- **6:227c lid 2**: "tijdig" bevestigen is hetzelfde als "zo spoedig mogelijk". Een te late bevestiging maakt de verwerping van een aanbod niet ongedaan.
+- **6:230fc lid 2**: een ingrijpende wijziging of een onevenredige last is elk op zichzelf genoeg. Letterlijk gelden de eisen al als een van beide ontbreekt; dan zou lid 3, over de last alleen, weinig zin hebben.
+- **6:230h lid 2 onder a**: wie met persoonsgegevens betaalt, heeft geen verbintenis tot betaling, zodat de grens van € 50 niet geldt. Voor financiële contracten aan de deur geldt die grens wel.
 - **6:230i lid 2**: Verordening (EEG, Euratom) nr. 1182/71, die een termijn verlengt als hij in een weekend of op een feestdag afloopt, is niet uitgewerkt. `verschuif` in `Bedenktijd.lean` is de plek waar zij komt; zonder haar telt de dag zelf.
 - **6:230m lid 1 onder l en w**: de herinnering aan de conformiteit is alleen nodig bij een zaak, onderscheidenlijk digitale inhoud.
+- **6:230n lid 3**: verzwegen kosten onder e tellen mee voor de grens van € 50. Andere lezing: alleen de afgesproken prijs telt.
+- **6:230oa**: de ontbindingsfunctie is alleen nodig als de consument een recht van ontbinding heeft (6:230m lid 1 onder h).
+- **6:230s lid 6**: ook lid 2 en 4 blijven gelden, al noemt lid 6 alleen lid 3 en 6:230r lid 3.
+- **6:230u**: het verbod geldt niet voor een aanbod aan de deur van ten hoogste € 50 (6:230h lid 2 onder a), ook niet via 6:230z lid 7. Andere lezing: 6:230h spreekt van een overeenkomst en niet van een aanbod.
 - **6:230x lid 1 en 2**: de dag van het sluiten telt niet mee, zoals bij 6:230o. Andere lezing: "vanaf de dag waarop" telt die dag wel mee.
+- **6:230x lid 7**: komt de informatie te laat, dan eindigt de termijn hoe dan ook twaalf maanden en veertien dagen na het sluiten, ook als zij vlak daarvoor komt. Andere lezing: dan loopt nog de volle termijn. De grens geldt niet als alleen het bericht van lid 2 laat komt, of als de consument niet over zijn recht is geïnformeerd.
+- **6:230z lid 4**: een kredietgever is wie in beroep of bedrijf krediet verleent, zoals in 7:57 lid 1 onder b; 6:230z omschrijft het woord zelf niet.
+- **6:230z lid 6**: "bij vernietiging van de overeenkomst" hoort bij beide delen van de zin; een gewoon aflossingsbeding is dus niet nietig.
+- **6:230z lid 7**: het verbod geldt niet voor fondsvorming voor een uitvaart, die 6:230w lid 1 apart noemt. Andere lezing: dat is een vergissing.
 - **6:235 lid 1 onder b**: het hoogste van het feitelijke aantal en dat in het handelsregister telt.
 - **6:236 en 6:237**: tegenover een ander dan een consument tellen de lijsten niet mee; wat zij daar voor de open norm betekenen, is een oordeel.
+- **6:236 onder r**: het verbod op een vast opzegmoment geldt voor contracten van onder j, p en q, dus ook voor een proefabonnement (onder s). Andere lezing: onder r noemt s niet, dus het valt erbuiten.
+- **6:242 lid 4**: "door de wet als onredelijk bezwarend aangemerkt" is niet alleen de zwarte lijst, maar ook strijd met een dwingende wetsbepaling (6:240 lid 1, tweede zin) en een beding van 7:6 lid 2. Het gaat om de wet van nu. Andere lezing: alleen 6:236.
+- **6:247**: handelt een van beide partijen niet in beroep of bedrijf en is de wederpartij geen consument, dan beslist het toepasselijke recht.
 - **6:252 lid 2**: zonder gekozen woonplaats werkt het beding toch. "Vereist" noemt de wet alleen de akte en de inschrijving.
+- **6:252 lid 3**: valt de inschrijving op dezelfde dag als de verkrijging of het beslag, dan telt zij als eerder. De wet kijkt naar het tijdstip.
 - **6:253 lid 2**: vallen aanvaarding en herroeping op dezelfde dag, dan gaat de aanvaarding voor.
+- **6:255 lid 1**: wie het beding afwees, kan het alsnog aanvaarden zolang niemand anders geldt als aangewezen. Andere lezing: na een afwijzing is het voor hem voorbij. De maker kan pas aanwijzen als vaststaat dat het beding voor de derde geen gevolg heeft; een eerdere aanwijzing of een termijn die toen al om was, telt ook later niet. Andere lezing: beide werken dan alsnog.
+- **6:258 lid 1 en 6:260 lid 2**: de rechter kan alleen zijn eigen wijziging of ontbinding laten terugwerken. Stapt een partij zelf uit het contract, dan werkt dat vanaf haar eigen verklaring. Andere lezing: de rechter kan ook die ontbinding laten terugwerken.
+- **6:259 lid 2**: elk los tijdvak telt in volle kalenderjaren en de dagen die overblijven; de wet zegt niet hoe tijdvakken worden opgeteld. Waren de tien jaar al vol, dan kan de rechter het nieuwe contract vanaf de dag van het sluiten wijzigen.
+
+### Nagekeken in Boek 6
+
+Op 1 januari 2027: elk lid, door een lezer die de regels niet schreef. De herstelde regels zijn daarna nog een tot vier keer door anderen gelezen. Bijna elke fout is hersteld met een stelling die haar vangt. Een streepje betekent dat het aantal niet is geteld.
+
+| Artikelen | Leden | Fout in de eerste lezing | Zonder regel | Belangrijkste |
+|---|---|---|---|---|
+| steekproef vooraf, twintig artikelen | 44 | 10 | – | wie de keuzetermijn liet verlopen, kreeg met één brief alle rechten terug (6:88 lid 2); een winst van nul gaf geen schadevergoeding (6:104); verwijzen naar een website kon zonder instemming (6:234 lid 3) |
+| 6:1–6:51 | 92 | 7 | 5 | nodeloos gebruik hield de overgang van de keuze tegen (6:19 lid 3); aflevering wiste een eerdere onzorgvuldigheid uit (6:27); de schuldenaar mocht door zijn eigen verval vroeg aflossen (6:40) |
+| 6:52–6:94 | – | 3 | 6 | tegen een eigenaar golden 6:52, 6:54 en 6:55 niet (6:57); de boete verviel bij te late nakoming (6:93); alleen blijvende onmogelijkheid telde vooraf (6:80 lid 1 onder a) |
+| 6:95–6:126 | – | 5 | 7 | de billijkheidscorrectie ontbrak bij de verdeling (6:102); de nauwe band moest er bij letsel al zijn (6:107 lid 2 onder g); twee balansdata en de cijfers van beide partijen (6:119a lid 6) |
+| 6:127–6:161 | – | 4 | 7 | verjaring hield een verrekening tegen (6:132); een saldo stond vast voordat de redelijke tijd om was (6:140 lid 3); de laatste dag van de vijf jaar (6:140 lid 4) |
+| 6:162–6:184 | 65 | 8 | 5 | de rechter moest een verbod afwijzen waar hij dat kan (6:168 lid 1); de ouder betaalde ook zonder schade (6:169); de exploitant moest informatie geven die hij niet had (6:177 lid 6) |
+| 6:184a–6:193j | – | 11 | 5 | een product zonder de vereiste veiligheid gold niet als gebrekkig als er geen omstandigheid uit de lijst was genoemd (6:186); de bewijslast gold niet bij een verzoek volgens 3:305d (6:193j lid 1); ook een koop van een particulier was op deze grond vernietigbaar (6:193j lid 3) |
+| 6:193k–6:230 | – | 4 | 13 | een vrijblijvend aanbod was niet te herroepen terwijl de aanvaarding onderweg was (6:219 lid 2); geen schadeloosstelling bij een uitloving zonder bepaalde tijd (6:220 lid 2); een te late bevestiging gold als tijdig (6:227c lid 2) |
+| 6:230a–6:230z | 96 | 8 | 9 | de functie om te ontbinden was ook nodig zonder dat recht (6:230oa); regels over financiële diensten golden ook op kantoor (6:230w lid 2); late informatie deed een verlopen termijn herleven (6:230x lid 7) |
+| 6:231–6:260 | – | 15 | 10 | een uitspraak was te wijzigen terwijl zij nog gerechtvaardigd was (6:242 lid 1); een koper kon vastzitten aan het contract van de verkoper (6:249); een aanwijzing na de termijn telde (6:255 lid 2); de tien jaar telden ook tijd waarin niemand gebonden was (6:259 lid 2) |
+| 6:261–6:279 | 30 | 3 | 7 | opschorten uit vrees kon ook wie niet het eerst hoefde te presteren (6:263 lid 1); te laat nakomen nam het recht om te ontbinden weg (6:265); het verbod verviel met het verzuim van de schuldeiser (6:266) |
+
+"Zonder regel" telt de meldingen van leden, zinnen of begrippen zonder volledige regel. De meeste kregen er een; wat overblijft, staat onder [Zonder regel in Boek 6](#zonder-regel-in-boek-6).
+
+De volgende lezingen vonden nog fouten, waarvan een deel door het herstel zelf. De belangrijkste: een oude weigering leefde op na verzuim van de schuldeiser (6:61) of nadat de zaak door overmacht verloren was (6:81); één dag te laat telde niet (6:93 en 6:96 lid 6); een nieuw jaaroverzicht wiste een eerdere vaststelling uit (6:140 lid 4); de borg van de huurder kwam vrij als de verhuurder wisselde (6:159 lid 3); bij een illegale stort liepen twee regels uiteen (6:176 lid 5); wie wijzigde, verkocht of een platform bood, was ook zonder gebrekkig product aansprakelijk (6:187); een bevestiging zonder iets over ontbinding gold als volledig (6:230v lid 7); een latere aanvaarding ging voor een aanwijzing (6:255 lid 1); en een tijdelijk beletsel telde niet (6:266 lid 2). Ook die zijn hersteld. Rechtspraak en parlementaire stukken zijn niet geraadpleegd.
 
 ### Breekproef op Boek 6
 
-Op 30 december 2026 is in de rekenregels van 6:95–6:202 en 6:230a–6:260 (zonder `Verrekening.lean`, `Mededinging.lean`, `Overeenkomst.lean`, `AlgemeneVoorwaarden.lean` en `WettelijkeRente.lean`) elk getal, elke vergelijking, elke ontkenning en elke
-en/of een voor een veranderd, met een script en zonder steekproef. Constructoren, docstrings en de keuze van invoer raakt die proef niet.
+De laatste volledige proef per bestand, op 31 december 2026 en 1 januari 2027, met alle veranderingen die `tools/breek.py` kent. Regels die daarna nog zijn gewijzigd, zijn niet allemaal opnieuw geprobeerd.
 
-| Titel | Veranderingen | Eerst gemist | Na nieuwe stellingen |
-|---|---|---|---|
-| 1 | 143 | 28 | 0 |
-| 2 | 45 | 7 | 0 |
-| 3 | 327 | 57 | 1 |
-| 4 | 14 | 1 | 0 |
-| 5 | 361 | 69 | 2 |
+| Bestand | Geprobeerd | Gemist na nieuwe stellingen |
+|---|---|---|
+| `Verbintenissen.lean` | 47 | 0 |
+| `VoorwaardenEnKeuze.lean` | 48 | 0 |
+| `Nakoming.lean` | 82 | 2 |
+| `Schuldeisersverzuim.lean` | 47 | 0 |
+| `Inbewaringstelling.lean` | 43 | 1 |
+| `Tekortkoming.lean` | 138 | 1 |
+| `Boetebeding.lean` | 12 | 0 |
+| `Schadevergoeding.lean` | 71 | 2 |
+| `Incassokosten.lean` | 36 | 1 |
+| `SchadeVanNaasten.lean` | 25 | 0 |
+| `VerhaalWerkgever.lean` | 4 | 0 |
+| `Geldschulden.lean` | 44 | 0 |
+| `WettelijkeRente.lean` | 37 | 2 |
+| `Verrekening.lean` | 10 | 0 |
+| `VerrekeningGevolgen.lean` | 80 | 0 |
+| `OvergangVorderingen.lean` | 28 | 0 |
+| `OvergangSchulden.lean` | 60 | 1 |
+| `OnrechtmatigeDaadGevolgen.lean` | 36 | 1 |
+| `AansprakelijkheidVoorPersonen.lean` | 23 | 0 |
+| `AansprakelijkheidVoorZaken.lean` | 42 | 0 |
+| `GevaarlijkeStoffen.lean` | 92 | 0 |
+| `Productaansprakelijkheid.lean` | 160 | 2 |
+| `OneerlijkeHandelspraktijken.lean` | 126 | 0 |
+| `Mededinging.lean` | 11 | 0 |
+| `MededingingSchade.lean` | 50 | 0 |
+| `MisleidendeReclame.lean` | 54 | 0 |
+| `Verhaalsrechten.lean` | 16 | 1 |
+| `Zaakwaarneming.lean` | 18 | 0 |
+| `OnverschuldigdeBetaling.lean` | 25 | 1 |
+| `Verrijking.lean` | 3 | 0 |
+| `AanbodEnAanvaarding.lean` | 69 | 0 |
+| `ElektronischContracteren.lean` | 53 | 0 |
+| `Overeenkomst.lean` | 25 | 0 |
+| `Dienstverrichters.lean` | 51 | 0 |
+| `Consumenteninformatie.lean` | 147 | 3 |
+| `Bedenktijd.lean` | 72 | 1 |
+| `FinancieleDienstOpAfstand.lean` | 51 | 2 |
+| `Ontbinding.lean` | 66 | 4 |
 
-De drie die overblijven, veranderen de betekenis niet: een ander gelijk gewicht in `art6_166_lid2_onderling`, een ander lid van 6:230o in `Consumentencontract.ontbonden`, en de bovengrens in `art6_250_afwijkenMag`, waar 6:260 toch al dwingend is.
+Wat overblijft, maakt geen verschil voor de uitkomst: een ander gelijk gewicht (`art6_166_lid2_onderling`), een ander lidnummer waarvoor dezelfde uitzondering geldt (6:230o, 6:230t, 6:230u, 6:230x), een einddag die er altijd is (6:187 lid 3), nul aftrekken (6:211) en een geval dat de voorwaarde ernaast al uitsluit. Dat is een oordeel, geen bewijs.
+
+In `ToetsingVoorwaarden.lean` en `GevolgenOvereenkomst.lean` zijn na het herstel alleen gekozen veranderingen in de gewijzigde regels geprobeerd. Daarvan blijft er een over die niets verandert (6:259 lid 2). De volledige proef van `ToetsingVoorwaarden.lean` was van vóór het herstel: 138 veranderingen, waarvan 3 gemist; daarvoor is een stelling toegevoegd (`art6_236_nietOpzegbaar`). `OnrechtmatigeDaad.lean`, `AlgemeneVoorwaarden.lean` en `ElektronischeVorm.lean` zijn niet geprobeerd.
 
 ## Boek 7, titel 1, 1AA, 1A en 2: koop, digitale inhoud, deeltijdgebruik en financiële zekerheid
 
@@ -1575,18 +1768,18 @@ Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `ver
 | `Boek2/Groep.lean` | 2:24a–2:24d | – |
 | `Boek2/VerbodenRechtspersoon.lean` | 2:20 | Wetboek van Strafrecht 140 en 184a |
 | `Boek2/Jaarrekening.lean` | 2:360–2:362, 2:392, 2:393, 2:396–2:398, 2:405 | Awb, Gemeentewet, Provinciewet, Waterschapswet, Wet RO, Wet op de ondernemingsraden |
-| `Boek6/Verbintenissen.lean` | 6:1–6:14 | 3:322, 6:60 en 6:127 |
-| `Boek6/VoorwaardenEnKeuze.lean` | 6:15–6:29 | 3:38, 3:120–3:124, 3:170 en 6:203 |
-| `Boek6/Nakoming.lean` | 6:30–6:51 | 6:52, 6:73 en 6:203 |
-| `Boek6/OnverschuldigdeBetaling.lean` | 6:203–6:211 | 3:84, 3:120–3:124 en 6:276 |
+| `Boek6/Verbintenissen.lean` | 6:1–6:14 | 3:322, 6:60, 6:127, 7:175 en 7:186 |
+| `Boek6/VoorwaardenEnKeuze.lean` | 6:15–6:29 | 3:38, 3:120–3:124, 3:170, 6:203 en 6:275 |
+| `Boek6/Nakoming.lean` | 6:30–6:51 | 6:25, 6:52, 6:55, 6:73 en 6:203 |
+| `Boek6/OnverschuldigdeBetaling.lean` | 6:203–6:211 | 3:84, 3:120–3:124, 6:162 en 6:276 |
 | `Boek6/Tekortkoming.lean` | 6:64, 6:74–6:90 | Awb 4:97, Besluit vergoeding incassokosten 1, 3:84, 3:248, 3:268 en 6:212 |
 | `Boek6/Schuldeisersverzuim.lean` | 6:52–6:63 en 6:262–6:264 | `Tekortkoming.lean` |
 | `Boek6/Boetebeding.lean` | 6:91–6:94 | – |
 | `Boek6/Inbewaringstelling.lean` | 6:65–6:73 | 3:307, 6:60–6:63 en 6:119 |
 | `Boek6/Verrijking.lean` | 6:212 | 6:78 en 6:273 |
-| `Boek6/Ontbinding.lean` | 6:265–6:279 | 3:120–3:124, 3:311 en 6:78 |
-| `Boek6/AanbodEnAanvaarding.lean` | 6:213 lid 2, 6:214–6:227, 6:228–6:230 | 3:37 en Boek 3, titel 2 |
-| `Boek6/ElektronischContracteren.lean` | 6:227a lid 2, 6:227b en 6:227c | 3:15d en 6:227a lid 1 |
+| `Boek6/Ontbinding.lean` | 6:265–6:279 | 3:120–3:124, 3:311, 3:316–3:322, 6:78, 6:84, 6:119 en 6:162 |
+| `Boek6/AanbodEnAanvaarding.lean` | 6:213 lid 2, 6:214–6:227, 6:228–6:230 | 3:37, 3:52, 3:54 en Boek 3, titel 2 |
+| `Boek6/ElektronischContracteren.lean` | 6:227a lid 2, 6:227b en 6:227c | 3:15d, 6:227a lid 1 en 6:231 |
 | `Boek6/ElektronischeVorm.lean` | 6:227a lid 1 | 1:15, 3:258, 6:267 |
 | `Boek6/WettelijkeRente.lean` | 6:119, 6:119a, 6:120 lid 1, 6:125 | Awb 4:98 |
 | `Boek6/Verrekening.lean` | 6:127, 6:129 lid 1 en 2 | Awb 4:93 |
@@ -1602,7 +1795,7 @@ Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `ver
 
 Bij art. 6:52 blijft het oordeel over voldoende samenhang invoer. De voorbeelden van lid 2 zijn daarbij geen dwingende criteria.
 Bij art. 6:67 worden wettelijke consignatie en de plaats en het beroep van de bewaarder meegegeven. De overige regels over
-gerechtelijke bewaring zijn hier nog niet uitgewerkt. Art. 6:90 koppelt het behoud van rechten bij noodverkoop aan schadeplichtigheid.
+gerechtelijke bewaring zijn hier nog niet uitgewerkt. Art. 6:90 laat na een noodverkoop de hele vordering tot schadevergoeding bestaan, ook die over een vertraging die al voorbij is.
 De rangschikking uit art. 6:43 laat een eventuele afrondingsrest bij evenredige toerekening afzonderlijk zien.
 Bij 6:278 werken bijbetalingen met positieve oorspronkelijke waarden en ronden ze naar boven af op hele centen.
 Of een termijn redelijk is, een tekortkoming ernstig genoeg of klagen op tijd, is invoer. Rechtspraak over deze artikelen is niet geraadpleegd.
@@ -1611,22 +1804,37 @@ Of een termijn redelijk is, een tekortkoming ernstig genoeg of klagen op tijd, i
 [`Samenhang/HoofdelijkeBestuurders.lean`](Samenhang/HoofdelijkeBestuurders.lean) verbindt art. 2:11 met het recht op
 nakoming voor het geheel uit art. 6:7.
 
-Vaak is maar een deel van het artikel uitgewerkt; welke leden, zegt het bestand. Van 6:193a, 6:184a en 6:230g is een begrip dat alleen naar een andere regeling verwijst, geen eigen regel.
+Vaak is maar een deel van het artikel uitgewerkt; welke leden, zegt het bestand. Welke begrippen van Boek 6 geen eigen regel hebben, staat onder [Zonder regel in Boek 6](#zonder-regel-in-boek-6).
 
 ### Gekozen lezingen in deze boeken
 
 - **2:360 lid 3, 2:396 en 2:397**: een grens werkt pas na twee jaar op rij, in beide richtingen. In de eerste twee boekjaren telt de eerste balansdatum (2:398 lid 1). Groepscijfers (2:396 lid 2) zijn al
   meegeteld met de in 2:408 geregelde uitzondering.
 - **2:405**: het model van de gewone consolidatie verlangt alle in aanmerking komende maatschappijen. Art. 2:407 en 2:408 bepalen wanneer gegevens of consolidatie achterwege mogen blijven.
-- **6:61**: verzuim van de schuldeiser maakt een ingebrekestelling of termijn van daarvoor onwerkzaam; daarna moet de schuldenaar opnieuw in gebreke worden gesteld. Andere lezing: het verzuim herleeft.
-- **6:80**: is het tekort vooraf duidelijk, dan is voor schadevergoeding, omzetting en ontbinding geen verzuim nodig. Vertragingsschade en het risico van 6:84 volgen de oorspronkelijke leverdatum (lid 2).
-- **6:81**: het verzuim begint op de dag na de laatste dag van de termijn. Op de dag van nakoming is het voorbij.
-- **6:82**: een aanmaning met een te korte termijn geeft geen verzuim. De wet zegt dat niet uitdrukkelijk; wat de rechtspraak ervan maakt, is niet nagegaan.
+- **6:61**: verzuim dat vóór of tijdens het verzuim van de schuldeiser begon, herleeft daarna niet; daarvoor is een nieuwe grond nodig. Loopt de termijn van een eerdere aanmaning pas op de laatste dag daarvan of later af, dan geeft zij wel verzuim. Andere lezing: het verzuim herleeft.
+- **6:68**: neemt de schuldenaar het gestorte geld terug, dan begint een nieuw tijdvak van rente, zonder rente op de eerdere rente.
+- **6:74 lid 2**: voor schade die ook herstel niet meer wegneemt, is geen verzuim nodig; voor herstelbare schade wel.
+- **6:80**: is het tekort duidelijk voordat de prestatie opeisbaar is, dan is voor schadevergoeding, omzetting en ontbinding geen verzuim nodig, ook daarna niet. Onder a valt ook wie zeker te laat zal zijn. Blijkt het pas op of na de leverdatum, dan is gewoon verzuim nodig. Zolang de schuldeiser in verzuim is, gelden deze gevolgen niet; eindigt zijn verzuim vóór de leverdatum, dan gelden zij daarna weer, anders is de grond uitgewerkt (6:61). Voor vertragingsschade telt 6:80 vanaf de oorspronkelijke leverdatum als verzuim (lid 2); voor 6:84 is echt verzuim nodig.
+- **6:81**: het verzuim begint op de dag na de laatste dag van de termijn. Op de dag van nakoming is het voorbij, zodat die dag niet meetelt voor de rente. Voor schadevergoeding, boete en ontbinding is ook één dag te laat te laat.
+- **6:82**: een aanmaning met een te korte termijn geeft geen verzuim. De wet zegt dat niet uitdrukkelijk; wat de rechtspraak ervan maakt, is niet nagegaan. Een aanmaning mag vóór de leverdatum komen, maar een termijn die vóór die dag afloopt, telt niet. Andere lezing: zo'n termijn telt vanaf de leverdatum.
+- **6:82 lid 2 en 6:83 onder c**: begint het verzuim door een brief of mededeling op de dag waarop ook wordt geleverd, dan is er te laat geleverd. Andere lezing: kwam de levering eerder op die dag, dan niet.
+- **6:87**: na een werkende omzettingsbrief blijft de vervangende schadevergoeding verschuldigd, ook als de zaak daarna door overmacht verloren gaat. De boete en de borgtocht (7:854) rekenen nog niet met zo'n brief.
+- **6:88 lid 1**: na een te korte keuzetermijn verliest de schuldeiser niets.
+- **6:88 lid 2**: wie de keuzetermijn liet verlopen, krijgt zijn rechten niet terug door alsnog nakoming te vragen, behalve bij een geldschuld. Zolang de termijn voor de gevraagde nakoming loopt, kan de schuldeiser niet ontbinden ("wederom").
+- **6:89**: zonder tijdig protest vervallen schadevergoeding en boete wegens het gebrek, maar niet die wegens te late levering.
+- **6:93**: een onherstelbaar gebrek dat geen schade gaf, geeft zonder verzuim geen boete.
+- **6:94 lid 1**: is de boete naast de schadevergoeding bedongen, dan telt die vergoeding mee voor de ondergrens; de rechter kan de boete dan tot nihil matigen.
 - **6:94 lid 2**: de rechter vult een boete aan tot hoogstens de schade.
-- **6:269**: een aanbod tot nakoming op de dag van de vordering zelf is nog op tijd.
-- **6:270**: bij gelijke delen, naar boven afgerond op hele centen. De niet geleverde delen vallen het eerst weg.
 - **6:119**: rente over een deel van een jaar gaat naar het aantal dagen van dat verzuimjaar. De rentevoeten zelf staan in een algemene maatregel van bestuur en zijn invoer.
 - **6:119a lid 2 onder b en c**: staat de ontvangst van de factuur niet vast, dan telt de prestatie, ook als een keuring is bedongen.
+- **6:265**: te late nakoming neemt het recht om te ontbinden niet weg; of de vertraging zwaar genoeg is, is invoer. Andere lezing: lid 2 vraagt verzuim op de dag van ontbinden. Is een deel onmogelijk, dan geeft dat alleen geen recht om de rest of het geheel te ontbinden.
+- **6:266**: beslissend is of de schuldeiser in verzuim was op de dag waarop nakomen blijvend of tijdelijk onmogelijk werd, net als bij 6:64. Andere lezing: het verbod vervalt als zijn verzuim voorbij is.
+- **6:269**: een aanbod tot nakoming op de dag van de vordering zelf is nog op tijd.
+- **6:269 en 6:271**: op de dag van de ontbinding zelf gelden de verbintenissen nog.
+- **6:270**: bij gelijke delen, of bij een gebrek naar delen van de waarde, naar boven afgerond op hele centen. De niet geleverde delen vallen het eerst weg.
+- **6:273 en 6:274**: wie te kwader trouw ontving, is na de ontbinding ook voor 6:84 vanaf de ontvangst in verzuim en draagt dus het risico van brand. Andere lezing: 6:274 gaat alleen over de vertraging, zoals de rente.
+- **6:273 met 6:78 en 6:84**: is het verlies toe te rekenen maar gaat de schade er volgens 6:84 af, dan betaalt de ontvanger alleen de rest en houdt hij zijn voordeel. Andere lezing: hij geeft ten minste het voordeel af.
+- **6:279 lid 3**: alleen de eigen grond van lid 2 en alle overige partijen samen zijn uitgewerkt. "In ieder geval" laat andere gevallen open.
 - **10:108 en 10:109**: woonden de ouders in Nederland, dan geldt alleen 10:109. Naar de letter past ook 10:108 lid 1 onder b, maar dan zou erkenning in Nederland afhangen van erkenning in Nederland.
 
 ## Boek 7, titel 5: pacht (art. 7:311 tot en met 7:399e)

@@ -181,7 +181,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 ### Wie erft en wat de langstlevende krijgt
 
 - **De vordering van de kinderen groeit niet zolang de wettelijke rente niet boven zes procent komt**, hoe lang de langstlevende ook leeft (4:13 lid 4, `art4_13_geenGroei`).
-- **Een betaling aan een kind gaat eerst van de hoofdsom af, bij een gewone schuld eerst van de rente** (4:17 en 6:44, `art4_17_andersDan6_44`).
+- **Een betaling aan een kind gaat eerst van de hoofdsom af, bij een gewone schuld eerst van de kosten en dan van de verschenen rente** (4:17 en 6:44 lid 1, `art4_17_andersDan6_44`).
 - **Wie alleen mag blijven wonen (4:28), krijgt geen recht op inlichtingen**: 4:39 noemt 4:28 niet (`art4_41_dwingend`).
 - **Een stiefouder hoeft de studie van een kind na het overlijden niet te betalen**, omdat 1:395a alleen tijdens het huwelijk geldt; de som ineens van 4:35 vult dat gat (`art4_35_stiefmoeder`).
 
@@ -209,62 +209,68 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 ## Boek 5
 
 - **Wie een niet-kostbare zaak netjes inlevert, wordt nooit eigenaar; wie haar thuis bewaart en aangeeft wel** (5:6 lid 2, `art5_6_paraplu`).
-- **De vrijstelling van aangifte kan de vinder de eigendom kosten** (5:12 onder c en 5:6 lid 1, `art5_12_vrijgesteld`): het jaar begint met de aangifte of mededeling, en die is er dan niet.
+- **De vrijstelling van aangifte kan de vinder de eigendom kosten** (5:12 onder c en 5:6 lid 1, `art5_12_vrijgesteld`): het jaar begint met de aangifte of mededeling, en die is er dan niet. Ligt de zaak bij de gemeente, dan is na een jaar de burgemeester aan zet (5:6 lid 3, `art5_6_vrijgesteldIngeleverd`).
 - **5:14 lid 3 geeft twee maatstaven voor de hoofdzaak zonder te zeggen welke voorgaat** (`art5_14_steenEnRing`).
 - **Ook een dief kan door zaaksvorming eigenaar worden**: 5:16 lid 2 vraagt geen goede trouw (`art5_16_beeld`).
 - **5:28 lid 2 zegt "aan wie het onderhoud is overgenomen"; bedoeld is "van wie".** Alleen dan sluit het aan op 5:27 lid 2 (`art5_27_en_28`).
 - **Een grensvastlegging bindt de werkelijke eigenaar ook als de tegenpartij wist dat de ingeschrevene het niet was** (5:30 lid 2, `art5_30_schijneigenaar`).
-- **De pachter mag een afwijkende grensakte negeren, maar niemand hoeft hem erover in te lichten** (5:31 lid 2 en 3, `art5_31_pachter`).
+- **De pachter die er bij de inschrijving al was, mag een afwijkende grensakte negeren, maar niemand hoeft hem erover in te lichten** (5:31 lid 2 en 3, `art5_31_pachter`).
 - **Bij verordening kan van de waterregels worden afgeweken, maar niet van de functies van openbaar water en niet van het verbod op andere hinder** (5:41, `art5_40_functie`, `art5_41_lawaaiEnWater`).
-- **Een gaashek is geen muur**, zodat een heester erachter wel en achter een schutting niet te dicht op de grens staat (5:43, `art5_42_schutting`).
-- **Een noodweg wordt nooit een recht, hoe lang hij er ook ligt; een pad zonder recht kan dat wel worden** (5:57 lid 5 en 5:72, `art5_57_nieuweStraat`).
-- **In een aaneengebouwd gedeelte kan niemand van zijn deel van een mandelige heg af** (5:66 lid 3, `art5_66_heg`).
+- **Een gaashek is geen muur**: tegen een heester die te dicht op de grens staat, kan de buurman zich achter gaas wel verzetten en achter een even hoge schutting niet (5:42 lid 3 en 5:43, `art5_42_schutting`).
+- **Een noodweg wordt nooit blijvend, hoe lang hij er ook ligt; een pad zonder recht kan dat door verjaring wel worden** (5:57 lid 5 en 5:72, `art5_57_nieuweStraat`).
+- **In een aaneengebouwd gedeelte raakt iemand zijn deel van een mandelige heg alleen samen met zijn erf kwijt** (5:63 lid 1 en 5:66 lid 3, `art5_66_heg`).
 - **De verkrijger is bij erfpacht vijf jaar, bij een erfdienstbaarheid twee jaar aansprakelijk voor oude schulden** (5:77 en 5:92, `art5_92_oudeCanon`).
 - **Een ongebruikte erfdienstbaarheid verdwijnt niet vanzelf en de rechter kan haar onder 5:79 alleen opheffen, niet wijzigen** (`art5_79_ongebruikt`).
 - **Wat een erfpachter voor de grond bedingt blijft na zijn recht bestaan, wat hij ten laste ervan verleent niet** (5:84 lid 2 en 3, `art5_84_erfpachter`).
 - **Zegt de eigenaar op wegens tekortschieten, dan moet de bank dat binnen acht dagen horen; zegt de erfpachter op, dan hoeft niemand haar iets te vertellen**, terwijl haar hypotheek in beide gevallen vervalt (5:87 en 3:81, `art5_87_bankOngeweten`).
 - **Een erfpachter wacht vijfentwintig jaar op wijziging wegens onvoorziene omstandigheden, de eigenaar van een dienend erf niets** (5:97 en 5:78, `art5_97_wachten`).
+- **Is een erfpacht na haar tijd doorgelopen, dan kan de eigenaar haar zonder reden opzeggen; daarvoor kan hij dat alleen als de wet of de akte het toestaat** (5:87 en 5:98 lid 1, `art5_98_verlengdOpzeggen`).
 - **Buitengewone herstellingen hoeft niemand te doen** (5:96, `art5_96_fundering`), net als bij vruchtgebruik.
 - **5:104 lid 2 noemt 5:89, 5:90 en 5:96 niet**: voor opstal regelt de wet vruchten, bestemming en lasten niet, ook niet als het recht zelfstandig is. 5:99 en 5:100 gelden via 5:105 lid 3 bij elk opstalrecht.
 - **Een bruiklener kan geen opstalrecht krijgen dat van de bruikleen afhangt** (5:101 lid 2, `art5_101_huurderschuur`).
 - **De afkorting "VvE" voldoet naar de letter niet**: 5:112 lid 2 schrijft "V. v. E." voor (`art5_112_afkorting`).
-- **Wie een appartement koopt in een pand met een oude hypotheek, staat in voor de hele schuld** (5:114 lid 1, `art5_114_ontwikkelaar`).
+- **5:113 lid 6 noemt lid 5 niet**: de lening van 5:126 lid 4 is een schuld van de vereniging, en daarover gaat lid 5, maar lid 6 maakt haar alleen "voor de toepassing van de leden 2 en 3" deelbaar.
+- **Wie een appartement koopt in een pand met een oude hypotheek, kan zijn appartement verliezen voor de hele schuld** (5:114 lid 1, `art5_114_ontwikkelaar`): rustte zij bij de splitsing op het hele pand, dan rust zij daarna "op elk der appartementsrechten voor de gehele schuld". De koper wordt zelf geen schuldenaar.
 - **Een wanbetaler kan de andere bewoners hun erfpacht niet kosten** (5:116, `art5_116_wanbetaler`).
 - **Bij opheffing van de splitsing is het hoofdverblijf van een huurder niet beschermd, na vruchtgebruik en erfpacht wel** (5:120 lid 4, 3:217 lid 5 en 5:94 lid 4, `art5_120_bewoner`).
 - **Een reglementsbepaling geldt meteen voor een nieuwe huurder, een gebruiksregel van de vergadering pas na zijn instemming** (5:120 en 5:128, `art5_128_fietsen`).
 - **5:124 lid 2 zondert 2:19 uit, maar 2:19a niet**, zodat onduidelijk is of de Kamer van Koophandel een vereniging van eigenaars kan ontbinden (`art5_124_nietOntbinden`).
 - **Een besluit in strijd met het splitsingsreglement is nietig, in strijd met een ander reglement vernietigbaar** (5:129, `art5_129_huisregels`). Voor vernietiging is er een maand, bij een gewone vereniging een jaar (5:130, `art5_130_maand`).
-- **Een eigenaar heeft drie maanden om een aktewijziging aan te vechten, ook als hij er niets van weet; een vergeten bank een jaar vanaf bekendheid** (5:140b en 5:141, `art5_140b_thuisblijver`).
+- **Een eigenaar heeft drie maanden om een aktewijziging aan te vechten, ook als hij er niets van weet; een vergeten bank een jaar vanaf bekendheid** (5:140b en 5:141, `art5_140b_thuisblijver`). Te laat is het pas als de ander zich op verjaring beroept (3:322 lid 1, `art5_140b_lid2_nietVanzelf`).
 - **Vier vijfde kan de akte wijzigen maar de splitsing niet opheffen** (5:143 lid 2, `art5_143_vierVijfde`).
 - **5:147 lid 4 sluit de heropening van 2:23c lid 1 uit maar laat de verlenging van de verjaring in lid 2 staan**, die zonder heropening geen doel heeft (`art5_147_heropening`).
 - Redactie: 5:126 lid 2 onder b schrijft "0,5% procent". 5:81 lid 2 mist een lidwoord ("Rust op een der erven beperkt recht").
 
 ## Boek 6
 
-- **Een vertraging buiten schuld laat de schuldeiser naar de letter met lege handen, zolang nakomen mogelijk blijft** (6:81 en 6:265 lid 2, `art6_265_vertragingBuitenSchuld`). Ontbinden vereist geen schuld, maar bij een prestatie die nog kan wel verzuim, en verzuim vereist toerekening. Alleen als nakomen (tijdelijk) onmogelijk is of het tekort al vaststaat, kan hij weg.
+- **Bij een vertraging buiten schuld kan de schuldeiser naar de letter niet ontbinden en krijgt hij geen schadevergoeding, zolang nakomen mogelijk blijft** (6:81 en 6:265 lid 2, `art6_265_vertragingBuitenSchuld`). Ontbinden vereist geen schuld, maar bij een prestatie die nog kan wel verzuim, en verzuim vereist toerekening. Nakoming vorderen kan hij wel, en opschorten ook zodra de leverdag voorbij is (6:262). Ontbinden kan pas als nakomen (tijdelijk) onmogelijk is of het tekort al vaststaat.
 - **6:61 zegt niet of het verzuim van de schuldenaar herleeft** als de schuldeiser zelf niet meer in verzuim is (`Schuldeisersverzuim.laatVerzuimToe`).
-- **Een beding dat de rechter een boete niet mag matigen, heeft geen effect** (6:94 lid 3, `art6_94_lid3_uitsluiten`).
 - **De Awb kent bij verzuim geen beroep op overmacht, het BW wel** (Awb 4:97 en 6:81, `Awb.art4_97_overmacht`).
 
 ### Schadevergoeding, geldschulden en verrekening
 
 - **De levensgezel ontbreekt bij de nagedachtenis van een overledene** (6:106 onder c), maar staat wel bij affectieschade (6:108 lid 4) (`art6_106_nagedachtenis`).
+- **Bij letsel hoeft de nauwe band van "een andere persoon" niet al te bestaan ten tijde van de gebeurtenis, bij overlijden wel** (6:107 lid 2 onder g en 6:108 lid 4 onder g, `naaste_bandNaGebeurtenis`). Bij alle andere naasten noemen beide artikelen dat tijdstip.
+- **6:96 lid 5 BW en art. 241 Rv zeggen niet hetzelfde over incassokosten in een proces.** Volgens het BW mist art. 241, eerste volzin, Rv toepassing "in dit geval": bij een natuurlijk persoon buiten beroep of bedrijf. Art. 241, tweede volzin, Rv zondert "kosten als bedoeld in artikel 96, vijfde lid" uit zonder die beperking. Bij een bedrijf scheelt dat de hele vergoeding (`teVergoedenSchade_proces`); wij volgen het BW.
 - **De wet zegt niet in welke volgorde voordeel, eigen schuld, maximum en matiging van een schadevergoeding afgaan**, terwijl de uitkomst daarvan afhangt (6:100–6:110, `Schadebegroting.volgorde`).
 - **Tussen bedrijven geldt een lagere afgesproken rente, tegenover een overheid niet** (6:119a lid 9 "een andere", 6:119b lid 8 "een hogere", `art6_119b_lageRente`). Anders dan bij de gewone rente van 6:119 lid 3.
-- **6:130 zegt niet wat er bij een stille cessie geldt** voor een tegenvordering die opkomt tussen de overgang en de mededeling. Naar de letter kan de schuldenaar haar niet meer verrekenen, al kon hij niets weten (`art6_130_stilleCessie`).
-- **6:120 lid 2 begint een halfjaar met de voet van vóór dat halfjaar**, zodat een renteverlaging tot bijna zes maanden later pas doorwerkt (`art6_120_lid2_halfjaar`).
+- **6:130 zegt niet wat er bij een stille cessie geldt** voor een tegenvordering die opkomt tussen de overgang en de mededeling. Tot de mededeling beschermt 3:94 lid 3 de schuldenaar. Verrekent hij pas daarna, dan is hij naar de letter te laat, al kon hij niets weten toen zij opkwam (`art6_130_stilleCessie`).
+- **De vijf jaar van 6:140 lid 4 beginnen anders dan bij andere vorderingen**: "na de dag, volgende op die waarop", zonder "de aanvang van", dat in 3:307 lid 1 wel staat. Naar de letter duurt de termijn een dag langer (`art6_140_lid4_verjaring`).
+- **6:120 lid 2 begint een halfjaar met de voet van vóór dat halfjaar**, zodat een renteverlaging tot zes maanden later pas doorwerkt (`art6_120_lid2_halfjaar`).
 
 ### Overgang van vorderingen en schulden
 
-- **6:157 lid 4 spreekt van "bedongen rechten en boeten"**; bedoeld is waarschijnlijk "renten", zoals in 6:142 lid 2. Alleen van rente kan men zeggen dat zij "opeisbaar" wordt.
-- **Wie een contract overneemt, krijgt ook de achterstand; wie een schuld overneemt de verschenen rente niet** (6:159 lid 2 en 6:157 lid 4, `art6_159_achterstand`).
+- **6:157 lid 4 spreekt van "bedongen rechten en boeten"**; bedoeld is waarschijnlijk "renten", zoals in 6:142 lid 2.
+- **Wie een contract overneemt, krijgt ook de achterstand; wie een schuld overneemt de verschenen rente niet** (6:159 lid 2 en 6:157 lid 4, `art6_159_achterstand`), tenzij bij de overneming anders is bepaald (6:159 lid 2).
 - **Lopende rente gaat bij een cessie helemaal mee, bij subrogatie alleen voor de tijd erna** (6:142 lid 2 en 6:153, `art6_153_verschilMetKoop`).
 - **Contractsoverneming vraagt een akte, schuldoverneming niet** (6:155 en 6:159, `art6_159_akte`).
 
 ### Onrechtmatige daad en risicoaansprakelijkheid
 
-- **Laat een kind onder de veertien iets na, dan is er geen aansprakelijkheid op grond van 6:164 en 6:169**: het kind is te jong en lid 1 gaat alleen over een doen (`art6_169_nalaten`).
+- **Laat een kind onder de veertien iets na, dan is het zelf niet aansprakelijk (6:164) en de ouder niet op grond van 6:169**: lid 1 van dat artikel gaat alleen over een doen (`art6_169_nalaten`). Een eigen fout van de ouder (6:162) blijft mogelijk.
 - **De ouder staat in voor de hond van een jong kind, maar niet voor het huis dat het bezit** (6:183 lid 2 noemt 6:174 niet, `art6_183_kind`).
+- **6:175 lid 2, 6:176 lid 5 en 6:197 lid 1 en 2 verwijzen naar afdeling 4 van titel 19 van Boek 8, maar die titel heeft maar twee afdelingen** (`art6_175_lid2_verkeerdeAfdeling`). Bedoeld is afdeling 2, over gevaarlijke stoffen aan boord van een spoorvoertuig (8:1670 en verder).
+- **6:176 lid 5 zegt niet duidelijk wie bij een illegale stort volgens 6:175 aansprakelijk is.** De eerste zin bevrijdt de storter alleen als de stort wettelijk is toegelaten; de tweede legt de aansprakelijkheid uit 6:175 zonder die eis bij de exploitant. Hier gaat de tweede zin voor (`art6_176_lid5_illegaal`).
 - **6:177 lid 7 geeft de gedupeerde overheidsinformatie "op verzoek van de exploitant"**, terwijl zij ter beschikking komt van de wederpartij, om het verweer van die exploitant te beoordelen. Lid 6 laat de wederpartij zelf vragen.
 - **Voor een stortplaats en voor uitstroming uit een mijnbouwwerk houdt de aansprakelijkheid op (na twintig en vijf jaar), voor bodembeweging nooit** (6:176 lid 4 en 6:177 lid 3 en 4, `art6_177_naSluiting`). Beide grenzen gelden alleen na een sluiting volgens de voorschriften.
 
@@ -272,33 +278,44 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 - **Het tweede lid van 6:185 is in de officiële tekst genummerd als "1".** Er staan dus twee leden 1, dan 3 en 4. 6:173 lid 2 verwijst naar "artikel 185 lid 2" en bedoelt dit lid.
 - **Een zaak valt pas buiten de schade als zij uitsluitend voor het beroep werd gebruikt, gegevens al als zij voor het beroep werden gebruikt** (6:190 onder b 3° en c, `art6_190_gemengdGebruik`).
-- **6:189 noemt alleen 6:185 lid 1**, niet 6:187. Of een distributeur die te laat antwoordt (6:187 lid 3) hoofdelijk naast een ander aansprakelijk is, volgt daaruit niet; 6:102 geeft dan dezelfde uitkomst.
+- **6:189 noemt alleen 6:185 lid 1, en dat gaat over "de marktdeelnemer".** Een distributeur is dat ook (6:184a lid 1 onder r). Een onlineplatform dat volgens 6:187 lid 4 aansprakelijk is, is het niet; of het hoofdelijk naast een ander aansprakelijk is, volgt dus niet uit 6:189. 6:102 geeft dan dezelfde uitkomst.
 - **Een ouder product valt in 2036 nog onder het oude recht** (Overgangswet 189aa, `art6_185_oudProduct`): beslissend is wanneer dit product in de handel kwam, niet wanneer de schade ontstond.
 
 ### Handelspraktijken, mededinging en verhaal
 
-- **Een kleine kartelpartij is van haar eigen leveranciers af, een verklikker niet** (6:193m lid 2 noemt "directe en indirecte afnemers", lid 4 ook leveranciers; `art6_193m_leverancier`).
+- **6:193c lid 2 vraagt alleen onder b dat de consument anders kan besluiten**, en art. 6 lid 2 van Richtlijn 2005/29/EG in de aanhef voor al deze gevallen, ook verwarring (onder a). Het model volgt de wet (`art6_193b_zonderEffect`).
+- **6:193f onder d verwijst naar art. 73 tot en met 75 van de Geneesmiddelenwet, en die zijn vervallen** sinds 10 december 2013 (Stb. 2013, 407). Er is dus geen informatie die dit onderdeel essentieel maakt (`art6_193f_perOnderdeel`).
+- **6:193g onder f zet de bedoeling op de verkeerde plaats.** "Met de bedoeling een ander product aan te prijzen" staat in de wet alleen onder 3°. In Richtlijn 2005/29/EG, bijlage I punt 6, geldt de zin voor alle drie de gevallen. Naar de letter van de wet is weigeren te tonen of te leveren dus altijd misleidend; het model volgt de richtlijn (`art6_193g_beideEisen`).
+- **6:193g onder ab verbiedt letterlijk ook goede keurmerken.** Het keurmerk mag niet als het "niet op een certificeringsregeling is gebaseerd of niet door overheidsinstanties is ingesteld". Zo gelezen moet het allebei zijn. Bedoeld lijkt dat één van beide genoeg is (`art6_193g_keurmerk`).
+- **6:193k geeft dezelfde verordening twee datums**: Verordening (EG) nr. 1/2003 is onder a "van 16 december 2002" en onder c "van 16 december 2003". Beide keren staat er PbEG 2003, L 1; bedoeld is 2002.
+- **Een kleine kartelpartij is van haar eigen leveranciers af, een verklikker niet** (6:193m lid 2 noemt "directe en indirecte afnemers", lid 4 ook leveranciers; `art6_193m_leverancier`). Kreeg een kleine kartelpartij zelf immuniteit, dan is zij naar de letter ook van haar leveranciers af (`art6_193m_kleineVerklikker`).
 - **Gerichte misleiding tussen bedrijven valt alleen onder 6:194 als er iets essentieels ontbreekt of is verborgen** (`art6_194_spookfactuur`): lid 1 vraagt een openbare mededeling, lid 2 en 3 over omissies ook een gerichte.
+- **6:194 beschermt in lid 1 een kleinere kring dan lid 2 en 3 noemen**: lid 1 zegt "in de uitoefening van zijn bedrijf", lid 2 en 3 "een beroep, bedrijf of organisatie". Een vereniging zonder bedrijf wordt door een spookfactuur dus wel misleid, maar jegens haar is dat volgens dit artikel niet onrechtmatig (`art6_194_vereniging`). Art. 6:162 blijft over.
 - **De "tijdelijke" verhaalsuitsluiting van 6:197 behandelt vergelijkbare risico's verschillend**: een vallende dakpan (6:174) staat op de lijst, een bijtende hond (6:179) niet (`art6_197_lijst`, `art6_197_trap`).
 - **6:194 lid 1 onder b spreekt van "de wijze op het tijdstip van vervaardigen"**; bedoeld is waarschijnlijk "de wijze of het tijdstip".
-- **6:202 zegt niet wat er gebeurt als de termijn voor goedkeuring voorbijgaat**, anders dan 3:55 lid 2.
+- **6:202 zegt niet wat er gebeurt als de termijn voor goedkeuring voorbijgaat**, anders dan 3:55 lid 2 (`art6_202_zwijgen`).
 
 ### Consumentenovereenkomsten
 
-- **Verzwijgt een bank de bedenktijd, dan houdt die nooit op; bij een webwinkel is het na een jaar en veertien dagen voorbij** (6:230x lid 7 en 6:230o lid 2, `art6_230x_eeuwig`).
+- **Verzwijgt een bank de bedenktijd, dan houdt die nooit op; bij een webwinkel is het na een jaar en veertien dagen voorbij** (6:230x lid 7 en 6:230o lid 2, `art6_230x_eeuwig`). Dat geldt alleen als de bank over het recht zelf zwijgt; vergat zij andere informatie, dan is het ook daar na een jaar en veertien dagen voorbij (`art6_230x_lid7_grens`).
 - **6:230w lid 2 neemt 6:230i lid 2 niet over**, zodat de Europese termijnregels bij financiële diensten niet via dit artikel gelden: een bedenktijd die op zondag afloopt, schuift dan niet op (`art6_230w_bewijs`).
 - **6:230y lid 2 spreekt van "de in lid 2 bedoelde vergoeding"; die staat in lid 1** (`art6_230y_lid2_verkeerdLid`). Lid 3 trekt "het in lid 2 bedoelde bedrag" af en bedoelt hetzelfde.
+- **6:230z lid 7 verbiedt een te duur financieel product of een te dure financiële dienst aan de deur, maar noemt fondsvorming voor een uitvaart niet**, terwijl 6:230w lid 1 die als derde soort naast de andere twee zet (`art6_230z_lid7_deur`).
 - **6:230fa onder e omschrijft "handelsdiensten", maar de afdeling gebruikt overal "e-handelsdiensten".**
-- **6:230u verbiedt een aanbod boven de draagkracht alleen buiten de verkoopruimte, en noemt geen gevolg** (`art6_230u_stofzuiger`).
+- **6:230fc lid 2 zegt letterlijk iets anders dan waarschijnlijk is bedoeld**: de eisen gelden "uitsluitend … voor zover" de naleving geen ingrijpende wijziging vereist "of" geen onevenredige last oplevert. Zo gelezen helpt een onevenredige last alleen nooit, terwijl lid 3 dat beroep apart regelt (`art6_230fc_subsidie`).
+- **6:230s lid 6 noemt de eigen uitzonderingen niet allemaal**: "noch enige kosten verschuldigd", behalve volgens lid 3 en 6:230r lid 3, terwijl lid 2 de kosten van terugzenden en lid 4 een vergoeding bij de consument legt (`art6_230s_jas`, `art6_230s_schilder`).
+- **6:230u verbiedt een aanbod boven de draagkracht alleen buiten de verkoopruimte, en noemt geen gevolg** (`art6_230u_stofzuiger`). Voor een aanbod van ten hoogste € 50 geldt het verbod ook daar niet, omdat 6:230h lid 2 onder a de hele afdeling uitsluit.
 - **Ontbreekt de samenvatting voor de bestelknop, dan noemt de wet geen gevolg; ontbreekt de duidelijke knop, dan is het contract vernietigbaar** (6:230v lid 2 en 3, `art6_230v_knop`).
 - Redactie: 6:230m lid 1 onder s schrijft "comptabiliteit" voor compatibiliteit.
 
 ### Algemene voorwaarden en gevolgen van overeenkomsten
 
+- **6:216 telt de afdelingen niet goed meer**: "deze en de volgende vijf afdelingen" komt door de ingevoegde afdelingen 2a, 2ab en 2b niet verder dan afdeling 3 (algemene voorwaarden). De afdelingen 4 en 5 vallen er naar de letter buiten (`art6_216_telling`). Bedoeld is waarschijnlijk de hele titel.
 - **Een algemene maatregel van bestuur kan onderdeel o van 6:237 niet wijzigen** (6:239 lid 1 noemt a tot en met n, `art6_239_grijs`); o is het laatste onderdeel.
-- **Wie een beding van de zwarte lijst verboden kreeg, komt daar nooit van af, ook niet bij nieuwe omstandigheden** (6:242 lid 4, `art6_242_zwart`).
+- **Wie een beding verboden kreeg dat de wet zelf als onredelijk bezwarend aanmerkt, komt daar niet van af, ook niet bij nieuwe omstandigheden** (6:242 lid 4, `art6_242_zwart`). Dat geldt voor de zwarte lijst, voor strijd met een dwingende wetsbepaling (6:240 lid 1, tweede zin) en voor een beding van 7:6 lid 2.
 - **Een kwalitatieve verplichting kan alleen een dulden of niet-doen zijn, een recht van 6:251 van alles** (`art6_252_bouwverbod`, `art6_251_ketel`). Wie de heg moet laten snoeien door de volgende eigenaar, heeft een kettingbeding nodig.
 - **Wie een goed kreeg van iemand die niet gebonden was, is ook vrij, al stond het beding toen in het register** (6:252 lid 3 onder c, `art6_252_lid3_eerder`).
+- **6:260 lid 4 noemt de woonplaats die is gekozen "overeenkomstig artikel 252 lid 2, eerste zin"; die keuze staat in de tweede zin** (`art6_260_lid4_verkeerdeZin`). De eerste zin gaat over de notariële akte en de inschrijving.
 
 ## Boek 7
 
@@ -308,7 +325,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **7:22 lid 5 onder a noemt een weigering "overeenkomstig artikel 21 lid 3", maar dat lid geeft geen recht om te weigeren.** Bedoeld is lid 4 en 5 (`art7_22_lid5_weigeren`); de richtlijn wijst naar lid 3 van haar eigen art. 13, en dat nummer is overgenomen.
 - **Een consument die een gebrek zag, is naar 7:17 lid 5 te laat en naar 7:18 lid 6 niet**: het tweede eist dat hij de afwijking uitdrukkelijk en apart aanvaardt (`art7_18_lid6_botst`).
 - **7:18 lid 3 zegt niet of de verweren a, b en c samen nodig zijn.** Ook 7:50ae lid 3 niet.
-- **Een afgesproken leverdag geeft bij consumentenkoop geen verzuim, bij elke andere koop wel** (7:19a en 6:83 onder a, `art7_19a_trouwjurk`): juist de consument moet nog aanmanen.
+- **Een afgesproken leverdag geeft bij consumentenkoop op zichzelf geen verzuim, bij een andere koop in beginsel wel** (7:19a en 6:83 onder a, `art7_19a_trouwjurk`): juist de consument moet nog aanmanen, tenzij de verkoper weigerde te leveren of de termijn of datum essentieel is (7:19a lid 2). Bij een andere koop geldt dat niet als de termijn een andere strekking heeft.
 - **7:19a lid 1 noemt niet dat de aanmaning schriftelijk moet zijn; 7:21 lid 6 en 6:82 doen dat wel.**
 - **De koper van een huis op een veiling heeft geen bedenktijd, maar mag de koop wel laten inschrijven en hoeft niet vooruit te betalen**: 7:3 lid 1 en 7:26 lid 4 missen de uitzonderingen van 7:2 lid 5 (`art7_26_lid6_verschil`, `art7_3_lid1_inschrijfverbod`).
 - **7:6a lid 5 zegt alleen van de verkoper dat een gebrekkig garantiebewijs de garantie niet aantast.** Van de producent zwijgt het, terwijl art. 17 lid 3 van de richtlijn over elke garant gaat.

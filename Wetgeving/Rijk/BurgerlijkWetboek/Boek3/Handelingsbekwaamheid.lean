@@ -24,7 +24,7 @@ inductive Handelende where
   | onderCuratele (grond : Art1_378_Grond) (handeling : Curandushandeling) (toestemming : Curatortoestemming)
   deriving DecidableEq, Repr
 
-/-- Dezelfde handeling, gelezen met haar soort. Wie over een registergoed, effect of hypothecaire vordering beschikt zonder dat bij de curatele te noemen, doet geen "gewone" handeling: de curator heeft er een machtiging voor nodig (art. 1:386 lid 1 met 1:345 lid 1 onder a). Noemt de handeling zelf al wat zij is, zoals een beheersdaad, dan geldt dat. -/
+/-- Dezelfde handeling, gelezen met haar soort. Wie over een registergoed, effect of hypothecaire vordering beschikt zonder dat bij de curatele te noemen, doet geen "gewone" handeling: de curator heeft er een machtiging voor nodig (art. 1:386 lid 1 met 1:345 lid 1 onder a). Noemt de handeling zelf al wat zij is, zoals een beheersdaad, dan geldt dat. Onderdeel a geldt voor elk goed: wie een schilderij of auto verkoopt, vult daarom `.beschikken` in, want `.overig` bij de soort `.overig` is een gewone handeling zoals een koop. Leeskeuze: een gebruikelijke, niet bovenmatige gift van effecten valt alleen onder b en is vrij. -/
 @[artikel "1:381" 3, artikel "1:386" 1]
 def Curandushandeling.voorSoort : Curandushandeling → Handelingssoort → Curandushandeling
   | .gewoon .overig gemachtigd, .registergoedEffectOfHypothecaireVordering => .gewoon (.beschikken none) gemachtigd
@@ -67,9 +67,9 @@ theorem art7_612_curatele : let curandus : Handelende := .onderCuratele .toestan
 theorem art3_32_wetAnders (h : Handelende) (s : Handelingssoort) (b : Bool) : Handelende.meerderjarig.bekwaam s = true ∧ h.bekwaam s (some b) = b ∧ (Handelende.onderCuratele .toestand .gewoon .geen).bekwaam s = false :=
   ⟨rfl, rfl, by cases s <;> decide⟩
 
-/-- **Wie onder curatele staat, verkoopt met het ja van zijn curator wel zijn fiets, maar niet zijn huis**: daarvoor moet de kantonrechter de curator hebben gemachtigd, of moet het een gewone beheersdaad zijn. Een kind met toestemming van zijn ouder is wel bekwaam; daar staat de machtiging los van (art. 1:345 en 1:347). -/
+/-- **Wie onder curatele staat, koopt met het ja van zijn curator een fiets, maar verkoopt zo niet zijn huis of een schilderij**: daarvoor moet de kantonrechter de curator hebben gemachtigd, of moet het een gewone beheersdaad zijn of op bevel van de rechter gebeuren. Een kind met toestemming van zijn ouder is wel bekwaam; daar staat de machtiging los van (art. 1:345 en 1:347). -/
 theorem art3_32_curateleHuis (g : Art1_378_Grond) : let huis : Handelingssoort := .registergoedEffectOfHypothecaireVordering; let ja : Curatortoestemming := .handeling true
-    (Handelende.onderCuratele g .gewoon ja).bekwaam .overig = true ∧ (Handelende.onderCuratele g .gewoon ja).bekwaam huis = false ∧ (Handelende.onderCuratele g (.gewoon .overig true) ja).bekwaam huis = true ∧
+    (Handelende.onderCuratele g .gewoon ja).bekwaam .overig = true ∧ (Handelende.onderCuratele g .gewoon ja).bekwaam huis = false ∧ (Handelende.onderCuratele g (.gewoon .overig true) ja).bekwaam huis = true ∧ (Handelende.onderCuratele g (.gewoon (.beschikken none)) ja).bekwaam .overig = false ∧
     (Handelende.onderCuratele g (.gewoon .overig true) .geen).bekwaam huis = false ∧ (Handelende.onderCuratele g (.gewoon (.beschikken (some .gewoneBeheersdaad))) ja).bekwaam huis = true ∧
     (Handelende.onderCuratele g .procederenOverCuratele .geen).bekwaam huis = true ∧ (Handelende.minderjarig .bepaald false []).bekwaam huis = true := by cases g <;> decide
 

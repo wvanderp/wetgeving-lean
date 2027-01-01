@@ -16,7 +16,7 @@ open WetboekVanStrafrecht (Grond art461)
 def Erftoegang.alsGrond (e : Erftoegang) : Grond := { verbodenToegang := e.verbodKenbaar }
 
 /-- **Een bord maakt betreden onrechtmatig én strafbaar; een dicht hek zonder bord alleen onrechtmatig.** Art. 461 Sr vraagt een duidelijk toegangsverbod, terwijl art. 5:22 BW ook afsluiting en mogelijke hinder noemt. -/
-theorem betreden_bordOfHek (e : Erftoegang) (m : Nat) (hw : e.openbareWeg = false) :
+theorem betreden_bordOfHek (e : Erftoegang) (m : Nat) (hw : e.openbareWeg = none) :
     (e.verbodKenbaar = true → e.magBetreden = false ∧ e.alsGrond.toepasselijk false (.persoon m) = some art461) ∧
     (e.verbodKenbaar = false → e.afgesloten = true → e.magBetreden = false ∧ e.alsGrond.toepasselijk false (.persoon m) = none) := by
   constructor
@@ -28,7 +28,7 @@ theorem betreden_bordOfHek (e : Erftoegang) (m : Nat) (hw : e.openbareWeg = fals
     simp only [Erftoegang.alsGrond, h]; rfl
 
 /-- **Wie volgens het BW op het erf mag komen, is niet strafbaar volgens art. 461**, behalve op een openbare weg met een verbodsbord; daar gaan de regels over openbare wegen voor. -/
-theorem betreden_magIsNietStrafbaar (e : Erftoegang) (m : Nat) (hw : e.openbareWeg = false) (h : e.magBetreden = true) : e.alsGrond.toepasselijk false (.persoon m) = none := by
+theorem betreden_magIsNietStrafbaar (e : Erftoegang) (m : Nat) (hw : e.openbareWeg = none) (h : e.magBetreden = true) : e.alsGrond.toepasselijk false (.persoon m) = none := by
   have hv : e.verbodKenbaar = false := by cases hk : e.verbodKenbaar <;> simp_all [Erftoegang.magBetreden]
   simp only [Erftoegang.alsGrond, hv]; rfl
 

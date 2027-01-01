@@ -7,7 +7,7 @@ Het besluit zegt hoeveel incassokosten een schuldeiser mag rekenen. Of hij iets 
 ## Uitgewerkt
 
 - `H01/Vergoeding.lean`: toepassing (art. 1), het tarief met ondergrens en bovengrens en de btw (art. 2), termijnbetalingen (art. 2a) en overgangsrecht (art. 3).
-- `Samenhang/BurgerlijkWetboek.lean`: samen met art. 6:96 BW. Een consument betaalt nooit meer dan het besluit, wat er ook is afgesproken.
+- `Samenhang/BurgerlijkWetboek.lean`: samen met art. 6:96 BW. Een consument betaalt nooit meer dan het besluit, wat er ook is afgesproken. Bij termijnbetalingen tellen voor art. 2a de eerdere aanmaningen van de laatste zes maanden (art. 6:96 lid 8 BW).
 - `Samenhang/Verzuim.lean`: samen met art. 6:81–6:87 BW. Een veertiendagenbrief vóór het verzuim levert geen kosten op, en omzetting in schadevergoeding verandert het tarief niet.
 
 De [Wet kwaliteit incassodienstverlening](../WetKwaliteitIncassodienstverlening/README.md) zegt wanneer de kosten vervallen.
@@ -21,6 +21,5 @@ De [Wet kwaliteit incassodienstverlening](../WetKwaliteitIncassodienstverlening/
 ## Wat ontbreekt
 
 - Het btw-percentage (art. 9 Wet op de omzetbelasting 1968) is invoer.
-- Art. 2a rekent met het aantal eerdere aanmaningen; welke daarvan binnen de zes maanden van art. 6:96 lid 8 BW vallen, is niet uitgewerkt.
 - Art. 4 en 5 (inwerkingtreding en naam) hebben geen regel. De datum 1 juli 2012 komt uit het Basiswettenbestand.
 - De nota van toelichting en rechtspraak zijn niet geraadpleegd.

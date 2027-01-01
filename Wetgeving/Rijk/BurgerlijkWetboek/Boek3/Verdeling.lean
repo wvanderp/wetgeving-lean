@@ -42,7 +42,7 @@ theorem art3_181_ontvangst (n l : Nat) : art3_181_voogdregelGeldt true false 345
 @[artikel "3:195" 1]
 def art3_195_geldigheid (nodig meegewerkt : List Medewerker) (notarieel : Bool) : Geldigheid := if (weigeraars nodig meegewerkt).isEmpty then .geldig else if notarieel then .vernietigbaar else .nietig
 
-/-- Art. 3:200: de vordering tot vernietiging vervalt drie jaar na de verdeling. Art. 3:195 lid 1: wie is overgeslagen heeft bovendien maar een jaar nadat hij ervan hoorde. Een vervaltermijn wordt niet gestuit of verlengd. Het jaar van art. 3:195 is een verjaring en kan wel worden gestuit (art. 3:316); hier is het zonder stuiting. "Door verloop van" telt zoals overal in Boek 3 (`termijnEinde`). -/
+/-- Art. 3:200: de vordering tot vernietiging vervalt drie jaar na de verdeling. Art. 3:195 lid 1: wie is overgeslagen heeft bovendien maar een jaar nadat hij ervan hoorde. Een vervaltermijn wordt niet gestuit of verlengd. Het jaar van art. 3:195 is een verjaring en kan wel worden gestuit (art. 3:316); hier is het zonder stuiting. "Door verloop van" telt zoals bij de verjaring (`termijnEinde`). -/
 @[artikel "3:195" 1, artikel "3:200"]
 def vernietigingVerdelingLaatsteDag (verdeling : Dag) (overgeslagenEnBekendSinds : Option Dag := none) : Dag :=
   let uiterst := termijnEinde verdeling 3
