@@ -15,6 +15,7 @@ De rest van de afdeling staat in `Schadeverzekering.lean`.
 
 **Lezingen.**
 1. *Al schadeloos gesteld (7:954 lid 7).* Het artikel geldt dan nog voor de schade die openstaat. Die kan de benadeelde laten betalen uit alles wat de verzekerde voor hem te vorderen heeft. Andere lezing: wat hij al kreeg, gaat van dat bedrag af. Betaalde deze verzekeraar zelf al een deel, dan gaat dat in elk geval van beide af.
+   Hetzelfde geldt voor een eigen recht jegens deze verzekeraar: het telt mee in wat de polis dekt, zodat de volgorde van betalen niet uitmaakt. Andere lezing: het eigen recht gaat alleen van de schade af.
 2. *Vier weken (7:954 lid 3).* Zij beginnen op de dag na die waarop het schriftelijke verzoek (7:933) de benadeelde bereikt, en verschuiven naar een werkdag. Meldt hij op tijd dat hij wil uitoefenen, dan is het verzoek niet tevergeefs geweest.
 3. *Afstand (7:954 lid 3).* Wie afstand deed, kan niet meer tegenhouden dat de verzekeraar aan de verzekerde betaalt, ook niet als hij de bevoegdheid eerder had uitgeoefend.
 4. *Te veel betaald (7:954 lid 5).* Wat van de som overblijft, verdelen de anderen naar verhouding van wat hun toekwam.
@@ -27,7 +28,8 @@ De rest van de afdeling staat in `Schadeverzekering.lean`.
 8. *Afbreuk aan de uitkering (7:962 lid 3, tweede zin).* Is de persoon aansprakelijk wegens zo'n omstandigheid, dan geldt de uitzondering voor die hele aansprakelijkheid. Andere lezing: alleen voor het bedrag waarmee de uitkering lager zou zijn geweest.
 9. *Afwijken (7:963).* Een beding in strijd met lid 1 is nietig; een beding in strijd met lid 2 tot en met 6 vernietigbaar, omdat die leden één kant beschermen (3:40 lid 2), zoals bij 7:943.
 10. *Lid 5 naast lid 6 (7:963).* Lid 5 beschermt voor iedereen dat de kosten van 7:957 worden vergoed; lid 6 beschermt alleen de particulier tegen een beding dat die vergoeding met de schade onder de som houdt. Andere lezing: lid 5 laat ook bij een bedrijf geen enkele grens toe.
-11. *Het hele lid of artikel (7:963).* Een beding dat van een heel lid of artikel afwijkt, raakt ook de beschermde zin of het beschermde lid, en wordt daarnaar beoordeeld.
+11. *Het hele lid of artikel (7:963).* Een beding dat een heel lid of artikel opzijzet, en dus ook de beschermde zin of het beschermde lid, wordt naar dat beschermde deel beoordeeld. De uitkomst gaat alleen over dat deel: de rest van het beding blijft in stand als zij er niet onverbrekelijk mee
+   samenhangt (3:41, `art3_41_perDeel`). Een beding dat de verzekeraar geen verhaal neemt, zet de bescherming van 7:962 lid 2 en lid 3, eerste zin, niet opzij; het wijkt af van lid 1 en is geldig. Andere lezing: wie heel 7:962 uitsluit, sluit ook die leden uit, en het beding is in zoverre nietig.
 
 **Invoer.** Open normen zoals "te goeder trouw", "redelijke gronden" en "tijdig". Een eigen recht van de benadeelde jegens de verzekeraar "door de wet" (7:954 lid 7) is een bedrag dat wordt ingevuld; de Wet aansprakelijkheidsverzekering motorrijtuigen staat niet in Lean.
 Bedragen in centen, naar beneden afgerond.
@@ -79,7 +81,7 @@ structure Letselzaak where
   schadeloosGesteld : Nat := 0
   /-- Lid 7: dit bedrag kreeg hij al van deze verzekeraar. Het gaat van de schade en van `polis` af. -/
   alBetaald : Nat := 0
-  /-- Lid 7: voor dit bedrag geeft de wet hem een eigen recht op schadevergoeding jegens de verzekeraar. -/
+  /-- Lid 7: voor dit bedrag geeft de wet hem een eigen recht op schadevergoeding jegens de verzekeraar, voor zover dat nog niet is betaald; wat daarop is betaald, staat in `alBetaald`. Het gaat van de schade en van `polis` af (lezing 1). -/
   eigenRecht : Nat := 0
   deriving DecidableEq, Repr
 
@@ -87,7 +89,7 @@ namespace Letselzaak
 
 /-- Art. 7:954 lid 1 en 7: het bedrag waarvoor dit artikel geldt (lezing 1). Bij herverzekering geldt het niet (7:927). -/
 @[artikel "7:954" 1, artikel "7:954" 7, artikel "7:927"]
-def bedrag (z : Letselzaak) : Nat := if z.verzekering.onderTitel && z.verzekering.soort.isAansprakelijkheid then min (z.polis - z.alBetaald) (z.schade - z.schadeloosGesteld - z.alBetaald - z.eigenRecht) else 0
+def bedrag (z : Letselzaak) : Nat := if z.verzekering.onderTitel && z.verzekering.soort.isAansprakelijkheid then min (z.polis - z.alBetaald - z.eigenRecht) (z.schade - z.schadeloosGesteld - z.alBetaald - z.eigenRecht) else 0
 
 /-- Art. 7:954 lid 2: kan het zonder melding? -/
 @[artikel "7:954" 2]
@@ -133,7 +135,7 @@ def Letselzaak.bevrijdend (z : Letselzaak) (u : Uitoefeningsvraag) (d : Dag) : B
 /-- **Het slachtoffer krijgt rechtstreeks betaald wat de dader voor hem van zijn verzekeraar te vorderen heeft**, zodra de dader de schade heeft gemeld. Is er geen dekking, dan is er niets te verlangen. Alleen voor wat nog openstaat, en niet voor wat hij op grond van een eigen recht kan halen. -/
 theorem art7_954_lid1_7_rechtstreeks : let z : Letselzaak := { melders := [{ gemeldOp := some 10 }], schade := 1000, polis := 800 }
     z.teVerlangen 10 = 800 ∧ z.teVerlangen 9 = 0 ∧ { z with melders := [] }.teVerlangen 10 = 0 ∧ { z with melders := [{}] }.teVerlangen 10 = 0 ∧ { z with melders := [{}, { gemeldOp := some 10 }] }.teVerlangen 10 = 800 ∧ { z with polis := 0 }.teVerlangen 10 = 0 ∧ { z with polis := 2000 }.teVerlangen 10 = 1000 ∧
-    { z with schadeloosGesteld := 300 }.teVerlangen 10 = 700 ∧ { z with eigenRecht := 400 }.teVerlangen 10 = 600 ∧ { z with schadeloosGesteld := 300, eigenRecht := 400 }.teVerlangen 10 = 300 ∧ { z with verzekering := {} }.teVerlangen 10 = 0 := by decide
+    { z with schadeloosGesteld := 300 }.teVerlangen 10 = 700 ∧ { z with eigenRecht := 400 }.teVerlangen 10 = 400 ∧ { z with schadeloosGesteld := 300, eigenRecht := 400 }.teVerlangen 10 = 300 ∧ { z with verzekering := {} }.teVerlangen 10 = 0 := by decide
 
 /-- **Bestaat het bedrijf dat aansprakelijk was niet meer, dan hoeft niemand het te melden en hoeft het ook niet in het geding te worden geroepen.** Nam een ander de verplichting over, dan gelden de gewone eisen. -/
 theorem art7_954_lid2_6_verdwenen : let z : Letselzaak := { schade := 1000, polis := 800, rechtspersoonVerdwenen := true }
@@ -159,6 +161,16 @@ theorem art7_954_lid4_tweeBenadeelden : let l : List Letselzaak := [{ schade := 
 /-- **Wat de verzekeraar zelf al betaalde, betaalt hij niet nog eens; wat de dader betaalde, telt alleen bij de schade.** Van 1000 schade is 800 gedekt. Na 300 van de verzekeraar blijft 500 te verlangen, na 300 van de dader 700. -/
 theorem art7_954_lid7_alBetaald : let z : Letselzaak := { schade := 1000, polis := 800 }
     z.bedrag = 800 ∧ { z with alBetaald := 300 }.bedrag = 500 ∧ { z with schadeloosGesteld := 300 }.bedrag = 700 ∧ { z with polis := 1500, alBetaald := 300 }.bedrag = 700 := by decide
+
+/-- **Of de verzekeraar eerst op het eigen recht betaalt of eerst volgens dit artikel, maakt niet uit.** Bij 1000 schade, 800 dekking en een eigen recht op 400 betaalt hij in totaal 800. Zolang hij op het eigen recht `n` van de `e` betaalt, blijft het bedrag van dit artikel gelijk. -/
+theorem art7_954_lid7_volgorde (z : Letselzaak) (e n : Nat) (h : z.eigenRecht = e) (hn : n ≤ e) : { z with eigenRecht := e - n, alBetaald := z.alBetaald + n }.bedrag = z.bedrag ∧
+    (let w : Letselzaak := { schade := 1000, polis := 800, eigenRecht := 400 }; w.bedrag = 400 ∧ { w with alBetaald := 400 }.bedrag = 0 ∧ { w with eigenRecht := 0, alBetaald := 400 }.bedrag = 400) := by
+  subst h
+  refine ⟨?_, by decide⟩
+  simp only [Letselzaak.bedrag]
+  split
+  · omega
+  · rfl
 
 /-- **Het slachtoffer kan niet rechtstreeks bij de herverzekeraar terecht.** -/
 theorem art7_954_en_927 (z : Letselzaak) (d : Dag) (h : z.verzekering.herverzekering = true) : z.teVerlangen d = 0 := by
@@ -569,8 +581,8 @@ theorem art7_963_bedrijf : let zaak : Verzekering := { nemer := ⟨true, true⟩
     g 954 1 0 [.benadeelde] = .vernietigbaar ∧ g 954 1 0 [.verzekerde] = .geldig ∧ g 953 0 0 [.verzekerde] = .vernietigbaar ∧ g 953 0 0 [.verzekeraar] = .geldig ∧ g 947 0 2 [.derde] = .vernietigbaar ∧ g 947 0 1 [.derde] = .geldig ∧ g 957 2 0 [.verzekeringnemer] = .vernietigbaar ∧
     g 957 2 0 [.verzekerde] = .vernietigbaar ∧ g 962 3 1 [] = .nietig ∧ g 962 3 2 [.verzekeraar] = .geldig ∧ g 962 1 0 [.verzekeraar] = .geldig ∧ g 952 0 0 [.verzekeraar] = .geldig ∧ g 960 0 0 [] = .nietig ∧ art7_963_beding { herverzekering := true } { artikel := 960 } [] = .geldig ∧ art7_963_beding { soort := .sommen } { artikel := 960 } [] = .geldig := by decide
 
-/-- **Een beding dat een heel artikel of lid opzijzet, raakt ook de beschermde zin daarin** (lezing 11). Wie heel 7:962 of heel lid 3 uitsluit, heeft een nietig beding; wie heel 7:947 ten nadele van de derde uitsluit, een vernietigbaar beding. Voor kosten boven de som blijft afwijken van 7:959 mogelijk. -/
-theorem art7_963_heelArtikel : [(960, 0), (962, 0), (962, 3)].map (fun (a, l) => art7_963_beding {} { artikel := a, lid := l } []) = [.nietig, .nietig, .nietig] ∧
+/-- **Een beding dat een heel artikel of lid opzijzet, raakt ook de beschermde zin daarin** (lezing 11). Zet een beding ook de bescherming van 7:962 lid 2 of lid 3, eerste zin, opzij, dan is het in zoverre nietig; spreken partijen alleen af dat de verzekeraar geen verhaal neemt, dan wijkt dat af van lid 1 en is het geldig; wie heel 7:947 ten nadele van de derde uitsluit, een vernietigbaar beding. Voor kosten boven de som blijft afwijken van 7:959 mogelijk. -/
+theorem art7_963_heelArtikel : [(960, 0), (962, 0), (962, 3)].map (fun (a, l) => art7_963_beding {} { artikel := a, lid := l } []) = [.nietig, .nietig, .nietig] ∧ art7_963_beding {} { artikel := 962, lid := 1 } [.verzekeraar] = .geldig ∧
     [(947, Verzekeringsbetrokkene.derde), (953, .verzekerde), (954, .benadeelde), (957, .verzekerde), (959, .verzekerde), (961, .verzekerde)].map (fun (a, w) => art7_963_beding { soort := .aansprakelijkheid false } { artikel := a } [w]) = [.vernietigbaar, .vernietigbaar, .vernietigbaar, .vernietigbaar, .vernietigbaar, .geldig] ∧
     art7_963_beding {} { artikel := 959 } [.verzekerde] true = .geldig ∧ art7_963_beding { nemer := ⟨true, true⟩ } { artikel := 959 } [.verzekerde] = .geldig := by decide
 

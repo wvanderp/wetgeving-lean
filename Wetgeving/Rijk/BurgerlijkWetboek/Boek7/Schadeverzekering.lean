@@ -484,13 +484,21 @@ def Beredding.verplicht (b : Beredding) (d : Dag) : Bool := (b.nemer || b.verzek
 
 vereist Zorgverzekeringswet art "15" lid 1 voor Beredding.verplicht omdat "bij een zorgverzekering geldt 7:957 niet"
 
+/-- De dag waarop deze verzekeringnemer of verzekerde zelf het gevaar kende of behoorde te kennen. Wat een ander weet, telt niet. -/
+@[artikel "7:957" 1]
+def Beredding.wetenschap (b : Beredding) : Option Dag := if b.nemer || b.verzekerde then eerste b.opDeHoogte b.behoordeTeWeten else none
+
+/-- Art. 7:957 lid 1: dezelfde maatregelen, waarbij voor ieder ook telt wat de anderen in de lijst weten (lezing 11). -/
+@[artikel "7:957" 1]
+def metElkaarsWetenschap (l : List Beredding) : List Beredding := l.map fun b => { b with anderWist := l.foldr (fun c r => eerste c.wetenschap r) b.anderWist }
+
 /-- Art. 7:957 lid 2: wat de verzekeraar voor de op dag `d` genomen maatregelen vergoedt: de kosten en de schade aan ingezette zaken. Dat de maatregel hielp, is niet nodig. -/
 @[artikel "7:957" 2]
-def art7_957_lid2_vergoeding (maatregelen : List Beredding) (d : Dag) : Nat := ((maatregelen.filter fun b => b.verplicht d && b.genomen).map fun b => b.kosten + b.schadeIngezet).sum
+def art7_957_lid2_vergoeding (maatregelen : List Beredding) (d : Dag) : Nat := (((metElkaarsWetenschap maatregelen).filter fun b => b.verplicht d && b.genomen).map fun b => b.kosten + b.schadeIngezet).sum
 
 /-- Art. 7:957 lid 3: waartoe de verzekeraar de uitkering aan `ontvanger` kan verminderen als "de verzekerde" een plicht van lid 1 niet nakwam. `schade`: wat de verzekeraar daardoor lijdt. Verzuim van alleen de verzekeringnemer of van een andere verzekerde telt niet (lezing 12). -/
 @[artikel "7:957" 3]
-def art7_957_lid3_uitkering (maatregelen : List Beredding) (d : Dag) (uitkering schade : Nat) (ontvanger : Nat := 0) : Nat := if maatregelen.any fun b => b.persoon == ontvanger && b.verzekerde && b.verplicht d && !b.genomen then uitkering - schade else uitkering
+def art7_957_lid3_uitkering (maatregelen : List Beredding) (d : Dag) (uitkering schade : Nat) (ontvanger : Nat := 0) : Nat := if (metElkaarsWetenschap maatregelen).any fun b => b.persoon == ontvanger && b.verzekerde && b.verplicht d && !b.genomen then uitkering - schade else uitkering
 
 /-- **Wie weet of hoort te weten dat het dak lekt, moet er iets aan doen, als hij dat kan en het redelijk is.** Een buurman hoeft volgens dit artikel niets. -/
 theorem art7_957_lid1_wie : let b : Beredding := { opDeHoogte := some 10 }
@@ -501,9 +509,12 @@ theorem art7_957_lid1_wie : let b : Beredding := { opDeHoogte := some 10 }
 theorem art7_957_lid1_wetenschapVanEen : let eigenaar : Beredding := { anderWist := some 10 }
     eigenaar.verplicht 10 = true ∧ eigenaar.verplicht 9 = false ∧ { eigenaar with gelegenheid := false }.verplicht 10 = false ∧ { eigenaar with opDeHoogte := some 12 }.verplicht 10 = true := by decide
 
-/-- **De nalatigheid van de ene verzekerde kost de andere niets** (lezing 12). -/
+/-- **De nalatigheid van de ene verzekerde kost de andere niets, als die zelf geen plicht verzuimde** (lezing 12). Wist alleen de eerste van het gevaar maar kon ook de tweede iets doen, dan was ook hij verplicht en gaat er ook bij hem iets af. Wat een buitenstaander weet, verplicht hem niet, en een
+maatregel die hij door de wetenschap van de eerste moest nemen, wordt hem vergoed. -/
 theorem art7_957_lid3_andereVerzekerde : let b : Beredding := { persoon := 1, opDeHoogte := some 10, genomen := false }
-    [1, 2].map (art7_957_lid3_uitkering [b] 10 1000 300 ·) = [700, 1000] := by decide
+    let ander : Beredding := { persoon := 2, genomen := false, kosten := 50 }; let u (l : List Beredding) := [1, 2].map (art7_957_lid3_uitkering l 10 1000 300 ·)
+    u [b] = [700, 1000] ∧ u [b, ander] = [700, 700] ∧ u [b, { ander with gelegenheid := false }] = [700, 1000] ∧ u [b, { ander with genomen := true }] = [700, 1000] ∧ u [{ b with nemer := false, verzekerde := false }, ander] = [1000, 1000] ∧ u [{ b with nemer := false }, ander] = [700, 700] ∧
+    u [{ b with verzekerde := false }, ander] = [1000, 700] ∧ u [{ b with opDeHoogte := none, behoordeTeWeten := some 10 }, ander] = [700, 700] ∧ art7_957_lid2_vergoeding [b, { ander with genomen := true }] 10 = 50 ∧ art7_957_lid2_vergoeding [{ ander with genomen := true }] 10 = 0 := by decide
 
 /-- **De verzekeraar betaalt het zeil en de bedorven tapijten waarmee het water is tegengehouden.** Kosten van voor het gevaar, zoals gewoon onderhoud, vergoedt hij niet. -/
 theorem art7_957_lid2_zeil : let b : Beredding := { opDeHoogte := some 10, kosten := 300, schadeIngezet := 200 }
@@ -516,7 +527,7 @@ theorem art7_957_lid3_nalaten : let b : Beredding := { opDeHoogte := some 10, ge
 
 /-- **Redelijke kosten om schade te beperken vergoedt ook de aansprakelijke (6:96 lid 2 onder a).** De verzekeraar betaalt zoals hij alleen wat binnen redelijke grenzen blijft. -/
 theorem art7_957_en_6_96 (r p : Bool) (k : Nat) : art7_957_lid2_vergoeding [{ opDeHoogte := some 1, redelijk := r, kosten := k }] 1 = if (Schadepost.voorkoming r).komtInAanmerking p then k else 0 := by
-  cases r <;> simp [art7_957_lid2_vergoeding, Beredding.verplicht, eerste, Schadepost.komtInAanmerking]
+  cases r <;> simp [art7_957_lid2_vergoeding, metElkaarsWetenschap, Beredding.wetenschap, Beredding.verplicht, eerste, Schadepost.komtInAanmerking]
 
 /-! ## Hoeveel de verzekeraar vergoedt (art. 7:958) -/
 
