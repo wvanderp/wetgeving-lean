@@ -38,8 +38,9 @@ verkreeg, telt deze regel niet mee. -/
 def Fusie.beklemdVermogenGaatOver (f : Fusie) (omzetting : Nat → Option OmzettingRechtspersoon) : Bool :=
   f.verdwijnend.any fun p => (omzetting p.nummer).any (·.vermogenBeklemd false)
 
-/-- **Het geld van een omgezette stichting blijft ook na een fusie voor haar doel bestemd, maar gewoon geld van een bv niet.** Gaat het op een bv over die zelf nooit stichting was, dan mag ook die het
-alleen met toestemming van de rechter anders besteden (art. 2:18 lid 6). Was geen van de verdwenen partijen ooit een stichting, dan is er niets beklemd. -/
+/-- **Verdwijnt een omgezette stichting in een fusie, dan blijft haar geld voor haar doel bestemd, en een fusie met gewone rechtspersonen maakt niets beklemd.** Het gaat om een verkrijgende bv die zelf nooit stichting was. Neemt zij
+een omgezette stichting over, dan mag zij dat vermogen alleen met toestemming van de rechter anders besteden (art. 2:18 lid 6). Was geen van de verdwenen partijen een omgezette stichting, dan komt er door deze fusie geen beklemd vermogen bij.
+Dit zegt niets over een verkrijger die zelf een omgezette stichting is, en ook niet over een verdwenen bv die eerder door een andere fusie beklemd vermogen kreeg: dat blijft beklemd, maar deze regel ziet het niet. -/
 theorem fusie_beklemdVermogen (f : Fusie) (omzetting : Nat → Option OmzettingRechtspersoon) (b : Bool) :
     let verkrijger : OmzettingRechtspersoon := { oud := .beslotenVennootschap, nieuw := .beslotenVennootschap }
     let beklemd := verkrijger.vermogenBeklemd (f.beklemdVermogenGaatOver omzetting)

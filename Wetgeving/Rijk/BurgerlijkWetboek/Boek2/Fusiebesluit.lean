@@ -24,8 +24,8 @@ namespace Wetgeving.BurgerlijkWetboek
 /-- De partijen met hun nummer en rechtsvorm. -/
 def Fusie.partijvormen (f : Fusie) : List (Nat × Rechtsvorm) := f.partijen.map fun p => (p.nummer, p.vorm)
 
-/-- Art. 2:314 lid 1 en 2: "Elke te fuseren rechtspersoon" legde in deze ronde alles neer, met de stukken van alle partijen en met verse cijfers. Zonder dit telt de aankondiging niet
-(`titel7AllenAangekondigd`). -/
+/-- Art. 2:314 lid 1 en 2: "Elke te fuseren rechtspersoon" legde in deze ronde alles neer, met de stukken van alle partijen en met verse cijfers. Zonder dit kan de akte niet
+(`Fusietraject.akteMag`); voor de termijnen is het voorstel genoeg (`titel7AllenAangekondigd`). -/
 @[artikel "2:314" 1, artikel "2:314" 2]
 def Fusie.stukkenNeergelegd (f : Fusie) (ronde : List Titel7Ronde) : Bool := titel7StukkenLiggen f.partijvormen ronde
 
@@ -73,7 +73,7 @@ theorem art2_314_lid2_nieuweVerkrijger : let n := Datum.nr ⟨2026, 4, 1⟩; let
 /-- **Ook het advies van de ondernemingsraad ligt er tot de fusie, en bij de verkrijger nog zes maanden erna.** Een aandeelhouder krijgt er een gratis afschrift van, op papier of als hij dat goedvindt elektronisch. Voor
 ontvangst is er niets te zien, en een leverancier mag nooit kijken. -/
 theorem art2_314_lid4_inzage : let f := fusieVoorbeeld; let n := Datum.nr ⟨2026, 4, 1⟩; let a := some (Datum.nr ⟨2026, 6, 30⟩); let juli := Datum.nr ⟨2026, 7, 1⟩; let lid := Titel7Inzager.lidOfAandeelhouder
-    let p : Fusiepartij := { nummer := 2, vorm := .beslotenVennootschap, houders := [9] }; let z (schriftelijk : Bool) (bij : Nat) (wie : Titel7Inzager) (op : Dag) := f.adviesinzage (.ondernemingsraad 2) voorbeeldConcern p schriftelijk (n + 9) n bij 2 wie [] a op
+    let p : Fusiepartij := { nummer := 2, vorm := .beslotenVennootschap, houders := [9] }; let z (schriftelijk : Bool) (bij : Nat) (wie : Titel7Inzager) (op : Dag) := f.adviesinzage (.ondernemingsraad [2]) voorbeeldConcern p schriftelijk (n + 9) n bij 2 wie [] a op
     z true 2 lid (n + 9) = true ∧ z true 2 lid (n + 8) = false ∧ z true 2 lid (juli - 1) = true ∧ z true 2 lid juli = false ∧ z true 1 lid (juli - 1) = false ∧ z true 1 lid juli = true ∧
     z true 1 lid (Datum.nr ⟨2026, 12, 31⟩) = true ∧ z true 1 lid (Datum.nr ⟨2027, 1, 1⟩) = false ∧ z false 2 lid (n + 9) = false ∧ z true 2 .ander (n + 9) = false ∧
     lid.afschrift (z true 2 lid (n + 9)) false false = .opPapier ∧ lid.afschrift (z true 2 lid (n + 9)) true false = .papierOfElektronisch ∧ lid.afschrift (z true 2 lid (n + 8)) false false = .geen ∧
@@ -82,18 +82,6 @@ theorem art2_314_lid4_inzage : let f := fusieVoorbeeld; let n := Datum.nr ⟨202
 /-- **Elke partij legt ook de stukken van de ander neer**; doet één van de twee dat niet, dan is het niet in orde. -/
 theorem art2_314_lid1_elkePartij : let f := fusieVoorbeeld; let d := Datum.nr ⟨2026, 5, 1⟩; let r := titel7Voorbeeldronde; let n := (r 2 d).neerlegging
     f.stukkenNeergelegd [r 1 d, r 2 d] = true ∧ f.stukkenNeergelegd [r 1 d, { r 2 d with neerlegging := { n with opKantoor := [.voorstel, .toelichting 2] } }] = false ∧ f.stukkenNeergelegd [r 1 d] = false := by decide +kernel
-
-/-- **Een aankondiging telt alleen als de stukken er echt liggen.** Is er een dag waarop alle partijen hebben aangekondigd, dan legde in de laatste ronde elke partij alles neer. -/
-theorem art2_314_lid3_dusNeergelegd (f : Fusie) (rondes : List (List Titel7Ronde)) (d : Dag) (h : titel7Aangekondigd f.partijvormen rondes = some d) :
-    ∃ r, rondes.getLast? = some r ∧ f.stukkenNeergelegd r = true := by
-  simp only [titel7Aangekondigd, Option.bind_eq_some_iff] at h
-  obtain ⟨r, hr, hd⟩ := h
-  refine ⟨r, hr, ?_⟩
-  simp only [titel7AllenAangekondigd] at hd
-  split at hd
-  · rename_i hc
-    exact (Bool.and_eq_true _ _ ▸ hc).1
-  · cases hd
 
 /-- **Stemmen alle aandeelhouders ermee in, dan hoeft het bestuur hen niet bij te praten**; één weigeraar is genoeg om dat wel te moeten. -/
 theorem art2_315_lid3_instemming : let f := fusieVoorbeeld; let p : Fusiepartij := { nummer := 2, vorm := .beslotenVennootschap, houders := [9] }
@@ -125,14 +113,14 @@ structure Fusiestichting where
 /-- Het voorstel tot fusie, één voor alle partijen. -/
 @[artikel "2:312" 1, artikel "2:317" 1]
 structure Fusievoorstel where
-  feiten : Fusievoorstelfeiten := {}
+  feiten : Fusievoorstelfeiten
   /-- De partijen waarvan het bestuur het opstelde. -/
   opgesteldDoor : List Nat
   vermeldingen : List Fusievermelding
   /-- Per partij, in dezelfde volgorde. -/
   ondertekening : List Titel7Ondertekening
-  /-- Wat er in staat, om er het besluit van elke partij mee te vergelijken. -/
-  inhoud : List String := []
+  /-- Wat er in staat, om er het besluit van elke partij mee te vergelijken. Een leeg voorstel is geen voorstel (`Titel7Besluit.inOrde`). -/
+  inhoud : List String
   deriving DecidableEq, Repr
 
 /-- De weg van voorstel tot akte. Een functie geeft per partij het antwoord. -/
@@ -142,7 +130,10 @@ structure Fusietraject where
   voorstel : Fusievoorstel
   /-- De rondes van nederlegging en aankondiging, de oudste eerst (art. 2:314 lid 3 en 5). -/
   rondes : List (List Titel7Ronde)
-  verzetten : List Titel7Verzet := []
+  verzetten : List Titel7Verzet
+  /-- De toelichting van elk bestuur, en wie ermee instemde dat zij vervalt (art. 2:313 lid 4). -/
+  toelichting : Nat → Fusietoelichting := fun _ => {}
+  zonderToelichting : List Nat := []
   besluit : Nat → Titel7Besluit
   icbe : Nat → Bool := fun _ => false
   stichting : Nat → Fusiestichting := fun _ => {}
@@ -158,19 +149,34 @@ def Fusietraject.besloten (t : Fusietraject) (p : Fusiepartij) (op : Dag) : Bool
   b.vorm == p.vorm && decide (b.op ≤ op) && b.voorstel == t.voorstel.inhoud && b.inOrde t.aangekondigd (art2_317_lid6_plafond (t.icbe p.nummer)) &&
     (!titel7RechtbankNodig p.vorm s.alleBepalingenWijzigbaar || (titel7GoedgekeurdOp s.verzoek).any (· ≤ op))
 
-/-- Art. 2:310, 2:312 en 2:314–2:318: de akte van fusie mag op deze dag worden verleden: de fusie is toegestaan, het voorstel is in orde, de stukken liggen er en dat is aangekondigd, elke partij besloot goed, en
-verzet en termijn staan niet in de weg. Doet er een nv of bv mee, dan komt afdeling 3 erbij (onder meer art. 2:330 en 2:331): reken dan met `FusieVennootschapstraject.akteMag`. Of elk bestuur de toelichting van art. 2:313
-gaf, staat hier niet in; zie `art2_313_toelichtingNodig`. -/
-@[artikel "2:312" 1, artikel "2:310" 5, artikel "2:310" 6, artikel "2:316" 4, artikel "2:317" 1, artikel "2:318" 1]
+/-- Art. 2:314 lid 1, 2 en 5 met 2:318 lid 2: in de laatste ronde legde elke partij alle stukken neer. -/
+@[artikel "2:314" 1, artikel "2:314" 2, artikel "2:314" 5, artikel "2:318" 2]
+def Fusietraject.stukkenLiggen (t : Fusietraject) : Bool := t.rondes.getLast?.any t.fusie.stukkenNeergelegd
+
+/-- Art. 2:313 lid 1, 3 en 4: het bestuur van partij `p` gaf een volledige toelichting, die bij de stukken van de laatste ronde hoort, of het hoefde niet (`art2_313_toelichtingNodig`). -/
+@[artikel "2:313" 1, artikel "2:313" 3, artikel "2:313" 4, artikel "2:318" 2]
+def Fusietraject.toelichtingInOrde (t : Fusietraject) (p : Fusiepartij) : Bool :=
+  let x := t.toelichting p.nummer
+  !art2_313_toelichtingNodig t.fusie p { inEenHand333 := t.voorstel.feiten.inEenHand333 } x.bijzonderGerechtigden t.zonderToelichting ||
+    (titel7ToelichtingVolledig x.schriftelijk x.onderdelen && (t.rondes.getLast?.bind (titel7RondeVan · p.nummer)).any (·.cijfers.toelichting))
+
+/-- Art. 2:310 en 2:312–2:318: de akte van fusie mag op deze dag worden verleden: de fusie is toegestaan, het voorstel is in orde, alle stukken liggen er, elk bestuur dat dat moet gaf een toelichting, elke partij besloot goed, en
+verzet en termijn staan niet in de weg. Doet er een nv of bv mee, dan komt afdeling 3 erbij (onder meer art. 2:327, 2:330 en 2:331): reken dan met `FusieVennootschapstraject.akteMag`. -/
+@[artikel "2:312" 1, artikel "2:313" 1, artikel "2:314" 1, artikel "2:310" 5, artikel "2:310" 6, artikel "2:316" 4, artikel "2:317" 1, artikel "2:318" 1, artikel "2:318" 2]
 def Fusietraject.akteMag (t : Fusietraject) (op : Dag) : Bool :=
-  t.fusie.toegestaan && t.fusie.voorstelInOrde t.voorstel.feiten t.voorstel.opgesteldDoor t.voorstel.vermeldingen t.voorstel.ondertekening && t.fusie.partijen.all (t.besloten · op) &&
-    titel7AkteMag t.aangekondigd t.verzetten op
+  t.fusie.toegestaan && t.fusie.voorstelInOrde t.voorstel.feiten t.voorstel.opgesteldDoor t.voorstel.vermeldingen t.voorstel.ondertekening && t.stukkenLiggen && t.fusie.partijen.all t.toelichtingInOrde &&
+    t.fusie.partijen.all (t.besloten · op) && titel7AkteMag t.aangekondigd t.verzetten op
+
+/-- Een schriftelijke toelichting met alle onderdelen van art. 2:313 lid 1. -/
+def fusieGewoneToelichting : Fusietoelichting := { schriftelijk := true, onderdelen := [.redenen, .gevolgenWerkzaamheden, .juridisch, .economisch, .sociaal] }
 
 /-- Twee bv's kondigen op 1 september 2026 aan en besluiten op 2 oktober. -/
 def fusieVoorbeeldtraject : Fusietraject :=
   { fusie := fusieVoorbeeld
-    voorstel := { opgesteldDoor := [1, 2], vermeldingen := fusieVoorbeeld.vermeldingen {}, ondertekening := [⟨[4], [(4, .gezet)], none⟩, ⟨[5], [(5, .gezet)], none⟩] }
+    voorstel := { feiten := {}, inhoud := ["fusie"], opgesteldDoor := [1, 2], vermeldingen := fusieVoorbeeld.vermeldingen {}, ondertekening := [⟨[4], [(4, .gezet)], none⟩, ⟨[5], [(5, .gezet)], none⟩] }
     rondes := [[titel7Voorbeeldronde 1 (Datum.nr ⟨2026, 9, 1⟩), titel7Voorbeeldronde 2 (Datum.nr ⟨2026, 9, 1⟩)]]
+    verzetten := []
+    toelichting := fun _ => fusieGewoneToelichting
     besluit := fun _ => { titel7Ledenbesluit with vorm := .beslotenVennootschap } }
 
 /-- **Van aankondiging tot fusie duurt minstens een maand en een dag.** Na een aankondiging op 1 september 2026 kunnen besluit en akte op 2 oktober, en vanaf 3 oktober is
@@ -196,8 +202,33 @@ theorem art2_317_lid1_eenVoorstel : let t := fusieVoorbeeldtraject; let twee := 
     { t with voorstel := { t.voorstel with ondertekening := [⟨[4], [(4, .gezet)], none⟩, ⟨[5], [], none⟩] } }.akteMag twee = false ∧
     { t with rondes := [[r 1 een, { r 2 een with neerlegging := { (r 2 een).neerlegging with opKantoor := [] } }]] }.akteMag twee = false := by decide +kernel
 
+/-- **Ontbreekt er een stuk, dan loopt de maand wel, maar kan de akte niet.** Lag er bij een van de twee bv's niets op kantoor, dan is het voorstel toch op 1 september aangekondigd. Een schuldeiser die op 2 oktober in verzet komt, is te laat en de
+vergadering kan dan besluiten, maar de notaris kan de akte pas maken als alles er ligt. Ligt het voorstel zelf niet bij het register, dan is er nog niets aangekondigd en blijft verzet mogelijk. -/
+theorem art2_318_lid2_ontbrekendStuk : let t := fusieVoorbeeldtraject; let twee := Datum.nr ⟨2026, 10, 2⟩; let een := Datum.nr ⟨2026, 9, 1⟩; let r := titel7Voorbeeldronde; let n := (r 2 een).neerlegging; let laat : Titel7Verzet := { ingediend := twee }
+    let met (n : Titel7Neerlegging) : Fusietraject := { t with rondes := [[r 1 een, { r 2 een with neerlegging := n }]] }; let kaal := met { n with opKantoor := [] }; let niets := met { n with bijRegister := [] }
+    kaal.aangekondigd = some een ∧ laat.tijdig kaal.aangekondigd = false ∧ t.fusie.partijen.all (kaal.besloten · twee) = true ∧ kaal.stukkenLiggen = false ∧ kaal.akteMag twee = false ∧ (met n).akteMag twee = true ∧
+    niets.aangekondigd = none ∧ laat.tijdig niets.aangekondigd = true ∧ t.fusie.partijen.any (niets.besloten · twee) = false := by decide +kernel
+
+/-- **Mag de akte, dan legde elke partij in de laatste ronde alles neer**, hoe de fusie er ook uitziet. -/
+theorem art2_318_lid2_dusNeergelegd (t : Fusietraject) (op : Dag) (h : t.akteMag op = true) : ∃ r, t.rondes.getLast? = some r ∧ t.fusie.stukkenNeergelegd r = true := by
+  simp only [Fusietraject.akteMag, Bool.and_eq_true] at h
+  have hs := h.1.1.1.2
+  simpa [Fusietraject.stukkenLiggen, Option.any_eq_true] using hs
+
+/-- **Zonder toelichting van elk bestuur kan de akte niet.** Zij moet op schrift, met alle onderdelen, en bij de stukken liggen. Zien alle aandeelhouders van beide bv's ervan af, dan hoeft het niet; één van de twee is niet genoeg. Neemt een
+stichting haar eigen bv over, dan hoeft alleen de stichting iets uit te leggen, tenzij een ander een winstrecht in de bv heeft. -/
+theorem art2_313_lid1_voorAkte : let t := fusieVoorbeeldtraject; let twee := Datum.nr ⟨2026, 10, 2⟩; let een := Datum.nr ⟨2026, 9, 1⟩; let r := titel7Voorbeeldronde; let x := fusieGewoneToelichting
+    let met (y : Nat → Fusietoelichting) (zonder : List Nat) := ({ t with toelichting := y, zonderToelichting := zonder } : Fusietraject).akteMag twee; let bij (n : Nat) (a b : Fusietoelichting) (m : Nat) := if m = n then a else b
+    let st (y : Nat → Fusietoelichting) := ({ t with
+      fusie := { partijen := [{ nummer := 1, vorm := .stichting }, { nummer := 2, vorm := .beslotenVennootschap, houders := [1] }], verkrijger := .partij 1 }, toelichting := y, stichting := fun _ => { alleBepalingenWijzigbaar := true }
+      besluit := fun n => if n = 1 then { titel7Ledenbesluit with vorm := .stichting, door := .bestuur } else t.besluit n } : Fusietraject).akteMag twee
+    met (fun _ => x) [] = true ∧ met (fun _ => {}) [] = false ∧ met (bij 1 x {}) [] = false ∧ met (bij 1 {} x) [] = false ∧ met (bij 1 { x with schriftelijk := false } x) [] = false ∧
+    met (bij 1 { x with onderdelen := x.onderdelen.drop 1 } x) [] = false ∧ met (fun _ => {}) [8, 9] = true ∧ met (fun _ => {}) [9] = false ∧
+    { t with rondes := [[r 1 een, { r 2 een with cijfers := { (r 2 een).cijfers with toelichting := false } }]] }.akteMag twee = false ∧
+    st (bij 1 x {}) = true ∧ st (bij 1 {} x) = false ∧ st (bij 1 x { bijzonderGerechtigden := [5] }) = false := by decide +kernel
+
 /-- **Twee stichtingen die hun statuten niet helemaal mogen wijzigen, hebben voor de akte de goedkeuring van de rechtbank nodig.** Een verzoek dat nog loopt, is niet genoeg, en de akte
-kan niet voor de dag van die goedkeuring. Een beleggingsfonds haalt zijn fusie met drie vierden van de
+kan niet voor de dag van die goedkeuring. Keurde de rechtbank al goed voordat de stichting besloot, dan telt dat ook. Een beleggingsfonds haalt zijn fusie met drie vierden van de
 stemmen, ook als zijn statuten vier vijfden eisen; een ander niet. -/
 theorem art2_317_lid5_6_inTraject : let t := fusieVoorbeeldtraject; let twee := Datum.nr ⟨2026, 10, 2⟩
     let st (s : Fusiestichting) : Fusietraject := { t with
@@ -206,7 +237,7 @@ theorem art2_317_lid5_6_inTraject : let t := fusieVoorbeeldtraject; let twee := 
     let fonds (voor : Nat) (icbe : Bool) : Fusietraject := { t with
       besluit := fun _ => { titel7Ledenbesluit with vorm := .beslotenVennootschap, stemming := { voor, uitgebracht := 20 }, algemeneEis := some ⟨4, 5, false⟩ }, icbe := fun _ => icbe }
     (st {}).akteMag twee = false ∧ (st { alleBepalingenWijzigbaar := true }).akteMag twee = true ∧ (st { verzoek := some {} }).akteMag twee = false ∧
-    (st { verzoek := some { beslistOp := some twee } }).akteMag twee = true ∧ (st { verzoek := some { beslistOp := some (twee + 1) } }).akteMag twee = false ∧ (st { verzoek := some { beslistOp := some (twee + 1) } }).akteMag (twee + 1) = true ∧
+    (st { verzoek := some { beslistOp := some twee } }).akteMag twee = true ∧ (st { verzoek := some { beslistOp := some (twee - 10) } }).akteMag twee = true ∧ (st { verzoek := some { beslistOp := some (twee + 1) } }).akteMag twee = false ∧ (st { verzoek := some { beslistOp := some (twee + 1) } }).akteMag (twee + 1) = true ∧
     (st { verzoek := some { beslistOp := some twee, gegrondeRedenenStrijdMetBelang := true } }).akteMag twee = false ∧
     (fonds 15 true).akteMag twee = true ∧ (fonds 15 false).akteMag twee = false ∧ (fonds 14 true).akteMag twee = false ∧ (fonds 16 false).akteMag twee = true := by decide +kernel
 
@@ -220,8 +251,8 @@ def Fusie.registerplicht (f : Fusie) (r : Titel7Register) (overgegaan : List Goe
 
 /-- **De bv die blijft, zorgt voor de registers, en een nieuwe bv doet dat zelf.** De verdwenen bv kan het niet meer doen. -/
 theorem art2_318_lid3_4_verkrijger (d : Dag) (r : Titel7Register) (g : List Goed) : let f := fusieVoorbeeld; let n : Fusie := { f with verkrijger := .nieuw 3 .beslotenVennootschap }
-    (f.registerplicht r g d).door = 1 ∧ (n.registerplicht r g d).door = 3 ∧ f.ingeschreven d { door := 2, op := some d } = false ∧ n.ingeschreven d { door := 1, op := some d } = false ∧
-    f.ingeschreven (Datum.nr ⟨2026, 9, 1⟩) { door := 1, op := some (Datum.nr ⟨2026, 9, 9⟩) } = true := by
+    (f.registerplicht r g d).door = 1 ∧ (n.registerplicht r g d).door = 3 ∧ f.ingeschreven d { door := 2, op := some d, afschriftAkte := true, metVerklaring := true } = false ∧ n.ingeschreven d { door := 1, op := some d, afschriftAkte := true, metVerklaring := true } = false ∧
+    f.ingeschreven (Datum.nr ⟨2026, 9, 1⟩) { door := 1, op := some (Datum.nr ⟨2026, 9, 9⟩), afschriftAkte := true, metVerklaring := true } = true := by
   refine ⟨rfl, rfl, rfl, rfl, by decide +kernel⟩
 
 /-! ## Vernietiging (art. 2:323) -/
@@ -239,18 +270,30 @@ theorem art2_323_lid7_leverancier (d : Dag) : let f := fusieVoorbeeld
     art2_323_lid7_hoofdelijk f 1 (d + 1) (.ingeschreven (d + 100)) d = [] ∧ art2_323_lid7_hoofdelijk f 1 d .nietVernietigd (d + 50) = [] ∧ art2_323_lid7_hoofdelijk f 1 d .nogNietIngeschreven (d + 50) = [1, 2] := by
   simp [art2_323_lid7_hoofdelijk, titel7Tussentijds, fusieVoorbeeld, Fusieverkrijger.nummer]
 
-/-- **Wie zich aan art. 2:310 en 2:316 houdt, hoeft voor die punten geen vernietiging te vrezen.** Mocht de akte op die dag worden verleden, dan doen de gronden "uitgekeerd na
-ontbinding", "insolventie" en "akte tijdens verzet" van art. 2:323 lid 1 onder b zich niet voor. -/
+/-- De partijen van dit traject, voor de vraag of de fusie te vernietigen is (art. 2:323 lid 1). -/
+@[artikel "2:323" 1]
+def Fusietraject.gefuseerden (t : Fusietraject) : List Titel7Gefuseerde := t.fusie.partijen.map fun p =>
+  { vorm := p.vorm, toestand := p.toestand, alleBepalingenWijzigbaar := (t.stichting p.nummer).alleBepalingenWijzigbaar, rechtbankGoedgekeurdOp := titel7GoedgekeurdOp (t.stichting p.nummer).verzoek }
+
+/-- **Wie zich aan art. 2:310, 2:316 en 2:317 houdt, hoeft voor die punten geen vernietiging te vrezen.** Mocht de akte op die dag worden verleden, dan doen de gronden "uitgekeerd na
+ontbinding", "insolventie" en "akte tijdens verzet" van art. 2:323 lid 1 onder b en "geen goedkeuring van de rechtbank" van onderdeel d zich niet voor. -/
 theorem art2_323_lid1_naGeldigeWeg (t : Fusietraject) (v : Titel7Totstandkoming) (h : t.akteMag v.akteOp = true) (ha : t.aangekondigd = some v.aangekondigd) (hm : v.verzetmaanden = 1)
-    (hv : v.verzetten = t.verzetten) (ht : v.toestanden = t.fusie.partijen.map (·.toestand)) :
-    .uitgekeerdNaOntbinding ∉ v.gronden ∧ .insolventie ∉ v.gronden ∧ .akteTijdensVerzet ∉ v.gronden := by
+    (hv : v.verzetten = t.verzetten) (ht : v.partijen = t.gefuseerden) :
+    .uitgekeerdNaOntbinding ∉ v.gronden ∧ .insolventie ∉ v.gronden ∧ .akteTijdensVerzet ∉ v.gronden ∧ .geenRechtbankgoedkeuring ∉ v.gronden := by
   simp only [Fusietraject.akteMag, Fusie.toegestaan, titel7AkteMag, ha, Option.any_some, Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true'] at h
-  obtain ⟨⟨⟨⟨⟨_, hp⟩, _⟩, _⟩, _⟩, ⟨_, hz⟩, _⟩ := h
-  have h1 : v.toestanden.any (·.uitgekeerdNaOntbinding) = false := by
+  obtain ⟨⟨⟨⟨⟨⟨⟨_, hp⟩, _⟩, _⟩, _⟩, _⟩, hb⟩, ⟨_, hz⟩, _⟩ := h
+  have h1 : v.partijen.any (·.toestand.uitgekeerdNaOntbinding) = false := by
     rw [ht, List.any_eq_false]; intro x hx; obtain ⟨p, hp', rfl⟩ := List.mem_map.1 hx; simp [(hp p hp').1.2]
-  have h2 : v.toestanden.any (·.insolvent) = false := by
+  have h2 : v.partijen.any (·.toestand.insolvent) = false := by
     rw [ht, List.any_eq_false]; intro x hx; obtain ⟨p, hp', rfl⟩ := List.mem_map.1 hx; simp [(hp p hp').2]
-  simp [Titel7Totstandkoming.gronden, h1, h2, hv, hm, hz]
+  have h3 : (v.partijen.any fun p => titel7RechtbankNodig p.vorm p.alleBepalingenWijzigbaar && !p.rechtbankGoedgekeurdOp.any (· ≤ v.akteOp)) = false := by
+    rw [ht, List.any_eq_false]; intro x hx; obtain ⟨p, hp', rfl⟩ := List.mem_map.1 hx
+    have := hb p hp'
+    simp only [Fusietraject.besloten, Bool.and_eq_true] at this
+    have := this.2
+    revert this
+    cases titel7RechtbankNodig p.vorm (t.stichting p.nummer).alleBepalingenWijzigbaar <;> simp
+  simp [Titel7Totstandkoming.gronden, h1, h2, h3, hv, hm, hz]
 
 /-- **Een te late akte is verboden maar geen reden om de fusie te vernietigen.** De akte van 2 maart 2027 mag niet meer, en toch staat er geen grond in de lijst van
 art. 2:323 lid 1. -/
