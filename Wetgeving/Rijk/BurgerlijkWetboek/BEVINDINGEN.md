@@ -416,6 +416,13 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Bij overlijden zegt de titel niets over een klein perceel.** 7:395 sluit 7:366 uit en 7:398 geldt alleen voor 7:396 en 7:397 (`art7_366_erfgenamen`, `art7_398_voortzetten`).
 - Redactie: 7:314 "degenen die duurzaam als eigen kind is onderhouden"; 7:319 lid 5 "is toegedeeld heeft gekregen"; 7:354 lid 2 "toestemming van pachter"; 7:373 lid 2 en 7:380 lid 1 onder b "bloed of aanverwant" zonder streepje.
 
+### Arbeidsovereenkomst: loon (titel 10, afdeling 2)
+
+- **7:625 lid 1 verwijst naar art. 628 voor wat de werkgever "mag" verrekenen; bedoeld is art. 632.** Er staat "hetgeen door de werkgever overeenkomstig artikel 628 mag worden verrekend". Art. 7:628 gaat over loon als er niet is gewerkt en noemt
+  geen verrekening; art. 7:632 regelt haar (`art7_625_verrekening`, met `verkeerdeVerwijzing`).
+- **7:623 lid 2 noemt geen grens voor loon dat over meer dan een week en minder dan een maand wordt berekend**, zoals loon per vier weken. De grens van een maand geldt bij "een week of korter", die van een kwartaal bij "een maand of langer". Wij houden de
+  maand van lid 1 aan (`art7_623_lid2_verlengen`).
+
 ### Franchise (titel 16)
 
 - **7:921 lid 1 noemt bij het niveau de kosten van onderdeel c niet, lid 2 wel.** In de slotzin van lid 1 gaat het om "deze investering, vergoeding, opslag of andere financiële bijdrage of verwachte omzetderving". Of voor andersoortige kosten altijd
