@@ -1,7 +1,7 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidVakantieOpbouw
 import Wetgeving.Rijk.Kieswet.HA.Begrippen
 import Wetgeving.Rijk.Provinciewet.H05.Commissies
-import Wetgeving.Rijk.Waterschapswet.H01.Waterschap
+import Wetgeving.Rijk.Waterschapswet.H05.DagelijksBestuur
 
 /-!
 # Burgerlijk Wetboek Boek 7, titel 10, afdeling 3: verlof voor politieke functies (art. 7:643)
@@ -12,7 +12,8 @@ Bron: BWBR0005290, toestand 9 december 2026.
 **Lezingen.**
 1. *Commissies (lid 1).* "Commissies uit deze organen" zijn commissies die door het orgaan zelf zijn ingesteld; ook een lid dat niet in het orgaan zit, woont ze "als lid" bij. Andere lezing: alleen wie in het orgaan zit.
 2. *Welke organen (lid 1).* Het Europees Parlement en de kiescolleges vallen naar de letter onder het lid, want alleen de Tweede Kamer is uitgezonderd. Andere lezing: zij zijn geen orgaan van een publiekrechtelijk lichaam.
-3. *Afspraken (lid 2).* Wat werkgever en werknemer samen afspreken, geldt, ook als de werknemer geen verlof kon verlangen. Lid 2 laat de rechter alleen beslissen als er geen overeenstemming is. Andere lezing: zo'n afspraak valt buiten dit artikel en geeft gewoon onbetaald verlof, zonder opbouw van vakantie (art. 7:635 lid 1 onder e).
+3. *Afspraken (lid 2 en 4).* Wat werkgever en werknemer samen afspreken, geldt, ook als de werknemer geen verlof kon verlangen. Lid 2 laat de rechter alleen beslissen als er geen overeenstemming is. Kon hij het niet verlangen, bijvoorbeeld door lid 4, dan is het geen "verlof als bedoeld in artikel 643" maar gewoon onbetaald verlof, zonder opbouw van vakantie volgens art. 7:635 lid 1 onder e.
+   Andere lezing: elk verlof dat zij voor een politieke functie afspreken, is verlof als bedoeld in dit artikel.
 
 **Invoer.** Hoeveel afwezigheid van de werkgever kan worden gevergd (open norm). Welke gedeputeerden en wethouders als volledig bezoldigd gelden, staat in een maatregel van bestuur die niet in Lean staat (lid 3; een archieflijst noemt Stb. 1994, 556, de tekst is niet gevonden op 1 januari 2027).
 -/
@@ -28,7 +29,7 @@ inductive Politiekefunctie where
   | lid (o : Kieswet.Vertegenwoordiging)
   /-- Lid van een commissie die door dit orgaan is ingesteld. -/
   | commissielid (uit : Kieswet.Vertegenwoordiging)
-  /-- Lid van een orgaan van een waterschap. `volledig`: "als een volledige … bezoldigd"; alleen van belang voor het dagelijks bestuur. -/
+  /-- Lid van een orgaan van een waterschap. `volledig`: "als een volledige … bezoldigd"; alleen van belang voor het dagelijks bestuur en de voorzitter. -/
   | waterschap (o : Waterschapswet.Orgaan) (volledig : Bool)
   /-- `volledig`: bij maatregel van bestuur als volledig bezoldigd aangemerkt. -/
   | gedeputeerde (volledig : Bool)
@@ -41,13 +42,12 @@ def art7_643_orgaan : Kieswet.Vertegenwoordiging → Bool
   | .tweedeKamer => false
   | .eersteKamer | .provincialeStaten | .algemeenBestuur | .gemeenteraad | .eilandsraad | .kiescollegeNietIngezetenen | .kiescollegeCaribisch | .europeesParlement => true
 
-/-- Art. 7:643 lid 1 en 3: geeft deze functie aanspraak op verlof? Van een waterschap telt elk lid van het algemeen bestuur, ook wie niet is gekozen; de voorzitter wordt niet genoemd. -/
+/-- Art. 7:643 lid 1 en 3: geeft deze functie aanspraak op verlof? Van een waterschap telt elk lid van het algemeen bestuur, ook wie niet is gekozen. De voorzitter kan dat niet zijn (art. 47 lid 1 onder l Waterschapswet), maar is wel lid van het dagelijks bestuur: dat "bestaat uit de voorzitter en een … aantal andere leden" (art. 40 lid 1 van die wet). -/
 @[artikel "7:643" 1, artikel "7:643" 3]
 def Politiekefunctie.geeftVerlof : Politiekefunctie → Bool
   | .lid o | .commissielid o => art7_643_orgaan o
   | .waterschap .algemeenBestuur _ => true
-  | .waterschap .dagelijksBestuur volledig => !volledig
-  | .waterschap .voorzitter _ => false
+  | .waterschap .dagelijksBestuur volledig | .waterschap .voorzitter volledig => !volledig
   | .gedeputeerde volledig | .wethouder volledig => !volledig
 
 /-- Een commissie uit de gemeenteraad (art. 82 tot en met 84 Gemeentewet): alleen een commissie die de raad instelde. -/
@@ -61,7 +61,10 @@ def statencommissiefunctie (c : Provinciewet.Commissie) : Option Politiekefuncti
 /-- **Een raadslid, een Eerste Kamerlid en een wethouder in deeltijd kunnen verlof vragen; een Tweede Kamerlid en een voltijdse wethouder niet.** Een commissie die het college of gedeputeerde staten instelden, is geen commissie uit de raad of de staten. -/
 theorem art7_643_lid1_lid3 : Politiekefunctie.geeftVerlof (.lid .eersteKamer) = true ∧ Politiekefunctie.geeftVerlof (.lid .gemeenteraad) = true ∧ Politiekefunctie.geeftVerlof (.lid .provincialeStaten) = true ∧ Politiekefunctie.geeftVerlof (.lid .tweedeKamer) = false ∧ Politiekefunctie.geeftVerlof (.commissielid .tweedeKamer) = false ∧
     (raadscommissiefunctie .raadscommissie).any (·.geeftVerlof) = true ∧ (raadscommissiefunctie (.bestuurscommissie .college)).any (·.geeftVerlof) = false ∧ (statencommissiefunctie .statencommissie).any (·.geeftVerlof) = true ∧ (statencommissiefunctie (.andere .gedeputeerdeStaten)).any (·.geeftVerlof) = false ∧
-    (∀ v, Politiekefunctie.geeftVerlof (.wethouder v) = !v ∧ Politiekefunctie.geeftVerlof (.gedeputeerde v) = !v ∧ Politiekefunctie.geeftVerlof (.waterschap .dagelijksBestuur v) = !v ∧ Politiekefunctie.geeftVerlof (.waterschap .algemeenBestuur v) = true ∧ Politiekefunctie.geeftVerlof (.waterschap .voorzitter v) = false) := by decide
+    (∀ v, Politiekefunctie.geeftVerlof (.wethouder v) = !v ∧ Politiekefunctie.geeftVerlof (.gedeputeerde v) = !v ∧ Politiekefunctie.geeftVerlof (.waterschap .dagelijksBestuur v) = !v ∧ Politiekefunctie.geeftVerlof (.waterschap .algemeenBestuur v) = true) := by decide
+
+/-- **Ook de voorzitter van een waterschap kan verlof vragen, als zijn functie niet volledig wordt bezoldigd.** Hij is lid van het dagelijks bestuur: een reglement dat precies een lid voorschrijft, is zonder andere leden al vervuld (art. 40 Waterschapswet). Voor hem geldt dus hetzelfde als voor elk ander lid. -/
+theorem art7_643_lid3_voorzitter (v : Bool) : Waterschapswet.art40_aantalMag 0 (some (1, 1)) = true ∧ Politiekefunctie.geeftVerlof (.waterschap .voorzitter v) = Politiekefunctie.geeftVerlof (.waterschap .dagelijksBestuur v) ∧ Politiekefunctie.geeftVerlof (.waterschap .voorzitter v) = !v := by cases v <;> decide
 
 /-! ## Hoeveel verlof (art. 7:643 lid 2 en 4) -/
 
@@ -107,15 +110,20 @@ theorem art7_643_lid2_rechter (w : Arbeidspartij) (h : Bool) : let p : Politiekv
     p.verlof 10 = none ∧ (r 240).verlof 9 = none ∧ (r 240).verlof 10 = some 240 ∧ (r 600).verlof 10 = some 480 ∧ { r 240 with overeenstemming := some 300 }.verlof 10 = some 300 ∧ { r 240 with functie := .lid .tweedeKamer }.verlof 10 = some 0 ∧ { p with functie := .lid .tweedeKamer, overeenstemming := some 300 }.verlof 10 = some 300 ∧ { r 240 with rijksvergoeding := true, andereRegelingVolgensWet := true }.verlof 10 = some 0 ∧
     { r 240 with rijksvergoeding := true }.verlof 10 = some 240 ∧ { r 240 with andereRegelingVolgensWet := true }.verlof 10 = some 240 := by cases w <;> cases h <;> decide
 
-/-- Een week waarin een werknemer politiek verlof "zonder behoud van loon" neemt, voor de opbouw van vakantie. Verlof buiten zijn arbeidsduur kost geen loon en telt niet. -/
+/-- Een week waarin een werknemer politiek verlof "zonder behoud van loon" neemt, voor de opbouw van vakantie. Verlof buiten zijn arbeidsduur kost geen loon en telt niet. Kon hij het verlof niet volgens dit artikel verlangen, dan is een afgesproken verlof gewoon onbetaald verlof (lezing 3). -/
 @[artikel "7:643" 1, artikel "7:635" 1]
 def Politiekverlof.opbouwweek (p : Politiekverlof) (duur : Arbeidsduur) (bovenwettelijk : Nat) (van op : Dag) : Opbouwtijdvak :=
   let deel := min 1 (((p.verlof op).getD 0 : Rat) / duur.week)
-  { van := van, totEnMet := van + 6, duur := duur, bovenwettelijk := bovenwettelijk, metLoon := 1 - deel, zonderLoon := [(.politiekVerlof, deel)] }
+  { van := van, totEnMet := van + 6, duur := duur, bovenwettelijk := bovenwettelijk, metLoon := 1 - deel, zonderLoon := [(if p.kanVerlangen then .politiekVerlof else .ander, deel)] }
 
 /-- **Het verlof kost loon, maar geen vakantie.** Een raadslid dat een dag per week weg is, krijgt vier vijfde van zijn loon en bouwt toch over de hele week op (art. 7:635 lid 1 onder e), ook zijn extra dagen. Wie acht uur per week werkt en twaalf uur vergadert, verliest hooguit die acht uur. -/
 theorem art7_643_vakantie : let p : Politiekverlof := { functie := .lid .gemeenteraad, vergadertijd := 480, overeenstemming := some 480 }; let t := p.opbouwweek (.perWeek 2400) 2400 1 1; let klein := { p with overeenstemming := some 720 }.opbouwweek (.perWeek 480) 480 1 1
     t.metLoon = 4 / 5 ∧ t.totEnMet = 7 ∧ ({ p with overeenstemming := none }.opbouwweek (.perWeek 2400) 2400 1 1).metLoon = 1 ∧ t.deel [] .wettelijk * t.perJaar .wettelijk = 9600 ∧ t.deel [] .bovenwettelijk * t.perJaar .bovenwettelijk = 2400 ∧ t.deel [{ zonder := [.zonderLoon] }] .bovenwettelijk = 4 / 5 ∧
     klein.metLoon = 0 ∧ klein.zonderLoon = [(.politiekVerlof, 1)] ∧ klein.deel [] .wettelijk = 1 := by decide +kernel
+
+/-- **Geldt het artikel niet, dan kost een afgesproken verlof ook vakantie.** Is er een andere regeling volgens lid 4, of gaat het om een Tweede Kamerlid, dan blijft de afspraak staan, maar bouwt hij over die dag niets op. -/
+theorem art7_643_lid4_geenOpbouw : let p : Politiekverlof := { functie := .lid .gemeenteraad, vergadertijd := 480, overeenstemming := some 480 }; let t (p : Politiekverlof) (d : Vakantiedeel) := ((p.opbouwweek (.perWeek 2400) 2400 1 1).metLoon, (p.opbouwweek (.perWeek 2400) 2400 1 1).deel [] d)
+    let lid4 := { p with rijksvergoeding := true, andereRegelingVolgensWet := true }
+    lid4.verlof 1 = some 480 ∧ (∀ d ∈ [Vakantiedeel.wettelijk, .bovenwettelijk], t p d = (4 / 5, 1) ∧ t lid4 d = (4 / 5, 4 / 5) ∧ t { p with functie := .lid .tweedeKamer } d = (4 / 5, 4 / 5) ∧ t { p with rijksvergoeding := true } d = (4 / 5, 1)) := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

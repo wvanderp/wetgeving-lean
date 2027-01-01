@@ -18,6 +18,8 @@ Vakantie staat in minuten, als breuk (`Rat`): er wordt nergens afgerond. Het opn
 7. *Verboden bedingen (7:645).* Een beding dat de werknemer minder geeft dan mag, is vernietigbaar (art. 3:40 lid 2). De berekening gaat ervan uit dat hij het vernietigt; tot wanneer dat kan, zegt art. 7:614. Andere lezing: nietig.
 8. *Het minimum zelf (7:634 lid 1).* Hoeveel dagen er boven het minimum zijn, spreken partijen vrij af. De evenredigheid van lid 2 geldt ook voor die dagen.
 9. *Eerder laten vervallen wat boven het minimum gaat (7:642 met 7:645).* Art. 7:642 geeft voor alle vakantie vijf jaar. Een afspraak dat de extra dagen eerder vervallen, wijkt daar ten nadele van de werknemer van af en is vernietigbaar. Andere lezing: art. 7:642 gaat alleen over verjaring, zodat partijen een vervaltermijn voor die dagen vrij kunnen afspreken.
+10. *Zwangerschap buiten het verlof (7:635 lid 1 onder d).* Kan zij alleen door zwangerschap of bevalling niet werken, dan zijn dat "de omstandigheden, bedoeld in de leden 2 en 3", en bouwt zij volgens onderdeel d niets op over tijd zonder loon. Een ziekte die door de zwangerschap komt, behandelen wij als ziekte, zoals in `Ziekteperiode`.
+   Andere lezing: ook zo'n ziekte is een gevolg van die omstandigheden.
 
 **Invoer.** De Wet arbeid en zorg heeft geen map. Of er een recht op uitkering of verlof volgens die wet is, is dus een feit. Hetzelfde geldt voor de plicht om onderricht mogelijk te maken (Leerplichtwet 1969).
 -/
@@ -208,6 +210,18 @@ inductive Geenloonreden where
   | ander
   deriving DecidableEq, Repr
 
+/-- Het onderdeel van art. 7:635 lid 1 dat over deze reden gaat; `none`: geen onderdeel van lid 1. -/
+@[artikel "7:635" 1, artikel "7:635" 5]
+def Geenloonreden.onderdeel : Geenloonreden → Option Char
+  | .dienstplicht _ => some 'a'
+  | .vakantieUitVorigeBaan => some 'b'
+  | .bijeenkomst .. => some 'c'
+  | .nietInStaat .. => some 'd'
+  | .politiekVerlof => some 'e'
+  | .langdurendZorgverlof => some 'f'
+  | .aanvullendGeboorteverlof _ | .ouderschapsverlof _ => some 'g'
+  | .zwangerschapOfBevalling _ | .adoptieOfPleegkind _ | .onderricht _ | .ander => none
+
 /-- De regel van art. 7:635 waaronder de reden valt; `none`: over deze tijd wordt geen vakantie opgebouwd. -/
 @[artikel "7:635" 1, artikel "7:635" 2, artikel "7:635" 3, artikel "7:635" 4]
 def Geenloonreden.regel : Geenloonreden → Option Vakantieregel
@@ -242,15 +256,18 @@ structure Opbouwafspraak where
   bron : Afspraakbron := .schriftelijk
   /-- Welke regels van lid 1 tot en met 4 niet gelden. -/
   zonder : List Vakantieregel
+  /-- De onderdelen van lid 1 waar de afspraak over gaat; `none`: heel lid 1. -/
+  onderdelen : Option (List Char) := none
   deriving DecidableEq, Repr
 
-/-- Art. 7:635 lid 5: neemt een van de afspraken de opbouw volgens regel `r` weg? Alleen voor het deel boven het minimum, en alleen schriftelijk. -/
+/-- Art. 7:635 lid 5: neemt een van de afspraken de opbouw volgens regel `r` weg voor deze reden? Alleen voor het deel boven het minimum, en alleen schriftelijk. -/
 @[artikel "7:635" 5, artikel "7:645"]
-def opbouwUitgesloten (afspraken : List Opbouwafspraak) (d : Vakantiedeel) (r : Vakantieregel) : Bool := afspraken.any fun a => a.zonder.contains r && (art7_645_dwang r d).beding a.bron true == .geldig
+def opbouwUitgesloten (afspraken : List Opbouwafspraak) (d : Vakantiedeel) (reden : Geenloonreden) (r : Vakantieregel) : Bool :=
+  afspraken.any fun a => a.zonder.contains r && (r != .zonderLoon || a.onderdelen.all fun l => reden.onderdeel.any l.contains) && (art7_645_dwang r d).beding a.bron true == .geldig
 
 /-- Telt deze reden voor dit deel van de aanspraak mee? -/
 @[artikel "7:635" 1, artikel "7:635" 2, artikel "7:635" 3, artikel "7:635" 4, artikel "7:635" 5]
-def Geenloonreden.telt (r : Geenloonreden) (afspraken : List Opbouwafspraak) (d : Vakantiedeel) : Bool := r.regel.any fun regel => !opbouwUitgesloten afspraken d regel
+def Geenloonreden.telt (r : Geenloonreden) (afspraken : List Opbouwafspraak) (d : Vakantiedeel) : Bool := r.regel.any fun regel => !opbouwUitgesloten afspraken d r regel
 
 /-- Een afspraak van art. 7:635 raakt nooit het minimum. -/
 theorem Geenloonreden.telt_wettelijk (r : Geenloonreden) (a : List Opbouwafspraak) : r.telt a .wettelijk = r.regel.isSome := by
@@ -262,7 +279,7 @@ theorem Geenloonreden.telt_wettelijk (r : Geenloonreden) (a : List Opbouwafspraa
   cases hr : r.regel with
   | none => rfl
   | some regel =>
-    have : opbouwUitgesloten a .wettelijk regel = false := by
+    have : opbouwUitgesloten a .wettelijk r regel = false := by
       simp only [opbouwUitgesloten, List.any_eq_false]
       intro x _; simp [h regel hr x.bron]
     simp [this]
@@ -405,30 +422,41 @@ theorem art7_635_lid5_ziek : let w (a : List Opbouwafspraak) := ((ziekheeljaar a
     w [] = (9600, 2400) ∧ w [{ zonder := [.zonderLoon] }] = (9600, 0) ∧ w [{ zonder := [.zonderLoon], bron := .mondeling }] = (9600, 2400) ∧ w [{ zonder := [.zonderLoon], bron := .cao }] = (9600, 2400) ∧ w [{ zonder := [.zwangerschap] }] = (9600, 2400) ∧
     (ziekheeljaar [{ zonder := [.zonderLoon] }]).overeengekomenBoven 2026 = 2400 := by decide +kernel
 
+/-- **Een afspraak over ziekte raakt het politiek verlof niet.** Zij kan over heel lid 1 gaan of over een paar onderdelen, en dan houdt elke andere reden haar volle opbouw. Een afspraak over lid 2 kent geen onderdelen. -/
+theorem art7_635_lid5_onderdelen : let a : Opbouwafspraak := { zonder := [.zonderLoon], onderdelen := some ['d'] }; let t (r : Geenloonreden) (a : Opbouwafspraak) := r.telt [a] .bovenwettelijk
+    let redenen : List Geenloonreden := [.dienstplicht false, .vakantieUitVorigeBaan, .bijeenkomst true true true, .nietInStaat true false, .politiekVerlof, .langdurendZorgverlof, .aanvullendGeboorteverlof true, .ouderschapsverlof true]
+    redenen.map (fun r => r.onderdeel) = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'g'].map some ∧ redenen.filter (fun r => !t r a) = [.nietInStaat true false] ∧ redenen.all (fun r => !t r { a with onderdelen := none }) = true ∧
+    t (.zwangerschapOfBevalling true) { zonder := [.zwangerschap], onderdelen := some ['d'] } = false ∧ t (.zwangerschapOfBevalling true) a = true ∧ t (.onderricht true) a = true := by decide
+
 /-! ## Ziekte: met en zonder loon (art. 7:629 en 7:635 lid 1 onder d en lid 2) -/
 
-/-- Welk deel van zijn werk de werknemer op dag `op` door ziekte mist: het grootste van de perioden die dan lopen. -/
+/-- Welk deel van zijn werk de werknemer op dag `op` mist: het grootste van de perioden die dan lopen. `alleenZiekte`: zonder wat alleen door zwangerschap of bevalling komt. -/
 @[artikel "7:629" 1]
-def Ziekteverzuim.ziekdeel (z : Ziekteverzuim) (op : Dag) : Rat := ((z.perioden.filter (·.bevat op)).map fun p => (p.gemist.1 : Rat) / p.gemist.2).foldl max 0
+def Ziekteverzuim.ziekdeel (z : Ziekteverzuim) (op : Dag) (alleenZiekte : Bool := false) : Rat := ((z.perioden.filter fun p => p.bevat op && !(alleenZiekte && p.zonderZiekte)).map fun p => (p.gemist.1 : Rat) / p.gemist.2).foldl max 0
 
 /-- Dag `op` van een werknemer die ziek is of was, voor de opbouw. Tijdens zwangerschaps- of bevallingsverlof geldt art. 7:635 lid 2; `uitkering`: zij heeft dan recht op de uitkering van de Wet arbeid en zorg. Is hij ziek zonder recht op loon, dan geldt lid 1 onder d over wat hij mist, als hij `tegenZijnWil` niet kan werken.
-Op elke andere dag heeft hij loon: omdat art. 7:629 dat geeft, of omdat hij gewoon werkt. -/
+Op elke andere dag heeft hij loon: omdat art. 7:629 dat geeft, of omdat hij gewoon werkt.
+Wat zij buiten het verlof alleen door zwangerschap of bevalling mist, valt niet onder lid 1 onder d (lezing 10). -/
 @[artikel "7:635" 1, artikel "7:635" 2, artikel "7:629" 1, artikel "7:629" 4]
 def Ziekteverzuim.opbouwdag (z : Ziekteverzuim) (duur : Arbeidsduur) (bovenwettelijk : Nat) (tegenZijnWil uitkering : Bool) (op : Dag) : Opbouwtijdvak :=
   let t : Opbouwtijdvak := { van := op, totEnMet := op, duur, bovenwettelijk }
   if z.verlof.any fun v => decide (v.van ≤ op) && decide (op ≤ v.totEnMet) then { t with metLoon := 0, zonderLoon := [(.zwangerschapOfBevalling uitkering, 1)] }
-  else if z.ziek op && !z.recht op then { t with metLoon := 1 - z.ziekdeel op, zonderLoon := [(.nietInStaat tegenZijnWil false, z.ziekdeel op)] } else t
+  else if z.ziek op && !z.recht op then { t with metLoon := 1 - z.ziekdeel op, zonderLoon := [(.nietInStaat tegenZijnWil false, z.ziekdeel op true), (.nietInStaat tegenZijnWil true, z.ziekdeel op - z.ziekdeel op true)] } else t
 
-/-- **Ziekte en verlof kosten geen vakantie, met of zonder loon.** Dat geldt voor elke werknemer die tegen zijn wil niet kan werken en voor verlof met een uitkering, op elke dag, voor het minimum en voor de extra dagen. -/
-theorem art7_635_ziekteVol (z : Ziekteverzuim) (a : Arbeidsduur) (n : Nat) (op : Dag) (d : Vakantiedeel) : let t := z.opbouwdag a n true true op
+/-- **Gewone ziekte en verlof kosten geen vakantie, met of zonder loon.** Dat geldt voor elke werknemer die door gewone ziekte tegen zijn wil niet kan werken en voor verlof met een uitkering, op elke dag, voor het minimum en voor de extra dagen. -/
+theorem art7_635_ziekteVol (z : Ziekteverzuim) (a : Arbeidsduur) (n : Nat) (op : Dag) (d : Vakantiedeel) (gewoon : ∀ p ∈ z.perioden, p.zonderZiekte = false) : let t := z.opbouwdag a n true true op
     t.deel [] d = 1 ∧ t.deel [] d * t.perJaar d = (if d = .wettelijk then art7_634_lid1_minimum a else (n : Rat)) := by
   have k : ∀ (b : Nat) (l : Rat) (v : List (Geenloonreden × Rat)), ({ van := op, totEnMet := op, duur := a, bovenwettelijk := b, metLoon := l, zonderLoon := v } : Opbouwtijdvak).deel [] d = ({ van := 0, totEnMet := 0, duur := .perWeek 0, metLoon := l, zonderLoon := v } : Opbouwtijdvak).deel [] d := fun _ _ _ => rfl
-  have half (q : Rat) : ({ van := 0, totEnMet := 0, duur := .perWeek 0, metLoon := 1 - q, zonderLoon := [(.nietInStaat true false, q)] } : Opbouwtijdvak).deel [] d = 1 := by
+  have gelijk : z.ziekdeel op true = z.ziekdeel op := by
+    have : z.perioden.filter (fun p => p.bevat op && !(true && p.zonderZiekte)) = z.perioden.filter fun p => p.bevat op && !(false && p.zonderZiekte) := List.filter_congr fun p hp => by simp [gewoon p hp]
+    simp only [Ziekteverzuim.ziekdeel, this]
+  have half (q r : Rat) : ({ van := 0, totEnMet := 0, duur := .perWeek 0, metLoon := 1 - q, zonderLoon := [(.nietInStaat true false, q), (.nietInStaat true true, r)] } : Opbouwtijdvak).deel [] d = 1 := by
+    have e0 : (Geenloonreden.nietInStaat true true).telt [] d = false := by cases d <;> decide
     have e : (Geenloonreden.nietInStaat true false).telt [] d = true := by cases d <;> decide
     have e1 : ((Geenloonreden.nietInStaat true false).regel == some Vakantieregel.zwangerschap || (Geenloonreden.nietInStaat true false).regel == some Vakantieregel.adoptie) = false := by decide
     have e2 : ((Geenloonreden.nietInStaat true false).regel == some Vakantieregel.zonderLoon) = true := by decide
     have e3 : ((Geenloonreden.nietInStaat true false).regel == some Vakantieregel.onderricht) = false := by decide
-    simp [Opbouwtijdvak.deel, e, e1, e2, e3]
+    simp [Opbouwtijdvak.deel, e, e0, e1, e2, e3]
     grind
   have vol : (z.opbouwdag a n true true op).deel [] d = 1 := by
     unfold Ziekteverzuim.opbouwdag
@@ -436,7 +464,7 @@ theorem art7_635_ziekteVol (z : Ziekteverzuim) (a : Arbeidsduur) (n : Nat) (op :
     split
     · rw [k]; cases d <;> decide +kernel
     · split
-      · rw [k]; exact half _
+      · rw [k, gelijk]; exact half _ _
       · rw [k]; cases d <;> decide +kernel
   refine ⟨vol, ?_⟩
   rw [vol, Rat.one_mul]
@@ -448,5 +476,10 @@ theorem art7_635_lid1_naHetLoon (d : Vakantiedeel) : let z := voorbeeldverzuim; 
     let f (z : Ziekteverzuim) (wil uitkering : Bool) (op : Dag) := (z.opbouwdag (.perWeek 2400) 0 wil uitkering op).deel [] d
     z.recht 728 = true ∧ z.recht 729 = false ∧ f z true true 729 = 1 ∧ f z false true 728 = 1 ∧ f z false true 729 = 0 ∧ f half false true 729 = 1 / 2 ∧ f half true true 729 = 1 ∧ f z false true 0 = 1 ∧ (z.opbouwdag (.perWeek 2400) 0 true true 0).zonderLoon = [] ∧
     (verlof.opbouwdag (.perWeek 2400) 0 true true 10).zonderLoon = [(.zwangerschapOfBevalling true, 1)] ∧ f verlof true false 10 = 0 ∧ f verlof true false 20 = 0 ∧ f verlof true false 21 = 1 ∧ f verlof true false 9 = 1 := by cases d <;> decide +kernel
+
+/-- **Mist zij buiten het verlof haar werk alleen door haar zwangerschap, dan valt dat niet onder onderdeel d.** Zolang zij loon krijgt, bouwt zij gewoon op; stopt dat na 104 weken, dan niet meer. Is zij daarnaast voor de helft ziek, dan telt die helft wel. -/
+theorem art7_635_lid1_zwangerschapBuitenVerlof (d : Vakantiedeel) : let p : Ziekteperiode := { van := 1, totEnMet := 2000, zonderZiekte := true }; let f (l : List Ziekteperiode) (op : Dag) := (({ voorbeeldverzuim with perioden := l } : Ziekteverzuim).opbouwdag (.perWeek 2400) 0 true true op).deel [] d
+    f [p] 728 = 1 ∧ f [p] 729 = 0 ∧ f [{ p with zonderZiekte := false }] 729 = 1 ∧ f [p, { van := 1, totEnMet := 2000, gemist := (1, 2) }] 729 = 1 / 2 ∧ f [{ p with gemist := (1, 2) }] 729 = 1 / 2 ∧
+    (({ voorbeeldverzuim with perioden := [p, { van := 1, totEnMet := 2000, gemist := (1, 2) }] } : Ziekteverzuim).opbouwdag (.perWeek 2400) 0 true true 729).zonderLoon = [(.nietInStaat true false, 1 / 2), (.nietInStaat true true, 1 / 2)] := by cases d <;> decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

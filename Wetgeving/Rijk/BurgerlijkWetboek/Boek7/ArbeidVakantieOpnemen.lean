@@ -12,11 +12,12 @@ Bron: BWBR0005290, toestand 9 december 2026.
 
 **Lezingen.**
 1. *Twee weken (7:638 lid 2).* De termijn begint op de dag nadat de werknemer zijn wensen schriftelijk heeft laten weten. Eindigt hij op een zaterdag, zondag of feestdag, dan loopt hij door tot en met de eerste werkdag daarna (Algemene termijnenwet). Andere lezing: precies veertien dagen.
-2. *Redenen aangevoerd (7:638 lid 2).* Voert de werkgever op tijd schriftelijk redenen aan die niet gewichtig blijken, dan is de vakantie niet vanzelf vastgesteld, maar moet hij de wensen wel volgen. Andere lezing: dan staat de vakantie ook vast.
+2. *Redenen aangevoerd (7:638 lid 2).* Voert de werkgever op tijd schriftelijk redenen aan die niet gewichtig blijken, dan is de vakantie niet vanzelf vastgesteld, maar moet hij de wensen wel volgen. Komt er daarna, voordat de vakantie is vastgesteld, alsnog een gewichtige reden, dan telt die. Andere lezing: dan staat de vakantie ook vast, of kan de werkgever na de twee weken geen nieuwe reden meer aanvoeren.
+   Redenen van voor de wens zijn niet aangevoerd "nadat" hij die kenbaar maakte: zij houden de twee weken niet tegen.
 3. *Twee weken of tweemaal een week (7:638 lid 3).* De werkgever voldoet met een van beide. Andere lezing: de werknemer kiest.
 4. *Welke vakantie het eerst opgaat.* De wet zegt het niet. Wij nemen wat het eerst vervalt of verjaart, zoals dat op de dag van opnemen was, en bij gelijke datum het minimum. Andere lezing: de oudste aanspraak eerst.
 5. *Opnemen voordat het is opgebouwd.* Ook dat regelt de wet niet. De vakantie van het lopende kalenderjaar geldt als een geheel: wie in augustus opneemt, put ook uit wat hij later dat jaar opbouwt. Neemt hij nog meer op, dan gaat dat af van de opbouw van latere jaren; tot die tijd is het `tekort`. Verzuim en ziekte die als
-   vakantie gelden, putten nooit uit een later jaar. Afkoop kan alleen van wat op die dag "is verworven" (7:640 lid 2). Andere lezing: te veel verleende vakantie blijft voor rekening van de werkgever.
+   vakantie gelden, putten nooit uit een later jaar. Afkoop kan alleen van wat op die dag "is verworven" (7:640 lid 2) en nog niet is opgenomen; hoeveel dat is, staat daarna vast. Geeft de telling per maand (7:634 lid 3) bij het einde iets minder dan naar dagen al was verkocht, dan wordt het saldo nul en geen schuld. Andere lezing: te veel verleende vakantie blijft voor rekening van de werkgever.
 6. *Instemmen met vakantie in plaats van verzuim (7:636 lid 1 en 7:637 lid 1).* "Ten minste recht houdt op het … minimum": zulke dagen gaan alleen af van de vakantie boven het minimum. Art. 7:638 lid 8, eerste zin, heeft die woorden niet: wie tijdens zijn vakantie ziek wordt en instemt, kan ook het minimum
    gebruiken. Andere lezing: ook daar blijft het minimum buiten schot.
 7. *Ziektedagen volgens afspraak (7:637 lid 2 en 3, 7:638 lid 8).* Het hoogste aantal is wat voor dat jaar boven het minimum is overeengekomen, bij een deel van een jaar met dezelfde telling als de opbouw. De dagen gaan alleen af van vakantie boven het minimum die er nog is. Andere lezing: het volle aantal van het contract, ook bij
@@ -29,6 +30,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 13. *Minder meenemen naar een nieuwe baan (7:641 lid 4).* Van de meegenomen aanspraak blijft ten minste het deel dat bij de vorige werkgever tot het minimum hoorde. Andere lezing: samen met de vakantie bij de nieuwe werkgever moet hij vier weken per jaar houden.
 14. *Gelegenheid voor vier weken (7:638 lid 1).* De aanspraak "op grond van artikel 634" omvat ook wat over tijd zonder loon is opgebouwd, want art. 7:635 vult die aanspraak aan. Andere lezing: alleen de opbouw over tijd met loon.
 15. *Resterende aanspraak (7:638 lid 6).* Vakantie die al is vastgesteld maar nog niet genoten, hoort daar niet meer bij. Andere lezing: pas als zij is genoten.
+16. *Zwangerschap tijdens een vastgestelde vakantie (7:636 lid 2 en 7:638 lid 8).* Kan zij dan door zwangerschap of bevalling niet werken, of begint haar verlof, dan zijn die dagen nooit vakantie, ook niet met instemming of een afspraak. Andere lezing: art. 7:638 lid 8 geldt voor elke ziekte tijdens de vakantie, ook door zwangerschap, zodat zij ermee kan instemmen.
 
 **Invoer.** Open normen: of redenen gewichtig zijn, en of iemand redelijkerwijs geen vakantie kon opnemen (daar hoort ook bij of de werkgever hem genoeg heeft gewaarschuwd; rechtspraak niet gezocht).
 -/
@@ -111,7 +113,7 @@ def Vakantiewens.stand (w : Vakantiewens) (op : Dag) : Vakantievaststelling :=
   if w.regeling.any (·.voorziet w.deel) then .volgensRegeling
   else
     let gemeld := w.redenen.filter fun r => decide (r.op ≤ op)
-    let tijdig := gemeld.any fun r => r.schriftelijk && w.uiterlijk.any (r.op ≤ ·)
+    let tijdig := gemeld.any fun r => r.schriftelijk && decide (w.kenbaarOp ≤ r.op) && w.uiterlijk.any (r.op ≤ ·)
     if w.schriftelijk && !tijdig && w.uiterlijk.any (· < op) then .vastVolgensWensen
     else if gemeld.any (·.gewichtig) then .werkgeverBepaalt else .moetWensenVolgen
 
@@ -120,6 +122,11 @@ theorem art7_638_lid2_zwijgen : let w : Vakantiewens := { kenbaarOp := Datum.nr 
     w.stand (juni 15) = .moetWensenVolgen ∧ w.stand (juni 16) = .vastVolgensWensen ∧ (met { op := juni 15 }).stand (juni 16) = .werkgeverBepaalt ∧ (met { op := juni 16 }).stand (juni 16) = .vastVolgensWensen ∧
     (met { op := juni 15, schriftelijk := false }).stand (juni 16) = .vastVolgensWensen ∧ (met { op := juni 15, gewichtig := false }).stand (juni 16) = .moetWensenVolgen ∧
     { w with redenen := [{ op := juni 3, schriftelijk := false }, { op := juni 10 }] }.stand (juni 16) = .werkgeverBepaalt ∧ ({ kenbaarOp := Datum.nr ⟨2026, 5, 2⟩ } : Vakantiewens).uiterlijk = some (Datum.nr ⟨2026, 5, 18⟩) := by decide +kernel
+
+/-- **Een brief van voor de aanvraag telt niet, een van dezelfde dag wel.** Wie in mei schreef dat juli te druk is, moet na de aanvraag van 1 juni opnieuw schrijven. Gaf de werkgever op tijd een reden die niet gewichtig was, dan staat er niets vast en telt een echte reden van 20 juni nog. -/
+theorem art7_638_lid2_nadat : let juni (n : Nat) := Datum.nr ⟨2026, 6, n⟩; let s (r : List Redenenmelding) (n : Nat) := ({ kenbaarOp := juni 1, redenen := r } : Vakantiewens).stand (juni n)
+    s [{ op := juni 1 - 1 }] 16 = .vastVolgensWensen ∧ s [{ op := juni 1 }] 16 = .werkgeverBepaalt ∧ s [{ op := juni 1 - 1 }, { op := juni 10 }] 16 = .werkgeverBepaalt ∧ s [{ op := juni 10, gewichtig := false }, { op := juni 20 }] 19 = .moetWensenVolgen ∧
+    s [{ op := juni 10, gewichtig := false }, { op := juni 20 }] 20 = .werkgeverBepaalt ∧ s [{ op := juni 20 }] 20 = .vastVolgensWensen := by decide +kernel
 
 /-- **Ook de werknemer moet schriftelijk vragen.** Vroeg hij het mondeling, dan staat er na twee weken niets vast, maar de werkgever moet zijn wensen nog steeds volgen als hij geen gewichtige redenen heeft. -/
 theorem art7_638_lid2_mondeling (d e : Dag) : ({ kenbaarOp := d, schriftelijk := false } : Vakantiewens).stand e = .moetWensenVolgen ∧ ({ kenbaarOp := d, schriftelijk := false, redenen := [{ op := d, schriftelijk := false }] } : Vakantiewens).stand (d + e) = .werkgeverBepaalt := by
@@ -340,7 +347,15 @@ structure Vakantieboeking where
   soort : Vakantieboekingssoort := .opgenomen
   /-- De dag waarop deze vakantie is vastgesteld, als dat eerder was. -/
   vastgesteldOp : Option Dag := none
+  /-- Delen van `tijd` waarin iets anders gold, samen hooguit `tijd`. Werd hij tijdens de vakantie twee dagen ziek, dan zijn dat 960 minuten `.ziekTijdensVakantie`: die vervangen twee opgenomen dagen en komen er niet bij. Kon zij die dagen door zwangerschap of bevalling niet werken, dan is het `.verzuim (.nietInStaat true true)` (lezing 16).
+  Een losse boeking `.ziekTijdensVakantie` is alleen juist als die dagen niet ook als opgenomen zijn geboekt. -/
+  daarvan : List (Nat × Vakantieboekingssoort) := []
   deriving DecidableEq, Repr
+
+/-- De boeking in delen: wat echt zo is verlopen, en wat anders liep. -/
+@[artikel "7:638" 8]
+def Vakantieboeking.delen (b : Vakantieboeking) : List Vakantieboeking :=
+  { b with tijd := b.tijd - (b.daarvan.map (·.1)).sum, daarvan := [] } :: b.daarvan.map fun d => { b with tijd := d.1, soort := d.2, daarvan := [] }
 
 /-! ## Het saldo -/
 
@@ -431,44 +446,55 @@ structure Vakantiestand where
 @[artikel "7:637" 2, artikel "7:637" 3, artikel "7:638" 8]
 def art7_637_lid3_ruimte (overeengekomen al tijd : Rat) : Rat := min tijd (max 0 (overeengekomen - al))
 
-/-- Art. 7:640 lid 2: hoeveel van de vakantie boven het minimum in `s` op dag `op` al "is verworven", als de stand de opbouw tot en met dag `peil` bevat. -/
-@[artikel "7:640" 2]
-def Vakantierecht.alVerworven (v : Vakantierecht) (peil op : Dag) (s : Vakantiestand) : Rat :=
-  ((v.volgorde op (·.2 == .bovenwettelijk)).map fun k => max 0 (((s.potten.filter (·.sleutel == k)).map (·.rest)).sum - (v.opbouw.verworven .bovenwettelijk k.1 peil - v.opbouw.verworven .bovenwettelijk k.1 op))).sum
-
-/-- Verwerk één boeking. Alleen vakantie die te veel is opgenomen, blijft als tekort staan. `peil`: de dag waarvoor het saldo wordt berekend. -/
+/-- Verwerk `tijd` van één boeking. Alleen vakantie die te veel is opgenomen, blijft als tekort staan. -/
 @[artikel "7:636" 1, artikel "7:637" 1, artikel "7:637" 2, artikel "7:637" 3, artikel "7:638" 8, artikel "7:640" 2]
-def Vakantierecht.boek (v : Vakantierecht) (peil : Dag) (s : Vakantiestand) (b : Vakantieboeking) : Vakantiestand :=
+def Vakantierecht.boek (v : Vakantierecht) (s : Vakantiestand) (b : Vakantieboeking) (tijd : Rat) : Vakantiestand :=
   let boven := v.volgorde b.op (·.2 == .bovenwettelijk)
   match b.soort.afschrijving v.ziekteafspraken with
   | .niets => s
   | .alles =>
-    let r := neemVakantie (v.volgorde b.op fun _ => true) b.tijd s.potten
+    let r := neemVakantie (v.volgorde b.op fun _ => true) tijd s.potten
     { s with potten := r.1, tekort := if b.soort == .opgenomen then s.tekort + r.2 else s.tekort }
-  | .alleenBovenwettelijk => { s with potten := (neemVakantie boven b.tijd s.potten).1 }
-  | .verworvenBovenwettelijk => { s with potten := (neemVakantie boven (min b.tijd (v.alVerworven peil b.op s)) s.potten).1 }
+  | .alleenBovenwettelijk | .verworvenBovenwettelijk => { s with potten := (neemVakantie boven tijd s.potten).1 }
   | .binnenJaargrens =>
     let jaar := Kalender.jaarVan b.op
-    let ruimte := art7_637_lid3_ruimte (v.opbouw.overeengekomenBoven jaar) ((s.ziekteVolgensAfspraak.filter (·.1 == jaar)).map (·.2)).sum b.tijd
+    let ruimte := art7_637_lid3_ruimte (v.opbouw.overeengekomenBoven jaar) ((s.ziekteVolgensAfspraak.filter (·.1 == jaar)).map (·.2)).sum tijd
     let r := neemVakantie boven ruimte s.potten
     { s with potten := r.1, ziekteVolgensAfspraak := (jaar, ruimte - r.2) :: s.ziekteVolgensAfspraak }
 
-/-- Het jaar `jaar` verwerken: eerst gaat een tekort uit eerdere jaren van de nieuwe opbouw af (lezing 5), daarna komen de boekingen van dat jaar. -/
+/-- Het jaar `jaar` verwerken: eerst gaat een tekort uit eerdere jaren van de nieuwe opbouw af (lezing 5), daarna komen de boekingen van dat jaar, elk met haar hoeveelheid. -/
 @[artikel "7:638" 6]
-def Vakantierecht.verwerkJaar (v : Vakantierecht) (peil : Dag) (s : Vakantiestand) (jaar : Nat) : Vakantiestand :=
+def Vakantierecht.verwerkJaar (v : Vakantierecht) (boekingen : List (Vakantieboeking × Rat)) (peil : Dag) (s : Vakantiestand) (jaar : Nat) : Vakantiestand :=
   let r := neemVakantie (v.volgorde (Kalender.beginJaar jaar) (·.1 == jaar)) s.tekort s.potten
-  (v.boekingen.filter fun b => decide (b.op ≤ peil) && Kalender.jaarVan b.op == jaar).foldl (v.boek peil) { s with potten := r.1, tekort := r.2 }
+  (boekingen.filter fun b => decide (b.1.op ≤ peil) && Kalender.jaarVan b.1.op == jaar).foldl (fun s b => v.boek s b.1 b.2) { s with potten := r.1, tekort := r.2 }
 
 /-- Art. 7:641 lid 1: na het einde van de arbeidsovereenkomst blijft het saldo dat van de laatste dag (lezing 11). -/
 @[artikel "7:641" 1]
 def Vakantierecht.peildag (v : Vakantierecht) (op : Dag) : Dag := min op (v.opbouw.dienst.totEnMet.getD op)
 
-/-- De stand op dag `op`. -/
+/-- De stand op dag `op` na deze boekingen, elk met haar hoeveelheid. -/
 @[artikel "7:638" 6]
-def Vakantierecht.stand (v : Vakantierecht) (op : Dag) : Vakantiestand :=
+def Vakantierecht.standNa (v : Vakantierecht) (boekingen : List (Vakantieboeking × Rat)) (op : Dag) : Vakantiestand :=
   let peil := v.peildag op
   let begin_ := Kalender.jaarVan v.opbouw.dienst.van
-  ((List.range (Kalender.jaarVan peil + 1 - begin_)).map (begin_ + ·)).foldl (v.verwerkJaar peil) { potten := (v.sleutels peil).map fun k => ⟨k, v.opbouw.verworven k.2 k.1 peil⟩ }
+  ((List.range (Kalender.jaarVan peil + 1 - begin_)).map (begin_ + ·)).foldl (v.verwerkJaar boekingen peil) { potten := (v.sleutels peil).map fun k => ⟨k, v.opbouw.verworven k.2 k.1 peil⟩ }
+
+/-- De vakantie van deze soort die in de stand nog over is en op dag `op` nog bestaat. -/
+@[artikel "7:640a", artikel "7:642"]
+def Vakantierecht.over (v : Vakantierecht) (s : Vakantiestand) (d : Vakantiedeel) (op : Dag) : Rat := ((s.potten.filter fun p => p.sleutel.2 == d && v.bestaat p.sleutel (v.peildag op)).map (·.rest)).sum
+
+/-- Hoeveel tijd een boeking beslaat, na de boekingen `eerder`. Bij afkoop staat dat op de dag zelf vast: hooguit wat dan boven het minimum "is verworven" en nog over is (art. 7:640 lid 2). -/
+@[artikel "7:640" 2]
+def Vakantierecht.hoeveelheid (v : Vakantierecht) (eerder : List (Vakantieboeking × Rat)) (b : Vakantieboeking) : Rat :=
+  if b.soort.afschrijving v.ziekteafspraken == .verworvenBovenwettelijk then min b.tijd (v.over (v.standNa eerder b.op) .bovenwettelijk b.op) else b.tijd
+
+/-- Alle delen van de boekingen met hun hoeveelheid. Er komt geen peildag aan te pas. -/
+@[artikel "7:638" 8, artikel "7:640" 2]
+def Vakantierecht.vasteBoekingen (v : Vakantierecht) : List (Vakantieboeking × Rat) := (v.boekingen.flatMap (·.delen)).foldl (fun l b => l ++ [(b, v.hoeveelheid l b)]) []
+
+/-- De stand op dag `op`. -/
+@[artikel "7:638" 6]
+def Vakantierecht.stand (v : Vakantierecht) (op : Dag) : Vakantiestand := v.standNa v.vasteBoekingen op
 
 /-- Hoeveel vakantie er nog is, in minuten. -/
 @[artikel "7:638" 6, artikel "7:641" 1]
@@ -483,8 +509,7 @@ structure Vakantiesaldo where
 @[artikel "7:634" 1, artikel "7:638" 6, artikel "7:640a", artikel "7:641" 1, artikel "7:642"]
 def Vakantierecht.saldo (v : Vakantierecht) (op : Dag) : Vakantiesaldo :=
   let s := v.stand op
-  let som (d : Vakantiedeel) := ((s.potten.filter fun p => p.sleutel.2 == d && v.bestaat p.sleutel (v.peildag op)).map (·.rest)).sum
-  ⟨som .wettelijk, som .bovenwettelijk, s.tekort⟩
+  ⟨v.over s .wettelijk op, v.over s .bovenwettelijk op, s.tekort⟩
 
 /-- Potten waar niet uit wordt geput, blijven gelijk. -/
 theorem neemVakantie_buiten (q : Potsleutel → Bool) (ks : List Potsleutel) (h : ∀ k ∈ ks, q k = false) (tijd : Rat) (ps : List Vakantiepot) : (neemVakantie ks tijd ps).1.filter (q ·.sleutel) = ps.filter (q ·.sleutel) := by
@@ -508,7 +533,7 @@ theorem Vakantierecht.volgorde_mag (v : Vakantierecht) (op : Dag) (mag : Potsleu
   exact h.2.1
 
 /-- **Een boeking raakt nooit de vakantie van een later jaar**, wat er ook wordt geboekt. Wat te veel is opgenomen, blijft als tekort staan. -/
-theorem Vakantierecht.boek_latereJaren (v : Vakantierecht) (peil : Dag) (s : Vakantiestand) (b : Vakantieboeking) : (v.boek peil s b).potten.filter (fun p => decide (Kalender.jaarVan b.op < p.sleutel.1)) = s.potten.filter fun p => decide (Kalender.jaarVan b.op < p.sleutel.1) := by
+theorem Vakantierecht.boek_latereJaren (v : Vakantierecht) (s : Vakantiestand) (b : Vakantieboeking) (tijd : Rat) : (v.boek s b tijd).potten.filter (fun p => decide (Kalender.jaarVan b.op < p.sleutel.1)) = s.potten.filter fun p => decide (Kalender.jaarVan b.op < p.sleutel.1) := by
   have h (mag : Potsleutel → Bool) (tijd : Rat) := neemVakantie_buiten (fun k => decide (Kalender.jaarVan b.op < k.1)) (v.volgorde b.op mag) (fun k hk => by simpa using (v.volgorde_mag b.op mag k hk).2) tijd s.potten
   unfold boek
   simp only
@@ -517,13 +542,13 @@ theorem Vakantierecht.boek_latereJaren (v : Vakantierecht) (peil : Dag) (s : Vak
   all_goals exact h _ _
 
 /-- **Alleen opgenomen vakantie kan een tekort geven.** Verzuim, ziekte en afkoop komen nooit ten laste van latere opbouw. -/
-theorem Vakantierecht.boek_tekort (v : Vakantierecht) (peil : Dag) (s : Vakantiestand) (b : Vakantieboeking) (h : b.soort ≠ .opgenomen) : (v.boek peil s b).tekort = s.tekort := by
+theorem Vakantierecht.boek_tekort (v : Vakantierecht) (s : Vakantiestand) (b : Vakantieboeking) (tijd : Rat) (h : b.soort ≠ .opgenomen) : (v.boek s b tijd).tekort = s.tekort := by
   unfold boek
   simp only
   split <;> simp [h]
 
 /-- **Wat er ook voor verzuim, ziekte of afkoop wordt geboekt, het minimum blijft onaangetast**, tenzij de tijd echt vakantie is: opgenomen, of in dit geval door de werknemer als vakantie aanvaard bij ziekte tijdens zijn vakantie of bij gewoon onbetaald verlof. -/
-theorem Vakantierecht.boek_minimum (v : Vakantierecht) (peil : Dag) (s : Vakantiestand) (b : Vakantieboeking) (h : b.soort.afschrijving v.ziekteafspraken ≠ .alles) : (v.boek peil s b).potten.filter (·.sleutel.2 == .wettelijk) = s.potten.filter (·.sleutel.2 == .wettelijk) := by
+theorem Vakantierecht.boek_minimum (v : Vakantierecht) (s : Vakantiestand) (b : Vakantieboeking) (tijd : Rat) (h : b.soort.afschrijving v.ziekteafspraken ≠ .alles) : (v.boek s b tijd).potten.filter (·.sleutel.2 == .wettelijk) = s.potten.filter (·.sleutel.2 == .wettelijk) := by
   have h' (tijd : Rat) := neemVakantie_buiten (·.2 == .wettelijk) (v.volgorde b.op (·.2 == .bovenwettelijk)) (fun k hk => by have := (v.volgorde_mag b.op _ k hk).1; simp_all) tijd s.potten
   unfold boek
   simp only
@@ -531,6 +556,21 @@ theorem Vakantierecht.boek_minimum (v : Vakantierecht) (peil : Dag) (s : Vakanti
   · rfl
   · contradiction
   all_goals exact h' _
+
+/-- **Wat is geboekt, staat vast: latere boekingen veranderen de hoeveelheden niet.** Zo blijft ook een afkoop wat hij op zijn eigen dag was. -/
+theorem Vakantierecht.vasteBoekingen_later (v : Vakantierecht) (later : List Vakantieboeking) : ∃ rest, { v with boekingen := v.boekingen ++ later }.vasteBoekingen = v.vasteBoekingen ++ rest := by
+  have h (bs : List Vakantieboeking) (l : List (Vakantieboeking × Rat)) : ∃ rest, bs.foldl (fun l b => l ++ [(b, v.hoeveelheid l b)]) l = l ++ rest := by
+    induction bs generalizing l with
+    | nil => exact ⟨[], by simp⟩
+    | cons b bs ih =>
+      obtain ⟨r, hr⟩ := ih (l ++ [(b, v.hoeveelheid l b)])
+      exact ⟨(b, v.hoeveelheid l b) :: r, by rw [List.foldl_cons, hr]; simp⟩
+  obtain ⟨r, hr⟩ := h (later.flatMap (·.delen)) v.vasteBoekingen
+  refine ⟨r, ?_⟩
+  rw [← hr]
+  unfold vasteBoekingen
+  rw [List.flatMap_append, List.foldl_append]
+  rfl
 
 /-- Een voltijder met vier weken en vijf extra dagen per jaar, in dienst vanaf 1 januari 2026. Een werkdag is 480 minuten. -/
 def voorbeeldvakantie (b : List Vakantieboeking) : Vakantierecht := { opbouw := voltijdvakantie ⟨2026, 1, 1⟩ ⟨2035, 12, 31⟩, boekingen := b }
@@ -568,6 +608,19 @@ theorem vakantiesaldo_nooitVooruit : let eind := Datum.nr ⟨2027, 12, 31⟩; le
     (v [op 11 2 2400 (.afkoop .schriftelijk), op 12 7 2400 (.ziek .geen)]).saldo eind = ⟨9600, 2400, 0⟩ ∧ (v [op 11 2 2400 (.afkoop .schriftelijk)]).saldo eind = ⟨9600, 4800 - 306 * 2400 / 365, 0⟩ ∧ (v [op 11 2 480 (.afkoop .schriftelijk)]).saldo eind = ⟨9600, 4320, 0⟩ ∧
     (v [op 8 3 11700 .opgenomen, op 11 2 480 (.afkoop .schriftelijk)]).saldo eind = ⟨9600, 2700, 0⟩ := by decide +kernel
 
+/-- **Wat is afgekocht, staat op de dag zelf vast, en het saldo is daarna op elk van de zes peildagen hier precies dat bedrag lager.** Nam hij in augustus 175 uur op, dan is er op 2 november 2026 niets meer boven het minimum en verkoopt hij niets, ook niet achteraf gezien. Na 10.000 opgenomen minuten is er nog 22000/365 (ruim een uur) te verkopen, en niet meer als de
+rest van het jaar is opgebouwd. Een tweede verkoop op dezelfde dag levert niets op. -/
+theorem art7_640_lid2_verkochtVast : let op (m d n : Nat) (s : Vakantieboekingssoort) : Vakantieboeking := { op := Datum.nr ⟨2026, m, d⟩, tijd := n, soort := s }; let verkoop := op 11 2 480 (.afkoop .schriftelijk)
+    let boven (b : List Vakantieboeking) (j m d : Nat) := ((voorbeeldvakantie b).saldo (Datum.nr ⟨j, m, d⟩)).bovenwettelijk; let verkocht (b : List Vakantieboeking) := (voorbeeldvakantie b).vasteBoekingen.map (·.2)
+    let dagen := [(2026, 11, 2), (2026, 11, 3), (2026, 12, 1), (2026, 12, 31), (2027, 7, 1), (2031, 12, 31)]
+    verkocht [op 8 3 10500 .opgenomen, verkoop] = [10500, 0] ∧ boven [op 8 3 10500 .opgenomen, verkoop] 2026 12 31 = 1500 ∧ verkocht [op 8 3 10000 .opgenomen, verkoop] = [10000, 22000 / 365] ∧ verkocht [op 8 3 10000 .opgenomen, verkoop, verkoop] = [10000, 22000 / 365, 0] ∧
+    dagen.all (fun (j, m, d) => boven [op 8 3 10000 .opgenomen, verkoop] j m d + 22000 / 365 == boven [op 8 3 10000 .opgenomen] j m d) = true := by decide +kernel
+
+/-- **Ziek in de vakantie: die dagen komen terug, en gaan er niet dubbel af.** Van tien opgenomen dagen was hij er twee ziek. Zonder afspraak kost dat acht dagen van het minimum. Met een schriftelijke afspraak gaan de twee ziektedagen van de extra dagen af, en stemt hij ermee in, dan blijven het tien gewone vakantiedagen. Kon zij die
+dagen door zwangerschap niet werken, dan zijn zij nooit vakantie, ook niet met instemming en een afspraak. -/
+theorem art7_638_lid8_vervangt : let s (z : Ziekteafspraken) (soort : Vakantieboekingssoort) := { voorbeeldvakantie [{ op := Datum.nr ⟨2026, 8, 3⟩, tijd := 4800, daarvan := [(960, soort)] }] with ziekteafspraken := z }.saldo (Datum.nr ⟨2026, 12, 31⟩); let p : Ziekteafspraken := ⟨some .schriftelijk, some .schriftelijk⟩
+    s {} (.ziekTijdensVakantie .geen) = ⟨5760, 2400, 0⟩ ∧ s p (.ziekTijdensVakantie .geen) = ⟨5760, 1440, 0⟩ ∧ s {} (.ziekTijdensVakantie .ditGeval) = ⟨4800, 2400, 0⟩ ∧ s p (.verzuim (.nietInStaat true true) .ditGeval) = ⟨5760, 2400, 0⟩ := by decide +kernel
+
 /-- **Een latere brief verandert niet waar vroegere vakantie van af ging.** Vrijwillig ingeleverde uren in maart 2031 kwamen van 2026, want die verjaarden het eerst. Stuit de werknemer in november de verjaring over 2026, dan is daar niets meer van over; de extra uren van 2027 waren er nog, tot en met 2032. -/
 theorem vakantiesaldo_latereStuiting : let o := voltijdvakantie ⟨2026, 1, 1⟩ ⟨2027, 12, 31⟩
     let v : Vakantierecht := { opbouw := { o with dienst := { van := o.dienst.van } }, boekingen := [{ op := Datum.nr ⟨2031, 3, 3⟩, tijd := 2400, soort := .verzuim .politiekVerlof .ditGeval }], stuitingen := [(2026, Datum.nr ⟨2031, 11, 3⟩, .aanmaning true none)] }
@@ -581,11 +634,11 @@ theorem art7_637_lid3_samen : let e : Vakantieboeking := { op := Datum.nr ⟨202
     boven [e, t, { e with op := Datum.nr ⟨2027, 3, 1⟩ }] ⟨p, p⟩ = [0, 2 * 480] ∧ boven [{ op := Datum.nr ⟨2026, 12, 1⟩, tijd := 960, soort := .afkoop .schriftelijk }] {} = [1440, 2400] ∧ art7_637_lid3_ruimte 2400 2400 480 = 0 ∧ art7_637_lid3_ruimte 2400 2000 480 = 400 ∧ art7_637_lid3_ruimte 2400 1920 480 = 480 ∧
     art7_637_lid3_ruimte 0 1 480 = 0 := by decide +kernel
 
-/-- Art. 7:638 lid 6: "de resterende aanspraak" op dag `op`: het saldo, min de vakantie die dan al is vastgesteld en nog moet komen (lezing 15). -/
+/-- Art. 7:638 lid 6: "de resterende aanspraak" op dag `op`: het saldo, min de vakantie die dan al is vastgesteld en nog moet komen (lezing 15). Na het einde van de arbeidsovereenkomst is er niets meer te verlenen: dan geldt art. 7:641. -/
 @[artikel "7:638" 6]
 def Vakantierecht.resterend (v : Vakantierecht) (op : Dag) : Rat :=
   let gepland := ((v.boekingen.filter fun b => b.soort == .opgenomen && decide (op < b.op) && b.vastgesteldOp.any (· ≤ op)).map fun b => (b.tijd : Rat)).sum
-  max 0 ((v.saldo op).wettelijk + (v.saldo op).bovenwettelijk - gepland)
+  if v.opbouw.dienst.totEnMet.any (· < op) then 0 else max 0 ((v.saldo op).wettelijk + (v.saldo op).bovenwettelijk - gepland)
 
 /-- Art. 7:638 lid 6: hoeveel de werkgever van het verzoek om losse dagen of uren moet verlenen, tenzij gewichtige redenen zich verzetten. -/
 @[artikel "7:638" 6]
@@ -597,6 +650,11 @@ theorem art7_638_lid6_uren : let zomer : Vakantieboeking := { op := Datum.nr ⟨
     g [zomer] 60 false = 60 ∧ g [zomer] 2400 false = 2400 ∧ g [zomer] 2401 false = 2400 ∧ g [zomer] 60 true = 0 ∧ g [zomer, winter (some oudjaar)] 2400 false = 480 ∧ g [zomer, winter (some (oudjaar + 1))] 2400 false = 2400 ∧ g [zomer, winter none] 2400 false = 2400 ∧
     g [zomer, { winter (some oudjaar) with tijd := 4800 }] 60 false = 0 ∧
     g [{ op := oudjaar, tijd := 480, vastgesteldOp := some (oudjaar - 10) }] 12000 false = 11520 := by decide +kernel
+
+/-- **Na de laatste werkdag kan hij geen vrije uren meer vragen.** Op 31 december 2026, zijn laatste dag, nog wel; op 1 januari 2027 niet meer. Is er geen einddag, dan kan het gewoon. Het saldo staat dan nog open, maar in geld (art. 7:641 lid 1). -/
+theorem art7_638_lid6_naEinde : let v : Vakantierecht := { opbouw := voltijdvakantie ⟨2026, 1, 1⟩ ⟨2026, 12, 31⟩ }
+    art7_638_lid6_verlenen v (Datum.nr ⟨2026, 12, 31⟩) 60 false = 60 ∧ art7_638_lid6_verlenen v (Datum.nr ⟨2027, 1, 1⟩) 60 false = 0 ∧ v.saldo (Datum.nr ⟨2027, 1, 1⟩) = ⟨9600, 2400, 0⟩ ∧
+    art7_638_lid6_verlenen { v with opbouw := { v.opbouw with dienst := { van := v.opbouw.dienst.van } } } (Datum.nr ⟨2027, 1, 1⟩) 60 false = 60 := by decide +kernel
 
 /-! ## Het einde van de arbeidsovereenkomst (art. 7:641) -/
 
