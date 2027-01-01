@@ -227,6 +227,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Consumentenkoop
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Consumentenkrediet
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Deeltijdgebruik
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.DigitaleInhoud
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.EindeVanRechtswege
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.FinancieleZekerheid
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Franchise
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Garantie
@@ -242,6 +243,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurOpzeggingsgronden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurOvergang
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurkoopOnroerend
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Huurprijs
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Ketenregeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KoopAflevering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KoopGebreken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KoopKoper
@@ -254,6 +256,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Lastgeving
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Levensverzekering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Lijfrente
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Medehuur
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.OntslagBegrippen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Opdracht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtAlgemeen
