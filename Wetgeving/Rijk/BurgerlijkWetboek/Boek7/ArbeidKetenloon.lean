@@ -11,7 +11,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidAfwijken
 Bron: BWBR0005290, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
 
-**Nummering.** Partij 0 is de werkgever, partij 1 zijn opdrachtgever of wederpartij (art. 7:616a), partij 2 de naast hogere, en zo verder. De laatste partij handelt niet in opdracht van een ander.
+**Nummering.** Partij 0 is de werkgever, partij 1 zijn opdrachtgever of wederpartij (art. 7:616a), partij 2 de naast hogere, en zo verder. De hoogste partij (`Keten.hoogste`) handelt niet in opdracht van een ander.
 
 **Lezingen.**
 1. *"de werkgever of diens opdrachtgever" (7:616b lid 2).* Een hogere partij komt pas in beeld als het bij de werkgever én bij zijn opdrachtgever is mislukt. Zij zijn ieder voor het geheel aansprakelijk, dus zolang een van beiden kan betalen, is de vordering
@@ -172,7 +172,7 @@ structure Keten where
   terUitvoering : Bool := true
   ligging : Ketenligging := {}
   werkgever : Ketenpartij := {}
-  /-- Partij 1, partij 2, enzovoort; de laatste handelt niet in opdracht van een ander. -/
+  /-- Partij 1, partij 2, enzovoort. Wie de hoogste is, zegt `Keten.hoogste`. -/
   hogere : List Ketenpartij
   deriving DecidableEq, Repr
 
@@ -329,6 +329,8 @@ structure Ketenmededeling where
   schriftelijkOfElektronisch : Bool := true
   aanHoogste : Bool := true
   inhoud : Mededelingsinhoud := .ingesteld
+  /-- De inhoud klopte op de dag van de mededeling: de vordering was toen ingesteld, of kon toen niet worden ingesteld. Wat de werknemer daarna nog doet, maakt niet uit. -/
+  klopteToen : Bool := true
   deriving DecidableEq, Repr
 
 /-- Het loon over één maand, in centen. -/
@@ -432,9 +434,9 @@ def Ketengeschil.zweeg (g : Ketengeschil) (n : Nat) : Bool := g.verzoeken.any fu
 @[artikel "7:616b" 4]
 def Ketengeschil.topVoorbereid (g : Ketengeschil) (m : Ketenmededeling) : Bool := let k := g.keten
   k.mislukt 0 && k.mislukt 1 &&
-  (m.schriftelijkOfElektronisch && m.aanHoogste && match m.inhoud with
+  (m.schriftelijkOfElektronisch && m.aanHoogste && m.klopteToen && match m.inhoud with
     | .ingesteld => [0, 1].any fun n => (k.partij n).any (·.ingesteld)
-    | .nietKunnenInstellen => [0, 1].any fun n => (k.partij n).any (!·.ingesteld) && (k.redenen n).contains .onvindbaar
+    | .nietKunnenInstellen => [0, 1].any fun n => (k.redenen n).contains .onvindbaar
     | .ietsAnders => false) &&
   (List.range k.hoogste).all fun n => !k.volgordeOpen g.zweeg n || (k.partij n).any (·.ingesteld) || (k.redenen n).contains .onvindbaar
 
@@ -484,7 +486,7 @@ theorem art7_616b_lid4_cumulatief : let g (k : Keten) (m : Ketenmededeling) : Li
     g voorbeeldketen { op := 1000 } = [.rechtstreeksNaarTop] ∧ g { voorbeeldketen with werkgever := {} } { op := 1000 } = [] ∧ g { voorbeeldketen with hogere := [{}, {}, {}] } { op := 1000 } = [] ∧
     g voorbeeldketen { op := 1000, schriftelijkOfElektronisch := false } = [] ∧ g voorbeeldketen { op := 1000, aanHoogste := false } = [] ∧ g voorbeeldketen { op := 1000, inhoud := .ietsAnders } = [] ∧
     g voorbeeldketen { op := 1000, inhoud := .nietKunnenInstellen } = [] ∧ g { voorbeeldketen with hogere := [{ faillietePartij with bekendeWoonplaats := false, bekendWerkelijkVerblijf := false, verloop := .nietIngesteld }, {}, {}] } { op := 1000, inhoud := .nietKunnenInstellen } = [.rechtstreeksNaarTop] ∧
-    g { voorbeeldketen with hogere := [{ faillietePartij with bekendeWoonplaats := false, bekendWerkelijkVerblijf := false }, {}, {}] } { op := 1000, inhoud := .nietKunnenInstellen } = [] ∧
+    g { voorbeeldketen with hogere := [{ faillietePartij with bekendeWoonplaats := false, bekendWerkelijkVerblijf := false }, {}, {}] } { op := 1000, inhoud := .nietKunnenInstellen } = [.rechtstreeksNaarTop] ∧ g voorbeeldketen { op := 1000, klopteToen := false } = [] ∧
     g { voorbeeldketen with hogere := [faillietePartij, { verloop := .nietIngesteld }, {}] } { op := 1000 } = [] ∧
     [1366, 1367].map (fun op => ({ keten := voorbeeldketen, op := op, mededeling := some { op := 1000 } } : Ketengeschil).gronden 3) = [[], [.rechtstreeksNaarTop]] := by decide +kernel
 
@@ -525,10 +527,10 @@ theorem art7_616c_gronden : let g (l : Ketenligging) : Ketengeschil := { keten :
 
 /-! ## Verhaal (art. 7:616d) -/
 
-/-- Art. 7:616d: op wie kan partij `n`, die een vordering op grond van art. 7:616b voldeed, verhaal nemen? Op de werkgever, en op elke andere opdrachtgever of wederpartij tegen wie de vordering niet slaagde "vanwege" onderdeel a, b of d. Wie niet aansprakelijk is, valt daar niet onder: dan is onderdeel e de oorzaak. Kon de vordering door onderdeel a niet worden ingesteld, dan telt dat alleen bij een lagere partij: een hogere was nog niet aan de beurt. -/
+/-- Art. 7:616d: op wie kan partij `n`, die een vordering op grond van art. 7:616b voldeed, verhaal nemen? Op de werkgever, en op elke andere opdrachtgever of wederpartij tegen wie de vordering niet slaagde "vanwege" onderdeel a, b of d. Wie niet aansprakelijk is, valt daar niet onder: dan is onderdeel e de oorzaak. Kon de vordering door onderdeel a niet worden ingesteld, dan telt dat alleen bij een partij die aan de beurt was: volgens lid 2, of omdat zij zweeg (`zweeg`, art. 7:616e lid 2). -/
 @[artikel "7:616d"]
-def Keten.verhaalOp (k : Keten) (n : Nat) : List Nat := if n < 2 || !k.aansprakelijk n || !k.ligging.geldt .a616d then [] else
-  (List.range (k.hoogste + 1)).filter fun j => j == 0 || (j != n && k.aansprakelijk j && k.mislukt j && (decide (j < n) || (k.partij j).any (·.ingesteld)) && (k.redenen j).any fun r => [.onvindbaar, .nietIngeschreven, .nietUitvoerbaar].contains r)
+def Keten.verhaalOp (k : Keten) (n : Nat) (zweeg : Nat → Bool := fun _ => false) : List Nat := if n < 2 || !k.aansprakelijk n || !k.ligging.geldt .a616d then [] else
+  (List.range (k.hoogste + 1)).filter fun j => j == 0 || (j != n && k.aansprakelijk j && k.mislukt j && (j == 1 || k.volgordeOpen zweeg j || zweeg j || (k.partij j).any (·.ingesteld)) && (k.redenen j).any fun r => [.onvindbaar, .nietIngeschreven, .nietUitvoerbaar].contains r)
 
 /-- **Op een failliete tussenschakel of een die niets te verwijten viel, is geen verhaal**: onderdeel c en e staan niet in 7:616d. Op de werkgever is altijd verhaal, ook als hij failliet is. -/
 theorem art7_616d_nietCenE : let v (p : Ketenpartij) := ({ werkgever := faillietePartij, hogere := [{ p with verloop := .nietGeslaagd }, {}] } : Keten).verhaalOp 2
@@ -541,10 +543,11 @@ theorem art7_616d_vanwege : let v (p : Ketenpartij) := ({ werkgever := failliete
     v { natuurlijkPersoon := true, beroepOfBedrijf := false, verloop := .nietGeslaagd } = [0] ∧ v { nietVerwijtbaar := some true, verloop := .nietGeslaagd } = [0] ∧ v { verloop := .nietIngesteld } = [0] ∧ v { verloop := .loopt } = [0] ∧
     v { verloop := .nietGeslaagd } = [0, 3] := by decide
 
-/-- **Wie boven de betaler zit en spoorloos is, maar nooit is aangesproken, hoeft niets te vergoeden; wie onder hem spoorloos is wel.** En wie betaalt zonder aansprakelijk te zijn, heeft geen verhaal volgens dit artikel. -/
+/-- **Wie spoorloos is en nooit aan de beurt was, hoeft niets te vergoeden; wie aan de beurt was wel**, gewoon volgens lid 2 of omdat hij zweeg. En wie betaalt zonder aansprakelijk te zijn, heeft geen verhaal volgens dit artikel. -/
 theorem art7_616d_nooitAangesproken : let weg : Ketenpartij := { bekendeWoonplaats := false, bekendWerkelijkVerblijf := false, verloop := .nietIngesteld }
     let v (l : List Ketenpartij) := ({ werkgever := faillietePartij, hogere := l } : Keten).verhaalOp 2
-    v [faillietePartij, {}, weg] = [0] ∧ v [faillietePartij, {}, { weg with verloop := .nietGeslaagd }] = [0, 3] ∧ v [weg, {}, {}] = [0, 1] ∧ v [faillietePartij, { nietVerwijtbaar := some true }, {}] = [] := by decide
+    v [faillietePartij, {}, weg] = [0] ∧ v [faillietePartij, {}, { weg with verloop := .nietGeslaagd }] = [0, 3] ∧ v [weg, {}, {}] = [0, 1] ∧ v [faillietePartij, { nietVerwijtbaar := some true }, {}] = [] ∧
+    ({ hogere := [{}, weg, {}] } : Keten).verhaalOp 3 (· == 3) = [0] ∧ ({ werkgever := faillietePartij, hogere := [faillietePartij, weg, {}] } : Keten).verhaalOp 3 = [0, 2] ∧ ({ werkgever := faillietePartij, hogere := [faillietePartij, {}, weg] } : Keten).verhaalOp 2 (· == 3) = [0, 3] := by decide
 
 /-- **Een koper boven de top telt niet mee**: niet voor de vraag wie de top is, en ook niet voor wie de gegevens moet geven. -/
 theorem art7_616b_lid4_koperErboven : let koper : Ketenpartij := { contract := { contract := ⟨.zaakGeven, .geld⟩ } }; let k : Keten := { voorbeeldketen with hogere := [faillietePartij, {}, {}, koper, {}] }
