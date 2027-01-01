@@ -283,6 +283,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.SchadeverzekeringVerhaal
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Schenking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Servicekosten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Sommenverzekering
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Transitievergoeding
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.TransitievergoedingCompensatie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Vaststelling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Verhuurobject
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Verzekering
