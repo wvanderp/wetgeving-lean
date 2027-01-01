@@ -30,21 +30,23 @@ def Fusie.partijvormen (f : Fusie) : List (Nat × Rechtsvorm) := f.partijen.map 
 def Fusie.stukkenNeergelegd (f : Fusie) (ronde : List Titel7Ronde) : Bool := titel7StukkenLiggen f.partijvormen ronde
 
 /-- Art. 2:314 lid 2, tweede zin: iemand die bij rechtspersoon `van` hoort (`titel7InzageBij`), kan de stukken op het adres van rechtspersoon `bij` inzien op dag `op`. Alleen bij de verkrijger liggen zij
-na de fusie nog zes maanden, ook als hij nieuw is opgericht; zijn adres bestaat pas vanaf de fusie. Bij een stichting is er geen inzage (lid 6). -/
+na de fusie nog zes maanden, ook als hij nieuw is opgericht; zijn adres bestaat pas vanaf de fusie. Bij een stichting is er geen inzage (lid 6). `groep`: een groepsmaatschappij die de aandelen toekent, telt
+als partij en heeft ook de plichten van de verkrijger (art. 2:333a lid 3, `Fusie.groep`). -/
 @[artikel "2:314" 2, artikel "2:314" 6]
-def Fusie.inzage (f : Fusie) (bij van : Nat) (wie : Titel7Inzager) (kring : List Titel7Inzager) (neergelegd : Dag) (akteOp : Option Dag) (op : Dag) : Bool :=
+def Fusie.inzage (f : Fusie) (bij van : Nat) (wie : Titel7Inzager) (kring : List Titel7Inzager) (neergelegd : Dag) (akteOp : Option Dag) (op : Dag) (groep : Option Nat := none) : Bool :=
   let vanKracht := akteOp.map titel7VanKracht
-  let adres := f.partijen.any (fun p => p.nummer == bij && p.vorm != .stichting) || match f.verkrijger with
+  let verkrijgers := f.verkrijger.nummer :: groep.toList
+  let adres := f.partijen.any (fun p => p.nummer == bij && p.vorm != .stichting) || groep == some bij || match f.verkrijger with
     | .nieuw n vorm => n == bij && vorm != .stichting && vanKracht.any (· ≤ op)
     | .partij _ => false
-  adres && titel7InzageBij van bij [f.verkrijger.nummer] (f.partijen.map (·.nummer)) vanKracht op && wie.mag kring neergelegd (f.verkrijger.nummer == bij) vanKracht op
+  adres && titel7InzageBij van bij verkrijgers (f.partijen.map (·.nummer) ++ groep.toList) vanKracht op && wie.mag kring neergelegd (verkrijgers.contains bij) vanKracht op
 
 /-- Art. 2:314 lid 4, tweede zin: inzage in het advies van de werknemers van partij `p`: "De tweede tot en met de vijfde zin van lid 2 zijn van overeenkomstige toepassing". Het ligt op het adres van `p`, en na de
 fusie op dat van de verkrijger. -/
 @[artikel "2:314" 4, artikel "2:314" 6]
 def Fusie.adviesinzage (f : Fusie) (a : Titel7Adviseur) (concern : Concern) (p : Fusiepartij) (schriftelijk : Bool) (ontvangen voorstelNeergelegd : Dag) (bij van : Nat) (wie : Titel7Inzager)
-    (kring : List Titel7Inzager) (akteOp : Option Dag) (op : Dag) : Bool :=
-  (bij == p.nummer || akteOp.any (titel7VanKracht · ≤ op)) && (a.neerleggenOp concern p.nummer p.vorm schriftelijk ontvangen voorstelNeergelegd).any fun d => f.inzage bij van wie kring d akteOp op
+    (kring : List Titel7Inzager) (akteOp : Option Dag) (op : Dag) (groep : Option Nat := none) : Bool :=
+  (bij == p.nummer || akteOp.any (titel7VanKracht · ≤ op)) && (a.neerleggenOp concern p.nummer p.vorm schriftelijk ontvangen voorstelNeergelegd).any fun d => f.inzage bij van wie kring d akteOp op groep
 
 /-- Art. 2:315: wie het bestuur van partij `p` over belangrijk nieuws inlicht. Lid 3: stemmen alle leden of aandeelhouders van de partijen daarmee in, dan blijft alleen de plicht van een stichting jegens haar
 goedkeurders over (lid 2). `instemmers`: wie instemde. -/
