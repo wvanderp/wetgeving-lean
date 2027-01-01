@@ -14,7 +14,9 @@ De andere opzegverboden staan in `OpzegverbodZiekte.lean` en `Opzegverboden.lean
 1. *Korter dan twee jaar geleden (lid 10 onder a).* Geteld vanaf de dag na de laatste dag van het lidmaatschap, tot en met dezelfde datum twee jaar later. Andere lezing: op die laatste datum is het al twee jaar geleden.
 2. *Vaste commissie van die raden of van een onderdeelcommissie (lid 4 onder 1°).* Lid van een vaste commissie van een van de drie raden, of van een onderdeelcommissie van de ondernemingsraad. Andere lezing: alleen van een vaste commissie van de onderdeelcommissie.
 3. *Een commissie van die raden (lid 10 onder a).* Elke commissie, ook een voorbereidingscommissie: het woord "vaste" ontbreekt hier.
-4. *Een Europese ondernemingsraad van elders.* Lid 12 en 13 breiden alleen de SE- en de SCE-ondernemingsraad uit. Een raad naar buitenlands recht die geen SE- of SCE-raad is, is er geen "als bedoeld in de Wet op de Europese ondernemingsraden". Andere lezing: die wet beschermt in art. 4 elke werknemer in Nederland die lid is van een Europese ondernemingsraad.
+4. *Een Europese ondernemingsraad van elders.* Lid 12 en 13 gaan over de SE- en de SCE-ondernemingsraad. Ook een Europese ondernemingsraad die in een andere staat ter uitvoering van de richtlijn is ingesteld, is er een "als bedoeld in de Wet op de Europese ondernemingsraden": art. 4 van die wet beschermt elke werknemer in Nederland die lid is van "een Europese ondernemingsraad", zonder
+   de woorden "ingesteld krachtens deze wet" van art. 5, en art. 23 noemt zo'n raad uit een andere staat. Andere lezing: lid 12 en 13 breiden alleen de andere twee uit, zodat een raad naar buitenlands recht hier niet meetelt.
+5. *Nog geen lid (WOR 21).* Wie op de dag van opzegging nog moet aantreden, heeft nog geen rol als lid. Stond hij op een kandidatenlijst, dan is dat een eigen band.
 
 **Invoer.** Of iemand lid, kandidaat of secretaris is. De Wet rol werknemers bij Europese rechtspersonen staat niet in Lean, en van de Wet op de Europese ondernemingsraden nog geen regels.
 -/
@@ -61,7 +63,7 @@ inductive EuropeseMedezeggenschap where
 @[artikel "7:670" 4, artikel "7:670" 12, artikel "7:670" 13]
 inductive Raadsrecht where
   | nederlands
-  /-- Lid 12 en 13: het orgaan vertegenwoordigt de werknemers in een SE of SCE met "haar statutaire zetel … in een andere lidstaat". `terOmzetting`: het is ingesteld krachtens nationaal recht van die lidstaat "ter omzetting van de richtlijn". -/
+  /-- Lid 12 en 13: het orgaan vertegenwoordigt de werknemers in een SE of SCE met "haar statutaire zetel … in een andere lidstaat"; of een Europese ondernemingsraad uit een andere staat (lezing 4). `terOmzetting`: het is ingesteld krachtens nationaal recht van die staat ter omzetting van de richtlijn. -/
   | andereLidstaat (terOmzetting : Bool)
   deriving DecidableEq, Repr
 
@@ -82,7 +84,7 @@ inductive Europeserol where
 @[artikel "7:670" 4, artikel "7:670" 12, artikel "7:670" 13]
 def Europeserol.genoemd (g : EuropeseMedezeggenschap) : Europeserol → Bool
   | .onderhandelaar | .andereWijze | .raadslid .nederlands => true
-  | .raadslid (.andereLidstaat terOmzetting) => g != .eor && terOmzetting
+  | .raadslid (.andereLidstaat terOmzetting) => terOmzetting
   | .inVennootschapsorgaan => g != .eor
 
 /-- Waarvan een werknemer lid is, of waarvoor hij kandidaat of secretaris is. -/
@@ -211,9 +213,9 @@ theorem art7_670_lid10_vennootschapsorgaan (g : EuropeseMedezeggenschap) (h : g 
     (p .inVennootschapsorgaan).onderLid4 = true ∧ (p .inVennootschapsorgaan).gewezenOnderLid10 = false ∧ (p (.raadslid .nederlands)).gewezenOnderLid10 = true ∧ (p .onderhandelaar).gewezenOnderLid10 = true ∧ (p .andereWijze).gewezenOnderLid10 = true ∧
     (Medezeggenschapsplaats.europees .eor .inVennootschapsorgaan).onderLid4 = false := by cases g <;> simp_all <;> decide
 
-/-- **Ook een SE-ondernemingsraad uit een andere lidstaat telt mee**, mits die is ingesteld naar de regels die de richtlijn omzetten; zo ook bij een SCE. Voor een Europese ondernemingsraad zegt de wet dat niet. -/
+/-- **Ook een SE-ondernemingsraad uit een andere lidstaat telt mee**, mits die is ingesteld naar de regels die de richtlijn omzetten. Dat is ook zo bij een SCE en bij een gewone Europese ondernemingsraad. -/
 theorem art7_670_lid12_lid13_andereLidstaat : let p (g : EuropeseMedezeggenschap) (o : Bool) := Medezeggenschapsplaats.europees g (.raadslid (.andereLidstaat o))
-    [EuropeseMedezeggenschap.se, .sce, .eor].map (fun g => ((p g true).onderLid4, (p g true).gewezenOnderLid10, (p g false).onderLid4)) = [(true, true, false), (true, true, false), (false, false, false)] := by decide
+    [EuropeseMedezeggenschap.se, .sce, .eor].map (fun g => ((p g true).onderLid4, (p g true).gewezenOnderLid10, (p g false).onderLid4)) = [(true, true, false), (true, true, false), (true, true, false)] := by decide
 
 /-- **De preventiemedewerker en de bedrijfsarts in dienst kan de werkgever niet opzeggen.** Een adviseur van buiten, een directeur die het zelf doet en iemand zonder certificaat hebben die bescherming niet. -/
 theorem art7_670_lid10_arbo : (Arbofunctie.preventiemedewerker .eigenWerknemers).beschermd = true ∧ (Arbofunctie.preventiemedewerker .gemengd).beschermd = true ∧ (Arbofunctie.preventiemedewerker .extern).beschermd = false ∧
@@ -221,24 +223,45 @@ theorem art7_670_lid10_arbo : (Arbofunctie.preventiemedewerker .eigenWerknemers)
 
 /-! ## Naast de Wet op de ondernemingsraden -/
 
-/-- De rol van art. 21 Wet op de ondernemingsraden die bij een band met de ondernemingsraad hoort, op dag `op`. Voor andere organen zegt deze regel niets. -/
+/-- De rol van art. 21 Wet op de ondernemingsraden die bij een band met de ondernemingsraad hoort, op dag `op`. Voor andere organen zegt deze regel niets. Wie nog moet aantreden, heeft nog geen rol. -/
 @[artikel "7:670" 4, artikel "7:670" 10]
 def Medezeggenschapsband.rolInWor (b : Medezeggenschapsband) (op : Dag) : Medezeggenschapsrol :=
   let gewezen := !b.tijd.omvat op
-  match b.plaats, b.als with
+  if op < b.tijd.van then .geen else match b.plaats, b.als with
   | .raad .ondernemingsraad, .lid => .raadslid gewezen
   | .commissie .ondernemingsraad _, .lid => .commissielid gewezen
   | .raad .ondernemingsraad, .kandidaat => .kandidaat gewezen
   | .raad .ondernemingsraad, .secretaris true => if gewezen then .geen else .secretaris
   | _, _ => .geen
 
-/-- **Wie het BW bij de ondernemingsraad tegen opzegging beschermt, beschermt de Wet op de ondernemingsraden ook tegen ander nadeel.** Andersom niet: een oud-kandidaat en wie de raad wil oprichten, mogen volgens art. 21 van die wet geen nadeel hebben, maar art. 7:670 verbiedt hun opzegging niet. -/
-theorem art7_670_en_wor21 (b : Medezeggenschapsband) (op : Dag) (hp : b.plaats = .raad .ondernemingsraad ∨ ∃ s, b.plaats = .commissie .ondernemingsraad s) (h : b.lid4 op = true ∨ b.lid10 op = true) :
+/-- **Wie volgende maand lid wordt, is nog geen oud-lid.** Pas vanaf zijn eerste dag heeft hij een rol, en vanaf de dag na zijn laatste is hij gewezen lid. -/
+theorem Medezeggenschapsband.rolInWor_dagen (s : Commissiesoort) : let b : Medezeggenschapsband := { plaats := .raad .ondernemingsraad, tijd := ⟨10, some 20⟩ }
+    [9, 10, 20, 21].map b.rolInWor = [.geen, .raadslid false, .raadslid false, .raadslid true] ∧ [9, 10, 21].map { b with plaats := .commissie .ondernemingsraad s }.rolInWor = [.geen, .commissielid false, .commissielid true] ∧
+    [9, 10, 21].map { b with als := .kandidaat }.rolInWor = [.geen, .kandidaat false, .kandidaat true] ∧ [9, 10, 21].map { b with als := .secretaris true }.rolInWor = [.geen, .secretaris, .geen] := by cases s <;> decide
+
+/-- **Wie het BW bij de ondernemingsraad tegen opzegging beschermt, beschermt de Wet op de ondernemingsraden ook tegen ander nadeel.** Andersom niet: een oud-kandidaat en wie de raad wil oprichten, mogen volgens art. 21 van die wet geen nadeel hebben, maar art. 7:670 verbiedt hun opzegging niet. `hg`: de laatste dag ligt niet voor de eerste. -/
+theorem art7_670_en_wor21 (b : Medezeggenschapsband) (op : Dag) (hp : b.plaats = .raad .ondernemingsraad ∨ ∃ s, b.plaats = .commissie .ondernemingsraad s) (hg : b.tijd.totEnMet.all (b.tijd.van ≤ ·) = true)
+    (h : b.lid4 op = true ∨ b.lid10 op = true) :
     art21_verboden (b.rolInWor op) true true = true ∧
     (let oud : Medezeggenschapsband := { plaats := .raad .ondernemingsraad, als := .kandidaat, tijd := ⟨1, some 2⟩ }; art21_verboden (oud.rolInWor 3) true true = true ∧ oud.lid4 3 = false ∧ oud.lid10 3 = false) ∧
     art21_verboden .initiatiefnemer true true = true := by
   refine ⟨?_, by decide, rfl⟩
+  have hv : ¬ op < b.tijd.van := by
+    have o (x : b.tijd.omvat op = true) : b.tijd.van ≤ op := by simp only [Beschermingstijd.omvat, Bool.and_eq_true, decide_eq_true_eq] at x; exact x.1
+    apply Nat.not_lt.2
+    rcases h with h | h
+    · simp only [Medezeggenschapsband.lid4, Bool.and_eq_true] at h; exact o h.1
+    · cases ha : b.als <;> simp only [Medezeggenschapsband.lid10, ha, Bool.or_eq_true, Bool.and_eq_true] at h
+      · rcases h with h | h
+        · exact o h.1
+        · have hx := h.2
+          cases he : b.tijd.totEnMet <;> simp only [he, Option.any_none, Option.any_some, Bool.false_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hx
+          simp only [he, Option.all_some, decide_eq_true_eq] at hg
+          exact Nat.le_trans hg (Nat.le_of_lt hx.1)
+      · exact o h.1
+      · exact absurd h (by decide)
   obtain ⟨p, a, t⟩ := b
+  simp only at hv
   rcases hp with hp | ⟨s, hp⟩ <;> simp only at hp <;> subst hp <;> cases a <;>
     simp_all [Medezeggenschapsband.rolInWor, Medezeggenschapsband.lid4, Medezeggenschapsband.lid10, Medezeggenschapsplaats.metKandidatenlijst, art21_verboden, Medezeggenschapsrol.beschermd,
       art7_670_lid4_secretarisTweedeZin, art7_670_lid4_secretarisDerdeZin]

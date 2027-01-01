@@ -14,7 +14,7 @@ overblijft na art. 7:670a. Lid 1 tot en met 4 en 10 verbieden opzegging *geduren
 
 **Lezingen.**
 1. *Gedurende de zwangerschap (lid 2).* Wie zwangerschapsverlof geniet, is zwanger. Het verbod geldt ook als de werkgever niets wist en geen verklaring heeft; over het gevolg van het uitblijven van een verklaring zegt lid 2 niets.
-2. *Na werkhervatting, zes weken (lid 2).* De zes weken lopen vanaf het einde van het bevallingsverlof of van de ziekte door zwangerschap of bevalling die daarop aansluit, ook als zij later weer begint. Beschermd is zij vanaf de dag waarop zij weer werkt. Andere lezing: de zes weken lopen vanaf die dag.
+2. *Na werkhervatting, zes weken (lid 2).* De zes weken lopen vanaf het einde van het bevallingsverlof of van de ziekte door zwangerschap of bevalling die daarop aansluit, ook als zij later weer begint. Ziekteperioden die zonder onderbreking op elkaar volgen en allemaal door zwangerschap of bevalling komen, zijn samen één periode. Beschermd is zij vanaf de dag waarop zij weer werkt. Andere lezing: de zes weken lopen vanaf die dag.
 3. *Verlof in delen (lid 2).* Na elk deel van het bevallingsverlof lopen zes weken. Andere lezing: alleen na het laatste deel.
 4. *Wegens (lid 5 tot en met 9).* Het verbod geldt als de verboden reden een van de redenen van de opzegging is. Andere lezing: alleen als zij de doorslag gaf.
 5. *Geldend maakt (lid 9).* Alleen de werknemer die zelf om zijn recht vraagt. Wie een collega bijstond of een klacht indiende, beschermt alleen het benadelingsverbod van het artikel zelf (`art7_670_lid9_smaller`).
@@ -54,10 +54,10 @@ theorem art7_670_lid2_briefje : [some .arts, some .verloskundige, some .ander, n
 @[artikel "7:670" 2]
 def Kraamverlof.einden (v : Kraamverlof) : List Dag := (if v.bevallen.isSome then v.totEnMet.toList else []) ++ v.later.map (·.2)
 
-/-- Art. 7:670 lid 2: de laatste dag van de ongeschiktheid door bevalling of zwangerschap die aansluit op verlof dat op dag `einde` eindigde; zonder zulke ongeschiktheid `einde` zelf. -/
+/-- Art. 7:670 lid 2: de laatste dag van de ongeschiktheid door bevalling of zwangerschap die aansluit op verlof dat op dag `einde` eindigde; zonder zulke ongeschiktheid `einde` zelf. Stukken die op elkaar aansluiten, zijn samen één periode. -/
 @[artikel "7:670" 2]
 def Ziekteverloop.eindeNaVerlof (z : Ziekteverloop) (einde op : Dag) : Dag :=
-  ((z.stukken op).find? fun s => s.van == einde + 1 && (s.oorzaak == .bevalling || s.oorzaak == .zwangerschap)).elim einde (·.tot)
+  (z.stukken op).foldl (fun tot s => if s.van == tot + 1 && s.telt && s.oorzaak == .bevalling then s.tot else tot) einde
 
 /-- Art. 7:670 lid 2, derde zin: valt dag `op` na de werkhervatting in de zes weken na het verlof of de aansluitende ongeschiktheid? `hervat`: de dagen waarop zij het werk hervatte. -/
 @[artikel "7:670" 2]
@@ -119,13 +119,15 @@ inductive Zorgverlofrecht where
   | ouderschap
   /-- Art. 4:1: onder andere bij onvoorziene omstandigheden. -/
   | calamiteit
+  /-- Art. 3:1: het eigen zwangerschaps- en bevallingsverlof. -/
+  | eigenKraamverlof
   deriving DecidableEq, Repr
 
 /-- Art. 7:670 lid 7: noemt dit lid het verlof? -/
 @[artikel "7:670" 7]
 def Zorgverlofrecht.genoemd : Zorgverlofrecht → Bool
   | .overgenomenBevallingsverlof | .adoptie | .pleegkind | .geboorte | .aanvullendGeboorte | .kortdurendeZorg | .langdurendeZorg | .ouderschap => true
-  | .calamiteit => false
+  | .calamiteit | .eigenKraamverlof => false
 
 /-- Waarom een werknemer niet op zondag wil werken (art. 7:670 lid 9 met 5:6 Arbeidstijdenwet). -/
 @[artikel "7:670" 9]
@@ -205,8 +207,8 @@ theorem art7_670_lid5_vakbond : [Vakbondsreden.lidmaatschap, .activiteit false f
 theorem art7_670_lid6_vergadering : [Vergaderverlof.verleend, .oneens none, .oneens (some true), .oneens (some false), .nietGevraagd].map (fun v => (Opzegreden.vergadering true v).verbodenDoorLid) = [some 6, some 6, some 6, none, none] ∧
     (Opzegreden.vergadering false .verleend).verbodenDoorLid = none := by decide
 
-/-- **Lid 7 noemt bijna elk verlof uit de Wet arbeid en zorg, maar niet het calamiteitenverlof.** Wie om een dag vraagt voor een sterfgeval, moet het hebben van andere regels, zoals goed werkgeverschap. -/
-theorem art7_670_lid7_calamiteit (r : Zorgverlofrecht) : (Opzegreden.verlof r).verbodenDoorLid = none ↔ r = .calamiteit := by cases r <;> decide
+/-- **Van het verlof hierboven noemt lid 7 alleen het calamiteitenverlof en het eigen zwangerschaps- en bevallingsverlof niet.** Voor het tweede is er lid 2, dat opzegging tijdens dat verlof om welke reden dan ook verbiedt. Wie om een dag vraagt voor een sterfgeval, moet het hebben van andere regels, zoals goed werkgeverschap. -/
+theorem art7_670_lid7_calamiteit (r : Zorgverlofrecht) : (Opzegreden.verlof r).verbodenDoorLid = none ↔ r = .calamiteit ∨ r = .eigenKraamverlof := by cases r <;> decide
 
 /-- **Het opzegverbod van lid 9 is smaller dan het verbod om te benadelen.** Wie zelf kosteloze scholing vraagt, is door beide beschermd. Hielp hij een collega of diende hij een klacht in, dan verbiedt art. 7:611a lid 5 wel nadeel, maar lid 9 geen opzegging. Beide noemen dezelfde leden. -/
 theorem art7_670_lid9_smaller (l : Nat) (w : Opkomwijze) (r : Bool) : ((Opzegreden.recht (.scholing l) w).verbodenDoorLid = some 9 ↔ art7_611a_lid5.beschermt ⟨w, l, r⟩ = true ∧ w = .beroep) ∧
@@ -227,7 +229,7 @@ theorem art7_670_lid9_rechten : [Zondagsweigering.noodzakelijkWerk, .veertigZond
 inductive Eldersverbod where
   /-- Art. 21 Wet op de ondernemingsraden. -/
   | wor21 (rol : Medezeggenschapsrol) (vanwegeRol : Bool)
-  /-- Art. 4 lid 7 Wet op de Europese ondernemingsraden: wie kandidaat of lid is of was. -/
+  /-- Art. 4 lid 7 Wet op de Europese ondernemingsraden: wie kandidaat of lid is of was, ook van een raad uit een andere staat: lid 1 vraagt alleen dat hij in Nederland werkt. -/
   | weor4 (rol : Europeserol) (vanwegeRol : Bool)
   /-- Art. 3 lid 12 en 13 Wet medezeggenschap op scholen: wie kandidaat of lid is of was. -/
   | wms3 (vanwegeRol : Bool)
@@ -349,6 +351,18 @@ theorem art7_670_lid2_gevallen : let v (f : Opzegfeiten) (op : Datum) := f.verbo
     v { b with hervat := [] } ⟨2026, 8, 1⟩ = false ∧ v { b with hervat := [Datum.nr ⟨2026, 7, 21⟩] } ⟨2026, 8, 1⟩ = false ∧ v { b with hervat := [Datum.nr ⟨2026, 8, 10⟩] } ⟨2026, 8, 9⟩ = false ∧ v { b with hervat := [Datum.nr ⟨2026, 8, 10⟩] } ⟨2026, 8, 10⟩ = true ∧
     v (ziek .bevalling) ⟨2026, 10, 12⟩ = true ∧ v (ziek .bevalling) ⟨2026, 10, 13⟩ = false ∧ v (ziek .zwangerschap) ⟨2026, 10, 12⟩ = true ∧ v (ziek (.ander 0)) ⟨2026, 9, 2⟩ = false ∧ v (ziek .bevalling) ⟨2026, 8, 31⟩ = false ∧ (ziek .bevalling).verbodenDoor (Datum.nr ⟨2026, 8, 31⟩) 1 = true := by decide +kernel
 
+/-- **Gaan zwangerschapsklachten na het verlof zonder onderbreking over in klachten van de bevalling, dan beginnen de zes weken pas na beide.** Zit er een dag tussen, of is het tweede een andere ziekte, dan tellen zij vanaf het einde van het eerste stuk. -/
+theorem art7_670_lid2_tweeStukken : let f (van : Datum) (o : Ongeschiktheidsoorzaak) : Opzegfeiten := { ziekte := { voorbeeldBevallen.ziekte with perioden := [{ van := Datum.nr ⟨2026, 7, 22⟩, totEnMet := some (Datum.nr ⟨2026, 8, 10⟩), oorzaak := .zwangerschap }, { van := van.nr, totEnMet := some (Datum.nr ⟨2026, 8, 31⟩), oorzaak := o }] }, hervat := [Datum.nr ⟨2026, 9, 1⟩] }
+    let v (f : Opzegfeiten) (op : Datum) := f.verbodenDoor op.nr 2
+    v (f ⟨2026, 8, 11⟩ .bevalling) ⟨2026, 10, 12⟩ = true ∧ v (f ⟨2026, 8, 11⟩ .bevalling) ⟨2026, 10, 13⟩ = false ∧ v (f ⟨2026, 8, 12⟩ .bevalling) ⟨2026, 9, 21⟩ = true ∧ v (f ⟨2026, 8, 12⟩ .bevalling) ⟨2026, 9, 22⟩ = false ∧ v (f ⟨2026, 8, 11⟩ (.ander 0)) ⟨2026, 9, 22⟩ = false := by decide +kernel
+
+/-- **Een zwangere werkneemster is ook beschermd als zij het gevraagde briefje niet geeft.** De werkgever kan het verlangen "ter staving", maar het verbod hangt aan de zwangerschap zelf. -/
+theorem art7_670_lid2_zonderBriefje (f : Opzegfeiten) (op : Dag) (h : f.zwanger.any (·.omvat op) = true) (v : Option Zwangerschapsverklaarder) (hv : v = none ∨ v = some .ander) :
+    art7_670_lid2_gestaafd true v = false ∧ .lid 2 ∈ f.verboden op := by
+  refine ⟨by rcases hv with rfl | rfl <;> rfl, ?_⟩
+  have k : f.verbodenDoor op 2 = true := by simp only [Opzegfeiten.verbodenDoor, art7_670_lid2_verbod, h, Bool.true_or]
+  simp [Opzegfeiten.verboden, k]
+
 /-- **Ook na een later opgenomen deel van het bevallingsverlof lopen zes weken**, en de partner die het verlof van een overleden moeder overneemt, is tijdens dat verlof beschermd, maar niet erna. Zonder bevalling zijn er geen zes weken na het verlof. -/
 theorem art7_670_lid2_delenEnPartner : let v (f : Opzegfeiten) (op : Datum) := f.verbodenDoor op.nr 2
     let verlof : Kraamverlof := { van := Datum.nr ⟨2026, 4, 1⟩, bevallen := some (Datum.nr ⟨2026, 5, 12⟩), totEnMet := some (Datum.nr ⟨2026, 6, 23⟩), later := [(Datum.nr ⟨2026, 9, 1⟩, Datum.nr ⟨2026, 9, 28⟩)] }
@@ -467,11 +481,11 @@ theorem art7_670a_lid3_raadslid (sinds : Dag) : let op := sinds + 182; let b : M
     Eldersverbod.gedurendeAls, Eldersverbod.geldt, art21_verboden, Medezeggenschapsrol.beschermd, Medezeggenschapsband.rolInWor, Medezeggenschapsband.lid4, Medezeggenschapsband.lid10, Beschermingstijd.omvat,
     Medezeggenschapsplaats.onderLid4, Medezeggenschapsplaats.voorbereidend, art7_670_lid2_verbod, art7_670_lid2_zesWeken, tijdensProeftijd, z, h]
 
-/-- **Andere wetten beschermen wie om zijn functie of melding wordt ontslagen**, en alleen dan: een klokkenluider moet redelijke gronden hebben gehad en een preventiemedewerker moet om goed werk zijn benadeeld. -/
+/-- **Andere wetten beschermen wie om zijn functie of melding wordt ontslagen**, en alleen dan: een klokkenluider moet redelijke gronden hebben gehad en een preventiemedewerker moet om goed werk zijn benadeeld. Een lid van een Europese ondernemingsraad naar buitenlands recht is ook beschermd, als die raad ter omzetting van de richtlijn is ingesteld. -/
 theorem Eldersverbod.grenzen (r : Raadsrecht) : [Eldersverbod.wor21 .secretaris true, .wor21 .geen true, .wor21 .secretaris false, .wms3 true, .wms3 false, .melder17e true true, .melder17e false true, .melder17e true false,
       .arbo13 ⟨true, true, true⟩, .arbo13 ⟨true, true, false⟩, .weor4 .onderhandelaar true, .weor4 .onderhandelaar false, .weor4 .inVennootschapsorgaan true].map (·.geldt) =
       [true, false, false, true, false, true, false, false, true, false, true, false, false] ∧
-    (Eldersverbod.weor4 (.raadslid r) true).geldt = (r == .nederlands) := by
+    (Eldersverbod.weor4 (.raadslid r) true).geldt = (r != .andereLidstaat false) := by
   refine ⟨by decide, ?_⟩
   rcases r with _ | o
   · rfl

@@ -16,6 +16,7 @@ de werkgever zich hier niet aan houdt, staat in art. 7:681 en 7:682.
 
 **Lezingen.**
 1. *Binnen veertien dagen (7:670a lid 5, 7:670b lid 2 en 7:671 lid 2).* De termijn begint op de dag na de dagtekening of de totstandkoming. De Algemene termijnenwet geldt: eindigt hij op een zaterdag, zondag of feestdag, dan loopt hij door tot de volgende werkdag.
+   Ook op de dag zelf, na het tekenen, kan de werknemer terugkomen: het recht is er zodra de overeenkomst of de instemming er is. Een brief die de werkgever al eerder bereikte, werkt niet, want er was nog niets om te ontbinden of te herroepen. Andere lezing: het recht begint pas de dag erna.
 2. *De verklaring moet de werkgever binnen de termijn bereiken* (art. 3:37 lid 3). Andere lezing: op tijd versturen is genoeg.
 3. *Uiterlijk twee werkdagen na de instemming (7:671 lid 3).* Werkdagen zijn maandag tot en met vrijdag zonder feestdagen. Wijst de werkgever de werknemer al eerder op zijn recht, bijvoorbeeld in het formulier zelf, dan is dat op tijd.
 4. *Binnen zes maanden opnieuw (7:670b lid 4 en 7:671 lid 5).* Tot en met de dag zes maanden na de eerdere herroeping of ontbinding, en ook op dezelfde dag. De Algemene termijnenwet verlengt dit niet: de termijn is langer dan drie maanden.
@@ -114,9 +115,9 @@ def Beeindigingsovereenkomst.geldigheid (b : Beeindigingsovereenkomst) : Geldigh
 def Beeindigingsovereenkomst.ontbindbaarTot (b : Beeindigingsovereenkomst) : Option Dag :=
   if !b.schriftelijk || b.bestuurder.herstelUitgesloten || eerderBedacht b.eerder b.gesloten then none else some (einddagBedenktijd b.gesloten b.rechtVermeld)
 
-/-- Art. 7:670b lid 2: heeft de werknemer haar op tijd ontbonden? -/
+/-- Art. 7:670b lid 2: heeft de werknemer haar op tijd ontbonden: niet voordat zij tot stand kwam en niet na de bedenktijd? -/
 @[artikel "7:670b" 2]
-def Beeindigingsovereenkomst.ontbonden (b : Beeindigingsovereenkomst) : Bool := (b.ontbinding.bind (·.werktOp)).any fun d => b.ontbindbaarTot.any (d ≤ ·)
+def Beeindigingsovereenkomst.ontbonden (b : Beeindigingsovereenkomst) : Bool := (b.ontbinding.bind (·.werktOp)).any fun d => decide (b.gesloten ≤ d) && b.ontbindbaarTot.any (d ≤ ·)
 
 /-- Art. 7:670b: beëindigt zij de arbeidsovereenkomst? -/
 @[artikel "7:670b" 1, artikel "7:670b" 2]
@@ -136,6 +137,10 @@ theorem art7_670b_lid4_lid5 : let b (gesloten : Datum) : Beeindigingsovereenkoms
     (b ⟨2026, 8, 31⟩).ontbindbaarTot = none ∧ (b ⟨2027, 2, 28⟩).ontbindbaarTot = none ∧ (b ⟨2027, 3, 1⟩).ontbindbaarTot = some (Datum.nr ⟨2027, 3, 15⟩) ∧ (b ⟨2026, 8, 30⟩).ontbindbaarTot.isSome = true ∧
     { b ⟨2027, 3, 1⟩ with bestuurder := .vanRechtspersoon .beslotenVennootschap }.ontbindbaarTot = none ∧
     { b ⟨2027, 2, 28⟩ with ontbinding := voorbeeldBedenkbrief ⟨2027, 3, 1⟩ }.beeindigt = true ∧ { b ⟨2027, 3, 1⟩ with ontbinding := voorbeeldBedenkbrief ⟨2027, 3, 1⟩ }.beeindigt = false ∧ { b ⟨2027, 3, 1⟩ with bestuurder := .vanAndereRechtspersoon }.ontbindbaarTot.isSome = true := by decide +kernel
+
+/-- **Een brief van voor de handtekening ontbindt niets**, een brief van dezelfde dag wel. -/
+theorem art7_670b_lid2_nietVooraf : let b (brief : Datum) : Beeindigingsovereenkomst := { gesloten := Datum.nr ⟨2026, 9, 1⟩, ontbinding := voorbeeldBedenkbrief brief }
+    (b ⟨2026, 8, 31⟩).ontbonden = false ∧ (b ⟨2026, 9, 1⟩).ontbonden = true := by decide +kernel
 
 /-! ## Instemmen met een opzegging (art. 7:671 lid 2 tot en met 5 en 7:670a lid 5 tot en met 7) -/
 
@@ -163,9 +168,9 @@ def Opzeginstemming.tijdigGewezen (i : Opzeginstemming) : Bool := i.gewezenOp.an
 @[artikel "7:671" 2, artikel "7:671" 3, artikel "7:671" 5, artikel "7:670a" 5, artikel "7:670a" 6]
 def Opzeginstemming.herroepbaarTot (i : Opzeginstemming) : Option Dag := if !i.schriftelijk || eerderBedacht i.eerder i.gegevenOp then none else some (einddagBedenktijd i.dagtekening i.tijdigGewezen)
 
-/-- Art. 7:671 lid 2: heeft hij de instemming op tijd herroepen? -/
+/-- Art. 7:671 lid 2: heeft hij de instemming op tijd herroepen: niet voordat hij haar gaf en niet na de bedenktijd? -/
 @[artikel "7:671" 2, artikel "7:670a" 5]
-def Opzeginstemming.herroepen (i : Opzeginstemming) : Bool := (i.herroeping.bind (·.werktOp)).any fun d => i.herroepbaarTot.any (d ≤ ·)
+def Opzeginstemming.herroepen (i : Opzeginstemming) : Bool := (i.herroeping.bind (·.werktOp)).any fun d => decide (i.gegevenOp ≤ d) && i.herroepbaarTot.any (d ≤ ·)
 
 /-- Art. 7:671 lid 1, aanhef, met lid 2: is er een schriftelijke instemming die niet is herroepen? -/
 @[artikel "7:671" 1, artikel "7:671" 2]
@@ -185,6 +190,10 @@ theorem art7_671_lid2_lid3 : let i (gewezen : Option Datum) (brief : Datum) : Op
 theorem art7_671_dagtekening : let i : Opzeginstemming := { dagtekening := Datum.nr ⟨2026, 9, 1⟩, gegevenOp := Datum.nr ⟨2026, 9, 10⟩, gewezenOp := some (Datum.nr ⟨2026, 9, 14⟩) }
     i.herroepbaarTot = some (Datum.nr ⟨2026, 9, 15⟩) ∧ { i with gewezenOp := some (Datum.nr ⟨2026, 9, 15⟩) }.herroepbaarTot = some (Datum.nr ⟨2026, 9, 22⟩) ∧
     { i with eerder := [Datum.nr ⟨2026, 3, 10⟩] }.herroepbaarTot = none ∧ { i with eerder := [Datum.nr ⟨2026, 3, 9⟩] }.herroepbaarTot = some (Datum.nr ⟨2026, 9, 15⟩) := by decide +kernel
+
+/-- **Wat er nog niet is, kan niet worden herroepen.** Staat er 1 september op en stemde hij op 10 september in, dan werkt een brief van 9 september niet, ook al ligt die na de dagtekening. Een brief van de dag zelf werkt wel. -/
+theorem art7_671_lid2_nietVooraf : let i (brief : Datum) : Opzeginstemming := { dagtekening := Datum.nr ⟨2026, 9, 1⟩, gegevenOp := Datum.nr ⟨2026, 9, 10⟩, herroeping := voorbeeldBedenkbrief brief }
+    (i ⟨2026, 9, 9⟩).herroepen = false ∧ (i ⟨2026, 9, 10⟩).herroepen = true ∧ (i ⟨2026, 9, 9⟩).geldtVoor670a .geen = true ∧ (i ⟨2026, 9, 10⟩).geldtVoor670a .geen = false := by decide +kernel
 
 /-! ## Opzeggen zonder instemming (art. 7:671 lid 1 onder a tot en met h) -/
 
@@ -310,15 +319,19 @@ def Werkgeversopzegging.stand (w : Werkgeversopzegging) (f : Opzegfeiten) : Opze
   if w.instemming.any (·.herroepen) && w.instemmingVereist f then .geachtNietGedaan
   else if w.wegen.isEmpty && !w.instemming.any (·.geldt) then .nietRechtsgeldig else .rechtsgeldig
 
+/-- **Zonder instemming is een opzegging alleen rechtsgeldig in een van de gevallen van lid 1**, wat er verder ook over de werknemer bekend is. -/
+theorem art7_671_lid1_zonderInstemming (w : Werkgeversopzegging) (f : Opzegfeiten) (h : w.instemming = none) : w.stand f = .nietRechtsgeldig ↔ w.wegen = [] := by
+  cases k : w.wegen <;> simp [Werkgeversopzegging.stand, h, k]
+
 /-- **Zonder handtekening van de werknemer en zonder een van de acht gevallen kan de werkgever niet opzeggen.** Elk geval is op zichzelf genoeg. -/
 theorem art7_671_lid1_achtGevallen (o : Dag) : let w : Werkgeversopzegging := { geval := { op := o } }
-    w.wegen = [] ∧ { w with toestemming671a := true }.wegen = [.toestemming] ∧ { w with geval := { op := o, proeftijdTot := some o } }.wegen = [.proeftijd] ∧ { w with geval := { op := o, staandeVoet := some ⟨true, true, true⟩ } }.wegen = [.dringendeReden] ∧
+    w.wegen = [] ∧ w.stand {} = .nietRechtsgeldig ∧ { w with geestelijkAmbt := true }.stand {} = .rechtsgeldig ∧ { w with toestemming671a := true }.wegen = [.toestemming] ∧ { w with geval := { op := o, proeftijdTot := some o } }.wegen = [.proeftijd] ∧ { w with geval := { op := o, staandeVoet := some ⟨true, true, true⟩ } }.wegen = [.dringendeReden] ∧
     { w with geval := { op := o, staandeVoet := some ⟨true, true, false⟩ } }.wegen = [] ∧ { w with huis := some { dagenPerWeek := 3, taken := [.zorgAanLid] } }.wegen = [.huishouden] ∧ { w with huis := some { dagenPerWeek := 4, taken := [.huishouden] } }.wegen = [] ∧
     { w with bestuurder := .vanRechtspersoon .stichting }.wegen = [.bestuurder] ∧ { w with geestelijkAmbt := true }.wegen = [.geestelijkAmbt] ∧ { w with geval := { op := o, leeftijd := some { ingang := o, aow := o + 1 } } }.wegen = [.leeftijd] ∧
     { w with school := some { wet := some .primair } }.wegen = [.grondslag] := by
   have a : tijdensProeftijd (some o) o = true := by simp [tijdensProeftijd]
   have l : ({ ingang := o, aow := o + 1 } : Leeftijdsontslag).opzegbaar o = true := by simp [Leeftijdsontslag.opzegbaar, Leeftijdsontslag.grens]
-  refine ⟨rfl, rfl, ?_, rfl, rfl, rfl, rfl, rfl, rfl, ?_, rfl⟩
+  refine ⟨rfl, rfl, rfl, rfl, ?_, rfl, rfl, rfl, rfl, rfl, rfl, ?_, rfl⟩
   · simp [Werkgeversopzegging.wegen, Werkgeversopzegging.viaWeg, a, List.filter, Bestuurdersfunctie.herstelUitgesloten]
   · simp [Werkgeversopzegging.wegen, Werkgeversopzegging.viaWeg, l, tijdensProeftijd, List.filter, Bestuurdersfunctie.herstelUitgesloten]
 

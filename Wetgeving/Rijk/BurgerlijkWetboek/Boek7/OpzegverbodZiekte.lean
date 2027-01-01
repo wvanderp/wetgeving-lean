@@ -14,10 +14,10 @@ De andere opzegverboden staan in `Opzegverboden.lean`. Art. 7:669 lid 3 onder b 
 2. *Zes weken na de AOW-leeftijd.* Wie al eerder ziek was, krijgt vanaf die leeftijd nog zes weken, maar niet meer dan twee jaren in totaal. De dag waarop hij de leeftijd bereikt, telt mee. Andere lezing: ook de weken van voor die dag tellen voor de zes mee, zodat de werkgever meestal meteen kan opzeggen.
 3. *Het totale tijdvak van twee jaren.* De verlenging van lid 11 werkt daarin niet door: zij geldt voor "de termijn van twee jaren, bedoeld in lid 1, onderdeel a". Andere lezing: wel.
 4. *Dezelfde oorzaak.* De zin die begint met "tenzij" hoort bij ziekte rond het verlof, zoals art. 23 lid 3 WIA het uitschrijft. Bij een onderbreking van minder dan vier weken doet de oorzaak er niet toe. Andere lezing: ook dan telt een andere oorzaak niet mee.
-5. *Dagen die niet meetellen.* Ongeschiktheid door zwangerschap vóór het verlof en ongeschiktheid tijdens het verlof tellen niet mee en vormen ook geen schakel tussen twee ziekteperioden. Ongeschiktheid door de bevalling na het verlof telt wel mee.
+5. *Dagen die niet meetellen.* Ongeschiktheid door zwangerschap vóór het verlof en ongeschiktheid tijdens het verlof tellen niet mee en vormen ook geen schakel tussen twee ziekteperioden. Ongeschiktheid door de zwangerschap of de bevalling na het verlof telt wel mee. Hoort zij bij een nieuwe zwangerschap, dan blijkt dat uit het nieuwe verlof, ook als dat nog moet beginnen.
 6. *Nadat het verzoek is ontvangen (onder b).* Vanaf de dag na de ontvangst. Het gaat om de ononderbroken ongeschiktheid van nu: het samentellen is alleen voor "de termijn, bedoeld in onderdeel a". Andere lezing: wie binnen vier weken opnieuw ziek wordt, was al ziek.
 7. *Verlenging (lid 11).* De onderdelen a, b en c tellen bij elkaar op. Zolang de aanvraag nog niet is gedaan, loopt de vertraging door.
-8. *Zonder deugdelijke grond weigeren (7:670a lid 1).* De tekst zet alleen onderdeel a buiten toepassing, en dat is juist de uitzondering op het verbod. Bedoeld is het verbod zelf (`art7_670a_lid1_verkeerdOnderdeel`).
+8. *Zonder deugdelijke grond weigeren (7:670a lid 1).* De tekst zet alleen onderdeel a buiten toepassing, en dat is juist de uitzondering op het verbod. Bedoeld is het verbod zelf (`art7_670a_lid1_verkeerdOnderdeel`). Of de weigeraar de AOW-leeftijd heeft, volgt uit zijn ziekteverloop en de dag van opzegging, niet uit wat bij de weigering is ingevuld.
 
 **Invoer.** De dag waarop de werknemer de AOW-leeftijd bereikt. De dagen van het zwangerschaps- en bevallingsverlof: de Wet arbeid en zorg staat niet in Lean. De uiterste dag voor de WIA-aanvraag en de tijdvakken die het UWV vaststelt. Of de werkgever de loonstop op tijd meldde (art. 7:629 lid 7).
 -/
@@ -55,7 +55,7 @@ def Kraamverlof.tijdvakken (v : Kraamverlof) (op : Dag) : List (Dag × Dag) := (
 /-- Waardoor iemand ongeschikt is tot werken, voor zover art. 7:670 lid 1 en 2 dat onderscheidt. -/
 @[artikel "7:670" 1, artikel "7:670" 2]
 inductive Ongeschiktheidsoorzaak where
-  /-- "ten gevolge van zwangerschap voorafgaand aan het zwangerschapsverlof" -/
+  /-- "ten gevolge van zwangerschap". Alleen "voorafgaand aan het zwangerschapsverlof" telt zij niet mee; begint zij na het verlof, dan is zij hetzelfde als `bevalling`. -/
   | zwangerschap
   /-- Na het verlof: zij "haar oorzaak vindt in de bevalling of de daaraan voorafgaande zwangerschap". -/
   | bevalling
@@ -135,11 +135,16 @@ def Ziektestuk.knip : List (Dag × Dag) → Ziektestuk → List Ziektestuk
       (if b < s.tot then
         Ziektestuk.knip rest { s with van := b + 1, telt := true, oorzaak := if s.oorzaak == .zwangerschap then .bevalling else s.oorzaak } else [])
 
+/-- Art. 7:670 lid 1, derde zin: is deze ongeschiktheid door zwangerschap pas begonnen na het verlof, en niet "voorafgaand aan" een volgend verlof? -/
+@[artikel "7:670" 1]
+def Ziekteverloop.zwangerNaVerlof (z : Ziekteverloop) (p : Ongeschiktheidsperiode) : Bool :=
+  p.oorzaak == .zwangerschap && z.verloven.any (fun v => v.totEnMet.any (· < p.van)) && !z.verloven.any (p.van < ·.van)
+
 /-- De ziekte tot en met dag `op`, in stukken. -/
 @[artikel "7:670" 1]
 def Ziekteverloop.stukken (z : Ziekteverloop) (op : Dag) : List Ziektestuk :=
-  (z.perioden.filter (·.van ≤ op)).flatMap fun p =>
-    Ziektestuk.knip (z.verloven.flatMap (·.tijdvakken op)) ⟨p.van, min op (p.totEnMet.getD op), p.oorzaak, p.oorzaak != .zwangerschap⟩
+  (z.perioden.filter (·.van ≤ op)).flatMap fun p => let oorzaak := if z.zwangerNaVerlof p then .bevalling else p.oorzaak
+    Ziektestuk.knip (z.verloven.flatMap (·.tijdvakken op)) ⟨p.van, min op (p.totEnMet.getD op), oorzaak, oorzaak != .zwangerschap⟩
 
 /-- "een onderbreking van minder dan vier weken": hoogstens zoveel dagen ertussen. -/
 @[artikel "7:670" 1]
@@ -251,6 +256,13 @@ theorem art7_670_lid1_zwangerschap : let v (z : Ziekteverloop) (op : Datum) := a
     v (z .zwangerschap []) ⟨2026, 7, 21⟩ = true ∧ v (z .zwangerschap []) ⟨2026, 7, 22⟩ = false ∧ v (z (.ander 0) []) ⟨2026, 4, 22⟩ = true ∧ v (z (.ander 0) []) ⟨2026, 4, 23⟩ = false ∧
     v (z (.ander 0) [(Datum.nr ⟨2024, 9, 1⟩, Datum.nr ⟨2024, 9, 10⟩)]) ⟨2026, 5, 2⟩ = true ∧ v (z (.ander 0) [(Datum.nr ⟨2024, 9, 1⟩, Datum.nr ⟨2024, 9, 10⟩)]) ⟨2026, 5, 3⟩ = false := by decide +kernel
 
+/-- **Ook klachten door de zwangerschap die pas na het verlof beginnen, geven twee jaren bescherming en niet meer.** Beginnen zij voor een volgend verlof, dan horen zij bij de nieuwe zwangerschap en tellen zij niet mee. Zolang het einde van het verlof niet bekend is, is er nog geen tijd erna. -/
+theorem art7_670_lid1_zwangerNaVerlof : let verlof : Kraamverlof := { van := Datum.nr ⟨2024, 4, 1⟩, bevallen := some (Datum.nr ⟨2024, 5, 12⟩), totEnMet := some (Datum.nr ⟨2024, 7, 21⟩) }
+    let z (l : List Kraamverlof) : Ziekteverloop := { perioden := [{ van := Datum.nr ⟨2024, 7, 22⟩, oorzaak := .zwangerschap }], verloven := verlof :: l }; let v (l : List Kraamverlof) (op : Datum) := art7_670_lid1_verbod (z l) op.nr none
+    v [] ⟨2026, 7, 21⟩ = true ∧ v [] ⟨2026, 7, 22⟩ = false ∧ v [{ van := Datum.nr ⟨2026, 9, 1⟩ }] ⟨2026, 7, 22⟩ = true ∧
+    { z [] with perioden := [{ van := Datum.nr ⟨2024, 7, 21⟩, oorzaak := .zwangerschap }] }.zwangerNaVerlof { van := Datum.nr ⟨2024, 7, 21⟩, oorzaak := .zwangerschap } = false ∧
+    ({ verloven := [{ van := Datum.nr ⟨2024, 4, 1⟩ }] } : Ziekteverloop).zwangerNaVerlof { van := Datum.nr ⟨2024, 7, 22⟩, oorzaak := .zwangerschap } = false := by decide +kernel
+
 /-- **Zwangerschapsklachten van vier weken breken een oudere ziekte af, want zij tellen zelf niet mee.** Duren zij 27 dagen, dan loopt de oude telling door. -/
 theorem art7_670_lid1_geenSchakel : let z (weer : Datum) : Ziekteverloop := { perioden := [{ van := Datum.nr ⟨2024, 1, 1⟩, totEnMet := some (Datum.nr ⟨2024, 6, 30⟩) }, { van := Datum.nr ⟨2024, 7, 1⟩, totEnMet := some (weer.nr - 1), oorzaak := .zwangerschap }, { van := weer.nr }] }
     ((z ⟨2024, 7, 28⟩).reeks (Datum.nr ⟨2024, 12, 1⟩)).length = 2 ∧ ((z ⟨2024, 7, 29⟩).reeks (Datum.nr ⟨2024, 12, 1⟩)).length = 1 ∧
@@ -290,6 +302,7 @@ theorem art7_670_lid11_opzeggen : let z (aow : Option Dag) : Ziekteverloop := { 
 /-- Een zieke werknemer die iets weigert wat de werkgever van hem vraagt. -/
 @[artikel "7:670a" 1]
 structure Herstelweigering where
+  /-- `aowLeeftijd` hoeft niet te worden ingevuld voor het opzegverbod: dat volgt uit `Ziekteverloop.aow`. -/
   geval : Ziektegeval
   vraag : Herstelvraag
   deugdelijkeGrond : Bool := false
@@ -306,17 +319,26 @@ structure Herstelweigering where
 def art7_670a_lid1_vervalt (w : Herstelweigering) : Bool :=
   art7_660a_verplicht w.geval w.vraag && !w.deugdelijkeGrond && (w.schriftelijkGemaand || (w.loonGestaakt && w.loonstopGemeld))
 
+/-- De weigering, met de AOW-leeftijd zoals die uit het ziekteverloop en dag `op` volgt. -/
+@[artikel "7:670a" 1]
+def Herstelweigering.opDag (w : Herstelweigering) (z : Ziekteverloop) (op : Dag) : Herstelweigering := { w with geval := { w.geval with aowLeeftijd := z.aow.any (· ≤ op) } }
+
 /-- Art. 7:670 lid 1 met 7:670a lid 1: het opzegverbod bij ziekte, als de werknemer misschien iets weigert. -/
 @[artikel "7:670" 1, artikel "7:670a" 1]
 def opzegverbodBijZiekte (z : Ziekteverloop) (op : Dag) (verzoekOntvangen : Option Dag) (weigering : Option Herstelweigering) : Bool :=
-  art7_670_lid1_verbod z op verzoekOntvangen && !weigering.any art7_670a_lid1_vervalt
+  art7_670_lid1_verbod z op verzoekOntvangen && !weigering.any fun w => art7_670a_lid1_vervalt (w.opDag z op)
 
-/-- **Wie passend werk weigert, verliest zijn ontslagbescherming pas na een schriftelijke waarschuwing of een gemelde loonstop.** Met een goede reden mag hij weigeren, en een plicht die hij niet heeft, kan hij niet schenden: na de AOW-leeftijd hoeft hij niet aan een plan van aanpak mee te werken. -/
+/-- **Wie passend werk weigert, verliest zijn ontslagbescherming pas na een schriftelijke waarschuwing of een gemelde loonstop.** Met een goede reden mag hij weigeren, en een plicht die hij niet heeft, kan hij niet schenden. -/
 theorem art7_670a_lid1_gevallen : let w : Herstelweigering := { geval := { ziekVoorEigenWerk := true }, vraag := .arbeid true false true }
     let v (w : Herstelweigering) := opzegverbodBijZiekte (voorbeeldZiek ⟨2026, 1, 1⟩) (Datum.nr ⟨2026, 6, 1⟩) none (some w)
     opzegverbodBijZiekte (voorbeeldZiek ⟨2026, 1, 1⟩) (Datum.nr ⟨2026, 6, 1⟩) none none = true ∧ v w = true ∧ v { w with schriftelijkGemaand := true } = false ∧ v { w with loonGestaakt := true } = false ∧ v { w with loonGestaakt := true, loonstopGemeld := false } = true ∧
     v { w with schriftelijkGemaand := true, deugdelijkeGrond := true } = true ∧ v { w with schriftelijkGemaand := true, vraag := .arbeid false false true } = true ∧
-    v { w with schriftelijkGemaand := true, vraag := .planVanAanpak .evalueren } = false ∧ v { w with schriftelijkGemaand := true, vraag := .planVanAanpak .evalueren, geval := { ziekVoorEigenWerk := true, aowLeeftijd := true } } = true := by decide +kernel
+    v { w with schriftelijkGemaand := true, vraag := .planVanAanpak .evalueren } = false := by decide +kernel
+
+/-- **Na de AOW-leeftijd hoeft hij niet aan een plan van aanpak mee te werken, en kost weigeren hem dus geen bescherming.** Beslissend is of hij die leeftijd op de dag van opzegging heeft; wat bij de weigering is ingevuld, doet er niet toe. -/
+theorem art7_670a_lid1_aow (ingevuld : Bool) : let w : Herstelweigering := { geval := { ziekVoorEigenWerk := true, aowLeeftijd := ingevuld }, vraag := .planVanAanpak .evalueren, schriftelijkGemaand := true }; let op := Datum.nr ⟨2026, 6, 1⟩
+    let v (aow : Option Dag) := opzegverbodBijZiekte { voorbeeldZiek ⟨2026, 5, 1⟩ with aow := aow } op none (some w)
+    v none = false ∧ v (some op) = true ∧ v (some (op + 1)) = false := by cases ingevuld <;> decide +kernel
 
 /-- **Naar de letter beloont de wet de weigeraar.** Lid 1 zet "artikel 670, lid 1, onderdeel a" buiten toepassing. Dat onderdeel is de uitzondering die het verbod na twee jaren laat eindigen. Zonder die uitzondering blijft van lid 1 over: niet opzeggen zolang hij ziek is, tenzij hij ziek werd na de aanvraag. Dan zou iemand die al drie jaar ziek is en weigert mee te werken, beschermd zijn, en iemand die wel meewerkt niet. Bedoeld is dat het verbod zelf vervalt. -/
 @[verkeerdeVerwijzing in "7:670a" lid 1, staat "7:670" lid 1 onder "a", bedoeld "7:670" lid 1]

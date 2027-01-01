@@ -17,6 +17,7 @@ De namen van de gronden staan in `OntslagBegrippen.lean` (`RedelijkeOntslaggrond
 6. *Combinatie (lid 3 onder i).* Voor elk onderdeel zijn omstandigheden nodig, maar er hoeft niet aan het hele onderdeel te zijn voldaan. Een omstandigheid uit onderdeel a, b of f telt niet mee en staat de combinatie ook niet in de weg.
 7. *Een leeftijd (lid 4).* Hebben partijen een leeftijd afgesproken waarop de overeenkomst eindigt, dan geldt die in plaats van de AOW-leeftijd, zowel voor de ingang als voor de opzegging. De overeenkomst is ervoor ingegaan als haar eerste dag eerder ligt dan de dag waarop hij die leeftijd bereikt. Opzeggen vóór die dag kan alleen in verband daarmee.
 8. *Naast een redelijke grond (lid 4).* "eveneens": lid 4 vraagt geen redelijke grond en geen herplaatsing.
+9. *Tijdens de proeftijd (lid 7).* Ook een opzegging voor de eerste werkdag valt eronder, zodra een proeftijd is bedongen: art. 7:676 lid 1 geeft de bevoegdheid "zolang die tijd niet is verstreken". Andere lezing: de proeftijd begint pas met het werk, en daarvoor gelden de gewone regels.
 
 **Invoer.** De oordelen die de wet vraagt, zoals wat redelijkerwijs van de werkgever is te vergen. De redelijke termijn voor herplaatsing en de volgorde van opzegging (lid 5): de Ontslagregeling staat niet in Lean. Of een functie "passend" is, hoort daar ook bij.
 -/
@@ -226,7 +227,7 @@ theorem art7_669_lid4_leeftijd : let l (ingang : Datum) : Leeftijdsontslag := { 
 
 /-! ## Het hele artikel -/
 
-/-- Valt dag `op` in de proeftijd? `laatste`: de laatste dag van een geldig bedongen proeftijd (art. 7:652); `none`: er is geen proeftijd. -/
+/-- Valt dag `op` in de proeftijd? `laatste`: de laatste dag van een geldig bedongen proeftijd (art. 7:652); `none`: er is geen proeftijd. Ook een dag voor de eerste werkdag telt (lezing 9). -/
 @[artikel "7:669" 7, artikel "7:670a" 2, artikel "7:671" 1]
 def tijdensProeftijd (laatste : Option Dag) (op : Dag) : Bool := laatste.any (op ≤ ·)
 
@@ -240,6 +241,12 @@ theorem art7_669_heleArtikel (g : Grondgeval) (l : Leeftijdsontslag) (op : Dag) 
     art7_669_toegestaan none none (some op) op = true ∧ art7_669_toegestaan none none (some op) (op + 1) = false ∧ art7_669_toegestaan (some g) none none op = false ∧ art7_669_toegestaan (some g) (some l) none op = true := by
   simp [art7_669_toegestaan, tijdensProeftijd, hg, hl]
 
+/-- **Wie nog niet is begonnen, kan al worden opgezegd alsof hij in zijn proeftijd zit.** De proeftijd is dan nog niet verstreken. Zonder proeftijd kan dat niet. -/
+theorem art7_669_lid7_voorEersteWerkdag (d : Dienstverband) (laatste op : Dag) (h : op < d.ingang) (k : d.ingang ≤ laatste) : d.loopt op = false ∧ art7_669_toegestaan none none (some laatste) op = true ∧ art7_669_toegestaan none none none op = false := by
+  have a : op ≤ laatste := Nat.le_of_lt (Nat.lt_of_lt_of_le h k)
+  have b : ¬ d.ingang ≤ op := Nat.not_le.2 h
+  simp [Dienstverband.loopt, art7_669_toegestaan, tijdensProeftijd, a, b]
+
 /-! ## De volgorde van opzegging (art. 7:669 lid 5 en 6) -/
 
 /-- Welke regels de volgorde van opzegging bepalen als arbeidsplaatsen vervallen. -/
@@ -251,7 +258,7 @@ inductive Ontslagvolgorde where
   | eigen
   deriving DecidableEq, Repr
 
-/-- Art. 7:669 lid 5 en 6: welke regels gelden voor de volgorde? `andereRegels`: waar andere regels staan; `commissie`: daarin is ook een onafhankelijke commissie als bedoeld in art. 7:671a lid 2 aangewezen. `none`: bij een andere grond dan het vervallen van arbeidsplaatsen is er geen volgorde. -/
+/-- Art. 7:669 lid 5 en 6: welke regels gelden voor de volgorde? `andereRegels`: waar andere regels staan; `commissie`: daarin is ook een onafhankelijke commissie als bedoeld in art. 7:671a lid 2 aangewezen; dat rekent `Ontslagcommissie.aangewezen` uit (`Ontslagtoestemming.lean`, dat op dit bestand steunt), en `art7_671a_lid2_en_7_669` vult het hier in. `none`: bij een andere grond dan het vervallen van arbeidsplaatsen is er geen volgorde. -/
 @[artikel "7:669" 5, artikel "7:669" 6]
 def art7_669_lid6_volgorde (grond : RedelijkeOntslaggrond) (andereRegels : Option Afspraakbron) (commissie : Bool) : Option Ontslagvolgorde :=
   if grond != .a then none else if andereRegels.any collectieveBronnen.contains && commissie then some .eigen else some .ministerieel
@@ -261,5 +268,35 @@ theorem art7_669_lid6_cao (grond : RedelijkeOntslaggrond) (b : Option Afspraakbr
     art7_669_lid6_volgorde .a (some .cao) false = some .ministerieel ∧ art7_669_lid6_volgorde .a (some .schriftelijk) true = some .ministerieel ∧ art7_669_lid6_volgorde .a none true = some .ministerieel ∧
     (grond ≠ .a → art7_669_lid6_volgorde grond b c = none) := by
   refine ⟨by decide, by decide, by decide, by decide, by decide, fun h => by simp [art7_669_lid6_volgorde, h]⟩
+
+/-- Waarover de Minister van Sociale Zaken en Werkgelegenheid bij art. 7:669 regels stelt. -/
+@[artikel "7:669" 5]
+inductive Ontslaggrondregel where
+  /-- a: "een redelijke grond voor opzegging". -/
+  | redelijkeGrond
+  /-- a: "de herplaatsing van de werknemer". -/
+  | herplaatsing
+  /-- a: "de redelijke termijn, bedoeld in lid 1". -/
+  | redelijkeTermijn
+  /-- b: "de volgorde van opzegging bij het vervallen van arbeidsplaatsen". -/
+  | volgorde
+  deriving DecidableEq, Repr
+
+/-- Art. 7:669 lid 5: waarover moet de Minister nog regels stellen, als hij dat over `gesteld` al deed? Alle vier "worden" gesteld. -/
+@[artikel "7:669" 5]
+def art7_669_lid5_teRegelen (gesteld : List Ontslaggrondregel) : List Ontslaggrondregel := [Ontslaggrondregel.redelijkeGrond, .herplaatsing, .redelijkeTermijn, .volgorde].filter fun r => !gesteld.contains r
+
+/-- Art. 7:669 lid 5 onder a: kan bij deze regels "onderscheid … worden gemaakt naar categorieën van werknemers"? Onderdeel b zegt dat niet. -/
+@[artikel "7:669" 5]
+def Ontslaggrondregel.perCategorie (r : Ontslaggrondregel) : Bool := r != .volgorde
+
+/-- Art. 7:669 lid 5 en 6: gelden de regels van de Minister over dit onderwerp bij deze grond? Alleen die over de volgorde wijken voor een cao of regeling. -/
+@[artikel "7:669" 5, artikel "7:669" 6]
+def Ontslaggrondregel.geldt (r : Ontslaggrondregel) (grond : RedelijkeOntslaggrond) (andereRegels : Option Afspraakbron) (commissie : Bool) : Bool :=
+  r != .volgorde || art7_669_lid6_volgorde grond andereRegels commissie == some .ministerieel
+
+/-- **De Minister moet over vier onderwerpen regels geven, en een cao kan alleen die over de volgorde vervangen.** Wat een redelijke termijn voor herplaatsing is, bepaalt ook bij een cao met een eigen ontslagcommissie de Minister. Alleen bij de volgorde zegt de wet niet dat hij groepen werknemers verschillend mag behandelen. -/
+theorem art7_669_lid5_regels (r : Ontslaggrondregel) : art7_669_lid5_teRegelen [] = [.redelijkeGrond, .herplaatsing, .redelijkeTermijn, .volgorde] ∧ r ∉ art7_669_lid5_teRegelen [r] ∧ (r.geldt .a (some .cao) true = true ↔ r ≠ .volgorde) ∧ r.geldt .a none false = true ∧
+    (r.perCategorie = false ↔ r = .volgorde) ∧ (r.geldt .b none false = true ↔ r ≠ .volgorde) := by cases r <;> decide
 
 end Wetgeving.BurgerlijkWetboek
