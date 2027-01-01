@@ -16,8 +16,13 @@ binnen: `FusieBijzondereUitkomst`.
 Gekozen lezingen, één plek. De andere lezing staat erbij.
 - Art. 2:312 lid 2 onder c, d en i: is er niemand met een bijzonder recht, niemand met een voordeel of geen goedkeuring nodig, dan hoeft het voorstel daarover
   niets te zeggen. Andere lezing: het voorstel vermeldt dan dat er niets is.
-- Art. 2:312 lid 2 onder g: maatregelen over lidmaatschap of aandeelhouderschap zijn alleen te vermelden als een verdwijnende rechtspersoon leden of aandeelhouders
-  heeft, dus niet als er alleen stichtingen verdwijnen.
+- Art. 2:312 lid 2 onder g: maatregelen over lidmaatschap of aandeelhouderschap zijn alleen te vermelden als er door de fusie iets van overgaat, dus niet als er alleen stichtingen
+  verdwijnen, als de verkrijger alle aandelen of het enige lidmaatschap al heeft (art. 2:310 lid 4 en 2:333 lid 1), of als alles van één persoon is en er geen aandelen bij komen (art. 2:333 lid 2).
+  Andere lezing: het voorstel zegt dan dat er niets overgaat.
+- Art. 2:312 lid 4: "Tenzij alle fuserende rechtspersonen verenigingen of stichtingen zijn" geldt ook voor de tweede zin ("Voorts vermeldt het voorstel …"), over goodwill en uitkeerbare reserves.
+  "Voorts" bouwt voort op de eerste zin. Andere lezing: de uitzondering staat alleen in de eerste zin, en ook een fusie van twee verenigingen vermeldt ze.
+- Art. 2:313 lid 4: bij een stichting die met haar eigen bv fuseert, zijn "de leden of aandeelhouders van de fuserende rechtspersonen" alleen die van de bv. Stemt die enige aandeelhouder, de
+  stichting zelf, in, dan vervalt naar de letter ook de toelichting van de stichting. Andere lezing: lid 4 gaat alleen over partijen met leden of aandeelhouders, en de stichting moet haar toelichting geven.
 - Art. 2:313 lid 4 en 2:315 lid 3: alle leden of aandeelhouders van alle fuserende rechtspersonen stemmen in. Zijn er geen, zoals bij twee stichtingen, dan kan
   niemand instemmen en blijft de plicht bestaan. Andere lezing: dan stemt niemand tegen en vervalt de plicht.
 - Art. 2:321 lid 1: gaat de verantwoording in op 1 januari, dan eindigt het laatste boekjaar op 31 december.
@@ -93,6 +98,20 @@ theorem art2_309_311_overgang : let f := fusieVoorbeeld; let g : Fusie := { f wi
     f.vermogenNa v 1 = ["pand", "voorraad", "schuld"] ∧ f.vermogenNa v 2 = [] ∧ f.vermogenNa v 4 = ["auto"] ∧ g.vermogenNa v 3 = ["pand", "voorraad", "schuld"] ∧ g.vermogenNa v 1 = [] ∧
     f.verdwijnend.map (·.nummer) = [2] ∧ g.verdwijnend.map (·.nummer) = [1, 2] := by decide
 
+/-- Een naamloze of besloten vennootschap. -/
+@[artikel "2:324"]
+def titel7NvOfBv (v : Rechtsvorm) : Bool := (Titel7Vennootschap.nederlands v).nvOfBv
+
+/-- Deze partij is een nv of bv. -/
+@[artikel "2:324"]
+def Fusiepartij.vennootschap (p : Fusiepartij) : Bool := titel7NvOfBv p.vorm
+
+/-- Art. 2:333 lid 1: de verkrijgende vennootschap houdt alle aandelen in deze partij, of is "het enige lid" van deze vereniging, coöperatie of onderlinge waarborgmaatschappij. -/
+@[artikel "2:333" 1]
+def Fusie.eigenDochter (f : Fusie) (p : Fusiepartij) : Bool :=
+  f.partijen.any fun v => f.verkrijger == .partij v.nummer && v.vennootschap && p.houders == [v.nummer] &&
+    (p.vennootschap || [Rechtsvorm.vereniging, .cooperatie, .onderlingeWaarborgmaatschappij].contains p.vorm)
+
 /-! ## Wie met wie mag fuseren (art. 2:310) -/
 
 /-- Art. 2:310 lid 4: een verkrijgende vereniging, coöperatie, onderlinge of stichting kan ook fuseren met een nv of bv "waarvan zij alle aandelen houdt"; een
@@ -155,8 +174,9 @@ structure FusieBijzondereUitkomst where
   vervaltDoor325 : Bool := false
   /-- Art. 2:330a lid 3: de houder van een winstrecht- of stemrechtloos aandeel vroeg schadeloosstelling, en het aandeel vervalt. -/
   vervaltDoor330a : Bool := false
-  /-- Art. 2:333 lid 1 of 2: de verkrijger houdt alle aandelen of is het enige lid, of één houder heeft alles en er worden geen aandelen toegekend. -/
-  geval333 : Bool := false
+  /-- Art. 2:333 lid 2: één houder heeft alles en er worden geen aandelen toegekend (`Fusie.inEenHand`, dat met `houders` rekent). Dat de verkrijger alles al heeft (lid 1 en art. 2:310 lid 4), is geen
+  invoer: dat volgt uit `houders` (`Fusie.eigenDochter` en `Fusie.viaLid4`). -/
+  inEenHand333 : Bool := false
   /-- Art. 2:333a: de akte bepaalt dat hij aandeelhouder wordt van deze groepsmaatschappij. -/
   groepsmaatschappij333a : Option Nat := none
   /-- Art. 2:333h lid 2: hij stemde tegen een fusie over de grens, vroeg schadeloosstelling, en het aandeel vervalt. -/
@@ -188,7 +208,7 @@ van art. 2:310 lid 4 en van afdeling 3 en 3A, "of wanneer krachtens de ruilverho
 def Fusie.opvolging (f : Fusie) (b : Fusiebelang) : Fusieopvolging :=
   let u := b.uitkomst
   if !f.verdwijnend.any (·.nummer == b.inRechtspersoon) then .behoudt
-  else if f.verdwijnend.any (fun p => p.nummer == b.inRechtspersoon && f.viaLid4 p) || u.vervaltDoor325 || u.vervaltDoor330a || u.geval333 || u.vervaltDoor333h ||
+  else if f.verdwijnend.any (fun p => p.nummer == b.inRechtspersoon && (f.viaLid4 p || f.eigenDochter p)) || u.vervaltDoor325 || u.vervaltDoor330a || u.inEenHand333 || u.vervaltDoor333h ||
       b.aandelen.any (fun (aantal, nieuw, oud) => decide (aantal * nieuw < oud)) then .niets
   else .lidOfAandeelhouderVan (u.groepsmaatschappij333a.getD f.verkrijger.nummer)
 
@@ -198,9 +218,16 @@ theorem art2_311_lid2_aandeelhouder : let f := fusieVoorbeeld; let b : Fusiebela
     let s : Fusie := { partijen := [{ nummer := 1, vorm := .stichting }, { nummer := 2, vorm := .beslotenVennootschap, houders := [1] }], verkrijger := .partij 1 }
     let verenigingen : Fusie := { partijen := [{ nummer := 1, vorm := .vereniging }, { nummer := 2, vorm := .vereniging, houders := [9] }], verkrijger := .nieuw 3 .vereniging }
     f.opvolging b = .lidOfAandeelhouderVan 1 ∧ f.opvolging { b with aandelen := some (2, 1, 3) } = .niets ∧ f.opvolging { b with inRechtspersoon := 1 } = .behoudt ∧
-    u { vervaltDoor325 := true } = .niets ∧ u { vervaltDoor330a := true } = .niets ∧ u { geval333 := true } = .niets ∧ u { vervaltDoor333h := true } = .niets ∧
+    u { vervaltDoor325 := true } = .niets ∧ u { vervaltDoor330a := true } = .niets ∧ u { inEenHand333 := true } = .niets ∧ u { vervaltDoor333h := true } = .niets ∧
     u { groepsmaatschappij333a := some 5 } = .lidOfAandeelhouderVan 5 ∧ s.opvolging { b with aandelen := some (30, 1, 3) } = .niets ∧
     verenigingen.opvolging { inRechtspersoon := 2 } = .lidOfAandeelhouderVan 3 ∧ verenigingen.opvolging { inRechtspersoon := 1 } = .lidOfAandeelhouderVan 3 := by decide
+
+/-- **Neemt een bv haar volle dochter over, dan komt er voor de aandelen in die dochter niets in de plaats.** Dat volgt uit wie de aandelen heeft; niemand hoeft het apart te zeggen. Heeft een ander ook een
+aandeel, of is de verkrijger een nieuwe bv, dan krijgen zij wel aandelen. Hetzelfde geldt voor een vereniging waarvan een bv het enige lid is. -/
+theorem art2_311_lid2_volleDochter : let f (v : Rechtsvorm) (h : List Nat) : Fusie := { partijen := [{ nummer := 1, vorm := .beslotenVennootschap, houders := [8] }, { nummer := 2, vorm := v, houders := h }], verkrijger := .partij 1 }
+    let b : Fusiebelang := { inRechtspersoon := 2 }; let bv := Rechtsvorm.beslotenVennootschap
+    (f bv [1]).opvolging b = .niets ∧ (f .vereniging [1]).opvolging b = .niets ∧ (f bv [1, 9]).opvolging b = .lidOfAandeelhouderVan 1 ∧
+    { f bv [1] with verkrijger := .nieuw 3 bv }.opvolging b = .lidOfAandeelhouderVan 3 := by decide
 
 /-! ## Het voorstel (art. 2:312) -/
 
@@ -240,7 +267,13 @@ structure Fusievoorstelfeiten where
   /-- "als er een raad van commissarissen zal zijn". -/
   raadNaFusie : Bool := false
   goedkeuringNodig : Bool := false
+  /-- Art. 2:333 lid 2: alles is van één persoon en er worden geen aandelen toegekend (`Fusie.inEenHand`). -/
+  inEenHand333 : Bool := false
   deriving DecidableEq, Repr
+
+/-- Art. 2:312 lid 2 onder g: bij deze verdwijnende partij gaat er een lidmaatschap of aandeelhouderschap over. -/
+@[artikel "2:312" 2]
+def Fusie.belangGaatOver (f : Fusie) (v : Fusievoorstelfeiten) (p : Fusiepartij) : Bool := p.vorm != .stichting && !f.viaLid4 p && !f.eigenDochter p && !v.inEenHand333
 
 /-- Art. 2:312 lid 2 onder a–i en lid 4, tweede zin: wat het voorstel in dit geval ten minste vermeldt. Goodwill en uitkeerbare reserves niet als alle fuserende
 rechtspersonen verenigingen of stichtingen zijn. -/
@@ -250,7 +283,7 @@ def Fusie.vermeldingen (f : Fusie) (v : Fusievoorstelfeiten) : List Fusievermeld
   f.partijen.map (.rechtsvormNaamEnZetel ·.nummer) ++
     (match f.verkrijger with | .partij _ => [.statutenNu, .statutenNaFusie] | .nieuw _ _ => [.ontwerpOprichtingsakte]) ++
     als v.bijzondereRechten [.rechtenBijzonderGerechtigden, .ingangRechten] ++ als v.voordeelToegekend [.voordelen] ++ [.bestuurNaFusie] ++ als v.raadNaFusie [.raadNaFusie] ++
-    f.verdwijnend.map (.cijfersVanaf ·.nummer) ++ als (f.verdwijnend.any (·.vorm != .stichting)) [.maatregelenLidmaatschap] ++ [.werkzaamheden] ++ als v.goedkeuringNodig [.goedkeurders] ++
+    f.verdwijnend.map (.cijfersVanaf ·.nummer) ++ als (f.verdwijnend.any (f.belangGaatOver v)) [.maatregelenLidmaatschap] ++ [.werkzaamheden] ++ als v.goedkeuringNodig [.goedkeurders] ++
     als (!f.partijen.all fun p => [Rechtsvorm.vereniging, .stichting].contains p.vorm) [.goodwill, .uitkeerbareReserves]
 
 /-- Art. 2:312: het voorstel is volledig, door alle besturen opgesteld, en getekend (`titel7VoorstelGetekend`). `os`: per partij de ondertekening, in dezelfde volgorde. -/
@@ -264,39 +297,56 @@ nieuwe rechtspersoon is er een ontwerpakte in plaats van statuten. -/
 theorem art2_312_lid2_vermeldingen : let f := fusieVoorbeeld; let g (v : Rechtsvorm) : Fusie := { partijen := [{ nummer := 1, vorm := v }, { nummer := 2, vorm := v }], verkrijger := .nieuw 3 v }
     f.vermeldingen {} = [.rechtsvormNaamEnZetel 1, .rechtsvormNaamEnZetel 2, .statutenNu, .statutenNaFusie, .bestuurNaFusie, .cijfersVanaf 2, .maatregelenLidmaatschap, .werkzaamheden, .goodwill, .uitkeerbareReserves] ∧
     (g .vereniging).vermeldingen {} = [.rechtsvormNaamEnZetel 1, .rechtsvormNaamEnZetel 2, .ontwerpOprichtingsakte, .bestuurNaFusie, .cijfersVanaf 1, .cijfersVanaf 2, .maatregelenLidmaatschap, .werkzaamheden] ∧
-    (g .stichting).vermeldingen ⟨true, true, true, true⟩ = [.rechtsvormNaamEnZetel 1, .rechtsvormNaamEnZetel 2, .ontwerpOprichtingsakte, .rechtenBijzonderGerechtigden, .ingangRechten, .voordelen, .bestuurNaFusie, .raadNaFusie,
+    (g .stichting).vermeldingen ⟨true, true, true, true, false⟩ = [.rechtsvormNaamEnZetel 1, .rechtsvormNaamEnZetel 2, .ontwerpOprichtingsakte, .rechtenBijzonderGerechtigden, .ingangRechten, .voordelen, .bestuurNaFusie, .raadNaFusie,
       .cijfersVanaf 1, .cijfersVanaf 2, .werkzaamheden, .goedkeurders] ∧
     ((g .cooperatie).vermeldingen {}).contains .goodwill = true := by decide
 
+/-- **Waar niets overgaat, valt ook niets te regelen.** Slokt een stichting haar eigen bv op, of een bv haar volle dochter, dan zegt het voorstel niets over de overgang van aandelen. Heeft een ander ook een
+aandeel, of verdwijnt er nog een vreemde bv, dan wel. -/
+theorem art2_312_lid2_g_overgang : let p (n : Nat) (v : Rechtsvorm) (h : List Nat) : Fusiepartij := { nummer := n, vorm := v, houders := h }; let bv := Rechtsvorm.beslotenVennootschap
+    let g (ps : List Fusiepartij) (v : Fusievoorstelfeiten) := (({ partijen := ps, verkrijger := .partij 1 } : Fusie).vermeldingen v).contains .maatregelenLidmaatschap
+    g [p 1 .stichting [], p 2 bv [1]] {} = false ∧ g [p 1 bv [8], p 2 bv [1]] {} = false ∧ g [p 1 bv [8], p 2 .vereniging [1]] {} = false ∧ g [p 1 bv [8], p 2 bv [1, 9]] {} = true ∧
+    g [p 1 bv [8], p 2 bv [1], p 3 bv [9]] {} = true ∧ g [p 1 bv [9], p 2 bv [9]] {} = true ∧ g [p 1 bv [9], p 2 bv [9]] { inEenHand333 := true } = false := by decide
+
 /-- **Vergeet het voorstel één vereist punt, dan is het niet volledig.** Ook één bestuur dat niet meedeed of één ontbrekende ondertekening is een fout. -/
-theorem art2_312_voorstel (m : Fusievermelding) (h : m ∈ fusieVoorbeeld.vermeldingen {}) : let f := fusieVoorbeeld; let alle := f.vermeldingen {}; let t : Titel7Ondertekening := ⟨[.gezet], none⟩
+theorem art2_312_voorstel (m : Fusievermelding) (h : m ∈ fusieVoorbeeld.vermeldingen {}) : let f := fusieVoorbeeld; let alle := f.vermeldingen {}; let t : Titel7Ondertekening := ⟨[4], [(4, .gezet)], none⟩
     f.voorstelInOrde {} [1, 2] alle [t, t] = true ∧ f.voorstelInOrde {} [1, 2] (alle.filter (· != m)) [t, t] = false ∧ f.voorstelInOrde {} [1] alle [t, t] = false ∧
-    f.voorstelInOrde {} [1, 2] alle [t] = false ∧ f.voorstelInOrde {} [1, 2] alle [t, ⟨[.ontbreekt false], none⟩] = false := by
+    f.voorstelInOrde {} [1, 2] alle [t] = false ∧ f.voorstelInOrde {} [1, 2] alle [t, ⟨[4], [(4, .ontbreekt false)], none⟩] = false := by
   have h' : m ∈ [Fusievermelding.rechtsvormNaamEnZetel 1, .rechtsvormNaamEnZetel 2, .statutenNu, .statutenNaFusie, .bestuurNaFusie, .cijfersVanaf 2, .maatregelenLidmaatschap, .werkzaamheden, .goodwill, .uitkeerbareReserves] := h
   simp only [List.mem_cons, List.not_mem_nil, or_false] at h'
   rcases h' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 /-! ## De toelichting (art. 2:313 lid 1, 3 en 4) -/
 
-/-- Art. 2:313 lid 4 en 2:315 lid 3: "de leden of aandeelhouders van de fuserende rechtspersonen" stemmen in: allemaal. -/
+/-- Art. 2:313 lid 4 en 2:315 lid 3: "de leden of aandeelhouders van de fuserende rechtspersonen" stemmen in: allemaal, van elke partij. Een stichting heeft ze niet en telt niet mee; zijn er alleen
+stichtingen, dan kan niemand instemmen. `instemmers`: wie instemde. -/
 @[artikel "2:313" 4, artikel "2:315" 3]
-def fusieAllenStemmenIn (instemming : List Bool) : Bool := !instemming.isEmpty && instemming.all id
+def fusieAllenStemmenIn (partijen : List Fusiepartij) (instemmers : List Nat) : Bool :=
+  let met := partijen.filter (·.vorm != .stichting)
+  !met.isEmpty && met.all fun p => !p.houders.isEmpty && p.houders.all instemmers.contains
+
+/-- **Eén van de twee aandeelhouders is niet allemaal.** Ook de aandeelhouders van de andere bv moeten instemmen, en het ja van een buitenstaander telt niet. Bij twee stichtingen kan niemand instemmen. -/
+theorem art2_313_lid4_allen : let p (n : Nat) (v : Rechtsvorm) (h : List Nat) : Fusiepartij := { nummer := n, vorm := v, houders := h }; let bv := Rechtsvorm.beslotenVennootschap; let twee := [p 1 bv [8], p 2 bv [9, 10]]
+    fusieAllenStemmenIn twee [8, 9, 10] = true ∧ fusieAllenStemmenIn twee [8, 9] = false ∧ fusieAllenStemmenIn twee [9, 10] = false ∧ fusieAllenStemmenIn twee [8, 9, 11] = false ∧ fusieAllenStemmenIn twee [] = false ∧
+    fusieAllenStemmenIn [p 1 bv [8], p 2 bv []] [8] = false ∧ fusieAllenStemmenIn [p 1 .stichting [], p 2 bv [1]] [1] = true ∧ fusieAllenStemmenIn [p 1 .stichting [], p 2 bv [1]] [] = false ∧
+    fusieAllenStemmenIn [p 1 .stichting [], p 2 .stichting []] [8] = false := by decide
 
 /-- Art. 2:313 lid 1, 3 en 4: het bestuur van partij `p` moet een toelichting geven. Niet voor een verdwijnende partij "In de gevallen van de artikelen 310 lid 4 en
 333", "tenzij anderen dan de verkrijgende rechtspersoon een bijzonder recht" tegenover haar hebben (`bijzonderGerechtigden`), en niet als allen instemmen. -/
 @[artikel "2:313" 1, artikel "2:313" 3, artikel "2:313" 4]
-def art2_313_toelichtingNodig (f : Fusie) (p : Fusiepartij) (u : FusieBijzondereUitkomst) (bijzonderGerechtigden : List Nat) (instemming : List Bool) : Bool :=
-  !fusieAllenStemmenIn instemming &&
-    !(f.verdwijnend.contains p && (f.viaLid4 p || u.geval333) && bijzonderGerechtigden.all (· == f.verkrijger.nummer))
+def art2_313_toelichtingNodig (f : Fusie) (p : Fusiepartij) (u : FusieBijzondereUitkomst) (bijzonderGerechtigden instemmers : List Nat) : Bool :=
+  !fusieAllenStemmenIn f.partijen instemmers &&
+    !(f.verdwijnend.contains p && (f.viaLid4 p || f.eigenDochter p || u.inEenHand333) && bijzonderGerechtigden.all (· == f.verkrijger.nummer))
 
-/-- **Slokt een stichting haar eigen bv op, dan legt de bv niets uit en de stichting wel.** Heeft iemand anders een winstrecht in die bv, dan moet de bv het toch
-uitleggen. Eén aandeelhouder die niet instemt, houdt de toelichting verplicht; twee stichtingen zonder leden moeten haar altijd geven. -/
-theorem art2_313_lid3_4_uitleg : let st : Fusiepartij := { nummer := 1, vorm := .stichting }; let bv : Fusiepartij := { nummer := 2, vorm := .beslotenVennootschap, houders := [1] }
-    let s : Fusie := { partijen := [st, bv], verkrijger := .partij 1 }; let f := fusieVoorbeeld; let p : Fusiepartij := { nummer := 2, vorm := .beslotenVennootschap, houders := [9] }
-    let q : Fusiepartij := { nummer := 1, vorm := .beslotenVennootschap, houders := [8] }
-    art2_313_toelichtingNodig s bv {} [] [] = false ∧ art2_313_toelichtingNodig s st {} [] [] = true ∧ art2_313_toelichtingNodig s bv {} [1] [] = false ∧ art2_313_toelichtingNodig s bv {} [1, 5] [] = true ∧
-    art2_313_toelichtingNodig f p {} [] [] = true ∧ art2_313_toelichtingNodig f p { geval333 := true } [] [] = false ∧ art2_313_toelichtingNodig f q { geval333 := true } [] [] = true ∧
-    art2_313_toelichtingNodig f p {} [] [true, true] = false ∧ art2_313_toelichtingNodig f p {} [] [true, false] = true := by decide
+/-- **Slokt een stichting haar eigen bv op, dan legt de bv niets uit en de stichting wel.** Dat geldt ook voor een bv die haar volle dochter overneemt. Heeft iemand anders een winstrecht in die bv, dan moet de
+bv het toch uitleggen. Eén aandeelhouder die niet instemt, houdt de toelichting verplicht; twee stichtingen zonder leden moeten haar altijd geven. Stemt de stichting als enige aandeelhouder van haar bv in, dan
+hoeft naar de letter van lid 4 ook zij niets uit te leggen. -/
+theorem art2_313_lid3_4_uitleg : let st (n : Nat) : Fusiepartij := { nummer := n, vorm := .stichting }; let bv (n h : Nat) : Fusiepartij := { nummer := n, vorm := .beslotenVennootschap, houders := [h] }
+    let f (a b : Fusiepartij) : Fusie := { partijen := [a, b], verkrijger := .partij 1 }; let s := f (st 1) (bv 2 1); let d := f (bv 1 8) (bv 2 1); let v := f (bv 1 8) (bv 2 9); let n := art2_313_toelichtingNodig
+    n s (bv 2 1) {} [] [] = false ∧ n s (st 1) {} [] [] = true ∧ n s (bv 2 1) {} [1] [] = false ∧ n s (bv 2 1) {} [1, 5] [] = true ∧
+    n d (bv 2 1) {} [] [] = false ∧ n d (bv 1 8) {} [] [] = true ∧ n d (bv 2 1) {} [5] [] = true ∧
+    n v (bv 2 9) {} [] [] = true ∧ n v (bv 2 9) { inEenHand333 := true } [] [] = false ∧ n v (bv 1 8) { inEenHand333 := true } [] [] = true ∧
+    n v (bv 2 9) {} [] [8, 9] = false ∧ n v (bv 2 9) {} [] [9] = true ∧ n s (st 1) {} [] [1] = false ∧ n (f (st 1) (st 2)) (st 1) {} [] [8] = true := by decide
 
 /-! ## Pandrecht, vruchtgebruik en bijzondere rechten (art. 2:319 en 2:320) -/
 
@@ -341,14 +391,6 @@ inductive Fusieaanbod where
   | niets
   deriving DecidableEq, Repr
 
-/-- Art. 2:320 lid 1: "Hij die, anders dan als lid of aandeelhouder, een bijzonder recht jegens een verdwijnende rechtspersoon heeft", krijgt "een gelijkwaardig recht in de
-verkrijgende rechtspersoon … of schadeloosstelling". Uitkomst: wat daarmee in de plaats komt; `none`: het aanbod voldoet niet. -/
-@[artikel "2:320" 1]
-def Fusieaanbod.inDePlaats : Fusieaanbod → Option FusieInDePlaats
-  | .recht true => some .bijzonderRecht
-  | .schadeloosstelling b => some (.geld b)
-  | .recht false | .niets => none
-
 /-- Art. 2:320 lid 1: deze verkrijger moet de houder van een bijzonder recht jegens `n` een aanbod doen. -/
 @[artikel "2:320" 1]
 def art2_320_lid1_geldt (f : Fusie) (n : Nat) (alsLidOfAandeelhouder : Bool) : Bool := f.verdwijnend.any (·.nummer == n) && !alsLidOfAandeelhouder
@@ -371,6 +413,21 @@ structure Fusiedeskundigen where
 def art2_320_lid2_bedrag (overeengekomen : Option Nat) (d : Option Fusiedeskundigen) : Option Nat :=
   overeengekomen.or ((d.filter fun d => !d.onafhankelijk.isEmpty && d.onafhankelijk.all id && d.opVerzoekVanPartij && d.doorVoorzieningenrechter && d.arrondissementVerkrijger).map (·.bedrag))
 
+/-- Art. 2:320 lid 1 en 2: "Hij die, anders dan als lid of aandeelhouder, een bijzonder recht jegens een verdwijnende rechtspersoon heeft", krijgt "een gelijkwaardig recht in de
+verkrijgende rechtspersoon … of schadeloosstelling". `vastgesteld`: de hoogte van die schadeloosstelling (`art2_320_lid2_bedrag`); minder is niet genoeg, en zonder vastgesteld bedrag is er nog geen
+schadeloosstelling. Uitkomst: wat in de plaats komt; `none`: het aanbod voldoet niet. -/
+@[artikel "2:320" 1, artikel "2:320" 2]
+def Fusieaanbod.inDePlaats (vastgesteld : Option Nat) : Fusieaanbod → Option FusieInDePlaats
+  | .recht true => some .bijzonderRecht
+  | .schadeloosstelling b => if vastgesteld.any (· ≤ b) then some (.geld b) else none
+  | .recht false | .niets => none
+
+/-- **Stellen de deskundigen 800 euro vast, dan is een aanbod van 0 of 799 geen schadeloosstelling.** Spreken partijen samen 500 af, dan is dat genoeg. Zolang er niets is afgesproken of vastgesteld, voldoet geen
+enkel bedrag. -/
+theorem art2_320_lid2_genoeg : let d : Fusiedeskundigen := { bedrag := 800 }; let na (afspraak : Option Nat) (d : Option Fusiedeskundigen) (b : Nat) := (Fusieaanbod.schadeloosstelling b).inDePlaats (art2_320_lid2_bedrag afspraak d)
+    na none (some d) 800 = some (.geld 800) ∧ na none (some d) 799 = none ∧ na none (some d) 0 = none ∧ na (some 500) (some d) 500 = some (.geld 500) ∧ na (some 500) none 499 = none ∧
+    na none none 800 = none ∧ na none (some { d with onafhankelijk := [false] }) 800 = none := by decide
+
 /-- **Had de bank pandrecht op aandelen in de verdwenen bv, dan heeft zij dat nu op de nieuwe aandelen en het geld.** Krijgt de aandeelhouder niets, dan moet de
 verkrijger de bank iets gelijkwaardigs geven. Een pandrecht op aandelen in de verkrijger verandert niet. -/
 theorem art2_319_bank : let f := fusieVoorbeeld; let na (b : Fusiebelang) (geld : Nat) := ((f.opvolging b).inDePlaats geld).map art2_319_beperktRecht
@@ -382,12 +439,13 @@ theorem art2_319_bank : let f := fusieVoorbeeld; let na (b : Fusiebelang) (geld 
 deskundigen die de voorzieningenrechter benoemt. Een pandrecht op dat winstrecht gaat mee. Wie alleen aandeelhouder is, heeft hier niets aan. -/
 theorem art2_320_winstrecht (b : Nat) : let f := fusieVoorbeeld; let d : Fusiedeskundigen := { bedrag := 800 }
     art2_320_lid1_geldt f 2 false = true ∧ art2_320_lid1_geldt f 2 true = false ∧ art2_320_lid1_geldt f 1 false = false ∧
-    (Fusieaanbod.recht true).inDePlaats = some .bijzonderRecht ∧ (Fusieaanbod.recht false).inDePlaats = none ∧ (Fusieaanbod.schadeloosstelling b).inDePlaats = some (.geld b) ∧ Fusieaanbod.niets.inDePlaats = none ∧
-    (Fusieaanbod.schadeloosstelling b).inDePlaats.map (fun x => art2_319_beperktRecht [x]) = some (.gaatOverOp [.geld b]) ∧
+    (Fusieaanbod.recht true).inDePlaats none = some .bijzonderRecht ∧ (Fusieaanbod.recht false).inDePlaats (some b) = none ∧ Fusieaanbod.niets.inDePlaats (some b) = none ∧
+    ((Fusieaanbod.schadeloosstelling b).inDePlaats (some b)).map (fun x => art2_319_beperktRecht [x]) = some (.gaatOverOp [.geld b]) ∧
     art2_320_lid2_bedrag (some b) (some d) = some b ∧ art2_320_lid2_bedrag none (some d) = some 800 ∧ art2_320_lid2_bedrag none none = none ∧
     art2_320_lid2_bedrag none (some { d with onafhankelijk := [] }) = none ∧ art2_320_lid2_bedrag none (some { d with onafhankelijk := [true, false] }) = none ∧
     art2_320_lid2_bedrag none (some { d with opVerzoekVanPartij := false }) = none ∧ art2_320_lid2_bedrag none (some { d with doorVoorzieningenrechter := false }) = none ∧
-    art2_320_lid2_bedrag none (some { d with arrondissementVerkrijger := false }) = none := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    art2_320_lid2_bedrag none (some { d with arrondissementVerkrijger := false }) = none :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, by simp [Fusieaanbod.inDePlaats, art2_319_beperktRecht], rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ## De jaarrekening (art. 2:321 lid 1 en 2) -/
 

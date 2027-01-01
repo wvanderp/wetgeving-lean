@@ -24,19 +24,38 @@ theorem fusie_algemeneTitel (f : Fusie) (vermogen : Nat → List String) (p : Fu
     have hm : f.partijen.any (·.nummer == p.nummer) = true := List.any_eq_true.2 ⟨p, hp, by simp⟩
     simp [Fusie.vermogenNa, hn, hm]
 
-/-- **Was de verdwenen bv lid van een vereniging, dan is de verkrijger dat nu** (art. 2:34 lid 2). De verkrijger zelf houdt zijn eigen lidmaatschap gewoon; zijn bestaan
+/-- **Was de verdwenen bv lid van een vereniging, dan is de verkrijger dat nu, tenzij de statuten van die vereniging anders bepalen** (art. 2:34 lid 2). `statuten`: wat zij daarover zeggen, als zij dat doen. De verkrijger zelf houdt zijn eigen lidmaatschap gewoon; zijn bestaan
 eindigt niet (art. 2:311 lid 1). -/
-theorem fusie_lidmaatschap (f : Fusie) (p : Fusiepartij) (hp : p ∈ f.partijen) :
-    art2_34_overgang (.fusieOfSplitsing (f.verdwijnend.contains p)) f.verkrijger.nummer none = if p.nummer = f.verkrijger.nummer then none else some f.verkrijger.nummer := by
+theorem fusie_lidmaatschap (f : Fusie) (p : Fusiepartij) (hp : p ∈ f.partijen) (statuten : Option (Option Nat)) :
+    art2_34_overgang (.fusieOfSplitsing (f.verdwijnend.contains p)) f.verkrijger.nummer statuten =
+      statuten.getD (if p.nummer = f.verkrijger.nummer then none else some f.verkrijger.nummer) := by
   by_cases h : p.nummer = f.verkrijger.nummer <;> simp [art2_34_overgang, Fusie.verdwijnend, hp, h]
 
-/-- **Het geld van een omgezette stichting blijft ook na een fusie voor haar doel bestemd.** Gaat het op een bv over die zelf nooit stichting was, dan mag ook die het
-alleen met toestemming van de rechter anders besteden (art. 2:18 lid 6). -/
-theorem fusie_beklemdVermogen (f : Fusie) (p : Fusiepartij) (h : p ∈ f.verdwijnend) (b : Bool) :
+/-- Art. 2:18 lid 6, tweede zin: bij deze fusie gaat beklemd vermogen over op de verkrijger: een verdwijnende partij was eerder zelf een stichting die zich omzette. Beklemd is alleen dat vermogen met zijn
+vruchten ("voor zover"), niet de rest. `omzetting`: de eerdere omzetting van elke partij, als die er was. Vermogen dat een partij zelf al door een eerdere fusie beklemd
+verkreeg, telt deze regel niet mee. -/
+@[artikel "2:18" 6]
+def Fusie.beklemdVermogenGaatOver (f : Fusie) (omzetting : Nat → Option OmzettingRechtspersoon) : Bool :=
+  f.verdwijnend.any fun p => (omzetting p.nummer).any (·.vermogenBeklemd false)
+
+/-- **Het geld van een omgezette stichting blijft ook na een fusie voor haar doel bestemd, maar gewoon geld van een bv niet.** Gaat het op een bv over die zelf nooit stichting was, dan mag ook die het
+alleen met toestemming van de rechter anders besteden (art. 2:18 lid 6). Was geen van de verdwenen partijen ooit een stichting, dan is er niets beklemd. -/
+theorem fusie_beklemdVermogen (f : Fusie) (omzetting : Nat → Option OmzettingRechtspersoon) (b : Bool) :
     let verkrijger : OmzettingRechtspersoon := { oud := .beslotenVennootschap, nieuw := .beslotenVennootschap }
-    let beklemd := verkrijger.vermogenBeklemd (f.verdwijnend.contains p)
-    beklemd = true ∧ verkrijger.vermogenBeklemd false = false ∧ (art2_18_lid6_besteding beklemd b true false).2 = false ∧ (art2_18_lid6_besteding beklemd b true true).2 = true := by
-  simp [OmzettingRechtspersoon.vermogenBeklemd, art2_18_lid6_besteding, h]
+    let beklemd := verkrijger.vermogenBeklemd (f.beklemdVermogenGaatOver omzetting)
+    (∀ p ∈ f.verdwijnend, ∀ o, omzetting p.nummer = some o → o.oud = .stichting → o.vormNa ≠ .stichting →
+      beklemd = true ∧ (art2_18_lid6_besteding beklemd b true false).2 = false ∧ (art2_18_lid6_besteding beklemd b true true).2 = true) ∧
+    ((∀ p ∈ f.verdwijnend, ∀ o, omzetting p.nummer = some o → o.oud ≠ .stichting) → beklemd = false ∧ (art2_18_lid6_besteding beklemd b true false).2 = true) := by
+  refine ⟨fun p hp o ho hs hn => ?_, fun h => ?_⟩
+  · have : f.beklemdVermogenGaatOver omzetting = true := List.any_eq_true.2 ⟨p, hp, by simp [ho, OmzettingRechtspersoon.vermogenBeklemd, hs, hn]⟩
+    simp [this, OmzettingRechtspersoon.vermogenBeklemd, art2_18_lid6_besteding]
+  · have : f.beklemdVermogenGaatOver omzetting = false := by
+      simp only [Fusie.beklemdVermogenGaatOver, List.any_eq_false]
+      intro p hp
+      cases ho : omzetting p.nummer with
+      | none => simp
+      | some o => simp [OmzettingRechtspersoon.vermogenBeklemd, h p hp o ho]
+    simp [this, OmzettingRechtspersoon.vermogenBeklemd, art2_18_lid6_besteding]
 
 /-- **Liet oma geld na aan een asiel dat in een ander asiel is opgegaan, dan krijgt dat andere asiel het.** Het asiel dat verdween bestaat niet meer, maar via de verkrijger
 van de fusie kan er toch een recht aan de making worden ontleend (art. 4:56 lid 1). `naam`: de naam van elke rechtspersoon. -/

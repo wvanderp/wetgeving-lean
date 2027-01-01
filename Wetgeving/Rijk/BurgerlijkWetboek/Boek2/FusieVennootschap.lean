@@ -30,13 +30,7 @@ namespace Wetgeving.BurgerlijkWetboek
 
 /-! ## Voor welke fusies (art. 2:324 en 2:333) -/
 
-/-- Een naamloze of besloten vennootschap. -/
-@[artikel "2:324"]
-def titel7NvOfBv (v : Rechtsvorm) : Bool := (Titel7Vennootschap.nederlands v).nvOfBv
-
-/-- Deze partij is een nv of bv. -/
-@[artikel "2:324"]
-def Fusiepartij.vennootschap (p : Fusiepartij) : Bool := titel7NvOfBv p.vorm
+-- `titel7NvOfBv`, `Fusiepartij.vennootschap` (art. 2:324) en `Fusie.eigenDochter` (art. 2:333 lid 1) staan in `Fusie.lean`, omdat art. 2:311 lid 2, 2:312 en 2:313 lid 3 ermee rekenen.
 
 /-- Art. 2:324: de afdeling geldt "indien een naamloze of besloten vennootschap fuseert". -/
 @[artikel "2:324"]
@@ -75,17 +69,20 @@ def titel7HoudtAlles (bezit : List Titel7Aandeelbezit) (wie : Nat) : Nat → Nat
     let b := bezit.filter (·.van == van)
     !b.isEmpty && b.all fun a => a.houder == wie || a.voorRekeningVan == some wie || titel7HoudtAlles bezit wie schakels (a.voorRekeningVan.getD a.houder)
 
-/-- Art. 2:333 lid 1: de verkrijgende vennootschap houdt alle aandelen in deze partij, of is "het enige lid" van deze vereniging, coöperatie of onderlinge waarborgmaatschappij. -/
-@[artikel "2:333" 1]
-def Fusie.eigenDochter (f : Fusie) (p : Fusiepartij) : Bool :=
-  f.partijen.any fun v => f.verkrijger == .partij v.nummer && v.vennootschap && p.houders == [v.nummer] &&
-    (p.vennootschap || [Rechtsvorm.vereniging, .cooperatie, .onderlingeWaarborgmaatschappij].contains p.vorm)
+/-- Art. 2:333 lid 2: wie de aandelen heeft. De houders van de partijen zelf komen altijd uit `Fusiepartij.houders`; `bezit` zegt daarvan alleen nog voor wiens rekening zij houden, en wie hogerop de aandelen
+heeft. Zo kunnen de twee elkaar niet tegenspreken. -/
+@[artikel "2:333" 2]
+def Fusie.alleBezit (f : Fusie) (bezit : List Titel7Aandeelbezit) : List Titel7Aandeelbezit :=
+  (f.partijen.flatMap fun p => p.houders.flatMap fun h =>
+    let regels := bezit.filter fun a => a.van == p.nummer && a.houder == h
+    if regels.isEmpty then [{ van := p.nummer, houder := h }] else regels) ++ bezit.filter fun a => !f.partijen.any (·.nummer == a.van)
 
-/-- Art. 2:333 lid 2: één persoon heeft alle aandelen in alle fuserende vennootschappen, en er worden geen aandelen toegekend. `bezit`: wie de aandelen heeft, ook hogerop. -/
+/-- Art. 2:333 lid 2: één persoon heeft alle aandelen in alle fuserende vennootschappen, en er worden geen aandelen toegekend. `bezit`: zie `Fusie.alleBezit`. -/
 @[artikel "2:333" 2]
 def Fusie.inEenHand (f : Fusie) (t : Fusietoekenning) (bezit : List Titel7Aandeelbezit) : Bool :=
-  t == .geen && art2_324_geldt f && (bezit.flatMap fun a => a.houder :: a.voorRekeningVan.toList).any fun wie =>
-    (f.partijen.filter (·.vennootschap)).all fun p => titel7HoudtAlles bezit wie bezit.length p.nummer
+  let alles := f.alleBezit bezit
+  t == .geen && art2_324_geldt f && (alles.flatMap fun a => a.houder :: a.voorRekeningVan.toList).any fun wie =>
+    (f.partijen.filter (·.vennootschap)).all fun p => titel7HoudtAlles alles wie alles.length p.nummer
 
 /-- Art. 2:333 lid 3: een vereniging, coöperatie, onderlinge waarborgmaatschappij of stichting neemt een nv of bv over "waarvan zij alle aandelen houdt" (art. 2:310 lid 4). -/
 @[artikel "2:333" 3]
@@ -124,14 +121,21 @@ theorem art2_333_lid1_dochter : let p (n : Nat) (v : Rechtsvorm) (h : List Nat) 
 
 /-- **Zijn twee bv's van dezelfde persoon, dan kan de fusie zonder accountant, als er geen aandelen bij komen.** Het maakt niet uit of hij ze zelf heeft, via een eigen holding, of op
 naam van een ander. Heeft een tweede persoon ergens een aandeel, of komen er wel aandelen bij, dan gelden art. 2:326–2:328 gewoon. -/
-theorem art2_333_lid2_zusters : let f := fusieVoorbeeld; let b (van houder : Nat) : Titel7Aandeelbezit := { van, houder }
-    let vrij (t : Fusietoekenning) (bezit : List Titel7Aandeelbezit) := [FusieAfdeling3.voorstel326, .toelichting327, .accountant328].all (!f.afdeling3 t bezit ·)
+theorem art2_333_lid2_zusters : let houders (bezit : List Titel7Aandeelbezit) (n : Nat) := (bezit.filter (·.van == n)).map (·.houder)
+    let f (bezit : List Titel7Aandeelbezit) : Fusie := { partijen := [1, 2].map fun n => { nummer := n, vorm := .beslotenVennootschap, houders := houders bezit n }, verkrijger := .partij 1 }; let b (van houder : Nat) : Titel7Aandeelbezit := { van, houder }
+    let vrij (t : Fusietoekenning) (bezit : List Titel7Aandeelbezit) := [FusieAfdeling3.voorstel326, .toelichting327, .accountant328].all (!(f bezit).afdeling3 t bezit ·)
     vrij .geen [b 1 9, b 2 9] = true ∧ vrij .verkrijger [b 1 9, b 2 9] = false ∧ vrij (.groepsmaatschappij 5 .beslotenVennootschap) [b 1 9, b 2 9] = false ∧
     vrij .geen [b 1 9, b 2 7, b 7 9] = true ∧ vrij .geen [b 1 9, b 2 7, b 7 9, b 7 4] = false ∧ vrij .geen [b 1 9, { b 2 6 with voorRekeningVan := some 9 }] = true ∧
     vrij .geen [{ b 1 6 with voorRekeningVan := some 9 }, { b 2 5 with voorRekeningVan := some 9 }] = true ∧ vrij .geen [b 1 9, { b 2 6 with voorRekeningVan := some 4 }] = false ∧
     vrij .geen [b 1 9, b 2 9, b 2 4] = false ∧ vrij .geen [b 1 9, b 2 4] = false ∧ vrij .geen [b 1 9] = false ∧ vrij .geen [b 1 9, b 2 7, { b 7 6 with voorRekeningVan := some 9 }] = true ∧
     vrij .geen [b 1 9, { b 2 6 with voorRekeningVan := some 7 }, b 7 9] = true ∧ vrij .geen [b 1 9, { b 2 7 with voorRekeningVan := some 4 }, b 7 9] = false ∧
-    f.afdeling3 .geen [b 1 9, b 2 9] .ruilverhouding325 = true ∧ f.afdeling3 .geen [b 1 9, b 2 9] .schadeloosstelling330a = true := by decide
+    (f [b 1 9, b 2 9]).afdeling3 .geen [b 1 9, b 2 9] .ruilverhouding325 = true ∧ (f [b 1 9, b 2 9]).afdeling3 .geen [b 1 9, b 2 9] .schadeloosstelling330a = true := by decide
+
+/-- **Wie de aandeelhouders van een bv zijn, staat op één plek.** Zijn de aandelen van personen 8 en 9, dan helpt het niet om elders te schrijven dat zij allebei van 9 zijn. Zijn zij wel allebei van 9, dan hoeft dat
+niet nog eens te worden gezegd. -/
+theorem art2_333_lid2_eenBron : let f (a b : Nat) : Fusie := { partijen := [{ nummer := 1, vorm := .beslotenVennootschap, houders := [a] }, { nummer := 2, vorm := .beslotenVennootschap, houders := [b] }], verkrijger := .partij 1 }
+    (f 8 9).inEenHand .geen [⟨1, 9, none⟩, ⟨2, 9, none⟩] = false ∧ (f 9 9).inEenHand .geen [] = true ∧ (f 8 9).inEenHand .geen [] = false ∧ (f 8 9).inEenHand .geen [⟨1, 8, some 9⟩] = true ∧
+    (f 9 9).inEenHand .geen [⟨2, 4, none⟩] = true := by decide
 
 /-- **Slokt een stichting of vereniging haar eigen bv op, dan geldt van deze afdeling alleen de inzage van art. 2:329.** Dat is geen toeval: zij mag volgens art. 2:310 met geen andere nv of
 bv fuseren dan met een waarvan zij alle aandelen heeft. Het geldt dus voor elke toegestane fusie waarin de verkrijger geen vennootschap is. -/
@@ -432,11 +436,11 @@ def Fusie.voorstelMetAandelen (f : Fusie) (t : Fusietoekenning) (bezit : List Ti
   (f.aandelenvermeldingen t bezit a).all overAandelen.contains && match t with
     | .groepsmaatschappij g vorm => f.partijen.all (fun p => opgesteldDoor.contains p.nummer) && opgesteldDoor.contains g &&
         (.rechtsvormNaamEnZetel g :: (f.vermeldingen v).filter (!·.onderB)).all inVoorstel.contains && os.length == f.partijen.length + 1 && titel7VoorstelGetekend (f.partijen.map (·.vorm) ++ [vorm]) os
-    | .verkrijger | .geen => f.voorstelInOrde v opgesteldDoor inVoorstel os
+    | .verkrijger | .geen => f.voorstelInOrde { v with inEenHand333 := f.inEenHand t bezit } opgesteldDoor inVoorstel os
 
 /-- **Vergeet het voorstel de ruilverhouding, dan is het niet volledig, ook al staat alles van art. 2:312 erin.** Neemt een bv haar eigen dochter over, dan hoeft het niet. Geeft de moeder de
 aandelen, dan tekent haar bestuur mee, en gaat het om haar statuten en haar winst. -/
-theorem art2_326_voorstel : let f := fusieVoorbeeld; let g := Fusietoekenning.groepsmaatschappij 5 .beslotenVennootschap; let alle := f.vermeldingen {}; let t : Titel7Ondertekening := ⟨[.gezet], none⟩
+theorem art2_326_voorstel : let f := fusieVoorbeeld; let g := Fusietoekenning.groepsmaatschappij 5 .beslotenVennootschap; let alle := f.vermeldingen {}; let t : Titel7Ondertekening := ⟨[4], [(4, .gezet)], none⟩
     let w (n : Nat) : List Titel7Aandelenvermelding := [.ruilverhouding, .winstVanaf n, .winstMate n]; let s : List Titel7Aandelenvermelding := [.statutenNu 5, .statutenNaFusie 5]
     let dochter : Fusie := { f with partijen := [{ nummer := 1, vorm := .beslotenVennootschap, houders := [8] }, { nummer := 2, vorm := .beslotenVennootschap, houders := [1] }] }
     let b := Fusievermelding.rechtsvormNaamEnZetel 5 :: alle.filter (!·.onderB)
@@ -445,7 +449,7 @@ theorem art2_326_voorstel : let f := fusieVoorbeeld; let g := Fusietoekenning.gr
     f.voorstelMetAandelen .verkrijger [] {} {} [1, 2] (alle.filter (!·.onderB)) (w 1) [t, t] = false ∧ dochter.voorstelMetAandelen .verkrijger [] {} {} [1, 2] alle [] [t, t] = true ∧
     f.voorstelMetAandelen g [] {} {} [1, 2, 5] b (w 5 ++ s) [t, t, t] = true ∧ f.voorstelMetAandelen g [] {} {} [1, 2, 5] b (w 1 ++ s) [t, t, t] = false ∧ f.voorstelMetAandelen g [] {} {} [1, 2, 5] b (w 5) [t, t, t] = false ∧
     f.voorstelMetAandelen g [] {} {} [1, 2] b (w 5 ++ s) [t, t, t] = false ∧ f.voorstelMetAandelen g [] {} {} [1, 5] b (w 5 ++ s) [t, t, t] = false ∧ f.voorstelMetAandelen g [] {} {} [1, 2, 5] b (w 5 ++ s) [t, t] = false ∧
-    f.voorstelMetAandelen g [] {} {} [1, 2, 5] (b.drop 1) (w 5 ++ s) [t, t, t] = false ∧ f.voorstelMetAandelen g [] {} {} [1, 2, 5] b (w 5 ++ s) [t, t, ⟨[.ontbreekt false], none⟩] = false ∧
+    f.voorstelMetAandelen g [] {} {} [1, 2, 5] (b.drop 1) (w 5 ++ s) [t, t, t] = false ∧ f.voorstelMetAandelen g [] {} {} [1, 2, 5] b (w 5 ++ s) [t, t, ⟨[4], [(4, .ontbreekt false)], none⟩] = false ∧
     Fusievermelding.ontwerpOprichtingsakte.onderB = true := by decide
 
 /-! ## De toelichting op de ruilverhouding (art. 2:327) -/
@@ -478,9 +482,9 @@ def titel7RuilmededelingenVolledig (methoden : List String) (bijzondereMoeilijkh
 /-- Art. 2:313 lid 1, 3 en 4 en 2:327: de toelichting van het bestuur van partij `p` is in orde: zij is niet nodig, of bevat alles van art. 2:313 lid 1 en, als art. 2:327 geldt, ook de
 mededelingen over de ruilverhouding. -/
 @[artikel "2:327", artikel "2:313" 1, artikel "2:313" 3]
-def Fusie.toelichtingMetRuil (f : Fusie) (t : Fusietoekenning) (bezit : List Titel7Aandeelbezit) (p : Fusiepartij) (bijzonderGerechtigden : List Nat) (instemming : List Bool) (schriftelijk : Bool)
+def Fusie.toelichtingMetRuil (f : Fusie) (t : Fusietoekenning) (bezit : List Titel7Aandeelbezit) (p : Fusiepartij) (bijzonderGerechtigden instemmers : List Nat) (schriftelijk : Bool)
     (onderdelen : List Titel7Toelichtingsonderdeel) (methoden : List String) (moeilijkheden : Bool) (gedaan : List Titel7Ruilmededeling) : Bool :=
-  !art2_313_toelichtingNodig f p { geval333 := f.geval333 t bezit p } bijzonderGerechtigden instemming ||
+  !art2_313_toelichtingNodig f p { inEenHand333 := f.inEenHand t bezit } bijzonderGerechtigden instemmers ||
     (titel7ToelichtingVolledig schriftelijk onderdelen && (!f.afdeling3 t bezit .toelichting327 || titel7RuilmededelingenVolledig methoden moeilijkheden gedaan))
 
 /-- **Wie twee methoden gebruikt, legt van allebei de uitkomst uit en ook hoe zwaar zij wegen.** Bij één methode hoeft dat laatste niet. Waren er bijzondere moeilijkheden, dan staan die erbij. -/
@@ -492,10 +496,10 @@ theorem art2_327_tweeMethoden : titel7Ruilmededelingen ["beurswaarde"] false = [
 /-- **Neemt een bv haar eigen dochter over, dan legt de dochter niets uit en de moeder alles behalve de ruilverhouding.** Bij twee vreemde bv's hoort die erbij, tenzij alle aandeelhouders
 van een toelichting afzien. -/
 theorem art2_327_naast313 : let p (n : Nat) (h : List Nat) : Fusiepartij := { nummer := n, vorm := .beslotenVennootschap, houders := h }; let alle : List Titel7Toelichtingsonderdeel := [.redenen, .gevolgenWerkzaamheden, .juridisch, .economisch, .sociaal]
-    let f (h : List Nat) : Fusie := { partijen := [p 1 [8], p 2 h], verkrijger := .partij 1 }; let goed (g : Fusie) (q : Fusiepartij) (i : List Bool) (o : List Titel7Toelichtingsonderdeel) (m : List Titel7Ruilmededeling) := g.toelichtingMetRuil .verkrijger [] q [] i true o ["beurswaarde"] false m
+    let f (h : List Nat) : Fusie := { partijen := [p 1 [8], p 2 h], verkrijger := .partij 1 }; let goed (g : Fusie) (q : Fusiepartij) (i : List Nat) (o : List Titel7Toelichtingsonderdeel) (m : List Titel7Ruilmededeling) := g.toelichtingMetRuil .verkrijger [] q [] i true o ["beurswaarde"] false m
     let m := titel7Ruilmededelingen ["beurswaarde"] false
     goed (f [1]) (p 2 [1]) [] [] [] = true ∧ goed (f [1]) (p 1 [8]) [] [] [] = false ∧ goed (f [1]) (p 1 [8]) [] alle [] = true ∧
-    goed (f [9]) (p 2 [9]) [] alle [] = false ∧ goed (f [9]) (p 2 [9]) [] alle m = true ∧ goed (f [9]) (p 2 [9]) [] [] m = false ∧ goed (f [9]) (p 2 [9]) [true, true] [] [] = true ∧ goed (f [9]) (p 2 [9]) [true, false] [] [] = false := by decide
+    goed (f [9]) (p 2 [9]) [] alle [] = false ∧ goed (f [9]) (p 2 [9]) [] alle m = true ∧ goed (f [9]) (p 2 [9]) [] [] m = false ∧ goed (f [9]) (p 2 [9]) [8, 9] [] [] = true ∧ goed (f [9]) (p 2 [9]) [8] [] [] = false := by decide
 
 /-! ## De accountant (art. 2:328) -/
 
@@ -560,8 +564,8 @@ def Fusie.dekkingsverklaringNodig (f : Fusie) (t : Fusietoekenning) : Bool := f.
 volzin van lid 1 niet. -/
 @[artikel "2:328" 1, artikel "2:328" 2, artikel "2:328" 6]
 def Fusie.accountantInOrde (f : Fusie) (t : Fusietoekenning) (bezit : List Titel7Aandeelbezit) (a : Titel7Aandelenfeiten) (accountants : List Titel7Accountant) (vermogens : List Titel7EigenVermogen)
-    (nominaalGestort : Nat) (instemming : List Bool) : Bool :=
-  let ingestemd := fusieAllenStemmenIn instemming
+    (nominaalGestort : Nat) (instemmers : List Nat) : Bool :=
+  let ingestemd := fusieAllenStemmenIn (f.partijen.filter (·.vennootschap)) instemmers
   let dekking := f.dekkingsverklaringNodig t
   let genoeg := titel7VermogensGenoeg vermogens ((f.verdwijnend.filter (·.vennootschap)).map (·.nummer)) nominaalGestort a.betalingen
     (titel7SchadeloosstellingHoogstens ((f.toekennersvorm t).getD .beslotenVennootschap) a.groepen)
@@ -582,13 +586,13 @@ Dat blijft nodig als alle aandeelhouders van het andere onderzoek afzien. Bij ee
 theorem art2_328_lid1_6_nv : let d := Datum.nr ⟨2025, 12, 31⟩; let p (n : Nat) (v : Rechtsvorm) (h : Nat) : Fusiepartij := { nummer := n, vorm := v, houders := [h] }
     let f (v : Rechtsvorm) : Fusie := { partijen := [p 1 v 8, p 2 .beslotenVennootschap 9, p 3 .beslotenVennootschap 7], verkrijger := .partij 1 }; let a : Titel7Aandelenfeiten := { betalingen := 40, groepen := [⟨.stemrechtloos, 10, 50⟩] }
     let c (n : Nat) : Titel7Accountant := { partij := n, persoon := 70 + n, verklaartDekking := true, ruilverhoudingRedelijk := none, oordeelMededelingen := none }; let cs := [c 1, c 2, c 3]
-    let e (n : Nat) (b : Int) : Titel7EigenVermogen := { partij := n, bedrag := b, naarDag := d, cijfersPer := d }; let ok (v : Rechtsvorm) (cs : List Titel7Accountant) (es : List Titel7EigenVermogen) (i : List Bool) := (f v).accountantInOrde .verkrijger [] a cs es 1000 i
+    let e (n : Nat) (b : Int) : Titel7EigenVermogen := { partij := n, bedrag := b, naarDag := d, cijfersPer := d }; let ok (v : Rechtsvorm) (cs : List Titel7Accountant) (es : List Titel7EigenVermogen) (i : List Nat) := (f v).accountantInOrde .verkrijger [] a cs es 1000 i
     let nv := Rechtsvorm.naamlozeVennootschap
-    ok nv cs [e 2 1600, e 3 (-60)] [true, true, true] = true ∧ ok nv cs [e 2 1600, e 3 (-61)] [true, true, true] = false ∧ ok nv cs [e 2 1600] [true, true, true] = false ∧
-    ok nv cs [e 2 1600, { e 3 (-60) with naarDag := d + 1 }] [true, true, true] = false ∧ ok nv cs [e 2 1600, { e 3 (-60) with aanvaardbareMethode := false }] [true, true, true] = false ∧
-    ok nv [c 1, c 2, { c 3 with verklaartDekking := false }] [e 2 1600, e 3 (-60)] [true, true, true] = false ∧ ok nv [c 1, c 2, { c 3 with beroep := .ander }] [e 2 1600, e 3 (-60)] [true, true, true] = false ∧
-    ok nv cs [e 2 1600, e 3 (-60)] [true, true, false] = false ∧ ok nv (cs.map fun c => { c with ruilverhoudingRedelijk := some true, oordeelMededelingen := some true }) [e 2 1600, e 3 (-60)] [] = true ∧
-    ok .beslotenVennootschap [] [] [true, true, true] = true ∧ ok .beslotenVennootschap [] [] [true, false, true] = false := by decide +kernel
+    ok nv cs [e 2 1600, e 3 (-60)] [8, 9, 7] = true ∧ ok nv cs [e 2 1600, e 3 (-61)] [8, 9, 7] = false ∧ ok nv cs [e 2 1600] [8, 9, 7] = false ∧
+    ok nv cs [e 2 1600, { e 3 (-60) with naarDag := d + 1 }] [8, 9, 7] = false ∧ ok nv cs [e 2 1600, { e 3 (-60) with aanvaardbareMethode := false }] [8, 9, 7] = false ∧
+    ok nv [c 1, c 2, { c 3 with verklaartDekking := false }] [e 2 1600, e 3 (-60)] [8, 9, 7] = false ∧ ok nv [c 1, c 2, { c 3 with beroep := .ander }] [e 2 1600, e 3 (-60)] [8, 9, 7] = false ∧
+    ok nv cs [e 2 1600, e 3 (-60)] [8, 9] = false ∧ ok nv (cs.map fun c => { c with ruilverhoudingRedelijk := some true, oordeelMededelingen := some true }) [e 2 1600, e 3 (-60)] [] = true ∧
+    ok .beslotenVennootschap [] [] [8, 9, 7] = true ∧ ok .beslotenVennootschap [] [] [8, 7] = false := by decide +kernel
 
 /-- **Geeft een moeder-nv de aandelen in plaats van de verkrijgende bv, dan is de dekkingsverklaring ook nodig.** Daarvoor telt ook de nieuwe nv die de partijen samen oprichten. Ook de
 moeder zelf heeft een accountant nodig. -/
@@ -658,7 +662,7 @@ def Titel7Neerlegging.kantoorGoed (n : Titel7Neerlegging) : Bool := n.kantoorOp 
 @[artikel "2:328" 5]
 def titel7AccountantsstukkenNeergelegd (nodig bijRegister opKantoor : List Titel7Accountantsstuk) (n : Titel7Neerlegging) (vorm : Rechtsvorm) (a : Option Titel7Aankondiging) : Bool :=
   (nodig.filter (·.volgt314 1)).all bijRegister.contains && ((nodig.filter (·.volgt314 2)).isEmpty || (n.kantoorGoed && (nodig.filter (·.volgt314 2)).all opKantoor.contains)) &&
-    (!nodig.any (·.volgt314 3) || a.any (·.telt n.registerOp vorm))
+    (!nodig.any (·.volgt314 3) || a.any (·.telt n.registerOp (titel7AdresNodig [vorm])))
 
 /-- **De verklaring van de accountant is openbaar, zijn verslag ligt alleen op kantoor.** De aandeelhouders kunnen allebei lezen, een buitenstaander alleen de verklaring. Zien de aandeelhouders
 van het onderzoek af, dan blijft bij een nv de verklaring over de dekking over. -/
@@ -694,7 +698,7 @@ def titel7Inzagekring (geldt : Bool) : List Titel7Inzager := if geldt then [.cer
 /-- Art. 2:314 lid 2 en 2:329: deze persoon, die bij partij `eigen` hoort, kan de stukken op dag `op` inzien op het adres van partij `bij`. -/
 @[artikel "2:329", artikel "2:314" 2]
 def Fusie.inzageMeekijker (f : Fusie) (t : Fusietoekenning) (bezit : List Titel7Aandeelbezit) (eigen : Fusiepartij) (bij : Nat) (m : Titel7Meekijker) (neergelegd : Dag) (akteOp : Option Dag) (op : Dag) : Bool :=
-  f.partijen.contains eigen && f.inzage bij (m.alsInzager eigen.vorm) (titel7Inzagekring (f.afdeling3 t bezit .inzage329)) neergelegd akteOp op
+  f.partijen.contains eigen && f.inzage bij eigen.nummer (m.alsInzager eigen.vorm) (titel7Inzagekring (f.afdeling3 t bezit .inzage329)) neergelegd akteOp op
 
 /-- **Ook een certificaathouder met vergaderrecht in een bv mag de fusiestukken lezen**, tot de fusie en bij de verkrijger nog zes maanden. Zonder vergaderrecht niet. Bij een nv telt of zij
 aan de certificaten meewerkte. Dit blijft gelden als een stichting haar eigen bv of nv overneemt. -/

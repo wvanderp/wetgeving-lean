@@ -95,13 +95,13 @@ de stemmen genoeg. Eisen de statuten meer, dan geldt dat ook bij een volle zaal.
 theorem art2_330_lid1_opkomst : let d := some (Datum.nr ⟨2026, 9, 1⟩); let b := fusieBvBesluit; let s (voor er : Nat) : Titel7Besluit := { b with stemming := { voor, uitgebracht := 9, vertegenwoordigd := er, geplaatst := 100 } }
     let ok (b : Titel7Besluit) := titel7VergaderingBesloot b {} d
     ok (s 5 50) = true ∧ ok (s 5 49) = false ∧ ok (s 6 49) = true ∧ ok (s 4 50) = false ∧ (s 5 49).inOrde d = true ∧
-    ok { s 5 49 with eigen := { meerderheid := some ⟨1, 2⟩ } } = false ∧ ok { s 6 90 with algemeneEis := some ⟨3, 4⟩ } = false ∧ ok { s 5 49 with vorm := .naamlozeVennootschap } = false ∧
+    ok { s 5 49 with eigen := { meerderheid := some ⟨1, 2, false⟩ } } = false ∧ ok { s 6 90 with algemeneEis := some ⟨3, 4, false⟩ } = false ∧ ok { s 5 49 with vorm := .naamlozeVennootschap } = false ∧
     titel7VergaderingBesloot b {} (some (Datum.nr ⟨2026, 9, 2⟩)) = false := by decide +kernel
 
 /-- **Een beleggingsfonds hoeft nooit meer dan drie vierden van de stemmen te halen**, ook niet als zijn statuten vier vijfden eisen. De twee derden bij een lage opkomst blijven staan. -/
 theorem art2_330_lid1_icbe : let d := some (Datum.nr ⟨2026, 9, 1⟩); let b (voor er : Nat) (eis : Titel7Meerderheid) : Titel7Besluit := { fusieBvBesluit with stemming := { voor, uitgebracht := 20, vertegenwoordigd := er, geplaatst := 100 }, algemeneEis := some eis }
-    titel7VergaderingBesloot (b 15 80 ⟨4, 5⟩) {} d true = true ∧ titel7VergaderingBesloot (b 15 80 ⟨4, 5⟩) {} d = false ∧ titel7VergaderingBesloot (b 14 80 ⟨4, 5⟩) {} d true = false ∧
-    titel7VergaderingBesloot (b 13 40 ⟨1, 2⟩) {} d true = false ∧ titel7VergaderingBesloot (b 14 40 ⟨1, 2⟩) {} d true = true := by decide +kernel
+    titel7VergaderingBesloot (b 15 80 ⟨4, 5, false⟩) {} d true = true ∧ titel7VergaderingBesloot (b 15 80 ⟨4, 5, false⟩) {} d = false ∧ titel7VergaderingBesloot (b 14 80 ⟨4, 5, false⟩) {} d true = false ∧
+    titel7VergaderingBesloot (b 13 40 ⟨1, 2, false⟩) {} d true = false ∧ titel7VergaderingBesloot (b 14 40 ⟨1, 2, false⟩) {} d true = true := by decide +kernel
 
 /-- **Gaan de preferente houders erop achteruit, dan moeten zij zelf ja zeggen, voor of op de dag van het fusiebesluit en niet binnen de maand.** Voor een groep die niets verliest, hoeft dat
 niet. Na een aankondiging op 31 januari 2028 kan de goedkeuring vanaf 1 maart. -/
@@ -366,31 +366,32 @@ theorem art2_333a_lid2_moeder : let d := some (Datum.nr ⟨2026, 9, 1⟩); let t
 
 /-! ## Wat de fusie met de aandelen doet (art. 2:311 lid 2) -/
 
-/-- De uitkomst van art. 2:325 lid 4, 2:330a lid 3, 2:333 en 2:333a lid 1 voor de aandelen van één houder in partij `p`. Hiermee rekenen `Fusie.opvolging` (art. 2:311 lid 2) en
+/-- De uitkomst van art. 2:325 lid 4, 2:330a lid 3, 2:333 en 2:333a lid 1 voor de aandelen van één houder in een verdwijnende vennootschap. Hiermee rekenen `Fusie.opvolging` (art. 2:311 lid 2) en
 `art2_313_toelichtingNodig` (art. 2:313 lid 3). `uittreder`: zijn verzoek om schadeloosstelling. Art. 2:333h lid 2 hoort bij afdeling 3A. -/
 @[artikel "2:311" 2, artikel "2:325" 4, artikel "2:330a" 3, artikel "2:333" 1, artikel "2:333" 2, artikel "2:333a" 1]
-def Fusie.uitkomst (f : Fusie) (t : Fusietoekenning) (bezit : List Titel7Aandeelbezit) (p : Fusiepartij) (houder : Nat) (houding : Aandeelhouding) (uittreder : Option Titel7Uittreder) (vanKracht : Dag) :
+def Fusie.uitkomst (f : Fusie) (t : Fusietoekenning) (bezit : List Titel7Aandeelbezit) (houder : Nat) (houding : Aandeelhouding) (uittreder : Option Titel7Uittreder) (vanKracht : Dag) :
     FusieBijzondereUitkomst :=
   { vervaltDoor325 := f.afdeling3 t bezit .ruilverhouding325 && titel7AandeelVervalt (f.vennootschappen t) houder houding
     vervaltDoor330a := f.afdeling3 t bezit .schadeloosstelling330a && uittreder.any fun u => (f.toekennersvorm t).any (u.vervalt · vanKracht)
-    geval333 := f.geval333 t bezit p
+    inEenHand333 := f.inEenHand t bezit
     groepsmaatschappij333a := t.groep }
 
 /-- **Wie in de verdwenen bv aandeelhouder was, wordt het in de bv die blijft of in haar moeder, als die de aandelen geeft.** Aandelen die de verkrijger al had, aandelen van wie geld vroeg, en
 aandelen in een volle dochter verdwijnen gewoon. Zijn beide bv's van één persoon en komen er geen aandelen bij, dan houdt hij wat hij had. -/
 theorem art2_311_lid2_metAfdeling3 : let nv (n h : Nat) : Fusiepartij := { nummer := n, vorm := .naamlozeVennootschap, houders := [h] }; let bv (h : List Nat) : Fusiepartij := { nummer := 2, vorm := .beslotenVennootschap, houders := h }; let d := Datum.nr ⟨2026, 9, 1⟩
     let f (h : List Nat) : Fusie := { partijen := [nv 1 8, bv h], verkrijger := .partij 1 }; let u : Titel7Uittreder := { soort := .stemrechtloos, meegedeeldOp := some d, gevraagdOp := some (d + 5) }
-    let na (t : Fusietoekenning) (bezit : List Titel7Aandeelbezit) (h : List Nat) (houder : Nat) (hd : Aandeelhouding) (u : Option Titel7Uittreder) := (f h).opvolging { inRechtspersoon := 2, aandelen := some (3, 1, 1), uitkomst := (f h).uitkomst t bezit (bv h) houder hd u (d + 40) }
-    let b : List Titel7Aandeelbezit := [⟨1, 9, none⟩, ⟨2, 9, none⟩]
+    let na (t : Fusietoekenning) (bezit : List Titel7Aandeelbezit) (h : List Nat) (houder : Nat) (hd : Aandeelhouding) (u : Option Titel7Uittreder) := (f h).opvolging { inRechtspersoon := 2, aandelen := some (3, 1, 1), uitkomst := (f h).uitkomst t bezit houder hd u (d + 40) }
+    let b : List Titel7Aandeelbezit := [⟨1, 9, none⟩, ⟨2, 9, none⟩]; let zusters : Fusie := { partijen := [nv 1 9, bv [9]], verkrijger := .partij 1 }
+    let z (t : Fusietoekenning) := zusters.opvolging { inRechtspersoon := 2, aandelen := some (3, 1, 1), uitkomst := zusters.uitkomst t [] 9 .eigenRekening none (d + 40) }
     na .verkrijger [] [9] 9 .eigenRekening none = .lidOfAandeelhouderVan 1 ∧ na (.groepsmaatschappij 5 .naamlozeVennootschap) [] [9] 9 .eigenRekening none = .lidOfAandeelhouderVan 5 ∧
     na .verkrijger [] [1, 9] 1 .eigenRekening none = .niets ∧ na .verkrijger [] [6, 9] 6 (.voorRekeningVan 1 true) none = .niets ∧ na .verkrijger [] [1, 9] 9 .eigenRekening none = .lidOfAandeelhouderVan 1 ∧
     na .verkrijger [] [9] 9 .eigenRekening (some u) = .niets ∧ na .verkrijger [] [9] 9 .eigenRekening (some { u with gevraagdOp := some (d + 40) }) = .lidOfAandeelhouderVan 1 ∧
-    na (.groepsmaatschappij 5 .beslotenVennootschap) [] [9] 9 .eigenRekening (some u) = .lidOfAandeelhouderVan 5 ∧ na .geen b [9] 9 .eigenRekening none = .niets ∧ na .verkrijger b [9] 9 .eigenRekening none = .lidOfAandeelhouderVan 1 ∧
-    ((f [1]).uitkomst .verkrijger [] (bv [1]) 1 .eigenRekening none d).geval333 = true ∧ ((f [9]).uitkomst .verkrijger [] (bv [9]) 9 .eigenRekening none d).geval333 = false := by decide +kernel
+    na (.groepsmaatschappij 5 .beslotenVennootschap) [] [9] 9 .eigenRekening (some u) = .lidOfAandeelhouderVan 5 ∧ na .geen b [9] 9 .eigenRekening none = .lidOfAandeelhouderVan 1 ∧ z .geen = .niets ∧ z .verkrijger = .lidOfAandeelhouderVan 1 ∧ na .verkrijger b [9] 9 .eigenRekening none = .lidOfAandeelhouderVan 1 ∧
+    na .verkrijger [] [1] 1 .eigenRekening none = .niets ∧ (zusters.uitkomst .geen [] 9 .eigenRekening none d).inEenHand333 = true ∧ ((f [9]).uitkomst .geen b 9 .eigenRekening none d).inEenHand333 = false := by decide +kernel
 
 /-- **Geeft een groepsmaatschappij de aandelen, dan wordt niemand aandeelhouder van de verkrijger zelf** (art. 2:333a lid 1, tweede volzin), welke aandelen hij ook had. -/
-theorem art2_333a_lid1_nietVanVerkrijger (f : Fusie) (g : Nat) (v : Rechtsvorm) (bezit : List Titel7Aandeelbezit) (p : Fusiepartij) (houder : Nat) (h : Aandeelhouding) (u : Option Titel7Uittreder) (d : Dag)
-    (b : Fusiebelang) (hb : b.uitkomst = f.uitkomst (.groepsmaatschappij g v) bezit p houder h u d) (n : Nat) (hn : f.opvolging b = .lidOfAandeelhouderVan n) : n = g := by
+theorem art2_333a_lid1_nietVanVerkrijger (f : Fusie) (g : Nat) (v : Rechtsvorm) (bezit : List Titel7Aandeelbezit) (houder : Nat) (h : Aandeelhouding) (u : Option Titel7Uittreder) (d : Dag)
+    (b : Fusiebelang) (hb : b.uitkomst = f.uitkomst (.groepsmaatschappij g v) bezit houder h u d) (n : Nat) (hn : f.opvolging b = .lidOfAandeelhouderVan n) : n = g := by
   have hg : b.uitkomst.groepsmaatschappij333a = some g := by rw [hb]; rfl
   simp only [Fusie.opvolging, hg, Option.getD_some] at hn
   split at hn
@@ -422,17 +423,17 @@ structure FusieVennootschapstraject where
 def FusieVennootschapstraject.besloten (t : FusieVennootschapstraject) (p : Fusiepartij) (op : Dag) : Bool :=
   let f := t.basis.fusie
   if f.afdeling3 t.toekenning t.bezit .besluit330 && p.vennootschap then
-    titel7VennootschapBesloot p.vorm (t.basis.besluit p.nummer) (t.weg p.nummer) (f.bestuursrol p) (titel7Aangekondigd t.basis.rondes) (t.basis.icbe p.nummer) op
+    titel7VennootschapBesloot p.vorm (t.basis.besluit p.nummer) (t.weg p.nummer) (f.bestuursrol p) t.basis.aangekondigd (t.basis.icbe p.nummer) op
   else t.basis.besloten p op
 
 /-- Art. 2:318 lid 1 met afdeling 3: de akte mag op deze dag worden verleden. -/
 @[artikel "2:318" 1, artikel "2:330a" 3, artikel "2:333a" 2]
 def FusieVennootschapstraject.akteMag (t : FusieVennootschapstraject) (op : Dag) : Bool :=
   let f := t.basis.fusie
-  f.toegestaan && f.partijen.all (t.besloten · op) && titel7AkteMag (titel7Aangekondigd t.basis.rondes) t.basis.verzetten op &&
+  f.toegestaan && f.partijen.all (t.besloten · op) && titel7AkteMag t.basis.aangekondigd t.basis.verzetten op &&
     (!f.afdeling3 t.toekenning t.bezit .schadeloosstelling330a || titel7NotarisMagPasseren t.schadeloosstellingen (f.vennootschappen t.toekenning) t.verkrijgerVoldoet) &&
     match t.toekenning with
-      | .groepsmaatschappij g vorm => t.moeder.any (·.inOrde g vorm f.verkrijger.nummer (titel7Aangekondigd t.basis.rondes) op)
+      | .groepsmaatschappij g vorm => t.moeder.any (·.inOrde g vorm f.verkrijger.nummer t.basis.aangekondigd op)
       | .verkrijger | .geen => true
 
 /-- **Een bv neemt haar volle dochter over met twee bestuursbesluiten, en een maand en een dag na de aankondiging kan de notaris de akte maken.** Vraagt vijf procent op tijd om een vergadering, dan moet die
