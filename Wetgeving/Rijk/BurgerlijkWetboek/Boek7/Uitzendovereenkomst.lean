@@ -15,6 +15,8 @@ Wat een uitzendovereenkomst is (art. 7:690), staat in `Overeenkomsten.lean`; pay
 2. *Zodra meer dan 26 weken (7:691 lid 1 en 3).* De eerste dag waarop in de zevenentwintigste week wordt gewerkt. Andere lezing: de dag na de zesentwintigste gewerkte week.
 3. *Tussenpozen (7:691 lid 4).* Of werk van voor een overeenkomst meetelt, staat vast op de dag waarop zij ingaat: de laatste werkdag daarvoor moet dan hoogstens zes maanden terug zijn. Dat blijft zo, ook als de eerste werkdag later valt, bijvoorbeeld door ziekte. Was die werkdag op de ingangsdag langer geleden, dan telt het oude werk niet mee. Zo slaat een uitkomst nooit terug (`art7_691_lid3_blijftKrachteloos`, `art7_691_lid1_blijftTellen`).
    Binnen een overeenkomst, en tussen werk dat helemaal voor haar ingang ligt, loopt een tussenpoos van werkdag tot werkdag, want de tekst spreekt van "perioden waarin arbeid wordt verricht". Na een langere tussenpoos begint het tellen opnieuw.
+   Beperking: of zo'n tussenpoos binnen de overeenkomst ook het werk van voor de ingang afsnijdt, hangt alleen af van de werkdagen voor de eigen werkgever. Werkte hij tijdens de overeenkomst een dag bij een opvolgende werkgever en daarna meer dan zes maanden nergens, dan valt die dag weg, maar blijft het oudere werk meetellen. Andere lezing: ook die dag telt als werkdag (lid 5), zodat de lange tussenpoos erna al het eerdere werk afsnijdt.
+   Voor de ingang van de overeenkomst staat nog niets vast: het beding werkt dan, en art. 7:668a geldt nog niet voor haar.
    Andere lezing: pas de eerste werkdag in de nieuwe overeenkomst beslist, en tot dan staat niets vast. Wie na 27 weken werk direct een nieuw contract krijgt en ziek wordt, is dan weer onbeschermd. Nog een andere lezing: altijd van werkdag tot werkdag, los van de overeenkomst; dan kan een contract dat als vast gold, door niet te werken weer tijdelijk worden.
 4. *De eerste 26 weken zonder loon (7:691 lid 7).* Dat zijn de weken waarin voor deze werkgever is gewerkt, zonder opnieuw te beginnen na een lange tussenpoos en zonder werk bij andere werkgevers: lid 4 en 5 noemen alleen "de termijnen, bedoeld in de leden 1 en 3". Andere lezing: lid 4 en 5 gelden ook hier, zoals lid 8 onder a de drie termijnen gelijk behandelt.
    De periode eindigt met de zesentwintigste gewerkte week. Weken zonder werk daarvoor vallen er dus onder; anders had de uitsluiting van loon bij geen werk weinig zin.
@@ -174,9 +176,9 @@ def Uitzendgeval.ketenVanaf (g : Uitzendgeval) (d : Arbeidscontract) (op : Dag) 
   let werk := g.tellendWerk d op
   (werk.find? fun b => decide (g.termijn .keten < gewerkteWeken (werk.filter (·.arbeid.op ≤ b.arbeid.op)))).map (·.arbeid.op)
 
-/-- De dagen waarop de stand van de gewerkte weken voor de overeenkomst `d` kan omslaan: de ingangsdag, en elke dag tot en met `op` waarop daarin voor haar werkgever is gewerkt. -/
+/-- De dagen waarop de stand van de gewerkte weken voor de overeenkomst `d` kan omslaan: de ingangsdag en elke dag waarop daarin voor haar werkgever is gewerkt, telkens alleen tot en met `op`. Ligt `op` voor de ingang, dan is er nog geen. -/
 @[artikel "7:691" 1, artikel "7:691" 3]
-def Uitzendgeval.teldagen (g : Uitzendgeval) (d : Arbeidscontract) (op : Dag) : List Dag := d.ingang :: ((g.beurten.filter fun b => b.werkgever == d.werkgever && decide (0 < b.arbeid.minuten)).map (·.arbeid.op)).filter fun x => decide (d.ingang ≤ x) && decide (x ≤ op)
+def Uitzendgeval.teldagen (g : Uitzendgeval) (d : Arbeidscontract) (op : Dag) : List Dag := (if d.ingang ≤ op then [d.ingang] else []) ++ ((g.beurten.filter fun b => b.werkgever == d.werkgever && decide (0 < b.arbeid.minuten)).map (·.arbeid.op)).filter fun x => decide (d.ingang ≤ x) && decide (x ≤ op)
 
 /-- Wat art. 7:668a op dag `op` moet weten over de overeenkomst `d`. Is dat artikel daarop eenmaal van toepassing, dan blijft het zo, ook als daarna een half jaar niet wordt gewerkt. Payrolling valt onder `uitzendInGroep`: ook dat is een uitzendovereenkomst waarvoor art. 7:691 niet geldt. -/
 @[artikel "7:691" 1, artikel "7:691" 6, artikel "7:692a" 1]
@@ -288,6 +290,11 @@ theorem art7_691_lid4_werkdag : let g (n : Nat) (l : List Uitzendbeurt) : Uitzen
     (let rooster := g 20 (op ⟨2026, 11, 20⟩ 0 :: voorbeeldMaandagen 73 7); werkt rooster ⟨2026, 11, 19⟩ eind = false) ∧
     (let bijAnder := g 20 ({ op ⟨2026, 11, 20⟩ with werkgever := 1 } :: voorbeeldMaandagen 73 7); werkt bijAnder ⟨2026, 11, 19⟩ eind = false) := by decide +kernel
 
+/-- **Werk dat nog moet komen, telt niet mee.** Wie van 5 januari tot en met 27 juli 2026 elke week werkt en een nieuw contract per 1 augustus heeft, kan dat op 1 mei nog per direct opzeggen. Vanaf de ingang werkt het beding niet meer, want dan waren het dertig weken, en dan telt het contract voor de ketenregeling. -/
+theorem art7_691_lid2_voorIngang : let g : Uitzendgeval := { beurten := voorbeeldMaandagen 0 30, uitzendbeding := some .schriftelijk }; let aug := Datum.nr ⟨2026, 8, 1⟩; let d : Arbeidscontract := { ingang := aug, aangegaan := Datum.nr ⟨2026, 4, 20⟩, duur := .totEnMet (Datum.nr ⟨2026, 12, 31⟩) }; let mei := Datum.nr ⟨2026, 5, 1⟩
+    let keten (op : Dag) := (g.schakel op d).teltVanaf ⟨1990, 1, 1⟩ .aantal
+    g.onverwijldOpzegbaar .werknemer d mei = true ∧ g.onverwijldOpzegbaar .werknemer d aug = false ∧ keten mei = none ∧ keten (aug - 1) = none ∧ keten aug = some aug := by decide +kernel
+
 /-- **Een uitzendbeding dat in een overeenkomst zijn kracht verloor, werkt daarin nooit meer**, wat er daarna ook gebeurt. -/
 theorem art7_691_lid3_blijftKrachteloos (g : Uitzendgeval) (d : Arbeidscontract) (op op' : Dag) (h : op ≤ op') (k : g.bedingWerkt d op = false) : g.bedingWerkt d op' = false := by
   cases w : g.bedingWerkt d op' with
@@ -296,8 +303,11 @@ theorem art7_691_lid3_blijftKrachteloos (g : Uitzendgeval) (d : Arbeidscontract)
     have : g.bedingWerkt d op = true := by
       simp only [Uitzendgeval.bedingWerkt, Bool.and_eq_true, List.all_eq_true] at w ⊢
       refine ⟨w.1, fun x hx => w.2 x ?_⟩
-      simp only [Uitzendgeval.teldagen, List.mem_cons, List.mem_filter, Bool.and_eq_true, decide_eq_true_eq] at hx ⊢
-      exact hx.imp id fun hx => ⟨hx.1, hx.2.1, Nat.le_trans hx.2.2 h⟩
+      simp only [Uitzendgeval.teldagen, List.mem_append, List.mem_filter, Bool.and_eq_true, decide_eq_true_eq] at hx ⊢
+      refine hx.imp (fun hx => ?_) fun hx => ⟨hx.1, hx.2.1, Nat.le_trans hx.2.2 h⟩
+      split at hx
+      · rename_i hi; rw [ite_eq_left (Nat.le_trans hi h)]; exact hx
+      · cases hx
     rw [this] at k; cases k
 
 /-- Van dagen op volgorde zijn die tot en met `op` het begin van die tot en met een latere dag. -/
@@ -326,7 +336,15 @@ theorem art7_691_lid1_blijftTellen (g : Uitzendgeval) (d : Arbeidscontract) (op 
     | none => simpa using h
     | some x => exact Nat.le_min.2 ⟨Nat.le_trans (Nat.min_le_left ..) h, Nat.min_le_right ..⟩
   have hp := dagenTot_begin d.ingang _ _ hm _ (List.Pairwise.sublist (List.Sublist.map (·.arbeid.op) (List.filter_sublist (p := fun b : Uitzendbeurt => b.werkgever == d.werkgever && decide (0 < b.arbeid.minuten)) (l := g.beurten))) hs)
-  have hp' := (List.cons_prefix_cons (a := d.ingang) (b := d.ingang)).2 ⟨rfl, hp⟩
+  have hp' : g.teldagen d (min op (d.laatsteDag.getD op)) <+: g.teldagen d (min op' (d.laatsteDag.getD op')) := by
+    unfold Uitzendgeval.teldagen
+    by_cases hi : d.ingang ≤ min op (d.laatsteDag.getD op)
+    · rw [ite_eq_left hi, ite_eq_left (Nat.le_trans hi hm)]
+      exact (List.cons_prefix_cons (a := d.ingang) (b := d.ingang)).2 ⟨rfl, hp⟩
+    · rw [ite_eq_right hi, List.nil_append, List.filter_eq_nil_iff.2 fun x _ => by
+        simp only [Bool.and_eq_true, decide_eq_true_eq, not_and]
+        exact fun a b => hi (Nat.le_trans a b)]
+      exact List.nil_prefix
   have gelijk : (g.schakel op' d) = (g.schakel op d) := by
     unfold Uitzendgeval.schakel Uitzendgeval.schakelsoort
     cases u : g.onder691 with
