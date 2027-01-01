@@ -827,10 +827,10 @@ def Uitvoeringsgeval.correcteOpdracht (g : Uitvoeringsgeval) : Uitvoeringsopdrac
   | true, some d => { g.opdracht with ontvangst := { g.opdracht.ontvangst with op := betaaltijd d } }
   | _, _ => g.opdracht
 
-/-- Hoeveel werkdagen van de betaaldienstverlener van de begunstigde een opdracht te laat is doorgestuurd; 0: op tijd, of (nog) niet doorgestuurd. Doorsturen in het weekend telt als doorsturen op de eerstvolgende werkdag, zoals bij de ontvangst (7:532 lid 1). -/
+/-- Hoeveel werkdagen van de betaaldienstverlener van de begunstigde een opdracht te laat is doorgestuurd; 0: op tijd, of (nog) niet doorgestuurd. Doorsturen in het weekend telt als doorsturen op de eerstvolgende werkdag, en een uiterste dag in het weekend schuift ook door, zoals bij de ontvangst (7:532 lid 1). -/
 @[artikel "7:544" 2, artikel "7:537" 3]
 def Uitvoeringsgeval.verzendvertraging (g : Uitvoeringsgeval) : Nat := match g.weg == .begunstigde && !g.doorzending.voldoet, g.doorzending.verzondenOp, g.doorzending.uiterste with
-  | true, some v, some d => let b := g.opdracht.verkeer.verlener .begunstigde; ((List.range ((b.opWerkdag v).getD v - d)).filter fun i => b.werkdag (d + 1 + i)).length
+  | true, some v, some d => let b := g.opdracht.verkeer.verlener .begunstigde; let op (x : Dag) := (b.opWerkdag x).getD x; ((List.range (op v - op d)).filter fun i => b.werkdag (op d + 1 + i)).length
   | _, _, _ => 0
 
 /-- De dag die `n` werkdagen vóór dag `d` ligt. -/
@@ -943,6 +943,7 @@ theorem art7_544_lid2_dollars :
     g.correcteOpdracht.uiterlijk = none ∧ g.verzendvertraging = 2 ∧ g.correcteValutadag = some (vr + 5) ∧ g.art7_544_lid2_voldoet true (some x) = true ∧ g.art7_544_lid2_voldoet true (some { x with valutadatum := vr + 6 }) = false ∧
     { g with doorzending := { verzondenOp := some vr, uiterlijkAfgesproken := some (vr - 1) }, bijVerlener := some { bij := true, bedrag := 10000, geboektOp := vr + 3, valutadatum := vr + 3 } }.correcteValutadag = some vr ∧
     { g with doorzending := { verzondenOp := some (vr + 1), uiterlijkAfgesproken := some vr }, bijVerlener := some { bij := true, bedrag := 10000, geboektOp := vr + 4, valutadatum := vr + 4 } }.correcteValutadag = some (vr + 3) ∧
+    [vr + 2, vr + 3, vr + 4].map (fun v => { g with doorzending := { verzondenOp := some v, uiterlijkAfgesproken := some (vr + 1) } }.verzendvertraging) = [0, 0, 1] ∧
     { g with doorzending := { verzondenOp := some vr, uiterlijkAfgesproken := some vr } }.correcteValutadag = some (vr + 7) ∧ { g with weg := .rechtstreeks }.correcteValutadag = some (vr + 7) ∧
     { g with doorzending := { verzondenOp := some (vr + 4), uiterlijkAfgesproken := some (vr + 3), afschrijvingOp := some vr } }.verzendvertraging = 2 ∧ { g with doorzending := { uiterlijkAfgesproken := some vr } }.verzendvertraging = 0 := by decide +kernel
 
