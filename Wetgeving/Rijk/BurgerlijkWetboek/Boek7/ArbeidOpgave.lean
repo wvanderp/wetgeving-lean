@@ -251,7 +251,6 @@ structure Opgavegeval where
   verzoek : Option Dag := none
   deriving DecidableEq, Repr
 
-vereist BurgerlijkWetboek art "7:692" voor Opgavegeval omdat "art. 7:655 lid 1 onder m: de payrollovereenkomst"
 
 /-- Art. 7:655 lid 1 onder m en p: is het een uitzendovereenkomst? Bij een afspraak vooraf gaat het om de arbeidsovereenkomsten die zij regelt (lezing 9). -/
 @[artikel "7:655" 1, artikel "7:690"]

@@ -16,7 +16,7 @@ AlgemeneTermijnenwet 22 3 0
 AlgemeneWetBestuursrecht 1216 386 0
 AlgemeneWetInzakeRijksbelastingen 17 2 0
 AlgemeneWetOpHetBinnentreden 13 0 0
-Arbeidsomstandighedenwet 191 0 0
+Arbeidsomstandighedenwet 201 0 0
 Bekendmakingswet 15 1 0
 BeleidSluitingstijdenNissewaard 12 2 0
 BeschikkingStaatsloterij 5 0 0
@@ -43,7 +43,7 @@ BesluitVoertuigen 6 0 0
 BesluitWettelijkeRente 2 0 0
 Binnenvaartpolitiereglement 397 8 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 10615 2 0
+BurgerlijkWetboek 10941 2 0
 CameratoezichtNissewaard 8 0 0
 CamperplaatsenNissewaard 8 0 0
 CollectieveFestiviteitenNissewaard 6 0 0
