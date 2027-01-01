@@ -59,7 +59,7 @@ def voorbeeldKoppeling : Reiscombinatie := { voorbeeldReis with koppelingen := [
 
 /-- Schoot de uitvoering van dienst `d` tekort, en geldt art. 7:511 daarvoor? Bij een pakketreis onder de titel is dit de non-conformiteit van art. 7:500 onder m; bij een gekoppeld reisarrangement werkt het zo op grond van art. 7:513b lid 4. -/
 @[artikel "7:511" 1, artikel "7:511" 2, artikel "7:513b" 4]
-def Reiscombinatie.gebrek (r : Reiscombinatie) (nageleefd : Bool) (d : Reisdienst) (u : Reisuitvoering) : Bool := r.artikelGeldt nageleefd .a511 && r.diensten.contains d && d.soort.isSome && u != .goed
+def Reiscombinatie.gebrek (r : Reiscombinatie) (nageleefd : Bool) (d : Reisdienst) (u : Reisuitvoering) : Bool := r.artikelGeldt nageleefd .a511 && r.reisdiensten.contains d && u != .goed
 
 /-- **Bij een pakketreis onder de titel is een gebrek precies de non-conformiteit van art. 7:500.** -/
 theorem art7_511_gebrek (r : Reiscombinatie) (b : Bool) (d : Reisdienst) (u : Reisuitvoering) (h : r.pakketOnderTitel = true) : r.gebrek b d u = art7_500_nonConformiteit r d u := by
@@ -71,7 +71,7 @@ theorem art7_511_gebrek (r : Reiscombinatie) (b : Bool) (d : Reisdienst) (u : Re
 
 /-- Art. 7:510 lid 1: is de organisator verantwoordelijk voor de uitvoering van deze dienst? Voor elke reisdienst van de pakketreis; wie haar verricht, maakt niet uit. -/
 @[artikel "7:510" 1]
-def art7_510_lid1_verantwoordelijk (r : Reiscombinatie) (d : Reisdienst) : Bool := r.pakketOnderTitel && r.diensten.contains d && d.soort.isSome
+def art7_510_lid1_verantwoordelijk (r : Reiscombinatie) (d : Reisdienst) : Bool := r.pakketOnderTitel && r.reisdiensten.contains d
 
 /-- **De organisator staat in voor het hotel, ook als een ander het runt en hem niets is te verwijten.** Naar art. 6:75 zou een tekortkoming zonder schuld en zonder andere grond niet voor zijn rekening komen. Voor een dienst die geen reisdienst van dit pakket is, staat hij niet in. -/
 theorem art7_510_lid1_ookAnderen :
@@ -559,10 +559,10 @@ theorem art7_513_hulp (g r w : Nat) :
 
 /-- **Wat er volgens art. 7:504 in het contract staat, is ook wat de titel regelt.** In elk contract staat dat de organisator voor de uitvoering instaat (7:510 lid 1), bijstand biedt (7:513) en dat de reiziger gebreken meldt (7:510 lid 2). De organisator is dan verantwoordelijk voor elke
 reisdienst van het pakket, en hulp die nodig is maar uitblijft, is een tekortkoming. -/
-theorem art7_504_510_513_vermeld (c : Reiscontractfeiten) (d : Reisdienst) (hr : c.gegevens.reis.pakketOnderTitel = true) (hd : c.gegevens.reis.diensten.contains d = true) (hs : d.soort.isSome = true) (h : Reishulp) :
+theorem art7_504_510_513_vermeld (c : Reiscontractfeiten) (d : Reisdienst) (hr : c.gegevens.reis.pakketOnderTitel = true) (hd : c.gegevens.reis.reisdiensten.contains d = true) (h : Reishulp) :
     c.nodig .aansprakelijkheid = true ∧ c.nodig .bijstand = true ∧ c.nodig .meldplicht = true ∧ art7_510_lid1_verantwoordelijk c.gegevens.reis d = true ∧ ({ nodig := [h] } : Reisnood).geholpen = false ∧ art7_510_lid2_gemeld (some 5) none true = false := by
   refine ⟨rfl, rfl, rfl, ?_, by cases h <;> decide, by decide⟩
-  simp only [art7_510_lid1_verantwoordelijk, hr, hd, hs]; rfl
+  simp only [art7_510_lid1_verantwoordelijk, hr, hd]; rfl
 
 /-! ## Financieel onvermogen van de organisator (art. 7:513a) -/
 

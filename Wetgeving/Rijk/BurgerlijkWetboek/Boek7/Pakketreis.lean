@@ -17,12 +17,27 @@ Bron: BWBR0005290, toestand 9 december 2026.
 3. *Op het moment na het begin (7:500 onder b, slot, tweede streepje).* Elke andere toeristische dienst wordt apart bekeken: is hij na het begin gekozen en afgenomen, dan telt hij niet mee. Voor de overige geldt het eerste streepje, samen.
 4. *Uiterlijk 24 uur na de bevestiging.* Precies 24 uur mag nog. Een tijdstip is een aantal minuten; een wisseling van zomer- en wintertijd telt niet mee.
 5. *Organisator en doorverkoper (7:502 lid 1 en 2).* De plicht rust op allebei: ieder moet haar nakomen. Andere lezing: het is genoeg als een van hen de informatie geeft.
-6. *Kosten die niet zijn gemeld (7:503 lid 2).* Zij vervallen als geen van beiden ze heeft gemeld. Heeft een van hen dat gedaan, dan kende de reiziger ze. Andere lezing: zij vervallen al als een van beiden zijn plicht verzuimt.
+6. *Kosten die niet zijn gemeld (7:503 lid 2).* Dat gaat per kostenpost. Een post vervalt als geen van beiden hem heeft gemeld. Heeft een van hen dat gedaan, dan kende de reiziger hem. Andere lezing: hij vervalt al als een van beiden zijn plicht
+   verzuimt. Bij doorklikken telt ook de melding door de ontvangende handelaar. Een post die alleen diens dienst raakt, hoeft de organisator niet te melden (7:502 lid 3); hij schendt dan niets, en lid 2 noemt alleen hem en de doorverkoper. Zwijgt de
+   ontvangende handelaar daarover, dan vervalt de post dus niet op grond van lid 2. Andere lezing: dan vervalt hij ook.
 7. *Doorklikpakket (7:502 lid 3).* Lid 3 komt in de plaats van lid 1 en 2: deel C van het formulier, en alleen van de organisator. Ieder geeft zijn informatie voordat de reiziger aan zijn eigen overeenkomst is gebonden. Andere lezing: beide
    voordat de reiziger aan de eerste overeenkomst is gebonden.
 8. *Afschrift buiten de verkoopruimte (7:504 lid 2).* Lid 2 wijkt af in wie het geeft en waarop. Het tijdstip van lid 1 blijft gelden. Omdat art. 6:230g lid 1 onder f een consument eist, geldt lid 2 niet voor een zakelijke reiziger.
 9. *Papieren kopie (7:504 lid 1).* "heeft recht op": de organisator of doorverkoper moet papier geven als de reiziger dat wil. Andere lezing: ook ongevraagd.
 10. *Minderjarige (7:500 onder n).* Alleen de leeftijd telt. Wie op grond van art. 1:253ha meerderjarig is verklaard, blijft hier minderjarig tot hij achttien is. Of hij minderjarig is, bekijken wij op de dag waarop de reis begint.
+11. *Welke diensten bij de pakketreis horen (7:500 onder b en c).* Bij onderdeel i de diensten in de ene overeenkomst; "alle diensten" zijn de diensten die de handelaar combineerde. Bij onderdeel ii alles, behalve wat los is geboekt en behalve
+    toeristische diensten die pas na het begin zijn gekozen en afgenomen. Andere lezing: zo'n latere dienst hoort er wel bij als er al twee hoofdsoorten zijn, omdat de uitzondering van het slot dan niet speelt.
+12. *Huur van een fiets of scooter (7:500 onder a, iv).* Valt een voertuig niet onder iii, dan is de huur een andere toeristische dienst, tenzij zij wezenlijk deel uitmaakt van een andere reisdienst. Andere lezing: onderdeel iii regelt voertuighuur
+    uitputtend.
+13. *Vervoermiddel en accommodatie beschrijven (7:502 lid 1 onder a, 2° en 3°, en 7:504 lid 3 onder f).* Ook een huurvoertuig is een vervoermiddel, en ook een hut op de nachtboot is accommodatie, al is zij geen aparte reisdienst. Een woning is dat
+    hier niet. Vertrek, terugkeer en tussenstops horen alleen bij personenvervoer. Andere lezing: 2° en 3° gaan alleen over reisdiensten van soort i en ii.
+14. *Informatie in delen (7:502).* De informatie mag in delen komen, als alles er is voordat de reiziger is gebonden. Bij doorklikken moet het formulier tegelijk met een van die delen komen. Andere lezing: alles in één keer.
+15. *In kennis gesteld (7:504 lid 4).* Het maakt niet uit door wie de organisator van de tweede boeking hoort. Andere lezing: alleen de melding van de eerste zin telt.
+16. *Bewijslast (7:505).* Wat de handelaar niet bewijst, geldt als niet gedaan, ook bij de leden van 7:504 over taal, afschrift, inhoud en reisbescheiden. Andere lezing: taal en leesbaarheid zijn geen informatievoorschriften.
+17. *Duur en begin (7:500 onder d en 7:501 lid 2 onder a).* De reis loopt van het begin van de eerste tot het einde van de laatste reisdienst. Andere lezing van het begin: het begin van alle reisdiensten samen, dus van de laatste.
+18. *Verschillende dienstverleners (7:500 onder e).* Twee diensten van verschillende soort, met eigen overeenkomsten en eigen dienstverleners, zijn genoeg; een derde dienst van dezelfde verlener bederft dat niet. Andere lezing: elke dienst moet een
+    eigen verlener hebben.
+19. *Informatie na het doorklikken (7:504 lid 4 en 5).* De organisator geeft dan onderdeel a tot en met h van lid 3, en niet opnieuw de informatie van 7:502 uit de aanhef. Andere lezing: ook die.
 
 **Invoer.** Open normen zoals "wezenlijk deel", "aanzienlijk deel", "essentieel kenmerk", "duidelijk", "onverwijld" en "tijdig", en wat andere regelingen beslissen: wat een motorvoertuig is (Verordening (EU) 2018/858) en voor welke
 motor rijbewijs A nodig is (Richtlijn 2006/126/EG).
@@ -62,7 +77,8 @@ inductive Reisdienstinhoud where
   | personenvervoer
   /-- `deelVanVervoer`: zij maakt wezenlijk deel uit van personenvervoer, zoals een hut op de nachtboot (oordeel). `voorBewoning`: zij is voor bewoning bestemd. -/
   | accommodatie (deelVanVervoer voorBewoning : Bool)
-  | verhuur (v : Huurvoertuig)
+  /-- Verhuur van een voertuig. `deelVanAndere`: zij maakt wezenlijk deel uit van een andere reisdienst, zoals de leenfiets bij het hotel (oordeel); dat telt alleen als het voertuig niet onder iii valt. -/
+  | verhuur (v : Huurvoertuig) (deelVanAndere : Bool := false)
   /-- Een andere toeristische dienst. `deelVanAndere`: zij maakt wezenlijk deel uit van een van de andere drie, zoals het ontbijt in een hotel (oordeel). -/
   | toeristisch (deelVanAndere : Bool)
   /-- Iets dat geen van deze is. -/
@@ -78,21 +94,27 @@ inductive Reisdienstsoort where
   /-- iv -/ | andere
   deriving DecidableEq, Repr
 
-/-- Art. 7:500 onder a: welke soort reisdienst is dit? `none`: geen (zelfstandige) reisdienst. -/
+/-- Art. 7:500 onder a: welke soort reisdienst is dit? `none`: geen (zelfstandige) reisdienst. Verhuur die niet onder iii valt, is een andere toeristische dienst (lezing 12). -/
 @[artikel "7:500"]
 def Reisdienstinhoud.soort : Reisdienstinhoud → Option Reisdienstsoort
   | .personenvervoer => some .vervoer
   | .accommodatie v b => if !v && !b then some .accommodatie else none
-  | .verhuur v => if v.telt then some .voertuighuur else none
+  | .verhuur v d => if v.telt then some .voertuighuur else if !d then some .andere else none
   | .toeristisch d => if !d then some .andere else none
   | .overig => none
 
-/-- **Een hut op de nachtboot, een studentenkamer, een huurfiets en het ontbijt in het hotel zijn geen aparte reisdiensten.** Een vlucht, een hotelkamer, een huurauto of zware motor en een excursie wel. -/
+/-- **Een hut op de nachtboot, een studentenkamer, de leenfiets van het hotel en het ontbijt daar zijn geen aparte reisdiensten.** Een vlucht, een hotelkamer, een huurauto of zware motor en een excursie wel. -/
 theorem art7_500_a_soorten :
     Reisdienstinhoud.personenvervoer.soort = some .vervoer ∧ (Reisdienstinhoud.accommodatie false false).soort = some .accommodatie ∧ (Reisdienstinhoud.accommodatie true false).soort = none ∧
     (Reisdienstinhoud.accommodatie false true).soort = none ∧ (Reisdienstinhoud.verhuur .auto).soort = some .voertuighuur ∧ (Reisdienstinhoud.verhuur (.ander true)).soort = some .voertuighuur ∧
-    (Reisdienstinhoud.verhuur (.ander false)).soort = none ∧ (Reisdienstinhoud.verhuur (.motorrijwiel true)).soort = some .voertuighuur ∧ (Reisdienstinhoud.verhuur (.motorrijwiel false)).soort = none ∧
+    (Reisdienstinhoud.verhuur (.ander false) true).soort = none ∧ (Reisdienstinhoud.verhuur (.motorrijwiel true)).soort = some .voertuighuur ∧ (Reisdienstinhoud.verhuur (.motorrijwiel false) true).soort = none ∧
     (Reisdienstinhoud.toeristisch false).soort = some .andere ∧ (Reisdienstinhoud.toeristisch true).soort = none ∧ Reisdienstinhoud.overig.soort = none := by decide
+
+/-- **Een gehuurde fiets of scooter is een andere toeristische dienst, hoe je hem ook invoert.** Valt het voertuig niet onder iii, dan telt de huur precies zoals elke toeristische dienst. Een auto blijft onder iii. -/
+theorem art7_500_a_huurfiets (v : Huurvoertuig) (d : Bool) :
+    (v.telt = false → (Reisdienstinhoud.verhuur v d).soort = (Reisdienstinhoud.toeristisch d).soort) ∧ (v.telt = true → (Reisdienstinhoud.verhuur v d).soort = some .voertuighuur) ∧
+    (Reisdienstinhoud.verhuur (.ander false)).soort = some .andere ∧ (Reisdienstinhoud.verhuur (.motorrijwiel false)).soort = some .andere := by
+  refine ⟨fun h => ?_, fun h => ?_, rfl, rfl⟩ <;> simp [Reisdienstinhoud.soort, h]
 
 /-- Een dienst die iemand voor zijn reis afneemt. -/
 @[artikel "7:500"]
@@ -102,6 +124,8 @@ structure Reisdienst where
   verlener : Nat := 1
   /-- Het nummer van de overeenkomst waarmee de dienst is afgenomen. -/
   contract : Nat := 1
+  /-- Los geboekt: de handelaar combineerde deze dienst niet met de andere, en geen geval van onderdeel b, ii doet zich ervoor voor. -/
+  los : Bool := false
   /-- Onder b, slot: gekozen nadat de nakoming van een reisdienst is begonnen. -/
   gekozenNaBegin : Bool := false
   /-- Onder b, slot: ook toen pas afgenomen. -/
@@ -114,6 +138,10 @@ structure Reisdienst where
 def Reisdienst.soort (d : Reisdienst) : Option Reisdienstsoort := d.inhoud.soort
 
 /-! ## Pakketreis en gekoppeld reisarrangement (art. 7:500 onder b, e en o) -/
+
+/-- Pas gekozen en afgenomen nadat de nakoming van een reisdienst is begonnen (art. 7:500 onder b, slot, tweede streepje). -/
+@[artikel "7:500"]
+def Reisdienst.terPlaatse (d : Reisdienst) : Bool := d.soort == some .andere && d.gekozenNaBegin && d.afgenomenNaBegin
 
 /-- Een plaats waar reizen worden verkocht (art. 7:500 onder o). -/
 @[artikel "7:500"]
@@ -256,38 +284,71 @@ structure Reiscombinatie where
   zakenreis : Option Zakenreisovereenkomst := none
   deriving DecidableEq, Repr
 
-/-- Zit deze soort reisdienst erin? -/
+/-- Zit deze soort reisdienst tussen alle opgegeven diensten? -/
 @[artikel "7:500"]
-def Reiscombinatie.heeft (r : Reiscombinatie) (s : Reisdienstsoort) : Bool := r.diensten.any (·.soort == some s)
+def Reiscombinatie.bevat (r : Reiscombinatie) (s : Reisdienstsoort) : Bool := r.diensten.any (·.soort == some s)
 
 /-- Hoeveel van de soorten i, ii en iii zitten erin? -/
 @[artikel "7:500"]
-def Reiscombinatie.hoofdsoorten (r : Reiscombinatie) : Nat := ([Reisdienstsoort.vervoer, .accommodatie, .voertuighuur].filter r.heeft).length
+def Reiscombinatie.hoofdsoorten (r : Reiscombinatie) : Nat := ([Reisdienstsoort.vervoer, .accommodatie, .voertuighuur].filter r.bevat).length
 
 /-- Hoeveel van de vier soorten zitten erin (lezing 1)? -/
 @[artikel "7:500"]
-def Reiscombinatie.soorten (r : Reiscombinatie) : Nat := r.hoofdsoorten + if r.heeft .andere then 1 else 0
+def Reiscombinatie.soorten (r : Reiscombinatie) : Nat := r.hoofdsoorten + if r.bevat .andere then 1 else 0
 
 /-- Art. 7:500 onder b, slot: "tenzij": er is niet meer dan één hoofdsoort, en elke andere toeristische dienst is bijkomstig, of pas gekozen en afgenomen nadat een reisdienst is begonnen (lezing 2 en 3). -/
 @[artikel "7:500"]
 def Reiscombinatie.uitgezonderdPakket (r : Reiscombinatie) : Bool :=
-  decide (r.hoofdsoorten ≤ 1) && r.diensten.all fun d => d.soort != some .andere || (d.gekozenNaBegin && d.afgenomenNaBegin) || r.bijkomst.bijkomstig
+  decide (r.hoofdsoorten ≤ 1) && r.diensten.all fun d => d.soort != some .andere || d.terPlaatse || r.bijkomst.bijkomstig
 
-/-- Is er één overeenkomst over alle reisdiensten? Wat geen reisdienst is, telt niet mee. -/
+/-- Zijn deze diensten samen genoeg: ten minste twee soorten, en niet uitgezonderd? -/
 @[artikel "7:500"]
-def Reiscombinatie.eenContract (r : Reiscombinatie) : Bool :=
-  let d := r.diensten.filter (·.soort.isSome)
-  d.all fun a => d.all (·.contract == a.contract)
+def Reiscombinatie.isCombinatie (r : Reiscombinatie) : Bool := decide (2 ≤ r.soorten) && !r.uitgezonderdPakket
+
+/-- Is er met overeenkomst `n` één overeenkomst over een hele combinatie? Andere contracten doen er niet toe (lezing 11). -/
+@[artikel "7:500"]
+def Reiscombinatie.combinatieIn (r : Reiscombinatie) (n : Nat) : Bool := ({ r with diensten := r.diensten.filter (·.contract == n) } : Reiscombinatie).isCombinatie
+
+/-- Is er één overeenkomst over alle diensten die zijn gecombineerd? -/
+@[artikel "7:500"]
+def Reiscombinatie.eenContract (r : Reiscombinatie) : Bool := r.diensten.any fun d => r.combinatieIn d.contract
+
+/-- Is dit het geval van onderdeel b, i? -/
+@[artikel "7:500"]
+def Pakketgrond.isEenOvereenkomst : Pakketgrond → Bool
+  | .eenOvereenkomst .. => true
+  | _ => false
+
+/-- Art. 7:500 onder b, i: een combinatie in één overeenkomst. -/
+@[artikel "7:500"]
+def Reiscombinatie.volgensI (r : Reiscombinatie) : Bool := r.gronden.any fun g => g.isEenOvereenkomst && g.telt r.eenContract
+
+/-- Art. 7:500 onder b, ii: een combinatie van de diensten die niet los zijn geboekt, met of zonder aparte overeenkomsten. -/
+@[artikel "7:500"]
+def Reiscombinatie.volgensII (r : Reiscombinatie) : Bool :=
+  (r.gronden.any fun g => !g.isEenOvereenkomst && g.telt false) && ({ r with diensten := r.diensten.filter (!·.los) } : Reiscombinatie).isCombinatie
 
 /-- Art. 7:500 onder b: een pakketreis. -/
 @[artikel "7:500"]
-def Reiscombinatie.isPakketreis (r : Reiscombinatie) : Bool :=
-  r.zelfdeReis && decide (2 ≤ r.soorten) && r.gronden.any (·.telt r.eenContract) && !r.uitgezonderdPakket
+def Reiscombinatie.isPakketreis (r : Reiscombinatie) : Bool := r.zelfdeReis && (r.volgensI || r.volgensII)
+
+/-- Hoort deze dienst bij de reis? Bij een pakketreis alleen wat daarin is gecombineerd (lezing 11), anders alles. -/
+@[artikel "7:500"]
+def Reiscombinatie.hoortBij (r : Reiscombinatie) (d : Reisdienst) : Bool :=
+  !r.isPakketreis || (r.volgensI && r.combinatieIn d.contract) || (r.volgensII && !d.los && !d.terPlaatse)
+
+/-- De reisdiensten die deel uitmaken van de pakketreis; zonder pakketreis alle reisdiensten. -/
+@[artikel "7:500"]
+def Reiscombinatie.reisdiensten (r : Reiscombinatie) : List Reisdienst := r.diensten.filter fun d => d.soort.isSome && r.hoortBij d
+
+/-- Maakt deze soort reisdienst deel uit van de reis? -/
+@[artikel "7:500"]
+def Reiscombinatie.heeft (r : Reiscombinatie) (s : Reisdienstsoort) : Bool := r.reisdiensten.any (·.soort == some s)
 
 /-- Is het een pakketreis "als bedoeld in artikel 500, onderdeel b, onder ii), 5°" (art. 7:502 lid 3 en 7:504 lid 4)? -/
 @[artikel "7:500", artikel "7:502" 3, artikel "7:504" 4]
 def Reiscombinatie.viaDoorklik (r : Reiscombinatie) : Bool :=
-  r.isPakketreis && r.gronden.any fun g => match g with
+  r.zelfdeReis && r.volgensII && r.gronden.any fun g => match g with
     | .doorklik d => d.telt
     | _ => false
 
@@ -300,6 +361,18 @@ def Reiscombinatie.losGeboekt (r : Reiscombinatie) : Bool :=
 @[artikel "7:500"]
 def Reiscombinatie.isGekoppeld (r : Reiscombinatie) : Bool :=
   r.zelfdeReis && r.losGeboekt && !r.isPakketreis && r.koppelingen.any (·.telt) && !(decide (r.hoofdsoorten ≤ 1) && r.bijkomst.bijkomstig)
+
+/-- Omvat de reis een vervoermiddel: personenvervoer of een gehuurd voertuig (lezing 13)? -/
+@[artikel "7:502" 1]
+def Reiscombinatie.metVervoermiddel (r : Reiscombinatie) : Bool := r.diensten.any fun d => r.hoortBij d && match d.inhoud with
+  | .personenvervoer | .verhuur .. => true
+  | _ => false
+
+/-- Is er accommodatie in de reis begrepen, ook als zij deel is van het vervoer (lezing 13)? -/
+@[artikel "7:502" 1, artikel "7:504" 3]
+def Reiscombinatie.metAccommodatie (r : Reiscombinatie) : Bool := r.diensten.any fun d => r.hoortBij d && match d.inhoud with
+  | .accommodatie _ bewoning => !bewoning
+  | _ => false
 
 /-- Vlucht en hotel, apart geboekt bij verschillende dienstverleners. -/
 def voorbeeldReis : Reiscombinatie :=
@@ -387,15 +460,15 @@ theorem art7_500_nietBeide (r : Reiscombinatie) (h : r.isPakketreis = true) : r.
 
 /-- Art. 7:500 onder c: de nummers van de overeenkomsten die samen de pakketreisovereenkomst zijn: de ene over het geheel, of alle over de reisdiensten die er deel van uitmaken. Leeg als er geen pakketreis is. -/
 @[artikel "7:500"]
-def Reiscombinatie.pakketreisovereenkomst (r : Reiscombinatie) : List Nat := if r.isPakketreis then ((r.diensten.filter (·.soort.isSome)).map (·.contract)).eraseDups else []
+def Reiscombinatie.pakketreisovereenkomst (r : Reiscombinatie) : List Nat := if r.isPakketreis then (r.reisdiensten.map (·.contract)).eraseDups else []
 
 /-- Art. 7:500 onder d: het begin van de (pakket)reis: het begin van de uitvoering van de reisdiensten, dus van de eerste. -/
 @[artikel "7:500"]
-def Reiscombinatie.begin (r : Reiscombinatie) : Option Reistijdstip := ((r.diensten.filter (·.soort.isSome)).map (·.begint)).min?
+def Reiscombinatie.begin (r : Reiscombinatie) : Option Reistijdstip := (r.reisdiensten.map (·.begint)).min?
 
 /-- Het einde van de laatste reisdienst. -/
 @[artikel "7:501" 2]
-def Reiscombinatie.einde (r : Reiscombinatie) : Option Reistijdstip := ((r.diensten.filter (·.soort.isSome)).map (·.eindigt)).max?
+def Reiscombinatie.einde (r : Reiscombinatie) : Option Reistijdstip := (r.reisdiensten.map (·.eindigt)).max?
 
 /-- Hoeveel minuten de reis beslaat. -/
 @[artikel "7:501" 2]
@@ -405,6 +478,20 @@ def Reiscombinatie.duur (r : Reiscombinatie) : Nat := r.einde.getD 0 - r.begin.g
 theorem art7_500_cd_overeenkomstEnBegin :
     let r : Reiscombinatie := { diensten := [{ inhoud := .accommodatie false false, begint := 900, eindigt := 5000 }, { inhoud := .personenvervoer, contract := 2, begint := 600, eindigt := 800 }, { inhoud := .verhuur .auto, contract := 2, begint := 950, eindigt := 4000 }, { inhoud := .overig, contract := 3, begint := 10, eindigt := 9000 }], gronden := [.term true false] }
     r.pakketreisovereenkomst = [1, 2] ∧ r.begin = some 600 ∧ r.einde = some 5000 ∧ r.duur = 4400 ∧ ({ r with gronden := [] } : Reiscombinatie).pakketreisovereenkomst = [] := by decide
+
+/-- **Wie ter plaatse of los nog een excursie boekt, houdt zijn pakketreis.** Die excursie hoort er niet bij: zij telt niet mee in de pakketreisovereenkomst, het begin en het einde. Dat geldt bij één overeenkomst over vlucht en hotel, en ook bij aparte
+overeenkomsten. Een grote losse excursie bij een los hotel maakt samen geen pakketreis. -/
+theorem art7_500_b_losseExcursie :
+    let vlucht (c : Nat) : Reisdienst := { inhoud := .personenvervoer, contract := c, begint := 100, eindigt := 200 }; let hotel (c : Nat) : Reisdienst := { inhoud := .accommodatie false false, contract := c, begint := 200, eindigt := 900 }
+    let excursie : Reisdienst := { inhoud := .toeristisch false, contract := 7, begint := 50, eindigt := 950 }; let later : Reisdienst := { excursie with gekozenNaBegin := true, afgenomenNaBegin := true }; let los : Reisdienst := { excursie with los := true }
+    let i (l : List Reisdienst) : Reiscombinatie := { diensten := l, gronden := [.eenOvereenkomst true true false] }; let ii (l : List Reisdienst) : Reiscombinatie := { diensten := l, gronden := [.term true true] }
+    (∀ r ∈ [i [vlucht 1, hotel 1, excursie], i [excursie, vlucht 1, hotel 1], i [vlucht 1, hotel 1, later], i [vlucht 1, hotel 1, los]], r.isPakketreis = true ∧ r.pakketreisovereenkomst = [1] ∧ r.begin = some 100 ∧ r.einde = some 900 ∧ r.heeft .andere = false) ∧
+    (∀ r ∈ [ii [vlucht 1, hotel 2, later], ii [vlucht 1, hotel 2, los]], r.isPakketreis = true ∧ r.pakketreisovereenkomst = [1, 2] ∧ r.begin = some 100 ∧ r.einde = some 900) ∧
+    (ii [vlucht 1, hotel 2, excursie]).pakketreisovereenkomst = [1, 2, 7] ∧ ({ i [vlucht 1, hotel 2] with gronden := [.eenOvereenkomst true true false, .term true true] } : Reiscombinatie).pakketreisovereenkomst = [1, 2] ∧
+    (i [vlucht 1, hotel 2]).isPakketreis = false ∧ (ii [hotel 1, los]).isPakketreis = false ∧ (ii [hotel 1, excursie]).isPakketreis = true ∧ (i [hotel 1, excursie]).isPakketreis = false ∧
+    ({ i [vlucht 1, hotel 1, hotel 7] with gronden := [.eenOvereenkomst true true false, .doorklik { naam := false }] } : Reiscombinatie).viaDoorklik = false ∧
+    ({ i [vlucht 1, hotel 1] with gronden := [.eenOvereenkomst true true false, .doorklik {}], diensten := [vlucht 1, { hotel 1 with los := true }] } : Reiscombinatie).viaDoorklik = false ∧
+    (i [vlucht 1, hotel 1, later]).reisdiensten = [vlucht 1, hotel 1] := by decide
 
 /-! ## Wie erbij betrokken zijn (art. 7:500 onder f tot en met j) -/
 
@@ -539,13 +626,14 @@ inductive Reisuitvoering where
 
 /-- Art. 7:500 onder m: non-conformiteit: een reisdienst "die deel uitmaakt van een pakketreis" is niet of niet goed uitgevoerd. -/
 @[artikel "7:500"]
-def art7_500_nonConformiteit (r : Reiscombinatie) (d : Reisdienst) (u : Reisuitvoering) : Bool := r.isPakketreis && r.diensten.contains d && d.soort.isSome && u != .goed
+def art7_500_nonConformiteit (r : Reiscombinatie) (d : Reisdienst) (u : Reisuitvoering) : Bool := r.isPakketreis && r.reisdiensten.contains d && u != .goed
 
 /-- **Een orkaan is overmacht, een staking die de organisator had kunnen opvangen niet.** Een slechte hotelkamer is net zo goed non-conformiteit als een hotel dat er niet is, maar alleen binnen een pakketreis. -/
 theorem art7_500_lm : ({} : Reisomstandigheid).onvermijdbaarEnBuitengewoon = true ∧ ({ onafhankelijkVanWil := false } : Reisomstandigheid).onvermijdbaarEnBuitengewoon = false ∧ ({ nietTeVermijden := false } : Reisomstandigheid).onvermijdbaarEnBuitengewoon = false ∧
     let hotel : Reisdienst := { inhoud := .accommodatie false false }; let iets : Reisdienst := { inhoud := .overig }
     art7_500_nonConformiteit voorbeeldExcursie hotel .niet = true ∧ art7_500_nonConformiteit voorbeeldExcursie hotel .nietGoed = true ∧ art7_500_nonConformiteit voorbeeldExcursie hotel .goed = false ∧
     art7_500_nonConformiteit voorbeeldExcursie { inhoud := .personenvervoer } .niet = false ∧ art7_500_nonConformiteit { voorbeeldExcursie with gronden := [] } hotel .niet = false ∧
+    art7_500_nonConformiteit { voorbeeldExcursie with diensten := voorbeeldExcursie.diensten ++ [{ inhoud := .toeristisch false, contract := 7 }] } { inhoud := .toeristisch false, contract := 7 } .niet = false ∧
     art7_500_nonConformiteit { voorbeeldExcursie with diensten := iets :: voorbeeldExcursie.diensten } iets .niet = false := by decide
 
 /-- Art. 7:500 onder n: minderjarig is wie jonger is dan achttien (lezing 10). -/
@@ -698,13 +786,45 @@ def Reisinformatie.onderdeel : Reisinformatie → Char
   | .verzekering => 'h'
   | _ => 'a'
 
+/-- Wie de reiziger inlicht (art. 7:502 lid 1 tot en met 3). -/
+@[artikel "7:502" 1, artikel "7:502" 2, artikel "7:502" 3]
+inductive Reisvoorlichter where
+  | organisator
+  | doorverkoper
+  /-- Lid 3: de handelaar aan wie bij doorklikken de gegevens van de reiziger worden verstrekt. -/
+  | ontvangendeHandelaar
+  deriving DecidableEq, Repr
+
+/-- Een bijkomende vergoeding, toeslag of andere kostenpost (art. 7:502 lid 1 onder c). Bedragen in centen. -/
+@[artikel "7:502" 1, artikel "7:503" 2]
+structure Reiskostenpost where
+  nr : Nat := 1
+  bedrag : Nat := 0
+  /-- De post kan redelijkerwijs worden berekend voordat de overeenkomst wordt gesloten. -/
+  berekenbaar : Bool := true
+  /-- 7:502 lid 3: bij doorklikken raakt de post alleen de reisdiensten van deze handelaar; `none`: die van allebei. -/
+  alleenVan : Option Reisvoorlichter := none
+  deriving DecidableEq, Repr
+
+/-- Art. 7:502 lid 1 onder c: wat moet er over deze post worden gemeld? De kosten zelf, of de soort als zij niet zijn te berekenen. -/
+@[artikel "7:502" 1]
+def Reiskostenpost.melding (p : Reiskostenpost) : Reisinformatie := if p.berekenbaar then .bijkomendeKosten else .soortKosten
+
+/-- Art. 7:502 lid 3: is de post relevant voor de reisdiensten van deze voorlichter? -/
+@[artikel "7:502" 3]
+def Reiskostenpost.raakt (p : Reiskostenpost) (v : Reisvoorlichter) : Bool := p.alleenVan.all (· == v)
+
+/-- Gaat dit gegeven over bijkomende kosten? Daarover beslissen de kostenposten, een voor een. -/
+@[artikel "7:502" 1]
+def Reisinformatie.isKosten (i : Reisinformatie) : Bool := i == .bijkomendeKosten || i == .soortKosten
+
 /-- Wat bepaalt welke gegevens nodig zijn (art. 7:502 lid 1). -/
 @[artikel "7:502" 1]
 structure Reisgegevens where
   reis : Reiscombinatie
   /-- De reis wordt via een doorverkoper afgenomen. -/
   viaDoorverkoper : Bool := false
-  /-- Gegevens die om een andere reden niet "van toepassing" zijn op de pakketreis, zoals een visum bij een reis in Nederland. -/
+  /-- Gegevens die om een andere reden niet "van toepassing" zijn op de pakketreis, zoals een visum bij een reis in Nederland. Voor bijkomende kosten tellen alleen de `kostenposten`. -/
   nietVanToepassing : List Reisinformatie := []
   /-- a, 2°: het exacte tijdstip staat vast. -/
   tijdstipVast : Bool := true
@@ -717,27 +837,28 @@ structure Reisgegevens where
   taalVanBelang : Bool := false
   /-- a, 8°: de reiziger vraagt of de reis bij zijn behoeften past. -/
   mobiliteitGevraagd : Bool := false
-  /-- c: de bijkomende kosten kunnen redelijkerwijs vooraf worden berekend. -/
-  kostenBerekenbaar : Bool := true
+  /-- c: alle bijkomende kosten, post voor post. -/
+  kostenposten : List Reiskostenpost := [{}]
   /-- e: er is een minimumaantal personen nodig. -/
   heeftMinimum : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 7:502 lid 1: moet dit gegeven worden verstrekt? -/
 @[artikel "7:502" 1]
-def Reisgegevens.nodig (g : Reisgegevens) (i : Reisinformatie) : Bool := !g.nietVanToepassing.contains i && match i with
+def Reisgegevens.nodig (g : Reisgegevens) (i : Reisinformatie) : Bool := (i.isKosten || !g.nietVanToepassing.contains i) && match i with
   | .nachten => g.reis.overnachting
-  | .vervoermiddelen | .vertrekplaatsen | .tussenstops => g.reis.heeft .vervoer
+  | .vervoermiddelen => g.reis.metVervoermiddel
+  | .vertrekplaatsen | .tussenstops => g.reis.heeft .vervoer
   | .tijdstippen => g.reis.heeft .vervoer && g.tijdstipVast
   | .tijdstippenBijBenadering => g.reis.heeft .vervoer && !g.tijdstipVast
-  | .accommodatie | .categorie => g.reis.heeft .accommodatie
+  | .accommodatie | .categorie => g.reis.metAccommodatie
   | .groep => !g.groepUitContext
   | .groepsomvang => !g.groepUitContext && g.inGroep && g.omvangMogelijk
   | .taal => g.reis.heeft .andere && g.taalVanBelang
   | .mobiliteitPersoonlijk => g.mobiliteitGevraagd
   | .doorverkoper => g.viaDoorverkoper
-  | .bijkomendeKosten => g.kostenBerekenbaar
-  | .soortKosten => !g.kostenBerekenbaar
+  | .bijkomendeKosten => g.kostenposten.any (·.berekenbaar)
+  | .soortKosten => g.kostenposten.any (!·.berekenbaar)
   | .minimumaantal | .termijnMinimumaantal => g.heeftMinimum
   | .bestemming | .maaltijden | .excursies | .mobiliteit | .organisator | .totaalprijs | .betaling | .paspoortEnVisum | .gezondheid | .beeindigen | .verzekering => true
 
@@ -756,9 +877,40 @@ theorem art7_502_lid1_nodig :
     ({ h with groepUitContext := true, inGroep := true } : Reisgegevens).nodig .groep = false ∧ ({ h with groepUitContext := true, inGroep := true } : Reisgegevens).nodig .groepsomvang = false ∧ ({ h with inGroep := true } : Reisgegevens).nodig .groepsomvang = true ∧
     ({ h with inGroep := true, omvangMogelijk := false } : Reisgegevens).nodig .groepsomvang = false ∧ ({ h with taalVanBelang := true } : Reisgegevens).nodig .taal = true ∧ ({ v with taalVanBelang := true } : Reisgegevens).nodig .taal = false ∧
     ({ h with mobiliteitGevraagd := true } : Reisgegevens).nodig .mobiliteitPersoonlijk = true ∧ ({ h with viaDoorverkoper := true } : Reisgegevens).nodig .doorverkoper = true ∧
-    ({ h with kostenBerekenbaar := false } : Reisgegevens).nodig .bijkomendeKosten = false ∧ ({ h with kostenBerekenbaar := false } : Reisgegevens).nodig .soortKosten = true ∧
+    ({ h with kostenposten := [{ berekenbaar := false }] } : Reisgegevens).nodig .bijkomendeKosten = false ∧ ({ h with kostenposten := [{ berekenbaar := false }] } : Reisgegevens).nodig .soortKosten = true ∧
     ({ h with heeftMinimum := true } : Reisgegevens).nodig .minimumaantal = true ∧ ({ h with heeftMinimum := true } : Reisgegevens).nodig .termijnMinimumaantal = true ∧
-    ({ h with nietVanToepassing := [.paspoortEnVisum] } : Reisgegevens).nodig .paspoortEnVisum = false := by decide
+    ({ h with nietVanToepassing := [.paspoortEnVisum] } : Reisgegevens).nodig .paspoortEnVisum = false ∧ ({ h with nietVanToepassing := [.bijkomendeKosten] } : Reisgegevens).nodig .bijkomendeKosten = true ∧
+    ({ h with kostenposten := [{}, { nr := 2, berekenbaar := false }] } : Reisgegevens).nodig .bijkomendeKosten = true ∧ ({ h with kostenposten := [{}, { nr := 2, berekenbaar := false }] } : Reisgegevens).nodig .soortKosten = true ∧
+    ({ h with kostenposten := [] } : Reisgegevens).nodig .bijkomendeKosten = false := by decide
+
+/-- **Ook een huurauto en een hut op de nachtboot moeten worden beschreven.** Bij een huurauto hoeft niets over vertrek en tussenstops. De hut is geen aparte reisdienst, maar wel accommodatie; een woning is dat hier niet. Een los geboekt voertuig of hotel hoort niet bij de pakketreis. -/
+theorem art7_502_lid1_huurautoEnHut :
+    let n (l : List Reisdienst) : List Bool := let g : Reisgegevens := { reis := { diensten := l, gronden := [.eenOvereenkomst true true false] } }; [Reisinformatie.vervoermiddelen, .vertrekplaatsen, .tijdstippen, .accommodatie, .categorie].map g.nodig
+    let hotel : Reisdienst := { inhoud := .accommodatie false false }; let boot : Reisdienst := { inhoud := .personenvervoer }; let gids : Reisdienst := { inhoud := .toeristisch false }
+    n [hotel, { inhoud := .verhuur .auto }] = [true, false, false, true, true] ∧ n [hotel, { inhoud := .verhuur (.ander false) }] = [true, false, false, true, true] ∧ n [boot, { inhoud := .accommodatie true false }, gids] = [true, true, true, true, true] ∧
+    n [boot, gids] = [true, true, true, false, false] ∧ n [boot, { inhoud := .accommodatie false true }, gids] = [true, true, true, false, false] ∧
+    n [hotel, gids, { inhoud := .verhuur .auto, contract := 2 }] = [false, false, false, true, true] ∧ n [boot, gids, { hotel with contract := 2 }] = [true, true, true, false, false] := by decide
+
+/-! ### Bewijslast (art. 7:505) -/
+
+/-- Wat er in een geschil over de informatie komt vast te staan. -/
+@[artikel "7:505"]
+inductive Reisbewijs where
+  | nageleefd
+  | nietNageleefd
+  /-- Het blijft onduidelijk. -/
+  | onbeslist
+  deriving DecidableEq, Repr
+
+/-- Art. 7:505: de handelaar moet bewijzen dat hij de informatievoorschriften van art. 7:502, 7:503 en 7:504 heeft nageleefd. Blijft het onduidelijk, dan geldt het als niet nageleefd. -/
+@[artikel "7:505"]
+def Reisbewijs.geldtAlsNageleefd (b : Reisbewijs) : Bool := b == .nageleefd
+
+/-- Art. 7:505: de ene regel voor alle informatievoorschriften van art. 7:502, 7:503 en 7:504: wat de handelaar niet bewijst, geldt als niet gedaan (lezing 16). -/
+@[artikel "7:505"]
+def art7_505_geldt (gedaan : Bool) (bewijs : Reisbewijs) : Bool := gedaan && bewijs.geldtAlsNageleefd
+
+/-! ### Wie, hoe en wanneer (art. 7:502) -/
 
 /-- Hoe informatie wordt gegeven (art. 7:502 lid 4, 7:503 lid 1 en 7:504 lid 5). Oordelen. -/
 @[artikel "7:502" 4, artikel "7:503" 1, artikel "7:504" 5]
@@ -782,15 +934,6 @@ def Reisinfowijze.voldoet (w : Reisinfowijze) : Bool := w.opvallend && (!w.schri
 theorem art7_502_lid4_wijze : ({} : Reisinfowijze).voldoet = true ∧ (∀ w ∈ [({ duidelijk := false } : Reisinfowijze), { begrijpelijk := false }, { inHetOogSpringend := false }], w.opvallend = false ∧ w.voldoet = false) ∧
     ({ leesbaar := false } : Reisinfowijze).voldoet = false ∧ ({ leesbaar := false, schriftelijk := false } : Reisinfowijze).voldoet = true ∧ ({ leesbaar := false } : Reisinfowijze).opvallend = true := by decide
 
-/-- Wie de reiziger inlicht (art. 7:502 lid 1 tot en met 3). -/
-@[artikel "7:502" 1, artikel "7:502" 2, artikel "7:502" 3]
-inductive Reisvoorlichter where
-  | organisator
-  | doorverkoper
-  /-- Lid 3: de handelaar aan wie bij doorklikken de gegevens van de reiziger worden verstrekt. -/
-  | ontvangendeHandelaar
-  deriving DecidableEq, Repr
-
 /-- De delen van bijlage I bij Richtlijn (EU) 2015/2302 die art. 7:502 noemt. -/
 @[artikel "7:502" 1, artikel "7:502" 2, artikel "7:502" 3]
 inductive Reisformulier where
@@ -811,10 +954,15 @@ structure Reisboeking where
   gesloten : Reistijdstip := gebonden
   deriving DecidableEq, Repr
 
+/-- "De organisator en, indien van toepassing, de doorverkoper" (art. 7:502 lid 1 en 2 en 7:503 lid 1), als de titel geldt. -/
+@[artikel "7:502" 1, artikel "7:502" 2, artikel "7:503" 1]
+def Reisboeking.organisatorEnDoorverkoper (b : Reisboeking) : List Reisvoorlichter :=
+  if !b.gegevens.reis.pakketOnderTitel then [] else .organisator :: if b.gegevens.viaDoorverkoper then [.doorverkoper] else []
+
 /-- Art. 7:502 lid 1 tot en met 3: wie moet de reiziger inlichten? De organisator, en de doorverkoper als de reis via hem wordt afgenomen; bij doorklikken de organisator en de ontvangende handelaar. -/
 @[artikel "7:502" 1, artikel "7:502" 2, artikel "7:502" 3]
 def Reisboeking.plichtigen (b : Reisboeking) : List Reisvoorlichter :=
-  if !b.gegevens.reis.pakketOnderTitel then [] else if b.gegevens.reis.viaDoorklik then [.organisator, .ontvangendeHandelaar] else .organisator :: if b.gegevens.viaDoorverkoper then [.doorverkoper] else []
+  if b.gegevens.reis.pakketOnderTitel && b.gegevens.reis.viaDoorklik then [.organisator, .ontvangendeHandelaar] else b.organisatorEnDoorverkoper
 
 /-- Art. 7:502 lid 1 tot en met 3: met welk deel van bijlage I mag deze voorlichter de standaardinformatie geven? Leeg: hij hoeft die niet te geven. Lid 1: deel A of B; lid 2, per telefoon: de informatie van deel B; lid 3: deel C, alleen door de organisator. -/
 @[artikel "7:502" 1, artikel "7:502" 2, artikel "7:502" 3]
@@ -825,7 +973,7 @@ def Reisboeking.formulieren (b : Reisboeking) (v : Reisvoorlichter) : List Reisf
 @[artikel "7:502" 1, artikel "7:502" 3]
 def Reisboeking.uiterlijkVoor (b : Reisboeking) (v : Reisvoorlichter) : Reistijdstip := if v == .ontvangendeHandelaar then b.gebondenOntvanger else b.gebonden
 
-/-- Wat één voorlichter aan de reiziger gaf. -/
+/-- Wat één voorlichter in één keer aan de reiziger gaf. -/
 @[artikel "7:502" 1, artikel "7:502" 2, artikel "7:502" 3, artikel "7:502" 4]
 structure Reisvoorlichting where
   door : Reisvoorlichter := .organisator
@@ -834,27 +982,42 @@ structure Reisvoorlichting where
   formulier : Option Reisformulier := some .B
   formulierOp : Reistijdstip := op
   wijze : Reisinfowijze := {}
-  /-- Lid 3: gegevens die niet relevant zijn voor de reisdiensten die deze handelaar aanbiedt. -/
+  /-- Lid 3: gegevens die niet relevant zijn voor de reisdiensten die deze handelaar aanbiedt. Voor bijkomende kosten staat dat bij de kostenpost. -/
   nietRelevant : List Reisinformatie := []
+  /-- De nummers van de kostenposten die hij niet noemde, terwijl hij wel andere kosten meldde. -/
+  zwegOver : List Nat := []
+  /-- Art. 7:505: wat hierover komt vast te staan. -/
+  bewijs : Reisbewijs := .nageleefd
   deriving DecidableEq, Repr
 
-/-- Gaf hij elk nodig gegeven? Bij doorklikken hoeft alleen wat relevant is voor zijn eigen diensten (lid 3). -/
-@[artikel "7:502" 1, artikel "7:502" 3]
-def Reisvoorlichting.compleet (l : Reisvoorlichting) (b : Reisboeking) : Bool :=
-  Reisinformatie.alle.all fun i => !b.gegevens.nodig i || (b.gegevens.reis.viaDoorklik && l.nietRelevant.contains i) || l.gegeven.contains i
+/-- Noemde hij deze kostenpost, of de soort als hij niet is te berekenen? -/
+@[artikel "7:502" 1, artikel "7:503" 2]
+def Reisvoorlichting.noemt (l : Reisvoorlichting) (p : Reiskostenpost) : Bool := l.gegeven.contains p.melding && !l.zwegOver.contains p.nr
 
-/-- Gaf hij de juiste standaardinformatie, op tijd? Bij doorklikken "tegelijkertijd" met de andere informatie (lid 3). -/
+/-- Art. 7:502 lid 4 met 7:505: gaf hij het op de juiste manier, en is dat bewezen? -/
+@[artikel "7:502" 4, artikel "7:505"]
+def Reisvoorlichting.telt (l : Reisvoorlichting) : Bool := art7_505_geldt l.wijze.voldoet l.bewijs
+
+/-- Wat deze voorlichter op tijd en op de juiste manier gaf, in een of meer delen (lezing 14). -/
+@[artikel "7:502" 1, artikel "7:502" 3, artikel "7:502" 4]
+def Reisboeking.delen (b : Reisboeking) (v : Reisvoorlichter) (gegeven : List Reisvoorlichting) : List Reisvoorlichting :=
+  gegeven.filter fun l => l.door == v && l.telt && decide (l.op < b.uiterlijkVoor v)
+
+/-- Gaf hij in al die delen samen elk nodig gegeven en elke kostenpost? Bij doorklikken hoeft alleen wat relevant is voor zijn eigen diensten (lid 3). -/
+@[artikel "7:502" 1, artikel "7:502" 2, artikel "7:502" 3]
+def Reisboeking.compleet (b : Reisboeking) (v : Reisvoorlichter) (gegeven : List Reisvoorlichting) : Bool :=
+  (Reisinformatie.alle.all fun i => i.isKosten || !b.gegevens.nodig i || (b.delen v gegeven).any fun l => l.gegeven.contains i || (b.gegevens.reis.viaDoorklik && l.nietRelevant.contains i)) &&
+    b.gegevens.kostenposten.all fun p => (b.gegevens.reis.viaDoorklik && !p.raakt v) || (b.delen v gegeven).any (·.noemt p)
+
+/-- Gaf hij de juiste standaardinformatie, op tijd? Bij doorklikken "tegelijkertijd" met de andere informatie (lid 3, lezing 14). -/
 @[artikel "7:502" 1, artikel "7:502" 2, artikel "7:502" 3]
 def Reisvoorlichting.formulierGoed (l : Reisvoorlichting) (b : Reisboeking) : Bool :=
   (b.formulieren l.door).isEmpty || (l.formulier.any (b.formulieren l.door).contains && decide (l.formulierOp < b.uiterlijkVoor l.door) && (!b.gegevens.reis.viaDoorklik || l.formulierOp == l.op))
 
-/-- Art. 7:502: voldeed deze voorlichter aan zijn plicht? -/
-@[artikel "7:502" 1, artikel "7:502" 2, artikel "7:502" 3, artikel "7:502" 4]
-def Reisvoorlichting.voldoet (l : Reisvoorlichting) (b : Reisboeking) : Bool := l.compleet b && decide (l.op < b.uiterlijkVoor l.door) && l.formulierGoed b && l.wijze.voldoet
-
-/-- Art. 7:502: heeft iedereen die moet inlichten, dat gedaan (lezing 5)? -/
-@[artikel "7:502" 1, artikel "7:502" 2, artikel "7:502" 3, artikel "7:502" 4]
-def art7_502_voldaan (b : Reisboeking) (gegeven : List Reisvoorlichting) : Bool := b.plichtigen.all fun p => gegeven.any fun l => l.door == p && l.voldoet b
+/-- Art. 7:502 met 7:505: heeft iedereen die moet inlichten, dat gedaan (lezing 5), en is dat bewezen? -/
+@[artikel "7:502" 1, artikel "7:502" 2, artikel "7:502" 3, artikel "7:502" 4, artikel "7:505"]
+def art7_502_voldaan (b : Reisboeking) (gegeven : List Reisvoorlichting) : Bool :=
+  b.plichtigen.all fun v => b.compleet v gegeven && gegeven.any fun l => l.door == v && l.telt && l.formulierGoed b
 
 /-- **De reiziger krijgt alles voordat hij vastzit, in het juiste formulier.** Op het moment zelf is te laat. Ontbreekt één nodig gegeven, of het formulier, dan is niet voldaan. Per telefoon is deel A niet goed. Verkoopt een reisbureau de reis, dan moeten het bureau en
 de organisator allebei inlichten. -/
@@ -877,30 +1040,43 @@ theorem art7_502_lid3_doorklik :
     art7_502_voldaan b [{ eerste with op := 100 }, tweede] = false ∧ art7_502_voldaan b [{ eerste with formulierOp := 98 }, tweede] = false ∧ art7_502_voldaan b [{ eerste with formulier := some .A }, tweede] = false ∧
     art7_502_voldaan b [{ eerste with gegeven := Reisinformatie.alle.erase .accommodatie, nietRelevant := [.accommodatie] }, tweede] = true ∧ art7_502_voldaan b [{ eerste with gegeven := Reisinformatie.alle.erase .accommodatie }, tweede] = false := by decide
 
-/-- **Wie in zijn reclame het adres van de organisator weglaat, schendt twee regels**: art. 7:502 en het verbod op misleidende omissies, want art. 6:193f onder c noemt de informatie van art. 7:502 lid 1 tot en met 3 essentieel. Dat laatste geldt alleen bij commerciële
-communicatie en als de consument er een ander besluit door kan nemen. -/
-theorem art7_502_metOmissie (t : Reistijdstip) (commercieel anderBesluit : Bool) :
-    art7_502_voldaan { gegevens := { reis := voorbeeldExcursie }, gebonden := t } [{ op := 0, gegeven := Reisinformatie.alle.erase .organisator }] = false ∧
-    Informatielot.weggelaten.misleidendeOmissie (BijzondereInformatie.bijzondereWet commercieel).essentieel anderBesluit = (anderBesluit && commercieel) := by
-  refine ⟨?_, rfl⟩
-  have h : ({ op := 0, gegeven := Reisinformatie.alle.erase .organisator } : Reisvoorlichting).compleet { gegevens := { reis := voorbeeldExcursie }, gebonden := t } = false := rfl
-  have p : ({ gegevens := { reis := voorbeeldExcursie }, gebonden := t } : Reisboeking).plichtigen = [.organisator] := rfl
-  simp [art7_502_voldaan, p, Reisvoorlichting.voldoet, h]
+/-- **De informatie mag in delen komen, als alles er maar is voordat de reiziger vastzit.** Een deel dat te laat, onduidelijk of niet bewezen is, telt niet mee. Delen van het reisbureau vullen die van de organisator niet aan. -/
+theorem art7_502_inDelen :
+    let b : Reisboeking := { gegevens := { reis := voorbeeldExcursie, kostenposten := [{}, { nr := 2 }] }, gebonden := 100 }
+    let een : Reisvoorlichting := { op := 50, gegeven := Reisinformatie.alle.erase .verzekering, zwegOver := [2] }; let twee : Reisvoorlichting := { op := 99, gegeven := [.verzekering, .bijkomendeKosten], zwegOver := [1], formulier := none }
+    art7_502_voldaan b [een, twee] = true ∧ art7_502_voldaan b [een] = false ∧ art7_502_voldaan b [twee] = false ∧ art7_502_voldaan b [een, { twee with op := 100 }] = false ∧ art7_502_voldaan b [een, { twee with door := .doorverkoper }] = false ∧
+    art7_502_voldaan b [een, { twee with wijze := { duidelijk := false } }] = false ∧ art7_502_voldaan b [een, { twee with bewijs := .onbeslist }] = false ∧ art7_502_voldaan b [een, { twee with zwegOver := [1, 2] }] = false ∧
+    art7_502_voldaan b [een, { twee with gegeven := [.verzekering, .soortKosten] }] = false ∧
+    art7_502_voldaan b [{ een with formulier := none }, twee, { op := 98, door := .doorverkoper, gegeven := [] }] = false ∧ art7_502_voldaan b [{ een with formulier := none }, twee, { op := 98, gegeven := [], bewijs := .onbeslist }] = false ∧
+    art7_502_voldaan b [{ een with formulier := none }, twee, { op := 98, gegeven := [] }] = true := by decide
 
-/-! ## Bewijs en gevolgen (art. 7:503 en 7:505) -/
+/-- **Blijft onduidelijk of de reiziger is ingelicht, dan geldt hij als niet ingelicht.** De handelaar draagt de bewijslast, ook als hij alles keurig heeft gegeven. -/
+theorem art7_505_inlichten (b : Reisboeking) (h : b.gegevens.reis.pakketOnderTitel = true) (l : List Reisvoorlichting) (hl : ∀ x ∈ l, x.bewijs ≠ .nageleefd) : art7_502_voldaan b l = false := by
+  have t : ∀ x ∈ l, x.telt = false := fun x hx => by simp [Reisvoorlichting.telt, art7_505_geldt, Reisbewijs.geldtAlsNageleefd, hl x hx]
+  have f (v : Reisvoorlichter) : (l.any fun x => x.door == v && x.telt && x.formulierGoed b) = false := by
+    rw [List.any_eq_false]; intro x hx; simp [t x hx]
+  cases k : b.gegevens.reis.viaDoorklik <;> simp [art7_502_voldaan, Reisboeking.plichtigen, Reisboeking.organisatorEnDoorverkoper, h, k, f]
 
-/-- Wat er in een geschil over de informatie komt vast te staan. -/
-@[artikel "7:505"]
-inductive Reisbewijs where
-  | nageleefd
-  | nietNageleefd
-  /-- Het blijft onduidelijk. -/
-  | onbeslist
-  deriving DecidableEq, Repr
+/-- **Wie een nodig gegeven nergens geeft, zoals het adres van de organisator, schendt art. 7:502.** Dat geldt voor elk nodig gegeven, bij elke gewone pakketreis (geen doorklikpakket). Laat een handelaar informatie van art. 7:502 lid 1 tot en met 3 weg uit commerciële
+communicatie, dan is dat bovendien een misleidende omissie als de consument er een ander besluit door kan nemen, want art. 6:193f onder c noemt haar essentieel. -/
+theorem art7_502_metOmissie (b : Reisboeking) (i : Reisinformatie) (h : b.gegevens.reis.pakketOnderTitel = true) (hk : b.gegevens.reis.viaDoorklik = false) (hn : b.gegevens.nodig i = true) (hi : i.isKosten = false)
+    (l : List Reisvoorlichting) (hl : ∀ x ∈ l, x.gegeven.contains i = false) (commercieel anderBesluit : Bool) :
+    art7_502_voldaan b l = false ∧ Informatielot.weggelaten.misleidendeOmissie (BijzondereInformatie.bijzondereWet commercieel).essentieel anderBesluit = (anderBesluit && commercieel) ∧
+    ({ reis := voorbeeldExcursie } : Reisgegevens).nodig .organisator = true := by
+  refine ⟨?_, rfl, by decide⟩
+  have c : b.compleet .organisator l = false := by
+    have a : (Reisinformatie.alle.all fun i => i.isKosten || !b.gegevens.nodig i || (b.delen .organisator l).any fun x => x.gegeven.contains i || (b.gegevens.reis.viaDoorklik && x.nietRelevant.contains i)) = false := by
+      rw [List.all_eq_false]
+      refine ⟨i, art7_502_lid1_lijst.1 i, ?_⟩
+      have n : ((b.delen .organisator l).any fun x => x.gegeven.contains i || (b.gegevens.reis.viaDoorklik && x.nietRelevant.contains i)) = false := by
+        rw [List.any_eq_false]; intro x hx
+        have m := hl x (List.mem_filter.1 hx).1
+        rw [m, hk, Bool.false_and]; simp
+      rw [n, hn, hi]; decide
+    simp only [Reisboeking.compleet, a, Bool.false_and]
+  simp [art7_502_voldaan, Reisboeking.plichtigen, Reisboeking.organisatorEnDoorverkoper, h, hk, c]
 
-/-- Art. 7:505: de handelaar moet bewijzen dat hij de informatievoorschriften van art. 7:502, 7:503 en 7:504 heeft nageleefd. Blijft het onduidelijk, dan geldt het als niet nageleefd. -/
-@[artikel "7:505"]
-def Reisbewijs.geldtAlsNageleefd (b : Reisbewijs) : Bool := b == .nageleefd
+/-! ## Wijzigen en verzwegen kosten (art. 7:503) -/
 
 /-- Art. 7:503 lid 1, eerste zin: is dit gegeven onderdeel van de pakketreisovereenkomst? Alleen onderdeel a, c, d, e en g van art. 7:502 lid 1. -/
 @[artikel "7:503" 1]
@@ -911,44 +1087,111 @@ def Reisinformatie.onderdeelOvereenkomst (i : Reisinformatie) : Bool := ['a', 'c
 def art7_503_lid1_geldt {α : Type} (i : Reisinformatie) (verstrekt gewijzigd : α) (uitdrukkelijkOvereengekomen : Bool) : Option α :=
   if i.onderdeelOvereenkomst then some (art6_230n_lid2_geldt verstrekt gewijzigd uitdrukkelijkOvereengekomen) else none
 
-/-- Art. 7:503 lid 1, tweede zin: is een wijziging in de precontractuele informatie goed meegedeeld: opvallend, en voordat de overeenkomst wordt gesloten? Deze plicht geldt voor alle informatie, en rust op de organisator en, indien van toepassing, op de doorverkoper. -/
+/-- Een bericht aan de reiziger dat precontractuele informatie is gewijzigd (art. 7:503 lid 1, tweede zin). -/
 @[artikel "7:503" 1]
-def art7_503_lid1_meegedeeld (b : Reisboeking) (op : Option Reistijdstip) (wijze : Reisinfowijze) : Bool := op.any (fun t => decide (t < b.gesloten)) && wijze.opvallend
+structure Reiswijzigingsbericht where
+  door : Reisvoorlichter := .organisator
+  /-- De gegevens waarvan het de wijziging noemt. -/
+  noemt : List Reisinformatie
+  op : Reistijdstip
+  wijze : Reisinfowijze := {}
+  /-- Art. 7:505. -/
+  bewijs : Reisbewijs := .nageleefd
+  deriving DecidableEq, Repr
 
-/-- **Het hotel uit de folder is het hotel uit het contract.** Een ander hotel geldt alleen als partijen dat uitdrukkelijk afspreken. Voor de gegevens van de organisator, de visumplicht en de verzekering geldt dat niet. Een wijziging moet duidelijk en vóór het sluiten worden
-gemeld. -/
+/-- Art. 7:503 lid 1, tweede zin: deelden de organisator en, indien van toepassing, de doorverkoper (ieder, zoals in lezing 5) alle wijzigingen opvallend mee voordat de overeenkomst wordt gesloten, en is dat bewezen? `gewijzigd`: elk gegeven dat is veranderd, ook als het geen onderdeel van de overeenkomst wordt. -/
+@[artikel "7:503" 1, artikel "7:505"]
+def art7_503_lid1_meegedeeld (b : Reisboeking) (gewijzigd : List Reisinformatie) (berichten : List Reiswijzigingsbericht) : Bool :=
+  b.organisatorEnDoorverkoper.all fun v => gewijzigd.all fun i => berichten.any fun m => m.door == v && m.noemt.contains i && decide (m.op < b.gesloten) && art7_505_geldt m.wijze.opvallend m.bewijs
+
+/-- **Het hotel uit de folder is het hotel uit het contract.** Een ander hotel geldt alleen als partijen dat uitdrukkelijk afspreken. Voor de gegevens van de organisator, de visumplicht en de verzekering geldt dat niet. -/
 theorem art7_503_lid1_folder (oud nieuw : String) :
     art7_503_lid1_geldt .accommodatie oud nieuw false = some oud ∧ art7_503_lid1_geldt .accommodatie oud nieuw true = some nieuw ∧ art7_503_lid1_geldt .verzekering oud nieuw true = none ∧
-    Reisinformatie.alle.filter (!·.onderdeelOvereenkomst) = [.organisator, .doorverkoper, .paspoortEnVisum, .gezondheid, .verzekering] ∧
-    let b : Reisboeking := { gegevens := { reis := voorbeeldExcursie }, gebonden := 90, gesloten := 100 }
-    art7_503_lid1_meegedeeld b (some 99) {} = true ∧ art7_503_lid1_meegedeeld b (some 100) {} = false ∧ art7_503_lid1_meegedeeld b none {} = false ∧ art7_503_lid1_meegedeeld b (some 99) { inHetOogSpringend := false } = false :=
-  ⟨rfl, rfl, rfl, by decide, by decide⟩
+    Reisinformatie.alle.filter (!·.onderdeelOvereenkomst) = [.organisator, .doorverkoper, .paspoortEnVisum, .gezondheid, .verzekering] :=
+  ⟨rfl, rfl, rfl, by decide⟩
 
-/-- Meldde deze organisator of doorverkoper de bijkomende kosten zoals art. 7:502 lid 1 onder c eist, voordat de overeenkomst werd gesloten? Zijn zij vooraf te berekenen, dan de kosten zelf, en anders de soort. -/
-@[artikel "7:503" 2]
-def Reisvoorlichting.kostenGemeld (l : Reisvoorlichting) (b : Reisboeking) : Bool :=
-  l.door != .ontvangendeHandelaar && l.gegeven.contains (if b.gegevens.kostenBerekenbaar then .bijkomendeKosten else .soortKosten) && decide (l.op < b.gesloten) && l.wijze.voldoet
+/-- **Elke wijziging moet duidelijk en vóór het sluiten worden gemeld, door de organisator én door het reisbureau.** Eén vergeten wijziging is er een te veel, ook als het om het visum gaat. Zonder wijziging of buiten de titel hoeft er niets. -/
+theorem art7_503_lid1_alleWijzigingen :
+    let b : Reisboeking := { gegevens := { reis := voorbeeldExcursie }, gebonden := 90, gesloten := 100 }; let bureau : Reisboeking := { b with gegevens := { reis := voorbeeldExcursie, viaDoorverkoper := true } }
+    let g : List Reisinformatie := [.accommodatie, .paspoortEnVisum]; let m : Reiswijzigingsbericht := { noemt := g, op := 99 }
+    art7_503_lid1_meegedeeld b g [m] = true ∧ art7_503_lid1_meegedeeld b g [] = false ∧ art7_503_lid1_meegedeeld b [] [] = true ∧ art7_503_lid1_meegedeeld b g [{ m with noemt := [.accommodatie] }] = false ∧
+    art7_503_lid1_meegedeeld b g [{ m with noemt := [.accommodatie] }, { m with noemt := [.paspoortEnVisum] }] = true ∧ art7_503_lid1_meegedeeld b g [{ m with op := 100 }] = false ∧
+    art7_503_lid1_meegedeeld b g [{ m with wijze := { inHetOogSpringend := false } }] = false ∧ art7_503_lid1_meegedeeld b g [{ m with bewijs := .onbeslist }] = false ∧
+    art7_503_lid1_meegedeeld bureau g [m] = false ∧ art7_503_lid1_meegedeeld bureau g [{ m with door := .doorverkoper }] = false ∧ art7_503_lid1_meegedeeld bureau g [m, { m with door := .doorverkoper }] = true ∧
+    art7_503_lid1_meegedeeld { b with gegevens := { reis := voorbeeldReis } } g [] = true := by decide
 
-/-- Art. 7:503 lid 2 met 7:505: hoeveel van de bijkomende kosten is voor rekening van de reiziger? Niets, als zij niet op tijd zijn gemeld (lezing 6) of de handelaar dat niet kan bewijzen. -/
+/-- Noemde deze voorlichter de kostenpost zoals art. 7:502 lid 1 onder c eist, voordat de overeenkomst werd gesloten, en is dat bewezen? De ontvangende handelaar telt alleen bij doorklikken mee. -/
 @[artikel "7:503" 2, artikel "7:505"]
-def art7_503_lid2_kosten (b : Reisboeking) (gegeven : List Reisvoorlichting) (bewijs : Reisbewijs) (kosten : Nat) : Nat :=
-  if !b.gegevens.reis.pakketOnderTitel || (gegeven.any (·.kostenGemeld b) && bewijs.geldtAlsNageleefd) then kosten else 0
+def Reisvoorlichting.kostenGemeld (l : Reisvoorlichting) (b : Reisboeking) (p : Reiskostenpost) : Bool :=
+  (l.door != .ontvangendeHandelaar || b.gegevens.reis.viaDoorklik) && l.noemt p && decide (l.op < b.gesloten) && l.telt
+
+/-- Art. 7:503 lid 2: is deze kostenpost voor rekening van de reiziger? Ja, als hij is gemeld, of als de organisator hem bij doorklikken niet hoefde te melden (lezing 6). Buiten de titel zegt dit lid niets, en blijft de post staan. -/
+@[artikel "7:503" 2]
+def Reiskostenpost.voorReiziger (p : Reiskostenpost) (b : Reisboeking) (gegeven : List Reisvoorlichting) : Bool :=
+  !b.gegevens.reis.pakketOnderTitel || (b.gegevens.reis.viaDoorklik && !p.raakt .organisator) || gegeven.any (·.kostenGemeld b p)
+
+/-- Art. 7:503 lid 2: hoeveel van de bijkomende kosten is voor rekening van de reiziger? De som van de posten die dat zijn. -/
+@[artikel "7:503" 2]
+def art7_503_lid2_kosten (b : Reisboeking) (gegeven : List Reisvoorlichting) : Nat := ((b.gegevens.kostenposten.filter (·.voorReiziger b gegeven)).map (·.bedrag)).sum
 
 /-- **Een toeslag die pas na het boeken opduikt, betaalt de reiziger niet.** Kan de handelaar niet bewijzen dat hij haar heeft gemeld, dan ook niet. Was de hoogte niet te berekenen, dan is de soort genoeg. Dat een van de twee, organisator of reisbureau, haar noemde, volstaat. -/
-theorem art7_503_lid2_toeslag (k : Nat) :
-    let b : Reisboeking := { gegevens := { reis := voorbeeldExcursie }, gebonden := 90, gesloten := 100 }; let onbekend : Reisboeking := { b with gegevens := { reis := voorbeeldExcursie, kostenBerekenbaar := false } }
+theorem art7_503_lid2_toeslag :
+    let b : Reisboeking := { gegevens := { reis := voorbeeldExcursie, kostenposten := [{ bedrag := 30 }] }, gebonden := 90, gesloten := 100 }; let onbekend : Reisboeking := { b with gegevens := { reis := voorbeeldExcursie, kostenposten := [{ bedrag := 30, berekenbaar := false }] } }
     let zonder : Reisvoorlichting := { op := 80, gegeven := [.totaalprijs] }
-    art7_503_lid2_kosten b [{ op := 99 }] .nageleefd k = k ∧ art7_503_lid2_kosten b [{ op := 100 }] .nageleefd k = 0 ∧ art7_503_lid2_kosten b [{ op := 99 }] .onbeslist k = 0 ∧ art7_503_lid2_kosten b [{ op := 99 }] .nietNageleefd k = 0 ∧
-    art7_503_lid2_kosten b [zonder] .nageleefd k = 0 ∧ art7_503_lid2_kosten b [{ zonder with gegeven := [.soortKosten] }] .nageleefd k = 0 ∧ art7_503_lid2_kosten onbekend [{ zonder with gegeven := [.soortKosten] }] .nageleefd k = k ∧
-    art7_503_lid2_kosten onbekend [{ zonder with gegeven := [.bijkomendeKosten] }] .nageleefd k = 0 ∧ art7_503_lid2_kosten b [zonder, { op := 80, door := .doorverkoper }] .nageleefd k = k ∧
-    art7_503_lid2_kosten b [{ op := 80, door := .ontvangendeHandelaar }] .nageleefd k = 0 ∧ art7_503_lid2_kosten b [{ op := 80, wijze := { leesbaar := false } }] .nageleefd k = 0 ∧
-    art7_503_lid2_kosten { b with gegevens := { reis := voorbeeldReis } } [] .nageleefd k = k := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    art7_503_lid2_kosten b [{ op := 99 }] = 30 ∧ art7_503_lid2_kosten b [{ op := 100 }] = 0 ∧ art7_503_lid2_kosten b [{ op := 99, bewijs := .onbeslist }] = 0 ∧ art7_503_lid2_kosten b [{ op := 99, bewijs := .nietNageleefd }] = 0 ∧
+    art7_503_lid2_kosten b [zonder] = 0 ∧ art7_503_lid2_kosten b [{ zonder with gegeven := [.soortKosten] }] = 0 ∧ art7_503_lid2_kosten onbekend [{ zonder with gegeven := [.soortKosten] }] = 30 ∧
+    art7_503_lid2_kosten onbekend [{ zonder with gegeven := [.bijkomendeKosten] }] = 0 ∧ art7_503_lid2_kosten b [zonder, { op := 80, door := .doorverkoper }] = 30 ∧
+    art7_503_lid2_kosten b [{ op := 80, door := .ontvangendeHandelaar }] = 0 ∧ art7_503_lid2_kosten b [{ op := 80, wijze := { leesbaar := false } }] = 0 ∧
+    art7_503_lid2_kosten { b with gegevens := { b.gegevens with reis := voorbeeldReis } } [] = 30 := by decide
 
-/-- **Verzwegen toeslagen vervallen bij een pakketreis net als in een webwinkel**: art. 7:503 lid 2 en art. 6:230n lid 3 geven hetzelfde bedrag, namelijk nul. -/
-theorem art7_503_lid2_zoalsWebwinkel (b : Reisboeking) (h : b.gegevens.reis.pakketOnderTitel = true) (w : Reisbewijs) (k : Nat) :
-    art7_503_lid2_kosten b [] w k = 0 ∧ ({ gegeven := [] } : Informatieverstrekking).bijkomendeKosten .prijs k = 0 := by
-  refine ⟨?_, rfl⟩
-  simp [art7_503_lid2_kosten, h]
+/-- **Dat de toeristenbelasting nog niet vaststaat, is geen reden om de bekende boekingskosten te verzwijgen.** Elke post staat op zichzelf: van een bekende post moeten de kosten worden gemeld, van een onbekende de soort. Wat is verzwegen vervalt, de rest niet. -/
+theorem art7_503_lid2_perPost :
+    let b : Reisboeking := { gegevens := { reis := voorbeeldExcursie, kostenposten := [{ nr := 1, bedrag := 25 }, { nr := 2, bedrag := 400, berekenbaar := false }, { nr := 3, bedrag := 7000 }] }, gebonden := 100 }
+    let l : Reisvoorlichting := { op := 99 }; let soort : Reisvoorlichting := { l with gegeven := Reisinformatie.alle.erase .bijkomendeKosten }
+    art7_502_voldaan b [l] = true ∧ art7_503_lid2_kosten b [l] = 7425 ∧ art7_502_voldaan b [soort] = false ∧ art7_503_lid2_kosten b [soort] = 400 ∧
+    art7_502_voldaan b [{ l with zwegOver := [3] }] = false ∧ art7_503_lid2_kosten b [{ l with zwegOver := [3] }] = 425 ∧ art7_502_voldaan b [{ l with gegeven := Reisinformatie.alle.erase .soortKosten }] = false := by decide
+
+/-- **Bij doorklikken schendt de organisator niets als hij zwijgt over kosten van de ander.** De reiziger betaalt die dan gewoon. Kosten die de organisator wel moest melden, vervallen als ook de ontvangende handelaar ze niet noemde; noemde die ze wel, dan blijven zij staan. -/
+theorem art7_503_lid2_doorklik :
+    let post (v : Option Reisvoorlichter) : Reisboeking := { gegevens := { reis := { voorbeeldReis with gronden := [.doorklik {}] }, kostenposten := [{ bedrag := 40, alleenVan := v }] }, gebonden := 100, gebondenOntvanger := 200 }
+    let eerste : Reisvoorlichting := { op := 99, formulier := some .C, zwegOver := [1] }; let tweede : Reisvoorlichting := { op := 80, formulier := none, door := .ontvangendeHandelaar }
+    art7_502_voldaan (post (some .ontvangendeHandelaar)) [eerste, { tweede with op := 199 }] = true ∧ art7_503_lid2_kosten (post (some .ontvangendeHandelaar)) [eerste, { tweede with op := 199 }] = 40 ∧
+    art7_502_voldaan (post (some .organisator)) [eerste, tweede] = false ∧ art7_503_lid2_kosten (post (some .organisator)) [eerste] = 0 ∧ art7_503_lid2_kosten (post none) [eerste] = 0 ∧ art7_503_lid2_kosten (post none) [eerste, tweede] = 40 ∧
+    art7_502_voldaan (post (some .organisator)) [{ eerste with zwegOver := [] }, { tweede with zwegOver := [1] }] = true ∧ art7_502_voldaan (post none) [{ eerste with zwegOver := [] }, { tweede with zwegOver := [1] }] = false ∧
+    ({ alleenVan := some .ontvangendeHandelaar } : Reiskostenpost).voorReiziger { gegevens := { reis := voorbeeldExcursie }, gebonden := 100 } [] = false := by decide
+
+/-- **Heeft iedereen aan art. 7:502 voldaan, dan betaalt de reiziger alle bijkomende kosten.** Art. 7:503 lid 2 treft alleen wie zijn plicht verzuimt, ook bij doorklikken. De reiziger is niet later gebonden dan de overeenkomst wordt gesloten. -/
+theorem art7_502_503_nageleefd (b : Reisboeking) (l : List Reisvoorlichting) (h : art7_502_voldaan b l = true) (ht : b.gebonden ≤ b.gesloten) : art7_503_lid2_kosten b l = (b.gegevens.kostenposten.map (·.bedrag)).sum := by
+  have k : b.gegevens.kostenposten.filter (·.voorReiziger b l) = b.gegevens.kostenposten := by
+    rw [List.filter_eq_self]; intro p hp
+    cases o : b.gegevens.reis.pakketOnderTitel
+    · simp [Reiskostenpost.voorReiziger, o]
+    · have m : Reisvoorlichter.organisator ∈ b.plichtigen := by
+        cases d : b.gegevens.reis.viaDoorklik <;> simp [Reisboeking.plichtigen, Reisboeking.organisatorEnDoorverkoper, o, d]
+      have c := List.all_eq_true.1 h _ m
+      simp only [Bool.and_eq_true, Reisboeking.compleet] at c
+      have q := List.all_eq_true.1 c.1.2 p hp
+      rw [Bool.or_eq_true] at q
+      rcases q with q | q
+      · simp only [Reiskostenpost.voorReiziger, q, Bool.or_true, Bool.true_or]
+      · obtain ⟨x, hx, hn⟩ := List.any_eq_true.1 q
+        obtain ⟨hx, hv⟩ := List.mem_filter.1 hx
+        simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hv
+        obtain ⟨⟨hd, hw⟩, hop⟩ := hv
+        have hop' : x.op < b.gebonden := hop
+        have g : x.kostenGemeld b p = true := by simp [Reisvoorlichting.kostenGemeld, hd, hn, hw, Nat.lt_of_lt_of_le hop' ht]
+        have a : l.any (·.kostenGemeld b p) = true := List.any_eq_true.2 ⟨x, hx, g⟩
+        simp only [Reiskostenpost.voorReiziger, a, Bool.or_true]
+  rw [art7_503_lid2_kosten, k]
+
+/-- **Een verzwegen toeslag vervalt bij een pakketreis net als in een webwinkel.** Voor één berekenbare post van `k` cent geven art. 7:503 lid 2 en art. 6:230n lid 3 hetzelfde bedrag, gemeld of niet: het hele bedrag of niets. Dit gaat over een gewone pakketreis, zonder doorklikken. -/
+theorem art7_503_lid2_zoalsWebwinkel (b : Reisboeking) (h : b.gegevens.reis.pakketOnderTitel = true) (hk : b.gegevens.reis.viaDoorklik = false) (k : Nat) (hp : b.gegevens.kostenposten = [{ bedrag := k }]) (hg : 0 < b.gesloten) (gemeld : Bool) :
+    art7_503_lid2_kosten b [{ op := 0, gegeven := if gemeld then [.bijkomendeKosten] else [] }] = ({ gegeven := if gemeld then [.prijs] else [] } : Informatieverstrekking).bijkomendeKosten .prijs k ∧
+    ({ gegeven := if gemeld then [.prijs] else [] } : Informatieverstrekking).bijkomendeKosten .prijs k = if gemeld then k else 0 := by
+  have w : ({} : Reisinfowijze).voldoet = true := rfl
+  cases gemeld <;>
+    simp [art7_503_lid2_kosten, hp, Reiskostenpost.voorReiziger, h, hk, Reisvoorlichting.kostenGemeld, Reisvoorlichting.noemt, Reiskostenpost.melding, Reisvoorlichting.telt, art7_505_geldt, Reisbewijs.geldtAlsNageleefd, w, hg,
+      Informatieverstrekking.bijkomendeKosten]
 
 /-! ## De overeenkomst en het afschrift (art. 7:504) -/
 
@@ -959,11 +1202,13 @@ structure Reiscontracttekst where
   begrijpelijk : Bool := true
   schriftelijk : Bool := true
   leesbaar : Bool := true
+  /-- Art. 7:505. -/
+  bewijs : Reisbewijs := .nageleefd
   deriving DecidableEq, Repr
 
-/-- Art. 7:504 lid 1, eerste zin: heldere en begrijpelijke taal en, voor zover op schrift, leesbaar. -/
+/-- Art. 7:504 lid 1, eerste zin: heldere en begrijpelijke taal en, voor zover op schrift, leesbaar. Deze regel gaat over het stuk en niet over de plicht: of art. 7:504 voor deze reis geldt, zegt `Reiscombinatie.pakketOnderTitel`. -/
 @[artikel "7:504" 1]
-def Reiscontracttekst.voldoet (t : Reiscontracttekst) : Bool := t.helder && t.begrijpelijk && (!t.schriftelijk || t.leesbaar)
+def Reiscontracttekst.voldoet (t : Reiscontracttekst) : Bool := art7_505_geldt (t.helder && t.begrijpelijk && (!t.schriftelijk || t.leesbaar)) t.bewijs
 
 /-- Waarop de reiziger zijn kopie of bevestiging krijgt (art. 7:504 lid 1 en 2). -/
 @[artikel "7:504" 1, artikel "7:504" 2]
@@ -987,6 +1232,8 @@ structure Reisafschrift where
   bijSluiten : Bool := true
   /-- Niet bij het sluiten, maar onverwijld daarna (open norm). -/
   onverwijldDaarna : Bool := false
+  /-- Art. 7:505. -/
+  bewijs : Reisbewijs := .nageleefd
   deriving DecidableEq, Repr
 
 /-- Art. 7:504 lid 2: is de overeenkomst buiten de verkoopruimte gesloten "in de zin van artikel 230g, lid 1, onderdeel f van Boek 6"? Dat kan alleen met een consument (lezing 8). -/
@@ -994,11 +1241,11 @@ structure Reisafschrift where
 def art7_504_buitenVerkoopruimte (s : Sluiting) (r : Reiziger) : Bool := s.buitenVerkoopruimte && r.partij.consument
 
 /-- Art. 7:504 lid 1 en 2: is het afschrift goed? Gewoonlijk geeft de organisator of de doorverkoper het op een duurzame gegevensdrager, en op papier als de reiziger dat wil en partijen bij het sluiten tegelijk aanwezig waren. Buiten de verkoopruimte geeft de organisator
-het op papier, of met instemming op iets anders duurzaams. -/
+het op papier, of met instemming op iets anders duurzaams. Deze regel gaat over het stuk en niet over de plicht: of art. 7:504 voor deze reis geldt, zegt `Reiscombinatie.pakketOnderTitel`. -/
 @[artikel "7:504" 1, artikel "7:504" 2]
 def Reisafschrift.voldoet (a : Reisafschrift) (s : Sluiting) (r : Reiziger) (wilPapier : Bool := false) : Bool :=
   let buiten := art7_504_buitenVerkoopruimte s r
-  (a.bijSluiten || a.onverwijldDaarna) && a.drager.drager.voldoet buiten true &&
+  art7_505_geldt (a.bijSluiten || a.onverwijldDaarna) a.bewijs && a.drager.drager.voldoet buiten true &&
     if buiten then a.door == .organisator else a.door != .ontvangendeHandelaar && (!(s.samenAanwezig && wilPapier) || a.drager == .papier)
 
 /-- **Aan de balie mag je om papier vragen, aan de deur krijg je het vanzelf.** Een e-mail is goed bij een boeking op afstand, en aan de deur alleen met instemming. Aan de deur kan het reisbureau het niet voor de organisator doen. Voor een zakelijke reiziger geldt aan de
@@ -1085,16 +1332,16 @@ def Reiscontractfeiten.nodig (c : Reiscontractfeiten) : Reiscontractinhoud → B
   | .vooraf i => c.gegevens.nodig i
   | .wensen => c.wensenIngewilligd
   | .faxnummer => c.heeftFax
-  | .contactMinderjarige => c.gegevens.reis.heeft .accommodatie && c.reisgenoten.any fun p => art7_500_minderjarig p.geboren c.vertrek && !p.vergezeld
+  | .contactMinderjarige => c.gegevens.reis.metAccommodatie && c.reisgenoten.any fun p => art7_500_minderjarig p.geboren c.vertrek && !p.vergezeld
   | .klachten => c.klachtenprocedure
   | .geschilinstantie => c.heeftGeschilinstantie
   | .geschilplatform => c.platformAanDeOrde
   | .aansprakelijkheid | .bijstand | .insolventie | .contactpunt | .meldplicht | .geschilbeslechting | .overdracht => true
 
-/-- Art. 7:504 lid 3 en 5: bevat de overeenkomst of de bevestiging alles, op een opvallende manier? `volledigeInhoud`: zij geeft ook verder de volledige inhoud van de overeenkomst weer. -/
+/-- Art. 7:504 lid 3 en 5: bevat de overeenkomst of de bevestiging alles, op een opvallende manier? `volledigeInhoud`: zij geeft ook verder de volledige inhoud van de overeenkomst weer. Deze regel gaat over het stuk en niet over de plicht: of art. 7:504 voor deze reis geldt, zegt `Reiscombinatie.pakketOnderTitel`. -/
 @[artikel "7:504" 3, artikel "7:504" 5]
-def art7_504_lid3_volledig (c : Reiscontractfeiten) (volledigeInhoud : Bool) (vermeld : List Reiscontractinhoud) (wijze : Reisinfowijze := {}) : Bool :=
-  volledigeInhoud && (Reisinformatie.alle.map Reiscontractinhoud.vooraf ++ Reiscontractinhoud.eigen).all (fun i => !c.nodig i || vermeld.contains i) && wijze.opvallend
+def art7_504_lid3_volledig (c : Reiscontractfeiten) (volledigeInhoud : Bool) (vermeld : List Reiscontractinhoud) (wijze : Reisinfowijze := {}) (bewijs : Reisbewijs := .nageleefd) : Bool :=
+  art7_505_geldt volledigeInhoud bewijs && (Reisinformatie.alle.map Reiscontractinhoud.vooraf ++ Reiscontractinhoud.eigen).all (fun i => !c.nodig i || vermeld.contains i) && wijze.opvallend
 
 /-- **In het contract staat alles van vooraf nog eens, en daarbij wie aansprakelijk is, wie helpt en waar je klaagt.** Reist een zeventienjarige alleen naar een hotel, dan staat er ook hoe hij te bereiken is; met een ouder erbij, vanaf achttien of zonder accommodatie niet. -/
 theorem art7_504_lid3_inhoud :
@@ -1114,6 +1361,8 @@ theorem art7_504_lid3_inhoud :
 structure Doorklikafhandeling where
   /-- De ontvangende handelaar vertelt de organisator dat de overeenkomst is gesloten waardoor de pakketreis ontstaat. -/
   sluitingGemeld : Bool := true
+  /-- De organisator hoorde het op een andere manier, bijvoorbeeld van de reiziger. -/
+  andersVernomen : Bool := false
   /-- Hij geeft de organisator wat die nodig heeft om zijn plichten na te komen. -/
   nodigeInformatie : Bool := true
   /-- De organisator licht de reiziger in "zodra" hij dat weet (open norm). -/
@@ -1122,16 +1371,34 @@ structure Doorklikafhandeling where
   vermeld : List Reiscontractinhoud := Reiscontractinhoud.eigen
   /-- Lid 5. -/
   wijze : Reisinfowijze := {}
+  /-- Art. 7:505, voor de plichten van de ontvangende handelaar. -/
+  bewijsHandelaar : Reisbewijs := .nageleefd
+  /-- Art. 7:505, voor de plicht van de organisator. -/
+  bewijsOrganisator : Reisbewijs := .nageleefd
   deriving DecidableEq, Repr
 
-/-- Art. 7:504 lid 4, eerste en tweede zin: deed de ontvangende handelaar wat hij moest? -/
-@[artikel "7:504" 4]
-def Doorklikafhandeling.handelaarVoldoet (d : Doorklikafhandeling) (c : Reiscontractfeiten) : Bool := !c.gegevens.reis.viaDoorklik || (d.sluitingGemeld && d.nodigeInformatie)
+/-- Geldt art. 7:504 lid 4 voor deze reis? Alleen voor een doorklikpakket waarvoor de titel geldt (art. 7:501). -/
+@[artikel "7:501" 2, artikel "7:504" 4]
+def Reiscombinatie.doorklikOnderTitel (r : Reiscombinatie) : Bool := r.pakketOnderTitel && r.viaDoorklik
 
-/-- Art. 7:504 lid 4, derde zin, en lid 5: deed de organisator wat hij moest? Pas als hij van de pakketreis weet, geeft hij de informatie van lid 3 onder a tot en met h op een duurzame gegevensdrager. -/
-@[artikel "7:504" 4, artikel "7:504" 5]
+/-- Art. 7:504 lid 4, eerste en tweede zin, met 7:505: deed de ontvangende handelaar wat hij moest? -/
+@[artikel "7:504" 4, artikel "7:505"]
+def Doorklikafhandeling.handelaarVoldoet (d : Doorklikafhandeling) (c : Reiscontractfeiten) : Bool := !c.gegevens.reis.doorklikOnderTitel || art7_505_geldt (d.sluitingGemeld && d.nodigeInformatie) d.bewijsHandelaar
+
+/-- Art. 7:504 lid 4, derde zin, en lid 5, met 7:505: deed de organisator wat hij moest? Zodra hij van de pakketreis weet, door wie dan ook (lezing 15), geeft hij de informatie van lid 3 onder a tot en met h op een duurzame gegevensdrager. -/
+@[artikel "7:504" 4, artikel "7:504" 5, artikel "7:505"]
 def Doorklikafhandeling.organisatorVoldoet (d : Doorklikafhandeling) (c : Reiscontractfeiten) : Bool :=
-  !(c.gegevens.reis.viaDoorklik && d.sluitingGemeld) || (d.zodra && d.drager.drager.voldoet false true && Reiscontractinhoud.eigen.all (fun i => !c.nodig i || d.vermeld.contains i) && d.wijze.opvallend)
+  !(c.gegevens.reis.doorklikOnderTitel && (d.sluitingGemeld || d.andersVernomen)) ||
+    (art7_505_geldt d.zodra d.bewijsOrganisator && d.drager.drager.voldoet false true && Reiscontractinhoud.eigen.all (fun i => !c.nodig i || d.vermeld.contains i) && d.wijze.opvallend)
+
+/-- **Hoort de organisator op een andere manier van de tweede boeking, dan moet hij de reiziger net zo goed inlichten.** Dat de ontvangende handelaar zweeg, ontslaat hem dan niet. Valt de reis buiten de titel, zoals een dagtocht, dan hoeven beiden niets. Wat zij niet bewijzen, geldt als niet gedaan. -/
+theorem art7_504_lid4_reikwijdte :
+    let r : Reiscombinatie := { voorbeeldReis with gronden := [.doorklik {}] }; let c (r : Reiscombinatie) : Reiscontractfeiten := { gegevens := { reis := r }, vertrek := ⟨2027, 7, 1⟩ }
+    let stil : Doorklikafhandeling := { sluitingGemeld := false, vermeld := [] }; let gehoord : Doorklikafhandeling := { stil with andersVernomen := true }
+    stil.organisatorVoldoet (c r) = true ∧ gehoord.organisatorVoldoet (c r) = false ∧ gehoord.handelaarVoldoet (c r) = false ∧ ({ gehoord with vermeld := Reiscontractinhoud.eigen } : Doorklikafhandeling).organisatorVoldoet (c r) = true ∧
+    (∀ q ∈ [{ r with overnachting := false }, { r with zakenreis := some {} }], gehoord.organisatorVoldoet (c q) = true ∧ gehoord.handelaarVoldoet (c q) = true ∧ q.viaDoorklik = true) ∧
+    ({ bewijsHandelaar := .onbeslist } : Doorklikafhandeling).handelaarVoldoet (c r) = false ∧ ({ bewijsHandelaar := .onbeslist } : Doorklikafhandeling).organisatorVoldoet (c r) = true ∧
+    ({ bewijsOrganisator := .onbeslist } : Doorklikafhandeling).organisatorVoldoet (c r) = false ∧ ({ bewijsOrganisator := .onbeslist } : Doorklikafhandeling).handelaarVoldoet (c r) = true := by decide
 
 /-- **Hoort de eerste site niets van de tweede, dan ligt het verzuim bij de tweede.** Weet zij ervan, dan moet zij de reiziger meteen op een duurzame drager inlichten, volledig en duidelijk. Bij een gewone pakketreis speelt dit niet. -/
 theorem art7_504_lid4_doorklik :
@@ -1164,22 +1431,37 @@ structure Reisbescheiden where
   op : Reistijdstip
   /-- "Tijdig" (open norm). -/
   tijdig : Bool := true
+  /-- Art. 7:505. -/
+  bewijs : Reisbewijs := .nageleefd
   deriving DecidableEq, Repr
 
-/-- Moet de organisator dit geven? Vertrektijden en aankomst altijd, de rest als de reis erom vraagt. -/
+/-- Moet de organisator dit geven? Vertrektijden en aankomst als er personenvervoer bij de reis hoort, en verder alles waar de reis om vraagt. -/
 @[artikel "7:504" 6]
-def Reisbescheiden.moet (b : Reisbescheiden) (s : Reisbescheid) : Bool := s == .vertrektijden || s == .aankomst || b.nodig.contains s
+def Reisbescheiden.moet (b : Reisbescheiden) (r : Reiscombinatie) (s : Reisbescheid) : Bool := ((s == .vertrektijden || s == .aankomst) && r.heeft .vervoer) || b.nodig.contains s
 
-/-- Art. 7:504 lid 6: kreeg de reiziger alles tijdig voor het begin van de pakketreis? -/
+/-- Art. 7:504 lid 6: kreeg de reiziger alles tijdig voor het begin van de pakketreis? Deze regel gaat over het stuk en niet over de plicht: of art. 7:504 voor deze reis geldt, zegt `Reiscombinatie.pakketOnderTitel`. -/
 @[artikel "7:504" 6]
 def Reisbescheiden.voldoet (b : Reisbescheiden) (r : Reiscombinatie) : Bool :=
-  Reisbescheid.alle.all (fun s => !b.moet s || b.gegeven.contains s) && b.tijdig && r.begin.any fun t => decide (b.op < t)
+  Reisbescheid.alle.all (fun s => !b.moet r s || b.gegeven.contains s) && art7_505_geldt b.tijdig b.bewijs && r.begin.any fun t => decide (b.op < t)
 
-/-- **De tickets komen vóór de reis, niet bij het instappen.** Vertrek- en aankomsttijden krijgt de reiziger altijd; een voucher of inchecktijd alleen als die er is. -/
+/-- **De tickets komen vóór de reis, niet bij het instappen.** Vertrek- en aankomsttijden krijgt de reiziger als hij wordt vervoerd, en niet bij een hotel met excursie; een voucher of inchecktijd alleen als die er is. -/
 theorem art7_504_lid6_tickets :
     let r : Reiscombinatie := { diensten := [{ inhoud := .accommodatie false false, begint := 700 }, { inhoud := .personenvervoer, begint := 500 }] }
     ({ op := 499 } : Reisbescheiden).voldoet r = true ∧ ({ op := 500 } : Reisbescheiden).voldoet r = false ∧ ({ op := 499, tijdig := false } : Reisbescheiden).voldoet r = false ∧
     (Reisbescheid.alle.all fun s => ({ op := 499, gegeven := Reisbescheid.alle.erase s } : Reisbescheiden).voldoet r == false) = true ∧
-    Reisbescheid.alle.filter ({ op := 499, nodig := [] } : Reisbescheiden).moet = [.vertrektijden, .aankomst] ∧ ({ op := 499, nodig := [], gegeven := [.vertrektijden, .aankomst] } : Reisbescheiden).voldoet r = true := by decide
+    Reisbescheid.alle.filter (({ op := 499, nodig := [] } : Reisbescheiden).moet r) = [.vertrektijden, .aankomst] ∧
+    Reisbescheid.alle.filter (({ op := 499, nodig := [.vouchers] } : Reisbescheiden).moet voorbeeldExcursie) = [.vouchers] ∧ ({ op := 499, nodig := [], gegeven := [.vertrektijden, .aankomst] } : Reisbescheiden).voldoet r = true := by decide
+
+/-- **Zonder reisdienst is er geen begin, geen duur en geen moment waarvoor de tickets er moeten zijn.** -/
+theorem art7_500_d_zonderReisdienst : let r : Reiscombinatie := { diensten := [{ inhoud := .overig, begint := 5, eindigt := 9 }] }
+    r.begin = none ∧ r.duur = 0 ∧ ({ op := 0 } : Reisbescheiden).voldoet r = false := by decide
+
+/-- **Wat de handelaar over het contract niet kan bewijzen, geldt als niet gedaan**: de heldere taal, het afschrift, de volledige inhoud en de tijdige reisbescheiden (art. 7:505). Een hut op de nachtboot is ook accommodatie: reist een zeventienjarige daar alleen in, dan staat in het contract hoe hij
+te bereiken is. -/
+theorem art7_504_505_bewijsEnHut (w : Reisbewijs) (hw : w ≠ .nageleefd) (t : Reiscontracttekst) (a : Reisafschrift) (s : Sluiting) (z : Reiziger) (p : Bool) (b : Reisbescheiden) (r : Reiscombinatie) (c : Reiscontractfeiten) (v : List Reiscontractinhoud) :
+    ({ t with bewijs := w } : Reiscontracttekst).voldoet = false ∧ ({ a with bewijs := w } : Reisafschrift).voldoet s z p = false ∧ ({ b with bewijs := w } : Reisbescheiden).voldoet r = false ∧ art7_504_lid3_volledig c true v {} w = false ∧
+    ({ gegevens := { reis := { diensten := [{ inhoud := .personenvervoer }, { inhoud := .accommodatie true false }] } }, vertrek := ⟨2027, 7, 1⟩, reisgenoten := [{ geboren := ⟨2009, 7, 2⟩ }] } : Reiscontractfeiten).nodig .contactMinderjarige = true := by
+  have g : w.geldtAlsNageleefd = false := by simp [Reisbewijs.geldtAlsNageleefd, hw]
+  refine ⟨?_, ?_, ?_, ?_, by decide⟩ <;> simp [Reiscontracttekst.voldoet, Reisafschrift.voldoet, Reisbescheiden.voldoet, art7_504_lid3_volledig, art7_505_geldt, g]
 
 end Wetgeving.BurgerlijkWetboek
