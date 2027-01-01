@@ -104,6 +104,11 @@ theorem art7_655_lid3_voorAanvang : let d := voorbeeldopgave.aanvang; let tijdel
 theorem art7_655_lid3_laatEnKort : let d := voorbeeldopgave.aanvang; let tijdelijk := { voorbeeldopgave with overeenkomst := .arbeid .bepaald }; let w := { voorbeeldwijziging .anders with gegeven := .eindeOfDuur, ingang := d + 40 }; let v := metWijziging w [precies voorbeeldopgave (d + 50)] tijdelijk
     (precies voorbeeldopgave (d + 50)).gegevens.contains .eindeOfDuur = false ∧ v.tekort (d + 50) = [] ∧ v.openstaand w (d + 50) = false ∧ v.openstaand w (d + 49) = true ∧ (v.tekort (d + 39)).contains .eindeOfDuur = true ∧ (v.tekort (d + 49)).contains .eindeOfDuur = false ∧ (v.tekort (d + 49)).contains .functie = true := by decide +kernel
 
+/-- **Wordt een tijdelijk contract vast, dan is een brief die dat zegt genoeg**: de einddatum vervalt daarmee ook. Een brief over iets anders, of een die nog bepaalde tijd noemt, meldt dat niet. -/
+theorem art7_655_lid3_tijdelijkNaarVast : let d := voorbeeldopgave.aanvang; let tijdelijk := { voorbeeldopgave with overeenkomst := .arbeid .bepaald }; let w := { voorbeeldwijziging .anders with gegeven := .eindeOfDuur, ingang := d + 100 }
+    let m (brief : Opgavestuk) := let v := metWijziging w [precies tijdelijk d, brief] tijdelijk; (v.moetMelden w, v.voldaan w); let b (x : Opgavegegeven) : Opgavestuk := { op := d + 100, gegevens := [x] }
+    m { b .onbepaaldeTijd with antwoorden := [(.onbepaaldeTijd, true)] } = (true, true) ∧ m { b .onbepaaldeTijd with antwoorden := [(.onbepaaldeTijd, false)] } = (true, false) ∧ m (b .functie) = (true, false) := by decide +kernel
+
 /-- **Worden de werktijden voorspelbaar, dan zegt een volledige opgave zonder dagen en uren dat die vervallen.** Ontbreekt er iets anders, of blijven de tijden onvoorspelbaar, dan is dat niet gemeld. -/
 theorem art7_655_lid3_voorspelbaar : let d := voorbeeldopgave.aanvang; let g (o : Bool) := { voorbeeldopgave with werktijd := { onvoorspelbaar := o } }; let eerst := { precies (g true) d with vensters := [⟨.donderdag, 540, 1020⟩] }
     let m (na : Bool) (nieuw : Opgavestuk) := let w := { voorbeeldwijziging .anders (g na) with gegeven := .dagenEnUren }; let v := metWijziging w [eerst, nieuw] (g true); (v.moetMelden w, v.voldaan w); let p (b : Bool) := precies (g b) (d + 100)

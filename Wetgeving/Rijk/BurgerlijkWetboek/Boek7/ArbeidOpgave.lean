@@ -566,9 +566,10 @@ def Opgaveverloop.tekort (v : Opgaveverloop) (nu : Dag) : List Opgavegegeven :=
 @[artikel "7:655" 1, artikel "7:655" 3]
 def Opgaveverloop.volledig (v : Opgaveverloop) (s : Opgavestuk) : Bool := Opgavegegeven.alle.all fun x => !(v.bij s).nodig x || s.geeft (v.bij s) x
 
-/-- Weet de werknemer door dit stuk hoe het met gegeven `x` staat? Het geeft `x` goed op, of het is een volledige opgave zonder `x`, omdat `x` niet meer nodig is. Een onvolledig stuk kan ook zeggen dat `x` vervalt; neem `x` dan op in `gegevens`. Voor de dagen en uren kan dat niet. -/
+/-- Weet de werknemer door dit stuk hoe het met gegeven `x` staat? Het geeft `x` goed op, of het is een volledige opgave zonder `x`, omdat `x` niet meer nodig is. Wie goed opgeeft dat de overeenkomst voor onbepaalde tijd geldt, zegt daarmee ook dat de einddatum vervalt. Een onvolledig stuk kan ook zeggen dat `x` vervalt; neem `x` dan op in `gegevens`. Voor de dagen en uren kan dat niet. -/
 @[artikel "7:655" 3]
-def Opgaveverloop.meldt (v : Opgaveverloop) (s : Opgavestuk) (x : Opgavegegeven) : Bool := s.geeft (v.bij s) x || (!(v.bij s).nodig x && v.volledig s)
+def Opgaveverloop.meldt (v : Opgaveverloop) (s : Opgavestuk) (x : Opgavegegeven) : Bool :=
+  s.geeft (v.bij s) x || (!(v.bij s).nodig x && (v.volledig s || (x == .eindeOfDuur && s.geeft (v.bij s) .onbepaaldeTijd)))
 
 /-- Hetzelfde zonder wijzigingen. -/
 @[artikel "7:655" 1, artikel "7:655" 2, artikel "7:655" 3]
