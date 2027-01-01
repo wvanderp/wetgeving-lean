@@ -32,7 +32,7 @@ Voor de levensverzekering (7:975 en verder): `Sommenpolis.gerechtigden` zegt aan
 5. *Dezelfde dag.* Aanvaarding op de dag van de herroeping gaat voor, zoals bij 6:253, en aanvaarding op de dag van het overlijden telt nog. Werd de uitkering opeisbaar op de dag waarop de begunstigde stierf, dan beslist de volgorde van overlijden.
    Een aanwijzing vervalt niet als er een uitkering opeisbaar was "waarop de aanwijzing betrekking had"; 7:968 onder c zegt alleen "een uitkering", en daar telt dus elke uitkering uit de polis. Andere lezing: ook daar alleen een uitkering waarvoor hij is aangewezen.
    Onder c staat "opeisbaar wordt": een uitkering die vóór de dag van de aanwijzing al opeisbaar was, maakt die aanwijzing niet onherroepelijk; een op de dag zelf wel. Andere lezing: na een eerste uitkering kan geen enkele latere aanwijzing meer worden herroepen.
-   Zo'n eerdere uitkering houdt ook een aanwijzing niet in stand als de begunstigde sterft (7:967 lid 1 onder b). Een aanvaarding van vóór de aanwijzing telt vanaf de dag van de aanwijzing, een weigering van vóór die dag telt niet; de tekst regelt geen van beide.
+   Zo'n eerdere uitkering houdt ook een aanwijzing niet in stand als de begunstigde sterft (7:967 lid 1 onder b), tenzij de aanwijzing haar noemt. Andere lezing: een aanwijzing zonder beperking betreft ook wat al opeisbaar was. Een aanvaarding van vóór de aanwijzing telt vanaf de dag van de aanwijzing, een weigering van vóór die dag telt niet; de tekst regelt geen van beide.
 6. *Naam en hoedanigheid (7:967 lid 3).* "steeds" sluit het tegenbewijs van lid 2 uit, ook als de begunstigde zowel bij naam als in hoedanigheid is aangeduid. Was de aanwijzing al onherroepelijk volgens 7:968 onder b tot en met d, dan werd zij dat niet door de aanvaarding, en geldt lid 2. Ziet de aanduiding op meer personen
    tegelijk ("mijn zussen"), dan neemt wie aanvaardt de plaats van de anderen niet in: voor hen blijft lid 2 gelden.
    Ziet zij op één persoon, dan sluit de eerste die zo aanvaardde, ieder ander uit.
@@ -502,9 +502,9 @@ def betreftUitkering (a : Polisaanwijzing) (nummer : Nat) : Bool := a.betreft.al
 @[artikel "7:966" 1, artikel "7:972" 1]
 def gedaanOp (a : Polisaanwijzing) : Option Dag := (a.mededeling.werktOp true).filter (art7_972_mag a.beperktBijAanwijzing)
 
-/-- Art. 7:967 lid 1 onder b: de eerste dag waarop "een uitkering waarop de aanwijzing betrekking had" opeisbaar werd, op of na de dag van de aanwijzing (lezing 5). -/
+/-- Art. 7:967 lid 1 onder b: de eerste dag waarop "een uitkering waarop de aanwijzing betrekking had" opeisbaar werd. Noemt de aanwijzing geen uitkering, dan alleen een uitkering op of na de dag van de aanwijzing (lezing 5). -/
 @[artikel "7:967" 1]
-def opeisbaarOp (a : Polisaanwijzing) (v : Polisverloop) : Option Dag := ((v.uitkeringen.filter fun u => a.betreftUitkering u.nummer && a.gedaanOp.any (· ≤ u.opeisbaarOp)).map (·.opeisbaarOp)).min?
+def opeisbaarOp (a : Polisaanwijzing) (v : Polisverloop) : Option Dag := ((v.uitkeringen.filter fun u => a.betreftUitkering u.nummer && (a.betreft.isSome || a.gedaanOp.any (· ≤ u.opeisbaarOp))).map (·.opeisbaarOp)).min?
 
 /-- Art. 7:966 lid 2: de dag waarop de verzekeraar deze aanwijzing heeft afgewezen. -/
 @[artikel "7:966" 2]
@@ -667,9 +667,9 @@ theorem art7_967_lid1_b_welkeUitkering : let a := { voorbeeldaanwijzing with ove
     { a with betreft := some [0] }.vervallenOp v = some 40 ∧ { a with betreft := some [1] }.vervallenOp v = none ∧ { a with betreft := some [0, 1] }.vervallenOp v = none ∧ a.vervallenOp v = none ∧ { voorbeeldaanwijzing with betreft := some [0], herroeping := some (.brief 35) }.herroepenOp v = none ∧
     a.opeisbaarOp { uitkeringen := [{ opeisbaarOp := 60 }, { nummer := 1, opeisbaarOp := 30 }] } = some 30 := by decide
 
-/-- **Een uitkering van vóór de aanwijzing redt haar niet.** Kreeg de verzekeringnemer al geld voordat hij Anna aanwees (dag 10) en sterft zij op dag 40, dan vervalt de aanwijzing; een uitkering op de dag van de aanwijzing zelf telt wel. -/
+/-- **Een uitkering van vóór de aanwijzing redt haar niet, tenzij de aanwijzing juist die uitkering noemt.** Kreeg de verzekeringnemer al geld voordat hij Anna aanwees (dag 10) en sterft zij op dag 40, dan vervalt de aanwijzing; een uitkering op de dag van de aanwijzing zelf telt wel. -/
 theorem art7_967_lid1_b_oudeUitkering : let a := { voorbeeldaanwijzing with overledenOp := some 40 }; let v (d : Dag) : Polisverloop := { uitkeringen := [{ opeisbaarOp := d, doorDood := false }] }
-    a.vervallenOp (v 5) = some 40 ∧ a.vervallenOp (v 9) = some 40 ∧ a.vervallenOp (v 10) = none ∧ a.positie (v 5) 45 = .geen ∧ a.positie (v 10) 45 = .kanAanvaarden := by decide
+    { a with betreft := some [0] }.vervallenOp (v 5) = none ∧ { a with betreft := some [1] }.vervallenOp (v 5) = some 40 ∧ a.vervallenOp (v 5) = some 40 ∧ a.vervallenOp (v 9) = some 40 ∧ a.vervallenOp (v 10) = none ∧ a.positie (v 5) 45 = .geen ∧ a.positie (v 10) 45 = .kanAanvaarden := by decide
 
 /-- **Verongelukken de verzekerde en de begunstigde samen, dan krijgt de begunstigde niets, ook niet als hij had aanvaard**, net zoals zij niet van elkaar erven (4:2). Stierf de begunstigde aantoonbaar als laatste, dan houdt zijn aanwijzing gevolg; stierf hij als eerste, dan alleen na
 aanvaarding. Bij een uitkering die niet door de dood opeisbaar werd, geldt lid 7 niet. -/

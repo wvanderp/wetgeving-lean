@@ -444,6 +444,16 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Wie via een betaalinitiatiedienst betaalt, staat er bij een bank buiten Europa anders voor.** 7:515 lid 3 zondert "543 tot en met 545" uit en 7:545a niet; en 7:545 (kosten en rente) noemt alleen 7:543 en 7:544.
 - Redactie: 7:536 lid 1 heeft alleen na a een "en", terwijl elk van de drie gevallen genoeg is; 7:541 lid 1, tweede zin, mist "of" in "geen valutawissel is, er een valutawissel is".
 
+### Verzekering (titel 17)
+
+- **Een levensverzekering verjaart na vijf jaar, maar na een claimbrief en afwijzing al na drie.** 7:985 noemt alleen de eerste termijn; 7:942 lid 2 geeft na stuiting "een nieuwe verjaringstermijn van drie jaren" (`art7_985_en_942`).
+- **Bij te weinig dekking gaat de gewonde volgens 6:107 voor zijn naasten, en volgens 7:954 niet.** 6:107 lid 4 laat aanspraken van derden niet "ten nadele van het recht op schadevergoeding van de gekwetste" gaan; 7:954 lid 5 verdeelt de uitkering "naar
+  evenredigheid" over "elk der benadeelden" (`art7_954_lid5_en_6_107`).
+- **7:938 lid 1 noemt opzet alleen in de eerste zin.** Naar de letter is na opzettelijke verzwijging geen premie verschuldigd over een later vol jaar zonder risico, en wel als er nooit risico was. Wij laten de uitzondering voor beide zinnen gelden.
+- **Bij een aansprakelijkheidsverzekering stuit een claimbrief naar de letter niet.** 7:942 lid 3 laat de verjaring "in afwijking van lid 2, eerste zin" stuiten door onderhandeling (`art7_942_lid3_onderhandeling`).
+- **Of een uitvaartpolis te belenen is, blijft open.** 7:976 zet 7:978 lid 1 opzij maar noemt 7:979 niet, dat gaat over "de verzekering als bedoeld in artikel 978 lid 1".
+- **Wie onverplicht meebetaalt, heeft bij het onderling verhaal geen maatstaf.** 7:961 lid 2 stelt hem gelijk "voor de toepassing van lid 1", maar lid 3 rekent met bedragen waarvoor een verzekeraar "kan worden aangesproken".
+
 ### Franchise (titel 16)
 
 - **7:921 lid 1 noemt bij het niveau de kosten van onderdeel c niet, lid 2 wel.** In de slotzin van lid 1 gaat het om "deze investering, vergoeding, opslag of andere financiële bijdrage of verwachte omzetderving". Of voor andersoortige kosten altijd

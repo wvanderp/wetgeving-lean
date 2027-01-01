@@ -2436,10 +2436,10 @@ Wat ontbreekt: Richtlijn (EU) 2015/2302 (ook haar formulieren) en de Verordening
 
 ### Nagekeken
 
-Op 1 januari 2027, elk lid, door een agent die de regels niet schreef; de herstelde regels daarna twee keer door anderen. Twaalf echte fouten, elk hersteld met een stelling. De belangrijkste: een los geboekte excursie nam de reiziger zijn
+Op 1 januari 2027, elk lid, door een agent die de regels niet schreef; de herstelde regels daarna drie keer door anderen. Twaalf echte fouten, elk hersteld met een stelling. De belangrijkste: een los geboekte excursie nam de reiziger zijn
 pakketreis af (7:500 onder b) of telde mee bij een gekoppeld arrangement (7:513b lid 4); een huurfiets was nooit een reisdienst (7:500 onder a); bij een huurauto of hut hoefde niets over het vervoer of de accommodatie te worden gezegd (7:502 lid 1);
 een eerdere verlaging maakte van een verhoging van 13% een van 8% (7:507 lid 3); een lage standaardvergoeding viel weg in het nadeel van de reiziger (7:509 lid 2); en bij insolventie ging het genoten deel van het betaalde af in plaats van naar
-evenredigheid (7:513b lid 1). Wat de derde lezing opleverde, is daarna hersteld maar niet nog een vierde keer gelezen.
+evenredigheid (7:513b lid 1).
 
 Breekproef: 286 van 290 veranderingen gevangen in `Pakketreis.lean` (daarna nog twee) en 341 van 346 in de andere twee bestanden. De rest verandert de uitkomst niet.
 
@@ -2468,6 +2468,36 @@ op de betaalinitiatiedienst kon ook bij een toegestane betaling (7:528 lid 5); e
 
 Breekproef (gevangen van getoetst; daarna zijn alleen gewijzigde definities opnieuw geprobeerd): `Betaaldienst.lean` 378 van 380, `BetalingToestaan.lean` 315 van 327 (daarna nog tien), `BetalingUitvoering.lean` 238 van 243,
 `BetalingAansprakelijkheid.lean` 438 van 446. De rest verandert de uitkomst niet.
+
+## Boek 7, titel 17 en 18: verzekering en lijfrente (art. 7:925 tot en met 7:992)
+
+| Onderwerp | Artikelen | Bestand |
+|---|---|---|
+| Begrippen, mededelingsplicht en haar gevolgen, polis | 7:925–7:933 | `Boek7/Verzekering.lean` |
+| Premie, tussenpersoon, opzeggen, melden, verjaring, dwingend recht | 7:934–7:943 | `Boek7/VerzekeringUitkering.lean` |
+| Schadeverzekering: belang, overgang met de zaak, som en waarde, bereddingskosten | 7:944–7:953, 7:955–7:960 | `Boek7/Schadeverzekering.lean` |
+| Betaling aan de benadeelde, samenloop, subrogatie, dwingend recht | 7:954, 7:961–7:963 | `Boek7/SchadeverzekeringVerhaal.lean` |
+| Sommenverzekering: begunstiging, aanvaarding, toestemming, opzet, dwingend recht | 7:964–7:974 | `Boek7/Sommenverzekering.lean` |
+| Levensverzekering: premievrij maken, afkopen, belenen, niet betalen, verpanding, verjaring, dwingend recht | 7:975–7:986 | `Boek7/Levensverzekering.lean` |
+| Lijfrente | 7:990–7:992 | `Boek7/Lijfrente.lean` |
+
+Alle artikelen hebben een regel. De bevoegdheden om een maatregel van bestuur te maken (7:933 lid 2, 7:940 lid 6, 7:964, 7:976 en 7:978 lid 2) staan als invoer; of die maatregelen er zijn, is niet gezocht. De tabellen van dwingend recht hebben alle dezelfde
+vorm: `art7_943_dwang`, `art7_963_dwang`, `art7_974_dwang` en `art7_986_dwang` zeggen per artikel, lid en zin ten nadele van wie niet mag worden afgeweken en met welk gevolg. Een afwijking van een heel lid of artikel raakt ook de beschermde zin.
+Gekoppeld: subrogatie (7:962) aan 6:150, 6:154 en 6:197, samenloop aan 6:10, de benadeelde aan 3:277, 6:107 en 6:108, de tussenpersoon (7:936) aan 3:287, de begunstiging aan het derdenbeding (6:253), de erfgenamen en giften bij dode van
+Boek 4 en 1:87 en 1:88, verzwijging aan dwaling en bedrog (6:228, 3:44), verjaring en stuiting aan Boek 3, en de levensverzekering van een vermiste aan 1:422. De gekozen lezingen staan met de andere lezing in de kop van elk bestand.
+
+Wat ontbreekt: de Wet aansprakelijkheidsverzekering motorrijtuigen en de Wet op de medische keuringen hebben geen map in Lean. De Zorgverzekeringswet, de Wft, de Faillissementswet (21, 22a en 295), het Wetboek van Burgerlijke Rechtsvordering (156a, 476a,
+479l, 479m en 490b) en de Wet inkomstenbelasting 2001 (3.1) hebben er wel een; waar deze titel ze nodig heeft, staat een `vereist`.
+
+### Nagekeken
+
+Op 1 januari 2027, elk lid, door een agent die de regels niet schreef; de herstelde regels daarna een of meer keer door anderen. Zesentwintig echte fouten, elk hersteld met een stelling: acht in 7:925 tot en met 7:943, vier in 7:944 tot en met 7:963,
+acht in 7:964 tot en met 7:974 en zes in 7:975 tot en met 7:986. De belangrijkste: een leugen over de ene derde, of over een kind van elf, kostte ook een ander de uitkering (7:930 lid 5); herverzekering viel niet overal buiten de titel (7:927);
+bij meer gewonden klopte niet wat buiten beslag bleef (7:954 lid 4); drie verzekeraars verrekenden samen een cent te veel (7:961 lid 3); een herroepen of vervallen begunstiging werd toch onherroepelijk (7:968); wie binnen de termijn betaalde, kreeg
+toch rente (7:980 lid 3); en een uitvaartpolis viel in het faillissement (7:986 lid 4).
+
+Breekproef, gevangen van getoetst: `Verzekering.lean` 148 van 148, `VerzekeringUitkering.lean` 246 van 247, de twee bestanden over schadeverzekering 258 van 260, `Sommenverzekering.lean` 262 van 270, en levensverzekering met lijfrente 278 van 315
+(daarna nog drie). De rest verandert naar ons oordeel de uitkomst niet: meestal een ander artikelnummer in de toets of een bepaling geldt. Dat is beredeneerd, niet bewezen. Wat daarna nog is gewijzigd, is alleen per definitie getoetst.
 
 ## Boek 7, titel 16: franchise (art. 7:911 tot en met 7:922)
 

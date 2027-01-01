@@ -827,10 +827,10 @@ def Uitvoeringsgeval.correcteOpdracht (g : Uitvoeringsgeval) : Uitvoeringsopdrac
   | true, some d => { g.opdracht with ontvangst := { g.opdracht.ontvangst with op := betaaltijd d } }
   | _, _ => g.opdracht
 
-/-- Hoeveel werkdagen van de betaaldienstverlener van de begunstigde een opdracht te laat is doorgestuurd; 0: op tijd, of (nog) niet doorgestuurd. -/
+/-- Hoeveel werkdagen van de betaaldienstverlener van de begunstigde een opdracht te laat is doorgestuurd; 0: op tijd, of (nog) niet doorgestuurd. Doorsturen in het weekend telt als doorsturen op de eerstvolgende werkdag, zoals bij de ontvangst (7:532 lid 1). -/
 @[artikel "7:544" 2, artikel "7:537" 3]
 def Uitvoeringsgeval.verzendvertraging (g : Uitvoeringsgeval) : Nat := match g.weg == .begunstigde && !g.doorzending.voldoet, g.doorzending.verzondenOp, g.doorzending.uiterste with
-  | true, some v, some d => ((List.range (v - d)).filter fun i => (g.opdracht.verkeer.verlener .begunstigde).werkdag (d + 1 + i)).length
+  | true, some v, some d => let b := g.opdracht.verkeer.verlener .begunstigde; ((List.range ((b.opWerkdag v).getD v - d)).filter fun i => b.werkdag (d + 1 + i)).length
   | _, _, _ => 0
 
 /-- De dag die `n` werkdagen vóór dag `d` ligt. -/
@@ -932,7 +932,7 @@ theorem art7_544_lid2_zonderAansprakelijkheid :
     (∀ h ∈ [{ g with overmacht := fun _ => volleOvermacht }, { g with positie := fun _ => { p with klacht := { p.klacht with gemeldOp := none } } }], h.art7_544_verzending = false ∧ h.art7_544_lid2_voldoet false (some x) = true ∧ h.art7_544_lid2_voldoet true (some { x with valutadatum := vr + 4 }) = false) ∧
     { g with positie := fun _ => { p with consument := false, uitgesloten := [{ artikel := 544, lid := 2 }] } }.art7_544_lid2_voldoet false (some { x with valutadatum := vr + 4 }) = true ∧ { g with weg := .rechtstreeks }.art7_544_lid2_voldoet false none = true := by decide +kernel
 
-/-- **Ook bij dollars, waar geen uitvoeringstermijn geldt, draagt de ontvanger de vertraging van zijn bank niet.** Is een incasso van vrijdag pas dinsdag doorgestuurd en komt het geld vrijdag binnen, dan telt maandag als valutadatum: vier dagen eerder. Was het doorsturen op tijd, of ging
+/-- **Ook bij dollars, waar geen uitvoeringstermijn geldt, draagt de ontvanger de vertraging van zijn bank niet.** Is een incasso van vrijdag pas dinsdag doorgestuurd en komt het geld vrijdag binnen, dan telt woensdag als valutadatum: twee werkdagen eerder. Ook doorsturen op zaterdag telt als een werkdag te laat. Was het doorsturen op tijd, of ging
 het om een gewone overboeking, dan telt de echte dag. De vroegste van de twee afgesproken dagen bepaalt hoeveel te laat het was. -/
 theorem art7_544_lid2_dollars :
     let vr := Datum.nr ⟨2026, 6, 5⟩
@@ -942,6 +942,7 @@ theorem art7_544_lid2_dollars :
     let x : Betaalboeking := { bij := true, bedrag := 10000, geboektOp := vr + 7, valutadatum := vr + 5 }
     g.correcteOpdracht.uiterlijk = none ∧ g.verzendvertraging = 2 ∧ g.correcteValutadag = some (vr + 5) ∧ g.art7_544_lid2_voldoet true (some x) = true ∧ g.art7_544_lid2_voldoet true (some { x with valutadatum := vr + 6 }) = false ∧
     { g with doorzending := { verzondenOp := some vr, uiterlijkAfgesproken := some (vr - 1) }, bijVerlener := some { bij := true, bedrag := 10000, geboektOp := vr + 3, valutadatum := vr + 3 } }.correcteValutadag = some vr ∧
+    { g with doorzending := { verzondenOp := some (vr + 1), uiterlijkAfgesproken := some vr }, bijVerlener := some { bij := true, bedrag := 10000, geboektOp := vr + 4, valutadatum := vr + 4 } }.correcteValutadag = some (vr + 3) ∧
     { g with doorzending := { verzondenOp := some vr, uiterlijkAfgesproken := some vr } }.correcteValutadag = some (vr + 7) ∧ { g with weg := .rechtstreeks }.correcteValutadag = some (vr + 7) ∧
     { g with doorzending := { verzondenOp := some (vr + 4), uiterlijkAfgesproken := some (vr + 3), afschrijvingOp := some vr } }.verzendvertraging = 2 ∧ { g with doorzending := { uiterlijkAfgesproken := some vr } }.verzendvertraging = 0 := by decide +kernel
 
