@@ -423,6 +423,27 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **7:623 lid 2 noemt geen grens voor loon dat over meer dan een week en minder dan een maand wordt berekend**, zoals loon per vier weken. De grens van een maand geldt bij "een week of korter", die van een kwartaal bij "een maand of langer". Wij houden de
   maand van lid 1 aan (`art7_623_lid2_verlengen`).
 
+### Pakketreis (titel 7A)
+
+- **Een dagtocht valt tussen wal en schip.** Een pakket van minder dan 24 uur zonder overnachting valt buiten titel 7A (7:501 lid 2 onder a), terwijl 6:230h lid 2 onder h "pakketreizen, als bedoeld in artikel 500 van Boek 7" ook uitzondert van de
+  informatieplicht van 6:230m. Naar de letter geldt geen van beide (`art7_501_dagpakketTussenwal`).
+- **7:500 onder b en onder e stellen dezelfde drie eisen met een ander voegwoord.** Onder b staat "of" tussen de eisen waaronder een toeristische dienst bijzaak is, onder e "en". Wij lezen ook bij b alle drie samen.
+- **7:508 lid 3 onder c laat de organisator "de gevolgen" van niet antwoorden vertellen, maar de titel zegt niet wat die zijn** (`art7_508_lid2_antwoord`).
+- **7:510 lid 11 mist een zin van de richtlijn.** Art. 13 lid 8 van Richtlijn (EU) 2015/2302 eindigt met: "De organisator mag zich niet beroepen op onvermijdbare en buitengewone omstandigheden om aansprakelijkheid uit hoofde van lid 7 van dit
+  artikel te beperken indien de betrokken vervoerder zich daarop krachtens het toepasselijke recht van de Unie niet kan beroepen." Niet gezocht is of die zin elders is omgezet.
+- **7:511 lid 8 noemt een ingetrokken verordening.** Verordening (EG) nr. 1371/2007 verviel op 7 juni 2023; de verwijzing geldt als een naar Verordening (EU) 2021/782 (art. 40 daarvan). Ook het platform van Verordening (EU) nr. 524/2013 in 7:504
+  lid 3 onder g bestaat niet meer.
+
+### Betalingstransactie (titel 7B)
+
+- **7:520 lid 1 onder a verwijst twee keer naar het verkeerde lid.** De kosten bij een weigering staan in 7:533 lid 3 en niet in lid 1, die bij een herroeping in 7:534 lid 6 en niet in lid 5 (`art7_520_lid1_verkeerdeLeden`).
+- **7:520 lid 4 noemt "Verordening (EU) nr. 2015/571".** De verordening over afwikkelingsvergoedingen is nr. 2015/751.
+- **7:528 lid 5 verwijst voor de bewijslast van de betaalinitiatiedienst naar 7:527 lid 2**; zij staat in lid 1, tweede zin (`art7_528_lid5_verkeerdLid`).
+- **7:515 lid 1 noemt geen valuta, en lid 2 zondert voor vreemde valuta 7:535 tot en met 7:540 uit.** Leest men lid 1 letterlijk, dan gelden die artikelen toch en werkt lid 2 nooit. Wij laten lid 2 voor lid 1 gaan.
+- **7:522a lid 3 noemt nog "Richtlijn 95/46/EG"**; die is vervangen door de AVG (art. 94 AVG).
+- **Wie via een betaalinitiatiedienst betaalt, staat er bij een bank buiten Europa anders voor.** 7:515 lid 3 zondert "543 tot en met 545" uit en 7:545a niet; en 7:545 (kosten en rente) noemt alleen 7:543 en 7:544.
+- Redactie: 7:536 lid 1 heeft alleen na a een "en", terwijl elk van de drie gevallen genoeg is; 7:541 lid 1, tweede zin, mist "of" in "geen valutawissel is, er een valutawissel is".
+
 ### Franchise (titel 16)
 
 - **7:921 lid 1 noemt bij het niveau de kosten van onderdeel c niet, lid 2 wel.** In de slotzin van lid 1 gaat het om "deze investering, vergoeding, opslag of andere financiële bijdrage of verwachte omzetderving". Of voor andersoortige kosten altijd

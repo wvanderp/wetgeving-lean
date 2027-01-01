@@ -486,7 +486,6 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 6 | 6:198, 6:212 | 3:120, 3:121 |
 | 6 | 6:228–6:230 | 3:199 |
 | 7 | de rest van titel 7 (opdracht) | 1:90 lid 3 (alleen 7:403 lid 2 is gekoppeld) |
-| 7 | 7:936 | 3:287 |
 
 ### Nagekeken in Boek 3
 
@@ -2420,6 +2419,55 @@ vertegenwoordiger is (7:466 lid 2); elke vertegenwoordiger mocht inlichtingen kr
 gegevens weg te gooien (7:464 lid 2 onder a); en 7:447 lid 2 gold ook voor optreden in rechte. De tweede lezing vond alleen fouten in docstrings en verwijzingen naar lezingen.
 
 Breekproef: 283 van 297 veranderingen gevangen. De rest wijzigt een voorbeelddatum, of een getal dat geen uitkomst verandert.
+
+## Boek 7, titel 7A: pakketreis en gekoppeld reisarrangement (art. 7:500 tot en met 7:513d)
+
+| Onderwerp | Artikelen | Bestand |
+|---|---|---|
+| Begrippen, toepassingsgebied, informatie vooraf, het contract, bewijslast | 7:500–7:505 | `Boek7/Pakketreis.lean` |
+| Overdragen, prijs en inhoud wijzigen, beëindigen vóór de reis | 7:506–7:509 | `Boek7/PakketreisWijziging.lean` |
+| Uitvoering, prijsverlaging en schade, bijstand, insolventie, gekoppeld arrangement, dwingend recht | 7:510–7:513d | `Boek7/PakketreisUitvoering.lean` |
+
+Alle artikelen hebben een regel. Alleen 7:500 onder q (de vindplaats van de richtlijn) heeft er geen. `Reiscombinatie.artikelGeldt` zegt welk artikel voor welke reis geldt, ook bij een gekoppeld arrangement waarvan de voorschriften niet zijn
+nageleefd (7:513b lid 4); de regel voor dwingend recht (7:513d) leest die tabel uit. Gekoppeld aan minderjarigheid (1:233), verjaring (3:310), contractsoverneming (6:159), hoofdelijkheid (6:6, 6:7), overmacht (6:75), ontbinding (6:270, 6:271) en de
+consumentenregels (6:193d, 6:230g, 6:230h, 6:230n, 6:230o). De gekozen lezingen staan met de andere lezing in de kop van elk bestand.
+
+Wat ontbreekt: Richtlijn (EU) 2015/2302 (ook haar formulieren) en de Verordeningen 2018/858, 524/2013, 1107/2006, 261/2004, 2021/782, 392/2009, 1177/2010 en 181/2011 hebben geen map in Lean. Wat zij beslissen, is invoer.
+
+### Nagekeken
+
+Op 1 januari 2027, elk lid, door een agent die de regels niet schreef; de herstelde regels daarna twee keer door anderen. Twaalf echte fouten, elk hersteld met een stelling. De belangrijkste: een los geboekte excursie nam de reiziger zijn
+pakketreis af (7:500 onder b) of telde mee bij een gekoppeld arrangement (7:513b lid 4); een huurfiets was nooit een reisdienst (7:500 onder a); bij een huurauto of hut hoefde niets over het vervoer of de accommodatie te worden gezegd (7:502 lid 1);
+een eerdere verlaging maakte van een verhoging van 13% een van 8% (7:507 lid 3); een lage standaardvergoeding viel weg in het nadeel van de reiziger (7:509 lid 2); en bij insolventie ging het genoten deel van het betaalde af in plaats van naar
+evenredigheid (7:513b lid 1). Wat de derde lezing opleverde, is daarna hersteld maar niet nog een vierde keer gelezen.
+
+Breekproef: 286 van 290 veranderingen gevangen in `Pakketreis.lean` (daarna nog twee) en 341 van 346 in de andere twee bestanden. De rest verandert de uitkomst niet.
+
+## Boek 7, titel 7B: betalingstransactie (art. 7:514 tot en met 7:551)
+
+| Onderwerp | Artikelen | Bestand |
+|---|---|---|
+| Begrippen, werkdag, toepassingsgebied, raamovereenkomst, kosten, kleine bedragen, elektronisch geld | 7:514–7:521b | `Boek7/Betaaldienst.lean` |
+| Instemmen, saldovraag, blokkeren, bewijs, niet-toegestane betalingen, terugbetaling | 7:522–7:531 | `Boek7/BetalingToestaan.lean` |
+| Ontvangst, weigeren, herroepen, uitvoeringstermijn, valutadatum | 7:532–7:541 | `Boek7/BetalingUitvoering.lean` |
+| Verkeerd rekeningnummer, mislukte betalingen, verhaal, overmacht, afwijken | 7:542–7:551 | `Boek7/BetalingAansprakelijkheid.lean` |
+
+Alle artikelen hebben een regel. Zonder eigen regel zijn alleen 7:514 onder r (de vindplaats van de richtlijn) en onder ma (elektronischgeldinstelling: een `vereist` op de Wft). `Titelafwijking.gevolg` is de tabel van 7:550: per bepaling en soort
+klant of een nadelig beding geldig is, met wat de titel zelf toelaat (`Titelgrond`). Een werkdag is de dag waarop die betaaldienstverlener open is; `.werkdagenNa` telt ermee en een stelling vergelijkt haar met de Algemene termijnenwet.
+Gekoppeld aan volmacht (3:61), ontvangst (3:37), termijnen (Boek 3), tekortkoming, overmacht en schade (6:74, 6:75, 6:95, 6:98, 6:101), klagen (6:89), rente (6:119), verhaal (6:10, 6:12), onverschuldigde betaling (6:203), betaling door
+overmaking (6:114), de zwarte en grijze lijst (6:236, 6:237) en opzegging van opdracht (7:408). De gekozen lezingen staan met de andere lezing in de kop van elk bestand.
+
+Wat ontbreekt: Richtlijn (EU) 2015/2366, Richtlijn 2013/36/EU en de Verordeningen 2015/751 en 260/2012 hebben geen map in Lean. De Wet op het financieel toezicht heeft er een, maar zonder regels over 1:1, 1:5a, 2:3d, 4:17 en 4:22; die
+staan als `vereist`. De maatregel van bestuur bij 4:22 Wft is niet uitgewerkt. Of er een maatregel bij 7:540 is, is niet gezocht.
+
+### Nagekeken
+
+Op 1 januari 2027, elk lid, door een agent die de regels niet schreef; de herstelde regels daarna door anderen. Twaalf echte fouten, elk hersteld met een stelling. De belangrijkste: de afspraak voor kleine bedragen zette heel 7:517 opzij in
+plaats van alleen de wijze van voorstellen; kosten mochten ook bij een onterechte weigering (7:533 lid 3); de begunstigde kon andermans overschrijving herroepen (7:534 lid 5); een afspraak van de betaler bond ook de begunstigde (7:538); verhaal
+op de betaalinitiatiedienst kon ook bij een toegestane betaling (7:528 lid 5); en de valutadatum van 7:544 lid 2 verviel bij overmacht.
+
+Breekproef (gevangen van getoetst; daarna zijn alleen gewijzigde definities opnieuw geprobeerd): `Betaaldienst.lean` 378 van 380, `BetalingToestaan.lean` 315 van 327 (daarna nog tien), `BetalingUitvoering.lean` 238 van 243,
+`BetalingAansprakelijkheid.lean` 438 van 446. De rest verandert de uitkomst niet.
 
 ## Boek 7, titel 16: franchise (art. 7:911 tot en met 7:922)
 
