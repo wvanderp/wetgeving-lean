@@ -254,7 +254,7 @@ def Transitiegeval.metEindeOp (g : Transitiegeval) (dag : Dag) (loon : Nat) : Op
   let nu := (d.totDag dag).geheel
   let dienst := if g.laatste.wijze == .nietVoortgezet then { nu with duur := .totEnMet (nu.laatsteDag.getD dag), andersGeeindigd := none } else nu
   { g with
-    eerdere := (((g.eerdere ++ [g.laatste]).erase d).filter (·.geheel.ingang ≤ dag)).map fun e => (e.metEchteOpvolger g.diensten).totDag dag
+    eerdere := (((g.eerdere ++ [g.laatste]).erase d).filter (·.geheel.ingang ≤ dag)).map fun e => (e.metEchteOpvolger (g.dienstenVoor e)).totDag dag
     laatste := { g.laatste with dienst := dienst, maandloon := loon, opvolgend := none, vereiste := {}, naVast := [], oorsprong := none } }
 
 /-- De eerste dag waarop er in deze stukken `n` dagen zijn geteld. -/

@@ -104,9 +104,11 @@ structure Transitiedeel where
   voorziening : Option Nat := none
   deriving DecidableEq, Repr
 
-/-- De hele overeenkomst: na een voortzetting volgens art. 7:668 lid 4 of 5 loopt zij vanaf de eerste dag van de overeenkomst die partijen sloten (lezing 18). -/
+/-- De hele overeenkomst: na een voortzetting volgens art. 7:668 lid 4 of 5 loopt zij vanaf de eerste dag van de overeenkomst die partijen sloten, en is zij aangegaan toen zij die sloten (lezing 18). -/
 @[artikel "7:673" 4, artikel "7:673" 6, artikel "7:668" 4]
-def Transitiedeel.geheel (d : Transitiedeel) : Arbeidscontract := { d.dienst with ingang := d.oorsprong.elim d.dienst.ingang fun o => min o.ingang d.dienst.ingang }
+def Transitiedeel.geheel (d : Transitiedeel) : Arbeidscontract := match d.oorsprong with
+  | none => d.dienst
+  | some o => { d.dienst with ingang := min o.ingang d.dienst.ingang, aangegaan := min o.aangegaan d.dienst.aangegaan }
 
 /-- Art. 7:665 met 7:673: van wie het initiatief uitging. -/
 @[artikel "7:673" 1, artikel "7:665"]
@@ -122,7 +124,7 @@ def Transitiedeel.vanRechtswege (d : Transitiedeel) (andere : List Arbeidscontra
 /-- Art. 7:673 lid 1 onder a en b, 3°: is zij "aansluitend voortgezet"? Dan gaat een latere overeenkomst met dezelfde werkgever in op de dag na de laatste dag of eerder, en loopt zij door na die dag. -/
 @[artikel "7:673" 1]
 def Transitiedeel.aansluitendVoortgezet (d : Transitiedeel) (andere : List Arbeidscontract) : Bool :=
-  (d.opvolgend.toList ++ andere).any fun o => o.werkgever == d.dienst.werkgever && decide (d.dienst.ingang < o.ingang) && d.dienst.laatsteDag.any fun e => decide (o.ingang ≤ e + 1) && o.laatsteDag.all (e < ·)
+  (d.opvolgend.toList ++ andere).any fun o => o.werkgever == d.dienst.werkgever && decide (d.geheel.ingang < o.ingang) && d.dienst.laatsteDag.any fun e => decide (o.ingang ≤ e + 1) && o.laatsteDag.all (e < ·)
 
 /-- Art. 7:673 lid 1 onder a, 3°: is "voor het eindigen van de arbeidsovereenkomst" een opvolgende overeenkomst aangegaan, "die tussentijds kan worden opgezegd en ingaat na een tussenpoos van ten hoogste zes maanden"? -/
 @[artikel "7:673" 1]
@@ -238,18 +240,23 @@ structure Transitiegeval where
 
 vereist AlgemeneOuderdomswet art "7a" lid 1 voor Transitiegeval omdat "art. 7:673 lid 7 onder b: de pensioengerechtigde leeftijd"
 
-/-- Alle overeenkomsten van de werknemer. -/
-@[artikel "7:673" 1, artikel "7:673" 4]
-def Transitiegeval.diensten (g : Transitiegeval) : List Arbeidscontract := (g.eerdere ++ [g.laatste]).map (·.dienst)
+/-- Alle overeenkomsten van de werknemer, zoals zij tellen voor de vraag of `d` is voortgezet of opgevolgd. Een stilzwijgend voortgezette overeenkomst begon op haar eerste dag (lezing 18). Alleen als `d` zelf een eerder deel van diezelfde overeenkomst is, telt het latere deel apart: dat zette `d` voort. -/
+@[artikel "7:673" 1, artikel "7:673" 5, artikel "7:668" 4]
+def Transitiegeval.dienstenVoor (g : Transitiegeval) (d : Transitiedeel) : List Arbeidscontract :=
+  (g.eerdere ++ [g.laatste]).map fun e => if e.geheel.ingang == d.geheel.ingang && e.geheel.werkgever == d.geheel.werkgever then e.dienst else e.geheel
 
 /-- Een volwassen werknemer bij wie alleen dit contract telt. -/
 def voorbeeldTransitie (d : Transitiedeel) : Transitiegeval := { laatste := d, geboren := ⟨1980, 5, 1⟩ }
 
 /-! ## De duur (art. 7:673 lid 4) -/
 
-/-- Voeg tijdvakken die aansluiten of overlappen samen. Zij staan op volgorde van de eerste dag. -/
+/-- Zet tijdvakken op volgorde van de eerste dag. -/
 @[artikel "7:673" 4]
-def aaneengeslotenTijdvakken (l : List (Dag × Dag)) : List (Dag × Dag) := (l.foldl (fun (rij : List (Dag × Dag)) (a, b) => match rij with
+def tijdvakkenOpVolgorde (l : List (Dag × Dag)) : List (Dag × Dag) := l.foldr (fun t rij => rij.takeWhile (·.1 < t.1) ++ t :: rij.dropWhile (·.1 < t.1)) []
+
+/-- Voeg tijdvakken die aansluiten of overlappen samen. De volgorde van de invoer maakt niet uit. -/
+@[artikel "7:673" 4]
+def aaneengeslotenTijdvakken (l : List (Dag × Dag)) : List (Dag × Dag) := ((tijdvakkenOpVolgorde l).foldl (fun (rij : List (Dag × Dag)) (a, b) => match rij with
   | (c, d) :: rest => if a ≤ d + 1 then (c, max d b) :: rest else (a, b) :: rij
   | [] => [(a, b)]) []).reverse
 
@@ -312,7 +319,7 @@ def Transitiedeel.lid7c (d : Transitiedeel) : Bool := d.verwijtWerknemer && !(d.
 /-- Art. 7:673 lid 1, 7 en 8: heeft de werknemer bij dit einde recht op een transitievergoeding? Ging het om zijn eigen ernstig verwijtbaar gedrag, dan alleen als de rechter iets toekent. -/
 @[artikel "7:673" 1, artikel "7:673" 7, artikel "7:673" 8]
 def Transitiegeval.rechtBij (g : Transitiegeval) (d : Transitiedeel) : Bool :=
-  d.lid1 g.diensten g.opvolgers && !g.lid7a d && !g.lid7b d && !d.lid7c
+  d.lid1 (g.dienstenVoor d) g.opvolgers && !g.lid7a d && !g.lid7b d && !d.lid7c
 
 /-! ## Wat eerder is betaald (art. 7:673 lid 4 en 5) -/
 
@@ -536,7 +543,12 @@ theorem art7_673_lid4_a : let d (g : Transitiegeval) := g.duur
 theorem Transitiegeval.teltInMaand_grenzen : let g (op : Datum) := { voorbeeldScholier ⟨2026, 6, 30⟩ 0 with beurten := [{ op := op.nr, minuten := 3000 }] }; let telt (g : Transitiegeval) (m : Nat) := g.teltInMaand (dienstmaand (Datum.nr ⟨2026, 1, 1⟩) m) (Datum.nr ⟨2026, 6, 30⟩)
     telt (g ⟨2026, 3, 15⟩) 2 = 31 ∧ telt (g ⟨2026, 3, 16⟩) 2 = 16 ∧ telt (g ⟨2026, 3, 1⟩) 2 = 31 ∧ telt (g ⟨2026, 3, 1⟩) 1 = 0 ∧ telt (g ⟨2026, 2, 28⟩) 1 = 28 ∧ telt (g ⟨2026, 1, 31⟩) 1 = 0 ∧ telt (g ⟨2026, 1, 1⟩) 3 = 30 := by decide +kernel
 
-/-- **Een contract dat stilzwijgend doorliep, telt vanaf de eerste dag**, en maar één keer, ook als het eerste deel apart bij de eerdere contracten staat en daar iets is betaald. Een opleiding uit het eerste jaar mag eraf. Was het tweede jaar een nieuw contract, dan gaat een opleiding uit het eerste jaar er niet af. Een contract van daarvoor telt ook mee. -/
+/-- **In welke volgorde de tijdvakken ook worden ingevoerd, de uitkomst is dezelfde.** Ook twee die op dezelfde dag beginnen, tellen één keer. -/
+theorem aaneengeslotenTijdvakken_volgorde : let a := (1, 10); let b := (5, 20); let c := (30, 40)
+    (∀ l ∈ [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]], tijdvakkenOpVolgorde l = [a, b, c] ∧ aaneengeslotenTijdvakken l = [(1, 20), (30, 40)]) ∧
+    aaneengeslotenTijdvakken [(5, 20), (5, 10)] = [(5, 20)] ∧ aaneengeslotenTijdvakken [(5, 10), (5, 20)] = [(5, 20)] := by decide
+
+/-- **Een contract dat stilzwijgend doorliep, telt vanaf de eerste dag**, en maar één keer, ook als het eerste deel apart bij de eerdere contracten staat en daar iets is betaald. Een opleiding uit het eerste jaar mag eraf. Was het tweede jaar een nieuw contract, dan gaat een opleiding uit het eerste jaar er niet af. Een contract van daarvoor telt ook mee. Ook voor het bijbaantje van een scholier (lid 7 onder a) telt de arbeid uit het hele contract: werkte hij in het eerste deel veel, dan was het gemiddeld meer dan twaalf uur per week en is er recht. -/
 theorem art7_673_voortzetting : let eerst : Arbeidscontract := { ingang := Datum.nr ⟨2024, 7, 1⟩, duur := .totEnMet (Datum.nr ⟨2025, 6, 30⟩) }; let d := { voorbeeldJaarNietVoortgezet with oorsprong := some eerst }; let apart : Transitiedeel := { voorbeeldJaarNietVoortgezet with dienst := eerst, betaald := true }
     let eerder : Transitiedeel := { voorbeeldJaarNietVoortgezet with dienst := { ingang := Datum.nr ⟨2023, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2023, 12, 31⟩) } }; let cursus : List Transitiekosten := [{ soort := .inzetbaarheid (Datum.nr ⟨2024, 9, 1⟩), bedrag := 50000 }]
     let g := voorbeeldTransitie d; let nieuw := { voorbeeldTransitie voorbeeldJaarNietVoortgezet with eerdere := [apart] }
@@ -563,6 +575,16 @@ theorem art7_673_lid5_a_voortgezet : let b (d : Transitiedeel) := { d with betaa
     aaneen.verschuldigd = some (360000, 1) ∧ toen aaneen = [some (0, 1), some (0, 1)] ∧ toen { g with eerdere := deel ⟨2023, 4, 1⟩ ⟨2024, 3, 31⟩ false :: g.eerdere.drop 1 } = [some (0, 1), some (240000, 1)] ∧
     { voorbeeldTransitie (deel ⟨2025, 7, 1⟩ ⟨2026, 6, 30⟩ true) with eerdere := [deel ⟨2024, 3, 1⟩ ⟨2025, 2, 28⟩ false] }.verschuldigd = some (240000, 1) ∧
     { voorbeeldTransitie (deel ⟨2025, 7, 1⟩ ⟨2026, 6, 30⟩ false) with eerdere := [deel ⟨2024, 3, 1⟩ ⟨2025, 2, 28⟩ false] }.verschuldigd = some (120000, 1) := by decide +kernel
+
+/-- **Liep het contract na A stilzwijgend door, dan was A nog steeds voortgezet, en gaat wat toen is betaald er niet af.** A liep van 1 juli 2023 tot en met 30 juni 2024 en B begon een dag later; B liep na een jaar stilzwijgend nog een jaar door. Drie jaren geven € 3.600. Zo ook als er drie maanden tussen zaten, maar B al was gesloten voordat A eindigde en tussentijds opzegbaar is. Werd B pas daarna gesloten, dan was er wel een vergoeding verschuldigd en gaat € 1.200 eraf. Een contract dat alleen naast B liep, is door B niet voortgezet. -/
+theorem art7_673_lid5_a_naVoortzetting : let j (van tot : Datum) (o : Bool) (gesloten : Datum) : Arbeidscontract := { ingang := van.nr, aangegaan := gesloten.nr, duur := .totEnMet tot.nr, tussentijds := if o then [.werkgever, .werknemer] else [] }
+    let deel (d : Arbeidscontract) (oorsprong : Option Arbeidscontract) (b : Bool) : Transitiedeel := { voorbeeldTransitiedeel with wijze := .nietVoortgezet, betaald := b, dienst := d, oorsprong := oorsprong }
+    let met (a : Arbeidscontract) (laatste eerst : Arbeidscontract) : Transitiegeval := { voorbeeldTransitie (deel laatste (some eerst) false) with eerdere := [deel a none true] }; let a := j ⟨2023, 7, 1⟩ ⟨2024, 6, 30⟩ false ⟨2023, 7, 1⟩
+    let g := met a (j ⟨2025, 7, 1⟩ ⟨2026, 6, 30⟩ false ⟨2025, 7, 1⟩) (j ⟨2024, 7, 1⟩ ⟨2025, 6, 30⟩ false ⟨2024, 7, 1⟩); let later (gesloten : Datum) := met a (j ⟨2025, 10, 1⟩ ⟨2026, 9, 30⟩ true ⟨2025, 10, 1⟩) (j ⟨2024, 10, 1⟩ ⟨2025, 9, 30⟩ true gesloten)
+    let naast := deel (j ⟨2024, 9, 1⟩ ⟨2025, 6, 30⟩ false ⟨2024, 9, 1⟩) none true
+    g.duur = (36, 1) ∧ g.verschuldigd = some (360000, 1) ∧ (later ⟨2024, 6, 30⟩).verschuldigd = some (360000, 1) ∧ (later ⟨2024, 7, 1⟩).verschuldigd = some (240000, 1) ∧
+    naast.lid1 (g.dienstenVoor naast) = true ∧ (g.eerdere.map fun d => d.lid1 (g.dienstenVoor d)) = [false] ∧
+    (let eerst := deel (j ⟨2024, 7, 1⟩ ⟨2025, 6, 30⟩ false ⟨2024, 7, 1⟩) none true; eerst.lid1 (g.dienstenVoor eerst) = false ∧ { eerst with dienst := { eerst.dienst with werkgever := 1 } }.lid1 (g.dienstenVoor { eerst with dienst := { eerst.dienst with werkgever := 1 } }) = true) := by decide +kernel
 
 /-- **Verving een cao de vergoeding, dan gaat alleen de waarde van de voorziening eraf**, ook als de werkgever daarnaast iets betaalde: een transitievergoeding was er toen niet verschuldigd. -/
 theorem art7_673_lid5_nietDubbel : let beide (d : Transitiedeel) := { d with betaald := true, voorziening := some 50000 }
@@ -615,7 +637,7 @@ inductive Nietvoortzettingsvergoeding where
 @[artikel "7:673" 9]
 def Transitiegeval.lid9 (g : Transitiegeval) : Option Nietvoortzettingsvergoeding :=
   if g.laatste.wijze == .nietVoortgezet && g.laatste.verwijtWerkgever then
-    if g.recht then some .naast else if g.laatste.lid1 g.diensten g.opvolgers && g.lid7a g.laatste && !g.lid7b g.laatste && !g.laatste.lid7c then some .alleen else none
+    if g.recht then some .naast else if g.laatste.lid1 (g.dienstenVoor g.laatste) g.opvolgers && g.lid7a g.laatste && !g.lid7b g.laatste && !g.laatste.lid7c then some .alleen else none
   else none
 
 /-- **Wordt een contract niet verlengd omdat de werkgever zich ernstig misdroeg, zoals bij een zwangerschap, dan kan er een billijke vergoeding bij.** Een jonge scholier kan die ook krijgen, al heeft hij geen recht op de transitievergoeding. Bij opzegging geldt dit lid niet, en zonder ernstig verwijt ook niet. -/
