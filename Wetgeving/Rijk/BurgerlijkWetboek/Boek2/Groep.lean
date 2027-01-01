@@ -101,6 +101,16 @@ structure Belang where
   stemrecht : StemrechtVoorTelling := .stemgerechtigd
   /-- Lid 2: hij is vennoot en "volledig jegens schuldeisers aansprakelijk" in een vennootschap onder eigen naam. -/
   volledigAansprakelijk : Bool := false
+  /-- Hoeveel aandelen dit zijn. `none`: niet opgegeven; dat is iets anders dan nul. -/
+  aantal : Option Nat := none
+  /-- De soort of aanduiding van deze aandelen in de statuten, zoals "B" (art. 2:228 lid 5). -/
+  aanduiding : String := ""
+  /-- Deze aandelen geven volgens de statuten van een bv geen recht op winst of reserves (art. 2:216 lid 7). -/
+  winstrechtloos : Bool := false
+  /-- De vruchtgebruiker die voor deze aandelen het stemrecht heeft. Een pandhouder met stemrecht staat in `houding`. -/
+  vruchtgebruiker : Option Nat := none
+  /-- Het vruchtgebruik of pandrecht was er al "voordat het aandeel" aan de houder toebehoorde (art. 2:118 lid 7 en 2:228 lid 6). -/
+  beperktRechtEerder : Bool := false
   deriving DecidableEq, Repr
 
 /-- De vennootschappen en wat zij in elkaar hebben. -/

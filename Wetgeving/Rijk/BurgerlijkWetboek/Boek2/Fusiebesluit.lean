@@ -58,7 +58,7 @@ def Fusie.inTeLichten (f : Fusie) (p : Fusiepartij) (instemmers : List Nat) (naV
 /-- **Na een akte van 30 juni 2026 liggen de stukken bij de bv die blijft nog tot en met 31 december**, en bij de verdwenen bv tot en met de dag van de akte. Wie aandeelhouder van de verdwenen bv was, kan
 daarna bij de verkrijger terecht. Bij een stichting is er niets in te zien. -/
 theorem art2_314_lid2_perPartij : let f := fusieVoorbeeld; let n := Datum.nr ⟨2026, 4, 1⟩; let a := some (Datum.nr ⟨2026, 6, 30⟩); let lid := Titel7Inzager.lidOfAandeelhouder; let juli := Datum.nr ⟨2026, 7, 1⟩
-    let st : Fusie := { partijen := [{ nummer := 1, vorm := .stichting }, { nummer := 2, vorm := .stichting }], verkrijger := .partij 1 }
+    let st : Fusie := { partijen := [fusiePartij 1 .stichting [], fusiePartij 2 .stichting []], verkrijger := .partij 1 }
     f.inzage 1 1 lid [] n a (Datum.nr ⟨2026, 12, 31⟩) = true ∧ f.inzage 1 1 lid [] n a (Datum.nr ⟨2027, 1, 1⟩) = false ∧ f.inzage 2 2 lid [] n a (juli - 1) = true ∧
     f.inzage 2 2 lid [] n a juli = false ∧ f.inzage 1 2 lid [] n a (juli - 1) = false ∧ f.inzage 1 2 lid [] n a juli = true ∧ f.inzage 1 5 lid [] n a juli = false ∧
     f.inzage 7 7 lid [] n a n = false ∧ st.inzage 1 1 lid [] n a n = false := by decide +kernel
@@ -66,14 +66,14 @@ theorem art2_314_lid2_perPartij : let f := fusieVoorbeeld; let n := Datum.nr ⟨
 /-- **Richten twee bv's samen een nieuwe op, dan liggen de stukken na de fusie nog zes maanden bij die nieuwe bv**, voor de aandeelhouders van allebei. Voor de fusie bestaat dat adres nog niet, en bij de twee oude is
 er na de fusie niets meer. Een nieuwe stichting hoeft niets te laten zien. -/
 theorem art2_314_lid2_nieuweVerkrijger : let n := Datum.nr ⟨2026, 4, 1⟩; let a := some (Datum.nr ⟨2026, 6, 30⟩); let lid := Titel7Inzager.lidOfAandeelhouder; let juli := Datum.nr ⟨2026, 7, 1⟩
-    let f (v : Rechtsvorm) : Fusie := { partijen := [{ nummer := 1, vorm := v }, { nummer := 2, vorm := v }], verkrijger := .nieuw 3 v }; let g := f .beslotenVennootschap
+    let f (v : Rechtsvorm) : Fusie := { partijen := [fusiePartij 1 v [], fusiePartij 2 v []], verkrijger := .nieuw 3 v }; let g := f .beslotenVennootschap
     [1, 2, 3].all (fun van => g.inzage 3 van lid [] n a juli && g.inzage 3 van lid [] n a (Datum.nr ⟨2026, 12, 31⟩) && !g.inzage 3 van lid [] n a (Datum.nr ⟨2027, 1, 1⟩) && !g.inzage 3 van lid [] n a (juli - 1)) = true ∧
     g.inzage 3 7 lid [] n a juli = false ∧ g.inzage 1 1 lid [] n a (juli - 1) = true ∧ g.inzage 1 1 lid [] n a juli = false ∧ g.inzage 3 1 lid [] n none juli = false ∧ (f .stichting).inzage 3 1 lid [] n a juli = false := by decide +kernel
 
 /-- **Ook het advies van de ondernemingsraad ligt er tot de fusie, en bij de verkrijger nog zes maanden erna.** Een aandeelhouder krijgt er een gratis afschrift van, op papier of als hij dat goedvindt elektronisch. Voor
 ontvangst is er niets te zien, en een leverancier mag nooit kijken. -/
 theorem art2_314_lid4_inzage : let f := fusieVoorbeeld; let n := Datum.nr ⟨2026, 4, 1⟩; let a := some (Datum.nr ⟨2026, 6, 30⟩); let juli := Datum.nr ⟨2026, 7, 1⟩; let lid := Titel7Inzager.lidOfAandeelhouder
-    let p : Fusiepartij := { nummer := 2, vorm := .beslotenVennootschap, houders := [9] }; let z (schriftelijk : Bool) (bij : Nat) (wie : Titel7Inzager) (op : Dag) := f.adviesinzage (.ondernemingsraad [2]) voorbeeldConcern p schriftelijk (n + 9) n bij 2 wie [] a op
+    let p : Fusiepartij := fusiePartij 2 .beslotenVennootschap [9]; let z (schriftelijk : Bool) (bij : Nat) (wie : Titel7Inzager) (op : Dag) := f.adviesinzage (.ondernemingsraad [2]) voorbeeldConcern p schriftelijk (n + 9) n bij 2 wie [] a op
     z true 2 lid (n + 9) = true ∧ z true 2 lid (n + 8) = false ∧ z true 2 lid (juli - 1) = true ∧ z true 2 lid juli = false ∧ z true 1 lid (juli - 1) = false ∧ z true 1 lid juli = true ∧
     z true 1 lid (Datum.nr ⟨2026, 12, 31⟩) = true ∧ z true 1 lid (Datum.nr ⟨2027, 1, 1⟩) = false ∧ z false 2 lid (n + 9) = false ∧ z true 2 .ander (n + 9) = false ∧
     lid.afschrift (z true 2 lid (n + 9)) false false = .opPapier ∧ lid.afschrift (z true 2 lid (n + 9)) true false = .papierOfElektronisch ∧ lid.afschrift (z true 2 lid (n + 8)) false false = .geen ∧
@@ -84,13 +84,13 @@ theorem art2_314_lid1_elkePartij : let f := fusieVoorbeeld; let d := Datum.nr �
     f.stukkenNeergelegd [r 1 d, r 2 d] = true ∧ f.stukkenNeergelegd [r 1 d, { r 2 d with neerlegging := { n with opKantoor := [.voorstel, .toelichting 2] } }] = false ∧ f.stukkenNeergelegd [r 1 d] = false := by decide +kernel
 
 /-- **Stemmen alle aandeelhouders ermee in, dan hoeft het bestuur hen niet bij te praten**; één weigeraar is genoeg om dat wel te moeten. -/
-theorem art2_315_lid3_instemming : let f := fusieVoorbeeld; let p : Fusiepartij := { nummer := 2, vorm := .beslotenVennootschap, houders := [9] }
+theorem art2_315_lid3_instemming : let f := fusieVoorbeeld; let p : Fusiepartij := fusiePartij 2 .beslotenVennootschap [9]
     f.inTeLichten p [] true true true false = [.algemeneVergadering, .anderePartij 1] ∧ f.inTeLichten p [8, 9] true true true false = [] ∧
     f.inTeLichten p [9] true true true false = [.algemeneVergadering, .anderePartij 1] ∧ f.inTeLichten p [] true false true false = [] := by decide
 
 /-- **Neemt een stichting haar eigen bv over, dan kan zij niet namens haar goedkeurders van nieuws afzien.** Als enige aandeelhouder van de bv stemt zij zelf in, en dan hoeft de bv niemand in te lichten. Wie volgens
 haar statuten de fusie moet goedkeuren, hoort het nog wel. -/
-theorem art2_315_lid2_goedkeurders : let st : Fusiepartij := { nummer := 1, vorm := .stichting }; let bv : Fusiepartij := { nummer := 2, vorm := .beslotenVennootschap, houders := [1] }; let f : Fusie := { partijen := [st, bv], verkrijger := .partij 1 }
+theorem art2_315_lid2_goedkeurders : let st : Fusiepartij := fusiePartij 1 .stichting []; let bv : Fusiepartij := fusiePartij 2 .beslotenVennootschap [1]; let f : Fusie := { partijen := [st, bv], verkrijger := .partij 1 }
     f.inTeLichten st [1] true true true false = [.statutaireGoedkeurders] ∧ f.inTeLichten bv [1] true true true false = [] ∧ f.inTeLichten st [] true true true false = [.statutaireGoedkeurders, .anderePartij 2] ∧
     f.inTeLichten st [1] true false true false = [] := by decide
 
@@ -157,7 +157,7 @@ def Fusietraject.stukkenLiggen (t : Fusietraject) : Bool := t.rondes.getLast?.an
 @[artikel "2:313" 1, artikel "2:313" 3, artikel "2:313" 4, artikel "2:318" 2]
 def Fusietraject.toelichtingInOrde (t : Fusietraject) (p : Fusiepartij) : Bool :=
   let x := t.toelichting p.nummer
-  !art2_313_toelichtingNodig t.fusie p { inEenHand333 := t.voorstel.feiten.inEenHand333 } x.bijzonderGerechtigden t.zonderToelichting ||
+  !art2_313_toelichtingNodig t.fusie p { inEenHand333 := t.voorstel.feiten.inEenHand333 } t.zonderToelichting ||
     (titel7ToelichtingVolledig x.schriftelijk x.onderdelen && (t.rondes.getLast?.bind (titel7RondeVan · p.nummer)).any (·.cijfers.toelichting))
 
 /-- Art. 2:310 en 2:312–2:318: de akte van fusie mag op deze dag worden verleden: de fusie is toegestaan, het voorstel is in orde, alle stukken liggen er, elk bestuur dat dat moet gaf een toelichting, elke partij besloot goed, en
@@ -173,7 +173,7 @@ def fusieGewoneToelichting : Fusietoelichting := { schriftelijk := true, onderde
 /-- Twee bv's kondigen op 1 september 2026 aan en besluiten op 2 oktober. -/
 def fusieVoorbeeldtraject : Fusietraject :=
   { fusie := fusieVoorbeeld
-    voorstel := { feiten := {}, inhoud := ["fusie"], opgesteldDoor := [1, 2], vermeldingen := fusieVoorbeeld.vermeldingen {}, ondertekening := [⟨[4], [(4, .gezet)], none⟩, ⟨[5], [(5, .gezet)], none⟩] }
+    voorstel := { feiten := fusieVoorstelKaal, inhoud := ["fusie"], opgesteldDoor := [1, 2], vermeldingen := fusieVoorbeeld.vermeldingen fusieVoorstelKaal, ondertekening := [⟨[4], [(4, .gezet)], none⟩, ⟨[5], [(5, .gezet)], none⟩] }
     rondes := [[titel7Voorbeeldronde 1 (Datum.nr ⟨2026, 9, 1⟩), titel7Voorbeeldronde 2 (Datum.nr ⟨2026, 9, 1⟩)]]
     verzetten := []
     toelichting := fun _ => fusieGewoneToelichting
@@ -219,20 +219,21 @@ theorem art2_318_lid2_dusNeergelegd (t : Fusietraject) (op : Dag) (h : t.akteMag
 stichting haar eigen bv over, dan hoeft alleen de stichting iets uit te leggen, tenzij een ander een winstrecht in de bv heeft. -/
 theorem art2_313_lid1_voorAkte : let t := fusieVoorbeeldtraject; let twee := Datum.nr ⟨2026, 10, 2⟩; let een := Datum.nr ⟨2026, 9, 1⟩; let r := titel7Voorbeeldronde; let x := fusieGewoneToelichting
     let met (y : Nat → Fusietoelichting) (zonder : List Nat) := ({ t with toelichting := y, zonderToelichting := zonder } : Fusietraject).akteMag twee; let bij (n : Nat) (a b : Fusietoelichting) (m : Nat) := if m = n then a else b
-    let st (y : Nat → Fusietoelichting) := ({ t with
-      fusie := { partijen := [{ nummer := 1, vorm := .stichting }, { nummer := 2, vorm := .beslotenVennootschap, houders := [1] }], verkrijger := .partij 1 }, toelichting := y, stichting := fun _ => { alleBepalingenWijzigbaar := true }
+    let st (y : Nat → Fusietoelichting) (recht : List Nat) := ({ t with
+      fusie := { partijen := [fusiePartij 1 .stichting [], { fusiePartij 2 .beslotenVennootschap [1] with bijzonderGerechtigden := recht }], verkrijger := .partij 1 }, toelichting := y
+      voorstel := { t.voorstel with vermeldingen := .rechtenBijzonderGerechtigden :: .ingangRechten :: t.voorstel.vermeldingen }, stichting := fun _ => { alleBepalingenWijzigbaar := true }
       besluit := fun n => if n = 1 then { titel7Ledenbesluit with vorm := .stichting, door := .bestuur } else t.besluit n } : Fusietraject).akteMag twee
     met (fun _ => x) [] = true ∧ met (fun _ => {}) [] = false ∧ met (bij 1 x {}) [] = false ∧ met (bij 1 {} x) [] = false ∧ met (bij 1 { x with schriftelijk := false } x) [] = false ∧
     met (bij 1 { x with onderdelen := x.onderdelen.drop 1 } x) [] = false ∧ met (fun _ => {}) [8, 9] = true ∧ met (fun _ => {}) [9] = false ∧
     { t with rondes := [[r 1 een, { r 2 een with cijfers := { (r 2 een).cijfers with toelichting := false } }]] }.akteMag twee = false ∧
-    st (bij 1 x {}) = true ∧ st (bij 1 {} x) = false ∧ st (bij 1 x { bijzonderGerechtigden := [5] }) = false := by decide +kernel
+    st (bij 1 x {}) [] = true ∧ st (bij 1 {} x) [] = false ∧ st (bij 1 x {}) [5] = false ∧ st (fun _ => x) [5] = true := by decide +kernel
 
 /-- **Twee stichtingen die hun statuten niet helemaal mogen wijzigen, hebben voor de akte de goedkeuring van de rechtbank nodig.** Een verzoek dat nog loopt, is niet genoeg, en de akte
 kan niet voor de dag van die goedkeuring. Keurde de rechtbank al goed voordat de stichting besloot, dan telt dat ook. Een beleggingsfonds haalt zijn fusie met drie vierden van de
 stemmen, ook als zijn statuten vier vijfden eisen; een ander niet. -/
 theorem art2_317_lid5_6_inTraject : let t := fusieVoorbeeldtraject; let twee := Datum.nr ⟨2026, 10, 2⟩
     let st (s : Fusiestichting) : Fusietraject := { t with
-      fusie := { partijen := [{ nummer := 1, vorm := .stichting }, { nummer := 2, vorm := .stichting }], verkrijger := .partij 1 }
+      fusie := { partijen := [fusiePartij 1 .stichting [], fusiePartij 2 .stichting []], verkrijger := .partij 1 }
       besluit := fun _ => { titel7Ledenbesluit with vorm := .stichting, door := .bestuur }, stichting := fun _ => s }
     let fonds (voor : Nat) (icbe : Bool) : Fusietraject := { t with
       besluit := fun _ => { titel7Ledenbesluit with vorm := .beslotenVennootschap, stemming := { voor, uitgebracht := 20 }, algemeneEis := some ⟨4, 5, false⟩ }, icbe := fun _ => icbe }
@@ -268,7 +269,7 @@ de inschrijving geldt dat niet. Is de fusie nooit vernietigd, dan is er maar é�
 theorem art2_323_lid7_leverancier (d : Dag) : let f := fusieVoorbeeld
     art2_323_lid7_hoofdelijk f 1 d (.ingeschreven (d + 100)) (d + 50) = [1, 2] ∧ art2_323_lid7_hoofdelijk f 2 d (.ingeschreven (d + 100)) (d + 50) = [] ∧ art2_323_lid7_hoofdelijk f 1 d (.ingeschreven (d + 100)) (d + 100) = [] ∧
     art2_323_lid7_hoofdelijk f 1 (d + 1) (.ingeschreven (d + 100)) d = [] ∧ art2_323_lid7_hoofdelijk f 1 d .nietVernietigd (d + 50) = [] ∧ art2_323_lid7_hoofdelijk f 1 d .nogNietIngeschreven (d + 50) = [1, 2] := by
-  simp [art2_323_lid7_hoofdelijk, titel7Tussentijds, fusieVoorbeeld, Fusieverkrijger.nummer]
+  simp [art2_323_lid7_hoofdelijk, titel7Tussentijds, fusieVoorbeeld, fusiePartij, Fusieverkrijger.nummer]
 
 /-- De partijen van dit traject, voor de vraag of de fusie te vernietigen is (art. 2:323 lid 1). -/
 @[artikel "2:323" 1]
