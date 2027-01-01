@@ -2627,8 +2627,14 @@ Breekproef: 78 veranderingen, 76 gevangen. De overige 2 veranderen de betekenis 
 | 1 Algemeen | 7:610–7:614 | `Overeenkomsten.lean` (7:610 lid 1), `ArbeidAlgemeen.lean`; 7:612 lid 1 deels in `Boek3/Handelingsbekwaamheid.lean` |
 | 2 Loon | 7:616–7:626 | `ArbeidKetenloon.lean` (7:616a–7:616f), `ArbeidLoon.lean` (7:616, 7:617–7:622), `ArbeidLoonbetaling.lean` (7:623–7:626) |
 | 2 Geen arbeid, ziekte, inhouden | 7:628–7:633 | `ArbeidNietWerken.lean` (7:628), `ArbeidOproep.lean` (7:628a, 7:628b), `ArbeidZiekteloon.lean` (7:629), `ArbeidDeskundige.lean` (7:629a), `ArbeidInhouden.lean` (7:630–7:633) |
+| 3 Vakantie en verlof | 7:634–7:645 | `ArbeidVakantieOpbouw.lean` (7:634, 7:635, 7:645), `ArbeidVakantieOpnemen.lean` (7:636–7:642), `ArbeidPolitiekVerlof.lean` (7:643) |
+| 4 Gelijke behandeling | 7:646, 7:648, 7:649 | `ArbeidGelijkeBehandeling.lean` |
+| 5 Bijzondere bedingen | 7:650–7:653a | `ArbeidBedingen.lean` (7:650–7:652), `ArbeidConcurrentie.lean` (7:653, 7:653a) |
+| 6 Verplichtingen van de werkgever | 7:654–7:658b | `ArbeidOpgave.lean` en `ArbeidOpgaveWijziging.lean` (7:654, 7:655), `ArbeidGetuigschrift.lean` (7:656, 7:657), `ArbeidVeiligheid.lean` (7:658), `ArbeidReintegratie.lean` en `ZiekteEnOntslag.lean` (7:658a), `ArbeidReintegratie.lean` en `ArbeidDeskundige.lean` (7:658b) |
 
-Vervallen zijn 7:613a tot en met 7:613c, 7:615, 7:627, 7:629b, 7:644 en 7:647. De gekozen lezingen staan in de kop van elk bestand.
+Alle 61 geldende artikelen hebben een regel, met elk lid.
+
+Vervallen zijn 7:613a tot en met 7:613c, 7:615, 7:627, 7:629b, 7:644, 7:647 en 7:658c. De gekozen lezingen staan in de kop van elk bestand.
 
 **Dwingend recht.** `ArbeidAfwijken.lean` geeft de vorm: mag er ten nadele van de werknemer worden afgeweken, in welke bron (schriftelijk, cao, regeling van een bestuursorgaan) en wat is het gevolg (`Arbeidsdwang.beding`)? Elk artikel vult dat per lid in.
 
@@ -2640,6 +2646,8 @@ Vervallen zijn 7:613a tot en met 7:613c, 7:615, 7:627, 7:629b, 7:644 en 7:647. D
 - `Arbeidsbeurt` en `minutenArbeid`: gewerkte tijd over een tijdvak.
 - `Dienstverband.voorgangers` en `binnenZesMaanden`: welke arbeidsovereenkomsten elkaar opvolgen (ook voor 7:668a). `eindeInStukken`: wanneer zoveel maanden vol zijn over meer overeenkomsten.
 - `Werktijdafspraak.oproep`: is er een oproepovereenkomst? `Ziekteverzuim`: dagnummer, tijdvak en loon bij ziekte. `Werknemerseis.afwijzen`: een eis zonder verklaring van een deskundige (7:629a en 7:658b).
+- `Vakantierecht.saldo`: hoeveel vakantie iemand op een dag nog heeft, wettelijk en bovenwettelijk; `Vakantierecht.uitkering` bij het einde.
+- `Proeftijdbeding.loopt` (voor 7:676), `Contractduur` (7:667 en 7:668), `Werkgeversgrond` en `Werknemersfout.bevrijdt` (7:661), `Reintegratieplan` en `Arbeidsaanbod` (7:660a).
 - `Loonvorm`, `Loontijdvak` en `werkdagNa`: de vorm van het loon, de betaaldag en het tellen in werkdagen.
 
 ### Nagekeken bij arbeid
@@ -2660,10 +2668,34 @@ Elk lid is gelezen door een agent die de regels niet schreef, en de herstelde re
   ziek is) en een bevinding over art. 75a WAO. Tweede lezing, zeven: de telling over meer overeenkomsten (twee keer), een opvolger die de reeks korter maakte, een nietig deel dat meetelde, een deels ingetrokken oproep (7:628a lid 3), twee ziekten tegelijk (7:629 lid 10) en een
   stelling met de verkeerde betaaldag. Derde lezing, vijf: een los dagje vooraf verlengde de zes of twaalf maanden (twee keer), een tweede ziekte na de AOW-leeftijd (7:629 lid 2), en de betaaldag bij kwartaalloon en na een beding (7:623). Vierde lezing, twee: een contract binnen een ander
   contract (`art7_628_lid6_binnenAnder`) en losse dagen na een hele maand (`eindeInStukken_dagLanger`). Algemeen bewezen is nu dat een extra stuk het einde nooit later maakt (`eindeInStukken_nooitLater`), dat een uitsluiting nooit werkt na de eerste maanden van het contract zelf
-  (`art7_628_lid5_eigenPeriode`) en dat een extra band de reeks nooit korter maakt (`reeksVan_groeit`).
+  (`art7_628_lid5_eigenPeriode`) en dat een extra band de reeks nooit korter maakt (`reeksVan_groeit`).- **7:634–7:645** (1 januari 2027), vijf lezingen. Eerste lezing, zes fouten: een boeking ging ook af van vakantie uit latere jaren, een latere stuiting veranderde een oude boeking, verzuim door zwangerschap kon vakantie worden (7:636 lid 2), extra dagen ontbraken bij politiek verlof, zwangerschapsverlof viel onder ziekte (7:635), en een gunstigere termijn werd
+  geweigerd (7:638 lid 2). Tweede lezing, vijf: afkoop hing af van de peildag (7:640 lid 2, `art7_640_lid2_verkochtVast`), de voorzitter van een waterschap kreeg geen verlof (7:643 lid 3), opbouw terwijl 7:643 niet geldt (lid 4), verlenen na het einde (7:638 lid 6) en zwangerschap buiten het verlof (7:635 lid 1 onder d). Derde lezing, twee: meer verlof dan vergadertijd
+  (`art7_643_meerDanVergaderen`) en twee oorzaken van verzuim tegelijk (`art7_635_lid1_tweeOorzaken`); de vierde vond dat die tweede regel na 104 weken nog fout was. De vijfde vond niets meer.
+- **7:646–7:653a** (1 januari 2027), drie lezingen. Twee fouten in de regels: een proeftijd die na het aangaan is afgesproken (7:652 lid 3 en 4, `art7_652_lid3_lid4_bijAangaan`) en een boete zonder vermeld bedrag (7:650 lid 1, `art7_650_lid1_bedragVermeld`); daarna nog een: de volgorde van eerdere overeenkomsten (7:652 lid 6, `art7_652_lid6_laatstGeeindigd`).
+- **7:654–7:658b** (1 januari 2027), vier lezingen. Eerste lezing, negen fouten in de regels: 7:655 lid 1 onder j, lid 3 (wijziging vooraf gemeld), lid 4 (mondeling; geweigerde wijziging) en lid 5 (raamafspraak), 7:656 lid 5 (verzoek genegeerd voordat het was gedaan), 7:658a (zwangerschap zonder ziekte) en twee koppelingen met de Arbeidsomstandighedenwet. Daarbij bleek ook
+  `Arbobeleid.voldoet` in die wet fout: een betere maatregel dan nodig telde als tekort. Tweede lezing, zeven: vier bij opeenvolgende wijzigingen (7:655 lid 3 en 4), een restgevaar na aanpak bij de bron (Arbowet 3), het eigen voorstel van de werkgever (7:658a lid 3) en loonverlies om een plan dat niet hoeft (7:629 lid 3 onder e). Derde lezing, zeven, alle bij wijzigingen tijdens het dienstverband (7:655 lid 3, 4 en 10) en bij wie geen getuigschrift uitreikt (7:656 lid 5). Vierde lezing, een: een tijdelijk contract dat vast
+  wordt (`art7_655_lid3_tijdelijkNaarVast`).
+
+### Breekproef op titel 10, afdeling 1 tot en met 6
+
+| Bestand | Gevangen | Gemist |
+|---|---|---|
+| `ArbeidAfwijken`, `ArbeidAlgemeen` | 85 | 1 |
+| `ArbeidKetenloon`, `ArbeidLoon`, `ArbeidLoonbetaling` | 317 | 23 |
+| `ArbeidNietWerken`, `ArbeidOproep` | 221 | 12 |
+| `ArbeidZiekteloon`, `ArbeidDeskundige`, `ArbeidInhouden` | 237 | 7 |
+| `ArbeidVakantieOpbouw`, `ArbeidVakantieOpnemen`, `ArbeidPolitiekVerlof` | 279 | 23 |
+| `ArbeidGelijkeBehandeling`, `ArbeidBedingen`, `ArbeidConcurrentie` | 211 | 1 |
+| `ArbeidOpgave` (daarna herzien; de herziene regels apart: 33 van 36) | 139 | 11 |
+| `ArbeidOpgaveWijziging`, `ArbeidGetuigschrift` | 114 | 2 |
+| `ArbeidVeiligheid`, `ArbeidReintegratie` | 63 | 2 |
+
+Een gat dat later is gedicht, is alleen zelf opnieuw geprobeerd en telt als gevangen. Wat is gemist, verandert geen uitkomst: een zoekgrens met speling, een waarde die niet voorkomt, of twee schrijfwijzen die op hetzelfde neerkomen.
 
 Wat ontbreekt: de vervoerovereenkomst van Boek 8 (7:616a en 7:616b) staat niet in Lean; of het om goederenvervoer over de weg gaat, is invoer. Het minimumloon komt uit de Wet minimumloon en minimumvakantiebijslag, die nog geen regels heeft. Het verlof van art. 3:1 Wet arbeid en zorg, het maximumdagloon (17 Wfsv) en de besluiten van het UWV over een langer
-tijdvak (24 en 25 WIA, 19 en 71a WAO) zijn invoer; de Wet arbeid en zorg heeft geen map. Niet gezocht: de ministeriële regelingen van 7:628 lid 8 en 9 en 7:629 lid 2 onder a, en de maatregelen van bestuur van 7:628a lid 10 en 7:631 lid 3 onder c en d.
+tijdvak (24 en 25 WIA, 19 en 71a WAO) zijn invoer. Geen map hebben de Wet arbeid en zorg, de Wet gelijke behandeling van mannen en vrouwen, de Wet allocatie arbeidskrachten door intermediairs, de Wet op de collectieve arbeidsovereenkomst en de Leerplichtwet 1969. Van de maatregel van bestuur bij 7:643 lid 3 is de tekst niet gevonden. Niet gezocht: de ministeriële regelingen van 7:628 lid 8 en 9 en 7:629 lid 2 onder a, de maatregelen van bestuur van 7:628a lid 10, 7:631 lid 3 onder c en d en 7:646 lid 2, en de regeling met de termijn voor het plan van aanpak (7:658a lid 3).
+
+Niet gemodelleerd: bij 7:655 zegt het model niet naar welke cao of regeling een opgave verwijst, en bij art. 3 Arbeidsomstandighedenwet past er maar een maatregel per gevaar in.
 
 ## Interpretatiekeuzes
 
