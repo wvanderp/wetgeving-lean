@@ -23,6 +23,8 @@ Bedragen in centen.
 5. *Uit de omstandigheden volgt anders (7:661 lid 1).* De omstandigheden kunnen de werknemer ook zonder opzet iets laten dragen, en hem met opzet of bewuste roekeloosheid juist minder. Andere lezing: zij kunnen alleen de hoofdregel doorbreken.
 6. *Voor zover verzekerd (7:661 lid 2).* Een schriftelijk beding dat verder gaat dan de verzekering, kan de werknemer vernietigen voor het deel dat daarboven ligt. Een collectieve arbeidsovereenkomst is hier geen schriftelijke overeenkomst (zie `ArbeidAfwijken.lean`).
    De wet noemt geen gevolg; omdat lid 2 de werknemer beschermt, is het beding vernietigbaar (art. 3:40 lid 2). Andere lezing van "slechts mogelijk": het is nietig.
+7. *Schade van een derde buiten het werk (7:661 lid 1).* Is de schade niet "bij de uitvoering van de overeenkomst" toegebracht, maar zijn werkgever en werknemer allebei jegens de derde aansprakelijk, dan geldt tussen hen nog art. 6:170 lid 3. Dat lid vraagt alleen dat beiden voor de schade aansprakelijk zijn.
+   Andere lezing: het geldt alleen als de werkgever op grond van art. 6:170 lid 1 of 2 aansprakelijk is, en niet bijvoorbeeld uit een contract met de derde.
 
 **Invoer.** Of een voorschrift redelijk is, of arbeid van de werknemer kan worden gevergd, of hij met opzet of bewust roekeloos handelde, en wat uit de omstandigheden volgt.
 De maatregelen en het plan van aanpak van art. 7:658a lid 2 en 3 staan nog niet in Lean; daarom is ook invoer of een maatregel redelijkerwijs nodig is.
@@ -45,11 +47,17 @@ theorem art7_659_lid1_vervanger (t : Bool) : art7_659_lid1_nagekomen false t = t
 inductive Arbeidsverbintenis where
   /-- "de arbeidsverplichting van de werknemer" -/
   | arbeidVerrichten
-  /-- Een andere plicht van de werknemer, zoals een laptop teruggeven. -/
-  | anderePlichtWerknemer
-  /-- Een plicht van de werkgever, zoals loon betalen of de werknemer tot het werk toelaten. -/
-  | plichtWerkgever
+  /-- Een andere plicht van de werknemer. `geldsom`: hij moet een geldsom betalen, zoals een boete; anders iets anders doen, zoals een laptop teruggeven. -/
+  | anderePlichtWerknemer (geldsom : Bool)
+  /-- Een plicht van de werkgever. `geldsom`: hij moet een geldsom betalen, zoals loon; anders iets anders doen, zoals de werknemer tot het werk toelaten. -/
+  | plichtWerkgever (geldsom : Bool)
   deriving DecidableEq, Repr
+
+/-- Strekt de veroordeling "tot betaling van een geldsom" (art. 611a lid 1 Rv)? Arbeid verrichten is dat niet. -/
+@[artikel "7:659" 2]
+def Arbeidsverbintenis.totGeldsom : Arbeidsverbintenis → Bool
+  | .arbeidVerrichten => false
+  | .anderePlichtWerknemer geldsom | .plichtWerkgever geldsom => geldsom
 
 /-- Waarmee de eiser de nakoming kracht wil bijzetten (art. 7:659 lid 2). -/
 @[artikel "7:659" 2]
@@ -63,23 +71,30 @@ inductive Nakomingsprikkel where
 @[artikel "7:659" 2]
 def art7_659_lid2_toegelaten (plicht : Arbeidsverbintenis) (p : Nakomingsprikkel) : Bool := p == .geen || plicht != .arbeidVerrichten
 
-/-- Art. 7:659 lid 2 met 3:296 lid 1 en art. 611a Rv: kan de rechter deze plicht, die geen geldschuld is, met dit dwangmiddel opleggen? Voor gijzeling stelt art. 585 en 587 Rv nog eigen eisen (`gijzelingMogelijk`). -/
+/-- Art. 7:659 lid 2 met 3:296 lid 1 en art. 611a Rv: kan de rechter deze plicht met dit dwangmiddel opleggen? Bij een geldsom kan geen dwangsom (art. 611a lid 1 Rv) en geen gijzeling (art. 585 onder a Rv; de uitkeringen van onderdeel b horen niet bij een arbeidsovereenkomst). `gijzelingMogelijk`: aan art. 587 Rv is voldaan. -/
 @[artikel "7:659" 2, artikel "3:296" 1]
 def nakomingMetPrikkel (v : Nakomingsvordering) (plicht : Arbeidsverbintenis) (p : Nakomingsprikkel) (gijzelingMogelijk : Bool) : Bool :=
   art3_296_lid1_veroordeling v && art7_659_lid2_toegelaten plicht p && match p with
     | .geen => true
-    | .dwangsom => WetboekVanBurgerlijkeRechtsvordering.art611a_kanOpleggen true false
-    | .gijzeling => gijzelingMogelijk
+    | .dwangsom => WetboekVanBurgerlijkeRechtsvordering.art611a_kanOpleggen true plicht.totGeldsom
+    | .gijzeling => !plicht.totGeldsom && gijzelingMogelijk
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "585" voor nakomingMetPrikkel omdat "art. 7:659 lid 2: gijzeling, nu lijfsdwang, bij een veroordeling tot iets anders dan betaling van geld"
 vereist WetboekVanBurgerlijkeRechtsvordering art "587" voor nakomingMetPrikkel omdat "art. 7:659 lid 2: lijfsdwang alleen als een ander dwangmiddel onvoldoende uitkomst biedt"
 
-/-- **Niemand wordt met een dwangsom of een cel aan het werk gezet.** De rechter kan de werknemer wel tot werken veroordelen. Voor zijn andere plichten en voor die van de werkgever blijft de dwangsom van art. 611a Rv mogelijk, en lijfsdwang als Rv die toelaat. -/
+/-- **Niemand wordt met een dwangsom of een cel aan het werk gezet.** De rechter kan de werknemer wel tot werken veroordelen. Voor zijn andere plichten en voor die van de werkgever blijft de dwangsom van art. 611a Rv mogelijk, en lijfsdwang als Rv die toelaat, zolang het niet om een geldsom gaat (`art7_659_lid2_geldsom`). -/
 theorem art7_659_lid2_geenDwangarbeid (v : Nakomingsvordering) (h : art3_296_lid1_veroordeling v = true) (g : Bool) :
     nakomingMetPrikkel v .arbeidVerrichten .geen g = true ∧ nakomingMetPrikkel v .arbeidVerrichten .dwangsom g = false ∧ nakomingMetPrikkel v .arbeidVerrichten .gijzeling g = false ∧
-    nakomingMetPrikkel v .anderePlichtWerknemer .dwangsom g = true ∧ nakomingMetPrikkel v .plichtWerkgever .dwangsom g = true ∧ nakomingMetPrikkel v .anderePlichtWerknemer .gijzeling g = g ∧
+    nakomingMetPrikkel v (.anderePlichtWerknemer false) .dwangsom g = true ∧ nakomingMetPrikkel v (.plichtWerkgever false) .dwangsom g = true ∧ nakomingMetPrikkel v (.anderePlichtWerknemer false) .gijzeling g = g ∧
     nakomingMetPrikkel { v with verplicht := false } .arbeidVerrichten .geen g = false := by
-  cases g <;> simp [nakomingMetPrikkel, h, art7_659_lid2_toegelaten, WetboekVanBurgerlijkeRechtsvordering.art611a_kanOpleggen] <;> simp [art3_296_lid1_veroordeling, Nakomingsvordering.toewijsbaar, art3_303_komtToe]
+  cases g <;> simp [nakomingMetPrikkel, h, art7_659_lid2_toegelaten, Arbeidsverbintenis.totGeldsom, WetboekVanBurgerlijkeRechtsvordering.art611a_kanOpleggen] <;> simp [art3_296_lid1_veroordeling, Nakomingsvordering.toewijsbaar, art3_303_komtToe]
+
+/-- **Een werkgever die het loon niet betaalt, krijgt geen dwangsom en gaat niet in gijzeling**: loon is een geldsom. Laat hij de werknemer niet tot het werk toe, dan kan een dwangsom wel. Voor de werknemer die een boete moet betalen of een laptop moet teruggeven, is het net zo. De veroordeling zelf kan altijd. Arbeid verrichten is geen geldsom; daar staat lid 2 zelf in de weg. -/
+theorem art7_659_lid2_geldsom (v : Nakomingsvordering) (h : art3_296_lid1_veroordeling v = true) (geldsom g : Bool) :
+    nakomingMetPrikkel v (.plichtWerkgever geldsom) .dwangsom g = !geldsom ∧ nakomingMetPrikkel v (.anderePlichtWerknemer geldsom) .dwangsom g = !geldsom ∧
+    nakomingMetPrikkel v (.plichtWerkgever geldsom) .gijzeling g = (!geldsom && g) ∧ nakomingMetPrikkel v (.anderePlichtWerknemer geldsom) .gijzeling g = (!geldsom && g) ∧
+    nakomingMetPrikkel v (.plichtWerkgever geldsom) .geen g = true ∧ Arbeidsverbintenis.totGeldsom .arbeidVerrichten = false := by
+  cases geldsom <;> cases g <;> simp [nakomingMetPrikkel, h, art7_659_lid2_toegelaten, Arbeidsverbintenis.totGeldsom, WetboekVanBurgerlijkeRechtsvordering.art611a_kanOpleggen]
 
 /-! ## Voorschriften (art. 7:660) -/
 
@@ -198,18 +213,18 @@ theorem art7_660a_spiegel (z : Ziektegeval) : ((∀ q, art7_660a_verplicht z q =
 
 /-! ## Schade door de werknemer (art. 7:661) -/
 
-/-- Wie de schade lijdt (art. 7:661 lid 1). -/
-@[artikel "7:661" 1]
+/-- Wie de schade lijdt (art. 7:661 lid 1 en 6:170 lid 3). -/
+@[artikel "7:661" 1, artikel "6:170" 3]
 inductive Schadelijder where
   | werkgever
-  /-- "een derde"; `werkgeverGehouden`: de werkgever moet hem die schade vergoeden. -/
-  | derde (werkgeverGehouden : Bool)
+  /-- "een derde"; `werkgeverGehouden`: de werkgever moet hem die schade vergoeden; `werknemerAansprakelijk`: de werknemer is ook zelf jegens hem aansprakelijk. -/
+  | derde (werkgeverGehouden werknemerAansprakelijk : Bool)
   deriving DecidableEq, Repr
 
 /-- Schade die een werknemer toebrengt (art. 7:661 lid 1). -/
 @[artikel "7:661" 1]
 structure Werknemersschade where
-  /-- Wat hij de werkgever volgens de gewone regels zou moeten betalen, zoals art. 6:74 of 6:162, met eigen schuld verrekend. -/
+  /-- Wat hij de werkgever volgens de gewone regels zou moeten betalen, zoals art. 6:74, 6:162 of 6:10, met eigen schuld verrekend, maar zonder art. 7:661 en 6:170 lid 3: die past `teVergoeden` toe. -/
   volgensGewoneRegels : Nat
   /-- "bij de uitvoering van de overeenkomst" -/
   bijUitvoering : Bool := true
@@ -222,28 +237,43 @@ structure Werknemersschade where
 
 /-- Art. 7:661 lid 1: gaat dit lid over deze schade? -/
 @[artikel "7:661" 1]
-def Werknemersschade.onderLid1 (s : Werknemersschade) : Bool := s.bijUitvoering && s.lijder != .derde false
+def Werknemersschade.onderLid1 (s : Werknemersschade) : Bool := s.bijUitvoering && match s.lijder with
+  | .werkgever => true
+  | .derde werkgeverGehouden _ => werkgeverGehouden
 
-/-- Art. 7:661 lid 1: wat de werknemer de werkgever moet vergoeden. De maatstaf is die van art. 6:170 lid 3: niets, tenzij de schade het gevolg is van opzet of bewuste roekeloosheid, of uit de omstandigheden iets anders volgt. Valt de schade buiten lid 1, dan gelden de gewone regels. -/
+/-- Art. 6:170 lid 3: zijn de werknemer en de werkgever "beiden voor de schade aansprakelijk" jegens een derde? Of de schade bij de uitvoering van de overeenkomst ontstond, vraagt dat lid niet (lezing 7). -/
+@[artikel "6:170" 3]
+def Werknemersschade.beidenAansprakelijk (s : Werknemersschade) : Bool := s.lijder == .derde true true
+
+/-- Art. 7:661 lid 1: wat de werknemer de werkgever moet vergoeden. De maatstaf is die van art. 6:170 lid 3: niets, tenzij de schade het gevolg is van opzet of bewuste roekeloosheid, of uit de omstandigheden iets anders volgt. Valt de schade buiten lid 1, dan kan art. 6:170 lid 3 zelf nog gelden, en anders gelden de gewone regels. -/
 @[artikel "7:661" 1, artikel "6:170" 3]
 def Werknemersschade.teVergoeden (s : Werknemersschade) : Nat :=
-  if s.onderLid1 then art6_170_lid3_deelOndergeschikte s.volgensGewoneRegels (s.opzet || s.bewusteRoekeloosheid) s.volgensGewoneRegels s.andersUitOmstandigheden else s.volgensGewoneRegels
+  if s.onderLid1 || s.beidenAansprakelijk then art6_170_lid3_deelOndergeschikte s.volgensGewoneRegels (s.opzet || s.bewusteRoekeloosheid) s.volgensGewoneRegels s.andersUitOmstandigheden else s.volgensGewoneRegels
 
-/-- **Een werknemer die een fout maakt, betaalt de schade van zijn baas niet**, ook geen deel, behalve bij opzet of bewuste roekeloosheid. De omstandigheden kunnen beide kanten op tot iets anders leiden. Schade buiten het werk betaalt hij gewoon. -/
+/-- **Een werknemer die een fout maakt, betaalt de schade van zijn baas niet**, ook geen deel, behalve bij opzet of bewuste roekeloosheid. De omstandigheden kunnen beide kanten op tot iets anders leiden. Schade die hij zijn werkgever buiten het werk toebrengt, betaalt hij gewoon. -/
 theorem art7_661_lid1_fout (n a : Nat) (h : a ≤ n) : let s : Werknemersschade := { volgensGewoneRegels := n }
     s.teVergoeden = 0 ∧ { s with opzet := true }.teVergoeden = n ∧ { s with bewusteRoekeloosheid := true }.teVergoeden = n ∧ { s with andersUitOmstandigheden := some a }.teVergoeden = a ∧
-    { s with opzet := true, andersUitOmstandigheden := some a }.teVergoeden = a ∧ { s with bijUitvoering := false }.teVergoeden = n ∧ { s with lijder := .derde true }.teVergoeden = 0 ∧ { s with lijder := .derde false }.teVergoeden = n := by
-  simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, art6_170_lid3_deelOndergeschikte, Nat.min_eq_right h]
+    { s with opzet := true, andersUitOmstandigheden := some a }.teVergoeden = a ∧ { s with bijUitvoering := false }.teVergoeden = n ∧ (∀ w, { s with lijder := .derde true w }.teVergoeden = 0 ∧ { s with lijder := .derde false w }.teVergoeden = n) := by
+  simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, Werknemersschade.beidenAansprakelijk, art6_170_lid3_deelOndergeschikte, Nat.min_eq_right h]
 
 /-- **Rijdt een koerier een klant aan, dan kan zijn werkgever die schade niet op hem verhalen.** De werkgever is volgens art. 6:170 aansprakelijk, dus valt de schade onder art. 7:661. Wat hij dan van de koerier terugkrijgt, is precies het deel van art. 6:170 lid 3. -/
-theorem art7_661_en_6_170 (n : Nat) (opzet : Bool) (anders : Option Nat) : let s : Werknemersschade := { volgensGewoneRegels := n, lijder := .derde ((Werkverband.zakelijk true true).aansprakelijk true), opzet := opzet, andersUitOmstandigheden := anders }
+theorem art7_661_en_6_170 (n : Nat) (opzet : Bool) (anders : Option Nat) : let s : Werknemersschade := { volgensGewoneRegels := n, lijder := .derde ((Werkverband.zakelijk true true).aansprakelijk true) true, opzet := opzet, andersUitOmstandigheden := anders }
     s.teVergoeden = art6_170_lid3_deelOndergeschikte n opzet n anders ∧ { s with opzet := false, andersUitOmstandigheden := none }.teVergoeden = 0 := by
   simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, Werkverband.aansprakelijk, art6_170_lid3_deelOndergeschikte]
 
-/-- **Verwondt een werknemer een collega, dan haalt de werkgever het doorbetaalde loon niet bij hem terug** (art. 6:107a lid 4), en ook andere schade niet (art. 7:661). Beide artikelen vragen opzet of bewuste roekeloosheid; alleen art. 7:661 laat daarnaast ruimte voor de omstandigheden. -/
-theorem art7_661_en_6_107a (l : Loonschade) (z : Ziektegeval) (k v n : Nat) (h : 0 < n) : let s (opzet : Bool) : Werknemersschade := { volgensGewoneRegels := n, opzet := opzet }
-    l.verhaal (.werknemer (s false).opzet) z k v = 0 ∧ (s false).teVergoeden = 0 ∧ l.verhaal (.werknemer (s true).opzet) z k v = l.verhaal .buitenstaander z k v ∧ 0 < (s true).teVergoeden := by
-  refine ⟨rfl, ?_, rfl, ?_⟩ <;> simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, art6_170_lid3_deelOndergeschikte, h]
+/-- **Ook voor schade buiten de uitvoering van het werk kan de werkgever niet altijd bij de werknemer terecht.** Zijn beiden jegens de derde aansprakelijk, dan beschermt art. 6:170 lid 3 de werknemer net zo. Is een van beiden dat niet, of lijdt de werkgever zelf de schade, dan gelden de gewone regels. -/
+theorem art7_661_buitenUitvoering (n : Nat) (opzet roekeloos : Bool) (anders : Option Nat) : let s (lijder : Schadelijder) : Werknemersschade := { volgensGewoneRegels := n, bijUitvoering := false, lijder := lijder, opzet := opzet, bewusteRoekeloosheid := roekeloos, andersUitOmstandigheden := anders }
+    (s (.derde true true)).teVergoeden = art6_170_lid3_deelOndergeschikte n (opzet || roekeloos) n anders ∧ (s (.derde true false)).teVergoeden = n ∧ (s (.derde false true)).teVergoeden = n ∧ (s .werkgever).teVergoeden = n ∧
+    ({ volgensGewoneRegels := n, bijUitvoering := false, lijder := .derde true true } : Werknemersschade).teVergoeden = 0 := by
+  simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, Werknemersschade.beidenAansprakelijk, art6_170_lid3_deelOndergeschikte]
+
+/-- **Verwondt een werknemer een collega, dan haalt de werkgever het doorbetaalde loon niet bij hem terug** (art. 6:107a lid 4), en ook andere schade niet (art. 7:661). Bij opzet en bij bewuste roekeloosheid kan het allebei wel. Volgt uit de omstandigheden iets anders, dan telt dat alleen bij art. 7:661: het loon van art. 6:107a hangt daar niet van af. -/
+theorem art7_661_en_6_107a (l : Loonschade) (z : Ziektegeval) (k v n a : Nat) (opzet roekeloos : Bool) :
+    let s (anders : Option Nat) : Werknemersschade := { volgensGewoneRegels := n, opzet := opzet, bewusteRoekeloosheid := roekeloos, andersUitOmstandigheden := anders }
+    let loon (anders : Option Nat) := l.verhaal (.werknemer ((s anders).opzet || (s anders).bewusteRoekeloosheid)) z k v
+    loon none = (if opzet || roekeloos then l.verhaal .buitenstaander z k v else 0) ∧ (s none).teVergoeden = (if opzet || roekeloos then n else 0) ∧
+    loon (some a) = loon none ∧ (s (some a)).teVergoeden = min n a := by
+  cases opzet <;> cases roekeloos <;> simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, art6_170_lid3_deelOndergeschikte, Loonschade.verhaal]
 
 /-- **Een bewaker in loondienst betaalt niet voor een moment van onoplettendheid, ook al zegt titel 9 dat een bewaarnemer dat moet.** De twee antwoorden botsen en titel 10 gaat voor (art. 7:610 lid 2). Bij opzet zeggen beide titels hetzelfde. -/
 theorem art7_661_bovenBewaarneming (n : Nat) (h : 0 < n) : let inDienst : Contract := ⟨.werk .bewaren true .onbepaald, .geld⟩

@@ -16,14 +16,16 @@ De vervreemder is de werkgever tot de overgang, de verkrijger die daarna. Andere
 1. *Het tijdstip (7:663).* De overgang vindt plaats op dag `op`. Vanaf die dag is de verkrijger werkgever. Een verplichting die op die dag ontstaat, is niet "ontstaan vóór dat tijdstip". Andere lezing: op het uur van de overgang.
 2. *Gedurende een jaar na de overgang (7:663).* Tot en met dezelfde datum een jaar later. Daarna is de vervreemder niet meer verbonden, ook niet na een aanmaning: het is geen verjaring. Beslissend is de dag waarop de werknemer hem in rechte aanspreekt. Andere lezingen: een aanmaning binnen het jaar is genoeg; of de
    vervreemder komt na het jaar ook vrij als er al een procedure loopt. De Algemene termijnenwet verlengt de termijn niet: die geldt niet voor een termijn van een jaar.
-3. *Ontstaan (7:663).* Loon ontstaat naarmate er wordt gewerkt, ook als het later wordt betaald. Voor een maand waarin de overgang valt, zijn er dus twee posten. Andere lezing: de dag waarop het opeisbaar wordt.
+3. *Ontstaan (7:663).* Loon ontstaat naarmate er wordt gewerkt, ook als het later wordt betaald. Voor een maand waarin de overgang valt, zijn er dus twee posten. Voor de dag waarop iets ontstaat, is niemand ervoor verbonden. Andere lezing: de dag waarop het opeisbaar wordt.
 4. *Onderdelen a, b en c (7:664 lid 1).* Eén ervan is genoeg. De wet zet er geen "of" tussen.
 5. *Pensioen dat niet overgaat (7:664).* De vervreemder blijft dan verbonden voor wat voor de overgang is ontstaan, zonder het jaar van art. 7:663: dat hoort bij verplichtingen waarvoor ook de verkrijger verbonden is. Uit de oude pensioenovereenkomst ontstaat daarna niets nieuws. Andere lezing: de tweede zin van art. 7:663 geldt ook hier, omdat art. 7:664 alleen de eerste buiten toepassing laat.
 6. *Op verzoek van de werknemer beëindigd (7:665 onder a).* Ook een einde met wederzijds goedvinden waarom de werknemer vroeg. Of dat onder art. 7:673 een vergoeding geeft, zegt dat artikel.
 7. *De artikelen 662 tot en met 665 (7:666).* Art. 7:665a valt daarbuiten: ook een failliete werkgever moet zijn werknemers inlichten. Wat een overgang is, volgt daarvoor nog steeds uit art. 7:662. Andere lezing: zonder art. 7:662 is er voor art. 7:665a geen overgang meer.
 8. *Het zeeschip (7:666a).* Voldoet een schip niet aan lid 1, dan mist alleen wie op dat schip werkt de bescherming, en niet de rest van het personeel. Andere lezing: dan geldt de afdeling voor de hele overgang niet.
 9. *Opzeggen bij alleen zeeschepen (7:670 lid 8).* Is de afdeling niet van toepassing, dan is er geen "in artikel 662 … bedoelde overgang" en geldt ook het opzegverbod niet. Andere lezing: het verbod blijft, want alleen art. 7:666 noemt het.
-10. *Failliet verklaard (7:666 onder a).* Uiterlijk op de dag van de overgang. Surseance van betaling noemt de wet niet.
+10. *Failliet verklaard (7:666 onder a).* Uiterlijk op de dag van de overgang. Surseance van betaling noemt de wet niet. Ook voor het opzegverbod van art. 7:670 lid 8 telt de dag van de overgang en niet die van de opzegging: art. 7:666 zet dat lid opzij voor "de overgang van een onderneming indien" de werkgever failliet is.
+    Wie voor het faillissement wegens de komende overgang is ontslagen, kan zich dus niet op lid 8 beroepen als de overgang pas daarna volgt. Andere lezing: de toestand op de dag van de opzegging beslist, zodat een opzegging van voor het faillissement verboden blijft.
+11. *Ingesteld krachtens artikel 35c of 35d (7:665a).* De instelling beslist. Was de personeelsvertegenwoordiging geldig ingesteld en is zij er nog, dan telt zij ook als de onderneming daarna vijftig of meer mensen kreeg of een lid vertrok. Andere lezing: zij telt alleen zolang de onderneming binnen de grenzen van die artikelen blijft.
 
 **Invoer.** Of de eenheid haar identiteit behoudt, of een wijziging aanmerkelijk is, of een bericht tijdig was, en of een opzegging wegens de overgang is gedaan. Wat er geldt als een werknemer niet mee wil, zegt de tekst niet.
 Art. 7:673 staat nog niet in Lean; het moet het initiatief van `art7_665_initiatief` gebruiken.
@@ -319,18 +321,19 @@ def Bedrijfsovergang.vervreemderTot (o : Bedrijfsovergang) : Dag := termijnEinde
 @[artikel "7:663"]
 def Werkgeverspost.vervreemderNaast (p : Werkgeverspost) (o : Bedrijfsovergang) (d : Dag) : Bool := !p.isRecht && decide (p.ontstaan < o.op) && decide (d ≤ o.vervreemderTot)
 
-/-- Art. 7:663 en 7:664: wie op dag `d` het recht heeft, of tot de verplichting is gehouden. -/
+/-- Art. 7:663 en 7:664: wie op dag `d` het recht heeft, of tot de verplichting is gehouden. Voor de post is ontstaan, is dat niemand. -/
 @[artikel "7:663", artikel "7:664" 1, artikel "7:664" 3]
 def Werkgeverspost.partijen (p : Werkgeverspost) (o : Bedrijfsovergang) (d : Dag) : List Overgangspartij :=
-  if d < o.op || !p.werknemerGaatOver o then [.vervreemder]
+  if d < p.ontstaan then []
+  else if d < o.op || !p.werknemerGaatOver o then [.vervreemder]
   else if p.gaatOver o then .verkrijger :: (if p.vervreemderNaast o d then [.vervreemder] else [])
   else if p.ontstaan < o.op then [.vervreemder] else []
 
-/-- Art. 7:663, tweede zin, met 6:6 lid 2 en 6:7 lid 1: welk deel van een geldschuld de werknemer op dag `d` van deze partij kan vorderen, als teller en noemer. Twee verbonden werkgevers zijn hoofdelijk verbonden. -/
+/-- Art. 7:663, tweede zin, met 6:6 lid 2 en 6:7 lid 1: welk deel van een geldschuld de werknemer op dag `d` van deze partij kan vorderen, als teller en noemer. Van een recht van de werkgever valt voor de werknemer niets te vorderen: de wet spreekt van "de nakoming van de verplichtingen". Twee verbonden werkgevers zijn hoofdelijk verbonden. -/
 @[artikel "7:663", artikel "6:6" 2, artikel "6:7" 1]
 def Werkgeverspost.teVorderen (p : Werkgeverspost) (o : Bedrijfsovergang) (d : Dag) (schuld : Nat) (van : Overgangspartij) : Option (Nat × Nat) :=
   let verbonden := p.partijen o d
-  if verbonden.contains van then some ((art6_6_verdeling false (some .hoofdelijk) none false).teVorderen schuld verbonden.length) else none
+  if !p.isRecht && verbonden.contains van then some ((art6_6_verdeling false (some .hoofdelijk) none false).teVorderen schuld verbonden.length) else none
 
 /-- Een werknemer die al jaren in dienst is, met een verplichting die op dag `ontstaan` ontstond. -/
 def voorbeeldPost (ontstaan : Datum) : Werkgeverspost := { ontstaan := ontstaan.nr, dienst := { van := Datum.nr ⟨2020, 1, 1⟩ } }
@@ -344,6 +347,28 @@ theorem art7_663_jaar (s : Nat) : let o : Bedrijfsovergang := { op := Datum.nr �
   have h : let o : Bedrijfsovergang := { op := Datum.nr ⟨2026, 6, 1⟩ }; let oud := voorbeeldPost ⟨2026, 5, 31⟩
       oud.partijen o (Datum.nr ⟨2027, 6, 1⟩) = [.verkrijger, .vervreemder] ∧ oud.partijen o (Datum.nr ⟨2027, 6, 2⟩) = [.verkrijger] := by decide +kernel
   refine ⟨by decide +kernel, by decide +kernel, h.1, h.2, by decide +kernel, ?_, ?_, ?_, rfl⟩ <;> simp only [Werkgeverspost.teVorderen, h.1, h.2] <;> rfl
+
+/-- **Van een recht van de werkgever heeft de werknemer niets te vorderen**, bij geen van beiden en op geen enkele dag. Een concurrentiebeding gaat over, maar geeft de werknemer geen vordering; achterstallig loon van dezelfde dag wel. -/
+theorem art7_663_alleenVerplichtingen (p : Werkgeverspost) (o : Bedrijfsovergang) (d : Dag) (s : Nat) (van : Overgangspartij) (h : p.isRecht = true) : p.teVorderen o d s van = none ∧
+    (let koop : Bedrijfsovergang := { op := Datum.nr ⟨2026, 6, 1⟩ }; let beding := { voorbeeldPost ⟨2026, 5, 31⟩ with isRecht := true }
+      beding.partijen koop koop.op = [.verkrijger] ∧ ((voorbeeldPost ⟨2026, 5, 31⟩).teVorderen koop koop.op 100 .verkrijger).isSome = true) := by
+  refine ⟨by simp [Werkgeverspost.teVorderen, h], by decide +kernel⟩
+
+/-- **Voor loon dat nog niet is ontstaan, is niemand verbonden.** Ontstaat het op of na de dag van de overgang, dan bindt het de vervreemder nooit, als de werknemer mee overging. Wie niet mee overging, houdt de vervreemder ook voor zijn latere loon als werkgever. -/
+theorem art7_663_ontstaan (p : Werkgeverspost) (o : Bedrijfsovergang) (d : Dag) (s : Nat) : (d < p.ontstaan → p.partijen o d = [] ∧ ∀ van, p.teVorderen o d s van = none) ∧
+    (o.op ≤ p.ontstaan → p.werknemerGaatOver o = true → .vervreemder ∉ p.partijen o d ∧ p.teVorderen o d s .vervreemder = none) ∧
+    (p.ontstaan ≤ d → p.werknemerGaatOver o = false → p.partijen o d = [.vervreemder]) := by
+  refine ⟨fun h => ?_, fun h hw => ?_, fun h hw => ?_⟩
+  · simp [Werkgeverspost.teVorderen, Werkgeverspost.partijen, h]
+  · have hn : Overgangspartij.vervreemder ∉ p.partijen o d := by
+      unfold Werkgeverspost.partijen
+      by_cases h1 : d < p.ontstaan
+      · simp [h1]
+      · have h2 : ¬ d < o.op := Nat.not_lt.2 (Nat.le_trans h (Nat.not_lt.1 h1))
+        have h3 : ¬ p.ontstaan < o.op := Nat.not_lt.2 h
+        cases hg : p.gaatOver o <;> simp [h1, h2, h3, hw, Werkgeverspost.vervreemderNaast]
+    exact ⟨hn, by simp [Werkgeverspost.teVorderen, hn]⟩
+  · simp [Werkgeverspost.partijen, Nat.not_lt.2 h, hw]
 
 /-- **Een jaar is een jaar, ook als de laatste dag een zondag is.** Na een overgang op 1 augustus 2026 is zondag 1 augustus 2027 de laatste dag: de Algemene termijnenwet verlengt een termijn van een jaar niet. Na een overgang op 28 februari 2027 telt 29 februari 2028 nog mee, en na 29 februari 2028 loopt het jaar tot en met
 28 februari 2029. -/
@@ -365,6 +390,7 @@ theorem art7_663_wieGaatMee (d : Dag) (h : 1000 < d) : let o : Bedrijfsovergang 
   have h3 : 1 ≤ d := Nat.lt_trans (by decide : 0 < 1000) h
   simp [Werkgeverspost.partijen, Werkgeverspost.gaatOver, Werkgeverspost.werknemerGaatOver, Werkgeverspost.vervreemderNaast, Bedrijfsovergang.beschermt, Bedrijfsovergang.afdelingGeldt, Bedrijfsovergang.isOvergang,
     EconomischeEenheid.voldoet, Overgangsomvang.alsOnderneming, art7_666_uitgezonderd, Postsoort.uitgezonderd, h2, h3]
+  exact Nat.le_add_right d 5001
 
 /-- **Werkt een matroos op een schip dat uit de Unie verdwijnt, dan blijft hij bij de rederij die verkocht; zijn collega op kantoor gaat mee** (art. 7:666a lid 1). -/
 theorem art7_663_matroos : let o : Bedrijfsovergang := { op := Datum.nr ⟨2026, 6, 1⟩, zeeschepen := .onderdeel, verkrijgerInUnie := false, ondernemingBlijftInUnie := false }; let p := voorbeeldPost ⟨2026, 7, 1⟩
@@ -456,20 +482,27 @@ inductive Overgangsbericht where
 @[artikel "7:665a"]
 def Overgangsbericht.alle : List Overgangsbericht := [.voorgenomenBesluit, .voorgenomenDatum, .reden, .juridischeGevolgen, .economischeGevolgen, .socialeGevolgen, .overwogenMaatregelen]
 
-/-- Art. 7:665a: is er "geen ondernemingsraad … noch een personeelsvertegenwoordiging … ingesteld krachtens artikel 35c, eerste lid, of artikel 35d, eerste lid", van de Wet op de ondernemingsraden? Die moet aan dat artikel voldoen: ten minste drie gekozen leden, in een onderneming zonder plicht tot een ondernemingsraad. -/
+/-- Art. 7:665a: is er "geen ondernemingsraad … noch een personeelsvertegenwoordiging … ingesteld krachtens artikel 35c, eerste lid, of artikel 35d, eerste lid", van de Wet op de ondernemingsraden? `b`: de onderneming nu; `bijInstelling`: toen de vertegenwoordiging werd ingesteld. Toen moest zij aan dat artikel voldoen: ten minste drie gekozen leden, in een onderneming zonder ondernemingsraad en zonder plicht daartoe. Nu moet zij er nog zijn (lezing 11). -/
 @[artikel "7:665a"]
-def art7_665a_zonderVertegenwoordiging (b : Bedrijf) : Bool := !b.ondernemingsraad && !(b.soortVertegenwoordiging.isSome && b.vertegenwoordiging.any (·.geldig))
+def art7_665a_zonderVertegenwoordiging (b : Bedrijf) (bijInstelling : Bedrijf := b) : Bool :=
+  !b.ondernemingsraad && !(b.vertegenwoordiging.isSome && bijInstelling.soortVertegenwoordiging.isSome && bijInstelling.vertegenwoordiging.any (·.geldig))
 
 /-- Art. 7:665a: wat de werkgever een eigen werknemer nog had moeten laten weten. `betrokken`: die is "betrokken … bij de overgang"; `tijdigGemeld`: wat hij tijdig hoorde. -/
 @[artikel "7:665a"]
-def art7_665a_ontbreekt (o : Bedrijfsovergang) (opZeeschip : Bool) (b : Bedrijf) (betrokken : Bool) (tijdigGemeld : List Overgangsbericht) : List Overgangsbericht :=
-  if o.afdelingGeldt opZeeschip && art7_665a_zonderVertegenwoordiging b && betrokken then Overgangsbericht.alle.filter fun m => !tijdigGemeld.contains m else []
+def art7_665a_ontbreekt (o : Bedrijfsovergang) (opZeeschip : Bool) (b : Bedrijf) (betrokken : Bool) (tijdigGemeld : List Overgangsbericht) (bijInstelling : Bedrijf := b) : List Overgangsbericht :=
+  if o.afdelingGeldt opZeeschip && art7_665a_zonderVertegenwoordiging b bijInstelling && betrokken then Overgangsbericht.alle.filter fun m => !tijdigGemeld.contains m else []
 
-/-- **Zonder ondernemingsraad of personeelsvertegenwoordiging moet de werkgever het personeel zelf inlichten.** Een vertegenwoordiging met twee leden, of een vertegenwoordiging in een bedrijf van vijftig dat een ondernemingsraad moet hebben, telt niet. Vertelt hij alleen dat en wanneer hij verkoopt, dan ontbreken nog vijf onderwerpen. -/
+/-- **Zonder ondernemingsraad of personeelsvertegenwoordiging moet de werkgever het personeel zelf inlichten.** Een vertegenwoordiging met twee leden, of een die is ingesteld toen het bedrijf al vijftig mensen had en een ondernemingsraad moest hebben, telt niet. Vertelt hij alleen dat en wanneer hij verkoopt, dan ontbreken nog vijf onderwerpen. -/
 theorem art7_665a_wie (d : Dag) : let o : Bedrijfsovergang := { op := d }; let n (b : Bedrijf) := (art7_665a_ontbreekt o false b true []).length
     n ⟨20, false, none⟩ = 7 ∧ n ⟨20, true, none⟩ = 0 ∧ n ⟨20, false, some ⟨3, true⟩⟩ = 0 ∧ n ⟨5, false, some ⟨3, true⟩⟩ = 0 ∧ n ⟨20, false, some ⟨2, true⟩⟩ = 7 ∧ n ⟨50, false, some ⟨3, true⟩⟩ = 7 ∧
     art7_665a_ontbreekt o false ⟨20, false, none⟩ false [] = [] ∧
     art7_665a_ontbreekt o false ⟨20, false, none⟩ true [.voorgenomenBesluit, .voorgenomenDatum] = [.reden, .juridischeGevolgen, .economischeGevolgen, .socialeGevolgen, .overwogenMaatregelen] := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **Groeit een bedrijf van twintig naar zestig mensen, dan telt de personeelsvertegenwoordiging die het al had nog mee.** Was zij bij de instelling niet geldig, of bestaat zij niet meer, dan moet de werkgever het personeel zelf inlichten. Vertrekt later een van de drie leden, dan blijft zij ingesteld. -/
+theorem art7_665a_naGroei (d : Dag) : let pvt (leden : Nat) : Option WetOpDeOndernemingsraden.Vertegenwoordiging := some ⟨leden, true⟩
+    let n (nu toen : Bedrijf) := (art7_665a_ontbreekt { op := d } false nu true [] toen).length
+    n ⟨60, false, pvt 3⟩ ⟨20, false, pvt 3⟩ = 0 ∧ n ⟨60, false, pvt 3⟩ ⟨50, false, pvt 3⟩ = 7 ∧ n ⟨60, false, pvt 3⟩ ⟨20, false, pvt 2⟩ = 7 ∧ n ⟨60, false, none⟩ ⟨20, false, pvt 3⟩ = 7 ∧ n ⟨20, false, pvt 2⟩ ⟨20, false, pvt 3⟩ = 0 ∧
+    n ⟨60, true, none⟩ ⟨20, false, none⟩ = 0 := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **Wie volgens de Wet op de ondernemingsraden het hele personeel bijeen moet roepen, moet het ook over een overgang inlichten** (art. 35b lid 1 van die wet). Andersom niet: een bedrijf van vijf hoeft geen vergadering te houden, maar moet zijn mensen wel inlichten. -/
 theorem art7_665a_vergaderplicht (b : Bedrijf) (h : b.vergaderplicht = true) : art7_665a_zonderVertegenwoordiging b = true ∧
@@ -489,7 +522,7 @@ theorem art7_665a_faillissement (d : Dag) : let b : Bedrijf := ⟨20, false, non
 
 /-! ## Geen ontslag wegens de overgang (art. 7:670 lid 8) -/
 
-/-- Art. 7:670 lid 8 met 7:666: mag de werkgever de arbeidsovereenkomst niet opzeggen? `werkzaam`: de werknemer werkt in zijn onderneming; `wegensOvergang`: de overgang is de reden van de opzegging. De andere opzegverboden van art. 7:670 staan hier niet. -/
+/-- Art. 7:670 lid 8 met 7:666: mag de werkgever de arbeidsovereenkomst niet opzeggen? Of hij failliet is, wordt op de dag van de overgang beoordeeld (lezing 10). `werkzaam`: de werknemer werkt in zijn onderneming; `wegensOvergang`: de overgang is de reden van de opzegging. De andere opzegverboden van art. 7:670 staan hier niet. -/
 @[artikel "7:670" 8, artikel "7:666"]
 def art7_670_lid8_opzegverbod (o : Bedrijfsovergang) (opZeeschip werkzaam wegensOvergang : Bool) : Bool := o.beschermt opZeeschip && werkzaam && wegensOvergang
 
@@ -499,6 +532,13 @@ theorem art7_670_lid8_verkoop (d : Dag) : let o : Bedrijfsovergang := { op := d 
     art7_670_lid8_opzegverbod { o with insolventie := .faillissement d true } false true true = false ∧ art7_670_lid8_opzegverbod { o with zeeschepen := .uitsluitend } true true true = false := by
   refine ⟨rfl, rfl, rfl, ?_, rfl⟩
   simp [art7_670_lid8_opzegverbod, Bedrijfsovergang.beschermt, art7_666_uitgezonderd]
+
+/-- **Voor het opzegverbod telt of de werkgever op de dag van de overgang failliet is, niet op de dag van de opzegging** (lezing 10). Is hij dan failliet, dan geldt het verbod niet, ook niet voor een opzegging van eerder; de regel vraagt daarom niet naar de dag van de opzegging. Een faillissement van een dag na de overgang verandert niets. -/
+theorem art7_670_lid8_dagVanOvergang (overgang sinds : Dag) :
+    art7_670_lid8_opzegverbod { op := overgang, insolventie := .faillissement sinds true } false true true = decide (overgang < sinds) := by
+  by_cases h : sinds ≤ overgang
+  · simp [art7_670_lid8_opzegverbod, Bedrijfsovergang.beschermt, art7_666_uitgezonderd, h, Nat.not_lt.2 h]
+  · simp [art7_670_lid8_opzegverbod, Bedrijfsovergang.beschermt, Bedrijfsovergang.afdelingGeldt, Bedrijfsovergang.isOvergang, EconomischeEenheid.voldoet, Overgangsomvang.alsOnderneming, art7_666_uitgezonderd, h, Nat.not_le.1 h]
 
 /-- **Het opzegverbod wijst naar lid 2 van art. 7:662, maar wat een overgang is, staat in lid 1 onder a.** Lid 2 zegt alleen dat ook een onderdeel een onderneming is, en heeft geen onderdelen. Bij dezelfde uitkomst van lid 2 kan er wel en geen overgang zijn. -/
 @[verkeerdeVerwijzing in "7:670" lid 8, staat "7:662" lid 2 onder "a", bedoeld "7:662" lid 1 onder "a"]
