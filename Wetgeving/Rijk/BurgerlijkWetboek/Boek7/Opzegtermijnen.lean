@@ -36,6 +36,7 @@ loon over een deel van een maand in delen van een cent (`loonnoemer`).
 11. *Loon over een termijn (lid 11 en 12).* Een hele kalendermaand is een maandloon; een deel van een maand gaat naar kalenderdagen.
 12. *Matigen (lid 12).* De rechter kan verlagen, niet verhogen: was de vergoeding al lager dan de grens, dan blijft zij zoals zij is. "de opzegtermijn, bedoeld in lid 2" is ook bij een opzegging door de werknemer de termijn van de werkgever, en ook na de AOW-leeftijd die van lid 2.
 13. *Wanneer lid 11 niet geldt.* Niet bij een terechte opzegging om een dringende reden (art. 7:677 lid 1) en niet tijdens de proeftijd (art. 7:676 lid 1). Bij een contract dat niet tussentijds kan worden opgezegd, geldt art. 7:677 lid 4.
+   Is er op de dag van de opzegging geen overeenkomst meer, dan valt er niets op te zeggen: er is geen termijn en geen vergoeding. Was zij al beëindigd tegen een andere dag, dan telt het loon hoogstens tot die dag, want langer had zij niet behoren te duren. Andere lezing: het loon telt door tot de dag van regelmatige opzegging, omdat de tekst alleen daarnaar verwijst.
 
 **Invoer.** Het maandloon. Afspraken over de termijn in maanden; een cao met een termijn in weken past hier niet in. De dag waarop de werknemer de AOW-leeftijd bereikt.
 In een faillissement geeft art. 40 van de Faillissementswet eigen regels; die staan hier niet.
@@ -418,14 +419,19 @@ structure Opzeghandeling where
   proeftijdTot : Option Dag := none
   deriving DecidableEq, Repr
 
-/-- Hoeft de opzegger geen termijn in acht te nemen? Om een dringende reden "onverwijld", in de proeftijd "met onmiddellijke ingang". -/
-@[artikel "7:677" 1, artikel "7:676" 1]
-def Opzeghandeling.zonderTermijn (h : Opzeghandeling) : Bool := h.staandeVoet.any (·.terecht) || tijdensProeftijd h.proeftijdTot h.geval.op
+/-- Is er op de dag van de opzegging geen overeenkomst meer? -/
+@[artikel "7:672" 11, artikel "7:667" 1]
+def Opzeghandeling.zonderOvereenkomst (h : Opzeghandeling) : Bool := ((h.geval.duur.geval h.geval.op).geeindigdVoor h.geval.op).isSome
 
-/-- Art. 7:672 lid 11: tot en met welke dag had de overeenkomst nog "behoren voort te duren"? `none`: er is niet te vroeg opgezegd, of lid 11 geldt niet. -/
+/-- Hoeft de opzegger geen termijn in acht te nemen? Om een dringende reden "onverwijld", in de proeftijd "met onmiddellijke ingang", en ook niet als er geen overeenkomst meer is om op te zeggen. -/
+@[artikel "7:677" 1, artikel "7:676" 1, artikel "7:672" 11]
+def Opzeghandeling.zonderTermijn (h : Opzeghandeling) : Bool := h.staandeVoet.any (·.terecht) || tijdensProeftijd h.proeftijdTot h.geval.op || h.zonderOvereenkomst
+
+/-- Art. 7:672 lid 11: tot en met welke dag had de overeenkomst nog "behoren voort te duren"? Niet langer dan tot een dag waartegen zij al was beëindigd. `none`: er is niet te vroeg opgezegd, of lid 11 geldt niet. -/
 @[artikel "7:672" 11]
 def Opzeghandeling.teVroegVoor (h : Opzeghandeling) : Option Dag :=
-  if h.zonderTermijn || !(h.geval.duur.geval h.geval.op).dienst.opzegbaarTegen h.tegen then none else h.geval.regelmatigEinde.filter (h.tegen < ·)
+  let d := (h.geval.duur.geval h.geval.op).dienst
+  if h.zonderTermijn || !d.opzegbaarTegen h.tegen then none else (h.geval.regelmatigEinde.map (d.tenLaatste h.tegen)).filter (h.tegen < ·)
 
 /-- **Art. 7:672 lid 11**: de vergoeding die de opzegger aan de ander verschuldigd is, in delen van een cent. -/
 @[artikel "7:672" 11]
@@ -452,6 +458,20 @@ theorem art7_672_lid11 : let g (p : Arbeidspartij) := voorbeeldOpzegging p ⟨20
     v { geval := g .werknemer, tegen := feb } = 0 ∧ v { geval := g .werknemer, tegen := Datum.nr ⟨2026, 1, 31⟩ } = 300000 * loonnoemer ∧ v { geval := g .werkgever, tegen := feb, staandeVoet := some ⟨true, true, true⟩ } = 0 ∧
     v { geval := g .werkgever, tegen := feb, staandeVoet := some ⟨false, true, true⟩ } = 600000 * loonnoemer ∧ v { geval := g .werkgever, tegen := feb, proeftijdTot := some (Datum.nr ⟨2026, 1, 15⟩) } = 0 ∧ v { geval := g .werkgever, tegen := feb, proeftijdTot := some (Datum.nr ⟨2026, 1, 14⟩) } = 600000 * loonnoemer ∧
     v { geval := { g .werkgever with duur := { einde := { dienst := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet apr } } } }, tegen := feb } = 0 := by decide +kernel
+
+/-- **Is het contract al voorbij, dan kost een opzegging niets.** Eindigde het op 14 januari, dan is er op 15 januari niets meer op te zeggen. Op de laatste dag zelf kan het nog. Een verstreken jaarcontract dat nog moest worden opgezegd, loopt door, en dan telt de termijn wel. -/
+theorem art7_672_lid11_geenOvereenkomst (m : Nat) (h : Opzeghandeling) (k : h.zonderOvereenkomst = true) : h.zonderTermijn = true ∧ h.vergoeding m = 0 ∧ (∀ b, h.teBetalen m b = 0) ∧
+    (let op := Datum.nr ⟨2026, 1, 15⟩; let z (d : Arbeidscontract) (nodig : Bool) := ({ geval := { op := op, door := .werkgever, duur := { einde := { dienst := d, vereiste := { schriftelijkBepaald := nodig } } } }, tegen := op } : Opzeghandeling); let vast (e : Dag) : Arbeidscontract := { ingang := 1, andersGeeindigd := some e }; let jaar : Arbeidscontract := { ingang := Datum.nr ⟨2025, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2025, 12, 31⟩) }
+      (z (vast (op - 1)) false).zonderOvereenkomst = true ∧ (z (vast op) false).zonderOvereenkomst = false ∧ (z jaar false).zonderOvereenkomst = true ∧ (z jaar true).zonderOvereenkomst = false ∧ (z jaar true).teVroegVoor = some (Datum.nr ⟨2026, 2, 28⟩)) := by
+  have t : h.zonderTermijn = true := by simp [Opzeghandeling.zonderTermijn, k]
+  have v : h.vergoeding m = 0 := by simp [Opzeghandeling.vergoeding, Opzeghandeling.teVroegVoor, t]
+  refine ⟨t, v, fun b => ?_, by decide +kernel⟩
+  cases b <;> simp [Opzeghandeling.teBetalen, v, gematigdTot]
+
+/-- **Was een werknemer al ontslagen tegen 31 maart en stuurt zijn werkgever hem eind februari weg, dan krijgt hij één maand loon en geen twee.** Zonder dat eerdere ontslag liep de termijn tot en met 30 april. Was het contract al beëindigd tegen een dag voor eind februari, dan kost het niets. Is het einde van eind februari dat van deze opzegging zelf, dan telt de hele termijn. -/
+theorem art7_672_lid11_alBeeindigd : let g := voorbeeldOpzegging .werkgever ⟨2016, 1, 1⟩ ⟨2026, 1, 15⟩; let feb := Datum.nr ⟨2026, 2, 28⟩
+    let v (e : Option Datum) := ({ geval := { g with duur := { einde := { dienst := { ingang := Datum.nr ⟨2016, 1, 1⟩, andersGeeindigd := e.map (·.nr) } } } }, tegen := feb } : Opzeghandeling).vergoeding 300000
+    v none = 600000 * loonnoemer ∧ v (some ⟨2026, 3, 31⟩) = 300000 * loonnoemer ∧ v (some ⟨2026, 5, 31⟩) = 600000 * loonnoemer ∧ v (some ⟨2026, 2, 27⟩) = 0 ∧ v (some ⟨2026, 1, 15⟩) = 0 ∧ v (some ⟨2026, 1, 14⟩) = 0 ∧ v (some ⟨2026, 2, 28⟩) = 600000 * loonnoemer := by decide +kernel
 
 /-- **De rechter kan de vergoeding verlagen tot drie maanden loon, na vijftien jaar dienst tot vier.** Was zij al lager, dan verandert er niets. -/
 theorem art7_672_lid12 (h : Opzeghandeling) (m b : Nat) : h.teBetalen m none = h.vergoeding m ∧ h.teBetalen m (some b) ≤ h.vergoeding m ∧ (h.bodem m ≤ h.vergoeding m → h.bodem m ≤ h.teBetalen m (some b)) ∧

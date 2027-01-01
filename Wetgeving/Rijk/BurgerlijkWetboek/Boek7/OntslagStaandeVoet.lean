@@ -23,7 +23,7 @@ Wanneer er een dringende reden is, staat in `DringendeReden.lean`. Hier staat wa
 5. *Drie maanden loon als grens (lid 4).* De rechter kan verlagen, niet verhogen. Was het resterende loon al minder dan drie maanden, dan blijft het dat bedrag en kan hij niets matigen. Andere lezing: dan kan hij ook onder drie maanden gaan, of de vergoeding is altijd minstens drie maanden. Zo leest `Opzegtermijnen.lean` ook art. 7:672 lid 12.
 6. *In strijd met lid 1 (lid 4).* Elke opzegging van een contract dat niet tussentijds kan worden opgezegd, tegen een dag voor het einde, zonder terechte dringende reden en buiten de proeftijd. Mag de opzegger na de dood van de werkgever opzeggen volgens art. 7:675, dan kan het contract wel tussentijds worden opgezegd: lid 4 geldt dan niet, en bij een te korte termijn geldt art. 7:672 lid 11.
    Eindigt het contract volgens zijn inhoud door de dood van de werkgever, dan is een opzegging tegen die dag of later nooit te vroeg, en is er geen vergoeding. Overlijdt hij pas nadat het contract door de opzegging is geëindigd, dan verandert dat niets. Andere lezing: de termijn dat het contract "geduurd zou hebben", loopt dan maar tot en met de sterfdag.
-   Is er op de dag van de opzegging geen overeenkomst meer, door welke oorzaak ook, dan valt er niets op te zeggen en is er geen vergoeding. Was zij al beëindigd tegen een latere dag, dan telt het loon bij lid 3 en 4 hoogstens tot die dag.
+   Is er op de dag van de opzegging geen overeenkomst meer, door welke oorzaak ook, dan valt er niets op te zeggen en is er geen vergoeding. Was zij al beëindigd tegen een latere dag, dan telt het loon bij lid 3 en 4 hoogstens tot die dag, net als bij art. 7:672 lid 11 (`Arbeidscontract.tenLaatste`). Een einde op de dag waartegen is opgezegd, geldt als dat van de opzegging zelf.
    Staat een opzegverbod de erfgenamen in de weg, dan mochten zij niet opzeggen en geldt lid 4 wel. Art. 7:684 staat in `OntslagVernietiging.lean`. Andere wetten, zoals art. 40 van de Faillissementswet, staan hier niet in.
 7. *Vernietigen of vergoeding (lid 4, laatste zin).* Wordt de opzegging vernietigd, dan loopt de overeenkomst door en is er geen vergoeding. De zin noemt alleen de werknemer; de werkgever kan de opzegging van de werknemer niet laten vernietigen.
 8. *Een hoger bedrag (lid 5 onder b en lid 6).* De wet noemt geen hoogste bedrag.
@@ -122,11 +122,6 @@ def Staandevoetzaak.doodseinde (z : Staandevoetzaak) : Option Dag := (z.naDood.f
 @[artikel "7:675"]
 def Opzegtermijngeval.eindigendOp (g : Opzegtermijngeval) (dag : Dag) : Opzegtermijngeval := { g with duur := { einde := { dienst := { (g.duur.geval g.op).dienst with duur := .totEnMet dag, andersGeeindigd := none } } } }
 
-/-- Art. 7:667 lid 1: de laatste dag van de overeenkomst, als die voor dag `op` ligt. Is voor het einde opzegging nodig (art. 7:667 lid 2, 4 en 6), dan eindigt zij niet doordat de tijd verstrijkt. -/
-@[artikel "7:677" 1, artikel "7:667" 1, artikel "7:667" 2]
-def Eindegeval.geeindigdVoor (e : Eindegeval) (op : Dag) : Option Dag :=
-  ((if e.opzeggingNodig then none else e.dienst.duur.laatste).toList ++ e.dienst.andersGeeindigd.toList).min?.filter (· < op)
-
 /-- De laatste dag van een overeenkomst die door de opzegging niet meer eindigde: omdat zij al voor de dag van de opzegging voorbij was, of omdat zij uiterlijk op de dag waartegen is opgezegd eindigde door de dood van de werkgever. `none`: zo'n dag is er niet. -/
 @[artikel "7:677" 2, artikel "7:677" 4, artikel "7:675"]
 def Staandevoetzaak.alGeeindigd (z : Staandevoetzaak) : Option Dag := z.doodseinde.or ((z.handeling.geval.duur.geval z.handeling.geval.op).geeindigdVoor z.handeling.geval.op)
@@ -161,7 +156,7 @@ theorem art7_677_hoogstensEen (z : Staandevoetzaak) : (z.doorSchuld = true → z
     (z.handeling.staandeVoet.any (·.terecht) = true → z.betaler ≠ some z.handeling.geval.door) := by
   have s (h : z.handeling.staandeVoet.any (·.terecht) = true) : z.geldendeHandeling.zonderTermijn = true := by
     have t : z.geldendeHandeling.staandeVoet = z.handeling.staandeVoet := rfl
-    rw [Opzeghandeling.zonderTermijn, t, h, Bool.true_or]
+    simp [Opzeghandeling.zonderTermijn, t, h]
   have w (p : Arbeidspartij) : p.wederpartij ≠ p := by cases p <;> decide
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
   · simp only [Staandevoetzaak.doorSchuld, Bool.and_eq_true] at h
@@ -202,10 +197,10 @@ theorem art7_676_en_7_673 : let op := Datum.nr ⟨2026, 1, 15⟩; let p := voorb
 @[artikel "7:677" 3, artikel "7:677" 4]
 def Staandevoetzaak.contracteinde (z : Staandevoetzaak) : Option Dag := if z.dienst.bepaaldeTijd then z.dienst.duur.laatste.or z.geschatEinde else none
 
-/-- "het in geld vastgestelde loon" van de dag na het einde tot en met dag `tot`. Is die dag onbekend, dan is het bedrag dat ook. Was de overeenkomst al beëindigd tegen een dag na `tegen`, dan telt het loon niet verder dan die dag. -/
+/-- "het in geld vastgestelde loon" van de dag na het einde tot en met dag `tot`. Is die dag onbekend, dan is het bedrag dat ook. Was de overeenkomst al beëindigd tegen een andere dag dan `tegen`, dan telt het loon niet verder dan die dag. -/
 @[artikel "7:677" 3, artikel "7:677" 4, artikel "7:677" 5]
 def Staandevoetzaak.loonTot (z : Staandevoetzaak) (tot : Option Dag) : Option Nat :=
-  tot.map fun t => geldloonOver (inGeldVastgesteld z.loon) (z.handeling.tegen + 1) ((z.dienst.andersGeeindigd.filter (z.handeling.tegen < ·)).elim t (min t))
+  tot.map fun t => geldloonOver (inGeldVastgesteld z.loon) (z.handeling.tegen + 1) (z.dienst.tenLaatste z.handeling.tegen t)
 
 /-- Art. 7:677 lid 3: de vergoeding van lid 2, voor de rechter haar bijstelt. Onderdeel a: tot de dag van "regelmatige opzegging". Onderdeel b: tot het einde van het contract; `none`: dat is niet bekend. -/
 @[artikel "7:677" 3]
@@ -370,11 +365,12 @@ theorem art7_677_alGeeindigd (z : Staandevoetzaak) (d : Dag) (h : z.alGeeindigd 
     simp [geldloonOver, maanddelen, this]
   have v : z.volgensLid3 = some 0 := by
     have c : z.contracteinde = some d := by simp [Staandevoetzaak.contracteinde, Arbeidscontract.bepaaldeTijd, l, Dienstduur.laatste]
-    simp only [Staandevoetzaak.volgensLid3, Staandevoetzaak.loonTot, g, he, c, a]
+    simp only [Staandevoetzaak.volgensLid3, Staandevoetzaak.loonTot, Arbeidscontract.tenLaatste, g, he, c, a]
     split <;> simp [nul _ _ hd, nul _ _ (Nat.le_refl d)]
   refine ⟨i, ?_, fun b => by simp [Staandevoetzaak.vergoedingLid4, i], ?_, fun k => ?_⟩
   · have n : ¬ z.handeling.tegen < e := Nat.not_lt.2 (Nat.le_trans hd t)
-    simp [Opzeghandeling.teVroegVoor, g, he, g', n, Option.filter]
+    have a' : ((z.handeling.geval.eindigendOp d).duur.geval (z.handeling.geval.eindigendOp d).op).dienst.andersGeeindigd = none := rfl
+    simp [Opzeghandeling.teVroegVoor, Arbeidscontract.tenLaatste, a', g, he, g', n, Option.filter]
   · obtain ⟨n, hn⟩ := Option.isSome_iff_exists.1 z.bodemLid5_bekend
     simp [Staandevoetzaak.vergoedingLid2, hn, v, bijgesteldeVergoeding, naBijstelling]
   · have n : ¬ z.handeling.geval.op ≤ d := Nat.not_le.2 k
@@ -389,6 +385,10 @@ theorem art7_677_geenOvereenkomst : let vast (e : Datum) : Arbeidscontract := { 
     (voorbeeldStaandeVoet .werkgever (vast ⟨2026, 1, 10⟩) false).geldendeHandeling.vergoeding 310000 = 0 ∧ om.vergoedingLid2 (some 500) = some 0 ∧ om.betaler = none ∧
     { om with handeling := { om.handeling with geval := { om.handeling.geval with duur := { einde := { om.handeling.geval.duur.einde with vereiste := { schriftelijkBepaald := true } } } } } }.betaler = some .werkgever ∧
     lid2 (vast ⟨2026, 1, 31⟩) = some (160000 * loonnoemer) ∧ lid4 (jaar ⟨2026, 1, 31⟩) = some (160000 * loonnoemer) := by decide +kernel
+
+/-- **Wie opzegt tegen een dag waarop het contract al voorbij is, betaalt ook bij een tijdelijk contract niets.** Het jaarcontract was al beëindigd tegen 20 januari; een opzegging op 15 januari tegen 31 januari verandert daar niets aan. Was het beëindigd tegen 28 februari, dan telt het loon over februari. -/
+theorem art7_677_lid4_alBeeindigd : let v (e : Datum) := let z := voorbeeldStaandeVoet .werkgever { voorbeeldTijdcontract ⟨2026, 12, 31⟩ [] with andersGeeindigd := some e.nr } false; { z with handeling := { z.handeling with tegen := Datum.nr ⟨2026, 1, 31⟩ } }.vergoedingLid4 none
+    v ⟨2026, 1, 20⟩ = some 0 ∧ v ⟨2026, 2, 28⟩ = some (310000 * loonnoemer) := by decide +kernel
 
 /-- **Eindigt het contract volgens afspraak door de dood van de werkgever, dan is er na een opzegging op of na die dag geen vergoeding volgens art. 7:672 lid 11 of 7:677 lid 4, en zonder de rechter ook niet volgens lid 2.** Na die dag valt er niets meer op te zeggen en kan ook de rechter niets toekennen.
 Op de sterfdag zelf kan dat nog wel: zie `art7_675_geenVergoeding_dagen`. -/

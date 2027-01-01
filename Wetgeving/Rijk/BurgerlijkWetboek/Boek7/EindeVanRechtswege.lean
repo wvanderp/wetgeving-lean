@@ -199,6 +199,18 @@ def Eindegeval.beeindigd (g : Eindegeval) (b : Dienstbeeindiging) : Eindegeval :
 @[artikel "7:667" 1]
 def Eindegeval.vanRechtswege (g : Eindegeval) : Option Dag := if g.opzeggingNodig then none else g.dienst.tijdVerstrekenOp
 
+/-- De laatste dag van de overeenkomst, voor zover die vaststaat: omdat de tijd verstrijkt (art. 7:667 lid 1) of omdat zij tegen die dag is beëindigd; de vroegste telt. `none`: er is voor het einde nog opzegging nodig (art. 7:667 lid 2, 4 en 6), of het einde is niet bekend. -/
+@[artikel "7:667" 1, artikel "7:667" 2, artikel "7:667" 4, artikel "7:667" 6]
+def Eindegeval.vaststaandEinde (g : Eindegeval) : Option Dag := ((if g.opzeggingNodig then none else g.dienst.duur.laatste).toList ++ g.dienst.andersGeeindigd.toList).min?
+
+/-- De laatste dag van de overeenkomst, als die voor dag `op` ligt: dan is er op dag `op` niets meer op te zeggen. -/
+@[artikel "7:667" 1, artikel "7:672" 11, artikel "7:677" 1]
+def Eindegeval.geeindigdVoor (g : Eindegeval) (op : Dag) : Option Dag := g.vaststaandEinde.filter (· < op)
+
+/-- Dag `e`, of de eerdere dag waarop het contract los van de opzegging tegen dag `tegen` al was beëindigd. Zo telt het loon na een te vroege opzegging nooit verder dan de overeenkomst had geduurd. Een einde op dag `tegen` zelf is dat van de opzegging en telt niet. -/
+@[artikel "7:672" 11, artikel "7:677" 3, artikel "7:677" 4]
+def Arbeidscontract.tenLaatste (d : Arbeidscontract) (tegen e : Dag) : Dag := (d.andersGeeindigd.filter (· != tegen)).elim e (min e)
+
 /-- Art. 7:667 lid 4, tweede zin: de dag vanaf wanneer de duur voor de opzegtermijn van art. 7:672 lid 2 telt. -/
 @[artikel "7:667" 4]
 def Eindegeval.opzegtermijnVanaf (g : Eindegeval) : Dag := (g.onbepaaldeVoorganger.map (·.aangegaan)).getD g.gesloten.aangegaan
@@ -439,6 +451,12 @@ theorem art7_667_lid1_laatsteDag (l : List Aanzegging) (m : Nat) (op : Dag) : le
 theorem art7_667_lid1_tegenLaatsteDag : let d := voorbeeldJaarcontract.dienst; let dec := Datum.nr ⟨2026, 12, 31⟩; let nov := Datum.nr ⟨2026, 11, 30⟩; let g (b : Dienstbeeindiging) : Eindegeval := { dienst := d.beeindigd b }
     (g (.tegen dec)).vanRechtswege = some dec ∧ (g (.tegen dec)).aanzegplichtOp = some nov ∧ (g (.tegen dec)).aanzegvergoeding [] 3000 = (3000, 1) ∧ (g (.onmiddellijk dec)).vanRechtswege = none ∧ (g (.onmiddellijk dec)).aanzegplichtOp = none ∧
     (g (.tegen nov)).vanRechtswege = none ∧ [Dienstbeeindiging.tegen dec, .onmiddellijk dec, .tegen nov, .onmiddellijk nov].map (fun b => (d.beeindigd b).laatsteDag) = [some dec, some dec, some nov, some nov] := by decide +kernel
+
+/-- **Het vroegste einde telt.** Een jaarcontract eindigt op 31 december, of eerder als het is opgezegd. Op de laatste dag zelf is het nog niet voorbij, een dag later wel. Moet het worden opgezegd, dan staat er zonder opzegging geen einde vast. -/
+theorem Eindegeval.vaststaandEinde_vroegste : let d (m t : Nat) := Datum.nr ⟨2026, m, t⟩; let g := voorbeeldJaarcontract; let nodig := { g with vereiste := { schriftelijkBepaald := true } }; let nov := g.beeindigd (.tegen (d 11 30))
+    g.vaststaandEinde = some (d 12 31) ∧ nov.vaststaandEinde = some (d 11 30) ∧ nodig.vaststaandEinde = none ∧ (nodig.beeindigd (.tegen (d 11 30))).vaststaandEinde = some (d 11 30) ∧
+    nov.geeindigdVoor (d 11 30) = none ∧ nov.geeindigdVoor (d 12 1) = some (d 11 30) ∧ nodig.geeindigdVoor (d 12 31 + 100) = none ∧
+    nov.dienst.tenLaatste (d 10 31) (d 12 31) = d 11 30 ∧ nov.dienst.tenLaatste (d 10 31) (d 11 15) = d 11 15 ∧ nov.dienst.tenLaatste (d 11 30) (d 12 31) = d 12 31 ∧ g.dienst.tenLaatste (d 10 31) (d 12 31) = d 12 31 := by decide +kernel
 
 /-- **Ontbindt de rechter in november tegen 31 december, dan liep het contract gewoon af en moest de werkgever aanzeggen.** Ontbindt hij op 31 december zelf met onmiddellijke ingang, dan niet. -/
 theorem art7_667_lid1_vooraf : let dec := Datum.nr ⟨2026, 12, 31⟩; let p (verklaard : Dag) := (voorbeeldJaarcontract.beeindigd (.van verklaard dec)).aanzegplichtOp

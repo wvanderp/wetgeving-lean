@@ -71,9 +71,7 @@ def Ontbindingszaak.contracteinde (z : Ontbindingszaak) : Option Dag := if z.die
 
 /-- De laatste dag waarop de rechter de overeenkomst nog kan laten eindigen: daarna is zij al geëindigd, van rechtswege (art. 7:667 lid 1) of op een dag die al vaststond, zoals na een opzegging. `none`: er is geen grens, want zij is niet beëindigd en voor het einde is opzegging nodig (art. 7:667 lid 2, 4 en 6), of het einde is niet bekend. Een geschat einde is geen grens. Ook de rechter in hoger beroep is hieraan gebonden (art. 7:683 lid 5). -/
 @[artikel "7:671b" 10, artikel "7:671c" 2, artikel "7:671c" 3, artikel "7:667" 1]
-def Ontbindingszaak.uiterlijkEinde (z : Ontbindingszaak) : Option Dag :=
-  let vanzelf := if (z.opzegging.duur.geval z.dagtekening).opzeggingNodig then none else z.dienst.duur.laatste
-  (vanzelf.toList ++ z.dienst.andersGeeindigd.toList).min?
+def Ontbindingszaak.uiterlijkEinde (z : Ontbindingszaak) : Option Dag := (z.opzegging.duur.geval z.dagtekening).vaststaandEinde
 
 /-- Is er op de dag van de beslissing nog een overeenkomst om te ontbinden? Op haar laatste dag nog wel. -/
 @[artikel "7:671b" 1, artikel "7:671c" 1, artikel "7:667" 1]
