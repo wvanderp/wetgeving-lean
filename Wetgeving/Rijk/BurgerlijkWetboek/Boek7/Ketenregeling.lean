@@ -23,7 +23,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 14. *Gedeeltelijk niet van toepassing (lid 9).* Een cao kan voor een educatiecontract ook alleen lid 2 uitsluiten. Zo'n contract en een contract bij een opvolgende werkgever volgen elkaar dan niet op, welke van de twee ook eerder was. Bij dezelfde werkgever telt het gewoon mee.
 
 **Invoer.** De dag waarop de werknemer de AOW-leeftijd bereikt: de tekst noemt art. 7 onder a AOW, de leeftijd staat in art. 7a. Of de Minister een functie heeft aangewezen (lid 8 en 14); naar die regelingen is niet gezocht. Of de school onder art. 1 van de Wet op de expertisecentra valt; die wet staat niet in Lean.
-Voor een uitzendovereenkomst vanaf welke dag het artikel geldt (art. 7:691 lid 1); dat artikel staat nog niet in Lean.
+Voor een uitzendovereenkomst vanaf welke dag het artikel geldt (art. 7:691 lid 1): `Uitzendgeval.schakel` in `Uitzendovereenkomst.lean` leidt die dag af uit het gewerkte werk.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek

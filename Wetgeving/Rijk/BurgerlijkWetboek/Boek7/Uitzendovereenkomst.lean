@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Groep
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidOproep
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Ketenregeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.OntslagStaandeVoet
 import Wetgeving.Rijk.WetOpDeOndernemingsraden.H01.Begrippen
@@ -21,12 +22,15 @@ Wat een uitzendovereenkomst is (art. 7:690), staat in `Overeenkomsten.lean`.
 6. *Art. 7:668 lid 4 onder b geldt wel (7:691 lid 2).* Voor een overeenkomst als bedoeld in art. 7:668 lid 2: korter dan zes maanden of zonder kalenderdatum. Loopt een langer contract met een vaste datum en een uitzendbeding door, dan is er geen regel die de tijd daarna bepaalt. Andere lezing: een uitzendovereenkomst met uitzendbeding heeft altijd een einde zonder kalenderdatum.
 7. *Binnen een groep of bij payrolling (7:691 lid 6 en 7:692a lid 1).* Zonder art. 7:691 is er geen wettelijke grond om de overeenkomst op verzoek van de derde te laten eindigen; een uitzendbeding werkt dan niet. Andere lezing: het beding moet aan de gewone regels over ontbindende voorwaarden worden getoetst.
 8. *Langer dan 78 weken (7:691 lid 8).* Zo'n afspraak is ongeldig en dan gelden weer 26 weken. Andere lezing: zij geldt tot 78 weken. Voor het loon is zij nietig (art. 7:628 lid 10), voor lid 1, 3 en 5 vernietigbaar (art. 3:40 lid 2).
-9. *In totaal zes maanden (7:692a lid 3).* Dagen die in eerdere, elkaar opvolgende payrollovereenkomsten onder zo'n afwijking vielen, worden vóór de ingang van de nieuwe overeenkomst gezet, en van daaruit tellen zes maanden. Tussenpozen tellen niet mee. Andere lezing: de zes maanden lopen vanaf de ingang van de eerste overeenkomst door, ook in de tussenpozen.
-10. *Een afwijking via de cao van de inlener (7:692a lid 5).* De cao van de payrollwerkgever zelf is geen grond; zij kan alleen verbieden of beperken. Een afwijking in het voordeel van de werknemer heeft lid 5 niet nodig.
+9. *In totaal zes maanden (7:692a lid 3).* Geteld zoals art. 7:628 lid 6, dat bijna dezelfde woorden heeft (`ArbeidNietWerken.lean`, lezing 2 en 3): alleen de tijd telt waarover eerder een geldige afwijking was afgesproken, tussenpozen niet, en in maanden. Was er toen geen grond volgens lid 2, dan was de afspraak nietig en kost zij niets. Alleen eerdere payrollovereenkomsten tellen, niet een gewone overeenkomst met een uitsluiting volgens art. 7:628 lid 5. Andere lezing: de zes maanden lopen vanaf de ingang van de eerste overeenkomst door, ook in de tussenpozen.
+   Ging het gebruik of de cao bij de inlener minder ver dan zes maanden, dan gaat ook de afwijking niet verder: "deze afwijking" moet daar voorzien zijn. Wat verder gaat, is alleen voor dat deel nietig. Andere lezing: is er een afwijking, dan mag het altijd zes maanden.
+   Zet de Minister alleen lid 3 opzij (lid 4), dan begint de periode bij elke overeenkomst opnieuw; zet hij lid 2 opzij, dan kan er niets worden uitgesloten.
+10. *Een afwijking via de cao van de inlener (7:692a lid 5).* De cao van de payrollwerkgever zelf is geen grond; zij kan alleen verbieden of beperken. Zij "prevaleert": wat verder gaat, geldt vanzelf niet, en haar grens komt ervoor in de plaats. Andere lezing: het hele beding vervalt. Een afwijking in het voordeel van de werknemer heeft lid 5 niet nodig. Ging de cao van de inlener zelf verder dan de wet haar toelaat, dan dekt zij niet meer dan de wet toelaat.
+   Lid 5 is uitgewerkt voor art. 7:668a lid 5 (periode en aantal), lid 6 (opvolgende werkgevers) en lid 13 (tussenpozen) en art. 7:628a lid 4 (oproeptermijn). Voor andere bepalingen waarvan alleen in een cao kan worden afgeweken, zoals art. 7:668a lid 8 en 9, staat het hier niet.
 11. *Zeeschip (7:693).* "ongeacht het … toepasselijke recht" gaat over de aansprakelijkheid, maar art. 7:695 lid 1 noemt een schip onder andere vlag alleen als Nederlands recht de zee-arbeidsovereenkomst beheerst. Voor zo'n schip maakt dat recht dus wel uit. Andere lezing: elk zeeschip.
 12. *Eenmaal voorbij blijft voorbij (7:691 lid 1 en 3).* Werd in een overeenkomst de grens overschreden, dan blijft art. 7:668a daarvoor gelden en komt het uitzendbeding daarin niet terug, ook niet na een tussenpoos van meer dan zes maanden. Andere lezing: lid 4 laat ook binnen één overeenkomst de telling opnieuw beginnen.
 
-**Invoer.** Of werkgevers elkaars opvolger zijn, en het bestendige gebruik. Art. 7:628 staat nog niet in Lean: lid 1, 5, 6, 7, 8 en 10 daarvan zijn hier alleen naar de tekst gevolgd. Afdeling 12 (art. 7:694 tot en met 7:738f) ook niet; van art. 7:695 lid 1 staat hier wat art. 7:693 nodig heeft.
+**Invoer.** Of werkgevers elkaars opvolger zijn, en het bestendige gebruik. Van afdeling 12 (art. 7:694 tot en met 7:738f) staat alleen hier wat art. 7:693 van art. 7:695 lid 1 nodig heeft.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -143,8 +147,6 @@ structure Uitzendgeval where
   verband : Inleenverband := {}
   /-- Het nummer van de werkgever in `Arbeidscontract.werkgever`. -/
   werkgever : Nat := 0
-  /-- De eerste dag van de overeenkomst waarin het uitzendbeding staat. Bij 0 valt al het werk onder die ene overeenkomst. -/
-  sinds : Dag := 0
   /-- Al het werk van de werknemer, op volgorde van dag. -/
   beurten : List Uitzendbeurt := []
   /-- Lid 5: werkgevers die "ten aanzien van de verrichte arbeid redelijkerwijze geacht moeten worden elkaars opvolger te zijn". -/
@@ -252,9 +254,9 @@ theorem art7_692a_lid1_meteen (g : Uitzendgeval) (h : g.onder691 = false) (op : 
 
 /-! ## Het uitzendbeding (art. 7:691 lid 2 en 3) -/
 
-/-- Art. 7:691 lid 2 en 3: werkt het uitzendbeding op dag `op`? Het moet "schriftelijk" zijn bedongen, in de uitzendovereenkomst zelf, en het "verliest zijn kracht indien de werknemer in meer dan 26 weken arbeid voor de werkgever heeft verricht". Eenmaal verloren kracht komt binnen dezelfde overeenkomst niet terug. -/
+/-- Art. 7:691 lid 2 en 3: werkt het uitzendbeding op dag `op`, in een overeenkomst die op dag `sinds` inging? Het moet "schriftelijk" zijn bedongen, in de uitzendovereenkomst zelf, en het "verliest zijn kracht indien de werknemer in meer dan 26 weken arbeid voor de werkgever heeft verricht". Eenmaal verloren kracht komt binnen dezelfde overeenkomst niet terug. Was het eerdere werk bij de ingang al meer dan zes maanden voorbij, dan telt het niet. -/
 @[artikel "7:691" 2, artikel "7:691" 3]
-def Uitzendgeval.bedingWerkt (g : Uitzendgeval) (op : Dag) : Bool := g.onder691 && g.uitzendbeding == some .schriftelijk && (g.teldagen g.sinds op).all fun d => decide (gewerkteWeken (g.tellendWerk d) ≤ g.termijn .beding)
+def Uitzendgeval.bedingWerkt (g : Uitzendgeval) (sinds op : Dag) : Bool := g.onder691 && g.uitzendbeding == some .schriftelijk && (g.teldagen sinds op).all fun d => decide (gewerkteWeken (g.tellendWerk d) ≤ g.termijn .beding)
 
 /-- Het einde van de terbeschikkingstelling. -/
 @[artikel "7:691" 2]
@@ -267,20 +269,20 @@ structure Inleeneinde where
 /-- Art. 7:691 lid 2, eerste zin: het dienstverband nadat de terbeschikkingstelling eindigde. Werkt het beding, dan eindigt de overeenkomst die dag van rechtswege. Was zij al voorbij, dan verandert er niets. -/
 @[artikel "7:691" 2]
 def Uitzendgeval.naInleeneinde (g : Uitzendgeval) (d : Arbeidscontract) (e : Inleeneinde) : Arbeidscontract :=
-  if e.opVerzoekDerde && g.bedingWerkt e.op && d.loopt e.op then { d with andersGeeindigd := some e.op } else d
+  if e.opVerzoekDerde && g.bedingWerkt d.ingang e.op && d.loopt e.op then { d with andersGeeindigd := some e.op } else d
 
 /-- Art. 7:691 lid 2 en 3: kan deze partij de overeenkomst op dag `op` "onverwijld opzeggen"? Alleen de werknemer, en alleen zolang het beding werkt. -/
 @[artikel "7:691" 2, artikel "7:691" 3]
-def Uitzendgeval.onverwijldOpzegbaar (g : Uitzendgeval) (door : Arbeidspartij) (op : Dag) : Bool := door == .werknemer && g.bedingWerkt op
+def Uitzendgeval.onverwijldOpzegbaar (g : Uitzendgeval) (door : Arbeidspartij) (sinds op : Dag) : Bool := door == .werknemer && g.bedingWerkt sinds op
 
 /-- Art. 7:691 lid 2 met 7:672: de laatste dag van het dienstverband bij een regelmatige opzegging. -/
 @[artikel "7:691" 2, artikel "7:672" 1]
-def Uitzendgeval.regelmatigEinde (g : Uitzendgeval) (z : Opzegtermijngeval) : Option Dag := if g.onverwijldOpzegbaar z.door z.op then some z.op else z.regelmatigEinde
+def Uitzendgeval.regelmatigEinde (g : Uitzendgeval) (z : Opzegtermijngeval) : Option Dag := if g.onverwijldOpzegbaar z.door z.duur.einde.gesloten.ingang z.op then some z.op else z.regelmatigEinde
 
 /-- Art. 7:691 lid 2 met 7:672 lid 11 en 7:677 lid 4: wat de opzegger betaalt omdat hij te vroeg opzegt of een tijdelijk contract afbreekt, in delen van een cent en voor een beslissing van de rechter. `none`: het bedrag is onbekend. -/
 @[artikel "7:691" 2, artikel "7:672" 11, artikel "7:677" 4]
 def Uitzendgeval.opzegschade (g : Uitzendgeval) (z : Staandevoetzaak) : Option Nat :=
-  if g.onverwijldOpzegbaar z.handeling.geval.door z.handeling.geval.op then some 0 else (z.vergoedingLid4 none).map (· + z.geldendeHandeling.vergoeding (inGeldVastgesteld z.loon))
+  if g.onverwijldOpzegbaar z.handeling.geval.door z.handeling.geval.duur.einde.gesloten.ingang z.handeling.geval.op then some 0 else (z.vergoedingLid4 none).map (· + z.geldendeHandeling.vergoeding (inGeldVastgesteld z.loon))
 
 /-- **Wil de inlener de uitzendkracht niet meer, dan is zijn contract die dag voorbij**, in de eerste 26 gewerkte weken en als dat op papier staat. In de zevenentwintigste week niet meer. Haalt het bureau hem zelf weg, was het beding mondeling of alleen in een cao te vinden, of hoort het bureau bij het concern van de inlener, dan loopt het contract door. -/
 theorem art7_691_lid2_lid3_einde : let ma (w : Nat) := Datum.nr ⟨2026, 1, 5⟩ + 7 * w; let d : Arbeidscontract := { ingang := ma 0, duur := .totEnMet (ma 100) }; let g : Uitzendgeval := { beurten := voorbeeldMaandagen 0 40, uitzendbeding := some .schriftelijk }
@@ -292,7 +294,8 @@ theorem art7_691_lid2_lid3_einde : let ma (w : Nat) := Datum.nr ⟨2026, 1, 5⟩
 
 /-- **Een beding dat zijn kracht verloor, krijgt die niet terug door een half jaar stilte.** Wie 27 weken werkte en daarna zeven maanden thuis zit, houdt zijn contract als de inlener hem dan niet meer wil, en dat contract blijft meetellen voor de ketenregeling. Alleen in een nieuw contract na die tijd kan het beding weer werken. -/
 theorem art7_691_lid3_blijvend : let g : Uitzendgeval := { beurten := voorbeeldMaandagen 0 27, uitzendbeding := some .schriftelijk }; let feb := Datum.nr ⟨2027, 2, 1⟩; let d : Arbeidscontract := { ingang := Datum.nr ⟨2026, 1, 5⟩, duur := .totEnMet (Datum.nr ⟨2027, 2, 28⟩) }
-    gewerkteWeken (g.tellendWerk feb) = 0 ∧ g.bedingWerkt feb = false ∧ { g with sinds := feb }.bedingWerkt feb = true ∧ { g with sinds := Datum.nr ⟨2026, 12, 1⟩ }.bedingWerkt feb = false ∧
+    let na (i : Dag) (op : Dag) := (g.naInleeneinde { d with ingang := i } { op := op }).laatsteDag; let eind := some (Datum.nr ⟨2027, 2, 28⟩)
+    gewerkteWeken (g.tellendWerk feb) = 0 ∧ na d.ingang feb = eind ∧ na feb feb = some feb ∧ na (Datum.nr ⟨2026, 12, 1⟩) feb = eind ∧ na (Datum.nr ⟨2027, 1, 7⟩) feb = some feb ∧ na (Datum.nr ⟨2027, 1, 6⟩) feb = eind ∧
     (g.schakel feb d).teltVanaf ⟨1990, 1, 1⟩ .periode = some (Datum.nr ⟨2026, 7, 6⟩) ∧ (g.schakel feb { d with ingang := feb }).teltVanaf ⟨1990, 1, 1⟩ .periode = none := by decide +kernel
 
 /-- **Met een uitzendbeding kan de uitzendkracht per direct weg, zonder te betalen**, ook uit een contract dat niet tussentijds kan worden opgezegd. Het bureau kan dat niet. Na 26 gewerkte weken kan hij het ook niet meer. Zonder het beding had hij € 9.300 moeten betalen: het loon tot het einde van april. -/
@@ -309,7 +312,7 @@ theorem art7_691_lid2_opzegtermijn : let h : Opzeghandeling := { geval := voorbe
 
 /-- Art. 7:691 lid 2 met 7:668 lid 1 en 2: de uiterste dag om aan te zeggen. `none`: er is geen verplichting, ook omdat het beding op die dag nog werkt. -/
 @[artikel "7:691" 2, artikel "7:668" 1]
-def Uitzendgeval.aanzegplichtOp (g : Uitzendgeval) (e : Eindegeval) : Option Dag := e.aanzegplichtOp.filter (!g.bedingWerkt ·)
+def Uitzendgeval.aanzegplichtOp (g : Uitzendgeval) (e : Eindegeval) : Option Dag := e.aanzegplichtOp.filter (!g.bedingWerkt e.gesloten.ingang ·)
 
 /-- Art. 7:691 lid 2 met 7:668 lid 3: de vergoeding voor niet of te laat aanzeggen. -/
 @[artikel "7:691" 2, artikel "7:668" 3]
@@ -317,7 +320,7 @@ def Uitzendgeval.aanzegvergoeding (g : Uitzendgeval) (e : Eindegeval) (berichten
 
 /-- Art. 7:691 lid 2 met 7:668 lid 4 en 5: wordt de overeenkomst geacht te zijn voortgezet? Waar de werkgever zonder het beding had moeten aanzeggen, zou lid 4 onder a gelden, en dat is uitgesloten. In de andere gevallen gelden onderdeel b en lid 5 gewoon. -/
 @[artikel "7:691" 2, artikel "7:668" 4, artikel "7:668" 5]
-def Uitzendgeval.geachtVoortgezet (g : Uitzendgeval) (e : Eindegeval) (berichten : List Aanzegging) (v : Verstrekentijd) : Bool := e.aanzegplichtOp.all (!g.bedingWerkt ·) && e.geachtVoortgezet berichten v
+def Uitzendgeval.geachtVoortgezet (g : Uitzendgeval) (e : Eindegeval) (berichten : List Aanzegging) (v : Verstrekentijd) : Bool := e.aanzegplichtOp.all (!g.bedingWerkt e.gesloten.ingang ·) && e.geachtVoortgezet berichten v
 
 /-- **Met een werkend uitzendbeding hoeft het bureau niet te laten weten of het contract doorgaat, en zwijgen kost niets.** Het contract wordt dan ook niet vanzelf met een jaar verlengd. Werkte de uitzendkracht op de uiterste dag al in meer dan 26 weken, dan geldt alles weer. -/
 theorem art7_691_lid2_aanzeggen : let g (n : Nat) (b : Option Afspraakbron) : Uitzendgeval := { beurten := voorbeeldMaandagen 0 n, uitzendbeding := b }; let e := voorbeeldJaarcontract; let s := some Afspraakbron.schriftelijk; let u := Datum.nr ⟨2026, 11, 30⟩
@@ -335,7 +338,7 @@ theorem art7_691_lid2_onderB (g : Uitzendgeval) (e : Eindegeval) (l : List Aanze
 @[artikel "7:691" 7]
 def Uitzendgeval.loonwekenVoor (g : Uitzendgeval) (op : Dag) : Nat := gewerkteWeken (g.beurten.filter fun b => b.werkgever == g.werkgever && decide (kalenderweekVan b.arbeid.op < kalenderweekVan op))
 
-/-- Art. 7:691 lid 7: geldt op dag `op` het beding dat zonder werk geen loon is verschuldigd? "Bij schriftelijke overeenkomst", en "tot ten hoogste de eerste 26 weken waarin de werknemer arbeid verricht". Gaat het verder, dan is het nietig (art. 7:628 lid 10). -/
+/-- Art. 7:691 lid 7: geldt op dag `op` het beding dat zonder werk geen loon is verschuldigd? "Bij schriftelijke overeenkomst", en "tot ten hoogste de eerste 26 weken waarin de werknemer arbeid verricht". Gaat het verder, dan is het nietig (art. 7:628 lid 10). Of de overeenkomst op dag `op` loopt, staat hier niet in. -/
 @[artikel "7:691" 7, artikel "7:628" 10]
 def Uitzendgeval.zonderWerkGeenLoon (g : Uitzendgeval) (op : Dag) : Bool :=
   g.onder691 && g.loonbeding.any fun b => (Arbeidsdwang.tenNadeleAlleen (if g.loonwekenVoor op < g.termijn .loon then [.schriftelijk] else []) (some .nietig)).beding b true == .geldig
@@ -351,6 +354,22 @@ Andersom telt werk bij de vorige werkgever wel voor de ketenregeling en niet voo
 theorem art7_691_lid4_lid7_verschil : let terug := Datum.nr ⟨2028, 1, 3⟩; let g : Uitzendgeval := { beurten := voorbeeldMaandagen 0 26 ++ [{ arbeid := { op := terug, minuten := 480 } }], loonbeding := some .schriftelijk }
     let ander : Uitzendgeval := { beurten := voorbeeldMaandagen 0 26 1 ++ voorbeeldMaandagen 26 1, opvolgers := [(0, 1)], loonbeding := some .schriftelijk }; let juli := Datum.nr ⟨2026, 7, 6⟩
     gewerkteWeken (g.tellendWerk terug) = 1 ∧ g.zonderWerkGeenLoon terug = false ∧ ander.ketenVanaf juli = some juli ∧ ander.zonderWerkGeenLoon juli = true := by decide +kernel
+
+/-- Art. 7:691 lid 7 als `Loonuitsluitingsweg`, zoals het op dag `op` staat. Is het loon die dag uitgesloten, dan is het dat de hele kalenderweek. -/
+@[artikel "7:691" 7]
+def Uitzendgeval.uitzendweg (g : Uitzendgeval) (op : Dag) : Option Loonuitsluitingsweg := if g.zonderWerkGeenLoon op then some (.uitzendkracht (7 * kalenderweekVan op + 6)) else none
+
+/-- **De uitzendweg van art. 7:628 en 7:628a sluit het loon precies uit op de dagen waarop art. 7:691 lid 7 dat toelaat**, en de hele week is gelijk. Op die dagen is het ook een oproepovereenkomst, hoe vast de uren ook zijn. -/
+theorem art7_691_lid7_weg (g : Uitzendgeval) (op op' : Dag) (u : Urenvastlegging) (h : u.vast = true) : (g.uitzendweg op).any (·.sluitLoonUit op) = g.zonderWerkGeenLoon op ∧ ({ uren := u, uitsluiting := g.uitzendweg op } : Werktijdafspraak).oproep op = g.zonderWerkGeenLoon op ∧
+    (kalenderweekVan op = kalenderweekVan op' → g.zonderWerkGeenLoon op = g.zonderWerkGeenLoon op') := by
+  have t : op ≤ 7 * kalenderweekVan op + 6 := by
+    have a := Nat.div_add_mod op 7
+    have b := Nat.mod_lt op (show 7 > 0 by decide)
+    show op ≤ 7 * (op / 7) + 6
+    exact Nat.le_trans (Nat.le_of_eq a.symm) (Nat.add_le_add_left (Nat.le_of_lt_succ b) _)
+  refine ⟨?_, ?_, fun e => by unfold Uitzendgeval.zonderWerkGeenLoon Uitzendgeval.loonwekenVoor; rw [e]⟩
+  · cases k : g.zonderWerkGeenLoon op <;> simp [Uitzendgeval.uitzendweg, k, Loonuitsluitingsweg.sluitLoonUit, t]
+  · cases k : g.zonderWerkGeenLoon op <;> simp [Uitzendgeval.uitzendweg, k, Werktijdafspraak.oproep, Loonuitsluitingsweg.werkt, Loonuitsluitingsweg.sluitLoonUit, h, t]
 
 /-- Art. 7:691 lid 7, tweede zin, en 7:692a lid 1: welke leden van art. 7:628 voor deze overeenkomst "niet van toepassing" zijn. Het zijn de leden die een gewone werkgever toelaten in de eerste zes maanden geen loon te betalen als er geen werk is (lid 5 en 6) en een cao dat te verlengen (lid 7). -/
 @[artikel "7:691" 7, artikel "7:692a" 1]
@@ -368,139 +387,254 @@ theorem art7_691_lid7_nietGewerkt : let g (minuten : Nat) : Uitzendgeval := { be
 
 /-! ## Geen werk, geen loon bij payrolling (art. 7:692a lid 2, 3, 4 en 6) -/
 
-/-- Eén payrollovereenkomst, met wat over loon zonder werk is afgesproken. -/
-@[artikel "7:692a" 2, artikel "7:692a" 3]
-structure Payrollschakel where
-  dienst : Arbeidscontract
-  /-- De laatste dag waarop volgens de afspraak zonder werk geen loon is verschuldigd, vanaf de ingang. `none`: er is geen afspraak. -/
-  loonbedingTot : Option Dag := none
-  bron : Afspraakbron := .schriftelijk
-  deriving DecidableEq, Repr
-
-/-- Art. 7:692a lid 3: hoeveel dagen van de zes maanden in deze overeenkomst zijn gebruikt. Een mondelinge afspraak telt niet, en na het einde van de overeenkomst loopt er niets meer. -/
-@[artikel "7:692a" 3]
-def Payrollschakel.gebruikt (s : Payrollschakel) : Nat := match s.loonbedingTot with
-  | some t => if s.bron == .schriftelijk then min t (s.dienst.laatsteDag.getD t) + 1 - s.dienst.ingang else 0
-  | none => 0
-
-/-- Een payrollovereenkomst met de eerdere, en wat bij de inlener geldt. -/
-@[artikel "7:692a" 2, artikel "7:692a" 3, artikel "7:692a" 4, artikel "7:692a" 6]
-structure Payrollgeval where
-  laatste : Payrollschakel
-  /-- De eerdere payrollovereenkomsten, op volgorde van ingang. -/
-  eerdere : List Payrollschakel := []
-  /-- Werkgevers die elkaars opvolger zijn (art. 7:668a lid 2). -/
-  opvolgers : List (Nat × Nat) := []
+/-- Wat bij de inlener over loon zonder werk gold toen de payrollovereenkomst liep. -/
+@[artikel "7:692a" 2, artikel "7:692a" 4, artikel "7:692a" 6]
+structure Payrollgrond where
   /-- Waar de werknemer werkt. -/
   inlener : WetOpDeOndernemingsraden.Verband := ⟨true, true⟩
-  /-- Lid 2: de afwijking is "in de functie waarin de werknemer werkzaam is bij de onderneming … bestendig gebruik". -/
-  bestendigGebruik : Bool := false
-  /-- Lid 2: waarin "in deze afwijking is voorzien" en wat "van toepassing is op deze onderneming"; `none`: nergens. -/
-  voorzienIn : Option Afspraakbron := none
-  /-- Lid 4 met art. 7:628 lid 8: een regeling van de Minister zet lid 2 en 3 voor deze bedrijfstak opzij. `some true`: "op verzoek van de Stichting van de Arbeid". -/
-  regelingMinister : Option Bool := none
+  /-- Hoeveel maanden zonder loon "in de functie waarin de werknemer werkzaam is bij de onderneming … bestendig gebruik" zijn; `none`: dat is geen gebruik. -/
+  bestendigGebruik : Option Nat := none
+  /-- Waarin "in deze afwijking is voorzien" en wat "van toepassing is op deze onderneming", en voor hoeveel maanden; `none`: nergens. -/
+  voorzienIn : Option (Afspraakbron × Nat) := none
+  /-- Lid 4 met art. 7:628 lid 8: een regeling van de Minister voor deze bedrijfstak. De leden zijn hier die van art. 7:692a. -/
+  sector : Option Sectorregeling := none
   deriving DecidableEq, Repr
 
-/-- Art. 7:692a lid 2, 4 en 6: is een afwijking hier mogelijk? Bestendig gebruik óf een cao of regeling bij de inlener, als dat een onderneming is zoals de Wet op de ondernemingsraden die kent. -/
+/-- Art. 7:692a lid 4: zet de regeling van de Minister dit lid opzij? "Artikel 628, lid 8, is van overeenkomstige toepassing op de leden 2 en 3": elk van beide, en alleen "op verzoek van de Stichting van de Arbeid". -/
+@[artikel "7:692a" 4, artikel "7:628" 8]
+def Payrollgrond.ligtStil (p : Payrollgrond) (lid : Nat) : Bool := p.sector.any fun s => s.opVerzoekStichting && [2, 3].contains lid && s.leden.contains lid
+
+/-- Art. 7:692a lid 2, 4 en 6: hoeveel maanden mag in deze overeenkomst worden afgeweken? Ten hoogste "de eerste zes maanden", en niet verder dan het bestendige gebruik óf de cao of regeling bij de inlener, als dat een onderneming is zoals de Wet op de ondernemingsraden die kent. -/
 @[artikel "7:692a" 2, artikel "7:692a" 4, artikel "7:692a" 6]
-def Payrollgeval.grond (p : Payrollgeval) : Bool := p.inlener.isOnderneming && (p.bestendigGebruik || p.voorzienIn.any collectieveBronnen.contains) && p.regelingMinister != some true
+def Payrollgrond.maanden (p : Payrollgrond) : Nat :=
+  if p.inlener.isOnderneming && !p.ligtStil 2 then min 6 (max (p.bestendigGebruik.getD 0) ((p.voorzienIn.filter fun (b, _) => collectieveBronnen.contains b).elim 0 (·.2))) else 0
 
-/-- Art. 7:692a lid 2 en 3: de laatste dag waarop een afwijking nog kan gelden: zes maanden, verminderd met wat in eerdere, elkaar opvolgende overeenkomsten is gebruikt (lezing 9). -/
+/-- Art. 7:692a lid 2: "In de payrollovereenkomst kan schriftelijk worden bedongen". Elk ander beding is nietig (art. 7:628 lid 10). -/
+@[artikel "7:692a" 2, artikel "7:628" 10]
+def art7_692a_lid2_dwang : Arbeidsdwang := .tenNadeleAlleen [.schriftelijk] (some .nietig)
+
+/-- Eén payrollovereenkomst. In `dienst` staat tot en met welke dag en waarin is afgesproken dat zonder werk geen loon is verschuldigd; `toegestaneMaanden` doet hier niet mee, want dat zegt `grond`. -/
 @[artikel "7:692a" 2, artikel "7:692a" 3]
-def Payrollgeval.uiterlijk (p : Payrollgeval) : Dag :=
-  maandenVanaf (p.laatste.dienst.ingang - ((Opvolgmaat.reeks { opvolgers := p.opvolgers } (·.dienst) p.eerdere p.laatste).dropLast.map (·.gebruikt)).sum) 6
+structure Payrollschakel where
+  dienst : Dienstverband
+  grond : Payrollgrond := {}
+  deriving DecidableEq, Repr
 
-/-- Art. 7:692a lid 2 en 3: is op dag `op` zonder werk geen loon verschuldigd? Gaat het beding verder dan mag, dan is het voor dat deel nietig (art. 7:628 lid 10). -/
+/-- Art. 7:692a lid 2, 3 en 4: de laatste dag waarop het loon in deze overeenkomst kan zijn uitgesloten, na de eerdere payrollovereenkomsten `ouder`. Het totaal van lid 3 wordt geteld zoals dat van art. 7:628 lid 6. -/
+@[artikel "7:692a" 2, artikel "7:692a" 3, artikel "7:692a" 4]
+def Payrollschakel.grens (s : Payrollschakel) (ouder : List (Dienstverband × Option Tijdstuk)) : Dag :=
+  min (eindeMaanden s.dienst.van s.grond.maanden) (s.dienst.uitsluitingsgrens 6 (if s.grond.ligtStil 3 then [] else s.dienst.uitgeslotenVoor ouder))
+
+/-- Art. 7:692a lid 2 en 3: de tijd waarin het loon in deze overeenkomst geldig is uitgesloten. Alleen zolang zij loopt. -/
 @[artikel "7:692a" 2, artikel "7:692a" 3, artikel "7:628" 10]
-def Payrollgeval.zonderWerkGeenLoon (p : Payrollgeval) (op : Dag) : Bool := decide (p.laatste.dienst.ingang ≤ op) && p.laatste.loonbedingTot.any (op ≤ ·) &&
-  (Arbeidsdwang.tenNadeleAlleen (if p.grond && decide (op ≤ p.uiterlijk) then [.schriftelijk] else []) (some .nietig)).beding p.laatste.bron true == .geldig
+def Payrollschakel.uitgesloten (s : Payrollschakel) (ouder : List (Dienstverband × Option Tijdstuk)) : Option Tijdstuk :=
+  if art7_692a_lid2_dwang.beding s.dienst.uitsluitingIn true == .geldig then s.dienst.uitgeslotenTotEnMet.bind fun x =>
+    let tot := min (min x (s.dienst.totEnMet.getD x)) (s.grens ouder)
+    if s.dienst.van ≤ tot then some ⟨s.dienst.van, some tot⟩ else none
+  else none
 
-/-- Een payrollovereenkomst van dag `a` tot en met dag `b`, waarin het loonbeding de hele tijd geldt. -/
-def voorbeeldPayroll (a b : Datum) (werkgever : Nat := 0) : Payrollschakel := { dienst := { ingang := a.nr, duur := .totEnMet b.nr, werkgever := werkgever }, loonbedingTot := some b.nr }
+/-- Elke payrollovereenkomst, de laatste eerst, met de tijd waarin het loon geldig was uitgesloten. Wat nietig was, telt later niet als gebruikt. -/
+@[artikel "7:692a" 3]
+def geldigPayroll : List Payrollschakel → List (Dienstverband × Option Tijdstuk)
+  | [] => []
+  | s :: rest => let ouder := geldigPayroll rest; (s.dienst, s.uitgesloten ouder) :: ouder
 
-/-- **Bij payrolling kan het loon zonder werk alleen de eerste zes maanden vervallen, en alleen als dat bij de inlener zo gaat.** Gebruik óf een cao daar is genoeg; een schriftelijke afspraak van de inlener met zijn eigen mensen niet. De Minister kan het op verzoek van de Stichting van de Arbeid voor een bedrijfstak uitsluiten. Zonder onderneming gaat het niet. -/
-theorem art7_692a_lid2_lid4 : let p : Payrollgeval := { laatste := voorbeeldPayroll ⟨2026, 1, 15⟩ ⟨2026, 12, 31⟩, bestendigGebruik := true }; let w (p : Payrollgeval) (d : Datum) := p.zonderWerkGeenLoon d.nr; let cao (b : Afspraakbron) := { p with bestendigGebruik := false, voorzienIn := some b }
-    w p ⟨2026, 1, 14⟩ = false ∧ w p ⟨2026, 1, 15⟩ = true ∧ w p ⟨2026, 7, 14⟩ = true ∧ w p ⟨2026, 7, 15⟩ = false ∧ w { p with bestendigGebruik := false } ⟨2026, 2, 1⟩ = false ∧ w (cao .cao) ⟨2026, 7, 14⟩ = true ∧ w (cao .bestuursorgaan) ⟨2026, 7, 14⟩ = true ∧
-    w (cao .schriftelijk) ⟨2026, 2, 1⟩ = false ∧ w { p with laatste := { p.laatste with bron := .mondeling } } ⟨2026, 2, 1⟩ = false ∧ w { p with laatste := { p.laatste with bron := .cao } } ⟨2026, 2, 1⟩ = false ∧ w { p with laatste := { p.laatste with loonbedingTot := none } } ⟨2026, 2, 1⟩ = false ∧
-    w { p with laatste := { p.laatste with loonbedingTot := some (Datum.nr ⟨2026, 2, 28⟩) } } ⟨2026, 2, 28⟩ = true ∧ w { p with laatste := { p.laatste with loonbedingTot := some (Datum.nr ⟨2026, 2, 28⟩) } } ⟨2026, 3, 1⟩ = false ∧ w { p with regelingMinister := some true } ⟨2026, 2, 1⟩ = false ∧ w { p with regelingMinister := some false } ⟨2026, 2, 1⟩ = true ∧
-    w { p with inlener := ⟨false, true⟩ } ⟨2026, 2, 1⟩ = false ∧ w { p with inlener := ⟨true, false⟩ } ⟨2026, 2, 1⟩ = false := by decide +kernel
+/-- Een payrollovereenkomst met de eerdere. -/
+@[artikel "7:692a" 2, artikel "7:692a" 3]
+structure Payrollgeval where
+  laatste : Payrollschakel
+  /-- De eerdere payrollovereenkomsten, de laatste eerst. -/
+  eerdere : List Payrollschakel := []
+  deriving DecidableEq, Repr
 
-/-- **Met een nieuw payrollcontract beginnen de zes maanden niet opnieuw.** Na drie maanden zonder loongarantie blijven er drie over, ook bij een opvolgende werkgever. Waren de zes maanden op, dan is er niets meer. Een eerder contract zonder zo'n afspraak of met alleen een mondelinge kost niets, en na ruim een half jaar ertussen begint het opnieuw.
-Eindigde het eerste contract eerder dan afgesproken, dan telt alleen de tijd dat het liep. -/
-theorem art7_692a_lid3_totaal : let u (l : List Payrollschakel) (ingang : Datum) (o : List (Nat × Nat)) := Kalender.datumVan ({ laatste := voorbeeldPayroll ingang ⟨2027, 12, 31⟩, eerdere := l, opvolgers := o } : Payrollgeval).uiterlijk
-    let een := voorbeeldPayroll ⟨2026, 1, 1⟩ ⟨2026, 3, 31⟩; let april : Datum := ⟨2026, 4, 1⟩
-    u [] april [] = ⟨2026, 9, 30⟩ ∧ u [een] april [] = ⟨2026, 6, 30⟩ ∧ u [{ een with loonbedingTot := none }] april [] = ⟨2026, 9, 30⟩ ∧ u [{ een with bron := .mondeling }] april [] = ⟨2026, 9, 30⟩ ∧ u [{ een with loonbedingTot := some (Datum.nr ⟨2026, 12, 31⟩) }] april [] = ⟨2026, 6, 30⟩ ∧
-    u [voorbeeldPayroll ⟨2026, 1, 1⟩ ⟨2026, 3, 31⟩ 1] april [] = ⟨2026, 9, 30⟩ ∧ u [voorbeeldPayroll ⟨2026, 1, 1⟩ ⟨2026, 3, 31⟩ 1] april [(0, 1)] = ⟨2026, 6, 30⟩ ∧ u [voorbeeldPayroll ⟨2026, 1, 1⟩ ⟨2026, 6, 30⟩] ⟨2026, 7, 1⟩ [] = ⟨2026, 6, 30⟩ ∧
-    u [een] ⟨2026, 10, 2⟩ [] = ⟨2027, 4, 1⟩ ∧ u [voorbeeldPayroll ⟨2026, 1, 1⟩ ⟨2026, 1, 31⟩, voorbeeldPayroll ⟨2026, 2, 1⟩ ⟨2026, 3, 31⟩] april [] = ⟨2026, 6, 30⟩ := by decide +kernel
+/-- Art. 7:692a lid 2 en 3: de tijd waarin in de laatste overeenkomst zonder werk geen loon is verschuldigd. -/
+@[artikel "7:692a" 2, artikel "7:692a" 3]
+def Payrollgeval.uitgesloten (p : Payrollgeval) : Option Tijdstuk := p.laatste.uitgesloten (geldigPayroll p.eerdere)
 
-/-- **Alleen dagen waarvoor de afspraak op papier geldt, gaan van de zes maanden af.** -/
-theorem Payrollschakel.gebruikt_dagen : let een := voorbeeldPayroll ⟨2026, 1, 1⟩ ⟨2026, 3, 31⟩
-    een.gebruikt = 90 ∧ { een with loonbedingTot := none }.gebruikt = 0 ∧ { een with bron := .mondeling }.gebruikt = 0 ∧ { een with loonbedingTot := some (Datum.nr ⟨2026, 1, 31⟩) }.gebruikt = 31 := by decide +kernel
+/-- Art. 7:692a lid 2 en 3: is op dag `op` zonder werk geen loon verschuldigd? -/
+@[artikel "7:692a" 2, artikel "7:692a" 3]
+def Payrollgeval.zonderWerkGeenLoon (p : Payrollgeval) (op : Dag) : Bool := p.uitgesloten.any fun t => decide (t.van ≤ op) && t.totEnMet.all (op ≤ ·)
+
+/-- Art. 7:692a lid 2 als `Loonuitsluitingsweg`. -/
+@[artikel "7:692a" 2]
+def Payrollgeval.weg (p : Payrollgeval) : Option Loonuitsluitingsweg := (p.uitgesloten.bind (·.totEnMet)).map .payroll
+
+/-- Een payrollovereenkomst van dag `a` tot en met dag `b`, waarin het loonbeding de hele tijd geldt en zes maanden zonder loon bij de inlener gebruikelijk zijn. -/
+def voorbeeldPayroll (a b : Datum) (werkgever : Nat := 1) (opvolgerVan : List Nat := []) : Payrollschakel :=
+  { dienst := { van := a.nr, totEnMet := some b.nr, werkgever := werkgever, opvolgerVan := opvolgerVan, uitgeslotenTotEnMet := some b.nr }, grond := { bestendigGebruik := some 6 } }
+
+/-- **Bij payrolling kan het loon zonder werk alleen de eerste zes maanden vervallen, en alleen als dat bij de inlener zo gaat.** Gebruik óf een cao daar is genoeg; een schriftelijke afspraak van de inlener met zijn eigen mensen niet. Zonder onderneming gaat het niet, en mondeling of alleen in een cao afspreken ook niet. -/
+theorem art7_692a_lid2_grond : let p := voorbeeldPayroll ⟨2026, 1, 15⟩ ⟨2026, 12, 31⟩; let w (p : Payrollschakel) (d : Datum) := ({ laatste := p } : Payrollgeval).zonderWerkGeenLoon d.nr; let cao (b : Afspraakbron) := { p with grond := { voorzienIn := some (b, 6) } }; let feb : Datum := ⟨2026, 2, 1⟩
+    w p ⟨2026, 1, 14⟩ = false ∧ w p ⟨2026, 1, 15⟩ = true ∧ w p ⟨2026, 7, 14⟩ = true ∧ w p ⟨2026, 7, 15⟩ = false ∧ w { p with grond := {} } feb = false ∧ w (cao .cao) ⟨2026, 7, 14⟩ = true ∧ w (cao .bestuursorgaan) ⟨2026, 7, 14⟩ = true ∧ w (cao .schriftelijk) feb = false ∧
+    w { p with dienst := { p.dienst with uitsluitingIn := .mondeling } } feb = false ∧ w { p with dienst := { p.dienst with uitsluitingIn := .cao } } feb = false ∧ w { p with dienst := { p.dienst with uitsluitingIn := .bestuursorgaan } } feb = false ∧ w { p with dienst := { p.dienst with uitgeslotenTotEnMet := none } } feb = false ∧
+    w { p with dienst := { p.dienst with uitgeslotenTotEnMet := some (Datum.nr ⟨2026, 2, 28⟩) } } ⟨2026, 2, 28⟩ = true ∧ w { p with dienst := { p.dienst with uitgeslotenTotEnMet := some (Datum.nr ⟨2026, 2, 28⟩) } } ⟨2026, 3, 1⟩ = false ∧
+    w { p with grond := { p.grond with inlener := ⟨false, true⟩ } } feb = false ∧ w { p with grond := { p.grond with inlener := ⟨true, false⟩ } } feb = false := by decide +kernel
+
+/-- **Laat de cao van de inlener drie maanden toe, dan zijn het er drie, en met twaalf blijven het er zes.** Is ook een langer gebruik aangetoond, dan telt dat. Na het einde van het contract is er niets meer uit te sluiten, ook al noemt het beding een latere dag. -/
+theorem art7_692a_lid2_hoever : let p := voorbeeldPayroll ⟨2026, 1, 1⟩ ⟨2026, 12, 31⟩; let tot (p : Payrollschakel) := ({ laatste := p } : Payrollgeval).uitgesloten.bind (·.totEnMet) |>.map Kalender.datumVan; let g (gebruik : Option Nat) (cao : Option (Afspraakbron × Nat)) := tot { p with grond := { bestendigGebruik := gebruik, voorzienIn := cao } }
+    g none (some (.cao, 3)) = some ⟨2026, 3, 31⟩ ∧ g none (some (.cao, 12)) = some ⟨2026, 6, 30⟩ ∧ g (some 2) none = some ⟨2026, 2, 28⟩ ∧ g (some 4) (some (.cao, 3)) = some ⟨2026, 4, 30⟩ ∧ g none none = none ∧
+    (let kort := { p with dienst := { p.dienst with totEnMet := some (Datum.nr ⟨2026, 2, 15⟩) } }; tot kort = some ⟨2026, 2, 15⟩ ∧ ({ laatste := kort } : Payrollgeval).zonderWerkGeenLoon (Datum.nr ⟨2026, 2, 16⟩) = false) := by decide +kernel
+
+/-- **Met een nieuw payrollcontract beginnen de zes maanden niet opnieuw.** Was het loon van januari tot en met juni uitgesloten, dan is er in een contract vanaf 1 januari daarna niets meer over, hoeveel dagen die maanden ook hadden. Na drie maanden blijven er drie over, ook bij een opvolgende werkgever, en niet bij een vreemde. Een mondelinge afspraak kostte niets, en na ruim een half jaar ertussen begint het opnieuw.
+Eindigde het eerste contract eerder dan het beding, dan telt alleen de tijd dat het liep. -/
+theorem art7_692a_lid3_totaal : let u (l : List Payrollschakel) (ingang : Datum) (w : Nat) (o : List Nat) := (({ laatste := voorbeeldPayroll ingang ⟨2027, 12, 31⟩ w o, eerdere := l } : Payrollgeval).uitgesloten.bind (·.totEnMet)).map Kalender.datumVan
+    let een := voorbeeldPayroll ⟨2026, 1, 1⟩ ⟨2026, 3, 31⟩; let april : Datum := ⟨2026, 4, 1⟩; let half := voorbeeldPayroll ⟨2026, 1, 1⟩ ⟨2026, 6, 30⟩
+    u [half] ⟨2027, 1, 1⟩ 1 [] = none ∧ u [half] ⟨2026, 7, 1⟩ 1 [] = none ∧ u [half] ⟨2027, 1, 2⟩ 1 [] = some ⟨2027, 7, 1⟩ ∧ u [] april 1 [] = some ⟨2026, 9, 30⟩ ∧ u [een] april 1 [] = some ⟨2026, 6, 30⟩ ∧ u [een] ⟨2026, 9, 1⟩ 1 [] = some ⟨2026, 11, 30⟩ ∧
+    u [{ een with dienst := { een.dienst with uitgeslotenTotEnMet := none } }] april 1 [] = some ⟨2026, 9, 30⟩ ∧ u [{ een with dienst := { een.dienst with uitsluitingIn := .mondeling } }] april 1 [] = some ⟨2026, 9, 30⟩ ∧ u [{ een with dienst := { een.dienst with uitgeslotenTotEnMet := some (Datum.nr ⟨2026, 12, 31⟩) } }] april 1 [] = some ⟨2026, 6, 30⟩ ∧
+    u [een] april 2 [] = some ⟨2026, 9, 30⟩ ∧ u [een] april 2 [1] = some ⟨2026, 6, 30⟩ ∧ u [een] ⟨2026, 10, 2⟩ 1 [] = some ⟨2027, 4, 1⟩ ∧ u [voorbeeldPayroll ⟨2026, 2, 1⟩ ⟨2026, 3, 31⟩, voorbeeldPayroll ⟨2026, 1, 1⟩ ⟨2026, 1, 31⟩] april 1 [] = some ⟨2026, 6, 30⟩ := by decide +kernel
+
+/-- **Een eerdere afspraak die niet mocht, kost de werkgever niets.** Was er bij de vorige inlener geen gebruik en geen cao, dan was zij nietig en zijn de zes maanden nog vol. Liet de cao daar één maand toe, dan is er één op. -/
+theorem art7_692a_lid3_zonderGrond : let een := voorbeeldPayroll ⟨2026, 1, 1⟩ ⟨2026, 3, 31⟩; let u (g : Payrollgrond) := (({ laatste := voorbeeldPayroll ⟨2026, 5, 1⟩ ⟨2027, 12, 31⟩, eerdere := [{ een with grond := g }] } : Payrollgeval).uitgesloten.bind (·.totEnMet)).map Kalender.datumVan
+    u {} = some ⟨2026, 10, 31⟩ ∧ u { voorzienIn := some (.cao, 1) } = some ⟨2026, 9, 30⟩ ∧ u een.grond = some ⟨2026, 7, 31⟩ := by decide +kernel
+
+/-- **De Minister kan een bedrijfstak de afwijking afnemen, of alleen het totaal over meer contracten**, telkens op verzoek van de Stichting van de Arbeid. Zonder lid 3 begint de periode bij elk contract opnieuw. Andere leden kan hij niet opzijzetten. -/
+theorem art7_692a_lid4_leden : let u (s : Sectorregeling) := let nu := voorbeeldPayroll ⟨2026, 5, 1⟩ ⟨2027, 12, 31⟩; (({ laatste := { nu with grond := { nu.grond with sector := some s } }, eerdere := [voorbeeldPayroll ⟨2026, 1, 1⟩ ⟨2026, 3, 31⟩] } : Payrollgeval).uitgesloten.bind (·.totEnMet)).map Kalender.datumVan
+    u ⟨true, [2]⟩ = none ∧ u ⟨true, [3]⟩ = some ⟨2026, 10, 31⟩ ∧ u ⟨true, [2, 3]⟩ = none ∧ u ⟨false, [2, 3]⟩ = some ⟨2026, 7, 31⟩ ∧ u ⟨true, [5, 6, 7]⟩ = some ⟨2026, 7, 31⟩ ∧ ({ sector := some ⟨true, [1, 5]⟩ } : Payrollgrond).ligtStil 5 = false := by decide +kernel
+
+/-! ## Welke weg geldt (art. 7:628 lid 5, 7:691 lid 6 en 7, 7:692a lid 1 en 2) -/
+
+/-- De weg waarlangs het loon zonder werk voor deze werknemer op dag `op` kan zijn uitgesloten. Zolang lid 5 van art. 7:628 geldt, de gewone weg (`gewoon`); anders die van art. 7:692a lid 2 voor payrolling (`payroll`) of die van art. 7:691 lid 7. -/
+@[artikel "7:628" 5, artikel "7:691" 6, artikel "7:691" 7, artikel "7:692a" 1]
+def Uitzendgeval.loonuitsluitingsweg (g : Uitzendgeval) (gewoon : Option Loonuitsluiting) (payroll : Option Payrollgeval) (op : Dag) : Option Loonuitsluitingsweg :=
+  if !g.nietGeldend628.contains 5 then gewoon.map .gewoon else if g.isPayroll then payroll.bind (·.weg) else g.uitzendweg op
+
+/-- **Eén beding, drie uitkomsten.** Op 1 juli 2026 heeft de uitzendkracht die in tien weken werkte nog geen recht op loon zonder werk. Werkt hij binnen het concern, dan gelden de gewone zes maanden en heeft hij het wel. Een payrollkracht had het van het begin af als het bij de inlener niet gebruikelijk is, en anders na zes maanden. -/
+theorem art7_628_wegen : let i := Datum.nr ⟨2026, 1, 1⟩; let u : Uitzendgeval := { beurten := voorbeeldMaandagen 0 10, loonbeding := some .schriftelijk }; let groep := { u with verband := { groepWerkgever := some 1, groepDerde := some 1 } }; let pay := { u with payroll := ⟨false, true⟩ }
+    let p := voorbeeldPayroll ⟨2026, 1, 1⟩ ⟨2026, 12, 31⟩; let loon (g : Uitzendgeval) (p : Payrollschakel) (d : Datum) := ({ op := d.nr, basis := .naarTijdruimte 20000, uitsluiting := g.loonuitsluitingsweg (some { contract := { van := i } }) (some { laatste := p }) d.nr } : NietGewerkt).loon
+    loon u p ⟨2026, 6, 30⟩ = 0 ∧ loon u p ⟨2026, 7, 1⟩ = 0 ∧ loon groep p ⟨2026, 6, 30⟩ = 0 ∧ loon groep p ⟨2026, 7, 1⟩ = 20000 ∧ loon pay p ⟨2026, 6, 30⟩ = 0 ∧ loon pay p ⟨2026, 7, 1⟩ = 20000 ∧ loon pay { p with grond := {} } ⟨2026, 1, 1⟩ = 20000 ∧ loon { u with loonbeding := none } p ⟨2026, 1, 5⟩ = 20000 := by decide +kernel
+
+/-- **Een payrollkracht zonder loongarantie is daardoor geen oproepkracht, een uitzendkracht en een gewone werknemer wel.** Art. 7:628a lid 9 onder b noemt art. 7:628 lid 5 en 7 en art. 7:691 lid 7, maar niet art. 7:692a lid 2. Wie vaste uren heeft op papier en volgens dat lid geen loon zonder werk, mist dus de bescherming van art. 7:628a tegen late oproepen en het aanbod voor vaste uren. -/
+theorem art7_628a_lid9_payroll (p : Payrollgeval) (op : Dag) (u : Urenvastlegging) (h : u.vast = true) : ({ uren := u, uitsluiting := p.weg } : Werktijdafspraak).oproep op = false ∧ (let p : Payrollgeval := { laatste := voorbeeldPayroll ⟨2026, 1, 1⟩ ⟨2026, 12, 31⟩ }; p.weg.any (·.sluitLoonUit (Datum.nr ⟨2026, 6, 30⟩)) = true ∧ p.weg.any (·.sluitLoonUit (Datum.nr ⟨2026, 7, 1⟩)) = false) ∧
+    (let op := Datum.nr ⟨2026, 2, 2⟩; ({ uren := u, uitsluiting := ({ beurten := voorbeeldMaandagen 0 4, loonbeding := some .schriftelijk } : Uitzendgeval).uitzendweg op } : Werktijdafspraak).oproep op = true ∧ ({ uren := u, uitsluiting := some (.gewoon { contract := { van := op } }) } : Werktijdafspraak).oproep op = true) := by
+  refine ⟨?_, by decide +kernel, ?_, ?_⟩
+  · cases k : p.uitgesloten.bind (·.totEnMet) <;> simp [Werktijdafspraak.oproep, h, Payrollgeval.weg, k, Loonuitsluitingsweg.werkt]
+  · rw [(art7_691_lid7_weg _ _ 0 u h).2.1]; decide +kernel
+  · have w : (Loonuitsluitingsweg.gewoon { contract := { van := Datum.nr ⟨2026, 2, 2⟩ } }).werkt (Datum.nr ⟨2026, 2, 2⟩) = true := by decide +kernel
+    simp [Werktijdafspraak.oproep, w]
 
 /-! ## Andere afwijkingen bij payrolling (art. 7:692a lid 5) -/
 
 /-- Wat de cao die op de payrollwerkgever van toepassing is, "uitdrukkelijk" over de afwijking zegt (art. 7:692a lid 5, tweede zin). -/
 @[artikel "7:692a" 5]
-inductive Payrollcaogrens where
+inductive Payrollcaogrens (α : Type) where
   /-- Er is geen cao, of zij sluit de afwijking niet uitdrukkelijk uit en beperkt haar niet. -/
   | zwijgt
   /-- Gebruikmaking is "uitdrukkelijk uitgesloten". -/
   | uitgesloten
-  /-- Gebruikmaking is "beperkt": niet verder dan dit getal. -/
-  | beperktTot (grens : Nat)
+  /-- Gebruikmaking is "beperkt": niet verder dan dit. -/
+  | beperktTot (grens : α)
   deriving DecidableEq, Repr
 
-/-- Art. 7:692a lid 5: tot welk getal mag in de payrollovereenkomst worden afgeweken? `wettelijk`: wat zonder afwijking geldt; `inlener`: hoe ver de cao of regeling bij de inlener voor deze functie gaat. Een hoger getal is hier nadelig voor de werknemer. De grens in de cao van de werkgever "prevaleert". -/
+/-- Een bepaling waarvan "slechts bij collectieve arbeidsovereenkomst of bij regeling door of namens een daartoe bevoegd bestuursorgaan" kan worden afgeweken, met wat daarover bij de inlener is geregeld voor de functie waarin de werknemer werkt; `none`: niets. -/
 @[artikel "7:692a" 5]
-def Payrollcaogrens.hoogste (c : Payrollcaogrens) (wettelijk inlener : Nat) : Nat := max wettelijk (match c with
-  | .zwijgt => inlener
-  | .uitgesloten => wettelijk
-  | .beperktTot g => min inlener g)
+inductive Payrollbepaling where
+  /-- Art. 7:668a lid 5: de 36 maanden van de ketenregeling. -/
+  | periode (inlener : Option Ketenafspraak)
+  /-- Art. 7:668a lid 5: het aantal van drie. -/
+  | aantal (inlener : Option Ketenafspraak)
+  /-- Art. 7:668a lid 13: de tussenpoos van zes maanden. -/
+  | tussenpoos (inlener : Option Tussenpoosafspraak)
+  /-- Art. 7:628a lid 4: de oproeptermijn van vier dagen, in minuten. -/
+  | oproeptermijn (inlener : Option (Nat × Afspraakbron))
+  deriving DecidableEq, Repr
 
-/-- Een afwijking in een payrollovereenkomst van een getal in art. 7:668a lid 1. -/
+/-- Het getal dat zonder afwijking geldt. -/
+@[artikel "7:692a" 5, artikel "7:668a" 1, artikel "7:628a" 2]
+def Payrollbepaling.wettelijk : Payrollbepaling → Nat
+  | .periode _ => ketenperiode false
+  | .aantal _ => ketenaantal false
+  | .tussenpoos _ => 6
+  | .oproeptermijn _ => 4 * 1440
+
+/-- Is een hoger getal hier nadelig voor de werknemer? Bij de tussenpoos en de oproeptermijn is een lager getal dat. -/
+@[artikel "7:692a" 5]
+def Payrollbepaling.hogerIsNadelig : Payrollbepaling → Bool
+  | .periode _ | .aantal _ => true
+  | .tussenpoos _ | .oproeptermijn _ => false
+
+/-- Is getal `a` nadeliger voor de werknemer dan getal `b`? -/
+@[artikel "7:692a" 5]
+def Payrollbepaling.nadeliger (p : Payrollbepaling) (a b : Nat) : Bool := if p.hogerIsNadelig then decide (b < a) else decide (a < b)
+
+/-- Art. 7:692a lid 5, eerste zin: is bij de inlener "in deze afwijking … voorzien", dus tot dit getal? Nooit verder dan de wet een cao toelaat: 48 maanden, zes overeenkomsten, een tussenpoos van ten hoogste drie maanden en 24 uur. -/
+@[artikel "7:692a" 5, artikel "7:668a" 5, artikel "7:668a" 13, artikel "7:628a" 4]
+def Payrollbepaling.dekt (w : Nat) : Payrollbepaling → Bool
+  | .periode k => k.any fun k => collectieveBronnen.contains k.bron && k.verruimt .gewoon && decide (w ≤ min 48 (k.geldend (k.periodeDwang .gewoon false) (ketenperiode false)))
+  | .aantal k => k.any fun k => collectieveBronnen.contains k.bron && k.verruimt .gewoon && decide (w ≤ min 6 (k.geldend (k.aantalDwang .gewoon) (ketenaantal false)))
+  | .tussenpoos t => t.any fun t => collectieveBronnen.any (t.bron == .afspraak ·) && t.functie.voldoet && decide (t.geldend ≤ w) && decide (w ≤ 3)
+  | .oproeptermijn o => o.any fun (m, bron) => art7_628a_lid4_beding w bron == .geldig && decide (m ≤ w)
+
+/-- Een afwijking in een payrollovereenkomst. -/
 @[artikel "7:692a" 5]
 structure Payrollafwijking where
+  bepaling : Payrollbepaling
   /-- Waarin de afwijking is afgesproken. -/
   bron : Afspraakbron := .schriftelijk
   waarde : Nat
   vernietigd : Bool := false
   onderneming : WetOpDeOndernemingsraden.Verband := ⟨true, true⟩
-  /-- De afspraak in de cao of regeling bij de inlener, voor de functie waarin de werknemer werkt. -/
-  bijInlener : Option Ketenafspraak := none
-  caoWerkgever : Payrollcaogrens := .zwijgt
+  caoWerkgever : Payrollcaogrens Nat := .zwijgt
   deriving DecidableEq, Repr
 
-/-- Hoe ver de cao of regeling bij de inlener geldig van de wet afwijkt. `dwang`: hoe dwingend de wet voor die afspraak is. -/
+/-- Art. 7:692a lid 5, eerste zin, en lid 6: wat zonder de cao van de werkgever geldt. De afwijking kan "alleen schriftelijk", en alleen als de cao of regeling bij de inlener haar dekt; anders is zij vernietigbaar. -/
 @[artikel "7:692a" 5, artikel "7:692a" 6]
-def Payrollafwijking.ruimteInlener (a : Payrollafwijking) (dwang : Ketenafspraak → Arbeidsdwang) (wettelijk : Nat) : Nat := match a.bijInlener with
-  | some k => if a.onderneming.isOnderneming && collectieveBronnen.contains k.bron then k.geldend (dwang k) wettelijk else wettelijk
-  | none => wettelijk
+def Payrollafwijking.volgensInlener (a : Payrollafwijking) : Nat :=
+  let mag := if a.onderneming.isOnderneming && a.bepaling.dekt a.waarde then [Afspraakbron.schriftelijk] else []
+  if ketenafspraakWerkt ((Arbeidsdwang.tenNadeleAlleen mag none).beding a.bron (a.bepaling.nadeliger a.waarde a.bepaling.wettelijk)) a.vernietigd then a.waarde else a.bepaling.wettelijk
 
-/-- Art. 7:692a lid 5: het getal dat voor de payrollkracht geldt. De afwijking kan "alleen schriftelijk". -/
+/-- Art. 7:692a lid 5: het getal dat voor de payrollkracht geldt. De uitsluiting of beperking in de cao van de werkgever "prevaleert": zij werkt vanzelf, zonder dat de werknemer iets vernietigt, en brengt hem nooit onder wat de wet zonder afwijking geeft. -/
 @[artikel "7:692a" 5]
-def Payrollafwijking.geldend (a : Payrollafwijking) (dwang : Ketenafspraak → Arbeidsdwang) (wettelijk : Nat) : Nat :=
-  let mag := if a.waarde ≤ a.caoWerkgever.hoogste wettelijk (a.ruimteInlener dwang wettelijk) then [Afspraakbron.schriftelijk] else []
-  if ketenafspraakWerkt ((Arbeidsdwang.tenNadeleAlleen mag none).beding a.bron (decide (wettelijk < a.waarde))) a.vernietigd then a.waarde else wettelijk
+def Payrollafwijking.geldend (a : Payrollafwijking) : Nat :=
+  let v := a.volgensInlener
+  let grens := match a.caoWerkgever with
+    | .zwijgt => v
+    | .uitgesloten => a.bepaling.wettelijk
+    | .beperktTot g => if a.bepaling.nadeliger g a.bepaling.wettelijk then g else a.bepaling.wettelijk
+  if a.bepaling.nadeliger v grens then grens else v
 
-/-- Art. 7:692a lid 5 met 7:668a lid 5: de periode van de ketenregeling voor een payrollkracht, in maanden. Art. 7:668a lid 7, over de bestuurder van een rechtspersoon, is geen afwijking die "slechts bij collectieve arbeidsovereenkomst" kan; lid 5 gaat daar niet over. -/
-@[artikel "7:692a" 5, artikel "7:668a" 5]
-def Payrollafwijking.ketenmaanden (a : Payrollafwijking) : Nat := a.geldend (·.periodeDwang .gewoon false) (ketenperiode false)
+/-- **Een payrollkracht krijgt de ruimere ketenregeling van de cao van de inlener alleen als dat in zijn eigen contract staat.** Zonder ruimte bij de inlener blijft het bij 36 maanden en drie contracten, als de werknemer een andere afspraak vernietigt. Gaat de cao daar zelf verder dan de wet toelaat, dan dekt zij 48 maanden en niet 60. Minder mag altijd. -/
+theorem art7_692a_lid5_keten : let cao : Ketenafspraak := { waarde := 48, vernietigd := true }; let m (k : Option Ketenafspraak) (w : Nat) (b : Afspraakbron) := ({ bepaling := .periode k, waarde := w, bron := b, vernietigd := true } : Payrollafwijking).geldend; let s := Afspraakbron.schriftelijk
+    m (some cao) 48 s = 48 ∧ m (some cao) 48 .mondeling = 36 ∧ m (some cao) 48 .cao = 36 ∧ m none 48 s = 36 ∧ m none 24 .mondeling = 24 ∧ m (some { cao with bron := s, vernietigd := false }) 48 s = 36 ∧ m (some { cao with bron := .bestuursorgaan }) 48 s = 48 ∧
+    m (some { cao with waarde := 60, vernietigd := false }) 60 s = 36 ∧ m (some { cao with waarde := 60, vernietigd := false }) 48 s = 48 ∧ m (some { cao with waarde := 60, vernietigd := true }) 48 s = 36 ∧ m (some { cao with waarde := 60, bron := .bestuursorgaan }) 60 s = 36 ∧ m (some { cao with aardVereist := false, vernietigd := false }) 48 s = 36 ∧
+    m (some { cao with waarde := 42 }) 48 s = 36 ∧ m (some { cao with waarde := 42 }) 42 s = 42 ∧ ({ bepaling := .periode (some cao), waarde := 48, vernietigd := true, onderneming := ⟨true, false⟩ } : Payrollafwijking).geldend = 36 ∧ ({ bepaling := .periode none, waarde := 48 } : Payrollafwijking).geldend = 48 ∧
+    (let n (k : Ketenafspraak) (w : Nat) := ({ bepaling := .aantal (some k), waarde := w, vernietigd := true } : Payrollafwijking).geldend; n { waarde := 6 } 6 = 6 ∧ n { waarde := 7 } 7 = 3 ∧ n { waarde := 5 } 6 = 3 ∧ n { waarde := 5 } 5 = 5 ∧ n { waarde := 6, aardVereist := false } 6 = 3 ∧ n { waarde := 6, bron := .schriftelijk } 6 = 3 ∧ n { waarde := 6 } 2 = 2) := by decide +kernel
 
-/-- Art. 7:692a lid 5 met 7:668a lid 5: het aantal overeenkomsten van de ketenregeling voor een payrollkracht. -/
-@[artikel "7:692a" 5, artikel "7:668a" 5]
-def Payrollafwijking.ketencontracten (a : Payrollafwijking) : Nat := a.geldend (·.aantalDwang .gewoon) (ketenaantal false)
+/-- **Beperkt de cao van het payrollbedrijf de periode tot 40 maanden, dan wordt 48 vanzelf 40.** De werknemer hoeft niets te vernietigen. Sluit zij de afwijking uit, dan is het 36. Een grens die verder gaat dan wat is afgesproken, verandert niets, en een grens onder de 36 maanden ook niet: lid 5 gaat alleen over de afwijking. -/
+theorem art7_692a_lid5_beperkt : let g (w : Nat) (c : Payrollcaogrens Nat) := ({ bepaling := .periode (some { waarde := 48 }), waarde := w, caoWerkgever := c } : Payrollafwijking).geldend
+    g 48 (.beperktTot 40) = 40 ∧ g 40 (.beperktTot 40) = 40 ∧ g 38 (.beperktTot 40) = 38 ∧ g 48 .uitgesloten = 36 ∧ g 48 (.beperktTot 60) = 48 ∧ g 48 (.beperktTot 30) = 36 ∧ g 24 .uitgesloten = 24 ∧ g 24 (.beperktTot 30) = 24 ∧ g 48 .zwijgt = 48 ∧
+    ({ bepaling := .tussenpoos none, waarde := 2, caoWerkgever := .beperktTot 3 } : Payrollafwijking).geldend = 3 ∧ ({ bepaling := .tussenpoos none, waarde := 2, caoWerkgever := .beperktTot 8 } : Payrollafwijking).geldend = 6 := by decide +kernel
 
-/-- **Een payrollkracht krijgt de ruimere ketenregeling van de cao van de inlener alleen als dat in zijn eigen contract staat.** De cao van het payrollbedrijf kan dat verbieden of beperken, maar zelf geen ruimte geven. Zonder ruimte bij de inlener, of als die ook daar niet mag, blijft het bij 36 maanden en drie contracten. Minder mag altijd. -/
-theorem art7_692a_lid5_keten : let cao : Ketenafspraak := { waarde := 48, vernietigd := true }; let a : Payrollafwijking := { waarde := 48, vernietigd := true, bijInlener := some cao }; let m (a : Payrollafwijking) := a.ketenmaanden
-    m a = 48 ∧ m { a with bron := .mondeling } = 36 ∧ m { a with bron := .cao } = 36 ∧ m { a with bijInlener := none } = 36 ∧ m { a with bijInlener := some { cao with bron := .schriftelijk, vernietigd := false } } = 36 ∧ m { a with bijInlener := some { cao with bron := .bestuursorgaan } } = 48 ∧
-    m { a with waarde := 60, bijInlener := some { cao with waarde := 60 } } = 36 ∧ m { a with waarde := 60, bijInlener := some { cao with waarde := 60, bron := .bestuursorgaan } } = 36 ∧ m { a with bijInlener := some { cao with aardVereist := false } } = 36 ∧ m { a with bijInlener := some { cao with waarde := 42 } } = 36 ∧ m { a with waarde := 42, bijInlener := some { cao with waarde := 42 } } = 42 ∧
-    m { a with caoWerkgever := .uitgesloten } = 36 ∧ m { a with caoWerkgever := .beperktTot 40 } = 36 ∧ m { a with waarde := 40, caoWerkgever := .beperktTot 40 } = 40 ∧ m { a with waarde := 50, caoWerkgever := .beperktTot 60 } = 36 ∧ m { a with waarde := 24, caoWerkgever := .uitgesloten } = 24 ∧
-    m { a with onderneming := ⟨true, false⟩ } = 36 ∧ m { a with waarde := 48, vernietigd := false, bijInlener := none } = 48 ∧
-    (let n (w : Nat) (c : Payrollcaogrens) := ({ waarde := w, vernietigd := true, bijInlener := some { waarde := 6 }, caoWerkgever := c } : Payrollafwijking).ketencontracten; n 6 .zwijgt = 6 ∧ n 7 .zwijgt = 3 ∧ n 6 (.beperktTot 5) = 3 ∧ n 5 (.beperktTot 5) = 5) := by decide +kernel
+/-- **Ook een kortere tussenpoos bij seizoenswerk en een kortere oproeptermijn kunnen via de cao van de inlener.** De tussenpoos tot drie maanden of minder (niet vier), de oproeptermijn tot 24 uur, telkens niet verder dan die cao gaat. Langer mag altijd. -/
+theorem art7_692a_lid5_korter : let f : Seizoensketenfunctie := { maandenPerJaar := 9, aansluitend := 9 }; let t (c : Tussenpoosafspraak) (w : Nat) := ({ bepaling := .tussenpoos (some c), waarde := w, vernietigd := true } : Payrollafwijking).geldend; let drie : Tussenpoosafspraak := { maanden := 3, functie := f }
+    let o (c : Option (Nat × Afspraakbron)) (w : Nat) := ({ bepaling := .oproeptermijn c, waarde := w, vernietigd := true } : Payrollafwijking).geldend
+    t drie 3 = 3 ∧ t drie 2 = 6 ∧ t drie 4 = 6 ∧ t drie 8 = 8 ∧ t { drie with maanden := 1 } 2 = 2 ∧ t { drie with functie := { f with maandenPerJaar := 10 } } 3 = 6 ∧ t { drie with bron := .afspraak .schriftelijk } 3 = 6 ∧ t { drie with bron := .afspraak .bestuursorgaan } 3 = 3 ∧ t { drie with bron := .ministerieel true } 3 = 6 ∧
+    o (some (1440, .cao)) 1440 = 1440 ∧ o (some (1440, .cao)) 1439 = 5760 ∧ o (some (720, .cao)) 1439 = 5760 ∧ o (some (720, .cao)) 1440 = 1440 ∧ o (some (2880, .cao)) 1440 = 5760 ∧ o (some (2880, .cao)) 2880 = 2880 ∧ o (some (1440, .schriftelijk)) 1440 = 5760 ∧ o none 1440 = 5760 ∧ o none 7200 = 7200 := by decide +kernel
 
-/-- **De cao van het payrollbedrijf kan alleen ruimte wegnemen, nooit toevoegen**, en brengt de werknemer ook nooit onder wat de wet zonder afwijking geeft. -/
-theorem art7_692a_lid5_prevaleert (c : Payrollcaogrens) (w i : Nat) : w ≤ c.hoogste w i ∧ c.hoogste w i ≤ Payrollcaogrens.zwijgt.hoogste w i ∧ Payrollcaogrens.uitgesloten.hoogste w i = w := by
-  cases c <;> simp only [Payrollcaogrens.hoogste] <;> omega
+/-- **De cao van het payrollbedrijf kan alleen ruimte wegnemen, nooit toevoegen**, en maakt de regel nooit gunstiger dan de wet zonder afwijking, tenzij partijen dat zelf al afspraken. -/
+theorem art7_692a_lid5_prevaleert (a : Payrollafwijking) : a.bepaling.nadeliger a.geldend a.volgensInlener = false ∧ (a.bepaling.nadeliger a.bepaling.wettelijk a.geldend = true → a.geldend = a.volgensInlener) ∧
+    (a.caoWerkgever = .zwijgt → a.geldend = a.volgensInlener) ∧ (a.caoWerkgever = .uitgesloten → a.bepaling.nadeliger a.geldend a.bepaling.wettelijk = false) := by
+  unfold Payrollafwijking.geldend
+  generalize a.volgensInlener = v
+  generalize a.caoWerkgever = c
+  unfold Payrollbepaling.nadeliger
+  generalize a.bepaling.wettelijk = w
+  cases a.bepaling.hogerIsNadelig <;> cases c <;> simp <;> (repeat' split) <;> omega
+
+/-- Art. 7:692a lid 5 met 7:668a lid 6: voor welke paren werkgevers geldt art. 7:668a lid 2 niet voor de payrollkracht? `afgesproken`: de afwijking in de payrollovereenkomst; `inlener`: die in de cao of regeling bij de inlener, voor deze functie. Paren die de inlener niet noemt, zijn vernietigbaar; wat de cao van de werkgever uitsluit of niet noemt, vervalt vanzelf. De volgorde in een paar maakt niet uit. -/
+@[artikel "7:692a" 5, artikel "7:668a" 6]
+def art7_692a_lid5_opvolgers (onderneming : WetOpDeOndernemingsraden.Verband) (afgesproken : Opvolgerafwijking) (inlener : Option Opvolgerafwijking) (caoWerkgever : Payrollcaogrens (List (Nat × Nat))) : List (Nat × Nat) :=
+  let bevat (l : List (Nat × Nat)) (p : Nat × Nat) := l.contains p || l.contains (p.2, p.1)
+  afgesproken.paren.filter fun p =>
+    let mag := onderneming.isOnderneming && inlener.any fun i => collectieveBronnen.contains i.bron && !i.vernietigd && bevat i.paren p
+    ketenafspraakWerkt ((Arbeidsdwang.tenNadeleAlleen (if mag then [.schriftelijk] else []) none).beding afgesproken.bron true) afgesproken.vernietigd && match caoWerkgever with
+      | .zwijgt => true
+      | .uitgesloten => false
+      | .beperktTot l => bevat l p
+
+/-- **Dat werk bij een vorige werkgever niet meetelt, kan bij payrolling alleen als de cao van de inlener dat ook zegt**, voor dezelfde werkgevers en op papier. Het payrollbedrijf kan door zijn eigen cao gebonden zijn aan minder of niets. -/
+theorem art7_692a_lid5_opvolgers_gevallen : let a : Opvolgerafwijking := { bron := .schriftelijk, paren := [(0, 1), (0, 2)], vernietigd := true }; let f (a : Opvolgerafwijking) (i : Option Opvolgerafwijking) (c : Payrollcaogrens (List (Nat × Nat))) := art7_692a_lid5_opvolgers ⟨true, true⟩ a i c; let cao : Opvolgerafwijking := { paren := [(1, 0)] }
+    f a (some cao) .zwijgt = [(0, 1)] ∧ f { a with vernietigd := false } (some cao) .zwijgt = [(0, 1), (0, 2)] ∧ f a none .zwijgt = [] ∧ f a (some { cao with bron := .schriftelijk }) .zwijgt = [] ∧ f a (some { cao with vernietigd := true }) .zwijgt = [] ∧ f { a with bron := .mondeling } (some cao) .zwijgt = [] ∧
+    f { a with vernietigd := false } (some cao) .uitgesloten = [] ∧ f { a with vernietigd := false } (some cao) (.beperktTot [(2, 0)]) = [(0, 2)] ∧ art7_692a_lid5_opvolgers ⟨false, true⟩ a (some cao) .zwijgt = [] := by decide
 
 /-! ## Werk op een zeeschip (art. 7:693) -/
 

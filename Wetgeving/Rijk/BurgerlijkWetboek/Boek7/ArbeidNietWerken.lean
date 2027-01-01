@@ -404,7 +404,7 @@ def art7_628_lid10_dwang : Arbeidsdwang := .tenNadeleAlleen [] (some .nietig)
 @[artikel "7:628" 5, artikel "7:628" 6, artikel "7:628" 7, artikel "7:628" 8]
 structure Loonuitsluiting where
   bron : Afspraakbron := .schriftelijk
-  /-- De arbeidsovereenkomst waarin het beding staat. Geen uitzendovereenkomst: daarvoor is `Loonuitsluitingsweg.uitzendkracht`. -/
+  /-- De arbeidsovereenkomst waarin het beding staat. Geen uitzendovereenkomst waarvoor art. 7:691 geldt en geen payrollovereenkomst: daarvoor zijn de andere wegen van `Loonuitsluitingsweg`. Een uitzendovereenkomst binnen een groep wel (art. 7:691 lid 6). -/
   contract : Dienstverband
   /-- Eerdere arbeidsovereenkomsten, de laatste eerst. -/
   eerdere : List Dienstverband := []
@@ -531,20 +531,28 @@ theorem art7_628_lid8_bedrijfstak : let eerst : Dienstverband := { van := Datum.
     (u ⟨true, [5]⟩).geldigheid mei = .nietig ∧ (u ⟨false, [5]⟩).geldigheid mei = .geldig ∧ (u ⟨true, [7]⟩).maanden = 6 ∧ (u ⟨true, [7]⟩).geldigheid mei = .geldig ∧ (u ⟨true, [6]⟩).alGebruikt = [] ∧ (u ⟨true, [7]⟩).alGebruikt = [⟨Datum.nr ⟨2026, 1, 1⟩, some (Datum.nr ⟨2026, 3, 31⟩)⟩] ∧
     (Sectorregeling.mk true [1, 2, 4, 10]).sluitUit 2 = false := by decide +kernel
 
-/-- De weg waarlangs het loon zonder arbeid is uitgesloten. Zij gaan niet samen: bij een uitzendovereenkomst is "Artikel 628, leden 5, 6 en 7, … niet van toepassing" (art. 7:691 lid 7). -/
-@[artikel "7:628" 5, artikel "7:691" 7]
+/-- De weg waarlangs het loon zonder arbeid is uitgesloten. Zij gaan niet samen: is art. 7:691 op de uitzendovereenkomst van toepassing, dan is "Artikel 628, leden 5, 6 en 7, … niet van toepassing" (art. 7:691 lid 7), en voor een payrollovereenkomst gelden lid 5 en 6 niet (art. 7:692a lid 1). Binnen een groep geldt art. 7:691 niet (lid 6 van dat artikel), en dan is de gewone weg open. Welke weg geldt, zegt `Uitzendgeval.loonuitsluitingsweg`. -/
+@[artikel "7:628" 5, artikel "7:691" 7, artikel "7:692a" 2]
 inductive Loonuitsluitingsweg where
   /-- Art. 7:628 lid 5 tot en met 7. -/
   | gewoon (u : Loonuitsluiting)
-  /-- Art. 7:691 lid 7. `totEnMet`: de laatste dag waarop het loon volgens dat lid is uitgesloten. Hoe die wordt geteld, hoort bij art. 7:691. -/
+  /-- Art. 7:691 lid 7. `totEnMet`: een dag tot en met welke het loon volgens dat lid is uitgesloten (`Uitzendgeval.uitzendweg`). -/
   | uitzendkracht (totEnMet : Dag)
+  /-- Art. 7:692a lid 2. `totEnMet`: de laatste dag waarop het loon volgens dat lid is uitgesloten (`Payrollgeval.weg`). -/
+  | payroll (totEnMet : Dag)
   deriving DecidableEq, Repr
 
 /-- Is het loon op dag `op` langs deze weg uitgesloten? -/
-@[artikel "7:628" 5, artikel "7:628a" 9, artikel "7:691" 7]
-def Loonuitsluitingsweg.werkt (op : Dag) : Loonuitsluitingsweg → Bool
+@[artikel "7:628" 5, artikel "7:691" 7, artikel "7:692a" 2]
+def Loonuitsluitingsweg.sluitLoonUit (op : Dag) : Loonuitsluitingsweg → Bool
   | .gewoon u => u.werkt op
-  | .uitzendkracht tot => decide (op ≤ tot)
+  | .uitzendkracht tot | .payroll tot => decide (op ≤ tot)
+
+/-- Art. 7:628a lid 9 onder b: is het loon op dag `op` uitgesloten "op grond van artikel 628, lid 5 of lid 7, of artikel 691, lid 7"? Art. 7:692a lid 2 staat daar niet bij. -/
+@[artikel "7:628a" 9]
+def Loonuitsluitingsweg.werkt (op : Dag) : Loonuitsluitingsweg → Bool
+  | .payroll _ => false
+  | w => w.sluitLoonUit op
 
 /-! ## Hoeveel loon er is verschuldigd (art. 7:628 lid 1 tot en met 4 en lid 9) -/
 
@@ -580,7 +588,7 @@ structure NietGewerkt where
 /-- Art. 7:628: hoeveel loon is verschuldigd over tijd waarin niet is gewerkt? -/
 @[artikel "7:628" 1, artikel "7:628" 2, artikel "7:628" 3, artikel "7:628" 4, artikel "7:628" 5, artikel "7:628" 9]
 def NietGewerkt.loon (n : NietGewerkt) : Nat :=
-  if n.voorRekeningWerknemer || n.uitsluiting.any (·.werkt n.op) then 0
+  if n.voorRekeningWerknemer || n.uitsluiting.any (·.sluitLoonUit n.op) then 0
   else n.calamiteit.elim n.basis.loon (·.rest n.basis.loon) - art7_628_lid2_vermindering n.uitkeringen - n.bespaard
 
 /-- **Geen werk, wel loon, tenzij het aan de werknemer ligt.** Ligt de machine stil, dan is het hele loon verschuldigd. Voor stukloon is dat het gemiddelde dat hij had kunnen verdienen. -/
