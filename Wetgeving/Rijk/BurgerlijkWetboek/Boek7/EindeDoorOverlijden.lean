@@ -1,5 +1,6 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Afstamming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.WettelijkeVerdeling
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidZiekteloon
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Opzegtermijnen
 
 /-!
@@ -24,8 +25,10 @@ Wie de nagelaten betrekkingen zijn, volgt uit de stamboom en de huwelijken van B
 8. *Met inachtneming van de artikelen 670 en 672 (7:675).* De opzegverboden gelden met de uitzonderingen van art. 7:670a, en alleen als de erfgenamen of de partner opzeggen. Zij hebben de termijn van de werkgever. Of zij ook toestemming of instemming nodig hebben (art. 7:671), zegt art. 7:675 niet.
 9. *Nog niet begonnen (7:675).* Ook een contract dat al is gesloten maar later ingaat, kan worden opgezegd: de wet vraagt niet dat het werk is begonnen.
 10. *Eindigt zij volgens de overeenkomst door de dood (7:675).* Dan is de dag van overlijden de laatste, ook als op die dag nog wordt opgezegd.
+11. *Onmiddellijk voorafgaande aan het overlijden (7:674 lid 5).* Beslissend is de dag van het overlijden zelf. Andere lezing: de dag ervoor. De uitkering vervalt alleen als hij zonder art. 7:629 lid 3 wel loon had gehad: wie geen loon meer kreeg omdat de 104 weken om waren, laat zijn nabestaanden wel een uitkering na.
+12. *Het loon dat hem laatstelijk rechtens toekwam (7:674 lid 2).* Al het loon, ook wat niet in geld is. Was hij ziek, dan is dat het loon waarop hij bij ziekte recht had, en niet zijn volle loon. Andere lezing: altijd het volle loon.
 
-**Invoer.** Of de werknemer duurzaam gescheiden leefde, met wie hij een huishouding voerde, en of hij door art. 7:629 lid 3 geen loon kreeg: dat artikel staat nog niet in Lean. De Toeslagenwet staat ook niet in Lean.
+**Invoer.** Of de werknemer duurzaam gescheiden leefde, met wie hij een huishouding voerde, en het loon per maand, ook als hij ziek was. Of hij door art. 7:629 lid 3 geen loon kreeg, volgt uit `ArbeidZiekteloon.lean`. De Toeslagenwet staat niet in Lean.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -150,6 +153,16 @@ theorem art7_674_lid3_kinderen : let k (g : Ouderschapsgrond) (d : Datum) : Nabe
 
 /-! ## De uitkering (art. 7:674 lid 2, 4, 5 en 6) -/
 
+/-- Waartegen een wettelijk voorgeschreven verzekering verzekert. -/
+@[artikel "7:674" 4]
+inductive Verzekerdrisico where
+  | ziekte
+  | arbeidsongeschiktheid
+  | overlijden
+  | ouderdom
+  | werkloosheid
+  deriving DecidableEq, Repr
+
 /-- Waaruit de nagelaten betrekkingen nog een uitkering krijgen wegens het overlijden. -/
 @[artikel "7:674" 4]
 inductive Nabestaandenbron where
@@ -159,8 +172,8 @@ inductive Nabestaandenbron where
   | wao
   /-- De Wet werk en inkomen naar arbeidsvermogen. -/
   | wia
-  /-- Een andere wettelijk voorgeschreven verzekering. `ziekteOfArbeidsongeschiktheid`: zij is er een tegen ziekte of arbeidsongeschiktheid, en niet bijvoorbeeld een nabestaandenverzekering. -/
-  | andereWettelijke (ziekteOfArbeidsongeschiktheid : Bool)
+  /-- Een andere wettelijk voorgeschreven verzekering, met het risico dat zij dekt. -/
+  | andereWettelijke (risico : Verzekerdrisico)
   | toeslagenwet
   /-- Iets anders, zoals een levensverzekering of een pensioen. -/
   | ander
@@ -174,27 +187,33 @@ vereist WetWerkEnInkomenNaarArbeidsvermogen art "74" lid 1 voor Nabestaandenbron
 @[artikel "7:674" 4]
 def Nabestaandenbron.aftrekbaar : Nabestaandenbron → Bool
   | .ziektewet | .wao | .wia | .toeslagenwet => true
-  | .andereWettelijke z => z
+  | .andereWettelijke r => r == .ziekte || r == .arbeidsongeschiktheid
   | .ander => false
+
+/-- Art. 7:674 lid 5 met 7:629: had hij op dag `op` "door toepassing van artikel 629 lid 3, geen aanspraak … op loon als bedoeld in artikel 629 lid 1"? Hij had dat loon wel gehad als lid 3 er niet was. -/
+@[artikel "7:674" 5, artikel "7:629" 1, artikel "7:629" 3]
+def Ziekteverzuim.geenLoonDoorLid3 (z : Ziekteverzuim) (op : Dag) : Bool := !z.recht op && { z with verlies := [] }.recht op
 
 /-- Het overlijden van een werknemer. -/
 @[artikel "7:674" 2, artikel "7:674" 4, artikel "7:674" 5]
 structure Werknemersoverlijden where
   dienst : Arbeidscontract
   kring : Nabestaandenkring
-  /-- "het loon dat de werknemer laatstelijk rechtens toekwam", in centen per maand, ook wat niet in geld is. -/
-  maandloon : Nat
+  /-- "het loon dat de werknemer laatstelijk rechtens toekwam", per maand, per vorm, in centen. -/
+  loon : List (Loonvorm × Nat)
   /-- Andere uitkeringen "ter zake van het overlijden" aan de nagelaten betrekkingen, in centen. -/
   uitkeringen : List (Nabestaandenbron × Nat) := []
-  /-- Lid 5: hij had vlak voor zijn overlijden "door toepassing van artikel 629 lid 3, geen aanspraak … op loon als bedoeld in artikel 629 lid 1". -/
-  geenZiekteloon : Bool := false
-  /-- Lid 5: "ten gevolge van het toedoen van de werknemer" is er geen aanspraak op een uitkering uit een wettelijk voorgeschreven ziekte- of arbeidsongeschiktheidsverzekering. -/
-  geenVerzekeringDoorToedoen : Bool := false
+  /-- Lid 5: zijn ziekteverzuim, als hij bij zijn overlijden ziek was. -/
+  verzuim : Option Ziekteverzuim := none
+  /-- Lid 5: er "bestaat" geen aanspraak op een uitkering uit een wettelijk voorgeschreven ziekte- of arbeidsongeschiktheidsverzekering. -/
+  geenVerzekeringsaanspraak : Bool := false
+  /-- Lid 5: dat is "ten gevolge van het toedoen van de werknemer". -/
+  doorToedoen : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 7:674 lid 2 en 5: is de werkgever een uitkering verschuldigd? De overeenkomst moet op de dag van het overlijden nog lopen, en er moeten nagelaten betrekkingen zijn. -/
 @[artikel "7:674" 2, artikel "7:674" 5]
-def Werknemersoverlijden.verschuldigd (w : Werknemersoverlijden) : Bool := w.dienst.loopt w.kring.overleden.nr && !w.kring.nagelaten.isEmpty && !w.geenZiekteloon && !w.geenVerzekeringDoorToedoen
+def Werknemersoverlijden.verschuldigd (w : Werknemersoverlijden) : Bool := w.dienst.loopt w.kring.overleden.nr && !w.kring.nagelaten.isEmpty && !w.verzuim.any (·.geenLoonDoorLid3 w.kring.overleden.nr) && !(w.geenVerzekeringsaanspraak && w.doorToedoen)
 
 /-- Art. 7:674 lid 4: wat de werkgever in centen mag aftrekken. -/
 @[artikel "7:674" 4]
@@ -204,7 +223,7 @@ def Werknemersoverlijden.aftrek (w : Werknemersoverlijden) : Nat := ((w.uitkerin
 @[artikel "7:674" 2, artikel "7:674" 4, artikel "7:674" 5]
 def Werknemersoverlijden.uitkering (w : Werknemersoverlijden) (verminderd : Bool) : Nat :=
   let o := w.kring.overleden.nr
-  if w.verschuldigd then geldloonOver w.maandloon (o + 1) (uitkeringstijdvakTot o) - (if verminderd then w.aftrek * loonnoemer else 0) else 0
+  if w.verschuldigd then geldloonOver (w.loon.map (·.2)).sum (o + 1) (uitkeringstijdvakTot o) - (if verminderd then w.aftrek * loonnoemer else 0) else 0
 
 /-- Art. 7:674 lid 6: van dit artikel kan "niet ten nadele van de nagelaten betrekkingen worden afgeweken". Het nadeel is hier dat van hen, niet dat van de werknemer. -/
 @[artikel "7:674" 6]
@@ -215,23 +234,34 @@ def art7_674_lid6_dwang : Arbeidsdwang := .nooitTenNadele
 def art7_674_lid6_uitkering (volgensWet bedongen : Nat) (bron : Afspraakbron) (vernietigd : Bool) : Nat :=
   if art7_674_lid6_dwang.beding bron (decide (bedongen < volgensWet)) == .geldig || !vernietigd then bedongen else volgensWet
 
-/-- Een werknemer met een vast contract en een loon van € 3.100, overleden op 31 maart 2026. -/
-def voorbeeldOverlijden : Werknemersoverlijden := { dienst := { ingang := Datum.nr ⟨2016, 1, 1⟩ }, kring := { voorbeeldNabestaanden with overleden := ⟨2026, 3, 31⟩ }, maandloon := 310000 }
+/-- Een werknemer met een vast contract en een loon van € 3.100, waarvan € 100 in natura, overleden op 31 maart 2026. -/
+def voorbeeldOverlijden : Werknemersoverlijden := { dienst := { ingang := Datum.nr ⟨2016, 1, 1⟩ }, kring := { voorbeeldNabestaanden with overleden := ⟨2026, 3, 31⟩ }, loon := [(.geld, 300000), (.ander, 10000)] }
 
-/-- **De partner krijgt een maand loon.** Een uitkering van het UWV of een toeslag mag de werkgever aftrekken, een levensverzekering niet. Is de uitkering van het UWV hoger, dan blijft er niets over, maar niemand hoeft terug te betalen. -/
+/-- **De partner krijgt een maand loon, ook het deel dat niet in geld was.** Een uitkering van het UWV of een toeslag mag de werkgever aftrekken, een levensverzekering niet. Is de uitkering van het UWV hoger, dan blijft er niets over, maar niemand hoeft terug te betalen. -/
 theorem art7_674_lid2_lid4 : let w := voorbeeldOverlijden; let met (u : List (Nabestaandenbron × Nat)) := { w with uitkeringen := u }
     w.uitkering false = 310000 * loonnoemer ∧ w.uitkering true = 310000 * loonnoemer ∧ (met [(.ziektewet, 100000), (.toeslagenwet, 10000), (.ander, 50000)]).uitkering true = 200000 * loonnoemer ∧ (met [(.wao, 100000), (.wia, 10000)]).uitkering true = 200000 * loonnoemer ∧
     (met [(.ziektewet, 100000)]).uitkering false = 310000 * loonnoemer ∧ (met [(.wia, 400000)]).uitkering true = 0 := by decide +kernel
 
-/-- **Elke wettelijk voorgeschreven ziekte- of arbeidsongeschiktheidsverzekering telt mee**, niet alleen de Ziektewet, de WAO en de WIA. Een wettelijke nabestaandenuitkering mag de werkgever niet aftrekken. -/
-theorem art7_674_lid4_andereWet (z : Bool) (n : Nat) : (Nabestaandenbron.andereWettelijke z).aftrekbaar = z ∧ { voorbeeldOverlijden with uitkeringen := [(.andereWettelijke true, n), (.andereWettelijke false, n)] }.aftrek = n := by
-  refine ⟨rfl, ?_⟩
-  simp [Werknemersoverlijden.aftrek, Nabestaandenbron.aftrekbaar, List.filter]
+/-- **Elke wettelijk voorgeschreven verzekering tegen ziekte of arbeidsongeschiktheid telt mee**, niet alleen de Ziektewet, de WAO en de WIA. Een wettelijke uitkering wegens overlijden, ouderdom of werkloosheid mag de werkgever niet aftrekken. -/
+theorem art7_674_lid4_andereWet (r : Verzekerdrisico) (n : Nat) : ((Nabestaandenbron.andereWettelijke r).aftrekbaar = true ↔ r = .ziekte ∨ r = .arbeidsongeschiktheid) ∧
+    { voorbeeldOverlijden with uitkeringen := [(.andereWettelijke .ziekte, n), (.andereWettelijke .overlijden, n)] }.aftrek = n := by
+  refine ⟨by cases r <;> decide, ?_⟩
+  have a : (Nabestaandenbron.andereWettelijke .ziekte).aftrekbaar = true := rfl
+  have b : (Nabestaandenbron.andereWettelijke .overlijden).aftrekbaar = false := rfl
+  simp [Werknemersoverlijden.aftrek, a, b, List.filter]
 
 /-- **Er is geen uitkering als het contract al voorbij was, als niemand de werknemer overleeft, of als hij zelf zijn recht op ziekteloon of een uitkering verspeelde.** Op de laatste dag van het contract is zij er nog wel. -/
-theorem art7_674_lid5 (w : Werknemersoverlijden) (v : Bool) : { w with geenZiekteloon := true }.uitkering v = 0 ∧ { w with geenVerzekeringDoorToedoen := true }.uitkering v = 0 ∧ (w.kring.nagelaten = [] → w.uitkering v = 0) ∧
-    (let tot (d : Datum) := { voorbeeldOverlijden with dienst := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet d.nr } }.verschuldigd; tot ⟨2026, 3, 31⟩ = true ∧ tot ⟨2026, 3, 30⟩ = false) := by
-  refine ⟨by simp [Werknemersoverlijden.uitkering, Werknemersoverlijden.verschuldigd], by simp [Werknemersoverlijden.uitkering, Werknemersoverlijden.verschuldigd], fun h => by simp [Werknemersoverlijden.uitkering, Werknemersoverlijden.verschuldigd, h], by decide +kernel⟩
+theorem art7_674_lid5 (w : Werknemersoverlijden) (v : Bool) : (w.verzuim.any (·.geenLoonDoorLid3 w.kring.overleden.nr) = true → w.uitkering v = 0) ∧ { w with geenVerzekeringsaanspraak := true, doorToedoen := true }.uitkering v = 0 ∧ (w.kring.nagelaten = [] → w.uitkering v = 0) ∧
+    (let tot (d : Datum) := { voorbeeldOverlijden with dienst := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet d.nr } }.verschuldigd; tot ⟨2026, 3, 31⟩ = true ∧ tot ⟨2026, 3, 30⟩ = false) ∧
+    { voorbeeldOverlijden with geenVerzekeringsaanspraak := true }.verschuldigd = true ∧ { voorbeeldOverlijden with doorToedoen := true }.verschuldigd = true := by
+  refine ⟨fun h => by simp [Werknemersoverlijden.uitkering, Werknemersoverlijden.verschuldigd, h], by simp [Werknemersoverlijden.uitkering, Werknemersoverlijden.verschuldigd], fun h => by simp [Werknemersoverlijden.uitkering, Werknemersoverlijden.verschuldigd, h], by decide +kernel, by decide +kernel, by decide +kernel⟩
+
+/-- **Wie door eigen schuld geen ziekteloon kreeg, laat ook geen uitkering na.** Dat is zo als hij de ziekte met opzet veroorzaakte, en als hij tot het laatst zonder goede reden passend werk weigerde. Deed hij dat de dag voor zijn overlijden niet meer, had hij een goede reden, of meldde de werkgever de loonstop te laat (art. 7:629 lid 7), dan is de uitkering er wel.
+Ook na 104 weken ziekte is zij er: hij had dan geen loon meer, maar niet door lid 3. -/
+theorem art7_674_lid5_en_7_629 : let o := Datum.nr ⟨2026, 3, 31⟩; let ziek (van : Datum) (l : List Loonverlies) : Ziekteverzuim := { voorbeeldverzuim with perioden := [{ van := van.nr, totEnMet := o }], verlies := l }
+    let u (z : Ziekteverzuim) := { voorbeeldOverlijden with verzuim := some z }.verschuldigd; let kort (l : Loonverlies) := u (ziek ⟨2026, 2, 1⟩ [l]); let weigert (grond : Bool) (tot : Dag) : Loonverlies := { grond := .passendeArbeid true true false true grond, van := o - 20, totEnMet := tot }
+    u (ziek ⟨2026, 2, 1⟩ []) = true ∧ kort { grond := .opzet } = false ∧ kort { grond := .opzet, onverwijldGemeld := false } = true ∧ kort (weigert false o) = false ∧ kort (weigert false (o - 1)) = true ∧ kort (weigert true o) = true ∧
+    (ziek ⟨2024, 1, 1⟩ []).recht o = false ∧ u (ziek ⟨2024, 1, 1⟩ []) = true := by decide +kernel
 
 /-- **Minder dan een maand loon afspreken houdt geen stand, ook niet in een cao; meer mag altijd.** Zolang niemand het beding vernietigt, geldt het. -/
 theorem art7_674_lid6 (wet bedongen : Nat) (bron : Afspraakbron) : art7_674_lid6_uitkering wet bedongen bron true = max wet bedongen ∧ art7_674_lid6_uitkering wet bedongen bron false = bedongen ∧

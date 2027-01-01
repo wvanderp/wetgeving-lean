@@ -1,6 +1,8 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidBedingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidOntbinding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.DringendeReden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.EindeDoorOverlijden
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Transitievergoeding
 
 /-!
 # Burgerlijk Wetboek Boek 7, titel 10, afdeling 9: opzeggen in de proeftijd en op staande voet (art. 7:676, 7:677 lid 2 tot en met 7, 7:678 lid 3, 7:679 lid 3 en 7:680a)
@@ -9,49 +11,66 @@ Bron: BWBR0005290, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
 
 Wanneer er een dringende reden is, staat in `DringendeReden.lean`. Hier staat wat daarna moet worden betaald. Een `Staandevoetzaak` bouwt voort op `Opzeghandeling` van art. 7:672: daardoor is te bewijzen dat voor één opzegging nooit twee vergoedingen gelden. Bedragen zijn in delen van een cent
-(`loonnoemer`), het maandloon in centen. Is niet bekend wanneer een contract zou zijn geëindigd, dan is ook het bedrag onbekend (`none`), en niet nul. Art. 7:680 is vervallen.
+(`loonnoemer`), het maandloon in centen. Is niet bekend wanneer een contract zou zijn geëindigd, dan is ook het bedrag onbekend (`none`), en niet nul, tenzij de rechter een bedrag kan bepalen waarvoor dat einde niet uitmaakt. Art. 7:680 is vervallen.
 
 **Lezingen.**
-1. *In de proeftijd (7:676 lid 1).* De overeenkomst eindigt op de dag van de opzegging zelf. Ook voor de eerste werkdag kan worden opgezegd, want de proeftijd is dan "niet verstreken"; zie lezing 9 van `Ontslaggronden.lean`.
+1. *In de proeftijd (7:676 lid 1).* De overeenkomst eindigt op de dag van de opzegging zelf. Ook voor de eerste werkdag kan worden opgezegd, want de proeftijd is dan "niet verstreken"; zie lezing 9 van `Ontslaggronden.lean`. De overeenkomst per direct beëindigen kost geen vergoeding wegens de opzegtermijn, maar een transitievergoeding kan de werkgever wel verschuldigd zijn: art. 7:673 lid 7 zondert de proeftijd niet uit.
 2. *De reden van opzegging (7:676 lid 2).* De plicht geldt alleen bij een opzegging in de proeftijd, want daarover gaat het artikel. Andere lezing: bij elke opzegging door de werkgever.
 3. *Regelmatige opzegging (7:677 lid 3 onder a).* Gerekend wordt met de termijn van de partij die opzegt. Ontslaat de werkgever na vijftien jaar, dan betaalt de werknemer dus loon over de langere termijn van de werkgever. Andere lezing: de termijn van de partij die de reden gaf.
 4. *Matigen van de vergoeding van lid 2 (lid 5 onder a).* "de opzegtermijn, bedoeld in artikel 672" is de termijn van de wet, zonder wat partijen zelf afspraken; anders viel er nooit iets te matigen. De dag waartegen moet worden opgezegd, blijft wel tellen. Andere lezing: ook afgesproken termijnen horen bij art. 7:672.
    Bij onderdeel b van lid 3 noemt de wet geen grens: de rechter kan tot nul matigen.
 5. *Drie maanden loon als grens (lid 4).* De rechter kan verlagen, niet verhogen. Was het resterende loon al minder dan drie maanden, dan blijft het dat bedrag en kan hij niets matigen. Andere lezing: dan kan hij ook onder drie maanden gaan, of de vergoeding is altijd minstens drie maanden. Zo leest `Opzegtermijnen.lean` ook art. 7:672 lid 12.
 6. *In strijd met lid 1 (lid 4).* Elke opzegging van een contract dat niet tussentijds kan worden opgezegd, tegen een dag voor het einde, zonder terechte dringende reden en buiten de proeftijd. Mag de opzegger na de dood van de werkgever opzeggen volgens art. 7:675, dan kan het contract wel tussentijds worden opgezegd: lid 4 geldt dan niet, en bij een te korte termijn geldt art. 7:672 lid 11.
+   Eindigt het contract volgens zijn inhoud door de dood van de werkgever, dan is een opzegging tegen die dag of later nooit te vroeg, en is er geen vergoeding. Overlijdt hij pas nadat het contract door de opzegging is geëindigd, dan verandert dat niets.
    Staat een opzegverbod de erfgenamen in de weg, dan mochten zij niet opzeggen en geldt lid 4 wel. Art. 7:684 staat in `OntslagVernietiging.lean`. Andere wetten, zoals art. 40 van de Faillissementswet, staan hier niet in.
 7. *Vernietigen of vergoeding (lid 4, laatste zin).* Wordt de opzegging vernietigd, dan loopt de overeenkomst door en is er geen vergoeding. De zin noemt alleen de werknemer; de werkgever kan de opzegging van de werknemer niet laten vernietigen.
 8. *Een hoger bedrag (lid 5 onder b en lid 6).* De wet noemt geen hoogste bedrag.
 9. *De opzegtermijn bij een looneis (7:680a).* Die van de werkgever "ingevolge artikel 672", dus met afspraken en met de aftrek van lid 6, in maandlonen en zonder de dagen tot het einde van de maand. Het is de duur van de termijn, niet de tijd tot de dag waartegen had moeten worden opgezegd.
 10. *Minder geëist dan de grens (7:680a).* Dan blijft het bij wat is geëist.
 
-**Invoer.** Of opzet of schuld er was, wat de rechter billijk vindt, en of toewijzing onaanvaardbare gevolgen heeft. De laatste dag van de proeftijd: art. 7:652 staat nog niet in Lean, en een proeftijd die daarmee in strijd is, is nietig en telt niet. De regeling van lid 6 is niet gezocht.
-Of een opzegging vernietigbaar is, zegt art. 7:681, dat nog niet in Lean staat.
+**Invoer.** Of opzet of schuld er was, wat de rechter billijk vindt, en of toewijzing onaanvaardbare gevolgen heeft. Of partijen in de proeftijd zitten, volgt bij art. 7:676 uit het beding (`Proeftijdbeding`, art. 7:652); dat dit beding over hetzelfde contract gaat, is invoer. De regeling van lid 6 is niet gezocht.
+Of een opzegging vernietigbaar is, zegt verder art. 7:681 (`OntslagVernietiging.lean`).
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
 
 /-! ## Opzeggen in de proeftijd (art. 7:676) -/
 
-/-- Art. 7:676 lid 1: de laatste dag van de overeenkomst als op dag `g.op` wordt opgezegd. Zolang een bedongen proeftijd niet is verstreken, kan "ieder der partijen" dat "met onmiddellijke ingang"; daarna geldt art. 7:672. `proeftijdTot`: de laatste dag van een geldige proeftijd. -/
+/-- Art. 7:676 lid 1 met 7:652: de laatste dag van de proeftijd "indien een proeftijd is bedongen"; `none`: er is geen proeftijd, ook niet als het beding nietig is. -/
+@[artikel "7:676" 1, artikel "7:652" 8]
+def geldigeProeftijdTot (beding : Option Proeftijdbeding) : Option Dag := beding.bind (·.overgebleven)
+
+/-- Art. 7:676 lid 1: de laatste dag van de overeenkomst als op dag `g.op` wordt opgezegd. Zolang een bedongen proeftijd niet is verstreken, kan "ieder der partijen" dat "met onmiddellijke ingang"; daarna geldt art. 7:672. -/
 @[artikel "7:676" 1]
-def Opzegtermijngeval.eindeMetProeftijd (g : Opzegtermijngeval) (proeftijdTot : Option Dag) : Option Dag := if tijdensProeftijd proeftijdTot g.op then some g.op else g.regelmatigEinde
+def Opzegtermijngeval.eindeMetProeftijd (g : Opzegtermijngeval) (beding : Option Proeftijdbeding) : Option Dag := if tijdensProeftijd (geldigeProeftijdTot beding) g.op then some g.op else g.regelmatigEinde
 
 /-- Art. 7:676 lid 2: kwam de werkgever zijn plicht na? `verzocht`: de werknemer vroeg om de reden. `opgave`: gaf de werkgever haar, en was dat schriftelijk? -/
 @[artikel "7:676" 2]
-def art7_676_lid2_nagekomen (g : Opzegtermijngeval) (proeftijdTot : Option Dag) (verzocht : Bool) (opgave : Option Bool) : Bool :=
-  !(g.door == .werkgever && tijdensProeftijd proeftijdTot g.op && verzocht) || opgave == some true
+def art7_676_lid2_nagekomen (g : Opzegtermijngeval) (beding : Option Proeftijdbeding) (verzocht : Bool) (opgave : Option Bool) : Bool :=
+  !(g.door == .werkgever && tijdensProeftijd (geldigeProeftijdTot beding) g.op && verzocht) || opgave == some true
 
-/-- **Tot en met de laatste dag van de proeftijd kan ieder per direct weg**, en een vergoeding wegens te vroeg opzeggen is er niet. Een dag later geldt de gewone opzegtermijn. Voor art. 7:677 lid 4 zie `art7_676_lid1_tijdelijk`. -/
-theorem art7_676_lid1 (g : Opzegtermijngeval) (laatste : Dag) : (g.op ≤ laatste → g.eindeMetProeftijd (some laatste) = some g.op ∧ ({ geval := g, tegen := g.op, proeftijdTot := some laatste } : Opzeghandeling).teVroegVoor = none) ∧
-    (laatste < g.op → g.eindeMetProeftijd (some laatste) = g.regelmatigEinde) ∧ g.eindeMetProeftijd none = g.regelmatigEinde := by
-  refine ⟨fun h => ?_, fun h => ?_, by simp [Opzegtermijngeval.eindeMetProeftijd, tijdensProeftijd]⟩
-  · simp [Opzegtermijngeval.eindeMetProeftijd, tijdensProeftijd, h, Opzeghandeling.teVroegVoor, Opzeghandeling.zonderTermijn]
-  · simp [Opzegtermijngeval.eindeMetProeftijd, tijdensProeftijd, Nat.not_le.2 h]
+/-- **Tot en met de laatste dag van de proeftijd kan ieder per direct weg**, en een vergoeding volgens art. 7:672 lid 11 is er niet. Een dag later geldt de gewone opzegtermijn. Voor art. 7:677 lid 4 zie `art7_676_lid1_tijdelijk`. -/
+theorem art7_676_lid1 (g : Opzegtermijngeval) (p : Proeftijdbeding) (laatste : Dag) (k : p.overgebleven = some laatste) : (g.op ≤ laatste → g.eindeMetProeftijd (some p) = some g.op ∧ ({ geval := g, tegen := g.op, proeftijdTot := geldigeProeftijdTot (some p) } : Opzeghandeling).teVroegVoor = none) ∧
+    (laatste < g.op → g.eindeMetProeftijd (some p) = g.regelmatigEinde) ∧ g.eindeMetProeftijd none = g.regelmatigEinde := by
+  have t : geldigeProeftijdTot (some p) = some laatste := k
+  refine ⟨fun h => ?_, fun h => ?_, by simp [Opzegtermijngeval.eindeMetProeftijd, geldigeProeftijdTot, tijdensProeftijd]⟩
+  · simp [Opzegtermijngeval.eindeMetProeftijd, t, tijdensProeftijd, h, Opzeghandeling.teVroegVoor, Opzeghandeling.zonderTermijn]
+  · simp [Opzegtermijngeval.eindeMetProeftijd, t, tijdensProeftijd, Nat.not_le.2 h]
+
+/-- Een proeftijd in een vast contract vanaf 1 januari 2026, voor beide partijen tot en met dag `tot`. -/
+def voorbeeldProeftijdbeding (tot : Datum) : Proeftijdbeding := { contract := { van := Datum.nr ⟨2026, 1, 1⟩, duur := .onbepaald }, totEnMet := fun _ => tot.nr }
+
+/-- **Vanaf de eerste werkdag is "in de proeftijd" hier hetzelfde als in art. 7:652, en een nietig beding helpt niemand.** Is de proeftijd een dag te lang, dan geldt vanaf het begin de gewone opzegtermijn. Voor de eerste werkdag loopt de proeftijd nog niet, maar per direct opzeggen kan dan al wel. -/
+theorem art7_676_en_7_652 (p : Proeftijdbeding) (g : Opzegtermijngeval) : (p.contract.van ≤ g.op → tijdensProeftijd (geldigeProeftijdTot (some p)) g.op = p.loopt g.op) ∧ (p.geldigheid = .nietig → g.eindeMetProeftijd (some p) = g.regelmatigEinde) ∧
+    (let op := Datum.nr ⟨2026, 1, 15⟩; let e (tot : Datum) := ((voorbeeldOpzegging .werkgever ⟨2026, 1, 1⟩ ⟨2026, 1, 15⟩).eindeMetProeftijd (some (voorbeeldProeftijdbeding tot))).map Kalender.datumVan
+      e ⟨2026, 2, 28⟩ = some ⟨2026, 1, 15⟩ ∧ e ⟨2026, 3, 1⟩ = some ⟨2026, 2, 28⟩ ∧ (voorbeeldProeftijdbeding ⟨2026, 2, 28⟩).loopt (op - 20) = false ∧ tijdensProeftijd (geldigeProeftijdTot (some (voorbeeldProeftijdbeding ⟨2026, 2, 28⟩))) (op - 20) = true) := by
+  refine ⟨fun h => by simp [Proeftijdbeding.loopt, geldigeProeftijdTot, tijdensProeftijd, h], fun h => ?_, by decide +kernel⟩
+  have o : geldigeProeftijdTot (some p) = none := by simp [geldigeProeftijdTot, Proeftijdbeding.overgebleven, h]
+  simp [Opzegtermijngeval.eindeMetProeftijd, o, tijdensProeftijd]
 
 /-- **Vraagt een werknemer waarom hij in zijn proeftijd weg moet, dan moet het antwoord op papier.** Vraagt hij niets, of zegt hij zelf op, dan hoeft er niets. -/
-theorem art7_676_lid2 : let g (p : Arbeidspartij) := voorbeeldOpzegging p ⟨2026, 1, 1⟩ ⟨2026, 1, 15⟩; let n (p : Arbeidspartij) := art7_676_lid2_nagekomen (g p) (some (Datum.nr ⟨2026, 1, 31⟩))
-    n .werkgever true (some true) = true ∧ n .werkgever true (some false) = false ∧ n .werkgever true none = false ∧ n .werkgever false none = true ∧ n .werknemer true none = true ∧ art7_676_lid2_nagekomen (g .werkgever) none true none = true := by decide +kernel
+theorem art7_676_lid2 : let g (p : Arbeidspartij) := voorbeeldOpzegging p ⟨2026, 1, 1⟩ ⟨2026, 1, 15⟩; let n (p : Arbeidspartij) := art7_676_lid2_nagekomen (g p) (some (voorbeeldProeftijdbeding ⟨2026, 1, 31⟩))
+    n .werkgever true (some true) = true ∧ n .werkgever true (some false) = false ∧ n .werkgever true none = false ∧ n .werkgever false none = true ∧ n .werknemer true none = true ∧ art7_676_lid2_nagekomen (g .werkgever) none true none = true ∧ art7_676_lid2_nagekomen (g .werkgever) (some (voorbeeldProeftijdbeding ⟨2026, 1, 14⟩)) true none = true := by decide +kernel
 
 /-! ## Wie betaalt (art. 7:677 lid 2 en 4) -/
 
@@ -84,7 +103,7 @@ structure Staandevoetzaak where
   loon : List (Loonvorm × Nat) := []
   /-- Lid 6: of de regeling van dat lid de functie aanwijst, met haar aanwijzing volgens art. 7:668a lid 8. -/
   functie : Option (Bool × Ketenuitsluitingsgrond) := none
-  /-- De werkgever is overleden en er wordt opgezegd volgens art. 7:675. -/
+  /-- De werkgever is overleden (art. 7:675), en wat daarbij van de opzegging bekend is. -/
   naDood : Option Sterfopzegging := none
   deriving DecidableEq, Repr
 
@@ -93,17 +112,27 @@ structure Staandevoetzaak where
 def Staandevoetzaak.volgens675 (z : Staandevoetzaak) : Bool := z.naDood.any fun s => s.door.alsPartij == z.handeling.geval.door &&
   (s.overlijden.eindeNaOpzegging s.door z.handeling.geval { s.geval with staandeVoet := z.handeling.staandeVoet, proeftijdTot := z.handeling.proeftijdTot } s.feiten).isSome
 
-/-- De opzegging met het contract zoals het voor haar geldt: volgens art. 7:675 kan het tussentijds worden opgezegd. -/
+/-- Art. 7:675, eerste zin: de dag waarop de overeenkomst volgens haar inhoud door de dood van de werkgever eindigde, als die niet na de dag ligt waartegen is opgezegd. -/
+@[artikel "7:675", artikel "7:677" 4]
+def Staandevoetzaak.doodseinde (z : Staandevoetzaak) : Option Dag := (z.naDood.filter fun s => s.overlijden.eindigtVolgensOvereenkomst && decide (s.overlijden.overleden ≤ z.handeling.tegen)).map (·.overlijden.overleden)
+
+/-- Dezelfde opzegging van een overeenkomst die op dag `dag` toch al eindigde. -/
+@[artikel "7:675"]
+def Opzegtermijngeval.eindigendOp (g : Opzegtermijngeval) (dag : Dag) : Opzegtermijngeval := { g with duur := { einde := { dienst := { (g.duur.geval g.op).dienst with duur := .totEnMet dag, andersGeeindigd := none } } } }
+
+/-- De opzegging met het contract zoals het voor haar geldt: soms is het door de dood van de werkgever geëindigd, en anders kan het volgens art. 7:675 tussentijds worden opgezegd. -/
 @[artikel "7:675", artikel "7:677" 3, artikel "7:677" 4]
-def Staandevoetzaak.geldendeHandeling (z : Staandevoetzaak) : Opzeghandeling := { z.handeling with geval := if z.volgens675 then z.handeling.geval.alsOnbepaald else z.handeling.geval }
+def Staandevoetzaak.geldendeHandeling (z : Staandevoetzaak) : Opzeghandeling := { z.handeling with geval := match z.doodseinde with
+  | some d => z.handeling.geval.eindigendOp d
+  | none => if z.volgens675 then z.handeling.geval.alsOnbepaald else z.handeling.geval }
 
 /-- De overeenkomst zoals zij op de dag van de opzegging geldt. -/
 @[artikel "7:677" 3, artikel "7:668a" 1]
 def Staandevoetzaak.dienst (z : Staandevoetzaak) : Arbeidscontract := (z.geldendeHandeling.geval.duur.geval z.geldendeHandeling.geval.op).dienst
 
-/-- Art. 7:677 lid 2: is er een vergoeding verschuldigd door de partij die de dringende reden gaf? De ander moet van zijn bevoegdheid "gebruik hebben gemaakt", dus terecht onverwijld hebben opgezegd. -/
+/-- Art. 7:677 lid 2: is er een vergoeding verschuldigd door de partij die de dringende reden gaf? De ander moet van zijn bevoegdheid "gebruik hebben gemaakt", dus terecht onverwijld hebben opgezegd, en toen moest er nog een overeenkomst zijn. -/
 @[artikel "7:677" 2]
-def Staandevoetzaak.doorSchuld (z : Staandevoetzaak) : Bool := z.handeling.staandeVoet.any (·.terecht) && z.opzetOfSchuld
+def Staandevoetzaak.doorSchuld (z : Staandevoetzaak) : Bool := z.handeling.staandeVoet.any (·.terecht) && z.opzetOfSchuld && z.doodseinde.all (z.handeling.geval.op ≤ ·)
 
 /-- Art. 7:677 lid 4: is "een arbeidsovereenkomst voor bepaalde tijd die niet tussentijds kan worden opgezegd, in strijd met lid 1" opgezegd? -/
 @[artikel "7:677" 4]
@@ -123,7 +152,7 @@ theorem art7_677_hoogstensEen (z : Staandevoetzaak) : (z.doorSchuld = true → z
   have w (p : Arbeidspartij) : p.wederpartij ≠ p := by cases p <;> decide
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
   · simp only [Staandevoetzaak.doorSchuld, Bool.and_eq_true] at h
-    simp [Staandevoetzaak.inStrijd, Opzeghandeling.teVroegVoor, s h.1]
+    simp [Staandevoetzaak.inStrijd, Opzeghandeling.teVroegVoor, s h.1.1]
   · simp only [Staandevoetzaak.inStrijd, Staandevoetzaak.dienst, Bool.and_eq_true, Bool.not_eq_true'] at h
     have t : z.geldendeHandeling.tegen = z.handeling.tegen := rfl
     refine ⟨?_, by simp [Opzeghandeling.teVroegVoor, t, h.2]⟩
@@ -133,16 +162,20 @@ theorem art7_677_hoogstensEen (z : Staandevoetzaak) : (z.doorSchuld = true → z
   · simp only [Staandevoetzaak.betaler, Staandevoetzaak.inStrijd, s h, Bool.not_true, Bool.false_and]
     split <;> simp [w]
 
-/-- **Opzeggen in de proeftijd kost niets, ook niet bij een contract dat niet tussentijds kan worden opgezegd.** Lid 4 van art. 7:677 geldt dan niet. Een dag na de proeftijd wel, als er geen dringende reden is. -/
+/-- **Wie in de proeftijd opzegt, betaalt geen loon over de rest van de termijn of het contract, ook niet bij een contract dat niet tussentijds kan worden opgezegd.** Art. 7:672 lid 11 en 7:677 lid 4 gelden dan niet; een dag na de proeftijd kan dat wel. De transitievergoeding staat hierbuiten, zie `art7_676_en_7_673`. -/
 theorem art7_676_lid1_tijdelijk (z : Staandevoetzaak) (h : tijdensProeftijd z.handeling.proeftijdTot z.handeling.geval.op = true) : z.inStrijd = false ∧ z.geldendeHandeling.teVroegVoor = none ∧
     (let op := Datum.nr ⟨2026, 1, 15⟩; let k (laatste : Dag) : Staandevoetzaak := { handeling := { geval := { op := op, door := .werkgever, duur := { einde := { dienst := { ingang := Datum.nr ⟨2026, 1, 1⟩, duur := .totEnMet (Datum.nr ⟨2026, 12, 31⟩) } } } }, tegen := op, proeftijdTot := some laatste } }
       (k op).inStrijd = false ∧ (k (op - 1)).inStrijd = true) := by
   have o : z.geldendeHandeling.geval.op = z.handeling.geval.op := by
-    simp only [Staandevoetzaak.geldendeHandeling, Opzegtermijngeval.alsOnbepaald]; split <;> (try split) <;> rfl
+    simp only [Staandevoetzaak.geldendeHandeling, Opzegtermijngeval.alsOnbepaald, Opzegtermijngeval.eindigendOp]; split <;> (try split) <;> (try split) <;> rfl
   have t : z.geldendeHandeling.zonderTermijn = true := by
     have p : z.geldendeHandeling.proeftijdTot = z.handeling.proeftijdTot := rfl
     rw [Opzeghandeling.zonderTermijn, o, p, h, Bool.or_true]
   exact ⟨by simp [Staandevoetzaak.inStrijd, t], by simp [Opzeghandeling.teVroegVoor, t], by decide +kernel⟩
+
+/-- **Ook bij ontslag in de proeftijd kan de werkgever een transitievergoeding moeten betalen**, hoe kort de werknemer er ook werkte. Art. 7:673 lid 7 zondert de proeftijd niet uit. Gaat de werknemer zelf weg, dan is er geen. -/
+theorem art7_676_en_7_673 : let op := Datum.nr ⟨2026, 1, 15⟩; let p := voorbeeldProeftijdbeding ⟨2026, 1, 31⟩; let g (door : Arbeidspartij) := voorbeeldTransitie { dienst := { ingang := Datum.nr ⟨2026, 1, 1⟩, andersGeeindigd := some op }, initiatief := door, maandloon := 310000 }
+    (voorbeeldOpzegging .werkgever ⟨2026, 1, 1⟩ ⟨2026, 1, 15⟩).eindeMetProeftijd (some p) = some op ∧ (g .werkgever).recht = true ∧ ((g .werkgever).voorKosten.any fun b => decide (0 < b.1)) = true ∧ (g .werknemer).recht = false := by decide +kernel
 
 /-! ## Hoeveel (art. 7:677 lid 3 tot en met 6) -/
 
@@ -168,10 +201,33 @@ def naBijstelling (vergoeding bodem : Nat) (hoger : Bool) : Option Nat → Nat
   | none => vergoeding
   | some b => if vergoeding < b && hoger then b else gematigdTot vergoeding bodem b
 
+/-- Hetzelfde als de vergoeding zelf onbekend kan zijn. Dan is de uitkomst alleen bekend als zij voor elke vergoeding gelijk is: de rechter matigt tot nul zonder grens, of hij mag ook verhogen en blijft niet onder de grens. -/
+@[artikel "7:677" 4, artikel "7:677" 5, artikel "7:677" 6]
+def bijgesteldeVergoeding (vergoeding : Option Nat) (bodem : Nat) (hoger : Bool) (billijk : Option Nat) : Option Nat := match vergoeding with
+  | some v => some (naBijstelling v bodem hoger billijk)
+  | none => billijk.filter fun b => (hoger && decide (bodem ≤ b)) || max bodem b == 0
+
+/-- **Wat zonder bekende vergoeding wordt genoemd, klopt voor elke vergoeding.** -/
+theorem bijgesteldeVergoeding_klopt (bodem : Nat) (hoger : Bool) (billijk : Option Nat) (r : Nat) (h : bijgesteldeVergoeding none bodem hoger billijk = some r) (v : Nat) : naBijstelling v bodem hoger billijk = r := by
+  cases billijk with
+  | none => cases h
+  | some b =>
+    simp only [bijgesteldeVergoeding, Option.filter_some, Option.ite_none_right_eq_some, Option.some.injEq, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
+    obtain ⟨c, rfl⟩ := h
+    simp only [naBijstelling, gematigdTot]
+    rcases c with ⟨hh, c⟩ | c
+    · simp only [hh, Bool.and_true, decide_eq_true_eq]; split <;> omega
+    · have : ¬ v < b := by omega
+      simp only [this, decide_false, Bool.false_and, Bool.false_eq_true, ite_false]; omega
+
+/-- **Mag de rechter ook verhogen, dan is elk bedrag vanaf de grens zeker**, ook de grens zelf. Een lager bedrag is dat niet, en zonder die bevoegdheid is alleen nul zonder grens zeker. -/
+theorem bijgesteldeVergoeding_grens : let b := bijgesteldeVergoeding none
+    b 5 true (some 5) = some 5 ∧ b 5 true (some 4) = none ∧ b 5 false (some 5) = none ∧ b 0 false (some 0) = some 0 ∧ b 5 false (some 0) = none ∧ b 0 true none = none := by decide
+
 /-- **Art. 7:677 lid 2, 3 en 5**: wat de partij die de reden gaf, moet betalen. Hoger kan alleen "indien de opzegging geschiedt door de werknemer". `none`: het bedrag is onbekend. -/
 @[artikel "7:677" 2, artikel "7:677" 3, artikel "7:677" 5]
 def Staandevoetzaak.vergoedingLid2 (z : Staandevoetzaak) (billijk : Option Nat) : Option Nat :=
-  if z.doorSchuld then z.volgensLid3.bind fun v => z.bodemLid5.map fun b => naBijstelling v b (z.handeling.geval.door == .werknemer) billijk else some 0
+  if z.doorSchuld then z.bodemLid5.bind fun b => bijgesteldeVergoeding z.volgensLid3 b (z.handeling.geval.door == .werknemer) billijk else some 0
 
 /-- Art. 7:677 lid 4, laatste zin: kan de werknemer de kantonrechter verzoeken "de opzegging te vernietigen"? -/
 @[artikel "7:677" 4]
@@ -181,7 +237,7 @@ def Staandevoetzaak.vernietigbaar (z : Staandevoetzaak) : Bool := z.inStrijd && 
 @[artikel "7:677" 4, artikel "7:677" 6]
 def Staandevoetzaak.vergoedingLid4 (z : Staandevoetzaak) (billijk : Option Nat) (vernietigd : Bool := false) : Option Nat :=
   if z.inStrijd && !(vernietigd && z.vernietigbaar) then
-    (z.loonTot z.contracteinde).map fun v => naBijstelling v (3 * (inGeldVastgesteld z.loon * loonnoemer)) (z.handeling.geval.door == .werknemer && z.functie.any fun (a, k) => hogereVergoedingMogelijk a k) billijk
+    bijgesteldeVergoeding (z.loonTot z.contracteinde) (3 * (inGeldVastgesteld z.loon * loonnoemer)) (z.handeling.geval.door == .werknemer && z.functie.any fun (a, k) => hogereVergoedingMogelijk a k) billijk
   else some 0
 
 /-- Opzegging per direct op 15 januari 2026 door `door`, bij een maandloon van € 3.100 en een auto van de zaak. `reden`: of er een terechte dringende reden is, die de ander door zijn schuld gaf. -/
@@ -226,21 +282,16 @@ theorem Staandevoetzaak.bodemLid5_bekend (z : Staandevoetzaak) : z.bodemLid5.isS
 theorem art7_677_lid5b (z : Staandevoetzaak) (v b : Nat) (h : z.doorSchuld = true) (hv : z.volgensLid3 = some v) (k : v < b) :
     (z.handeling.geval.door = .werknemer → z.vergoedingLid2 (some b) = some b) ∧ (z.handeling.geval.door = .werkgever → z.vergoedingLid2 (some b) = some v) := by
   obtain ⟨n, hn⟩ := Option.isSome_iff_exists.1 z.bodemLid5_bekend
-  refine ⟨fun d => by simp [Staandevoetzaak.vergoedingLid2, naBijstelling, h, d, hv, hn, k], fun d => ?_⟩
+  refine ⟨fun d => by simp [Staandevoetzaak.vergoedingLid2, bijgesteldeVergoeding, naBijstelling, h, d, hv, hn, k], fun d => ?_⟩
   have e : (Arbeidspartij.werkgever == .werknemer) = false := rfl
-  simp only [Staandevoetzaak.vergoedingLid2, naBijstelling, h, d, e, hv, hn, Option.bind_some, Option.map_some, Bool.and_false, ite_true, gematigdTot]
+  simp only [Staandevoetzaak.vergoedingLid2, bijgesteldeVergoeding, naBijstelling, h, d, e, hv, hn, Option.bind_some, Bool.and_false, ite_true, gematigdTot]
   exact congrArg some (Nat.min_eq_left (Nat.le_trans (Nat.le_of_lt k) (Nat.le_max_right ..)))
 
-/-- **Loopt een contract tot het einde van een project en weet niemand wanneer dat is, dan is de vergoeding onbekend, en niet nul.** Dat geldt voor lid 2 en voor lid 4. Met een schatting is er wel een bedrag. -/
-theorem art7_677_onbekendEinde (billijk : Option Nat) : let z (reden : Bool) := voorbeeldStaandeVoet .werkgever { ingang := Datum.nr ⟨2025, 7, 1⟩, duur := .nietKalender true none } reden; let s (z : Staandevoetzaak) := { z with geschatEinde := some (Datum.nr ⟨2026, 3, 31⟩) }
-    (z true).vergoedingLid2 billijk = none ∧ (z false).vergoedingLid4 billijk = none ∧ (z false).betaler = some .werkgever ∧ (s (z true)).vergoedingLid2 none = some (780000 * loonnoemer) ∧ (s (z false)).vergoedingLid4 none = some (780000 * loonnoemer) := by
-  refine ⟨?_, ?_, by decide +kernel, by decide +kernel, by decide +kernel⟩
-  · have a : (voorbeeldStaandeVoet .werkgever { ingang := Datum.nr ⟨2025, 7, 1⟩, duur := .nietKalender true none } true).volgensLid3 = none := by decide +kernel
-    have d : (voorbeeldStaandeVoet .werkgever { ingang := Datum.nr ⟨2025, 7, 1⟩, duur := .nietKalender true none } true).doorSchuld = true := by decide +kernel
-    simp only [Staandevoetzaak.vergoedingLid2, a, d, ite_true, Option.bind_none]
-  · have a : (voorbeeldStaandeVoet .werkgever { ingang := Datum.nr ⟨2025, 7, 1⟩, duur := .nietKalender true none } false).contracteinde = none := by decide +kernel
-    have d : (voorbeeldStaandeVoet .werkgever { ingang := Datum.nr ⟨2025, 7, 1⟩, duur := .nietKalender true none } false).inStrijd = true := by decide +kernel
-    simp only [Staandevoetzaak.vergoedingLid4, a, d, Staandevoetzaak.loonTot, Bool.false_and, Bool.not_false, Bool.and_self, ite_true, Option.map_none]
+/-- **Loopt een contract tot het einde van een project en weet niemand wanneer dat is, dan is de vergoeding onbekend, en niet nul.** Met een schatting is er wel een bedrag. Matigt de rechter de vergoeding van lid 2 tot nul, dan is zij nul: daarvoor geldt geen grens. Bij lid 4 kan dat niet, want daar geldt de grens van drie maanden.
+Is de vergoeding voor de werknemer, dan kan de rechter haar bij lid 2 ook zonder dat einde op een bedrag stellen: hoger en lager mag allebei. -/
+theorem art7_677_onbekendEinde : let z (p : Arbeidspartij) (reden : Bool) := voorbeeldStaandeVoet p { ingang := Datum.nr ⟨2025, 7, 1⟩, duur := .nietKalender true none } reden; let s (z : Staandevoetzaak) := { z with geschatEinde := some (Datum.nr ⟨2026, 3, 31⟩) }
+    (z .werkgever true).vergoedingLid2 none = none ∧ (z .werkgever true).vergoedingLid2 (some 0) = some 0 ∧ (z .werkgever true).vergoedingLid2 (some 1) = none ∧ (z .werknemer true).vergoedingLid2 none = none ∧ (z .werknemer true).vergoedingLid2 (some 500) = some 500 ∧
+    (z .werkgever false).vergoedingLid4 none = none ∧ (z .werkgever false).vergoedingLid4 (some 0) = none ∧ (z .werkgever false).betaler = some .werkgever ∧ (s (z .werkgever true)).vergoedingLid2 none = some (780000 * loonnoemer) ∧ (s (z .werkgever false)).vergoedingLid4 none = some (780000 * loonnoemer) := by decide +kernel
 
 /-- **Wie een vast jaarcontract zonder goede reden afbreekt, betaalt het loon tot het einde, en de rechter kan dat verlagen tot drie maanden.** Dat geldt voor beide partijen. Was er minder dan drie maanden te gaan, dan blijft het bij het resterende loon.
 Loopt het contract af, kan het tussentijds worden opgezegd, of is er een goede reden, dan geldt lid 4 niet. -/
@@ -262,7 +313,7 @@ theorem art7_677_lid6 (k : Ketenuitsluitingsgrond) (h : k.doorMinister = true) :
     z .werknemer (some (true, k)) = some (9000000 * loonnoemer) ∧ z .werknemer (some (false, k)) = some (3570000 * loonnoemer) ∧ z .werknemer none = some (3570000 * loonnoemer) ∧ z .werkgever (some (true, k)) = some (3570000 * loonnoemer) ∧ z .werknemer (some (true, .educatie true [])) = some (3570000 * loonnoemer) := by
   have m (a : Bool) : hogereVergoedingMogelijk a k = a := by simp [hogereVergoedingMogelijk, h]
   have v (z : Staandevoetzaak) (a : Bool) (i : z.inStrijd = true) (b : Option Nat) : { z with functie := some (a, k) }.vergoedingLid4 b =
-      (z.loonTot z.contracteinde).map fun v => naBijstelling v (3 * (inGeldVastgesteld z.loon * loonnoemer)) (z.handeling.geval.door == .werknemer && a) b := by
+      bijgesteldeVergoeding (z.loonTot z.contracteinde) (3 * (inGeldVastgesteld z.loon * loonnoemer)) (z.handeling.geval.door == .werknemer && a) b := by
     have j : { z with functie := some (a, k) }.inStrijd = true := i
     simp only [Staandevoetzaak.vergoedingLid4, j, Option.any_some, m, Bool.false_and, Bool.not_false, Bool.and_self, ite_true]; rfl
   refine ⟨?_, ?_, by decide +kernel, ?_, by decide +kernel⟩ <;> refine (v _ _ (by decide +kernel) _).trans ?_ <;> decide +kernel
@@ -275,6 +326,46 @@ theorem art7_677_lid4_en_7_675 : let o : Sterfopzegging := { overlijden := { ove
     w.inStrijd = false ∧ w.vergoedingLid4 none = some 0 ∧ w.geldendeHandeling.vergoeding 310000 = 0 ∧ (z .werkgever (some erf) feb).vergoedingLid4 none = some 0 ∧ direct.vergoedingLid4 none = some 0 ∧ direct.geldendeHandeling.vergoeding 310000 = 470000 * loonnoemer ∧
     (z .werknemer none feb).vergoedingLid4 none = some (3100000 * loonnoemer) ∧ (z .werkgever (some { erf with feiten := { ziekte := voorbeeldZiek ⟨2026, 1, 1⟩ } }) feb).inStrijd = true ∧ (z .werknemer (some { o with overlijden := { overleden := Datum.nr ⟨2026, 1, 16⟩ } }) feb).inStrijd = true ∧
     (z .werkgever (some o) feb).inStrijd = true := by decide +kernel
+
+/-- Eindigde de overeenkomst al op dag `dag`, dan geeft een opzegging nooit een later einde. -/
+theorem Opzegtermijngeval.eindigendOp_einde (g : Opzegtermijngeval) (dag : Dag) : ∃ e, (g.eindigendOp dag).regelmatigEinde = some e ∧ e ≤ dag := by
+  have v : ((g.eindigendOp dag).duur.geval (g.eindigendOp dag).op).vanRechtswege = some dag := by rfl
+  have l : ((g.eindigendOp dag).duur.geval (g.eindigendOp dag).op).dienst.duur.laatste = some dag := by rfl
+  simp only [Opzegtermijngeval.regelmatigEinde, Opzegtermijngeval.regelmatigEindeNa, v, l, Option.getD_some]
+  repeat' split
+  all_goals first | exact ⟨_, rfl, Nat.min_le_right ..⟩ | exact ⟨_, rfl, Nat.le_refl _⟩
+
+/-- **Eindigt het contract volgens afspraak door de dood van de werkgever, dan kost een opzegging op of na die dag niets**: niet wegens de opzegtermijn, niet wegens het restant van het contract, en ook niet voor wie een dringende reden gaf. Na die dag valt er niets meer op te zeggen. -/
+theorem art7_675_geenVergoeding (z : Staandevoetzaak) (d : Dag) (h : z.doodseinde = some d) : z.inStrijd = false ∧ z.geldendeHandeling.teVroegVoor = none ∧ (∀ b, z.vergoedingLid4 b = some 0) ∧ z.vergoedingLid2 none = some 0 ∧ (d < z.handeling.geval.op → z.betaler = none) := by
+  have t : d ≤ z.handeling.tegen := by
+    simp only [Staandevoetzaak.doodseinde, Option.map_eq_some_iff, Option.filter_eq_some_iff, Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨s, ⟨_, _, k⟩, rfl⟩ := h; exact k
+  have g : z.geldendeHandeling.geval = z.handeling.geval.eindigendOp d := by simp only [Staandevoetzaak.geldendeHandeling, h]
+  have g' : z.geldendeHandeling.tegen = z.handeling.tegen := rfl
+  obtain ⟨e, he, hd⟩ := Opzegtermijngeval.eindigendOp_einde z.handeling.geval d
+  have l : z.dienst.duur = .totEnMet d := by rw [Staandevoetzaak.dienst, g]; rfl
+  have o : z.dienst.opzegbaarTegen z.handeling.tegen = true := by simp [Arbeidscontract.opzegbaarTegen, l, Dienstduur.laatste, t]
+  have i : z.inStrijd = false := by simp [Staandevoetzaak.inStrijd, o]
+  have nul (m x : Nat) (hx : x ≤ d) : geldloonOver m (z.handeling.tegen + 1) x = 0 := by
+    have : x + 1 - (z.handeling.tegen + 1) = 0 := Nat.sub_eq_zero_of_le (Nat.succ_le_succ (Nat.le_trans hx t))
+    simp [geldloonOver, maanddelen, this]
+  have v : z.volgensLid3 = some 0 := by
+    have c : z.contracteinde = some d := by simp [Staandevoetzaak.contracteinde, Arbeidscontract.bepaaldeTijd, l, Dienstduur.laatste]
+    simp only [Staandevoetzaak.volgensLid3, Staandevoetzaak.loonTot, g, he, c]
+    split <;> simp [nul _ _ hd, nul _ _ (Nat.le_refl d)]
+  refine ⟨i, ?_, fun b => by simp [Staandevoetzaak.vergoedingLid4, i], ?_, fun k => ?_⟩
+  · have n : ¬ z.handeling.tegen < e := Nat.not_lt.2 (Nat.le_trans hd t)
+    simp [Opzeghandeling.teVroegVoor, g, he, g', n, Option.filter]
+  · obtain ⟨n, hn⟩ := Option.isSome_iff_exists.1 z.bodemLid5_bekend
+    simp [Staandevoetzaak.vergoedingLid2, hn, v, bijgesteldeVergoeding, naBijstelling]
+  · have n : ¬ z.handeling.geval.op ≤ d := Nat.not_le.2 k
+    simp [Staandevoetzaak.betaler, Staandevoetzaak.doorSchuld, i, h, n]
+
+/-- **Stierf de werkgever op 10 of op 15 januari en eindigde het contract daardoor, dan betaalt wie op 15 januari opzegt niets.** Loopt het contract door, dan is er na een opzegging per direct wel een vergoeding. Stierf hij pas op 16 januari, dan telt het hele contract. -/
+theorem art7_675_geenVergoeding_dagen (p : Arbeidspartij) : let z (dag : Nat) (eindigt : Bool) : Staandevoetzaak :=
+      { voorbeeldStaandeVoet p (voorbeeldTijdcontract ⟨2026, 12, 31⟩ []) false with naDood := some { overlijden := { overleden := Datum.nr ⟨2026, 1, dag⟩, eindigtVolgensOvereenkomst := eindigt }, door := if p == .werknemer then .werknemer else .erfgenamen, geval := { op := Datum.nr ⟨2026, 1, 15⟩ } } }
+    let u (z : Staandevoetzaak) := (z.vergoedingLid4 none, z.geldendeHandeling.vergoeding 310000)
+    u (z 10 true) = (some 0, 0) ∧ u (z 15 true) = (some 0, 0) ∧ u (z 10 false) = (some 0, 470000 * loonnoemer) ∧ u (z 16 true) = (some (3570000 * loonnoemer), 0) := by cases p <;> decide +kernel
 
 /-! ## Nietige bedingen (art. 7:677 lid 7, 7:678 lid 3 en 7:679 lid 3) -/
 
