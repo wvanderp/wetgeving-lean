@@ -1403,52 +1403,58 @@ De volgende lezingen vonden nog fouten, waarvan een deel door het herstel zelf. 
 
 ### Breekproef op Boek 6
 
-De laatste volledige proef per bestand, op 31 december 2026 en 1 januari 2027, met alle veranderingen die `tools/breek.py` kent. Regels die daarna nog zijn gewijzigd, zijn niet allemaal opnieuw geprobeerd.
+Op 1 januari 2027, na het herstel, met `tools/breek.py --alles` op elk bestand, behalve `OnrechtmatigeDaad.lean`, `AlgemeneVoorwaarden.lean` en `ElektronischeVorm.lean`. De twee gemiste veranderingen die de betekenis raakten (6:260 lid 2), hebben een stelling gekregen en zijn opnieuw geprobeerd.
 
-| Bestand | Geprobeerd | Gemist na nieuwe stellingen |
-|---|---|---|
-| `Verbintenissen.lean` | 47 | 0 |
-| `VoorwaardenEnKeuze.lean` | 48 | 0 |
-| `Nakoming.lean` | 82 | 2 |
-| `Schuldeisersverzuim.lean` | 47 | 0 |
-| `Inbewaringstelling.lean` | 43 | 1 |
-| `Tekortkoming.lean` | 138 | 1 |
-| `Boetebeding.lean` | 12 | 0 |
-| `Schadevergoeding.lean` | 71 | 2 |
-| `Incassokosten.lean` | 36 | 1 |
-| `SchadeVanNaasten.lean` | 25 | 0 |
-| `VerhaalWerkgever.lean` | 4 | 0 |
-| `Geldschulden.lean` | 44 | 0 |
-| `WettelijkeRente.lean` | 37 | 2 |
-| `Verrekening.lean` | 10 | 0 |
-| `VerrekeningGevolgen.lean` | 80 | 0 |
-| `OvergangVorderingen.lean` | 28 | 0 |
-| `OvergangSchulden.lean` | 60 | 1 |
-| `OnrechtmatigeDaadGevolgen.lean` | 36 | 1 |
-| `AansprakelijkheidVoorPersonen.lean` | 23 | 0 |
-| `AansprakelijkheidVoorZaken.lean` | 42 | 0 |
-| `GevaarlijkeStoffen.lean` | 92 | 0 |
-| `Productaansprakelijkheid.lean` | 160 | 2 |
-| `OneerlijkeHandelspraktijken.lean` | 126 | 0 |
-| `Mededinging.lean` | 11 | 0 |
-| `MededingingSchade.lean` | 50 | 0 |
-| `MisleidendeReclame.lean` | 54 | 0 |
-| `Verhaalsrechten.lean` | 16 | 1 |
-| `Zaakwaarneming.lean` | 18 | 0 |
-| `OnverschuldigdeBetaling.lean` | 25 | 1 |
-| `Verrijking.lean` | 3 | 0 |
-| `AanbodEnAanvaarding.lean` | 69 | 0 |
-| `ElektronischContracteren.lean` | 53 | 0 |
-| `Overeenkomst.lean` | 25 | 0 |
-| `Dienstverrichters.lean` | 51 | 0 |
-| `Consumenteninformatie.lean` | 147 | 3 |
-| `Bedenktijd.lean` | 72 | 1 |
-| `FinancieleDienstOpAfstand.lean` | 51 | 2 |
-| `Ontbinding.lean` | 66 | 4 |
+| Bestand | Geprobeerd | Eerst gemist | Na nieuwe stellingen | Ongeldig |
+|---|---|---|---|---|
+| `Verbintenissen.lean` | 47 | 0 | 0 | 2 |
+| `VoorwaardenEnKeuze.lean` | 48 | 0 | 0 | 0 |
+| `Nakoming.lean` | 85 | 2 | 2 | 0 |
+| `Schuldeisersverzuim.lean` | 47 | 0 | 0 | 0 |
+| `Inbewaringstelling.lean` | 43 | 1 | 1 | 0 |
+| `Tekortkoming.lean` | 141 | 1 | 1 | 0 |
+| `Boetebeding.lean` | 12 | 0 | 0 | 0 |
+| `Schadevergoeding.lean` | 71 | 2 | 2 | 0 |
+| `Incassokosten.lean` | 36 | 1 | 1 | 0 |
+| `SchadeVanNaasten.lean` | 25 | 0 | 0 | 0 |
+| `VerhaalWerkgever.lean` | 4 | 0 | 0 | 0 |
+| `Geldschulden.lean` | 44 | 0 | 0 | 0 |
+| `WettelijkeRente.lean` | 37 | 2 | 2 | 2 |
+| `Verrekening.lean` | 10 | 0 | 0 | 0 |
+| `VerrekeningGevolgen.lean` | 80 | 0 | 0 | 0 |
+| `OvergangVorderingen.lean` | 28 | 0 | 0 | 0 |
+| `OvergangSchulden.lean` | 60 | 1 | 1 | 0 |
+| `OnrechtmatigeDaadGevolgen.lean` | 36 | 1 | 1 | 0 |
+| `AansprakelijkheidVoorPersonen.lean` | 23 | 0 | 0 | 0 |
+| `AansprakelijkheidVoorZaken.lean` | 42 | 0 | 0 | 0 |
+| `GevaarlijkeStoffen.lean` | 92 | 0 | 0 | 0 |
+| `Productaansprakelijkheid.lean` | 160 | 2 | 2 | 0 |
+| `OneerlijkeHandelspraktijken.lean` | 126 | 0 | 0 | 0 |
+| `Mededinging.lean` | 11 | 0 | 0 | 2 |
+| `MededingingSchade.lean` | 50 | 0 | 0 | 0 |
+| `MisleidendeReclame.lean` | 54 | 0 | 0 | 0 |
+| `Verhaalsrechten.lean` | 16 | 1 | 1 | 0 |
+| `Zaakwaarneming.lean` | 18 | 0 | 0 | 0 |
+| `OnverschuldigdeBetaling.lean` | 25 | 1 | 1 | 0 |
+| `Verrijking.lean` | 3 | 0 | 0 | 0 |
+| `AanbodEnAanvaarding.lean` | 69 | 0 | 0 | 0 |
+| `ElektronischContracteren.lean` | 53 | 0 | 0 | 0 |
+| `Overeenkomst.lean` | 25 | 0 | 0 | 0 |
+| `ToetsingVoorwaarden.lean` | 187 | 6 | 6 | 0 |
+| `GevolgenOvereenkomst.lean` | 131 | 8 | 6 | 0 |
+| `Dienstverrichters.lean` | 51 | 0 | 0 | 0 |
+| `Consumenteninformatie.lean` | 160 | 4 | 4 | 0 |
+| `Bedenktijd.lean` | 72 | 1 | 1 | 0 |
+| `FinancieleDienstOpAfstand.lean` | 53 | 2 | 2 | 4 |
+| `Ontbinding.lean` | 83 | 4 | 4 | 0 |
+| **Samen** | **2358** | **40** | **38** | **10** |
 
-Wat overblijft, maakt geen verschil voor de uitkomst: een ander gelijk gewicht (`art6_166_lid2_onderling`), een ander lidnummer waarvoor dezelfde uitzondering geldt (6:230o, 6:230t, 6:230u, 6:230x), een einddag die er altijd is (6:187 lid 3), nul aftrekken (6:211) en een geval dat de voorwaarde ernaast al uitsluit. Dat is een oordeel, geen bewijs.
+Wat overblijft, verandert de uitkomst niet. Dat is een oordeel, geen bewijs:
 
-In `ToetsingVoorwaarden.lean` en `GevolgenOvereenkomst.lean` zijn na het herstel alleen gekozen veranderingen in de gewijzigde regels geprobeerd. Daarvan blijft er een over die niets verandert (6:259 lid 2). De volledige proef van `ToetsingVoorwaarden.lean` was van vóór het herstel: 138 veranderingen, waarvan 3 gemist; daarvoor is een stelling toegevoegd (`art6_236_nietOpzegbaar`). `OnrechtmatigeDaad.lean`, `AlgemeneVoorwaarden.lean` en `ElektronischeVorm.lean` zijn niet geprobeerd.
+- Een ander lid- of artikelnummer waarvoor hetzelfde geldt: 6:73, 6:230n, 6:230o, 6:230oa, 6:230u, 6:230x en de zes artikelen in `vernietigingsregels` (6:246).
+- Een waarde waar de gebruikte regel in dit geval niet naar kijkt: 6:96 lid 8, 6:102 lid 2, 6:160 lid 3, 6:197 en 6:230t lid 1 en 2.
+- Nul optellen, aftrekken of verdelen, of een ander gelijk gewicht: 6:43, 6:166 lid 2, 6:211 en 6:278.
+- Een geval dat de voorwaarde ernaast al uitsluit, of dat niet kan bestaan: 6:43 lid 2, 6:89, 6:119a lid 6, 6:187 lid 3, 6:250, 6:252, 6:259 lid 2 en 6:265.
 
 ## Boek 7, titel 1, 1AA, 1A en 2: koop, digitale inhoud, deeltijdgebruik en financiële zekerheid
 
@@ -1625,7 +1631,7 @@ fouten gemist. Hersteld, met een stelling die de fout had gevangen:
 - **7:864 lid 1, tweede zin**: van 7:861 was alleen lid 1 toegepast (`art7_864_lid1_als861`).
 - **7:866 lid 2**: elk eigen verzuim sloot verhaal van rente uit (`art7_866_lid2_persoonlijk`).
 
-Breekproef na het herstel: 132 van 140 veranderingen gevangen. De acht gemiste veranderen geen uitkomst: het zijn argumenten die 6:6, 6:10 en
+Breekproef op 1 januari 2027, na het herstel: 134 van 142 veranderingen gevangen. De acht gemiste veranderen geen uitkomst: het zijn argumenten die 6:6, 6:10 en
 6:11 in deze gevallen niet gebruiken, en de vraag of een verzuim op zijn eerste dag al voorbij kan zijn (dan is het er niet).
 
 De herstelde regels zijn daarna nog eens gelezen; dat gaf vier fouten in het herstel (7:854, 7:855 lid 1, 7:856 lid 1 en 7:858 lid 2), ook hersteld.

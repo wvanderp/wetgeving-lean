@@ -495,6 +495,10 @@ theorem art6_259_nietTerug (w : Wijzigingsuitspraak) (t p op : Dag) (h : w.grond
   refine ⟨?_, by decide⟩
   cases w; simp_all [Wijzigingsuitspraak.standVoor, Wijzigingsuitspraak.werktVanaf, Wijzigingsuitspraak.uitstap, Wijzigingsuitspraak.stand]
 
+/-- **Uitstappen kan vanaf de dag van de uitspraak tot en met de laatste dag die de rechter gaf** (art. 6:260 lid 2). Gaf hij geen termijn, dan heeft de verklaring van een partij geen gevolg: het contract is gewijzigd en blijft bestaan. -/
+theorem art6_260_lid2_wanneer : let stand (tot : Option Dag) (verklaring : Dag) := ({ uitspraak := 100, uitstapTot := tot, uitgestaptOp := some verklaring } : Wijzigingsuitspraak).stand 140
+    stand (some 130) 99 = .gewijzigd ∧ stand (some 130) 100 = .geheelOntbonden ∧ stand (some 130) 130 = .geheelOntbonden ∧ stand (some 130) 131 = .gewijzigd ∧ stand none 120 = .gewijzigd := by decide
+
 /-- **Alleen de partij die de rechter noemde, kan eruit stappen**, en ontbindt de rechter het contract zelf geheel, dan is het vanaf zijn uitspraak weg, zonder uitstaptermijn (art. 6:260 lid 2). Een verklaring van voor de uitspraak telt niet. -/
 theorem art6_260_lid2_wieMag : let w : Wijzigingsuitspraak := { uitspraak := 100, uitstapTot := some 130, uitgestaptOp := some 120, uitstapperAangewezen := false }; let geheel : Wijzigingsuitspraak := { uitspraak := 100, uitstapTot := some 130, geheelDoorRechter := true }
     w.stand 125 = .ongewijzigd ∧ w.stand 131 = .gewijzigd ∧ geheel.stand 99 = .ongewijzigd ∧ geheel.stand 100 = .geheelOntbonden ∧ geheel.stand 131 = .geheelOntbonden ∧ geheel.standVoor 99 131 = .ongewijzigd ∧ geheel.standVoor 100 131 = .geheelOntbonden ∧
