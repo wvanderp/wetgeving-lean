@@ -19,7 +19,7 @@ De vervreemder is de werkgever tot de overgang, de verkrijger die daarna. Andere
 3. *Ontstaan (7:663).* Loon ontstaat naarmate er wordt gewerkt, ook als het later wordt betaald. Voor een maand waarin de overgang valt, zijn er dus twee posten. Voor de dag waarop iets ontstaat, is niemand ervoor verbonden. Andere lezing: de dag waarop het opeisbaar wordt.
 4. *Onderdelen a, b en c (7:664 lid 1).* Eén ervan is genoeg. De wet zet er geen "of" tussen.
 5. *Pensioen dat niet overgaat (7:664).* De vervreemder blijft dan verbonden voor wat voor de overgang is ontstaan, zonder het jaar van art. 7:663: dat hoort bij verplichtingen waarvoor ook de verkrijger verbonden is. Uit de oude pensioenovereenkomst ontstaat daarna niets nieuws. Andere lezing: de tweede zin van art. 7:663 geldt ook hier, omdat art. 7:664 alleen de eerste buiten toepassing laat.
-6. *Op verzoek van de werknemer beëindigd (7:665 onder a).* Ook een einde met wederzijds goedvinden waarom de werknemer vroeg. Of dat onder art. 7:673 een vergoeding geeft, zegt dat artikel.
+6. *Op verzoek van de werknemer beëindigd (7:665 onder a).* Ook een einde met wederzijds goedvinden waarom de werknemer vroeg. Een vergoeding geeft dat niet: art. 7:673 lid 1 noemt zo'n einde niet.
 7. *De artikelen 662 tot en met 665 (7:666).* Art. 7:665a valt daarbuiten: ook een failliete werkgever moet zijn werknemers inlichten. Wat een overgang is, volgt daarvoor nog steeds uit art. 7:662. Andere lezing: zonder art. 7:662 is er voor art. 7:665a geen overgang meer.
 8. *Het zeeschip (7:666a).* Voldoet een schip niet aan lid 1, dan mist alleen wie op dat schip werkt de bescherming, en niet de rest van het personeel. Andere lezing: dan geldt de afdeling voor de hele overgang niet.
 9. *Opzeggen bij alleen zeeschepen (7:670 lid 8).* Is de afdeling niet van toepassing, dan is er geen "in artikel 662 … bedoelde overgang" en geldt ook het opzegverbod niet. Andere lezing: het verbod blijft, want alleen art. 7:666 noemt het.
@@ -28,7 +28,7 @@ De vervreemder is de werkgever tot de overgang, de verkrijger die daarna. Andere
 11. *Ingesteld krachtens artikel 35c of 35d (7:665a).* De instelling beslist. Was de personeelsvertegenwoordiging geldig ingesteld en is zij er nog, dan telt zij ook als de onderneming daarna vijftig of meer mensen kreeg of een lid vertrok. Zij is er nog zolang zij ten minste één lid heeft; zijn alle leden weg, dan is er niemand meer die voor het personeel optreedt en moet de werkgever het zelf inlichten. Andere lezingen: ook zonder leden blijft zij ingesteld; of zij telt alleen zolang de onderneming binnen de grenzen van die artikelen blijft.
 
 **Invoer.** Of de eenheid haar identiteit behoudt, of een wijziging aanmerkelijk is, of een bericht tijdig was, en of een opzegging wegens de overgang is gedaan. Wat er geldt als een werknemer niet mee wil, zegt de tekst niet.
-Art. 7:673 staat nog niet in Lean; het moet het initiatief van `art7_665_initiatief` gebruiken.
+De transitievergoeding (art. 7:673) staat in `Transitievergoeding.lean` en rekent met `art7_665_initiatief`; `art7_673_lid1_en_7_665` toont daar het verband. De andere opzegverboden staan in `Opzegverboden.lean`, dat `art7_670_lid8_opzegverbod` gebruikt.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -525,7 +525,7 @@ theorem art7_665a_faillissement (d : Dag) : let b : Bedrijf := ⟨20, false, non
 
 /-! ## Geen ontslag wegens de overgang (art. 7:670 lid 8) -/
 
-/-- Art. 7:670 lid 8 met 7:666: mag de werkgever de arbeidsovereenkomst niet opzeggen? Of hij failliet is, wordt op de dag van de overgang beoordeeld (lezing 10). `werkzaam`: de werknemer werkt in zijn onderneming; `wegensOvergang`: de overgang is de reden van de opzegging. De andere opzegverboden van art. 7:670 staan hier niet. -/
+/-- Art. 7:670 lid 8 met 7:666: mag de werkgever de arbeidsovereenkomst niet opzeggen? Of hij failliet is, wordt op de dag van de overgang beoordeeld (lezing 10). `werkzaam`: de werknemer werkt in zijn onderneming; `wegensOvergang`: de overgang is de reden van de opzegging. De andere opzegverboden van art. 7:670 staan in `Opzegverboden.lean`. -/
 @[artikel "7:670" 8, artikel "7:666"]
 def art7_670_lid8_opzegverbod (o : Bedrijfsovergang) (opZeeschip werkzaam wegensOvergang : Bool) : Bool := o.beschermt opZeeschip && werkzaam && wegensOvergang
 

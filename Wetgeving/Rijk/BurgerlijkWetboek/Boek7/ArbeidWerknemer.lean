@@ -3,6 +3,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AansprakelijkheidVoorPersonen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Nakoming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.VerhaalWerkgever
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidAlgemeen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidReintegratie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidVeiligheid
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Opdracht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ZiekteEnOntslag
 import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek2.Dwangsom
@@ -25,9 +27,10 @@ Bedragen in centen.
    De wet noemt geen gevolg; omdat lid 2 de werknemer beschermt, is het beding vernietigbaar (art. 3:40 lid 2). Andere lezing van "slechts mogelijk": het is nietig.
 7. *Schade van een derde buiten het werk (7:661 lid 1).* Is de schade niet "bij de uitvoering van de overeenkomst" toegebracht, maar zijn werkgever en werknemer allebei jegens de derde aansprakelijk, dan geldt tussen hen nog art. 6:170 lid 3. Dat lid vraagt alleen dat beiden voor de schade aansprakelijk zijn.
    Andere lezing: het geldt alleen als de werkgever op grond van art. 6:170 lid 1 of 2 aansprakelijk is, en niet bijvoorbeeld uit een contract met de derde.
+8. *Aanwijzingen (7:660a lid 1 onder a).* Een aanwijzing die volgens art. 7:658a lid 2 redelijkerwijs nodig is, is ook een redelijk voorschrift. Andere lezing: of zij redelijk is, wordt apart getoetst, bijvoorbeeld op wat zij van de werknemer vraagt.
 
 **Invoer.** Of een voorschrift redelijk is, of arbeid van de werknemer kan worden gevergd, of hij met opzet of bewust roekeloos handelde, en wat uit de omstandigheden volgt.
-De maatregelen en het plan van aanpak van art. 7:658a lid 2 en 3 staan nog niet in Lean; daarom is ook invoer of een maatregel redelijkerwijs nodig is.
+Wat de werkgever bij ziekte moet doen (art. 7:658a), staat in `ArbeidReintegratie.lean`; `Reintegratiestap.vraag` en `Arbeidsaanbod.vraag` maken daaruit wat de werknemer wordt gevraagd. Wat weigeren kost (art. 7:629 lid 3), staat in `ArbeidZiekteloon.lean`; `Herstelvraag.loonverlies` legt het verband.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -161,12 +164,6 @@ theorem art7_660_eerstWijzigen (w : EenzijdigeWijziging) : let v (ws : List (Een
 @[artikel "7:660a" 1]
 def Voorschriftgever.werkgeverOfDeskundige (g : Voorschriftgever) : Bool := g.doorOfNamensWerkgever || g == .aangewezenDeskundige
 
-/-- Wat er met een plan van aanpak gebeurt (art. 7:660a lid 1 onder b). -/
-@[artikel "7:660a" 1]
-inductive Planstap where
-  | opstellen | evalueren | bijstellen
-  deriving DecidableEq, Repr
-
 /-- Wat van een zieke werknemer wordt gevraagd (art. 7:660a lid 1). -/
 @[artikel "7:660a" 1]
 inductive Herstelvraag where
@@ -175,7 +172,7 @@ inductive Herstelvraag where
   /-- a: meewerken aan een maatregel. `redelijkerwijsNodig`: zij is nodig om hem de eigen of andere passende arbeid te laten verrichten (art. 7:658a lid 2). -/
   | maatregel (van : Voorschriftgever) (redelijkerwijsNodig : Bool)
   /-- b: meewerken aan het plan van aanpak van art. 7:658a lid 3. -/
-  | planVanAanpak (stap : Planstap)
+  | planVanAanpak (stap : Planfase)
   /-- c: arbeid "waartoe de werkgever hem in de gelegenheid stelt" (`gelegenheid`); de andere twee zijn de eisen van art. 7:658a lid 4. -/
   | arbeid (voorKrachtenEnBekwaamheden nietTeVergen gelegenheid : Bool)
   deriving DecidableEq, Repr
@@ -199,7 +196,7 @@ theorem art7_660a_lid1_plichten (aow : Bool) : let p := art7_660a_verplicht { zi
     p (.arbeid true false true) = true ∧ p (.arbeid true false false) = false ∧ p (.arbeid false false true) = false ∧ p (.arbeid true true true) = false := by cases aow <;> decide
 
 /-- **Na de AOW-leeftijd hoeft de zieke werknemer niet meer aan een plan van aanpak mee te werken, maar passend werk moet hij nog wel doen.** Dat past bij de taak van de werkgever: die zoekt dan ook geen werk meer bij een ander, maar nog wel in het eigen bedrijf (art. 7:658a lid 1). -/
-theorem art7_660a_lid2_aow (s : Planstap) : let z (aow : Bool) : Ziektegeval := { ziekVoorEigenWerk := true, eigenWerkUitgesloten := true, geenAnderWerkInBedrijf := true, aowLeeftijd := aow }
+theorem art7_660a_lid2_aow (s : Planfase) : let z (aow : Bool) : Ziektegeval := { ziekVoorEigenWerk := true, eigenWerkUitgesloten := true, geenAnderWerkInBedrijf := true, aowLeeftijd := aow }
     art7_660a_verplicht (z false) (.planVanAanpak s) = true ∧ art7_660a_verplicht (z true) (.planVanAanpak s) = false ∧ art7_660a_verplicht (z true) (.arbeid true false true) = true ∧
     (z false).taak = [.eigenBedrijf, .andereWerkgever] ∧ (z true).taak = [.eigenBedrijf] := by cases s <;> decide
 
@@ -211,6 +208,82 @@ theorem art7_660a_spiegel (z : Ziektegeval) : ((∀ q, art7_660a_verplicht z q =
     · have := f (.voorschrift .werkgever true)
       simp [art7_660a_verplicht, h, Voorschriftgever.werkgeverOfDeskundige, Voorschriftgever.doorOfNamensWerkgever] at this
     · simp [Ziektegeval.taak, h] at f
+
+/-! ### Wat de werkgever moet doen (art. 7:658a) -/
+
+/-- Art. 7:660a lid 1 onder a met 7:658a lid 2: wat de werknemer wordt gevraagd als `van` deze stap zet. `nodig`: wat redelijkerwijs nodig is. De stap moet bij de taak van de werkgever horen (art. 7:658a lid 1). Een aanwijzing is een voorschrift (lezing 8). -/
+@[artikel "7:660a" 1, artikel "7:658a" 2]
+def Reintegratiestap.vraag (s : Reintegratiestap) (z : Ziektegeval) (nodig : List Reintegratiestap) (van : Voorschriftgever) : Herstelvraag :=
+  let hoort := z.taak.contains s.spoor && nodig.contains s
+  match s.soort with
+  | .maatregel => .maatregel van hoort
+  | .aanwijzing => .voorschrift van hoort
+
+/-- Art. 7:660a lid 1 onder c met 7:658a lid 4: wat de werknemer met dit aanbod wordt gevraagd. -/
+@[artikel "7:660a" 1, artikel "7:658a" 4]
+def Arbeidsaanbod.vraag (a : Arbeidsaanbod) (gelegenheid : Bool) : Herstelvraag := .arbeid (a.voorKrachten && a.voorBekwaamheden) a.nietTeVergen gelegenheid
+
+/-- **Aan elke stap die de werkgever tekortkomt, zou de werknemer hebben moeten meewerken.** Schiet de werkgever volgens art. 7:658a lid 2 tekort, dan is er een nodige stap die hij niet op tijd zette, en die de werknemer volgens art. 7:660a had moeten volgen. -/
+theorem art7_660a_en_7_658a_lid2 (z : Ziektegeval) (nodig tijdig : List Reintegratiestap) (van : Voorschriftgever) (hv : van.werkgeverOfDeskundige = true) (h : art7_658a_lid2_nagekomen z.taak nodig tijdig = false) :
+    ∃ s ∈ nodig, s ∉ tijdig ∧ art7_660a_verplicht z (s.vraag z nodig van) = true := by
+  simp only [art7_658a_lid2_nagekomen, List.all_eq_false, List.mem_filter] at h
+  obtain ⟨s, ⟨hn, ht⟩, hs⟩ := h
+  have hz : z.ziekVoorEigenWerk = true := by
+    cases hz : z.ziekVoorEigenWerk
+    · simp [Ziektegeval.taak, hz] at ht
+    · rfl
+  refine ⟨s, hn, by simpa using hs, ?_⟩
+  have hc : nodig.contains s = true := by simpa using hn
+  cases hk : s.soort <;> simp only [Reintegratiestap.vraag, hk, art7_660a_verplicht, hz, hv, ht, hc, Bool.and_self]
+
+/-- **Een cursus die niet nodig is, of een sollicitatie elders terwijl er in het bedrijf nog werk is, hoeft de zieke werknemer niet te volgen.** Is in het eigen bedrijf niets meer, dan moet hij wel elders meewerken, maar niet meer na de AOW-leeftijd. Voor een aanwijzing geldt hetzelfde als voor een maatregel. -/
+theorem art7_660a_stappen (soort : Reintegratiesoort) : let binnen : Reintegratiestap := { soort := soort }; let buiten : Reintegratiestap := { soort := soort, spoor := .andereWerkgever }; let ziek : Ziektegeval := { ziekVoorEigenWerk := true }
+    let niets := { ziek with eigenWerkUitgesloten := true, geenAnderWerkInBedrijf := true }; let p (z : Ziektegeval) (s : Reintegratiestap) (van : Voorschriftgever) := art7_660a_verplicht z (s.vraag z [binnen, buiten] van)
+    p ziek binnen .werkgever = true ∧ p ziek { binnen with nummer := 2 } .werkgever = false ∧ p ziek buiten .werkgever = false ∧ p niets buiten .aangewezenDeskundige = true ∧ p { niets with aowLeeftijd := true } buiten .werkgever = false ∧ p ziek binnen .ander = false := by cases soort <;> decide
+
+/-- **De werknemer moet aan het plan van aanpak meewerken zolang de werkgever er een moet hebben, en niet langer.** Art. 7:658a lid 3 en 7:660a lid 2 hebben elk hun eigen uitzondering voor de AOW-leeftijd; zij komen op hetzelfde uit. Schiet de werkgever met zijn plan tekort, dan was de werknemer dus tot medewerking verplicht. -/
+theorem art7_660a_en_7_658a_lid3 (z : Ziektegeval) (f : Planfase) : art7_660a_verplicht z (.planVanAanpak f) = z.planNodig ∧
+    ∀ (plan : Option Reintegratieplan) (weigert : List Planfase), z.planVoldaan plan weigert = false → art7_660a_verplicht z (.planVanAanpak f) = true := by
+  have e : art7_660a_verplicht z (.planVanAanpak f) = z.planNodig := by
+    cases h : z.ziekVoorEigenWerk <;> simp [art7_660a_verplicht, Ziektegeval.planNodig, Ziektegeval.taak, h]
+  refine ⟨e, fun plan weigert h => ?_⟩
+  rw [e]
+  cases hp : z.planNodig
+  · simp [Ziektegeval.planVoldaan, hp] at h
+  · rfl
+
+/-- **De zieke werknemer moet passend werk aannemen, ook als hij het loon te laag vindt.** Is het te zwaar of te moeilijk, of wegen zijn lichamelijke, geestelijke of sociale bezwaren te zwaar, dan hoeft het niet. Ook zonder gelegenheid om het te doen, of zonder ziekte, is er geen plicht. -/
+theorem art7_660a_en_7_658a_lid4 (z : Ziektegeval) (a : Arbeidsaanbod) (gelegenheid : Bool) : art7_660a_verplicht z (a.vraag gelegenheid) = (z.ziekVoorEigenWerk && a.passend && gelegenheid) ∧
+    (let p (k b : Bool) (l : List Bezwaaraard) := art7_660a_verplicht { ziekVoorEigenWerk := true } ((Arbeidsaanbod.mk k b l fun _ => true).vraag true)
+     p true true [] = true ∧ p true true [.anders] = true ∧ p true true [.sociaal] = false ∧ p false true [] = false ∧ p true false [] = false) := by
+  refine ⟨?_, by decide⟩
+  simp [art7_660a_verplicht, Arbeidsaanbod.vraag, Arbeidsaanbod.passend, Bool.and_assoc]
+
+/-! ### Wat weigeren kost (art. 7:629 lid 3) -/
+
+/-- De grond van art. 7:629 lid 3 onder c, d of e waarop het loon vervalt als de werknemer dit weigert. `inStaat`: hij is tot de arbeid in staat (c); `gericht`: het voorschrift of de maatregel moet hem in staat stellen passende arbeid te verrichten (d); `deugdelijkeGrond`: hij heeft een goede reden. -/
+@[artikel "7:660a" 1, artikel "7:629" 3]
+def Herstelvraag.loonverlies (q : Herstelvraag) (inStaat gericht deugdelijkeGrond : Bool) : Loonverliesgrond := match q with
+  | .voorschrift van redelijk => .voorschriften (van.werkgeverOfDeskundige && redelijk) gericht deugdelijkeGrond
+  | .maatregel van nodig => .voorschriften (van.werkgeverOfDeskundige && nodig) gericht deugdelijkeGrond
+  | .planVanAanpak _ => .planVanAanpak deugdelijkeGrond
+  | .arbeid krachten nietTeVergen gelegenheid => .passendeArbeid inStaat krachten nietTeVergen gelegenheid deugdelijkeGrond
+
+/-- **Een zieke werknemer verliest zijn loon alleen als hij zonder goede reden een plicht van art. 7:660a niet nakomt.** Andersom kost niet elke schending loon: een redelijk voorschrift dat niet op passend werk is gericht, staat niet in art. 7:629 lid 3 onder d. -/
+theorem art7_660a_en_7_629_lid3 (z : Ziektegeval) (h : z.ziekVoorEigenWerk = true) (q : Herstelvraag) (inStaat gericht grond : Bool) :
+    ((q.loonverlies inStaat gericht grond).vervuld z.aowLeeftijd = true → art7_660a_verplicht z q = true ∧ grond = false) ∧
+    (art7_660a_verplicht z q = true → (q.loonverlies true true false).vervuld z.aowLeeftijd = true) ∧
+    art7_660a_verplicht z (.voorschrift .werkgever true) = true ∧ ((Herstelvraag.voorschrift .werkgever true).loonverlies true false false).vervuld z.aowLeeftijd = false := by
+  refine ⟨fun k => ?_, fun k => ?_, by simp [art7_660a_verplicht, h, Voorschriftgever.werkgeverOfDeskundige, Voorschriftgever.doorOfNamensWerkgever], by simp [Herstelvraag.loonverlies, Loonverliesgrond.vervuld]⟩ <;>
+    cases q <;> simp_all [Herstelvraag.loonverlies, Loonverliesgrond.vervuld, art7_660a_verplicht]
+
+/-- **Wie van dag 10 tot en met dag 12 passend werk weigert, krijgt over die dagen geen loon, en daarna weer wel.** Met een goede reden houdt hij het. Aan een plan van aanpak hoeft hij na de AOW-leeftijd niet mee te werken, en dat kost dan ook geen loon.
+Wie alleen door haar zwangerschap niet kan werken, valt niet onder art. 7:660a, want zij is niet ziek; weigert zij passend werk, dan verliest zij in de lezing van `ArbeidZiekteloon.lean` toch haar loon. -/
+theorem art7_660a_loonstop : let z (q : Herstelvraag) (grond : Bool) := { voorbeeldverzuim with verlies := [{ grond := q.loonverlies true true grond, van := 10, totEnMet := 12 }] }; let g (v : Ziekteverzuim) := v.ziektegeval 10 1 none (fun _ => false) false false
+    let werk := ({} : Arbeidsaanbod).vraag true; let plan := Herstelvraag.planVanAanpak .evalueren
+    art7_660a_verplicht (g (z werk false)) werk = true ∧ [9, 10, 12, 13].map (z werk false).recht = [true, false, false, true] ∧ (z werk true).recht 10 = true ∧
+    (z plan false).recht 10 = false ∧ art7_660a_verplicht (g { z plan false with aowOp := some 10 }) plan = false ∧ { z plan false with aowOp := some 10 }.recht 10 = true ∧
+    (let zwanger := { z werk false with perioden := [{ van := 1, totEnMet := 50, zonderZiekte := true }] }; art7_660a_verplicht (g zwanger) werk = false ∧ zwanger.recht 9 = true ∧ zwanger.recht 10 = false) := by decide +kernel
 
 /-! ## Schade door de werknemer (art. 7:661) -/
 
@@ -230,8 +303,8 @@ structure Werknemersschade where
   /-- "bij de uitvoering van de overeenkomst" -/
   bijUitvoering : Bool := true
   lijder : Schadelijder := .werkgever
-  opzet : Bool := false
-  bewusteRoekeloosheid : Bool := false
+  /-- Wat hij verkeerd deed. De schade is daarvan "een gevolg". -/
+  fout : Werknemersfout := .onvoorzichtig
   /-- Lid 1, tweede zin: wat hij volgens "de omstandigheden van het geval", mede gelet op de aard van de overeenkomst, moet dragen; `none`: daaruit volgt niets anders. -/
   andersUitOmstandigheden : Option Nat := none
   deriving DecidableEq, Repr
@@ -246,45 +319,60 @@ def Werknemersschade.onderLid1 (s : Werknemersschade) : Bool := s.bijUitvoering 
 @[artikel "6:170" 3]
 def Werknemersschade.beidenAansprakelijk (s : Werknemersschade) : Bool := s.lijder == .derde true true
 
-/-- Art. 7:661 lid 1: wat de werknemer de werkgever moet vergoeden. De maatstaf is die van art. 6:170 lid 3: niets, tenzij de schade het gevolg is van opzet of bewuste roekeloosheid, of uit de omstandigheden iets anders volgt. Valt de schade buiten lid 1, dan kan art. 6:170 lid 3 zelf nog gelden, en anders gelden de gewone regels. -/
-@[artikel "7:661" 1, artikel "6:170" 3]
+/-- Art. 7:661 lid 1: wat de werknemer de werkgever moet vergoeden. De maatstaf is die van art. 6:170 lid 3: niets, tenzij de schade het gevolg is van opzet of bewuste roekeloosheid, of uit de omstandigheden iets anders volgt. Art. 7:658 lid 2 noemt dezelfde twee fouten (`Werknemersfout.bevrijdt`). Valt de schade buiten lid 1, dan kan art. 6:170 lid 3 zelf nog gelden, en anders gelden de gewone regels. -/
+@[artikel "7:661" 1, artikel "6:170" 3, artikel "7:658" 2]
 def Werknemersschade.teVergoeden (s : Werknemersschade) : Nat :=
-  if s.onderLid1 || s.beidenAansprakelijk then art6_170_lid3_deelOndergeschikte s.volgensGewoneRegels (s.opzet || s.bewusteRoekeloosheid) s.volgensGewoneRegels s.andersUitOmstandigheden else s.volgensGewoneRegels
+  if s.onderLid1 || s.beidenAansprakelijk then art6_170_lid3_deelOndergeschikte s.volgensGewoneRegels s.fout.bevrijdt s.volgensGewoneRegels s.andersUitOmstandigheden else s.volgensGewoneRegels
 
 /-- **Een werknemer die een fout maakt, betaalt de schade van zijn baas niet**, ook geen deel, behalve bij opzet of bewuste roekeloosheid. De omstandigheden kunnen beide kanten op tot iets anders leiden. Schade die hij zijn werkgever buiten het werk toebrengt, betaalt hij gewoon. -/
 theorem art7_661_lid1_fout (n a : Nat) (h : a ≤ n) : let s : Werknemersschade := { volgensGewoneRegels := n }
-    s.teVergoeden = 0 ∧ { s with opzet := true }.teVergoeden = n ∧ { s with bewusteRoekeloosheid := true }.teVergoeden = n ∧ { s with andersUitOmstandigheden := some a }.teVergoeden = a ∧
-    { s with opzet := true, andersUitOmstandigheden := some a }.teVergoeden = a ∧ { s with bijUitvoering := false }.teVergoeden = n ∧ (∀ w, { s with lijder := .derde true w }.teVergoeden = 0 ∧ { s with lijder := .derde false w }.teVergoeden = n) := by
-  simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, Werknemersschade.beidenAansprakelijk, art6_170_lid3_deelOndergeschikte, Nat.min_eq_right h]
+    s.teVergoeden = 0 ∧ { s with fout := .geen }.teVergoeden = 0 ∧ { s with fout := .opzet }.teVergoeden = n ∧ { s with fout := .bewustRoekeloos }.teVergoeden = n ∧ { s with andersUitOmstandigheden := some a }.teVergoeden = a ∧
+    { s with fout := .opzet, andersUitOmstandigheden := some a }.teVergoeden = a ∧ { s with bijUitvoering := false }.teVergoeden = n ∧ (∀ w, { s with lijder := .derde true w }.teVergoeden = 0 ∧ { s with lijder := .derde false w }.teVergoeden = n) := by
+  simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, Werknemersschade.beidenAansprakelijk, Werknemersfout.bevrijdt, art6_170_lid3_deelOndergeschikte, Nat.min_eq_right h]
 
 /-- **Rijdt een koerier een klant aan, dan kan zijn werkgever die schade niet op hem verhalen.** De werkgever is volgens art. 6:170 aansprakelijk, dus valt de schade onder art. 7:661. Wat hij dan van de koerier terugkrijgt, is precies het deel van art. 6:170 lid 3. -/
-theorem art7_661_en_6_170 (n : Nat) (opzet : Bool) (anders : Option Nat) : let s : Werknemersschade := { volgensGewoneRegels := n, lijder := .derde ((Werkverband.zakelijk true true).aansprakelijk true) true, opzet := opzet, andersUitOmstandigheden := anders }
-    s.teVergoeden = art6_170_lid3_deelOndergeschikte n opzet n anders ∧ { s with opzet := false, andersUitOmstandigheden := none }.teVergoeden = 0 := by
-  simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, Werkverband.aansprakelijk, art6_170_lid3_deelOndergeschikte]
+theorem art7_661_en_6_170 (n : Nat) (fout : Werknemersfout) (anders : Option Nat) : let s : Werknemersschade := { volgensGewoneRegels := n, lijder := .derde ((Werkverband.zakelijk true true).aansprakelijk true) true, fout := fout, andersUitOmstandigheden := anders }
+    s.teVergoeden = art6_170_lid3_deelOndergeschikte n fout.bevrijdt n anders ∧ { s with fout := .onvoorzichtig, andersUitOmstandigheden := none }.teVergoeden = 0 := by
+  simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, Werkverband.aansprakelijk, Werknemersfout.bevrijdt, art6_170_lid3_deelOndergeschikte]
 
 /-- **Ook voor schade buiten de uitvoering van het werk kan de werkgever niet altijd bij de werknemer terecht.** Zijn beiden jegens de derde aansprakelijk, dan beschermt art. 6:170 lid 3 de werknemer net zo. Is een van beiden dat niet, of lijdt de werkgever zelf de schade, dan gelden de gewone regels. -/
-theorem art7_661_buitenUitvoering (n : Nat) (opzet roekeloos : Bool) (anders : Option Nat) : let s (lijder : Schadelijder) : Werknemersschade := { volgensGewoneRegels := n, bijUitvoering := false, lijder := lijder, opzet := opzet, bewusteRoekeloosheid := roekeloos, andersUitOmstandigheden := anders }
-    (s (.derde true true)).teVergoeden = art6_170_lid3_deelOndergeschikte n (opzet || roekeloos) n anders ∧ (s (.derde true false)).teVergoeden = n ∧ (s (.derde false true)).teVergoeden = n ∧ (s .werkgever).teVergoeden = n ∧
+theorem art7_661_buitenUitvoering (n : Nat) (fout : Werknemersfout) (anders : Option Nat) : let s (lijder : Schadelijder) : Werknemersschade := { volgensGewoneRegels := n, bijUitvoering := false, lijder := lijder, fout := fout, andersUitOmstandigheden := anders }
+    (s (.derde true true)).teVergoeden = art6_170_lid3_deelOndergeschikte n fout.bevrijdt n anders ∧ (s (.derde true false)).teVergoeden = n ∧ (s (.derde false true)).teVergoeden = n ∧ (s .werkgever).teVergoeden = n ∧
     ({ volgensGewoneRegels := n, bijUitvoering := false, lijder := .derde true true } : Werknemersschade).teVergoeden = 0 := by
-  simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, Werknemersschade.beidenAansprakelijk, art6_170_lid3_deelOndergeschikte]
+  simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, Werknemersschade.beidenAansprakelijk, Werknemersfout.bevrijdt, art6_170_lid3_deelOndergeschikte]
 
 /-- **Verwondt een werknemer een collega, dan haalt de werkgever het doorbetaalde loon niet bij hem terug** (art. 6:107a lid 4), en ook andere schade niet (art. 7:661). Bij opzet en bij bewuste roekeloosheid kan het allebei wel. Volgt uit de omstandigheden iets anders, dan bepaalt dat bij art. 7:661 wat hij betaalt. Art. 6:107a lid 4 noemt de omstandigheden niet; `Loonschade.verhaal` heeft ze daarom niet als invoer. -/
-theorem art7_661_en_6_107a (l : Loonschade) (z : Ziektegeval) (k v n a : Nat) (opzet roekeloos : Bool) :
-    let s (anders : Option Nat) : Werknemersschade := { volgensGewoneRegels := n, opzet := opzet, bewusteRoekeloosheid := roekeloos, andersUitOmstandigheden := anders }
-    l.verhaal (.werknemer ((s none).opzet || (s none).bewusteRoekeloosheid)) z k v = (if opzet || roekeloos then l.verhaal .buitenstaander z k v else 0) ∧ (s none).teVergoeden = (if opzet || roekeloos then n else 0) ∧
+theorem art7_661_en_6_107a (l : Loonschade) (z : Ziektegeval) (k v n a : Nat) (fout : Werknemersfout) :
+    let s (anders : Option Nat) : Werknemersschade := { volgensGewoneRegels := n, fout := fout, andersUitOmstandigheden := anders }
+    l.verhaal (.werknemer (s none).fout.bevrijdt) z k v = (if fout = .opzet ∨ fout = .bewustRoekeloos then l.verhaal .buitenstaander z k v else 0) ∧ (s none).teVergoeden = (if fout = .opzet ∨ fout = .bewustRoekeloos then n else 0) ∧
     (s (some a)).teVergoeden = min n a := by
-  cases opzet <;> cases roekeloos <;> simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, art6_170_lid3_deelOndergeschikte, Loonschade.verhaal]
+  cases fout <;> simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, Werknemersfout.bevrijdt, art6_170_lid3_deelOndergeschikte, Loonschade.verhaal]
+
+/-- **Dezelfde fout legt de schade bij de werknemer, of hij nu zichzelf verwondt of de spullen van zijn werkgever beschadigt.** Wie onvoorzichtig is, krijgt zijn eigen schade vergoed (art. 7:658 lid 2) en betaalt die van de werkgever niet (art. 7:661 lid 1). Bij opzet of bewuste roekeloosheid is het allebei andersom, als de werkgever die bij
+art. 7:658 ook bewijst en de schade er in belangrijke mate door komt. -/
+theorem art7_661_en_7_658 (n : Nat) (h : 0 < n) (fout : Werknemersfout) : let zelf := { voorbeeldval with verwijt := (fout, bewezenStelling), inBelangrijkeMate := bewezenStelling }
+    (Werkgeversgrond.werkschade zelf).aansprakelijk (some voorbeelddienstverband) false = !decide (0 < ({ volgensGewoneRegels := n, fout := fout } : Werknemersschade).teVergoeden) := by
+  have g : (Werkgeversgrond.werkschade { voorbeeldval with verwijt := (fout, bewezenStelling), inBelangrijkeMate := bewezenStelling }).aansprakelijk (some voorbeelddienstverband) false = !fout.bevrijdt := by cases fout <;> decide
+  simp only [g]
+  cases fout <;> simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, Werknemersfout.bevrijdt, art6_170_lid3_deelOndergeschikte, h]
+
+/-- **Verwondt een werknemer een collega en moet de werkgever die collega betalen, dan krijgt hij dat alleen terug bij opzet of bewuste roekeloosheid.** Het maakt niet uit of de werkgever betaalt omdat hij te weinig zorg nam (art. 7:658 lid 2), voor de fout van de werknemer (art. 6:170) of op een andere grond. -/
+theorem art7_661_collega (g : Werkgeversgrond) (c : Option Contract) (bedrijf : Bool) (n : Nat) (fout : Werknemersfout) (h : g.aansprakelijk c bedrijf = true) :
+    ({ volgensGewoneRegels := n, lijder := .derde (g.aansprakelijk c bedrijf) true, fout := fout } : Werknemersschade).teVergoeden = (if fout.bevrijdt then n else 0) ∧
+    (Werkgeversgrond.werkschade voorbeeldval).aansprakelijk (some voorbeelddienstverband) false = true ∧ (Werkgeversgrond.foutVanCollega (.zakelijk true true) true).aansprakelijk (some voorbeelddienstverband) false = true := by
+  refine ⟨?_, by decide, by decide⟩
+  cases hf : fout.bevrijdt <;> simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, art6_170_lid3_deelOndergeschikte, h, hf]
 
 /-- **Een bewaker in loondienst betaalt niet voor een moment van onoplettendheid, ook al zegt titel 9 dat een bewaarnemer dat moet.** De twee antwoorden botsen en titel 10 gaat voor (art. 7:610 lid 2). Bij opzet zeggen beide titels hetzelfde. -/
 theorem art7_661_bovenBewaarneming (n : Nat) (h : 0 < n) : let inDienst : Contract := ⟨.werk .bewaren true .onbepaald, .geld⟩
-    let betaalt (opzet : Bool) : Bool := decide (0 < ({ volgensGewoneRegels := n, opzet := opzet } : Werknemersschade).teVergoeden)
+    let betaalt (fout : Werknemersfout) : Bool := decide (0 < ({ volgensGewoneRegels := n, fout := fout } : Werknemersschade).teVergoeden)
     let titel9 := (bewaringVoorbeeldTekortkoming (art7_602_oorzaak false)).schadeplichtig 5
-    art7_610_lid2_bepalingen inDienst (art7_600_bewaarneming inDienst {}) (· != ·) (some (betaalt false)) (some titel9) = [false] ∧
-    art7_610_lid2_bepalingen inDienst (art7_600_bewaarneming inDienst {}) (· != ·) (some (betaalt true)) (some titel9) = [true, true] := by
-  have h0 : decide (0 < ({ volgensGewoneRegels := n, opzet := false } : Werknemersschade).teVergoeden) = false := by
-    simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, art6_170_lid3_deelOndergeschikte]
-  have h1 : decide (0 < ({ volgensGewoneRegels := n, opzet := true } : Werknemersschade).teVergoeden) = true := by
-    simp [Werknemersschade.teVergoeden, Werknemersschade.onderLid1, art6_170_lid3_deelOndergeschikte, h]
+    art7_610_lid2_bepalingen inDienst (art7_600_bewaarneming inDienst {}) (· != ·) (some (betaalt .onvoorzichtig)) (some titel9) = [false] ∧
+    art7_610_lid2_bepalingen inDienst (art7_600_bewaarneming inDienst {}) (· != ·) (some (betaalt .opzet)) (some titel9) = [true, true] := by
+  have h0 : decide (0 < ({ volgensGewoneRegels := n, fout := .onvoorzichtig } : Werknemersschade).teVergoeden) = false := by
+    simp [Werknemersfout.bevrijdt, Werknemersschade.teVergoeden, Werknemersschade.onderLid1, art6_170_lid3_deelOndergeschikte]
+  have h1 : decide (0 < ({ volgensGewoneRegels := n, fout := .opzet } : Werknemersschade).teVergoeden) = true := by
+    simp [Werknemersfout.bevrijdt, Werknemersschade.teVergoeden, Werknemersschade.onderLid1, art6_170_lid3_deelOndergeschikte, h]
   simp only [h0, h1]
   exact art7_610_lid2_bewaarneming [] |>.imp id (·.1)
 
