@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.Slotbepalingen
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Cooperatie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvBestuur
@@ -15,9 +16,7 @@ De werkgever kan alleen opzeggen met schriftelijke instemming, of in een van de 
 de werkgever zich hier niet aan houdt, staat in art. 7:681 en 7:682.
 
 **Lezingen.**
-1. *Binnen veertien dagen (7:670a lid 5, 7:670b lid 2 en 7:671 lid 2).* De termijn begint op de dag na de dagtekening of de totstandkoming. De Algemene termijnenwet geldt: eindigt hij op een zaterdag, zondag of feestdag, dan loopt hij door tot de volgende werkdag.
-   Ook op de dag zelf, na het tekenen, kan de werknemer terugkomen: het recht is er zodra de overeenkomst of de instemming er is. Een brief die de werkgever al eerder bereikte, werkt niet, want er was nog niets om te ontbinden of te herroepen. Andere lezing: het recht begint pas de dag erna.
-   Stemt hij later in dan de dagtekening zegt, dan loopt de termijn toch vanaf de dagtekening en kan hij al voorbij zijn voordat de instemming er is; herroepen kan dan niet meer. Andere lezing: dan loopt de termijn vanaf de dag waarop hij instemde.
+1. *Binnen veertien dagen (7:670a lid 5, 7:670b lid 2 en 7:671 lid 2).* De termijn begint op de dag na de dagtekening of de totstandkoming en eindigt op de veertiende dag, ook op een zaterdag, zondag of feestdag: art. 7A:2031 lid 1 sluit de Algemene termijnenwet uit.
 2. *De verklaring moet de werkgever binnen de termijn bereiken* (art. 3:37 lid 3). Andere lezing: op tijd versturen is genoeg.
 3. *Uiterlijk twee werkdagen na de instemming (7:671 lid 3).* Werkdagen zijn maandag tot en met vrijdag zonder feestdagen. Wijst de werkgever de werknemer al eerder op zijn recht, bijvoorbeeld in het formulier zelf, dan is dat op tijd.
 4. *Binnen zes maanden opnieuw (7:670b lid 4 en 7:671 lid 5).* Tot en met de dag zes maanden na de eerdere herroeping of ontbinding, en ook op dezelfde dag. De Algemene termijnenwet verlengt dit niet: de termijn is langer dan drie maanden.
@@ -76,7 +75,7 @@ def Bedenkverklaring.werktOp (b : Bedenkverklaring) : Option Dag := if b.schrift
 
 /-- De laatste dag van de bedenktijd die op de dag na `vanaf` begint: veertien dagen, of drie weken als de werkgever niet op het recht wees. -/
 @[artikel "7:670a" 5, artikel "7:670b" 2, artikel "7:670b" 3, artikel "7:671" 2, artikel "7:671" 3]
-def einddagBedenktijd (vanaf : Dag) (gewezen : Bool) : Dag := (AlgemeneTermijnenwet.einddag vanaf (if gewezen then .dagen 14 else .weken 3)).getD vanaf
+def einddagBedenktijd (vanaf : Dag) (gewezen : Bool) : Dag := (art7A_2031_einddag .titel7_10 vanaf (if gewezen then .dagen 14 else .weken 3)).getD vanaf
 
 /-- Art. 7:670b lid 4 en 7:671 lid 5: kwam de werknemer hoogstens zes maanden eerder al terug op een instemming of een beëindigingsovereenkomst? `eerder`: de dagen waarop hij dat deed. -/
 @[artikel "7:670a" 6, artikel "7:670b" 4, artikel "7:671" 5]
@@ -86,9 +85,9 @@ def eerderBedacht (eerder : List Dag) (op : Dag) : Bool := eerder.any fun d => d
 theorem Bedenkverklaring.vorm (d : Dag) : let b : Bedenkverklaring := { bezorging := { bereikt := some d, zouBereikt := d } }
     b.werktOp = some d ∧ { b with schriftelijk := false }.werktOp = none ∧ { b with aanWerkgever := false }.werktOp = none ∧ ({ bezorging := { bereikt := none, zouBereikt := d } } : Bedenkverklaring).werktOp = none := ⟨rfl, rfl, rfl, rfl⟩
 
-/-- **Wie op zaterdag tekent, heeft bedenktijd tot en met maandag ruim twee weken later.** Van dinsdag 1 september 2026 loopt zij tot en met 15 september, en zonder uitleg van de werkgever tot en met 22 september. -/
+/-- **Wie op zaterdag tekent, heeft bedenktijd tot en met zaterdag twee weken later**, niet tot maandag. Van dinsdag 1 september 2026 loopt zij tot en met 15 september, en zonder uitleg van de werkgever tot en met 22 september. -/
 theorem einddagBedenktijd_dagen : let e (d : Datum) (g : Bool) := Kalender.datumVan (einddagBedenktijd d.nr g)
-    e ⟨2026, 9, 1⟩ true = ⟨2026, 9, 15⟩ ∧ e ⟨2026, 9, 1⟩ false = ⟨2026, 9, 22⟩ ∧ e ⟨2026, 9, 5⟩ true = ⟨2026, 9, 21⟩ ∧ e ⟨2026, 9, 5⟩ false = ⟨2026, 9, 28⟩ := by decide +kernel
+    e ⟨2026, 9, 1⟩ true = ⟨2026, 9, 15⟩ ∧ e ⟨2026, 9, 1⟩ false = ⟨2026, 9, 22⟩ ∧ e ⟨2026, 9, 5⟩ true = ⟨2026, 9, 19⟩ ∧ e ⟨2026, 9, 5⟩ false = ⟨2026, 9, 26⟩ := by decide +kernel
 
 /-! ## Samen beëindigen (art. 7:670b) -/
 

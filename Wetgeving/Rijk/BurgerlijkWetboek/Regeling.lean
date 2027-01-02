@@ -321,6 +321,13 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.VerzekeringUitkering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Woningkrediet
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Woonruimte
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ZiekteEnOntslag
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.Bruikleen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.Maatschap
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.MaatschapBeheer
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.MaatschapDerden
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.MaatschapEinde
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.Rente
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.Slotbepalingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.SpelEnWeddenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Asielkind
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.BewindInHandelsregister

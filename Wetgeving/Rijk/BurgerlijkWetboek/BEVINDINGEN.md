@@ -516,3 +516,12 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
   alleen bij het partnerschap (`art10_32_onderA_grenzen`).
 - **Art. 11 van het Verdrag noemt het geregistreerd partnerschap niet als grond om erkenning te weigeren**, en art. 10:32 onder a wel. Of dat met het Verdrag strookt, is niet beslist; art. 14 laat weigering ook toe bij
   kennelijke strijd met de openbare orde.
+
+### Maatschap, bruikleen en rente (Boek 7A)
+
+- **7A:1662 lid 2 verwijst naar de artikelen 1584-1623, die vervallen zijn** (`art7A_1662_huurVervallen`). De huur staat sinds 2003 in titel 4 van Boek 7.
+- **7A:1657 noemt een algehele maatschap, en 7A:1658 kent alleen die van winst en verbiedt die van goederen** (`art7A_1658_alleenWinst`).
+- **7A:1670 lid 2 geeft geen maat als alle vennoten alleen hun nijverheid inbrengen** (`art7A_1670_nijverheid`): er is dan geen vennoot die het minst heeft ingebracht. Redactie: "degenen die slechts zijne nijverheid heeft ingebragt".
+- **7A:1676 onder 1° zegt dat een vennoot ook het aandeel van de anderen bindt, 7A:1679 dat dit zonder volmacht niet kan.** Het eerste gaat kennelijk over de vennoten onderling; dat staat er niet.
+- **Vennoten die samen een opdracht aannemen, zijn voor een tekortkoming ieder voor het geheel aansprakelijk (7:407 lid 2), voor de schulden van de maatschap naar gelijke delen** (`art7A_1680_en_7_407`).
+- **7A:1783 noemt bij een geschatte zaak alleen het verlies, niet de beschadiging** (`art7A_bruikleen_toeval`).

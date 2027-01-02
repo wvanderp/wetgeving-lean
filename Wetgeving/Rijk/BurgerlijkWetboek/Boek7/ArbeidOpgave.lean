@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.Slotbepalingen
 import Wetgeving.Europa.VerordeningEIDAS.H01.Handtekening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidOproep
 
@@ -10,8 +11,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 Wijzigingen, schade, bedingen en benadeling (lid 3, laatste zin, en lid 4, 9 en 11) staan in `ArbeidOpgaveWijziging.lean`, met de lezingen hieronder. Het getuigschrift en vacatures (art. 7:656 en 7:657) staan in `ArbeidGetuigschrift.lean`. Bedragen in centen.
 
 **Lezingen.**
-1. *Week en maand (7:655 lid 3 en 10).* Zij tellen vanaf de dag na de aanvang of het verzoek, en de Algemene termijnenwet verlengt ze als zij in een weekend of op een feestdag eindigen. Andere lezing: de dag van aanvang telt mee.
-   Voor welke overeenkomst is aangegaan (lid 6) noemt de wet geen eigen termijn; wij houden de maand aan. Andere lezing: dat moet al in de eerste opgave staan, na een week.
+1. *Week en maand (7:655 lid 3 en 10).* Zij tellen vanaf de dag na de aanvang of het verzoek en eindigen ook in een weekend of op een feestdag: art. 7A:2031 lid 1 sluit de Algemene termijnenwet uit. Andere lezing: de dag van aanvang telt mee.
 2. *Zoveel eerder als de overeenkomst eindigt (7:655 lid 3).* Dit hoort alleen bij de maand. Andere lezing: ook bij de week.
    Eindigt de overeenkomst voordat het werk begint, dan is er geen aanvang en dus geen termijn. Andere lezing: de gegevens moeten er dan toch zijn op de dag waarop zij eindigt.
 3. *Buiten Nederland (7:655 lid 3, tweede zin).* Voor onderdeel k telt alleen "voor het vertrek", dus uiterlijk de dag ervoor. Andere lezing: ook de maand van de eerste zin.
@@ -44,7 +44,6 @@ Wijzigingen, schade, bedingen en benadeling (lid 3, laatste zin, en lid 4, 9 en 
 
 namespace Wetgeving.BurgerlijkWetboek
 
-open AlgemeneTermijnenwet (verschuif)
 open VerordeningEIDAS (Handtekening geavanceerdMet)
 
 /-! ## Voor welke overeenkomsten (art. 7:655 lid 5) -/
@@ -410,9 +409,9 @@ theorem art7_655_lid2_reeksen : let via (v : Gegevensplaats) := String.ofList ((
 @[artikel "7:655" 3]
 def art7_655_lid3_week : List Char := "abcdehiq".toList
 
-/-- De laatste dag van een maand na dag `d`, verlengd volgens de Algemene termijnenwet. -/
+/-- De laatste dag van een maand na dag `d`. De Algemene termijnenwet verlengt haar niet (art. 7A:2031 lid 1). -/
 @[artikel "7:655" 3, artikel "7:655" 10]
-def maandNa (d : Dag) : Dag := verschuif (termijnEindeMaanden d 1)
+def maandNa (d : Dag) : Dag := art7A_2031_verschuif .titel7_10 (termijnEindeMaanden d 1)
 
 /-- Lid 10: de Wet implementatie EU-richtlijn transparante en voorspelbare arbeidsvoorwaarden (Stb. 2022, 277) trad in werking op 1 augustus 2022. -/
 @[artikel "7:655" 10]
@@ -428,7 +427,7 @@ def Opgavegeval.uiterlijk (g : Opgavegeval) (x : Opgavegegeven) : Option Dag :=
   let basis := if g.bestaand then (g.verzoek.filter (art7_655_lid10_inwerking ≤ ·)).map maandNa
     else if g.einde.any (· < g.aanvang) then none
     else if x.letter == some 'k' then g.vertrek.map (· - 1)
-    else if x.letter.any art7_655_lid3_week.contains then some (verschuif (g.aanvang + 7))
+    else if x.letter.any art7_655_lid3_week.contains then some (art7A_2031_verschuif .titel7_10 (g.aanvang + 7))
     else some (g.einde.elim (maandNa g.aanvang) (min (maandNa g.aanvang)))
   if x == .inlener then (if g.inlenerBekendOp.any fun b => g.einde.any (· < b) then none else basis.map (max (g.inlenerBekendOp.getD 0))) else basis
 
@@ -437,9 +436,9 @@ theorem art7_655_lid3_termijnen : let g (e : Option Datum) := { voorbeeldopgave 
     ((Opgavegegeven.alle.filter fun x => (g none).uiterlijk x == some (Datum.nr ⟨2026, 11, 9⟩)).filterMap (·.letter)).eraseDups = "abcdehiq".toList ∧ u none .aanvangsloon = some ⟨2026, 11, 9⟩ ∧ u none .verlof = some ⟨2026, 12, 2⟩ ∧
     u (some ⟨2026, 11, 20⟩) .verlof = some ⟨2026, 11, 20⟩ ∧ u (some ⟨2026, 12, 3⟩) .verlof = some ⟨2026, 12, 2⟩ ∧ u (some ⟨2026, 11, 6⟩) .verlof = some ⟨2026, 11, 6⟩ ∧ u (some ⟨2026, 11, 6⟩) .aanvangsloon = some ⟨2026, 11, 9⟩ := by decide +kernel
 
-/-- **Weekend, feestdag en korte maanden.** Wie op zaterdag 5 december 2026 begint, krijgt zijn loongegevens uiterlijk maandag 14 december. Een maand na 28 februari 2027 is 31 maart, en na 31 januari 2027 (28 februari is een zondag) maandag 1 maart. Welke overeenkomst is aangegaan (lid 6), moet er binnen een maand zijn (lezing 1). -/
+/-- **Weekend, feestdag en korte maanden.** Wie op zaterdag 5 december 2026 begint, krijgt zijn loongegevens uiterlijk zaterdag 12 december: de Algemene termijnenwet verlengt niet (art. 7A:2031 lid 1). Een maand na 28 februari 2027 is 31 maart, en na 31 januari 2027 zondag 28 februari. Welke overeenkomst is aangegaan (lid 6), moet er binnen een maand zijn (lezing 1). -/
 theorem art7_655_lid3_kalender : let u (a : Datum) (x : Opgavegegeven) := (({ aangegaan := a.nr } : Opgavegeval).uiterlijk x).map Kalender.datumVan
-    u ⟨2026, 12, 5⟩ .aanvangsloon = some ⟨2026, 12, 14⟩ ∧ u ⟨2026, 11, 2⟩ .soortOvereenkomst = some ⟨2026, 12, 2⟩ ∧ u ⟨2027, 2, 28⟩ .verlof = some ⟨2027, 3, 31⟩ ∧ u ⟨2027, 1, 31⟩ .verlof = some ⟨2027, 3, 1⟩ := by decide +kernel
+    u ⟨2026, 12, 5⟩ .aanvangsloon = some ⟨2026, 12, 12⟩ ∧ u ⟨2026, 11, 2⟩ .soortOvereenkomst = some ⟨2026, 12, 2⟩ ∧ u ⟨2027, 2, 28⟩ .verlof = some ⟨2027, 3, 31⟩ ∧ u ⟨2027, 1, 31⟩ .verlof = some ⟨2027, 2, 28⟩ := by decide +kernel
 
 /-- **Wat over het buitenland gaat, moet er voor het vertrek zijn**, al is dat de dag na het begin. De naam van de inlener moet er zijn zodra die bekend is, en hoeft niet eerder dan na een maand. -/
 theorem art7_655_lid3_vertrekEnInlener : let g := voorbeeldopgave; let d := g.aanvang; let i (b : Dag) := { g with terbeschikking := some ⟨true, true, true⟩, inlenerBekendOp := some b }

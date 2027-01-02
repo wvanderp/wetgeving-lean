@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.Slotbepalingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.ElektronischeVorm
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Zaakwaarneming
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
@@ -575,16 +576,16 @@ def Pandverkoop.pandhouderBiedtMee : Pandverkoop → Option Bool
 theorem art3_250_lid3_meebieden (a b c : Bool) (p : Pandpartij) : art3_235_toeeigeningsbeding = .nietig ∧ (Pandverkoop.openbaar a).pandhouderBiedtMee = some true ∧ (Pandverkoop.markt a b c).pandhouderBiedtMee = some true ∧ (Pandverkoop.beurs a b c).pandhouderBiedtMee = some true ∧
     (Pandverkoop.afgesproken a b).pandhouderBiedtMee = none ∧ (Pandverkoop.doorRechterBepaald p a).pandhouderBiedtMee = none ∧ (Pandverkoop.verblijfBijPandhouder p a).pandhouderBiedtMee = none := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- Art. 3:252 (ook bij art. 3:255 lid 2): de laatste dag om te melden dat er is verkocht: de volgende dag. De Algemene termijnenwet verlengt die in weekend en op feestdagen, een bedongen termijn niet. `none`: er hoeft niets te worden gemeld. -/
+/-- Art. 3:252 (ook bij art. 3:255 lid 2): de laatste dag om te melden dat er is verkocht: de volgende dag. De Algemene termijnenwet geldt hier niet (art. 7A:2031 lid 1), dus ook op zondag of een feestdag. `none`: er hoeft niets te worden gemeld. -/
 @[artikel "3:252", artikel "3:255" 2]
 def art3_252_meldenTot (verkoop : Dag) (beding : Berichtbeding := .wettelijk) : Option Dag := match beding with
-  | .wettelijk => AlgemeneTermijnenwet.einddag verkoop (.dagen 1)
+  | .wettelijk => art7A_2031_einddag .art3_252 verkoop (.dagen 1)
   | .termijn dagen => some (verkoop + dagen)
   | .geenBericht => none
 
-/-- Verkocht op vrijdag 9 februari 2024: melden kan tot en met maandag. Is een week bedongen, dan tot en met de volgende vrijdag. -/
+/-- **Verkocht op vrijdag 9 februari 2024: melden kan tot en met zaterdag**, niet tot maandag. Is een week bedongen, dan tot en met de volgende vrijdag. -/
 theorem art3_252_weekend : let vrijdag := Datum.nr ⟨2024, 2, 9⟩
-    art3_252_meldenTot vrijdag = some (Datum.nr ⟨2024, 2, 12⟩) ∧ art3_252_meldenTot vrijdag (.termijn 7) = some (Datum.nr ⟨2024, 2, 16⟩) ∧ art3_252_meldenTot vrijdag .geenBericht = none := by decide +kernel
+    art3_252_meldenTot vrijdag = some (Datum.nr ⟨2024, 2, 10⟩) ∧ art3_252_meldenTot vrijdag (.termijn 7) = some (Datum.nr ⟨2024, 2, 16⟩) ∧ art3_252_meldenTot vrijdag .geenBericht = none := by decide +kernel
 
 /-- Art. 3:252: is de verkoop naar behoren gemeld? Aan dezelfde personen als vooraf, op de voorgeschreven wijze, vanaf de verkoop tot en met de laatste dag. Bij geld (art. 3:255 lid 2) is `verkoop` de dag waarop de pandhouder zich uit het pand voldeed. -/
 @[artikel "3:252", artikel "3:255" 2]

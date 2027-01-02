@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.Slotbepalingen
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidLoon
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ArbeidVakantieOpbouw
@@ -11,7 +12,8 @@ Bron: BWBR0005290, toestand 9 december 2026.
 `Vakantierecht.saldo` zegt hoeveel vakantie een werknemer op een dag nog heeft, wettelijk en bovenwettelijk. Hoe vakantie wordt opgebouwd, staat in `ArbeidVakantieOpbouw.lean`. Tijd in minuten als breuk, bedragen in centen.
 
 **Lezingen.**
-1. *Twee weken (7:638 lid 2).* De termijn begint op de dag nadat de werknemer zijn wensen schriftelijk heeft laten weten. Eindigt hij op een zaterdag, zondag of feestdag, dan loopt hij door tot en met de eerste werkdag daarna (Algemene termijnenwet). Andere lezing: precies veertien dagen.
+1. *Twee weken (7:638 lid 2).* De termijn begint op de dag nadat de werknemer zijn wensen schriftelijk heeft laten weten en eindigt veertien dagen later, ook op een zaterdag, zondag of feestdag: art. 7A:2031 lid 1 sluit de
+   Algemene termijnenwet uit voor titel 10.
 2. *Redenen aangevoerd (7:638 lid 2).* Voert de werkgever op tijd schriftelijk redenen aan die niet gewichtig blijken, dan is de vakantie niet vanzelf vastgesteld, maar moet hij de wensen wel volgen. Komt er daarna, voordat de vakantie is vastgesteld, alsnog een gewichtige reden, dan telt die. Andere lezing: dan staat de vakantie ook vast, of kan de werkgever na de twee weken geen nieuwe reden meer aanvoeren.
    Redenen van voor de wens zijn niet aangevoerd "nadat" hij die kenbaar maakte: zij houden de twee weken niet tegen.
 3. *Twee weken of tweemaal een week (7:638 lid 3).* De werkgever voldoet met een van beide. Andere lezing: de werknemer kiest.
@@ -89,7 +91,7 @@ structure Vakantiewens where
 /-- Art. 7:638 lid 2 en 7: de laatste dag waarop de werkgever schriftelijk redenen kan aanvoeren. Een afgesproken termijn die later eindigt dan de wettelijke, is ten nadele van de werknemer, en geldt alleen voor het deel boven het minimum en alleen schriftelijk. Een termijn die niet later eindigt, mag altijd. -/
 @[artikel "7:638" 2, artikel "7:638" 7, artikel "7:645"]
 def Vakantiewens.uiterlijk (w : Vakantiewens) : Option Dag :=
-  let wettelijk := einddag w.kenbaarOp (.weken 2)
+  let wettelijk := art7A_2031_einddag .titel7_10 w.kenbaarOp (.weken 2)
   match w.termijn with
   | some (b, n) => if (art7_645_dwang .reactietermijn w.deel).beding b (wettelijk.any (· < w.kenbaarOp + n)) == .geldig then some (w.kenbaarOp + n) else wettelijk
   | none => wettelijk
@@ -117,11 +119,11 @@ def Vakantiewens.stand (w : Vakantiewens) (op : Dag) : Vakantievaststelling :=
     if w.schriftelijk && !tijdig && w.uiterlijk.any (· < op) then .vastVolgensWensen
     else if gemeld.any (·.gewichtig) then .werkgeverBepaalt else .moetWensenVolgen
 
-/-- **Zwijgt de werkgever twee weken, dan staat de vakantie vast zoals de werknemer haar vroeg.** Aangevraagd op maandag 1 juni 2026: op 15 juni kan de werkgever nog schriftelijk redenen geven, op 16 juni niet meer. Een mondeling bezwaar telt niet, maar hij kan het binnen de twee weken nog op papier zetten. Een aanvraag op zaterdag 2 mei loopt tot en met maandag 18 mei, want 16 mei is een zaterdag. -/
+/-- **Zwijgt de werkgever twee weken, dan staat de vakantie vast zoals de werknemer haar vroeg.** Aangevraagd op maandag 1 juni 2026: op 15 juni kan de werkgever nog schriftelijk redenen geven, op 16 juni niet meer. Een mondeling bezwaar telt niet, maar hij kan het binnen de twee weken nog op papier zetten. Een aanvraag op zaterdag 2 mei loopt tot en met zaterdag 16 mei: de Algemene termijnenwet verlengt niet (art. 7A:2031 lid 1). -/
 theorem art7_638_lid2_zwijgen : let w : Vakantiewens := { kenbaarOp := Datum.nr ⟨2026, 6, 1⟩ }; let juni (n : Nat) := Datum.nr ⟨2026, 6, n⟩; let met (r : Redenenmelding) := { w with redenen := [r] }
     w.stand (juni 15) = .moetWensenVolgen ∧ w.stand (juni 16) = .vastVolgensWensen ∧ (met { op := juni 15 }).stand (juni 16) = .werkgeverBepaalt ∧ (met { op := juni 16 }).stand (juni 16) = .vastVolgensWensen ∧
     (met { op := juni 15, schriftelijk := false }).stand (juni 16) = .vastVolgensWensen ∧ (met { op := juni 15, gewichtig := false }).stand (juni 16) = .moetWensenVolgen ∧
-    { w with redenen := [{ op := juni 3, schriftelijk := false }, { op := juni 10 }] }.stand (juni 16) = .werkgeverBepaalt ∧ ({ kenbaarOp := Datum.nr ⟨2026, 5, 2⟩ } : Vakantiewens).uiterlijk = some (Datum.nr ⟨2026, 5, 18⟩) := by decide +kernel
+    { w with redenen := [{ op := juni 3, schriftelijk := false }, { op := juni 10 }] }.stand (juni 16) = .werkgeverBepaalt ∧ ({ kenbaarOp := Datum.nr ⟨2026, 5, 2⟩ } : Vakantiewens).uiterlijk = some (Datum.nr ⟨2026, 5, 16⟩) := by decide +kernel
 
 /-- **Een brief van voor de aanvraag telt niet, een van dezelfde dag wel.** Wie in mei schreef dat juli te druk is, moet na de aanvraag van 1 juni opnieuw schrijven. Gaf de werkgever op tijd een reden die niet gewichtig was, dan staat er niets vast en telt een echte reden van 20 juni nog. -/
 theorem art7_638_lid2_nadat : let juni (n : Nat) := Datum.nr ⟨2026, 6, n⟩; let s (r : List Redenenmelding) (n : Nat) := ({ kenbaarOp := juni 1, redenen := r } : Vakantiewens).stand (juni n)
@@ -136,10 +138,10 @@ theorem art7_638_lid2_mondeling (d e : Dag) : ({ kenbaarOp := d, schriftelijk :=
 theorem art7_638_lid2_regeling : let s (r : Vakantieregeling) := ({ kenbaarOp := 10, regeling := some r } : Vakantiewens).stand 10
     s (.bron .schriftelijk) = .volgensRegeling ∧ s (.bron .cao) = .volgensRegeling ∧ s (.bron .bestuursorgaan) = .volgensRegeling ∧ s .wet = .volgensRegeling ∧ s (.bron .mondeling) = .moetWensenVolgen := by decide +kernel
 
-/-- **Meer bedenktijd voor de werkgever kan alleen op papier en alleen voor de extra dagen.** Voor de vier weken blijft het bij twee weken. Een termijn die niet later eindigt mag altijd, ook mondeling. Loopt de wettelijke termijn door het weekend zestien dagen, dan is een mondelinge termijn van vijftien of zestien dagen dus geldig, en een van zeventien niet. -/
+/-- **Meer bedenktijd voor de werkgever kan alleen op papier en alleen voor de extra dagen.** Voor de vier weken blijft het bij twee weken. Een termijn die niet later eindigt mag altijd, ook mondeling. Eindigt de veertiende dag op een zaterdag, dan is een mondelinge termijn van vijftien dagen toch te lang. -/
 theorem art7_638_lid7_termijn : let u (d : Vakantiedeel) (b : Afspraakbron) (n : Nat) := ({ kenbaarOp := Datum.nr ⟨2026, 6, 1⟩, deel := d, termijn := some (b, n) } : Vakantiewens).uiterlijk; let juni (n : Nat) := some (Datum.nr ⟨2026, 6, n⟩)
     u .bovenwettelijk .schriftelijk 28 = juni 29 ∧ u .wettelijk .schriftelijk 28 = juni 15 ∧ u .bovenwettelijk .mondeling 28 = juni 15 ∧ u .bovenwettelijk .cao 28 = juni 15 ∧ u .wettelijk .mondeling 7 = juni 8 ∧ u .wettelijk .schriftelijk 15 = juni 15 ∧
-    [14, 15, 16, 17].map (fun n => ({ kenbaarOp := Datum.nr ⟨2026, 5, 2⟩, termijn := some (.mondeling, n) } : Vakantiewens).uiterlijk) = [16, 17, 18, 18].map fun g => some (Datum.nr ⟨2026, 5, g⟩) := by decide +kernel
+    [12, 14, 15, 17].map (fun n => ({ kenbaarOp := Datum.nr ⟨2026, 5, 2⟩, termijn := some (.mondeling, n) } : Vakantiewens).uiterlijk) = [14, 16, 16, 16].map fun g => some (Datum.nr ⟨2026, 5, g⟩) := by decide +kernel
 
 /-- Art. 7:638 lid 3: hoeveel weken aaneen of in twee delen de werkgever mogelijk moet maken: twee, "voorzover zijn aanspraak daartoe toereikend is". -/
 @[artikel "7:638" 3]

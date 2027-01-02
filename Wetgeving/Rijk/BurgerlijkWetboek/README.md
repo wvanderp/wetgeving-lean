@@ -11,7 +11,7 @@ BWBR0005288, toestand van 2026-12-09, [brontekst](https://wetten.overheid.nl/BWB
 - `art3_296_lid1_veroordeling` in `Boek3/Rechtsvorderingen.lean` (veroordeling tot nakoming) en `Boek6/OnrechtmatigeDaad.lean` (6:162) voor de [zaak over consulaire bijstand in Gaza](../../../Rechtspraak/RechtbankDenHaag/ConsulaireBijstandGazaRb2026/README.md).
 - `Boek6/Incassokosten.lean` (6:96 lid 2 onder c en lid 4–8): wanneer een consument of een bedrijf incassokosten moet betalen. De hoogte staat in het [Besluit vergoeding voor buitengerechtelijke incassokosten](../BesluitVergoedingIncassokosten/README.md). Toestand 9-12-2026.
 - `Boek6/AlgemeneVoorwaarden.lean` (6:231 onder a, 6:236 aanhef en 6:238 lid 2): bij twijfel geldt de uitleg die voor de consument het gunstigst is. Gebruikt in het [scenario over decemberzegels](../Postwet2009/Scenarios/DecemberzegelsVanVorigJaar.lean). Toestand 9-12-2026.
-- Spel en weddenschap (7A:1825, 7A:1826 lid 1, 7A:1828) in `Boek7A/SpelEnWeddenschap.lean`, voor de [Wet op de kansspelen](../WetOpDeKansspelen/README.md). Gelezen in de toestand van 1-7-2025; die van 1-1-2019 luidt hetzelfde.
+- Boek 7A is helemaal uitgewerkt, zie [hieronder](#boek-7a-maatschap-bruikleen-altijddurende-rente-spel-en-slotbepalingen).
 
 ## Gewijzigd sinds de toestand van 1 januari 2024
 
@@ -439,7 +439,7 @@ De schakelbepalingen 3:15, 3:15c, 3:59, 3:79 en 3:326 staan samen in `Schakelbep
 - **3:210 lid 3 en 3:222**: sluit de akte het innen door de vruchtgebruiker uit, dan mag geen van beiden het alleen. Wat na het einde van het vruchtgebruik wordt betaald, valt buiten 3:222.
 - **3:237 lid 2 en 3**: de verklaring over andere rechten moet kloppen; bij meer pandrechten is goede vrees niet genoeg om afgifte te eisen.
 - **3:239 lid 3 en 3:246 lid 3**: een mededeling door wie daartoe niet bevoegd was, telt niet. Deelt alleen een lagere pandhouder mee, dan blijft de pandgever innen.
-- **3:252**: de Algemene termijnenwet verlengt een afgesproken termijn niet.
+- **3:252**: de Algemene termijnenwet verlengt de wettelijke dag niet (art. 7A:2031 lid 1) en een afgesproken termijn ook niet.
 - **3:249**: drie volle dagen tussen aankondiging en verkoop.
 - **3:260**: ook de keuze van woonplaats is een voorwaarde voor een geldige hypotheek. Andere lezing: alleen een ordevoorschrift.
 - **3:262**: wisselen twee hypotheken vaker van rang, dan telt de laatste wissel.
@@ -2420,6 +2420,34 @@ vertegenwoordiger is (7:466 lid 2); elke vertegenwoordiger mocht inlichtingen kr
 gegevens weg te gooien (7:464 lid 2 onder a); en 7:447 lid 2 gold ook voor optreden in rechte. De tweede lezing vond alleen fouten in docstrings en verwijzingen naar lezingen.
 
 Breekproef: 283 van 297 veranderingen gevangen. De rest wijzigt een voorbeelddatum, of een getal dat geen uitkomst verandert.
+
+## Boek 7A: maatschap, bruikleen, altijddurende rente, spel en slotbepalingen
+
+Bron: BWBR0006000, toestand 1 juli 2025. Alle 47 geldende artikelen hebben een regel. De bestanden staan in `Boek7A/`.
+
+| Artikelen | Bestand | Gekoppeld aan |
+| --- | --- | --- |
+| 7A:1655-1672 | `Maatschap.lean` | koop (7:17), huur (7:201) |
+| 7A:1673-1678 | `MaatschapBeheer.lean` | opzegging van opdracht (7:408) |
+| 7A:1679-1682 | `MaatschapDerden.lean` | 6:6 en 6:7, 7:407 lid 2 |
+| 7A:1683-1688 | `MaatschapEinde.lean` | 3:52, 6:265, 6:277 |
+| 7A:1777 | `../Boek7/HuurEnPacht.lean` | huur en pacht |
+| 7A:1778-1790 | `Bruikleen.lean` | 4:13 (echtgenoot), 6:6, 6:75 |
+| 7A:1807-1810 | `Rente.lean` | Algemene termijnenwet |
+| 7A:1825-1828 | `SpelEnWeddenschap.lean` | [Wet op de kansspelen](../WetOpDeKansspelen/README.md) |
+| 7A:2031 | `Slotbepalingen.lean` | Algemene termijnenwet; 3:252 en titel 10 van Boek 7 |
+
+**Gevolg van 7A:2031.** Dat artikel zet de Algemene termijnenwet opzij voor 1:280 onder b, 1:281 lid 2, 3:252 en titel 10 van Boek 7, behalve 7:686a lid 4. Tot 2 januari 2027 verlengden wij de termijnen van 3:252, 7:616e lid 2, 7:638 lid 2, 7:655 lid 3 en 10, 7:670b, 7:671 en 7:671a toch. Dat is hersteld.
+
+Leeskeuzes:
+
+- **7A:1662 lid 2**: de artikelen 1584-1623 zijn vervallen; wij lezen titel 4 van Boek 7.
+- **7A:1665**: het deel van de maatschap is naar beneden afgerond op hele centen.
+- **7A:1674**: verzet van een medebeheerder stuit de handeling niet; 1676 geldt alleen zonder bedingen.
+- **7A:1781 lid 2**: een afgesproken gebruik vervangt het gebruik naar de aard.
+- **7A:1808 lid 2**: een te lang beding werkt tot het maximum (3:41). Andere lezing: het is geheel nietig.
+
+Wat ontbreekt: de vennootschap onder firma en de commanditaire vennootschap staan in het Wetboek van Koophandel, dat niet in Lean staat. Nagekeken door een ander dan de schrijver en met een breekproef is dit nog niet.
 
 ## Boek 7, titel 7A: pakketreis en gekoppeld reisarrangement (art. 7:500 tot en met 7:513d)
 

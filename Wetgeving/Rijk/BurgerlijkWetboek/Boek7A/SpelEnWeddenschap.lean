@@ -1,7 +1,7 @@
-import Basis.Verwijzing
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtshandelingen
 
 /-!
-# Burgerlijk Wetboek Boek 7A, art. 7A:1825–1828: spel en weddenschap
+# Burgerlijk Wetboek Boek 7A, art. 7A:1825–1828: spel en weddenschap (titel 16)
 
 Bron: BWBR0006000, toestand 1 juli 2025 (`BWBR0006000_2025-07-01_0.xml`). Deze artikelen luiden hetzelfde als in de
 toestand van 1 januari 2019. <https://wetten.overheid.nl/BWBR0006000/2025-07-01>
@@ -32,5 +32,14 @@ def art7A_1828_terugeisen (vrijwilligBetaald bedrogDoorWinnaar : Bool) : Bool :=
 theorem art7A_speelschuld_blijftLiggen (s : Speelschuld) (h : s.uitSpelOfWeddenschap = true) (hl : s.lichaamsoefening = false) :
     art7A_1825_rechtsvordering s = false ∧ art7A_1828_terugeisen true false = false := by
   simp [art7A_1825_rechtsvordering, art7A_1828_terugeisen, h, hl]
+
+/-- Art. 7A:1827: van art. 7A:1825 en 1826 "kan op generlei wijze worden afgeweken". -/
+@[artikel "7A:1827"]
+def art7A_1827_beding (wijktAf : Bool) : Geldigheid := if wijktAf then .nietig else .geldig
+
+/-- **Afspreken dat een speelschuld toch bij de rechter kan, helpt niet**: dat beding is nietig, en de schuld blijft niet afdwingbaar. -/
+theorem art7A_1827_dwingend (s : Speelschuld) (h : s.uitSpelOfWeddenschap = true) (hl : s.lichaamsoefening = false) :
+    art7A_1827_beding true = .nietig ∧ art7A_1825_rechtsvordering s = false := by
+  simp [art7A_1827_beding, art7A_1825_rechtsvordering, h, hl]
 
 end Wetgeving.BurgerlijkWetboek

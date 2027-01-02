@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.Slotbepalingen
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verhaal
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
@@ -24,7 +25,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 6. *Drie maanden (7:616b lid 5).* In elk van de drie maanden is een van de twee grenzen onderschreden; dat hoeft niet steeds dezelfde te zijn. Andere lezing: drie maanden lang dezelfde.
 7. *De vervoerder die met de afzender contracteerde (7:616b lid 1).* De opsomming noemt hem niet met die naam. Schakelt hij een ander in, dan is hij in die tweede vervoerovereenkomst zelf de afzender (art. 8:20 en 8:1090), dus hij telt mee. Andere lezing: hij
    valt buiten artikel 7:616b.
-8. *Twee weken (7:616e lid 2).* Een wettelijke termijn: eindigt zij in een weekend of op een feestdag, dan loopt zij door (Algemene termijnenwet). Gegevens die later komen, nemen de bevoegdheid niet weg.
+8. *Twee weken (7:616e lid 2).* Veertien dagen, ook als de laatste in een weekend of op een feestdag valt: art. 7A:2031 lid 1 sluit de Algemene termijnenwet uit voor titel 10. Gegevens die later komen, nemen de bevoegdheid niet weg.
 9. *Aanneming van werk (7:616a en 7:616b).* De overeenkomst van art. 7:750 lid 1, dus tegen een prijs in geld.
 10. *Gemengde keten (7:616b lid 1).* Elke schakel heeft haar eigen overeenkomst; die beslist welke zin van lid 1 voor de hogere partij geldt. Zit er een andere overeenkomst tussen, zoals koop, dan eindigt de keten daar. Andere lezing: alle overeenkomsten moeten van dezelfde soort zijn.
 11. *Na een sprong (7:616b lid 2 en 7:616e lid 2).* Wie volgens 7:616e lid 2 buiten de volgorde om is aangesproken, is daarna "de naast lagere". Mislukt de vordering tegen hem, dan is de partij boven hem aan de beurt, ook als onder hem niets is mislukt. Voor partij 1 is geen sprong nodig: zij valt al onder 7:616a, en daarna geldt lezing 1.
@@ -393,9 +394,9 @@ def Gegevensverzoek.beantwoord (v : Gegevensverzoek) (k : Keten) (uiterlijk : Da
   v.antwoordOp.any (fun a => decide (a ≤ uiterlijk)) && v.schriftelijkOfElektronisch &&
     (k.moetNoemen v.aan).all fun j => v.gegevens.any fun g => g.over == j && g.naam && (g.woonplaats || g.werkelijkVerblijf)
 
-/-- Art. 7:616e lid 2: de laatste dag van de "twee weken na het verzoek", met de Algemene termijnenwet. -/
+/-- Art. 7:616e lid 2: de laatste dag van de "twee weken na het verzoek", zonder de Algemene termijnenwet (art. 7A:2031 lid 1). -/
 @[artikel "7:616e" 2]
-def Gegevensverzoek.laatsteDag (v : Gegevensverzoek) : Dag := (AlgemeneTermijnenwet.einddag v.gevraagdOp (.weken 2)).getD v.gevraagdOp
+def Gegevensverzoek.laatsteDag (v : Gegevensverzoek) : Dag := (art7A_2031_einddag .titel7_10 v.gevraagdOp (.weken 2)).getD v.gevraagdOp
 
 /-- Art. 7:616e lid 2: kan de werknemer partij `v.aan` op dag `op` buiten de volgorde om aanspreken omdat zij niet op tijd antwoordde? Niet "de werkgever". -/
 @[artikel "7:616e" 2]
@@ -504,7 +505,7 @@ theorem art7_616b_lid3_bijLid4 (p : Ketenpartij) (h : p.ontkomt = true) (g : Ket
   have : g.keten.aansprakelijk 3 = false := by simp [Keten.aansprakelijk, hk, h]
   simp [Ketengeschil.gronden, this]
 
-/-- **Wie binnen twee weken niet zegt hoe de keten in elkaar zit, kan meteen zelf worden aangesproken**, ook als lager in de keten nog niemand is aangesproken. Gevraagd op maandag 2 maart 2026: antwoorden kan tot en met 16 maart. Gevraagd op zaterdag 7 maart: tot en met maandag 23 maart. Een onvolledig of mondeling antwoord is
+/-- **Wie binnen twee weken niet zegt hoe de keten in elkaar zit, kan meteen zelf worden aangesproken**, ook als lager in de keten nog niemand is aangesproken. Gevraagd op maandag 2 maart 2026: antwoorden kan tot en met 16 maart. Gevraagd op zaterdag 7 maart: tot en met zaterdag 21 maart. Een onvolledig of mondeling antwoord is
 geen antwoord. De werkgever valt er niet onder; die is al aansprakelijk. -/
 theorem art7_616e_lid2_zwijgen : let vraag : Gegevensverzoek := { aan := 2, gevraagdOp := Datum.nr ⟨2026, 3, 2⟩ }; let alles : List Partijgegevens := [{ over := 1 }, { over := 3, woonplaats := false, werkelijkVerblijf := true }]
     let g (v : Gegevensverzoek) (op : Datum) : List Ketengrond := ({ keten := { hogere := [{}, {}, {}] }, op := op.nr, verzoeken := [v] } : Ketengeschil).gronden 2
@@ -512,7 +513,7 @@ theorem art7_616e_lid2_zwijgen : let vraag : Gegevensverzoek := { aan := 2, gevr
     g vraag ⟨2026, 3, 16⟩ = [] ∧ g vraag ⟨2026, 3, 17⟩ = [.zweegOverKeten] ∧ g (antwoord ⟨2026, 3, 16⟩) ⟨2026, 3, 30⟩ = [] ∧ g (antwoord ⟨2026, 3, 17⟩) ⟨2026, 3, 30⟩ = [.zweegOverKeten] ∧
     g { antwoord ⟨2026, 3, 9⟩ with gegevens := [{ over := 1 }] } ⟨2026, 3, 17⟩ = [.zweegOverKeten] ∧ g { antwoord ⟨2026, 3, 9⟩ with schriftelijkOfElektronisch := false } ⟨2026, 3, 17⟩ = [.zweegOverKeten] ∧
     g { antwoord ⟨2026, 3, 9⟩ with gegevens := [{ over := 1, naam := false }, { over := 3 }] } ⟨2026, 3, 17⟩ = [.zweegOverKeten] ∧
-    Gegevensverzoek.laatsteDag { vraag with gevraagdOp := Datum.nr ⟨2026, 3, 7⟩ } = Datum.nr ⟨2026, 3, 23⟩ ∧ g { vraag with voorVordering := false } ⟨2026, 3, 17⟩ = [] ∧
+    Gegevensverzoek.laatsteDag { vraag with gevraagdOp := Datum.nr ⟨2026, 3, 7⟩ } = Datum.nr ⟨2026, 3, 21⟩ ∧ g { vraag with voorVordering := false } ⟨2026, 3, 17⟩ = [] ∧
     Gegevensverzoek.zwijgtTeLang { vraag with aan := 0 } { hogere := [{}, {}, {}] } (Datum.nr ⟨2026, 3, 30⟩) = false := by decide +kernel
 
 /-- **Wie zweeg, aangesproken werd en failliet blijkt, maakt de weg vrij naar de partij boven hem**, ook al kunnen de werkgever en zijn opdrachtgever gewoon betalen. Antwoordde hij op tijd, dan niet. -/
