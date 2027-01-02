@@ -2808,6 +2808,33 @@ De eerste lezingen vonden ontbrekende voorwaarden en verkeerde grensdagen; de la
 
 `tools/breek.py --alles` op elk bestand, na de laatste wijziging of op de gewijzigde regels. Van ongeveer 2.100 geldige veranderingen bleven er ongeveer 65 ongevangen. Volgens de schrijvers geven zij dezelfde uitkomst: de grens ligt elders al vast, of het geval kan niet voorkomen. Alles is gevangen in `DringendeReden`, `EindeDoorOverlijden`, `OntslagStaandeVoet`, `Ontslaggronden`, `OntslagBegrippen` en `OntslagVernietiging`; de meeste missers zitten in `Transitievergoeding`. Ongeveer 25 veranderingen waren voor Lean ongeldig en zijn niet apart bekeken.
 
+## Boek 10, titel 3 afdeling 2 tot en met titel 16
+
+Bron: BWBR0030068, toestand 1 juli 2026 (opgehaald op 2 januari 2027). Met titel 1, titel 2 en titel 3 afdeling 1 (hierboven) heeft nu elk geldend artikel van Boek 10 een regel.
+
+| Titel en onderwerp | Artikelen | Bestand in `Boek10/` |
+|---|---|---|
+| 3 De echtgenoten en hun vermogen | 10:34a–10:53 | `HuwelijkBetrekkingen.lean` |
+| 3 Ontbinding en scheiding van tafel en bed | 10:54–10:59 | `Echtscheiding.lean` |
+| 4 Geregistreerd partnerschap | 10:60, 10:63–10:91 | `PartnerschapBetrekkingen.lean`, `PartnerschapEinde.lean` (10:61 en 10:62 stonden er al) |
+| 5 Afstamming | 10:92–10:102 | `Afstamming.lean` |
+| 6 Adoptie | 10:103–10:112 | `AdoptieNederland.lean`, `Adoptie.lean` |
+| 7 Kinderbescherming, ontvoering, onderhoud | 10:113–10:116 | `Familieverdragen.lean` |
+| 8 en 9 Corporaties en vertegenwoordiging | 10:117–10:125 | `Corporaties.lean`, `Corporatie.lean` (10:122 stond er al) |
+| 10 Goederenrecht | 10:126–10:141 | `Goederenrecht.lean`, `GoederenrechtEffecten.lean` |
+| 11 Trust | 10:142–10:144 | `Trust.lean` |
+| 12 Erfrecht | 10:145–10:152 | `Erfrecht.lean` |
+| 13 en 14 Verbintenissen | 10:153–10:159 | `Verbintenissen.lean` |
+| 15 en 16 Zeerecht, luchtrecht, arbitrage | 10:160–10:167 | `ZeerechtArbitrage.lean` |
+
+Vervallen artikelen tellen niet mee; art. 10:115 bestaat niet in de geldende tekst. De gekozen lezingen staan, met de andere erbij, in de kop van elk bestand.
+
+**Gekoppeld.** Waar de aanknoping Nederlands recht oplevert, rekenen de regels met dat recht: art. 1:80a (10:60), 1:116 (10:45 en 10:79), 1:151 en verder (10:56), 1:204 (10:101), 1:212 (10:93), 1:227 tot en met 1:231 (10:105 en 10:106), 2:138 (10:121), 3:3, 3:4, 3:84, 3:86 en 3:290 (10:127 tot en met 10:139), 4:184 (10:149). Art. 10:98 rekent met 10:30 en 10:31.
+
+**Open.** De verdragen en verordeningen waarnaar Boek 10 verwijst, hebben geen regels of geen map: wat zij aanwijzen, is invoer. Dat geldt ook voor de Wet opneming buitenlandse kinderen ter adoptie (10:109), de Wet verevening pensioenrechten bij scheiding (10:51 en 10:85) en de Wet op de formeel buitenlandse vennootschappen (10:124). Wat een vreemd recht zegt, is altijd invoer.
+
+Breekproef (2 januari 2027) op de nieuwe bestanden en `Adoptie.lean`: 252 veranderingen. Vijf werden eerst gemist (10:98, 10:105 lid 3, 10:152 lid 3 en 5); daarvoor is een stelling toegevoegd. Dit deel is nog niet nagekeken door een lezer die de regels niet schreef.
+
 ## Interpretatiekeuzes
 
 - "in de gemeente Nissewaard gevestigd" (5:13 lid 3 c) is gelezen als statutaire zetel (2:27 lid 4 a, 2:286 lid 4 d), niet als feitelijk adres. Noemen de statuten van een stichting geen zetel, dan telt de standplaats van de notaris (2:287).

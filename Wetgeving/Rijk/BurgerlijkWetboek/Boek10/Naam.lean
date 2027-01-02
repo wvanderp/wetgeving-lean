@@ -12,7 +12,7 @@ import Wetgeving.Rijk.RijkswetNederlanderschap.H04.Naturalisatie
 Bron: BWBR0030068, toestand 1 juli 2026.
 <https://wetten.overheid.nl/BWBR0030068/2026-07-01>
 
-Art. 10:18 heeft geen norm: het zegt dat de titel mede uitvoering geeft aan het Verdrag van München van 5 september 1980 (Trb. 1981, 72).
+Art. 10:18: de titel geeft mede uitvoering aan het Verdrag van München van 5 september 1980 (Trb. 1981, 72); dat gaat voor (`art10_18_uitvoering`).
 Art. 10:19 lid 1 en 2 geven het naamrecht van een vreemdeling; art. 10:20 dat van een Nederlander. Art. 10:19 volgt de terugverwijzing
 van het IPR van de staat van de nationaliteit (art. 10:5 volgt die niet): dat staat in `art10_19_renvoi`. De naamregels van Boek 1
 (art. 1:5, 1:24 en 1:233) worden gebruikt waar ze er zijn.
@@ -40,6 +40,16 @@ recht van een andere staat dat niet in Lean staat, is invoer in de vorm van een 
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
+
+/-! ## Het verdrag achter de titel (art. 10:18) -/
+
+/-- Art. 10:18: de titel geeft mede uitvoering aan het Verdrag van München. Wat dat verdrag over de naam bepaalt (`verdrag`), gaat volgens art. 10:1
+voor; `none`: het regelt dit niet. -/
+@[artikel "10:18"]
+def art10_18_uitvoering (verdrag : Option Staat) (titel : Staat) : Staat := art10_1_voorrang verdrag titel
+
+/-- Het verdrag gaat voor; de titel vult aan. -/
+theorem art10_18_verdragVoor : art10_18_uitvoering (some "V") "T" = "V" ∧ art10_18_uitvoering none "T" = "T" := by decide
 
 /-! ## Het naamrecht van een vreemdeling (art. 10:19) -/
 

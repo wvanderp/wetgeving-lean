@@ -539,3 +539,11 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **7A:1676 onder 1° zegt dat een vennoot ook het aandeel van de anderen bindt, 7A:1679 dat dit zonder volmacht niet kan.** Het eerste gaat kennelijk over de vennoten onderling; dat staat er niet.
 - **Vennoten die samen een opdracht aannemen, zijn voor een tekortkoming ieder voor het geheel aansprakelijk (7:407 lid 2), voor de schulden van de maatschap naar gelijke delen** (`art7A_1680_en_7_407`).
 - **7A:1783 noemt bij een geschatte zaak alleen het verlies, niet de beschadiging** (`art7A_bruikleen_toeval`).
+
+### Boek 10: de overige titels
+
+- **Art. 10:59 noemt alleen de ontbinding.** De afdeling en art. 10:57 gaan over "ontbinding van het huwelijk of scheiding van tafel en bed", maar de weigering wegens de openbare orde geldt naar de tekst alleen voor een
+  "ontbinding van het huwelijk". De regel weigert daarom een scheiding van tafel en bed niet op die grond (`art10_59_tafelEnBed`).
+- **Art. 10:95 lid 3 wijst niets aan als geen recht toestemming eist.** Bij meer nationaliteiten geldt het recht "volgens hetwelk toestemming is vereist". Eist geen ervan haar, dan is er geen recht; wij nemen het eerste. Art. 10:105
+  lid 2 heeft hetzelfde.
+- Redactie: art. 10:100 lid 4 "artikel 98lid 1", en art. 10:104 "inderlandelijke adoptie".
