@@ -27,9 +27,25 @@ structure Melding where
 def register (l : List Melding) : List Decentraal :=
   l.foldl (fun r m => if m.ingesteld then (if r.contains m.overheid then r else r ++ [m.overheid]) else r.filter (· != m.overheid)) []
 
-/-- Art. 1b lid 1 en 2: de ombudsman heeft elke melding onverwijld bevestigd en het juiste register openbaar gemaakt. -/
-@[artikel "1b" 1, artikel "1b" 2]
-def art1b_voldaan (l : List Melding) (openbaar : List Decentraal) : Bool := l.all (·.onverwijldBevestigd) && openbaar == register l
+/-- Art. 1b lid 1 en 2 en art. 1d: de Nationale ombudsman bevestigt elke melding
+onverwijld en maakt de actuele registratie openbaar. De volgorde in het openbare register is vrij. -/
+@[artikel "1b" 1, artikel "1b" 2, artikel "1d"]
+def art1b_voldaan (l : List Melding) (openbaar : List Decentraal) (alsBijzondere : Option Functie := none) : Bool :=
+  let verwacht := register l
+  alsBijzondere.isSome ||
+    (l.all (·.onverwijldBevestigd) && openbaar.all verwacht.contains && verwacht.all openbaar.contains)
+
+/-- De overheid die het laatst een eigen voorziening instelde, mag vooraan staan.
+Een ontbrekende of onterecht opgenomen overheid maakt de registratie onvolledig of onjuist. -/
+theorem art1b_registerVolledig :
+    let l : List Melding := [⟨.provincie, true, true⟩, ⟨.gemeente, true, true⟩]
+    art1b_voldaan l [.gemeente, .provincie] = true ∧
+    art1b_voldaan l [.gemeente] = false ∧
+    art1b_voldaan l [.provincie, .gemeente, .waterschap] = false := by decide
+
+/-- De bijzondere ombudsmannen hebben geen plichten om meldingen te bevestigen of openbaar te registreren. -/
+theorem art1d_geenRegisterplicht (l : List Melding) (openbaar : List Decentraal) (f : Functie) :
+    art1b_voldaan l openbaar (some f) = true := by simp [art1b_voldaan]
 
 /-- Wie zijn eigen ombudsman afschaft, verdwijnt uit het register, en wie er opnieuw een instelt, komt terug. -/
 theorem register_beeindigd (l : List Melding) (d : Decentraal) (b : Bool) :
@@ -43,8 +59,8 @@ theorem register_beeindigd (l : List Melding) (d : Decentraal) (b : Bool) :
 
 /-- Eén melding zonder snelle bevestiging is al te veel. -/
 theorem art1b_elkeMelding (l : List Melding) (m : Melding) (h : m ∈ l) (hb : m.onverwijldBevestigd = false) (r : List Decentraal) : art1b_voldaan l r = false := by
-  simp only [art1b_voldaan, Bool.and_eq_false_iff]
-  exact Or.inl (List.all_eq_false.mpr ⟨m, h, by simp [hb]⟩)
+  have hf : l.all (·.onverwijldBevestigd) = false := List.all_eq_false.mpr ⟨m, h, by simp [hb]⟩
+  simp [art1b_voldaan, hf]
 
 /-- Art. 1c lid 1 en 1d: is de overheid de vergoeding verschuldigd? `alsBijzondere`: het verzoek werd behandeld door de Kinder- of Veteranenombudsman in die functie; dan gelden art. 1b en
 1c niet. Interpretatiekeuze: wie een eigen voorziening heeft, betaalt niet, ook niet voor de verzoeken over boa's die toch bij de Nationale ombudsman komen. -/

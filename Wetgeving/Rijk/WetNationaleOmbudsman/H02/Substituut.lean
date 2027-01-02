@@ -136,24 +136,40 @@ def Uitval.invaller (u : Uitval) (substituutBeschikbaar : Bool) : Invaller := ma
 /-- **Voor een griepje heeft de ombudsman de Kamer niet nodig, zolang er een substituut is.** Bij overlijden of ontslag beslist altijd de Kamer. -/
 theorem invaller_zonderKamer (u : Uitval) (s : Bool) : u.invaller s = .substituutVolgensRegeling ↔ u = .tijdelijk ∧ s = true := by cases u <;> cases s <;> decide
 
-/-- Art. 10 lid 2 en 5: is het invallen op dit moment voorbij? Een vervanging eindigt als de ombudsman weer kan of zijn non-activiteit eindigt; een waarneming van rechtswege als er een nieuwe in
-functie is. -/
+/-- Art. 10 lid 2 en 5: tijdelijke vervanging eindigt zodra de ambtsdrager weer in staat is
+het ambt te vervullen. Bij vervanging wegens non-activiteit moet die non-activiteit eindigen.
+Een waarneming eindigt zodra de opvolger in functie is. -/
 @[artikel "10" 2, artikel "10" 5, artikel "2" 5]
-def Uitval.invallenVoorbij (u : Uitval) (weerInStaat nieuweInFunctie : Bool) : Bool := if u = .tijdelijk then weerInStaat else nieuweInFunctie
+def Uitval.invallenVoorbij (u : Uitval) (weerInStaat nieuweInFunctie : Bool)
+    (nonActiviteitVoorbij : Option Bool := none) : Bool :=
+  if u = .tijdelijk then nonActiviteitVoorbij.getD weerInStaat else nieuweInFunctie
 
-/-- Een benoeming alleen is niet genoeg om een waarnemer te laten vertrekken: de nieuwe moet in functie zijn. -/
-theorem invallen_tot (u : Uitval) (h : u ≠ .tijdelijk) (w n : Bool) : u.invallenVoorbij w n = n ∧ Uitval.tijdelijk.invallenVoorbij w n = w := by
-  cases u <;> simp_all [Uitval.invallenVoorbij]
+/-- Een benoeming alleen doet de waarneming nog voortduren. -/
+theorem invallen_tot (u : Uitval) (h : u ≠ .tijdelijk) (w n : Bool) :
+    u.invallenVoorbij w n = n ∧ Uitval.tijdelijk.invallenVoorbij w n = w := by
+  simp [Uitval.invallenVoorbij, h]
 
-/-- Bepalingen die art. 10 lid 6 noemt: artikel en lid (`none`: het hele artikel). -/
+/-- Herstel beëindigt de vervanging wegens ziekte. Bij non-activiteit telt het
+einde van de non-activiteit, ook als de ambtsdrager intussen weer in staat is terug te keren. -/
+theorem invallen_nonActiviteit (n : Bool) :
+    Uitval.tijdelijk.invallenVoorbij true n none = true ∧
+    Uitval.tijdelijk.invallenVoorbij true n (some false) = false ∧
+    Uitval.tijdelijk.invallenVoorbij false n (some true) = true := by cases n <;> decide
+
+/-- De uitzonderingen van art. 10 lid 6, als artikel, lid en zin. Bij een ontbrekend lid
+of ontbrekende zin gaat het om dat hele artikel respectievelijk lid. -/
 @[artikel "10" 6]
-def nietVoorInvaller : List (String × Option Nat) := [("2", some 2), ("2", some 3), ("2", some 4), ("3", some 1), ("6", none), ("9", none)]
+def nietVoorInvaller : List (String × Option Nat × Option Nat) :=
+  [("2", some 2, some 2), ("2", some 3, none), ("2", some 4, none),
+   ("3", some 1, none), ("6", none, none), ("9", none, none)]
 
-/-- Art. 10 lid 6, met art. 2 lid 5: geldt deze bepaling voor wie invalt? Alleen voor wie door de Kamer krachtens lid 2, lid 4 of art. 2 lid 5 is aangewezen, valt zij weg. Van art. 2 lid 2 gaat het om de
-aanbeveling (tweede zin). -/
+/-- Art. 10 lid 6 en art. 2 lid 5: voor de door de Kamer aangewezen invaller
+gelden de uitdrukkelijk genoemde uitzonderingen. -/
 @[artikel "10" 6, artikel "2" 5]
-def Invaller.bepalingGeldt (i : Invaller) (artikel : String) (lid : Option Nat) : Bool :=
-  !(i == .doorKamer && (nietVoorInvaller.contains (artikel, lid) || nietVoorInvaller.contains (artikel, none)))
+def Invaller.bepalingGeldt (i : Invaller) (artikel : String) (lid : Option Nat)
+    (zin : Option Nat := none) : Bool :=
+  !(i == .doorKamer && (nietVoorInvaller.contains (artikel, lid, zin) ||
+    nietVoorInvaller.contains (artikel, lid, none) || nietVoorInvaller.contains (artikel, none, none)))
 
 /-- Art. 3 lid 1 met art. 10 lid 6: de dag waarop een invaller wegens leeftijd moet stoppen; `none`: er is geen grens. -/
 @[artikel "3" 1, artikel "10" 6]
@@ -165,16 +181,29 @@ theorem invaller_leeftijd (i : Invaller) (g : Datum) : (i.leeftijdsontslag g = n
     i.bepalingGeldt "5" none = true ∧ i.bepalingGeldt "8" none = true := by
   cases i <;> refine ⟨?_, by decide, by decide, by decide, by decide⟩ <;> simp [Invaller.leeftijdsontslag, Invaller.bepalingGeldt, nietVoorInvaller]
 
-/-- **Een invaller van buiten kan het werk van de substituten niet regelen**: heel art. 9 valt voor hem weg, dus ook lid 5 en 6. Een substituut die waarneemt, kan dat wel. -/
-theorem invaller_zonderArt9 (i : Invaller) : (i.bepalingGeldt "9" (some 5) = false ↔ i = .doorKamer) ∧ (i.bepalingGeldt "9" (some 6) = false ↔ i = .doorKamer) ∧
-    (i.bepalingGeldt "6" none = !(pensioenAls (i == .doorKamer)).isNone) ∧ i.bepalingGeldt "2" (some 1) = true ∧ (∀ l ∈ [2, 3, 4], (i.bepalingGeldt "2" (some l) = false ↔ i = .doorKamer)) := by cases i <;> decide
+/-- Voor een invaller die de Kamer zelf aanwijst vervallen de bevoegdheden uit art. 9
+en de tweede volzin van art. 2 lid 2. De eerste volzin van dat lid blijft gelden. -/
+theorem invaller_zonderArt9 (i : Invaller) :
+    (i.bepalingGeldt "9" (some 5) = false ↔ i = .doorKamer) ∧
+    (i.bepalingGeldt "9" (some 6) = false ↔ i = .doorKamer) ∧
+    (i.bepalingGeldt "6" none = !(pensioenAls (i == .doorKamer)).isNone) ∧
+    i.bepalingGeldt "2" (some 1) = true ∧
+    i.bepalingGeldt "2" (some 2) (some 1) = true ∧
+    (i.bepalingGeldt "2" (some 2) (some 2) = false ↔ i = .doorKamer) ∧
+    (∀ l ∈ [3, 4], (i.bepalingGeldt "2" (some l) = false ↔ i = .doorKamer)) := by cases i <;> decide
 
-/-- Art. 10 lid 7: gaat een betrekking van een invaller vanzelf op non-actief, zonder bezoldiging? Alleen die van art. 5 lid 1 onder b en c. -/
+/-- Art. 10 lid 7: alleen voor de door de Kamer aangewezen invaller gaat een betrekking uit
+art. 5 lid 1 onder b of c tijdens het invallen van rechtswege op non-actief, zonder bezoldiging. -/
 @[artikel "10" 7]
-def Betrekking.rustVoorInvaller (b : Betrekking) : Bool := b.onderdeel == some 'b' || b.onderdeel == some 'c'
+def Betrekking.rustVoorInvaller (b : Betrekking) (i : Invaller) : Bool :=
+  i == .doorKamer && (b.onderdeel == some 'b' || b.onderdeel == some 'c')
 
-/-- **Een topambtenaar kan zijn baan laten rusten om in te vallen, een advocaat of een Kamerlid niet**: die moet zijn werk eerst opgeven. -/
-theorem invaller_betrekking (b : Betrekking) (h : b.onderdeel.isSome = true) : b.rustVoorInvaller = false ↔ b = .gekozenLid ∨ b = .advocaat ∨ b = .notaris := by
+/-- Een aangewezen invaller uit de rijksdienst kan zijn baan laten rusten.
+Voor substituten die als zodanig invallen geldt de automatische non-activiteit niet. -/
+theorem invaller_betrekking (b : Betrekking) (h : b.onderdeel.isSome = true) :
+    (b.rustVoorInvaller .doorKamer = false ↔ b = .gekozenLid ∨ b = .advocaat ∨ b = .notaris) ∧
+    b.rustVoorInvaller .substituutVolgensRegeling = false ∧
+    b.rustVoorInvaller .substituutDoorKamer = false := by
   rcases b with _ | (_ | _) | _ | _ | _ | _ <;> revert h <;> decide
 
 /-! ## Het bureau (art. 11) -/
