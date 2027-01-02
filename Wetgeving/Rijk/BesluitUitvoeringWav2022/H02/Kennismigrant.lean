@@ -4,9 +4,11 @@ import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Verblijf
 /-!
 # Besluit uitvoering Wav 2022, art. 2.1, 2.2 en 2.7: kennismigrant, blauwe kaart en startende onderneming, en de feiten voor alle categorieën
 
-Bron: BWBR0046078, toestand 1 augustus 2026. <https://wetten.overheid.nl/BWBR0046078/2026-08-01>
+Bron: BWBR0046078, toestand 1 januari 2027. <https://wetten.overheid.nl/BWBR0046078/2027-01-01>
 
-De bedragen gelden vanaf 1 januari 2026 (Stcrt. 2025, 43553), per maand en zonder vakantiebijslag. Zij veranderen elk jaar op 1 januari; dan verschijnt een nieuwe toestand.
+De maandbedragen zonder vakantiebijslag volgen Stcrt. 2025, 43553 (2026) en Stcrt. 2026, 43045 (2027).
+De datum bepaalt welke bedragen worden gebruikt. Voor dagen buiten deze twee jaren rekent dit model
+met het dichtstbijzijnde uitgewerkte jaar.
 
 Uitgewerkt zijn de categorieën die van de verblijfstitel afhangen en die in een openbare inrichting
 of seksbedrijf kunnen voorkomen. De categorieën voor bijzondere werkzaamheden (de rest van hoofdstuk
@@ -17,6 +19,9 @@ namespace Wetgeving.BesluitUitvoeringWav2022
 
 open Wetgeving.Vreemdelingenwet2000
 
+/-- De nieuwe loonbedragen gelden vanaf 1 januari 2027 (Stcrt. 2026, 43045, onderdeel I). -/
+def loonbedragen2027Vanaf : Dag := Datum.nr ⟨2027, 1, 1⟩
+
 /-- Het loon van een kennismigrant, in euro per maand en zonder vakantiebijslag. -/
 structure Kennismigrantloon where
   leeftijd : Nat
@@ -25,19 +30,36 @@ structure Kennismigrantloon where
   zoekjaar : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 2.1 lid 1 onder a: het loon dat ten minste is overeengekomen. -/
-@[artikel "2.1" 1]
-def art2_1_minimum (leeftijd : Nat) (zoekjaar : Bool) : Nat :=
-  if zoekjaar then 3122 else if leeftijd < 30 then 4357 else 5942
+/-- Art. 2.1 lid 1 onder a en lid 5: het loon dat ten minste is overeengekomen,
+volgens de bedragen op de toepasselijke loonpeildag. -/
+@[artikel "2.1" 1, artikel "2.1" 5]
+def art2_1_minimum (leeftijd : Nat) (zoekjaar : Bool) (loonpeildag : Dag := loonbedragen2027Vanaf) : Nat :=
+  if loonbedragen2027Vanaf ≤ loonpeildag then
+    if zoekjaar then 3241 else if leeftijd < 30 then 4523 else 6168
+  else
+    if zoekjaar then 3122 else if leeftijd < 30 then 4357 else 5942
 
 /-- Art. 2.1 lid 1 onder a: het loon is hoog genoeg. -/
 @[artikel "2.1" 1]
-def Kennismigrantloon.genoeg (l : Kennismigrantloon) : Bool := decide (art2_1_minimum l.leeftijd l.zoekjaar ≤ l.bedrag)
+def Kennismigrantloon.genoeg (l : Kennismigrantloon) (loonpeildag : Dag := loonbedragen2027Vanaf) : Bool :=
+  decide (art2_1_minimum l.leeftijd l.zoekjaar loonpeildag ≤ l.bedrag)
 
-/-- **Op zijn dertigste verjaardag heeft een kennismigrant ineens € 1.585 per maand meer nodig**, behalve wie direct na zijn studie begint. -/
+/-- Bij een toets aan de leeftijdscategorie scheelt de grens van dertig jaar in 2027 € 1.645
+per maand. Het verlaagde zoekjaarbedrag hangt niet af van de leeftijd. -/
 theorem art2_1_dertig :
-    art2_1_minimum 30 false - art2_1_minimum 29 false = 1585 ∧ art2_1_minimum 30 true = art2_1_minimum 29 true ∧
-      Kennismigrantloon.genoeg ⟨29, 4357, false⟩ = true ∧ Kennismigrantloon.genoeg ⟨30, 4357, false⟩ = false := by decide
+    art2_1_minimum 30 false - art2_1_minimum 29 false = 1645 ∧
+    art2_1_minimum 30 true = art2_1_minimum 29 true ∧
+    Kennismigrantloon.genoeg ⟨29, 4523, false⟩ = true ∧
+    Kennismigrantloon.genoeg ⟨30, 4523, false⟩ = false := by decide
+
+/-- De drie loongrenzen veranderen precies bij de jaarwisseling. -/
+theorem art2_1_jaarwisseling :
+    let oud := Datum.nr ⟨2026, 12, 31⟩
+    let nieuw := Datum.nr ⟨2027, 1, 1⟩
+    [art2_1_minimum 29 false oud, art2_1_minimum 30 false oud, art2_1_minimum 29 true oud] =
+      [4357, 5942, 3122] ∧
+    [art2_1_minimum 29 false nieuw, art2_1_minimum 30 false nieuw, art2_1_minimum 29 true nieuw] =
+      [4523, 6168, 3241] := by decide +kernel
 
 /-- Art. 2.2: de feiten over het werk van een houder van een Europese blauwe kaart. -/
 @[artikel "2.2" 1]
@@ -52,15 +74,29 @@ structure Blauwekaartbaan where
   vroegVerlengd : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 2.2 lid 1 onder b en lid 6: het loon dat ten minste nodig is. Na een vroege verlenging "blijft" het lage bedrag gelden, dus alleen voor wie het al had. -/
-@[artikel "2.2" 1, artikel "2.2" 6]
-def Blauwekaartbaan.minimum (b : Blauwekaartbaan) (hadLaagBedrag : Bool := false) : Nat :=
-  if b.pasAfgestudeerd || (b.vroegVerlengd && hadLaagBedrag) then 4754 else 5942
+/-- Art. 2.2 lid 1 onder b, lid 6 en 7: het loon dat ten minste nodig is.
+Na een vroege verlenging blijft het verlaagde criterium gelden voor wie het al had. -/
+@[artikel "2.2" 1, artikel "2.2" 6, artikel "2.2" 7]
+def Blauwekaartbaan.minimum (b : Blauwekaartbaan) (hadLaagBedrag : Bool := false)
+    (loonpeildag : Dag := loonbedragen2027Vanaf) : Nat :=
+  let laag := b.pasAfgestudeerd || (b.vroegVerlengd && hadLaagBedrag)
+  if loonbedragen2027Vanaf ≤ loonpeildag then
+    if laag then 4935 else 6168
+  else
+    if laag then 4754 else 5942
 
-/-- Het lage bedrag is vier vijfde van het hoge, afgerond. Voor een ervaren kracht vraagt de blauwe kaart evenveel als een kennismigrant van dertig of ouder. -/
-theorem art2_2_bedragen (b : Blauwekaartbaan) (h : b.pasAfgestudeerd = false) (hv : b.vroegVerlengd = false) :
-    b.minimum = art2_1_minimum 30 false ∧ { b with pasAfgestudeerd := true }.minimum = (b.minimum * 8 + 5) / 10 := by
-  simp [Blauwekaartbaan.minimum, h, hv, art2_1_minimum]
+/-- De gewone blauwekaartgrens is gelijk aan die voor kennismigranten vanaf dertig jaar.
+De verlaagde grens geldt bij een vroege verlenging ook als het diploma intussen ouder is. -/
+theorem art2_2_bedragen :
+    let oud := Datum.nr ⟨2026, 12, 31⟩
+    let nieuw := Datum.nr ⟨2027, 1, 1⟩
+    let b : Blauwekaartbaan := ⟨true, 0, false, false⟩
+    let verlengd := { b with vroegVerlengd := true }
+    b.minimum false oud = art2_1_minimum 30 false oud ∧
+    b.minimum false nieuw = art2_1_minimum 30 false nieuw ∧
+    verlengd.minimum true oud = 4754 ∧ verlengd.minimum true nieuw = 4935 ∧
+    verlengd.minimum false nieuw = 6168 ∧
+    { b with pasAfgestudeerd := true }.minimum false nieuw = 4935 := by decide +kernel
 
 /-- Art. 2.7: werk voor een startende, innovatieve onderneming. -/
 @[artikel "2.7" 1, artikel "2.7" 2, artikel "2.7" 4]
@@ -93,25 +129,41 @@ def art13_3_uitloop : Datum := ⟨2029, 5, 31⟩
 def art13_3_proefGeldt (d : Dag) (alBezig : Bool) : Bool :=
   decide (d < art13_3_vervalt.nr) || (alBezig && decide (d ≤ art13_3_uitloop.nr))
 
+/-- Art. 2.7 lid 1 onder a en lid 5: het minimumloon in euro per maand,
+met ingang van 1 januari 2027 geïndexeerd. -/
+@[artikel "2.7" 1, artikel "2.7" 5]
+def art2_7_minimum (d : Dag) : Nat := if loonbedragen2027Vanaf ≤ d then 3241 else 3122
+
 /-- Art. 2.7 lid 1, 2 en 4: het verbod geldt niet. -/
 @[artikel "2.7" 1, artikel "2.7" 2, artikel "2.7" 4]
 def art2_7_vrijgesteld (d : Dag) (s : Startupbaan) : Bool :=
   art13_3_proefGeldt d s.alBezigVoorVerval && s.arbeidsovereenkomst && s.startendEnInnovatief && s.medewerkersparticipatie &&
-    decide (3122 ≤ s.bedrag) && decide (s.werknemers ≤ 15) && decide (s.vreemdelingen ≤ 5)
+    decide (art2_7_minimum d ≤ s.bedrag) && decide (s.werknemers ≤ 15) && decide (s.vreemdelingen ≤ 5)
 
-/-- **De proef loopt af: wie op 1 juni 2028 nieuw begint, is te laat, wie al werkte heeft nog een jaar.** -/
+/-- Met het bekende loonbedrag is voor wie op 1 juni 2028 nieuw begint de proef afgelopen.
+Wie al onder de regeling werkte, heeft nog een jaar. -/
 theorem art2_7_afloop (alBezig : Bool) :
-    let s : Startupbaan := { bedrag := 3122, werknemers := 15, alBezigVoorVerval := alBezig }
+    let s : Startupbaan := { bedrag := 3241, werknemers := 15, alBezigVoorVerval := alBezig }
     art2_7_vrijgesteld (Datum.nr ⟨2028, 5, 31⟩) s = true ∧ art2_7_vrijgesteld (Datum.nr ⟨2028, 6, 1⟩) s = alBezig ∧
       art2_7_vrijgesteld (Datum.nr ⟨2029, 5, 31⟩) s = alBezig ∧ art2_7_vrijgesteld (Datum.nr ⟨2029, 6, 1⟩) s = false := by
   cases alBezig <;> decide +kernel
 
 /-- De loongrens is die van een pas afgestudeerde kennismigrant, ongeacht de leeftijd. Een zestiende werknemer of zesde vreemdeling is te veel. -/
 theorem art2_7_grenzen (d : Dag) (h : d < art13_3_vervalt.nr) (leeftijd : Nat) :
-    let s : Startupbaan := { bedrag := art2_1_minimum leeftijd true, werknemers := 15, vreemdelingen := 5 }
+    let s : Startupbaan := { bedrag := art2_1_minimum leeftijd true d, werknemers := 15, vreemdelingen := 5 }
     art2_7_vrijgesteld d s = true ∧ art2_7_vrijgesteld d { s with werknemers := 16 } = false ∧
       art2_7_vrijgesteld d { s with vreemdelingen := 6 } = false := by
-  simp [art2_7_vrijgesteld, art13_3_proefGeldt, h, art2_1_minimum]
+  by_cases hd : loonbedragen2027Vanaf ≤ d <;>
+    simp [art2_7_vrijgesteld, art13_3_proefGeldt, h, art2_1_minimum, art2_7_minimum, hd]
+
+/-- Een startupbaan op de grens van 2026 voldoet vanaf 1 januari 2027 pas met het nieuwe bedrag. -/
+theorem art2_7_loonJaarwisseling :
+    let oud := Datum.nr ⟨2026, 12, 31⟩
+    let nieuw := Datum.nr ⟨2027, 1, 1⟩
+    let s : Startupbaan := { bedrag := 3122, werknemers := 15 }
+    art2_7_vrijgesteld oud s = true ∧ art2_7_vrijgesteld nieuw s = false ∧
+    art2_7_vrijgesteld nieuw { s with bedrag := 3240 } = false ∧
+    art2_7_vrijgesteld nieuw { s with bedrag := 3241 } = true := by decide +kernel
 
 /-- Een aanwijzing op grond van art. 7.10 in de ministeriële regeling (Regeling uitvoering Wav 2022, bijlage I, onder 3.5b en bij de vrije beroepen). -/
 @[artikel "7.10" 1]
@@ -134,6 +186,9 @@ structure Categoriefeiten where
   blauwekaartbaan : Option Blauwekaartbaan := none
   /-- Art. 2.2 lid 6: hij werkte eerder al voor het lage bedrag. -/
   hadLaagBlauwekaartbedrag : Bool := false
+  /-- Peildag van de loonnorm voor de kennismigrant of blauwe kaart. Zonder ingevulde peildag telt
+  de dag waarop de vrijstelling wordt beoordeeld. -/
+  loonpeildag : Option Dag := none
   /-- Art. 2.7. -/
   startupbaan : Option Startupbaan := none
   /-- Art. 7.10: de ministeriële regeling wijst zijn groep aan, en aan haar voorwaarden is voldaan. -/
@@ -167,7 +222,7 @@ def art2_1_verblijfsgrond : List Grond := [.a, .b, .d, .e, .k, .l]
 @[artikel "2.1" 1, artikel "2.1" 2, artikel "2.1" 4, artikel "2.1" 6]
 def art2_1_kennismigrant (v : Verblijf) (d : Dag) (f : Categoriefeiten) : Bool :=
   heeft v d (· == .regulierBepaald .kennismigrant) && (art8_gronden v d).any art2_1_verblijfsgrond.contains &&
-    f.kennismigrantloon.any (·.genoeg) && f.erkendEnMarktconform && !f.beroepsvoetballerOfGeestelijke && !f.seksueleHandelingen
+    f.kennismigrantloon.any (·.genoeg (f.loonpeildag.getD d)) && f.erkendEnMarktconform && !f.beroepsvoetballerOfGeestelijke && !f.seksueleHandelingen
 
 /-- **Een kennismigrant die ongewenst is verklaard, mag niet meer zonder vergunning werken**, ook als zijn verblijfsvergunning nog niet is ingetrokken. -/
 theorem art2_1_ongewenst (v : Verblijf) (d : Dag) (f : Categoriefeiten) (h : v.ongewenstVerklaard = true)
@@ -180,7 +235,21 @@ theorem art2_1_ongewenst (v : Verblijf) (d : Dag) (f : Categoriefeiten) (h : v.o
 @[artikel "2.2" 1, artikel "2.2" 6]
 def art2_2_blauweKaart (v : Verblijf) (d : Dag) (f : Categoriefeiten) : Bool :=
   heeft v d (· == .regulierBepaald .europeseBlauweKaart) &&
-    f.blauwekaartbaan.any fun b => b.hogereKwalificaties && decide (b.minimum f.hadLaagBlauwekaartbedrag ≤ b.bedrag)
+    f.blauwekaartbaan.any fun b => b.hogereKwalificaties && decide (b.minimum f.hadLaagBlauwekaartbedrag (f.loonpeildag.getD d) ≤ b.bedrag)
+
+/-- Bij een loon op het minimum van 2026 maakt de aanvraagdatum verschil voor de vrijstelling.
+De vergunningen en het werk worden beoordeeld op 1 januari 2027. -/
+theorem loonpeildag_2026_of_2027 :
+    let oud := Datum.nr ⟨2026, 12, 31⟩
+    let nieuw := Datum.nr ⟨2027, 1, 1⟩
+    let km : Verblijf := { status := .andere, vergunningen := [⟨.regulierBepaald .kennismigrant, nieuw, none⟩] }
+    let bk : Verblijf := { status := .andere, vergunningen := [⟨.regulierBepaald .europeseBlauweKaart, nieuw, none⟩] }
+    let k : Categoriefeiten := { kennismigrantloon := some ⟨29, 4357, false⟩, erkendEnMarktconform := true }
+    let b : Categoriefeiten := { blauwekaartbaan := some ⟨true, 5942, false, false⟩ }
+    art2_1_kennismigrant km nieuw { k with loonpeildag := some oud } = true ∧
+    art2_1_kennismigrant km nieuw k = false ∧
+    art2_2_blauweKaart bk nieuw { b with loonpeildag := some oud } = true ∧
+    art2_2_blauweKaart bk nieuw b = false := by decide +kernel
 
 /-- Art. 7.10 lid 1: de ministeriële regeling stelt deze vreemdeling vrij. Hij heeft de vergunning die bij de aanwijzing hoort. -/
 @[artikel "7.10" 1, artikel "7.10" 2]

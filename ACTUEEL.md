@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2027-01-02. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 275 |
-| gewijzigd, regels nakijken | 22 |
+| actueel | 276 |
+| gewijzigd, regels nakijken | 21 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 13 |
 | niet vergeleken | 4 |
@@ -23,9 +23,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - nieuwe artikelen: 3.87d
   - zonder regel, gewijzigd of vervallen: 31
   - een bijlage is gewijzigd
-- [ ] **BesluitUitvoeringWav2022**: 2026-08-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0046078/2027-01-01)
-  - artikelen met een regel, gewijzigd: 2.1, 2.2, 2.7
-  - verkeerde verwijzing, misschien hersteld: BesluitUitvoeringWav2022 2.1 lid 1 onder d: staat Vreemdelingenwet2000 1 onder t; bedoeld Vreemdelingenwet2000 1
 - [ ] **BurgerlijkWetboek**: 2026-12-09 → [2027-01-01](https://wetten.overheid.nl/BWBR0005288/2027-01-01)
   - artikelen met een regel, gewijzigd: 2:38, 2:41, 2:53a, 2:113, 2:114, 2:116, 2:117a, 2:119, 2:187, 2:223, 2:226, 2:227a
   - nieuwe artikelen: 2:117aa, 7:610aa

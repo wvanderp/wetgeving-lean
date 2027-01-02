@@ -14,8 +14,8 @@ def regeling : Regelingsgegevens where
   naam := "Besluit uitvoering Wet arbeid vreemdelingen 2022"
   soort := .amvb
   id := some "BWBR0046078"
-  toestand := some "2026-08-01"
-  bron := some "https://wetten.overheid.nl/BWBR0046078/2026-08-01"
+  toestand := some "2027-01-01"
+  bron := some "https://wetten.overheid.nl/BWBR0046078/2027-01-01"
   staatsblad := [{ jaar := 2021, nummer := "608", link := some "https://zoek.officielebekendmakingen.nl/stb-2021-608.html" }]
 
 end Wetgeving.BesluitUitvoeringWav2022
