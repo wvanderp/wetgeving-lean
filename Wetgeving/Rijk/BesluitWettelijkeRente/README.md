@@ -13,3 +13,9 @@ Het besluit stelt de wettelijke rente van art. 6:119 en 6:120 [BW](../Burgerlijk
 - De rente van vóór 2023 stond in een ander besluit (BWBR0002744), dat is ingetrokken. `art1_wettelijkeRente` geeft voor die dagen 0.
 - Art. 2 en 3 (intrekking en inwerkingtreding) hebben geen regel.
 - De wettelijke handelsrente (art. 6:120 lid 2 BW) staat niet in dit besluit.
+
+## Breekproef
+
+Op 2 januari 2027 zijn alle 25 mutaties van de regeling geprobeerd. De eerste ronde ving er 22.
+Daarna zijn de ingangsdag van de verhoging in 2024 en het jaar van de eerste bekendmaking getoetst.
+Bij de herhaling werden alle 25 mutaties gevangen.

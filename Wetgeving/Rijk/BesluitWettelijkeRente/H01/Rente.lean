@@ -46,4 +46,9 @@ theorem art1_eersteRentevoet :
     art1_wettelijkeRente (Datum.nr ⟨2023, 6, 30⟩) = 400 ∧
     art1_wettelijkeRente (Datum.nr ⟨2023, 7, 1⟩) = 600 := by decide +kernel
 
+/-- Stb. 2023, 484: per 1 januari 2024 gaat de rente van zes naar zeven procent. -/
+theorem art1_verhoging2024 :
+    art1_wettelijkeRente (Datum.nr ⟨2023, 12, 31⟩) = 600 ∧
+    art1_wettelijkeRente (Datum.nr ⟨2024, 1, 1⟩) = 700 := by decide +kernel
+
 end Wetgeving.BesluitWettelijkeRente
