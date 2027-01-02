@@ -1,6 +1,12 @@
 import Basis.Regeling
+import Wetgeving.Europa.AVG.H01.Toepassing
 import Wetgeving.Europa.AVG.H02.Bewaren
+import Wetgeving.Europa.AVG.H02.Rechtmatigheid
+import Wetgeving.Europa.AVG.H03.Informatie
 import Wetgeving.Europa.AVG.H03.Inzage
+import Wetgeving.Europa.AVG.H04.Ontwerp
+import Wetgeving.Europa.AVG.H08.Rechtsmiddelen
+import Wetgeving.Europa.AVG.Scenarios.PresentatieMetSlimmeBril
 
 /-! # Verordening (EU) 2016/679, Algemene verordening gegevensbescherming -/
 

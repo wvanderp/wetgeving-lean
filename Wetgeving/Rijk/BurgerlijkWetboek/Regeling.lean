@@ -323,6 +323,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Woonruimte
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ZiekteEnOntslag
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.SpelEnWeddenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Asielkind
+import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.BetalenMetGegevens
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.BewindInHandelsregister
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.EIDAS
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.ErfrechtEnGemeenschap

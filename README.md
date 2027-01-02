@@ -61,6 +61,7 @@ De eerste zaak gaat over [consulaire bijstand aan een ziek kind in Gaza](Rechtsp
 Een kleinere zaak, waarin de motivering de beslissing wel draagt, gaat over [€ 8 aan aanmaningskosten](Rechtspraak/GerechtshofArnhemLeeuwarden/AanmaningskostenRenkumHof2025/README.md).
 Twee uitspraken die elkaar tegenspreken, gaan over [de afschaffing van de dwangsom in asielzaken](Rechtspraak/RechtbankDenHaag/DwangsomAsielHaarlemRb2026/README.md).
 Een winnares die haar prijs opeist uit een loterij zonder vergunning, staat in [de zaak Bella d'Or](Rechtspraak/RechtbankRoermond/LoterijprijsBellaDorRb2002/README.md).
+Waarom de slimme bril van Meta niet meer mag worden verkocht, en wie haar nog mag dragen, staat bij [het verkoopverbod van december 2026](Rechtspraak/RechtbankAmsterdam/MetaBrilOfflimitsRb2026/README.md).
 
 ## Welke wet is nodig voor welke wet?
 

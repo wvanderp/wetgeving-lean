@@ -107,6 +107,11 @@ oplegt.
 
 - **Buitenlandse organisatie.** Een verklaring van art. 10:122 BW werkt al de dag na de uitspraak, maar doorgaan is pas strafbaar als zij onherroepelijk is (`buitenlandseOrganisatie_later`). In de
   tussentijd kan de rechter een bevel geven (art. 10:122 lid 3 met 2:20 lid 5 BW). Bij een Nederlandse rechtspersoon sluiten bevel en verbod op elkaar aan (`verbod_zonderGat`).
+- **Spionagepen en slimme bril.** Art. 441b vraagt een "daartoe aangebracht" hulpmiddel. Of een in de fabriek ingebouwde camera dat is, zegt de toelichting niet; daarvan hangt af of stiekem filmen op straat met zo'n bril strafbaar is (`lezing_maaktUit`).
+- **Opdracht van een deelnemer.** Art. 139a en 139b laten opnemen in opdracht van een deelnemer toe, art. 139c niet: daar telt de houder van de aansluiting. Voor een telefoongesprek moet "wederrechtelijk" het oplossen (`opdracht_kloof`).
+- **Aankondigen.** Op straat maakt zeggen dat je opneemt het geluid vrij (art. 139b vraagt "heimelijk"), in een besloten ruimte niet (art. 139a) (`aankondigen_geluid`).
+- **Reclame.** Art. 441a verbiedt reclame voor het stiekem opnemen van gesprekken, niet voor het stiekem filmen van mensen (scenario `verkoper`).
+- **Bezit van stiekem beeld.** Art. 139f stelde vroeger ook het bezit strafbaar. Nu loopt dat via art. 139g, dat een misdrijf vraagt: een stiekem op straat gemaakte film (art. 441b, een overtreding) valt erbuiten (scenario `nietSeksueel`).
 
 ## Boek 2 als geheel
 

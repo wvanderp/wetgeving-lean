@@ -135,7 +135,7 @@ artikel of voor het verhaal van de straf op de bestuurder. -/
 def art181_182_lid5_magVerwerken (over : Option Bekendgemaakt) (nodigVoorArtikel nodigVoorVerhaal : Bool) : Bool :=
   over.isSome && (nodigVoorArtikel || nodigVoorVerhaal)
 
-vereist UitvoeringswetAVG voor art181_182_lid5_magVerwerken omdat "paragraaf 3.2: persoonsgegevens van strafrechtelijke aard"
+vereist UitvoeringswetAVG art "31" voor art181_182_lid5_magVerwerken omdat "paragraaf 3.2: persoonsgegevens van strafrechtelijke aard"
 
 /-- **Een naam noemen mag altijd als hij daarmee vrijuit gaat.** Gaat de eigenaar vrijuit door een bekendmaking, dan ging die over
 iemand van wie hij de gegevens daarvoor mag verwerken. Gegevens over een ander, zoals een bijrijder, vallen er niet onder. -/

@@ -16,6 +16,7 @@ import Wetgeving.Rijk.Arbeidsomstandighedenwet.H07.Boeteprocedure
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.H07.Overtredingen
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.Samenhang.BurgerlijkWetboek
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.Samenhang.Eis
+import Wetgeving.Rijk.Arbeidsomstandighedenwet.Samenhang.Gezondheidsgegevens
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.Samenhang.Grondwet
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.Samenhang.Handhaving
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.Samenhang.Raadpleging

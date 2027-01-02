@@ -1,4 +1,5 @@
 import Basis.Regeling
+import Wetgeving.Internationaal.EVRM.H01.Levenssfeer
 import Wetgeving.Internationaal.EVRM.H01.Rechten
 
 /-! # Europees Verdrag voor de Rechten van de Mens -/
