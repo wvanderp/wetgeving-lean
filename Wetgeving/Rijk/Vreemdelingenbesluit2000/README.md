@@ -1,6 +1,6 @@
 # Vreemdelingenbesluit 2000
 
-BWBR0011825, toestand van 2026-12-17, [brontekst](https://wetten.overheid.nl/BWBR0011825/2026-12-17).
+BWBR0011825, toestand van 2027-01-01, [brontekst](https://wetten.overheid.nl/BWBR0011825/2027-01-01).
 
 ## Uitgewerkt
 

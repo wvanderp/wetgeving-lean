@@ -2,20 +2,101 @@
 
 Geschreven door `python3 -I tools/actualiteit.py`; niet met de hand bewerken.
 
-Vergeleken met de officiële registers op 2027-01-01. De peildatum in `Basis/Looptijd.lean` is 2026-12-29.
+Vergeleken met de officiële registers op 2027-01-02. De peildatum in `Basis/Looptijd.lean` is 2026-12-29.
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 300 |
-| gewijzigd, regels nakijken | 0 |
+| actueel | 274 |
+| gewijzigd, regels nakijken | 23 |
 | gewijzigd, onze regels niet geraakt | 0 |
-| vervallen | 10 |
+| vervallen | 13 |
 | niet vergeleken | 4 |
 
 ## Gewijzigd: regels nakijken
 
 Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Regeling.lean op de nieuwe versie.
 
+- [ ] **BesluitActiviteitenLeefomgeving**: 2026-12-18 → [2027-01-01](https://wetten.overheid.nl/BWBR0041330/2027-01-01)
+  - zonder regel, gewijzigd of vervallen: 11
+  - een bijlage is gewijzigd
+- [ ] **BesluitBouwwerkenLeefomgeving**: 2026-12-18 → [2027-01-01](https://wetten.overheid.nl/BWBR0041297/2027-01-01)
+  - nieuwe artikelen: 3.87d
+  - zonder regel, gewijzigd of vervallen: 31
+  - een bijlage is gewijzigd
+- [ ] **BesluitUitvoeringWav2022**: 2026-08-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0046078/2027-01-01)
+  - artikelen met een regel, gewijzigd: 2.1, 2.2, 2.7
+  - verkeerde verwijzing, misschien hersteld: BesluitUitvoeringWav2022 2.1 lid 1 onder d: staat Vreemdelingenwet2000 1 onder t; bedoeld Vreemdelingenwet2000 1
+- [ ] **BesluitWettelijkeRente**: 2026-01-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0047640/2027-01-01)
+  - artikelen met een regel, gewijzigd: 1
+- [ ] **BurgerlijkWetboek**: 2026-12-09 → [2027-01-01](https://wetten.overheid.nl/BWBR0005288/2027-01-01)
+  - artikelen met een regel, gewijzigd: 2:38, 2:41, 2:53a, 2:113, 2:114, 2:116, 2:117a, 2:119, 2:187, 2:223, 2:226, 2:227a
+  - nieuwe artikelen: 2:117aa, 7:610aa
+  - nieuw in de tekst, nog niet in werking: 2:394a (vanaf 2028-01-10)
+- [ ] **Invorderingswet1990**: 2026-10-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0004770/2027-01-01)
+  - artikelen met een regel, gewijzigd: 70h
+  - nieuwe artikelen: 34a
+  - zonder regel, gewijzigd of vervallen: 8
+- [ ] **Omgevingswet**: 2026-07-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0037885/2027-01-01)
+  - gewijzigd en genoemd in onze toelichting: 10.14
+  - zonder regel, gewijzigd of vervallen: 1
+- [ ] **Provinciewet**: 2026-07-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0005645/2027-01-01)
+  - artikelen met een regel, gewijzigd: 20, 29, 80, 81, 222, 222c
+  - met de hand vergelijken, niet als artikel in de bron: 19a
+  - nieuwe artikelen: 19a, 232da, 232ea
+  - verkeerde verwijzing, misschien hersteld: Provinciewet 80 lid 5: staat 19b; bedoeld 19a; vanaf 2027-01-01
+- [ ] **RegelingDomeinlijstenBoa**: 2026-09-08 → [2027-01-01](https://wetten.overheid.nl/BWBR0041447/2027-01-01)
+  - een bijlage is gewijzigd
+- [ ] **RegelingNationaleEZSubsidies**: 2026-12-31 → [2027-01-01](https://wetten.overheid.nl/BWBR0035474/2027-01-01)
+  - artikelen met een regel, gewijzigd: 4.2.a1
+  - zonder regel, gewijzigd of vervallen: 41
+  - een bijlage is gewijzigd
+- [ ] **RegelingTijdelijkeBekostigingOpvang**: 2026-07-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0052748/2027-01-01)
+  - artikelen met een regel, gewijzigd: 8
+  - gewijzigd en genoemd in onze toelichting: 1, 2
+- [ ] **RegelingZorgverzekering**: 2026-12-23 → [2027-01-01](https://wetten.overheid.nl/BWBR0018715/2027-01-01)
+  - zonder regel, gewijzigd of vervallen: 13
+  - een bijlage is gewijzigd
+- [ ] **UitvoeringswetHuurprijzenWoonruimte**: 2026-06-04 → [2027-01-01](https://wetten.overheid.nl/BWBR0014315/2027-01-01)
+  - artikelen met een regel, gewijzigd: 10
+  - zonder regel, gewijzigd of vervallen: 29
+- [ ] **Waterschapswet**: 2026-01-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0005108/2027-01-01)
+  - artikelen met een regel, gewijzigd: 35, 114
+  - met de hand vergelijken, niet als artikel in de bron: 37
+  - nieuwe artikelen: 37, 143a, 144a
+  - verkeerde verwijzing, misschien hersteld: Waterschapswet 55c lid 1: staat 35 lid 4; bedoeld 35 lid 5; vanaf 2027-01-01
+  - verkeerde verwijzing, misschien hersteld: WetOpenOverheid bijlage: staat Waterschapswet 35 lid 4; bedoeld Waterschapswet 35 lid 5; vanaf 2027-01-01
+- [ ] **WetBasisregistratiePersonen**: 2026-10-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0033715/2027-01-01)
+  - artikelen met een regel, gewijzigd: 4.18
+- [ ] **WetEconomischeDelicten**: 2026-11-10 → [2027-01-01](https://wetten.overheid.nl/BWBR0002063/2027-01-01)
+  - artikelen met een regel, gewijzigd: 1, 1a
+- [ ] **WetGemeenschappelijkeRegelingen**: 2025-02-12 → [2027-01-01](https://wetten.overheid.nl/BWBR0003740/2027-01-01)
+  - artikelen met een regel, gewijzigd: 22, 41, 50a, 52, 74, 84
+  - verkeerde verwijzing, misschien hersteld: Gemeentewet 81l: staat WetGemeenschappelijkeRegelingen 51 en WetGemeenschappelijkeRegelingen 52; bedoeld WetGemeenschappelijkeRegelingen 61 en WetGemeenschappelijkeRegelingen 73
+  - verkeerde verwijzing, misschien hersteld: Provinciewet 79l: staat WetGemeenschappelijkeRegelingen 51 en WetGemeenschappelijkeRegelingen 52; bedoeld WetGemeenschappelijkeRegelingen 73 en WetGemeenschappelijkeRegelingen 83
+  - verkeerde verwijzing, misschien hersteld: Waterschapswet 51al: staat WetGemeenschappelijkeRegelingen 51 en WetGemeenschappelijkeRegelingen 52; bedoeld WetGemeenschappelijkeRegelingen 61 en WetGemeenschappelijkeRegelingen 73 en WetGemeenschappelijkeRegelingen 83
+  - verkeerde verwijzing, misschien hersteld: WetGemeenschappelijkeRegelingen 22 lid 4: staat 22 lid 4 en 22 lid 5; bedoeld 22 lid 5 en 22 lid 6; vanaf 2027-01-01
+  - verkeerde verwijzing, misschien hersteld: WetGemeenschappelijkeRegelingen 25 lid 6: staat 22 lid 3 en 22 lid 4 en 22 lid 5; bedoeld 22 lid 3 en 22 lid 5 en 22 lid 6; vanaf 2027-01-01
+  - verkeerde verwijzing, misschien hersteld: WetGemeenschappelijkeRegelingen 50a lid 1 onder b: staat Gemeentewet 25; bedoeld Gemeentewet 87 en Gemeentewet 88
+  - verkeerde verwijzing, misschien hersteld: WetGemeenschappelijkeRegelingen 50a lid 2: staat 50a lid 1; bedoeld 20 lid 1
+  - verkeerde verwijzing, misschien hersteld: WetGemeenschappelijkeRegelingen 50a lid 3: staat 50a lid 2 onder b en 50a lid 2 onder c; bedoeld 50a lid 1 onder b en 50a lid 1 onder c
+  - verkeerde verwijzing, misschien hersteld: WetGemeenschappelijkeRegelingen 52 onder b: staat Gemeentewet 25; bedoeld Gemeentewet 87 en Gemeentewet 88
+  - verkeerde verwijzing, misschien hersteld: WetGemeenschappelijkeRegelingen 74 onder b: staat Gemeentewet 25; bedoeld Gemeentewet 87 en Gemeentewet 88
+  - verkeerde verwijzing, misschien hersteld: WetGemeenschappelijkeRegelingen 84 onder b: staat Gemeentewet 25; bedoeld Gemeentewet 87 en Gemeentewet 88
+- [ ] **WetInlichtingenEnVeiligheidsdiensten2017**: 2026-01-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0039896/2027-01-01)
+  - artikelen met een regel, gewijzigd: 21, 22, 133
+  - gewijzigd en genoemd in onze toelichting: 146
+- [ ] **WetOpDeRechterlijkeIndeling**: 2023-01-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0002080/2027-01-01)
+  - artikelen met een regel, gewijzigd: 7
+- [ ] **WetOpenOverheid**: 2026-08-15 → [2027-01-01](https://wetten.overheid.nl/BWBR0045754/2027-01-01)
+  - artikelen met een regel, gewijzigd: 2.4
+- [ ] **WetPolitiegegevens**: 2026-09-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0022463/2027-01-01)
+  - artikelen met een regel, gewijzigd: 14
+- [ ] **WetboekVanStrafvordering**: 2026-07-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0001903/2027-01-01)
+  - artikelen met een regel, gewijzigd: 27b, 51e
+  - verkeerde verwijzing, misschien hersteld: WetboekVanStrafvordering 27b lid 6: staat 18; bedoeld WetJustitieleEnStrafvorderlijkeGegevens 18
+  - verkeerde verwijzing, misschien hersteld: WetboekVanStrafvordering 27b lid 6: staat 27b lid 3; bedoeld 27b lid 4
+- [ ] **ZuidHollandseOmgevingsverordening**: versie 5 → [versie 6](https://lokaleregelgeving.overheid.nl/CVDR730926/6)
+  - vergelijk de teksten met de hand
 
 ## Vervallen
 
@@ -24,10 +105,13 @@ Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwij
 - **APVNissewaard2016**, sinds 2020-04-29; nog gebruikt door APVNissewaard2020
 - **AanwijzingsbesluitStandplaatsenNissewaard**, sinds 2023-10-04; nog gebruikt door NadereRegelsStandplaatsenNissewaard
 - **ActiviteitenbesluitMilieubeheer**, sinds 2024-01-01; nog gebruikt door APVNissewaard2020
+- [ ] **AfwijkendeSluitingstijdenNissewaard**, sinds 2027-01-02; nog gebruikt door APVNissewaard2020
+- [ ] **Archiefwet1995**, sinds 2027-01-01; nog gebruikt door BurgerlijkWetboek, WetInlichtingenEnVeiligheidsdiensten2017, WetOpenOverheid
 - **BesluitGeluidhinder**, sinds 2024-01-01
 - **BesluitOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door WetMilieubeheer
 - **Bouwbesluit2012**, sinds 2024-01-01; nog gebruikt door APVNissewaard2020
 - [ ] **Procedurerichtlijn**, sinds 2026-06-11; nog gebruikt door DwangsomAsielAmsterdamRb2026, DwangsomAsielHaarlemRb2026, MoratoriumSyrieRvS2026, Procedureverordening, Vreemdelingenwet2000
+- [ ] **Warmtewet**, sinds 2027-01-01; nog gebruikt door Gemeentewet, Provinciewet, Waterschapswet
 - **WetAlgemeneBepalingenOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door InvoeringswetOmgevingswet, Omgevingsbesluit, ToezichthoudersNissewaard
 - **WetGeluidhinder**, sinds 2024-01-01
 - **WetRuimtelijkeOrdening**, sinds 2024-01-01; nog gebruikt door InvoeringswetOmgevingswet
@@ -36,7 +120,6 @@ Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwij
 
 Al bekendgemaakt, nog niet in werking.
 
-- AfwijkendeSluitingstijdenNissewaard: 2027-01-02; vervalt op 2027-01-02
 - VeiligheidsrisicogebiedenNissewaard: 2027-07-17; vervalt op 2027-07-17
 - CollectieveFestiviteitenNissewaard: 2028-01-01; vervalt op 2028-01-01
 - CameratoezichtNissewaard: 2029-01-01; vervalt op 2029-01-01
@@ -45,8 +128,9 @@ Het Basiswettenbestand toont een nieuwe versie van een wet meestal pas rond de d
 
 ## Nieuwe wetten
 
-In werking na 2024-02-09 en nog niet in dit project. 97 wetten die andere wetten wijzigen, zijn weggelaten: de gewijzigde wetten staan hierboven.
+In werking na 2024-02-09 en nog niet in dit project. 109 wetten die andere wetten wijzigen, zijn weggelaten: de gewijzigde wetten staan hierboven.
 
+- [ ] 2027-01-01: [Archiefwet 2026](https://wetten.overheid.nl/BWBR0052739)
 - [ ] 2026-10-16: [Wijzigingswet Wet terugkeer en vreemdelingenbewaring, enz. (handhaven mogelijkheden maatregelen ten aanzien van overlastgevende vreemdelingen, verruimen mogelijkheden ongewenstverklaring en verhogen strafmaximum van artikel 197, Wetboek van Strafrecht)](https://wetten.overheid.nl/BWBR0053236)
 - [ ] 2026-10-16: [Wet terugkeer en vreemdelingenbewaring](https://wetten.overheid.nl/BWBR0053231)
 - [ ] 2026-08-15: [Wet weerbaarheid kritieke entiteiten](https://wetten.overheid.nl/BWBR0052871)
