@@ -41,15 +41,16 @@ theorem relatie_alleenNamens (b : Band) : (Klager.verwant b false).magKlagen = f
 inductive BeklaagdeVeteraan where
   /-- a -/
   | bestuursorgaan (g : Gedraging)
-  /-- b: een orgaan of medewerker (lid 3) van een rechtspersoon die geen bestuursorgaan is. `taak`: een taak ten aanzien van veteranen, bij of krachtens de wet (1°) of anderszins (2°). -/
-  | rechtspersoon (taak : Bool)
+  /-- b: een orgaan van een rechtspersoon met een taak voor veteranen of een medewerker ervan.
+  Bij een medewerker geeft het laatste argument aan of hij in zijn functie handelde (lid 3). -/
+  | rechtspersoon (taak : Bool) (inFunctieAlsMedewerker : Bool := true)
   deriving DecidableEq, Repr
 
 /-- Art. 11h lid 1: kan over deze instantie worden geklaagd? -/
 @[artikel "11h" 1]
 def BeklaagdeVeteraan.klachtMogelijk : BeklaagdeVeteraan → Bool
   | .bestuursorgaan g => g.onderDeWet
-  | .rechtspersoon taak => taak
+  | .rechtspersoon taak inFunctie => taak && inFunctie
 
 /-- **In een gemeente met een eigen ombudsman kan een kind wel naar de Kinderombudsman, maar een veteraan niet naar de Veteranenombudsman.** Art. 11c lid 1 onder a maakt een uitzondering op art. 1a, art. 11h niet. -/
 theorem veteraan_nietEigenVoorziening (d : Decentraal) : let g : Gedraging := { orgaan := .decentraal d, instantie := .decentraal }
@@ -59,6 +60,14 @@ theorem veteraan_nietEigenVoorziening (d : Decentraal) : let g : Gedraging := { 
 /-- **De Veteranenombudsman gaat over elke organisatie met een taak voor veteranen, de Kinderombudsman alleen over vier terreinen.** Een sportvereniging voor veteranen valt eronder, een gewone jeugdsportclub niet. -/
 theorem veteraan_elkTerrein : (BeklaagdeVeteraan.rechtspersoon true).klachtMogelijk = true ∧ (BeklaagdeVeteraan.rechtspersoon false).klachtMogelijk = false ∧
     (BeklaagdeJeugd.rechtspersoon false .ander).klachtMogelijk = false := by decide
+
+/-! ## Gedraging van een medewerker (art. 11h lid 3) -/
+
+/-- Bij een veteraneninstelling kan een klacht over een medewerker in functie worden behandeld.
+Privégedrag wordt op deze grond niet aan de instelling toegerekend. -/
+theorem art11h_lid3_medewerker :
+    (BeklaagdeVeteraan.rechtspersoon true true).klachtMogelijk = true ∧
+    (BeklaagdeVeteraan.rechtspersoon true false).klachtMogelijk = false := by decide
 
 /-! ## Bevoegdheden (art. 11g) -/
 

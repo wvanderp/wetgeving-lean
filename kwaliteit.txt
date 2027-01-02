@@ -14,7 +14,7 @@ Alcoholbesluit 21 0 0
 Alcoholwet 36 2 0
 AlgemeneTermijnenwet 22 3 0
 AlgemeneWetBestuursrecht 1216 386 0
-AlgemeneWetInzakeRijksbelastingen 17 2 0
+AlgemeneWetInzakeRijksbelastingen 18 0 0
 AlgemeneWetOpHetBinnentreden 13 0 0
 Arbeidsomstandighedenwet 201 0 0
 Auteurswet 11 0 0
@@ -35,7 +35,7 @@ BesluitOmgevingsrecht 3 0 0
 BesluitPandbeleningsvergoeding 1 0 0
 BesluitPersonenvervoer2000 4 0 0
 BesluitProceskostenBestuursrecht 15 0 0
-BesluitUitvoeringWav2022 23 0 0
+BesluitUitvoeringWav2022 24 0 0
 BesluitVaststellingZomertijd 3 1 0
 BesluitVergoedingIncassokosten 9 0 0
 BesluitVervoerGevaarlijkeStoffen 4 1 0
@@ -67,7 +67,7 @@ GelijkstellingFeestdagen2025 1 0 0
 Gemeentewet 862 75 0
 GevolgenNaamVolkshuisvesting1958 1 0 0
 GevolgenNaamZakenOverzee1958 1 0 0
-Grondwet 394 87 1
+Grondwet 394 85 0
 Handelsregisterwet2007 3 0 0
 HandvestGrondrechten 5 0 0
 HeimelijkFilmenSpottersRb2021 1 0 0
@@ -155,7 +155,7 @@ InstellingsbesluitMarechaussee2026 11 0 0
 IntrekkingDefensie1914 1 0 0
 InvoeringsbesluitOmgevingswet 31 0 0
 InvoeringswetOmgevingswet 20 0 0
-Invorderingswet1990 15 0 0
+Invorderingswet1990 18 0 0
 KaderwetSubsidiesIenM 4 0 0
 KamerverhuurNissewaard 8 2 0
 Kieswet 416 1 0
@@ -258,7 +258,7 @@ Postwet2009 25 0 0
 Procedurerichtlijn 7 0 0
 Procedureverordening 46 0 0
 ProceskostenNietTijdigHR2012 1 0 0
-Provinciewet 560 0 0
+Provinciewet 559 0 0
 RVV1990 12 0 0
 RegelingAanwijzingConsumentenvuurwerk 9 0 0
 RegelingCoCreatieInstellingen 23 0 0
@@ -350,7 +350,7 @@ WetOpDeKansspelen 28 2 0
 WetOpDeLijkbezorging 4 1 0
 WetOpDeNaburigeRechten 4 0 0
 WetOpDeOndernemingsraden 311 0 0
-WetOpDeRechterlijkeIndeling 13 1 0
+WetOpDeRechterlijkeIndeling 14 1 0
 WetOpDeRechterlijkeOrganisatie 359 93 0
 WetOpenOverheid 109 0 0
 WetOpenbareManifestaties 29 1 0

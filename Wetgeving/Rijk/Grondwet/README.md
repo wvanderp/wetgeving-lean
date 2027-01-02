@@ -50,6 +50,9 @@ Open normen en feiten zijn invoer: of een onderscheid gerechtvaardigd is, wat ee
 
 ## Koppelingen
 
+- Art. 104 is gekoppeld aan art. 1 lid 2 van de [AWR](../AlgemeneWetInzakeRijksbelastingen/README.md):
+  rijksbelastingen in de zin van de AWR hebben de grondslag uit de eerste volzin van art. 104.
+
 - [Wom](../WetOpenbareManifestaties/README.md) art. 1 gebruikt `art6_lid2_gebouwOfBeslotenPlaats`; Wom art. 2 is gekoppeld aan de doelen van art. 6 lid 2 en 9 lid 2 (`art2_conform_grondwet`).
 - [Kieswet](../Kieswet/README.md) art. Y 4 gebruikt `art56_kanLidZijn`.
 - Art. 112 lid 1 dient de [zaak over consulaire bijstand in Gaza](../../../Rechtspraak/RechtbankDenHaag/ConsulaireBijstandGazaRb2026/README.md).

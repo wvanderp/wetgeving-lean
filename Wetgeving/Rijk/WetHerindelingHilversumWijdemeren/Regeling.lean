@@ -1,5 +1,6 @@
 import Basis.Regeling
 import Wetgeving.Rijk.WetHerindelingHilversumWijdemeren.P1.Herindeling
+import Wetgeving.Rijk.WetHerindelingHilversumWijdemeren.Samenhang.Rechtsgebied
 
 /-! # Wet herindeling gemeenten Hilversum en Wijdemeren -/
 

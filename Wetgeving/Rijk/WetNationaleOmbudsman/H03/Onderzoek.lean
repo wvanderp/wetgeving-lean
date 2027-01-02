@@ -18,7 +18,7 @@ structure Kamerverzoek where
   inBehandeling : Bool
   /-- De commissie heeft haar conclusie al voorgesteld. -/
   conclusieVoorgesteld : Bool
-  /-- Er is een nieuw feit bekend geworden dat tot een ander oordeel had kunnen leiden. -/
+  /-- Er is een nieuw feit of een nieuwe omstandigheid bekend geworden dat tot een ander oordeel had kunnen leiden. -/
   nieuwFeit : Bool := false
   deriving DecidableEq, Repr
 
@@ -107,16 +107,24 @@ structure Gegeven where
   belangen : List WetOpenOverheid.Belang
   deriving DecidableEq, Repr
 
-/-- Art. 11e lid 1 en 16 lid 1, tweede zin: mag het gegeven naar deze ontvanger? Wat art. 5.1 Woo tegenhoudt, mag alleen vertrouwelijk naar de leden van de Staten-Generaal en de ministers. -/
+/-- Art. 11e lid 1 en art. 16 lid 1: gegevens die onder art. 5.1 Woo achterwege blijven,
+kunnen alleen vertrouwelijk naar Kamerleden en ministers. -/
 @[artikel "11e" 1, artikel "16" 1]
-def Gegeven.magNaar (g : Gegeven) (o : Ontvanger) : Bool := !WetOpenOverheid.art5_1_achterwege g.soort g.belangen || o == .statenGeneraal || o == .ministers
+def Gegeven.magNaar (g : Gegeven) (o : Ontvanger) (vertrouwelijk : Bool := false) : Bool :=
+  !WetOpenOverheid.art5_1_achterwege g.soort g.belangen ||
+    (vertrouwelijk && (o == .statenGeneraal || o == .ministers))
 
-/-- **Een Kamerlid mag lezen wat een gemeenteraadslid en de krant niet krijgen.** Een gegeven waarvan het delen de veiligheid van de Staat zou schaden, kan vertrouwelijk bij het verslag voor de Kamer. -/
-theorem verslag_vertrouwelijk (d : Decentraal) (w : Bool) : let g : Gegeven := { belangen := [⟨.veiligheidStaat, w⟩] }
-    g.magNaar .statenGeneraal = true ∧ g.magNaar .ministers = true ∧ g.magNaar (.bestuurVan d) = false ∧ g.magNaar .anderen = false ∧
-      (Gegeven.mk .gewoon []).magNaar .anderen = true ∧ jaarverslagAan [] (.bestuurVan d) = false ∧ jaarverslagAan [d] (.bestuurVan d) = true := by
+/-- Een gegeven dat de staatsveiligheid raakt kan in een vertrouwelijke bijlage voor de Kamers
+en voor ministers. Een openbaar exemplaar of een bijlage voor de gemeenteraad mag het niet bevatten. -/
+theorem verslag_vertrouwelijk (d : Decentraal) (w : Bool) :
+    let g : Gegeven := { belangen := [⟨.veiligheidStaat, w⟩] }
+    g.magNaar .statenGeneraal true = true ∧ g.magNaar .statenGeneraal false = false ∧
+    g.magNaar .ministers true = true ∧ g.magNaar .ministers false = false ∧
+    g.magNaar (.bestuurVan d) true = false ∧ g.magNaar .anderen true = false ∧
+    (Gegeven.mk .gewoon []).magNaar .anderen = true ∧
+    jaarverslagAan [] (.bestuurVan d) = false ∧ jaarverslagAan [d] (.bestuurVan d) = true := by
   have h : WetOpenOverheid.art5_1_achterwege .gewoon [⟨.veiligheidStaat, w⟩] = true := by cases w <;> decide
-  refine ⟨?_, ?_, ?_, ?_, rfl, rfl, by simp [jaarverslagAan]⟩ <;> simp [Gegeven.magNaar, h]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, rfl, rfl, by simp [jaarverslagAan]⟩ <;> simp [Gegeven.magNaar, h]
 
 /-- Art. 11e lid 2 en 16 lid 2: het verslag wordt openbaar gemaakt en is voor iedereen te krijgen. -/
 @[artikel "11e" 2, artikel "16" 2]

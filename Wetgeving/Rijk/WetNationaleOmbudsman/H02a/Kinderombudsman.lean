@@ -68,15 +68,16 @@ inductive Terrein where
 inductive BeklaagdeJeugd where
   /-- a -/
   | bestuursorgaan (g : Gedraging)
-  /-- b: een orgaan of medewerker (lid 3) van een rechtspersoon die geen bestuursorgaan is. `wettelijkeTaak`: 1°, een taak ten aanzien van jeugdigen bij of krachtens de wet. -/
-  | rechtspersoon (wettelijkeTaak : Bool) (terrein : Terrein)
+  /-- b: een orgaan van een rechtspersoon of een medewerker ervan. Bij een medewerker geeft
+  het laatste argument aan of hij in de uitoefening van zijn functie handelde (lid 3). -/
+  | rechtspersoon (wettelijkeTaak : Bool) (terrein : Terrein) (inFunctieAlsMedewerker : Bool := true)
   deriving DecidableEq, Repr
 
 /-- Art. 11c lid 1: kan een ieder hierover klagen bij de Kinderombudsman? Bij een bestuursorgaan telt een eigen voorziening van de gemeente niet mee. -/
 @[artikel "11c" 1]
 def BeklaagdeJeugd.klachtMogelijk : BeklaagdeJeugd → Bool
   | .bestuursorgaan g => { g with instantie := .nationaal }.onderDeWet
-  | .rechtspersoon wettelijkeTaak terrein => wettelijkeTaak || terrein != .ander
+  | .rechtspersoon wettelijkeTaak terrein inFunctie => inFunctie && (wettelijkeTaak || terrein != .ander)
 
 /-- **Over een gemeente met een eigen ombudsman kan een kind toch naar de Kinderombudsman**, ook waar de Nationale ombudsman zelf niet bevoegd is. -/
 theorem kinderombudsman_ookEigenVoorziening (d : Decentraal) : let g : Gedraging := { orgaan := .decentraal d, instantie := .decentraal }
@@ -86,6 +87,14 @@ theorem kinderombudsman_ookEigenVoorziening (d : Decentraal) : let g : Gedraging
 /-- **Over een school of ziekenhuis kan een kind klagen, over een sportclub niet**, tenzij die een wettelijke taak voor jeugdigen heeft. -/
 theorem kinderombudsman_sportclub (t : Terrein) : ((BeklaagdeJeugd.rechtspersoon false t).klachtMogelijk = false ↔ t = .ander) ∧ (BeklaagdeJeugd.rechtspersoon true t).klachtMogelijk = true := by
   cases t <;> decide
+
+/-! ## Gedraging van een medewerker (art. 11c lid 3) -/
+
+/-- Een gedraging van een zorgmedewerker wordt aan de instelling toegerekend als zij in de
+uitoefening van de functie plaatsvond. Een gedraging in privétijd geeft die grondslag niet. -/
+theorem art11c_lid3_zorgmedewerker :
+    (BeklaagdeJeugd.rechtspersoon false .gezondheidszorg true).klachtMogelijk = true ∧
+    (BeklaagdeJeugd.rechtspersoon false .gezondheidszorg false).klachtMogelijk = false := by decide
 
 /-! ## Onderzoek (art. 11d) -/
 
@@ -110,7 +119,7 @@ def Kinderklacht.geldendeGronden (k : Kinderklacht) : List Awb.GeenPlicht := if 
 def Kinderklacht.onderzoeksplicht (k : Kinderklacht) : Awb.Onderzoeksplicht :=
   if !k.over.klachtMogelijk then .onbevoegd else
     match k.over, Awb.onderzoeksplicht k.feiten k.geldendeGronden k.termijn k.ingediend with
-    | .rechtspersoon _ _, .verplicht => .vrij
+    | .rechtspersoon _ _ _, .verplicht => .vrij
     | _, p => p
 
 /-- **Een klacht over een school of jeugdhulpinstelling hoeft de Kinderombudsman nooit te onderzoeken.** -/

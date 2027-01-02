@@ -72,6 +72,12 @@ Bij de gelijke artikelen gelden dezelfde keuzes als bij de Gemeentewet. Daarnaas
 - **Massa van een auto.** Tussen twee regels van de tabel van art. 222 wordt afgerond zoals in de Wet op de motorrijtuigenbelasting 1994.
 - **Raad van State bij goedkeuring.** Art. 259 lid 3 zegt niet uitdrukkelijk dat zij moet worden gehoord; de regel eist het dus niet.
 
+## Historische opcenten
+
+[H15/Opcenten2026.lean](H15/Opcenten2026.lean) bewaart het oude art. 222 lid 4 en rekent met het
+plafond van art. 84a lid 2 van de Wet op de motorrijtuigenbelasting 1994. Beide bepalingen zijn per
+1 januari 2027 vervallen.
+
 ## Wat ontbreekt
 
 - De algemene maatregelen van bestuur waar de wet naar verwijst zijn niet opgezocht: de ambtsinstructie van de commissaris, het rechtspositiebesluit en het besluit begroting en verantwoording.

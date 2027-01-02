@@ -1,6 +1,6 @@
 # Besluit uitvoering Wet arbeid vreemdelingen 2022
 
-BWBR0046078, toestand van 2026-08-01, [brontekst](https://wetten.overheid.nl/BWBR0046078/2026-08-01).
+BWBR0046078, toestand van 2027-01-01, [brontekst](https://wetten.overheid.nl/BWBR0046078/2027-01-01).
 
 Wie mag er zonder tewerkstellingsvergunning werken, en wie krijgt een document waarop staat dat arbeid vrij is?
 
@@ -13,16 +13,25 @@ Wie mag er zonder tewerkstellingsvergunning werken, en wie krijgt een document w
 - [H07/Aantekening.lean](H07/Aantekening.lean): art. 7.1–7.7, de aantekening van vrije arbeid.
 - [H08/Weigering.lean](H08/Weigering.lean): art. 8.1, seksuele handelingen.
 
-## Bedragen per maand, vanaf 1 januari 2026
+## Bedragen per maand
 
-| Wie | Ten minste (zonder vakantiebijslag) |
-|---|---:|
-| kennismigrant van dertig of ouder; blauwe kaart | € 5.942 |
-| kennismigrant onder de dertig | € 4.357 |
-| blauwe kaart, hooguit drie jaar na het behalen van het diploma | € 4.754 |
-| kennismigrant na een zoekjaar; startende onderneming | € 3.122 |
+| Categorie | 2026 | 2027 |
+|---|---:|---:|
+| kennismigrant van dertig of ouder of gewone blauwe kaart | € 5.942 | € 6.168 |
+| kennismigrant onder de dertig | € 4.357 | € 4.523 |
+| verlaagd criterium Europese blauwe kaart | € 4.754 | € 4.935 |
+| kennismigrant die aan het zoekjaarcriterium voldoet of startende onderneming | € 3.122 | € 3.241 |
 
-Zij veranderen elk jaar op 1 januari. Kijk dit bestand dan opnieuw na.
+De maandbedragen zijn exclusief vakantiebijslag en volgen de publicaties voor
+[2026](https://zoek.officielebekendmakingen.nl/stcrt-2025-43553.html) en
+[2027](https://zoek.officielebekendmakingen.nl/stcrt-2026-43045.html).
+De verlaagde blauwekaartgrens is zelfstandig geïndexeerd en in 2027 één euro hoger dan
+vier vijfde van de gewone grens, afgerond op de dichtstbijzijnde euro.
+
+Bij een eerste aanvraag of verlenging is volgens de [IND](https://ind.nl/nl/inkomenseisen-normbedragen)
+de aanvraagdatum de loonpeildag. Bij een werkgeverswissel geldt de begindatum van het nieuwe
+dienstverband. Die peildag en de toepasselijke leeftijdscategorie zijn invoer. Zonder opgegeven
+loonpeildag gebruikt het model de beoordeelde dag. Voor een startupbaan telt de beoordeelde dag.
 
 ## Overgangsrecht
 

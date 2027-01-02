@@ -258,12 +258,27 @@ structure Eed where
   afgelegd : Dag
   deriving DecidableEq, Repr
 
-/-- Art. 8: mag de ombudsman op deze dag zijn ambt aanvaarden? Eerst de eed. -/
+/-- Art. 8: de eed gaat vooraf aan de aanvaarding. Als beide op dezelfde dag
+vallen, geeft het laatste argument aan of de eed die dag eerst kwam. -/
 @[artikel "8"]
-def Eed.magAanvaarden (e : Eed) (op : Dag) : Bool := e.zuivering && e.trouwAanGrondwet && e.bijVoorzitterTweedeKamer && decide (e.afgelegd ≤ op)
+def Eed.magAanvaarden (e : Eed) (op : Dag) (eedEerstOpDezelfdeDag : Bool := true) : Bool :=
+  e.zuivering && e.trouwAanGrondwet && e.bijVoorzitterTweedeKamer &&
+    (decide (e.afgelegd < op) || (decide (e.afgelegd = op) && eedEerstOpDezelfdeDag))
 
 /-- Elk onderdeel van de eed telt, en later zweren herstelt het begin niet. -/
-theorem eed_elkeEis (a op : Dag) (z t v : Bool) : (Eed.mk z t v a).magAanvaarden op = true ↔ z = true ∧ t = true ∧ v = true ∧ a ≤ op := by
-  simp [Eed.magAanvaarden, and_assoc]
+theorem eed_elkeEis (a op : Dag) (z t v : Bool) :
+    (Eed.mk z t v a).magAanvaarden op = true ↔ z = true ∧ t = true ∧ v = true ∧ a ≤ op := by
+  have h : (a < op ∨ a = op) ↔ a ≤ op := by
+    constructor
+    · rintro (h | rfl)
+      · exact Nat.le_of_lt h
+      · exact Nat.le_refl _
+    · exact Nat.lt_or_eq_of_le
+  simp [Eed.magAanvaarden, and_assoc, h]
+
+/-- Wie 's ochtends het ambt aanvaardt en 's middags de eed aflegt, is te laat. -/
+theorem eed_dezelfdeDag (d : Dag) : let e := Eed.mk true true true d
+    e.magAanvaarden d false = false ∧ e.magAanvaarden d true = true := by
+  simp [Eed.magAanvaarden]
 
 end Wetgeving.WetNationaleOmbudsman

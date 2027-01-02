@@ -37,3 +37,19 @@ Uitvoering: het [Besluit bestuursorganen WNo](../BesluitBestuursorganenWNo/READM
   voor politieke ambtsdragers en de Wet College voor de rechten van de mens.
 - Hoofdstuk 9 Awb geldt volgens art. 3 lid 3 van de Invoeringswet BES ook voor organen op de eilanden van art. 1a lid 1 onder d en e. Hoe het zit met onderdeel b, is niet nagegaan.
 - De kamerstukken en de praktijk van de ombudsman zijn niet geraadpleegd. Of de wetgever een bevinding heeft voorzien, is dus niet bekend.
+
+## Nagekeken
+
+Op 2 januari 2027 zijn met shuf twintig artikelen uit de al gemodelleerde artikelen getrokken.
+In trekkingvolgorde zijn dat 11c, 11i, 15, 1c, 1, 13, 1b, 12, 16, 11h, 8, 11e, 19, 11a,
+10, 11b, 17, 11, 14 en 1d. De leden zijn naast de geldende tekst van 1 juli 2022 gelegd.
+
+Negen fouten in het model zijn hersteld: de volgorde van het openbare register (art. 1b), de
+uitzondering daarop voor de bijzondere ombudsmannen (art. 1d), de volgorde van eed en aanvaarding
+op dezelfde dag (art. 8), drie regels over invallers (art. 10 leden 2, 6 en 7), de toerekening
+van gedragingen van medewerkers in functie (art. 11c en 11h lid 3) en de vertrouwelijkheid
+van een bijlage bij het jaarverslag (art. 11e en 16).
+
+De voorschriften voor een spoedige vervanging of waarneming en de algemene voordrachtsregel
+van art. 17 zijn niet afzonderlijk getoetst in Lean. De voordracht is uitgewerkt voor
+personeelsbesluiten van het bureau.
