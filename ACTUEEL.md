@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2027-01-02. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 276 |
-| gewijzigd, regels nakijken | 21 |
+| actueel | 277 |
+| gewijzigd, regels nakijken | 20 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 13 |
 | niet vergeleken | 4 |
@@ -27,10 +27,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - artikelen met een regel, gewijzigd: 2:38, 2:41, 2:53a, 2:113, 2:114, 2:116, 2:117a, 2:119, 2:187, 2:223, 2:226, 2:227a
   - nieuwe artikelen: 2:117aa, 7:610aa
   - nieuw in de tekst, nog niet in werking: 2:394a (vanaf 2028-01-10)
-- [ ] **Invorderingswet1990**: 2026-10-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0004770/2027-01-01)
-  - artikelen met een regel, gewijzigd: 70h
-  - nieuwe artikelen: 34a
-  - zonder regel, gewijzigd of vervallen: 8
 - [ ] **Omgevingswet**: 2026-07-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0037885/2027-01-01)
   - gewijzigd en genoemd in onze toelichting: 10.14
   - zonder regel, gewijzigd of vervallen: 1
