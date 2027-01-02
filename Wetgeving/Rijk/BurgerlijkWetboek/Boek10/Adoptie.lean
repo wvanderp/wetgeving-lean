@@ -1,7 +1,7 @@
 import Basis.Verwijzing
 
 /-!
-# Burgerlijk Wetboek Boek 10, art. 10:108, 10:109 en 10:111: erkenning en omzetting van een buitenlandse adoptie
+# Burgerlijk Wetboek Boek 10, art. 10:108 tot en met 10:111: erkenning, gevolgen en omzetting van een buitenlandse adoptie
 
 Bron: BWBR0030068, toestand 1 juli 2026.
 <https://wetten.overheid.nl/BWBR0030068/2026-07-01>
@@ -69,6 +69,8 @@ def erkendVanRechtswege (a : Adoptiebeslissing) : Bool :=
 def erkendDoorRechter (a : Adoptiebeslissing) : Bool :=
   a.autoriteitBevoegd && a.oudersInNederland && a.wetOpnemingNageleefd && a.belangKind && a.geenWeigeringsgrond && a.rechterVastgesteld
 
+vereist WetOpnemingBuitenlandseKinderenTerAdoptie voor erkendDoorRechter omdat "art. 10:109 lid 1 onder a eist dat de bepalingen van die wet in acht zijn genomen; of dat zo is, is nu invoer"
+
 /-- **Koppelpunt Rijkswet op het Nederlanderschap 5b**: de adoptie voldoet aan art. 10:108 of 10:109. -/
 @[artikel "10:108", artikel "10:109"]
 def erkend (a : Adoptiebeslissing) : Bool := a.erkendVanRechtswege || a.erkendDoorRechter
@@ -98,5 +100,29 @@ def art10_111_omzettingMogelijk (verbreektBetrekkingen woontInNederland permanen
 /-- **Een sterke adoptie valt niet om te zetten**, en een kind dat hier tijdelijk is ook niet. -/
 theorem art10_111_grenzen (v w p t : Bool) (h : v = true ∨ p = false) : art10_111_omzettingMogelijk v w p t = false := by
   rcases h with rfl | rfl <;> simp [art10_111_omzettingMogelijk]
+
+/-- Wat de erkenning van een buitenlandse adoptie meebrengt (art. 10:110 lid 1). -/
+structure Adoptiegevolg where
+  /-- a: de familierechtelijke betrekkingen met de adoptiefouders en, in voorkomend geval, hun bloedverwanten. -/
+  betrekkingenMetAdoptiefouders : Bool
+  /-- b: het gezag van de adoptiefouders. -/
+  gezag : Bool
+  /-- c: de verbreking van de banden met moeder en vader en hun bloedverwanten. -/
+  oudeBandenVerbroken : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 10:110: de erkenning van art. 10:108 en 10:109 houdt de gevolgen van lid 1 in. De oude banden zijn hier alleen verbroken als de adoptie dat
+gevolg had waar zij plaatsvond (`verbreektDaar`, lid 1 onder c en lid 2). Zonder erkenning heeft zij hier geen van deze gevolgen. -/
+@[artikel "10:110" 1, artikel "10:110" 2]
+def art10_110_gevolgen (a : Adoptiebeslissing) (verbreektDaar : Bool) : Adoptiegevolg :=
+  ⟨a.erkend, a.erkend, a.erkend && verbreektDaar⟩
+
+/-- **Een zwakke adoptie blijft hier zwak:** de adoptiefouders krijgen gezag, de oude banden blijven, en dan kan zij worden omgezet
+(art. 10:111). -/
+theorem art10_110_lid2_zwak (a : Adoptiebeslissing) (h : a.erkend = true) :
+    art10_110_gevolgen a false = ⟨true, true, false⟩ ∧
+    art10_111_omzettingMogelijk (art10_110_gevolgen a false).oudeBandenVerbroken true true true = true ∧
+    art10_111_omzettingMogelijk (art10_110_gevolgen a true).oudeBandenVerbroken true true true = false := by
+  simp [art10_110_gevolgen, art10_111_omzettingMogelijk, h]
 
 end Wetgeving.BurgerlijkWetboek

@@ -516,3 +516,11 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
   alleen bij het partnerschap (`art10_32_onderA_grenzen`).
 - **Art. 11 van het Verdrag noemt het geregistreerd partnerschap niet als grond om erkenning te weigeren**, en art. 10:32 onder a wel. Of dat met het Verdrag strookt, is niet beslist; art. 14 laat weigering ook toe bij
   kennelijke strijd met de openbare orde.
+
+### Boek 10: de overige titels
+
+- **Art. 10:59 noemt alleen de ontbinding.** De afdeling en art. 10:57 gaan over "ontbinding van het huwelijk of scheiding van tafel en bed", maar de weigering wegens de openbare orde geldt naar de tekst alleen voor een
+  "ontbinding van het huwelijk". De regel weigert daarom een scheiding van tafel en bed niet op die grond (`art10_59_tafelEnBed`).
+- **Art. 10:95 lid 3 wijst niets aan als geen recht toestemming eist.** Bij meer nationaliteiten geldt het recht "volgens hetwelk toestemming is vereist". Eist geen ervan haar, dan is er geen recht; wij nemen het eerste. Art. 10:105
+  lid 2 heeft hetzelfde.
+- Redactie: art. 10:100 lid 4 "artikel 98lid 1", en art. 10:104 "inderlandelijke adoptie".
