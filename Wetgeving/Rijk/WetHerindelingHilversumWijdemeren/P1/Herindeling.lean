@@ -1,7 +1,6 @@
 import Wetgeving.Rijk.WetAlgemeneRegelsHerindeling.H05.Voorschriften
 import Wetgeving.Rijk.WetAlgemeneRegelsHerindeling.H06.Rechtsopvolging
 import Wetgeving.Rijk.WetAlgemeneRegelsHerindeling.H07.Zittingsduur
-import Wetgeving.Rijk.WetOpDeRechterlijkeIndeling.H01.Arrondissementen
 
 /-!
 # Wet herindeling gemeenten Hilversum en Wijdemeren, art. 1–3 en 7
@@ -23,7 +22,7 @@ inductive Gemeente where
   | hilversum | wijdemeren
   deriving DecidableEq, Repr
 
-/-- Art. 7: de inwerkingtreding bij koninklijk besluit. De dag komt uit het Basiswettenbestand; het besluit zelf is niet gelezen. -/
+/-- Art. 7: in werking op de dag na uitgifte van Stb. 2026, 257. Dat Staatsblad is op 10 september 2026 uitgegeven. -/
 @[artikel "7"]
 def art7_inwerkingtreding : Datum := ⟨2026, 9, 11⟩
 
@@ -72,12 +71,5 @@ theorem kalender :
     aftreedjaar herindeling.jaar = 2030 ∧
     art28_oudGeldt herindeling ⟨2028, 12, 31⟩ none = true ∧ art28_oudGeldt herindeling ⟨2029, 1, 1⟩ none = false := by
   decide +kernel
-
-/-- **Voor de rechter verandert er niets**: Wijdemeren en Hilversum vallen allebei onder de rechtbank Midden-Nederland en hetzelfde gerechtshof. -/
-theorem zelfdeRechtbank :
-    (⟨"Wijdemeren", .noordHolland⟩ : WetOpDeRechterlijkeIndeling.Gemeente).arrondissement = some .middenNederland ∧
-      (⟨"Hilversum", .noordHolland⟩ : WetOpDeRechterlijkeIndeling.Gemeente).arrondissement = some .middenNederland ∧
-      (⟨"Wijdemeren", .noordHolland⟩ : WetOpDeRechterlijkeIndeling.Gemeente).ressort =
-        (⟨"Hilversum", .noordHolland⟩ : WetOpDeRechterlijkeIndeling.Gemeente).ressort := by decide +kernel
 
 end Wetgeving.WetHerindelingHilversumWijdemeren

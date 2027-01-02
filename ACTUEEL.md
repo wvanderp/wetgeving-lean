@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2027-01-02. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 277 |
-| gewijzigd, regels nakijken | 20 |
+| actueel | 278 |
+| gewijzigd, regels nakijken | 19 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 13 |
 | niet vergeleken | 4 |
@@ -76,8 +76,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
 - [ ] **WetInlichtingenEnVeiligheidsdiensten2017**: 2026-01-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0039896/2027-01-01)
   - artikelen met een regel, gewijzigd: 21, 22, 133
   - gewijzigd en genoemd in onze toelichting: 146
-- [ ] **WetOpDeRechterlijkeIndeling**: 2023-01-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0002080/2027-01-01)
-  - artikelen met een regel, gewijzigd: 7
 - [ ] **WetOpenOverheid**: 2026-08-15 → [2027-01-01](https://wetten.overheid.nl/BWBR0045754/2027-01-01)
   - artikelen met een regel, gewijzigd: 2.4
 - [ ] **WetPolitiegegevens**: 2026-09-01 → [2027-01-01](https://wetten.overheid.nl/BWBR0022463/2027-01-01)

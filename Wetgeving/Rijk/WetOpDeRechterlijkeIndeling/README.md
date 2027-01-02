@@ -1,6 +1,6 @@
 # Wet op de rechterlijke indeling
 
-BWBR0002080, toestand van 2023-01-01, [brontekst](https://wetten.overheid.nl/BWBR0002080/2024-02-09).
+BWBR0002080, toestand van 2027-01-01, [brontekst](https://wetten.overheid.nl/BWBR0002080/2027-01-01).
 
 Elk artikel heeft een regel. Fouten in de tekst staan in [BEVINDINGEN.md](BEVINDINGEN.md).
 
@@ -13,12 +13,19 @@ Elk artikel heeft een regel. Fouten in de tekst staan in [BEVINDINGEN.md](BEVIND
 Bewezen is dat elke gemeente in hoogstens één arrondissement ligt (`hoogstensEenArrondissement`) en dat elke provincie buiten Noord-Holland, Zuid-Holland en
 Noord-Brabant in haar geheel in één arrondissement ligt (`andereProvincies`).
 
+## Herindeling Hilversum en Wijdemeren
+
+Sinds 1 januari 2027 noemt art. 7 alleen Hilversum voor het samengevoegde grondgebied. Op 31 december
+2026 vielen beide gemeenten nog afzonderlijk onder de rechtbank Midden-Nederland.
+De historische toets voor Wijdemeren staat in `Gemeente.arrondissementOp`.
+[Stb. 2026, 208](https://zoek.officielebekendmakingen.nl/stb-2026-208.html)
+
 ## Gekozen lezingen
 
 - "Watersland" (art. 8) is de gemeente Waterland, en "Bergen" is daar de gemeente in Noord-Holland. `Rechtbank.noemt` houdt zich aan de letter.
 - Of een gemeente bestaat, controleert de functie niet: in een provincie die in haar geheel is genoemd, telt elke naam.
 
-De uitkomst is vergeleken met de indeling van het CBS voor 2024 (Gebieden in Nederland, tabel 85755NED). Alle 342 gemeenten komen overeen.
+De indeling van vóór de herindeling is vergeleken met het CBS voor 2024 (Gebieden in Nederland, tabel 85755NED). Alle 342 gemeenten komen overeen.
 
 ## Koppelingen
 

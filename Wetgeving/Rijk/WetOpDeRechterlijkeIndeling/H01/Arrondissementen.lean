@@ -1,11 +1,11 @@
-import Basis.Tijd
+import Basis.Kalender
 import Wetgeving.Rijk.WetOpDeRechterlijkeIndeling.H01.Gerechten
 
 /-!
 # Wet op de rechterlijke indeling, art. 3–13, 18 en 19: welke gemeente in welk arrondissement ligt
 
-Bron: BWBR0002080, toestand 2023-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0002080/2024-02-09>
+Bron: BWBR0002080, toestand 2027-01-01.
+<https://wetten.overheid.nl/BWBR0002080/2027-01-01>
 
 Zeven artikelen sommen gemeenten op, zes noemen (ook) hele provincies. De namen staan hier zoals in de officiële tekst.
 -/
@@ -52,7 +52,7 @@ def Rechtbank.genoemdeGemeenten : Rechtbank → List String
       "Kaag en Braassem", "Katwijk", "Krimpenerwaard", "Leiden", "Leiderdorp", "Leidschendam-Voorburg", "Lisse",
       "Midden-Delfland", "Nieuwkoop", "Noordwijk", "Oegstgeest", "Pijnacker-Nootdorp", "Rijswijk", "Teylingen", "Voorschoten",
       "Waddinxveen", "Wassenaar", "Westland", "Zoetermeer", "Zoeterwoude", "Zuidplas"]
-  | .middenNederland => ["Blaricum", "Gooise Meren", "Hilversum", "Huizen", "Laren", "Wijdemeren"]
+  | .middenNederland => ["Blaricum", "Gooise Meren", "Hilversum", "Huizen", "Laren"]
   | .noordHolland => ["Alkmaar", "Bergen", "Beverwijk", "Bloemendaal", "Castricum", "Den Helder", "Dijk en Waard",
       "Drechterland", "Edam-Volendam", "Enkhuizen", "Haarlem", "Haarlemmermeer", "Heemskerk", "Heemstede", "Heiloo",
       "Hollands Kroon", "Hoorn", "Koggenland", "Landsmeer", "Medemblik", "Oostzaan", "Opmeer", "Purmerend", "Schagen",
@@ -107,19 +107,39 @@ wet niet voor. -/
 @[artikel "3"]
 def Gemeente.arrondissement (g : Gemeente) : Option Rechtbank := Rechtbank.alle.find? (·.omvat g)
 
+/-- Art. 7 in de toestanden van 2023 en 2027: tot de herindeling viel Wijdemeren als
+afzonderlijke gemeente onder Midden-Nederland. Per 1 januari 2027 hoort haar grondgebied bij
+Hilversum (Stb. 2026, 208, art. 2 en 5). Geef na de herindeling Hilversum op als gemeente. -/
+@[artikel "7"]
+def Gemeente.arrondissementOp (g : Gemeente) (op : Dag) : Option Rechtbank :=
+  if g = ⟨"Wijdemeren", .noordHolland⟩ ∧ op < Datum.nr ⟨2027, 1, 1⟩ then
+    some .middenNederland
+  else
+    g.arrondissement
+
+/-- De gemeente Wijdemeren verdwijnt uit art. 7 op de dag van de herindeling.
+Het grondgebied blijft via Hilversum onder dezelfde rechtbank vallen. -/
+theorem art7_wijdemeren :
+    let w : Gemeente := ⟨"Wijdemeren", .noordHolland⟩
+    let h : Gemeente := ⟨"Hilversum", .noordHolland⟩
+    w.arrondissementOp (Datum.nr ⟨2026, 12, 31⟩) = some .middenNederland ∧
+    w.arrondissementOp (Datum.nr ⟨2027, 1, 1⟩) = none ∧
+    w.arrondissement = none ∧
+    h.arrondissementOp (Datum.nr ⟨2027, 1, 1⟩) = some .middenNederland := by decide +kernel
+
 /-- Art. 3 met 14–17: het gerechtshof van het ressort waarin de gemeente ligt. -/
 @[artikel "3", artikel "14", artikel "15", artikel "16", artikel "17"]
 def Gemeente.ressort (g : Gemeente) : Option Gerechtshof := g.arrondissement.map (·.ressort)
 
 /-- Nissewaard hoort bij de rechtbank Rotterdam en het gerechtshof Den Haag; Bergen in Limburg alleen bij Limburg. -/
-example : (⟨"Nissewaard", .zuidHolland⟩ : Gemeente).arrondissement = some .rotterdam ∧
+theorem rechtsgebiedNissewaard : (⟨"Nissewaard", .zuidHolland⟩ : Gemeente).arrondissement = some .rotterdam ∧
     (⟨"Nissewaard", .zuidHolland⟩ : Gemeente).ressort = some .denHaag ∧
     (⟨"Bergen", .limburg⟩ : Gemeente).arrondissement = some .limburg ∧
     (⟨"Waterland", .noordHolland⟩ : Gemeente).arrondissement = some .noordHolland := by decide +kernel
 
 /-- Twee gemeenten in dezelfde provincie kunnen onder een ander gerechtshof vallen: Hilversum onder Arnhem-Leeuwarden, Haarlem onder
 Amsterdam. -/
-example : (⟨"Hilversum", .noordHolland⟩ : Gemeente).ressort = some .arnhemLeeuwarden ∧
+theorem ressortHilversumEnHaarlem : (⟨"Hilversum", .noordHolland⟩ : Gemeente).ressort = some .arnhemLeeuwarden ∧
     (⟨"Haarlem", .noordHolland⟩ : Gemeente).ressort = some .amsterdam := by decide +kernel
 
 /-- Geen provincie ligt helemaal in twee arrondissementen, of in het ene helemaal en in het andere met genoemde gemeenten. -/
@@ -145,11 +165,11 @@ theorem hoogstensEenArrondissement (r s : Rechtbank) (g : Gemeente) (hr : r.omva
         rw [hm] at h
         exact absurd h (by decide)
 
-/-- Het aantal gemeenten dat de wet met naam noemt, in Noord-Holland, Zuid-Holland en Noord-Brabant: 44, 50 en 56. Dat is het aantal
-gemeenten dat deze provincies op de peildatum hebben (CBS, gebieden in Nederland 2024). -/
+/-- De wet noemt vanaf 1 januari 2027 in Noord-Holland 43 gemeenten. In Zuid-Holland en
+Noord-Brabant zijn dat er respectievelijk 50 en 56. -/
 theorem genoemd_aantal :
     ([Provincie.noordHolland, .zuidHolland, .noordBrabant].map fun p =>
-      ((Rechtbank.alle.filter (·.provincieVanGenoemden == some p)).map (·.genoemdeGemeenten.length)).sum) = [44, 50, 56] := by
+      ((Rechtbank.alle.filter (·.provincieVanGenoemden == some p)).map (·.genoemdeGemeenten.length)).sum) = [43, 50, 56] := by
   decide +kernel
 
 /-- Elke andere provincie ligt in haar geheel in één arrondissement: daar maakt de naam van de gemeente niet uit. -/
