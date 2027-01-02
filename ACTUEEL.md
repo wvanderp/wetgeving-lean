@@ -2,14 +2,14 @@
 
 Geschreven door `python3 -I tools/actualiteit.py`; niet met de hand bewerken.
 
-Vergeleken met de officiële registers op 2027-01-01. De peildatum in `Basis/Looptijd.lean` is 2026-12-29.
+Vergeleken met de officiële registers op 2027-01-02. De peildatum in `Basis/Looptijd.lean` is 2026-12-29.
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 275 |
+| actueel | 274 |
 | gewijzigd, regels nakijken | 23 |
 | gewijzigd, onze regels niet geraakt | 0 |
-| vervallen | 12 |
+| vervallen | 13 |
 | niet vergeleken | 4 |
 
 ## Gewijzigd: regels nakijken
@@ -105,6 +105,7 @@ Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwij
 - **APVNissewaard2016**, sinds 2020-04-29; nog gebruikt door APVNissewaard2020
 - **AanwijzingsbesluitStandplaatsenNissewaard**, sinds 2023-10-04; nog gebruikt door NadereRegelsStandplaatsenNissewaard
 - **ActiviteitenbesluitMilieubeheer**, sinds 2024-01-01; nog gebruikt door APVNissewaard2020
+- [ ] **AfwijkendeSluitingstijdenNissewaard**, sinds 2027-01-02; nog gebruikt door APVNissewaard2020
 - [ ] **Archiefwet1995**, sinds 2027-01-01; nog gebruikt door BurgerlijkWetboek, WetInlichtingenEnVeiligheidsdiensten2017, WetOpenOverheid
 - **BesluitGeluidhinder**, sinds 2024-01-01
 - **BesluitOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door WetMilieubeheer
@@ -119,7 +120,6 @@ Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwij
 
 Al bekendgemaakt, nog niet in werking.
 
-- AfwijkendeSluitingstijdenNissewaard: 2027-01-02; vervalt op 2027-01-02
 - VeiligheidsrisicogebiedenNissewaard: 2027-07-17; vervalt op 2027-07-17
 - CollectieveFestiviteitenNissewaard: 2028-01-01; vervalt op 2028-01-01
 - CameratoezichtNissewaard: 2029-01-01; vervalt op 2029-01-01

@@ -160,6 +160,20 @@ Boek 3:
 - De schadevergoedingsmaatregel (art. 36f) rekent met de onrechtmatige daad van art. 6:162 BW, het noodbevel (art. 443) met de Gemeentewet, en
   de identiteitsbewijzen (art. 231, 438 en 447e) met de Wet op de identificatieplicht.
 
+## Heimelijk filmen en opnemen
+
+[Samenhang/HeimelijkOpnemen.lean](Samenhang/HeimelijkOpnemen.lean) loopt met één opname, beeld en geluid, langs art. 139a, 139b, 139c, 139f, 252, 254ba en 441b. Vier scenario's met variaties rekenen ermee:
+[een pencamera op straat](Scenarios/PencameraOpStraat.lean), [een camera in de kleedkamer](Scenarios/CameraInDeKleedkamer.lean), [een regisseur die tegen een acteur schreeuwt](Scenarios/RegisseurScheeuwtTegenActeur.lean) en
+[een telefoongesprek](Scenarios/TelefoongesprekOpgenomen.lean). Een vijfde, [een presentatie met een slimme bril](../../Europa/AVG/Scenarios/PresentatieMetSlimmeBril.lean), staat bij de AVG.
+
+Interpretatiekeuze (`Lezing441b`): is een camera die de fabriek in een pen of bril bouwt "aangebracht" (art. 441b)? De memorie van toelichting noemt wel een camera in een koffer, maar vraagt ook "een extra activiteit". Alleen voor zo'n ingebouwde
+camera op een openbare plaats maakt de keuze uit (`lezing_maaktUit`).
+
+### Breekproef
+
+Op 2 januari 2027 zijn alle 191 veranderingen in de nieuwe regels over heimelijk opnemen geprobeerd, verdeeld over zeven regelingen en drie uitspraken. 167 werden meteen gevangen. Voor 15 is daarna een stelling geschreven. De 9 die overblijven, veranderen de uitkomst
+niet (zoals de jaarstukken van een stichting onder het lichte regime) of raken alleen een datum of bronvermelding.
+
 ## Wat zonder regel bleef
 
 - Vervallen artikelen. Zij staan niet in `bron/artikelen.txt`; de kop van elk bestand noemt ze.

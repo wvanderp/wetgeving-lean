@@ -8,6 +8,7 @@ import Wetgeving.Rijk.WetKwaliteitIncassodienstverlening.H03.Uitvoering
 import Wetgeving.Rijk.WetKwaliteitIncassodienstverlening.H05.Samenwerking
 import Wetgeving.Rijk.WetKwaliteitIncassodienstverlening.H06.Kosten
 import Wetgeving.Rijk.WetKwaliteitIncassodienstverlening.H08.Overgangsrecht
+import Wetgeving.Rijk.WetKwaliteitIncassodienstverlening.Samenhang.Persoonsgegevens
 import Wetgeving.Rijk.WetKwaliteitIncassodienstverlening.Samenhang.WetEconomischeDelicten
 import Wetgeving.Rijk.WetKwaliteitIncassodienstverlening.Scenarios.BriefVanOngeregistreerdBureau
 import Wetgeving.Rijk.WetKwaliteitIncassodienstverlening.Verwijzingen

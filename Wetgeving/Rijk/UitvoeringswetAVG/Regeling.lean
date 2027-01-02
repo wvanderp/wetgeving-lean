@@ -1,4 +1,5 @@
 import Basis.Regeling
+import Wetgeving.Rijk.UitvoeringswetAVG.H04.Journalistiek
 
 /-! # Uitvoeringswet Algemene verordening gegevensbescherming -/
 

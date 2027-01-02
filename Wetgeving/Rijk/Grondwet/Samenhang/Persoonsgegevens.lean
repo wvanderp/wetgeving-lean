@@ -1,6 +1,7 @@
 import Wetgeving.Europa.AVG.H02.Bewaren
 import Wetgeving.Europa.AVG.H03.Inzage
 import Wetgeving.Rijk.Grondwet.H01.Persoon
+import Wetgeving.Rijk.UitvoeringswetAVG.H04.Journalistiek
 
 /-!
 # Art. 10 Grondwet en de Algemene verordening gegevensbescherming
@@ -33,5 +34,10 @@ theorem art10_lid3_inzageAlleen (v : Art15_Verwerking) (a : Art15_Antwoord) (g :
 /-- **Wie gegevens langer bewaart dan nodig, schendt de regels waar art. 10 lid 2 om vraagt**, ook als hij ze ooit mocht vastleggen. Zonder regeling voldoet de wetgever niet aan zijn opdracht. -/
 theorem art10_lid2_nietLangerDanNodig (b g u : Bool) : art10_lid2_persoonsgegevens.nageleefd none = false ∧ art10_lid2_persoonsgegevens.nageleefd (some .wet) = true ∧
     magBewaren { persoonsgegeven := true, bijzonder := b, grondslag := g, uitzonderingBijzonder := u, nogNoodzakelijk := false } = false := by cases b <;> cases g <;> cases u <;> decide
+
+/-- **Ook tegenover een journalist blijft er bescherming over**, zoals art. 10 lid 2 vraagt. De Uitvoeringswet AVG haalt de informatieplicht en het recht op inzage weg, maar niet de eis van een grondslag. Het is een wet, dus de opdracht is vervuld. -/
+theorem art10_lid2_journalistiek (b n : Bool) : art10_lid2_persoonsgegevens.nageleefd (some .wet) = true ∧
+    UitvoeringswetAVG.art43_rechtmatig none b n = false ∧ UitvoeringswetAVG.art43_lid2_blijft 15 = false ∧ UitvoeringswetAVG.art43_lid2_blijft 6 = true := by
+  cases b <;> cases n <;> decide
 
 end Wetgeving.Grondwet

@@ -11,6 +11,7 @@ def regeling : Regelingsgegevens where
   soort := .besluit
   id := some "CVDR769092"
   overigeIds := ["CVDR634952", "CVDR704326", "CVDR726061", "CVDR748302"]
+  vervallen := some "2027-01-02"
   bron := some "https://lokaleregelgeving.overheid.nl/CVDR769092/1"
 
 end Wetgeving.AfwijkendeSluitingstijdenNissewaard

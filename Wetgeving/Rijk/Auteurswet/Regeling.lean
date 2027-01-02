@@ -1,4 +1,7 @@
 import Basis.Regeling
+import Wetgeving.Rijk.Auteurswet.H01.Gebruik
+import Wetgeving.Rijk.Auteurswet.H01.Portret
+import Wetgeving.Rijk.Auteurswet.H02.Straf
 
 /-! # Auteurswet -/
 

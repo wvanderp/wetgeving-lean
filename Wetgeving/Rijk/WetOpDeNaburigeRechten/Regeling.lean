@@ -1,4 +1,6 @@
 import Basis.Regeling
+import Wetgeving.Rijk.WetOpDeNaburigeRechten.H02.Uitvoering
+import Wetgeving.Rijk.WetOpDeNaburigeRechten.Samenhang.Auteurswet
 
 /-! # Wet op de naburige rechten -/
 

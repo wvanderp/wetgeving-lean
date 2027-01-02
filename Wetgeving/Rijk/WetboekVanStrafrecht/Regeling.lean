@@ -38,8 +38,13 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.GezagEnOverig
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.Overtredingen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.VeiligheidEnOrde
 import Wetgeving.Rijk.WetboekVanStrafrecht.Samenhang.Grondwet
+import Wetgeving.Rijk.WetboekVanStrafrecht.Samenhang.HeimelijkOpnemen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Samenhang.Postzegels
 import Wetgeving.Rijk.WetboekVanStrafrecht.Samenhang.VerbodenOrganisatie
+import Wetgeving.Rijk.WetboekVanStrafrecht.Scenarios.CameraInDeKleedkamer
+import Wetgeving.Rijk.WetboekVanStrafrecht.Scenarios.PencameraOpStraat
+import Wetgeving.Rijk.WetboekVanStrafrecht.Scenarios.RegisseurScheeuwtTegenActeur
+import Wetgeving.Rijk.WetboekVanStrafrecht.Scenarios.TelefoongesprekOpgenomen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Verwijzingen
 
 /-! # Wetboek van Strafrecht -/

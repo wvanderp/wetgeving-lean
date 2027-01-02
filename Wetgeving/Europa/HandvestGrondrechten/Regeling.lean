@@ -1,4 +1,5 @@
 import Basis.Regeling
+import Wetgeving.Europa.HandvestGrondrechten.T02.Vrijheden
 import Wetgeving.Europa.HandvestGrondrechten.T06.Rechtspleging
 
 /-! # Handvest van de grondrechten van de Europese Unie -/
