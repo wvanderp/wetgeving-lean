@@ -1,6 +1,6 @@
 # Wet milieubeheer
 
-BWBR0003245, toestand van 2026-11-10, [brontekst](https://wetten.overheid.nl/BWBR0003245/2026-11-10).
+BWBR0003245, toestand van 2027-01-01, [brontekst](https://wetten.overheid.nl/BWBR0003245/2027-01-01).
 
 ## Uitgewerkt
 

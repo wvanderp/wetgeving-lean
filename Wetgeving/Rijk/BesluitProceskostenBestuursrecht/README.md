@@ -1,6 +1,6 @@
 # Besluit proceskosten bestuursrecht
 
-BWBR0006358, toestand van 2026-01-01, [brontekst](https://wetten.overheid.nl/BWBR0006358/2026-01-01).
+BWBR0006358, toestand van 2027-01-01, [brontekst](https://wetten.overheid.nl/BWBR0006358/2027-01-01).
 
 ## Uitgewerkt
 
