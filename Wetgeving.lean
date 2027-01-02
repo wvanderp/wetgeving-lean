@@ -76,6 +76,7 @@ import Wetgeving.Rijk.Arbeidsomstandighedenbesluit.Regeling
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.Regeling
 import Wetgeving.Rijk.Arbeidstijdenwet.Regeling
 import Wetgeving.Rijk.Archiefwet1995.Regeling
+import Wetgeving.Rijk.Archiefwet2026.Regeling
 import Wetgeving.Rijk.Auteurswet.Regeling
 import Wetgeving.Rijk.BeginselenwetJustitieleJeugdinrichtingen.Regeling
 import Wetgeving.Rijk.BeginselenwetVerplegingTerBeschikkingGestelden.Regeling

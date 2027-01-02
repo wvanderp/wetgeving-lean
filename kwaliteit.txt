@@ -17,6 +17,7 @@ AlgemeneWetBestuursrecht 1216 386 0
 AlgemeneWetInzakeRijksbelastingen 18 0 0
 AlgemeneWetOpHetBinnentreden 13 0 0
 Arbeidsomstandighedenwet 201 0 0
+Archiefwet2026 7 0 0
 Auteurswet 11 0 0
 Bekendmakingswet 15 1 0
 BeleidSluitingstijdenNissewaard 12 2 0
@@ -35,6 +36,7 @@ BesluitOmgevingsrecht 3 0 0
 BesluitPandbeleningsvergoeding 1 0 0
 BesluitPersonenvervoer2000 4 0 0
 BesluitProceskostenBestuursrecht 15 0 0
+BesluitServicekosten 2 0 0
 BesluitUitvoeringWav2022 24 0 0
 BesluitVaststellingZomertijd 3 1 0
 BesluitVergoedingIncassokosten 9 0 0
@@ -44,7 +46,7 @@ BesluitVoertuigen 6 0 0
 BesluitWettelijkeRente 2 0 0
 Binnenvaartpolitiereglement 397 8 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 12652 2 0
+BurgerlijkWetboek 12866 2 0
 CameratoezichtNissewaard 8 0 0
 CamperplaatsenNissewaard 8 0 0
 CollectieveFestiviteitenNissewaard 6 0 0
@@ -246,7 +248,7 @@ OvergangWoonruimteverdeling1965 1 0 0
 OvergangWoonschepen1970 1 0 0
 OvergangWoonwagens1980 1 0 0
 OvergangWoonwagenwet1985 1 0 0
-OvergangswetNieuwBurgerlijkWetboek 3 0 0
+OvergangswetNieuwBurgerlijkWetboek 7 0 0
 ParkeerexcessenGroteVoertuigenNissewaard 3 0 0
 ParkeerverordeningNissewaard 13 0 0
 PlafondHerkomstonderzoek2026 5 0 0
@@ -293,7 +295,7 @@ UitreizigstersSyrieHR2020 5 1 0
 UitvoeringsbesluitArt437 5 2 0
 UitvoeringsbesluitTijdelijkeBescherming 9 0 0
 UitvoeringswetAVG 4 0 0
-UitvoeringswetHuurprijzenWoonruimte 3 0 0
+UitvoeringswetHuurprijzenWoonruimte 4 0 0
 VaststellingsbesluitBinnenvaartpolitiereglement 8 3 0
 VechtsportNissewaard 4 0 0
 VeiligheidsrisicogebiedenNissewaard 5 0 0

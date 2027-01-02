@@ -29,6 +29,22 @@ De tekst van alle artikelen is met een script vergeleken. Van de artikelen met e
 
 Alleen de woorden zijn anders in 1:198, 1:227 (het College in plaats van de stichting), 1:230, 1:253g, 1:253o, 1:298, 1:322, 1:342 en 3:305. In Boek 2, 6, 7, 7A en 10 raakt geen wijziging een regel; 6:193c, 7:271 en 7:277 staan alleen in een toelichting, en die klopt nog.
 
+## Openstaand bij 1 januari 2027
+
+De beurt die het BW naar 2027 bracht, brak af voordat de meldingen van de slotlezers waren hersteld. Daarom staat het BW nog in
+[ACTUEEL.md](../../../ACTUEEL.md) en is `bron` niet verzet. Nog te herstellen, met de officiële tekst ernaast:
+
+- **7:252b** (`Inkomensdaling.kan`): bij een verhoging uit 2026 kiest de regel de groep met de grenzen van 2027.
+- **7:257 lid 2** (`gebrekVoorleggen`): de voorwaarde dat de verhuurder het gebrek niet binnen zes weken heeft verholpen, ontbreekt.
+- **7:260 lid 3** (`Servicekostenverzoek.ontvankelijk`): zonder formulier is het verzoek van de verhuurder niet te behandelen, terwijl art. 18 lid 3
+  Uitvoeringswet huurprijzen woonruimte de huurcommissie dan een vast bedrag laat vaststellen.
+- **Art. V lid 2 Stb. 2025, 156** (`servicekostenverzoekOudRecht`): de regel vraagt niet of het een verzoek als bedoeld in 7:260 is.
+- **2:53a lid 1** (`art2_53a_vormToegestaan`): statuten van een vereniging die een vorm verbieden, kan de regel niet uitdrukken.
+- **Art. 12.6 lid 2 Archiefwet 2026** (`art12_6_inGebreke`): de twee jaar gelden alleen voor een gemeente die op 1 januari 2027 geen archivaris had.
+
+De lezers noemden daarnaast twijfels over de huurregels, het overgangsrecht van het vergaderrecht en enkele stellingen die minder bewijzen dan
+hun naam zegt. Die zijn niet nagelopen.
+
 ## Boek 1: personen- en familierecht
 
 Elk geldend artikel van Boek 1 heeft een regel. Toestand 1 januari 2027 van BWBR0002656; 1:253z tot en met 1:253zd staan in die tekst, maar treden niet in werking (ingetrokken door Stb. 2014, 105). Alle bestanden staan in `Boek1/`.

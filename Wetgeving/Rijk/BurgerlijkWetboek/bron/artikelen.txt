@@ -1,10 +1,10 @@
 # BWBR0002656, toestand van 2025-07-05
-# BWBR0003045, toestand van 2026-07-01
+# BWBR0003045, toestand van 2027-01-01
 # BWBR0005291, toestand van 2025-07-01
 # BWBR0002761, toestand van 2025-07-01
 # BWBR0005288, toestand van 2024-01-01
 # BWBR0005289, toestand van 2026-12-09
-# BWBR0005290, toestand van 2026-12-09
+# BWBR0005290, toestand van 2026-12-31
 # BWBR0030068, toestand van 2026-07-01
 # BWBR0006000, toestand van 2025-07-01
 1:1
@@ -675,6 +675,7 @@
 2:116
 2:117
 2:117a
+2:117aa
 2:117b
 2:117c
 2:118
@@ -1072,6 +1073,7 @@
 2:392
 2:393
 2:394
+2:394a
 2:395
 2:395a
 2:396
@@ -2725,6 +2727,7 @@
 7:609
 7:610
 7:610a
+7:610aa
 7:610b
 7:611
 7:611a
