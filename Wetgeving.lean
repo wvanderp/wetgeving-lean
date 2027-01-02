@@ -101,6 +101,7 @@ import Wetgeving.Rijk.BesluitOmgevingsrecht.Regeling
 import Wetgeving.Rijk.BesluitPandbeleningsvergoeding.Regeling
 import Wetgeving.Rijk.BesluitPersonenvervoer2000.Regeling
 import Wetgeving.Rijk.BesluitProceskostenBestuursrecht.Regeling
+import Wetgeving.Rijk.BesluitServicekosten.Regeling
 import Wetgeving.Rijk.BesluitUitvoeringWav2022.Regeling
 import Wetgeving.Rijk.BesluitVaststellingZomertijd.Regeling
 import Wetgeving.Rijk.BesluitVergoedingIncassokosten.Regeling

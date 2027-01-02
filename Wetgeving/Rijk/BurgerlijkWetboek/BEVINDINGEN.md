@@ -23,6 +23,9 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **De nietigverklaring van een huwelijk wordt na drie maanden als latere vermelding toegevoegd, ook als de uitspraak nog niet vaststaat** (1:20 lid 1, `art1_20_nietigverklaringZonderGewijsde`). Redactie: "of, of" in 1:20 lid 1 onder a en "de naamskeuze, de erkenning" in 1:20f.
 - **Naar de letter van 1:20a lid 1 komt een echtscheiding ook in de geboorteakte, en een nietigverklaring niet** (`art1_20a_echtscheiding`). De uitzondering noemt 1:20 lid 1 onder b, maar niet 1:20 lid 2, terwijl
   1:20a lid 2 beide aan de huwelijksakte toevoegt. Waarschijnlijk is lid 2 vergeten. Lid 3 schrijft "geboortenakten".
+- **Een gemeente zonder archivaris kan sinds 1 januari 2027 geen afschrift geven uit een overgebracht register** (1:17b, `art1_17b_zonderArchivaris` en `art1_23b_zonderArchivaris`). Tot dan viel de secretaris in (art. 32
+  lid 1 Archiefwet 1995). De Archiefwet 2026 geeft twee jaar om een archivaris aan te wijzen (art. 12.6 lid 2), maar zegt niet wie het werk in die tijd doet.
+- **1:17a lid 1 spreekt van een "aangewezen" archiefdienst, art. 6.2 lid 1 Archiefwet 2026 van "voorzien in"**; alleen voor oude archiefbewaarplaatsen kent die wet een aanwijzing (art. 12.4 lid 1).
 - **1:25b noemt de buitenlandse akte van geregistreerd partnerschap niet** (`art1_25b_partnerschapOntbreekt`). Tussen de onderdelen van 1:25 lid 1 en van 1:25c lid 1 ontbreekt "of", dat er in 1:25 lid 4 wel staat.
 - **Naar de letter van 1:24b lid 1 wordt ook een ontbrekende latere vermelding aangevuld met een nieuwe akte** (`art1_24b_lid1_letterlijk`). 1:24 lid 1 rekent zo'n vermelding tot de aanvulling, maar een latere vermelding hoort bij een bestaande akte (1:20a).
 
@@ -115,6 +118,17 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Art. 29 lid 1 van de Handelsregisterwet noemt het bestuursverbod van 2:20a niet**, terwijl 2:20a lid 3 registratie voorschrijft.
 - **De jaarvergadering moet binnen zes maanden, terwijl de jaarrekening uitstel kan krijgen tot tien maanden** (2:108 lid 2 en 2:101 lid 1, `art2_108a_crisis`): dan kunnen twee vergaderingen nodig zijn.
 - **Een houder van toonderaandelen kan nooit per e-mail worden opgeroepen**, ook niet als hij dat wil (2:113 lid 4, `art2_113_krant`).
+- **2:119 lid 1 en 4 verwijzen voor de beurs-nv naar 2:117aa lid 3 en 6; bedoeld is lid 2 en 6.** Lid 3 gaat over de omstandigheden voor een digitale vergadering, niet over het recht om mee te doen. Tot 2027 stond er 2:117a lid 1 en 4
+  (`Verwijzingen.lean`).
+- **Een nv met een notering buiten de EU valt bij de registratiedag tussen twee stoelen**: 2:119 lid 1, eerste zin, noemt alleen 2:117a, dat niet voor haar geldt, en de derde zin noemt 2:117aa alleen voor een gereglementeerde markt.
+- **2:117a lid 3 noemt de beursoproeping van 2:114 lid 1 onder d, maar geldt voor geen enkele vennootschap die haar moet doen** (`art2_117a_lid3_dodeVerwijzing`): lid 6 zondert die uit.
+- **Een bv op de beurs mag aan deelname op afstand een eis stellen die een beurs-nv niet mag stellen** (`art2_227a_beurseisRuimer`): 2:227a lid 6 neemt van 2:117aa alleen lid 2 tot en met 4 over, niet lid 5, en 2:187 noemt 2:117a lid 3
+  sinds 2027 niet meer.
+- **Een bv met een notering buiten de EU hoeft in de oproeping niet te zeggen hoe je op afstand meedoet** (`art2_223_brief`): 2:227a lid 6 zet lid 1 opzij, en 2:114 geldt voor haar niet.
+- **Het bestuur van een vereniging, coöperatie of VvE heeft geen noodbevoegdheid om alleen digitaal te vergaderen, dat van een nv of bv wel** (`art2_53a_lid3_geenNood`, `art2_38_ledenBeslissen`). Bij de VvE is dat niet nodig: daar kiest
+  wie bijeenroept (5:127 lid 4).
+- **Het overgangsrecht van 2027 noemt de e-mail bij de vereniging (2:41 lid 5) en de bv (2:223 lid 2) niet**, die bij de nv wel (art. IV lid 1 Stb. 2026, 161).
+- Redactie: "de degene die toegang heeft" (2:38 lid 7), "kan het bestuur in bepalen dat" (2:227a lid 5) en "welke tot aan de algemene vergadering" (2:113 lid 5).
 - **Een elektronische stem vooraf kan bij de nv vanaf 28 dagen voor de vergadering, bij de vereniging vanaf 30; een stem per brief noemt de wet alleen bij de nv** (2:117b en 2:38 lid 8, `art2_117b_brief`).
 - **Statuten wijzigen kan bij de nv met een gewone meerderheid, bij de vereniging met twee derde** (2:121 en 2:43, `art2_121_steen`).
 - **Benoemt de vergadering een kandidaat-commissaris niet en wijst zij hem ook niet af, dan benoemt bij de nv de raad hem zelf; bij de coöperatie beslist de ondernemingskamer, op verzoek** (2:158 lid 9 en 2:63f lid 8, `art2_158_stilte`).

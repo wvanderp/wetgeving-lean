@@ -1,5 +1,6 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Besluitvorming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Administratie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Toegangsvorm
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Goederen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Verbintenissen
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
@@ -7,8 +8,8 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Burgerlijk Wetboek Boek 2: notariële akte, leden en bestuur van de vereniging
 
-Bron: BWBR0003045, toestand 1 juli 2026.
-<https://wetten.overheid.nl/BWBR0003045/2026-07-01>
+Bron: BWBR0003045, toestand 1 januari 2027.
+<https://wetten.overheid.nl/BWBR0003045/2027-01-01>
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -512,33 +513,39 @@ def art2_38_volmacht (gever ontvanger : AlvDeelnemer)
     (schriftelijk elektronischVastgelegd statutenAnders : Bool) : Bool :=
   decide (0 < gever.stemmen ∧ 0 < ontvanger.stemmen) && (schriftelijk || elektronischVastgelegd) && !statutenAnders
 
-/-- Een voorwaarde voor het gebruik van het elektronische communicatiemiddel. -/
-@[artikel "2:38" 9]
+/-- Een voorwaarde voor het gebruik van het elektronische communicatiemiddel (art. 2:38 lid 9 en 5:127 lid 10). -/
+@[artikel "2:38" 9, artikel "5:127" 10]
 structure Communicatievoorwaarde where
-  /-- Zij staat in de statuten zelf; anders is zij krachtens de statuten gesteld. -/
+  /-- Zij is "bij de statuten" gesteld; anders op een andere manier: sinds 2027 mag dat iedereen die erover gaat, tot dan alleen "krachtens de statuten". -/
   inStatutenZelf : Bool := false
   bijOproepingBekend : Bool := false
   /-- De stemgerechtigde voldoet eraan. -/
   voldaan : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 2:38 lid 9: de voorwaarde staat niet in de weg: er is aan voldaan, of zij is krachtens de statuten gesteld en niet "bij de
+/-- Art. 2:38 lid 9: de voorwaarde staat niet in de weg: er is aan voldaan, of zij is niet bij de statuten gesteld en ook niet "bij de
 oproeping bekend gemaakt". -/
-@[artikel "2:38" 9]
+@[artikel "2:38" 9, artikel "5:127" 10]
 def Communicatievoorwaarde.houdtNietTegen (v : Communicatievoorwaarde) : Bool := v.voldaan ||
   !(v.inStatutenZelf || v.bijOproepingBekend)
 
-/-- Art. 2:38 lid 6, 7 en 9: een stemgerechtigde kan elektronisch stemmen als de statuten dat bepalen, hij is te identificeren, hij de
-vergadering rechtstreeks kan volgen en kan stemmen, en kan meepraten als de statuten dat vragen. -/
+/-- Art. 2:38 lid 6: mag de vergadering van een vereniging in deze vorm? De algemene vergadering kan wie haar bijeenroept machtigen om te bepalen dat zij ook of alleen digitaal is, "tenzij de statuten anders
+bepalen" (`statuten`: wat zij voor deze vorm bepalen, toelaten of verbieden). Een zaal kan altijd. -/
+@[artikel "2:38" 6]
+def art2_38_toegestaan (statuten : Option Bool) (gemachtigdDoorVergadering : Bool) (v : Toegangsvorm) : Bool := v == .fysiek || statuten.getD gemachtigdDoorVergadering
+
+/-- Art. 2:38 lid 6, 7 en 9: iemand kan op afstand meedoen: de vergadering mag in deze vorm, het middel voldoet, en geen voorwaarde staat in de weg. -/
 @[artikel "2:38" 6, artikel "2:38" 7, artikel "2:38" 9]
-def art2_38_elektronisch (statutenStaanToe identificeerbaar directKennisnemen stemmenMogelijk
-    beraadslagingVereist beraadslagenMogelijk : Bool) (voorwaarden : List Communicatievoorwaarde) : Bool :=
-  statutenStaanToe && identificeerbaar && directKennisnemen && stemmenMogelijk &&
-    (!beraadslagingVereist || beraadslagenMogelijk) && voorwaarden.all (·.houdtNietTegen)
+def art2_38_opAfstand (statuten : Option Bool) (gemachtigdDoorVergadering : Bool) (v : Toegangsvorm) (m : Vergadermiddel) (metStemrecht : Bool) (voorwaarden : List Communicatievoorwaarde) : Bool :=
+  v.elektronisch && art2_38_toegestaan statuten gemachtigdDoorVergadering v && m.voldoet metStemrecht && voorwaarden.all (·.houdtNietTegen)
+
+/-- Art. 2:38 lid 10, 2:227a lid 1, tweede zin (via art. 2:53a lid 3 ook voor de coöperatie) en 5:127 lid 11: de oproeping zegt genoeg over de vorm: is de vergadering ook of alleen digitaal, dan vermeldt zij hoe je deelneemt en hoe je elektronisch stemt. -/
+@[artikel "2:38" 10, artikel "2:53a" 3, artikel "2:227a" 1, artikel "5:127" 11]
+def oproepingNoemtProcedure (v : Toegangsvorm) (deelname stemmen : Bool) : Bool := !v.elektronisch || (deelname && stemmen)
 
 /-- Art. 2:38 lid 8 en 9: een elektronische stem vooraf telt mee als de statuten dat bepalen, "niet eerder dan op de dertigste dag voor
-die van de vergadering". De eisen van lid 7 gelden alleen "voor de toepassing van lid 6". -/
-@[artikel "2:38" 8, artikel "2:38" 9]
+die van de vergadering". De eisen van lid 7 gelden alleen "voor de toepassing van lid 6". Voor de vereniging van eigenaars staat hetzelfde in art. 5:127 lid 9 en 10. -/
+@[artikel "2:38" 8, artikel "2:38" 9, artikel "5:127" 9, artikel "5:127" 10]
 def art2_38_voorafStem (statutenStaanToe : Bool) (voorwaarden : List Communicatievoorwaarde)
     (dagenVoorVergadering : Nat) : Bool :=
   statutenStaanToe && voorwaarden.all (·.houdtNietTegen) && decide (dagenVoorVergadering ≤ 30)
@@ -569,18 +576,24 @@ theorem art2_38_wieStemt :
 
 /-- **Een webformulier vooraf hoeft geen livestream te hebben.** Vooraf stemmen kan vanaf de dertigste dag, op de eenendertigste nog niet.
 Een technische eis die niet in de statuten staat, geldt alleen als de oproeping haar noemt. -/
-theorem art2_38_opAfstand :
-    let eis : Communicatievoorwaarde := {}
-    art2_38_elektronisch true true true true false false [] = true ∧
-    art2_38_elektronisch true true false true false false [] = false ∧
-    art2_38_elektronisch true true true true true false [] = false ∧
-    art2_38_elektronisch false true true true false false [] = false ∧
+theorem art2_38_vooraf : let eis : Communicatievoorwaarde := {}
     art2_38_voorafStem true [] 30 = true ∧ art2_38_voorafStem true [] 31 = false ∧
     art2_38_voorafStem false [] 5 = false ∧
     art2_38_voorafStem true [eis] 5 = true ∧
     art2_38_voorafStem true [{ eis with bijOproepingBekend := true }] 5 = false ∧
     art2_38_voorafStem true [{ eis with bijOproepingBekend := true, voldaan := true }] 5 = true ∧
-    art2_38_elektronisch true true true true false false [{ eis with inStatutenZelf := true }] = false := by decide
+    art2_38_voorafStem true [{ eis with inStatutenZelf := true }] 5 = false := by decide
+
+/-- **Een bestuur kan de ledenvergadering niet op eigen gezag online houden: de leden moeten het daartoe machtigen.** De statuten kunnen het verbieden, of zelf toelaten. -/
+theorem art2_38_ledenBeslissen (g : Bool) (v : Toegangsvorm) (h : v.elektronisch = true) : art2_38_toegestaan none g v = g ∧ art2_38_toegestaan (some false) g v = false ∧
+    art2_38_toegestaan (some true) g v = true ∧ art2_38_toegestaan (some false) false .fysiek = true := by cases v <;> cases g <;> simp_all [art2_38_toegestaan, Toegangsvorm.elektronisch]
+
+/-- **Wie online meedoet, moet kunnen stemmen en meepraten, en de oproeping zegt hoe.** Een niet gehaalde eis houdt iemand alleen tegen als hij in de statuten of de oproeping stond. -/
+theorem art2_38_online : let m : Vergadermiddel := {}; let eis : Communicatievoorwaarde := {}
+    art2_38_opAfstand none true .hybride m true [] = true ∧ art2_38_opAfstand none true .digitaal m true [] = true ∧ art2_38_opAfstand none true .fysiek m true [] = false ∧ art2_38_opAfstand none false .digitaal m true [] = false ∧
+    art2_38_opAfstand none true .digitaal { m with beraadslaagt := false } true [] = false ∧ art2_38_opAfstand none true .digitaal { m with stemt := false } false [] = true ∧ art2_38_opAfstand none true .digitaal { m with stemt := false } true [] = false ∧
+    art2_38_opAfstand none true .digitaal m true [eis] = true ∧ art2_38_opAfstand none true .digitaal m true [{ eis with bijOproepingBekend := true }] = false ∧
+    oproepingNoemtProcedure .digitaal true false = false ∧ oproepingNoemtProcedure .hybride false true = false ∧ oproepingNoemtProcedure .hybride true true = true ∧ oproepingNoemtProcedure .fysiek false false = true := by decide
 
 /-- Een vereniging die de statuten alsnog in een akte opneemt, moet ook de
 wettelijke inhoudseisen naleven. Een Friese akte buiten Fryslân is gebrekkig. -/

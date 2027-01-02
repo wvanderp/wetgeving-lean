@@ -5,9 +5,11 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Appartementsrechten
 /-!
 # Burgerlijk Wetboek Boek 5, titel 9, afdeling 2 en 3: de vereniging van eigenaars en de verzekering (art. 5:124–5:138)
 
-Bron: BWBR0005288, toestand 1 januari 2024. <https://wetten.overheid.nl/BWBR0005288/2024-01-01>
+Bron: BWBR0005288, toestand 1 januari 2027. <https://wetten.overheid.nl/BWBR0005288/2027-01-01>
 
 Een vereniging van eigenaars is een eigen soort rechtspersoon: titel 1 van Boek 2 geldt met uitzonderingen, titel 2 (de vereniging) alleen waar deze afdeling ernaar verwijst. Art. 5:137 komt in de geldende tekst niet voor.
+
+Art. 5:127 lid 4 tot en met 11 gelden sinds 1 januari 2027 (Stb. 2026, 161). Art. IV van die wet laat een vereniging van eigenaars in 2027 nog volgens het oude recht vergaderen (`art5_127_lid4_beschikbaar`).
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -213,6 +215,79 @@ theorem art5_127_lid3_stemmenBlijven (o : Ondersplitsingsstem) (v t : Nat) (h : 
 /-- Art. 5:127 lid 2: de vergadering kiest de voorzitter uit de leden, tenzij de statuten anders bepalen. -/
 @[artikel "5:127" 2]
 def art5_127_voorzitterKan (isLid : Bool) (statuten : Option Bool) : Bool := statuten.getD isLid
+
+/-! ### Vergaderen op afstand (art. 5:127 lid 4–11) -/
+
+/-- Een verzoek van leden om ook in een zaal te kunnen vergaderen (art. 5:127 lid 5–7). -/
+@[artikel "5:127" 5, artikel "5:127" 6, artikel "5:127" 7]
+structure Zaalverzoek where
+  /-- De stemmen van de leden die het verzoek doen. -/
+  stemmen : Nat
+  /-- De stemmen die aan alle appartementseigenaars samen toekomen. -/
+  totaal : Nat
+  /-- Op papier; anders `elektronisch`, of alleen mondeling. -/
+  schriftelijk : Bool := true
+  elektronisch : Bool := false
+  /-- Lid 6: de statuten bepalen dat een elektronisch verzoek niet genoeg is. -/
+  statutenWeigerenElektronisch : Bool := false
+  /-- De dag waarop het is "ingediend bij degene die de vergadering van eigenaars bijeen heeft geroepen". -/
+  ingediend : Dag
+  deriving DecidableEq, Repr
+
+/-- Art. 5:127 lid 4 met art. IV lid 4 van Stb. 2026, 161: kan wie deze vergadering bijeenroept, zelf voor een digitale of hybride vergadering kiezen? Niet vóór 2027, en niet als de vereniging in 2027 voor het oude recht kiest: art. 5:127 zei toen niets over vergaderen op afstand. -/
+@[artikel "5:127" 4]
+def art5_127_lid4_beschikbaar (vergadering : Dag) (kiestOud : Bool) : Bool := toegangsversie vergadering kiestOud == .vanaf2027
+
+/-- **De VvE kan vanaf 1 januari 2027 online, tenzij zij dat jaar nog de oude regels volgt.** -/
+theorem art5_127_lid4_vanaf : let n := Datum.nr ⟨2027, 1, 1⟩
+    art5_127_lid4_beschikbaar (n - 1) false = false ∧ art5_127_lid4_beschikbaar n false = true ∧ art5_127_lid4_beschikbaar n true = false ∧ art5_127_lid4_beschikbaar (Datum.nr ⟨2028, 1, 1⟩) true = true := by decide +kernel
+
+/-- Art. 5:127 lid 5–7: het verzoek telt: van leden met ten minste een vierde van de stemmen, schriftelijk (of elektronisch, tenzij de statuten anders bepalen), en "tot uiterlijk zeven dagen na de dag van de oproeping". Lezing: eindigt die termijn op een
+zaterdag, zondag of feestdag, dan verlengt de Algemene termijnenwet haar. Een
+verzoek kan door meer leden samen worden gedaan; losse verzoeken die elk te klein zijn, worden niet opgeteld (lezing). -/
+@[artikel "5:127" 5, artikel "5:127" 6, artikel "5:127" 7]
+def Zaalverzoek.geldig (z : Zaalverzoek) (opgeroepen : Dag) : Bool :=
+  decide (0 < z.stemmen ∧ z.totaal ≤ 4 * z.stemmen) && (z.schriftelijk || (z.elektronisch && !z.statutenWeigerenElektronisch)) &&
+    (AlgemeneTermijnenwet.einddag opgeroepen (.dagen 7)).any (z.ingediend ≤ ·)
+
+/-- Art. 5:127 lid 4 en 5: hoe de vergadering toegankelijk moet zijn. Wie haar bijeenroept (`door`), kiest de vorm zelf; een regel in de statuten of een besluit van de eigenaars is niet nodig. Was zij alleen digitaal en telt een verzoek, dan moet er ook
+een zaal komen. `none`: hij was niet bevoegd haar bijeen te roepen. -/
+@[artikel "5:127" 2, artikel "5:127" 4, artikel "5:127" 5]
+def art5_127_vorm (door : Vergaderdeelnemer) (gekozen : Toegangsvorm) (opgeroepen : Dag) (verzoeken : List Zaalverzoek) : Option Toegangsvorm :=
+  if door.mag .bijeenroepen then some (if gekozen == .digitaal && verzoeken.any (·.geldig opgeroepen) then .hybride else gekozen) else none
+
+/-- Art. 5:127 lid 5, tweede zin: wie de vergadering bijeenriep, moet de leden "hiervan onverwijld in kennis" stellen: er komt een zaal bij. -/
+@[artikel "5:127" 5]
+def art5_127_lid5_mededelen (gekozen : Toegangsvorm) (opgeroepen : Dag) (verzoeken : List Zaalverzoek) : Bool := gekozen == .digitaal && verzoeken.any (·.geldig opgeroepen)
+
+/-- Art. 5:127 lid 4, 8 en 10: iemand kan op afstand meedoen aan een vergadering in deze vorm: het middel voldoet en geen voorwaarde staat in de weg. -/
+@[artikel "5:127" 4, artikel "5:127" 8, artikel "5:127" 10]
+def art5_127_opAfstand (v : Toegangsvorm) (m : Vergadermiddel) (metStemrecht : Bool) (voorwaarden : List Communicatievoorwaarde) : Bool := v.elektronisch && m.voldoet metStemrecht && voorwaarden.all (·.houdtNietTegen)
+
+/-- **Een vierde van de stemmen kan binnen een week een zaal afdwingen als de VvE alleen online wil vergaderen.** Na de week, met minder stemmen of alleen mondeling kan dat niet; een e-mail is goed, tenzij de statuten anders zeggen. Een week die op
+zondag eindigt, loopt door tot maandag. -/
+theorem art5_127_zaalAfdwingen : let o := Datum.nr ⟨2027, 3, 1⟩; let z : Zaalverzoek := { stemmen := 25, totaal := 100, ingediend := o + 7 }; let v (x : Zaalverzoek) := art5_127_vorm .bestuur .digitaal o [x]
+    v z = some .hybride ∧ v { z with stemmen := 24 } = some .digitaal ∧ v { z with ingediend := o + 8 } = some .digitaal ∧ v { z with schriftelijk := false } = some .digitaal ∧
+    v { z with schriftelijk := false, elektronisch := true } = some .hybride ∧ v { z with schriftelijk := false, elektronisch := true, statutenWeigerenElektronisch := true } = some .digitaal ∧
+    v { z with stemmen := 0, totaal := 0 } = some .digitaal ∧ art5_127_vorm .bestuur .digitaal (o - 1) [{ z with ingediend := o + 7 }] = some .hybride ∧ art5_127_vorm .bestuur .digitaal (o - 1) [{ z with ingediend := o + 8 }] = some .digitaal ∧
+    art5_127_vorm .bestuur .fysiek o [z] = some .fysiek ∧ art5_127_lid5_mededelen .digitaal o [z] = true ∧ art5_127_lid5_mededelen .hybride o [z] = false := by decide +kernel
+
+/-- **Na een geldig verzoek is een vergadering van eigenaars nooit alleen digitaal**, wie haar ook bijeenriep. -/
+theorem art5_127_nooitAlleenDigitaal (door : Vergaderdeelnemer) (g : Toegangsvorm) (o : Dag) (l : List Zaalverzoek) (z : Zaalverzoek) (hz : z ∈ l) (h : z.geldig o = true) : art5_127_vorm door g o l ≠ some .digitaal := by
+  have : l.any (·.geldig o) = true := List.any_eq_true.mpr ⟨z, hz, h⟩
+  unfold art5_127_vorm; simp only [this, Bool.and_true]
+  split <;> cases g <;> simp
+
+/-- **Het bestuur van een VvE kan zelf voor online kiezen, dat van een vereniging heeft de leden nodig en dat van een nv of bv de statuten of een noodgeval** (art. 2:38 lid 6, 2:117a lid 1 en 2:227a lid 1). Een buitenstaander kan de VvE niet bijeenroepen. -/
+theorem art5_127_wieBeslist (o : Dag) (n : Notering) (j : Bool) : art5_127_vorm .bestuur .digitaal o [] = some .digitaal ∧ art5_127_vorm .voorzitter .hybride o [] = some .hybride ∧ art5_127_vorm .buitenstaander .fysiek o [] = none ∧
+    art2_38_toegestaan none false .digitaal = false ∧ ({} : Toegangsregeling).toegestaan n j .digitaal = false := by
+  refine ⟨rfl, rfl, rfl, rfl, ?_⟩
+  cases n <;> cases j <;> rfl
+
+/-- **Wie online naar de VvE komt, moet kunnen stemmen en meepraten.** Een eis die niet in de statuten of de oproeping staat, telt niet. Vooraf stemmen kan als de statuten het toelaten, vanaf de dertigste dag en niet eerder. -/
+theorem art5_127_online : let eis : Communicatievoorwaarde := {}
+    art5_127_opAfstand .digitaal {} true [eis] = true ∧ art5_127_opAfstand .digitaal {} true [{ eis with bijOproepingBekend := true }] = false ∧ art5_127_opAfstand .fysiek {} true [] = false ∧
+    art5_127_opAfstand .hybride { beraadslaagt := false } true [] = false ∧ art5_127_opAfstand .hybride { stemt := false } false [] = true ∧ art5_127_opAfstand .hybride { stemt := false } true [] = false ∧ art2_38_voorafStem true [] 30 = true ∧ art2_38_voorafStem true [] 31 = false ∧ art2_38_voorafStem false [] 30 = false ∧ oproepingNoemtProcedure .hybride true false = false := by decide
 
 /-- Waarover de gemeente voorstellen mag doen (art. 5:127a lid 1 onder b). -/
 @[artikel "5:127a" 1]

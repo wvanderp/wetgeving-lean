@@ -806,7 +806,7 @@ theorem art1_28_berust (balie g : String) (a : Option String) (op : Dag) :
     (art1_23b_berust balie g .ambtenaar none op a = true ↔ (Geboorteregisterakte.opgemaaktIn g a).gemeente = balie) ∧
       (Geboorteregisterakte.opgemaaktIn "Rozenburg" (some "Rotterdam")).gemeente = "Rotterdam" := by
   refine ⟨?_, rfl⟩
-  show (balie == a.getD g && true) = true ↔ a.getD g = balie
+  show (balie == a.getD g && true && true) = true ↔ a.getD g = balie
   simp only [Bool.and_true, beq_iff_eq]
   exact eq_comm
 

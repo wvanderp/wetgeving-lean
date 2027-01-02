@@ -59,6 +59,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.BvVermogen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.ConsolidatieEnMicro
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Cooperatie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.CooperatieToezicht
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.DigitaleVergadering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.EigenAandelen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Enquete
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Fusie
@@ -97,10 +98,12 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.SplitsingVennootschapBesluit
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Splitsingsbesluit
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Stichting
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Structuurregime
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Toegangsvorm
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.VerbodenRechtspersoon
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Vereniging
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Verenigingsbestuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Verenigingsvergadering
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Vergadering2026
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Bezit
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.CollectieveActie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Derdenbescherming
@@ -310,6 +313,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Schadeverzekering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.SchadeverzekeringVerhaal
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Schenking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Servicekosten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Servicekosten2026
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Sommenverzekering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Transitievergoeding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.TransitievergoedingCompensatie

@@ -4,7 +4,7 @@ BWBR0005288, toestand van 2026-12-09, [brontekst](https://wetten.overheid.nl/BWB
 
 ## Uitgewerkt
 
-- Bronnen (BWB-repository, geldend op 25 december 2026): Boek 1 BWBR0002656 (toestand 5-7-2025; voor "ontzetting" ook 1-11-2014), Boek 2 BWBR0003045 (1-7-2026), Boek 3 BWBR0005291 (1-7-2025), Boek 4 BWBR0002761 (1-7-2025), Boek 5 BWBR0005288 (1-1-2024), Boek 6 BWBR0005289 (9-12-2026), Boek 7 BWBR0005290 (9-12-2026), Boek 7A BWBR0006000 (1-7-2025), Boek 10 BWBR0030068 (1-7-2026).
+- Bronnen (BWB-repository, geldend op 25 december 2026): Boek 1 BWBR0002656 (toestand 1-1-2027; voor "ontzetting" ook 1-11-2014), Boek 2 BWBR0003045 (1-7-2026), Boek 3 BWBR0005291 (1-7-2025), Boek 4 BWBR0002761 (1-7-2025), Boek 5 BWBR0005288 (1-1-2024), Boek 6 BWBR0005289 (9-12-2026), Boek 7 BWBR0005290 (9-12-2026), Boek 7A BWBR0006000 (1-7-2025), Boek 10 BWBR0030068 (1-7-2026).
 - Zaak, onroerend en roerend (3:2, 3:2a, 3:3) in `Boek3/Zaken.lean`: `art3_2_zaak`, `art3_3_onroerend`, `art3_3_lid2_roerend`.
 - `Boek1/CurateleEnGezag.lean`: `staatOnderCuratele` voor 3:7 lid 1 a, `ontzet_letterlijk` en `ontzet_ruim` voor 3:7 lid 1 b. `art3_3_onroerend` en `rechtsgrondVanZeggenschap` voor 3:6 lid 2 j en 3:22 lid 1.
 - `Boek1/Naamgebruik.lean` (1:9) en `Boek1/BeedigdeVerklaring.lean` (1:45) voor de [Wet BRP](../WetBasisregistratiePersonen/README.md); `Boek1/Minderjarigheid.lean` (1:233) voor de [Wet tijdelijk huisverbod](../WetTijdelijkHuisverbod/README.md).
@@ -19,6 +19,7 @@ De tekst van alle artikelen is met een script vergeleken. Van de artikelen met e
 
 - **1:5 lid 1 en 3** (1 juli 2025): wie alleen adopteert, geeft het kind zijn naam, tenzij hij voor de oude naam of een combinatie kiest.
 - **1:16 lid 3**: de ambtenaar van de burgerlijke stand mag ook in dienst zijn van een openbaar lichaam of bedrijfsvoeringsorganisatie.
+- **1:17a en 1:17b** (1 januari 2027, Stb. 2026, 149): oude registers gaan naar de decentrale archiefdienst van de [Archiefwet 2026](../Archiefwet2026/README.md), en alleen een archivaris beheert ze. Een bestaande archiefbewaarplaats telt vanzelf als zo'n dienst.
 - **1:282a lid 2** (nieuw): de gezamenlijke voogdij eindigt daags na verzending als de beschikking uitvoerbaar bij voorraad is.
 - **3:83 lid 3 en 4, 3:94 lid 5, 3:239 lid 5** (1 juli 2025): een verbod op overdracht of verpanding van een handelsvordering is nietig, en de mededeling gebeurt schriftelijk. Voor oude afspraken geldt dat vanaf 1 oktober 2025 ([Overgangswet](../OvergangswetNieuwBurgerlijkWetboek/README.md) 85a).
 - **3:288 onder f** (1 juli 2025): een voorrecht voor kinderalimentatie.
@@ -30,7 +31,7 @@ Alleen de woorden zijn anders in 1:198, 1:227 (het College in plaats van de stic
 
 ## Boek 1: personen- en familierecht
 
-Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR0002656. Alle bestanden staan in `Boek1/`.
+Elk geldend artikel van Boek 1 heeft een regel. Toestand 1 januari 2027 van BWBR0002656; 1:253z tot en met 1:253zd staan in die tekst, maar treden niet in werking (ingetrokken door Stb. 2014, 105). Alle bestanden staan in `Boek1/`.
 
 | Titel | Artikelen | Bestand |
 |---|---|---|
@@ -96,6 +97,7 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:10 lid 2**: wijzen de wet en de statuten een andere zetel aan, dan gaat de wet voor. Het lid zelf geeft geen voorrang.
 - **1:11 lid 2**: ook een te late verhuisaangifte geeft het vermoeden, als zij schriftelijk bij het juiste college is gedaan: dat van de nieuwe gemeente, of bij vertrek uit Nederland dat van de oude
   (`art1_11_lid2_buitenland`). Het vermoeden geldt dan pas vanaf de aangifte (`art1_11_lid2_achteraf`). Andere lezing: na de aangifte wordt vermoed dat hij er al vanaf de gemelde dag woonde.
+- **1:17a lid 2**: een register mag weg vanaf dezelfde datum vijftig, vijfenzeventig of honderd jaar later. Andere lezing: pas een dag daarna.
 - **1:16c**: de "algemeen erkende feestdagen" zijn die van de Algemene termijnenwet.
 - **1:19a lid 2 en 1:19g lid 2**: na een geboorte of overlijden op een zeereis of internationale vlucht is er geen aangifte, omdat de akte op het afschrift van de gezagvoerder steunt (`art1_19h_lid6`,
   `Aangeversituatie.burgemeesterVan`). Andere lezing: 1:19e en 1:19h gelden ernaast, want zij maken geen uitzondering.
@@ -293,6 +295,9 @@ De volgende lezingen vonden nog ongeveer honderd fouten, bijna alle in regels di
 
 Daarna rekende Boek 1 met de herstelde regels van Boek 3. Een lezing daarvan vond nog vijf fouten: bij 1:135 (de goedkeuring van de kantonrechter en een overgeslagen erfgenaam), 1:375 (zonder eindrekening verliep de termijn toch, en een
 eenzijdige kwijting was te vernietigen zonder de voogd te bereiken) en 1:89 met 1:375 (stuiting en een eerdere vernietiging). Bij 1:141 lid 6 en 1:377 telde de schrikkeldag niet mee.
+
+Op 1 januari 2027 zijn 1:17a, 1:17b en het archiefdeel van 1:23b opnieuw gelezen, na de wijziging door Stb. 2026, 149: vijf leden, één fout (een gemeente zonder archivaris kon toch een afschrift uit het archief geven, nu
+`art1_23b_zonderArchivaris`). BREEK1
 
 Breekproef met alle veranderingen die `tools/breek.py` kent. De laatste kolom komt uit een nieuwe, volledige ronde aan het eind. Die vond nog een gat: niets
 bewees dat voorwaarden zonder instemming van de curator gelden tot zij worden vernietigd (1:118, nu `art1_118_totVernietiging`).
@@ -595,6 +600,8 @@ Gekozen lezingen in titel 1 en 2:
 | [`Kapitaalvennootschap.lean`](Boek2/Kapitaalvennootschap.lean) | gedeeld | stemmingen (`Stemming`), beursnotering (`Notering`), vrij vermogen (`Vermogensstand`), termijnen |
 | [`Bestuursverbod.lean`](Boek2/Bestuursverbod.lean) | 2:20a, 2:22a | wie na een verbod niet mag besturen; aandelen bevriezen |
 | [`Bestuurstaken.lean`](Boek2/Bestuurstaken.lean) | 2:34a, 2:44a, 2:129a | uitvoerende en niet uitvoerende bestuurders |
+| [`Toegangsvorm.lean`](Boek2/Toegangsvorm.lean) en [`DigitaleVergadering.lean`](Boek2/DigitaleVergadering.lean) | 2:53a lid 3, 2:117a, 2:117aa, 2:227a | vergaderen in een zaal, hybride of alleen digitaal: wie beslist, de eisen aan het middel, nood |
+| [`Vergadering2026.lean`](Boek2/Vergadering2026.lean) | 2:38, 2:41, 2:113, 2:117a, 2:223, 2:227a (oud) | oproepen en op afstand vergaderen volgens het recht tot en met 2026, en het overgangsrecht |
 | [`Cooperatie.lean`](Boek2/Cooperatie.lean) | 2:53a–2:63 | naam, tekort, jaarrekening, uittreden, onderlinge |
 | [`Structuurregime.lean`](Boek2/Structuurregime.lean) | 2:63a–2:63c, 2:63e, 2:63h–2:63j; 2:152–2:154, 2:157, 2:160, 2:161, 2:164 | wanneer het structuurregime geldt en wat het vraagt |
 | [`CooperatieToezicht.lean`](Boek2/CooperatieToezicht.lean) | 2:63d, 2:63f–2:63h, 2:63j, 2:63k | benoeming van commissarissen bij de grote coöperatie |
@@ -685,13 +692,21 @@ Gekozen lezingen:
 - **2:105 lid 7**: een statutaire termijn van vijf jaar of korter verandert niets aan de verjaring van 3:308.
 - **2:105 lid 8**: na een vastgestelde jaarrekening gaat alleen terug wat boven de vrije ruimte is betaald. Een tussentijdse uitkering die niet aan lid 4 voldoet, ook een vóór de vaststelling, gaat helemaal terug. Andere lezingen: altijd alles, of een uitkering vóór de vaststelling is alleen in strijd met lid 3 en hoeft niet terug.
 - **2:110 lid 1**: de rechter kan machtigen zodra een gewone oproeping niet meer binnen de zes (of acht) weken past, of de vergadering later is gepland.
-- **2:113 lid 3, 5 en 6**: schrijven de statuten een brief of internet voor, dan is de krant niet genoeg. Bij een beursvennootschap is de aankondiging op internet er altijd; een brief uit de statuten komt daarnaast.
+- **2:113 lid 3 en 5**: schrijven de statuten een brief voor, dan is de krant of de website niet genoeg. Bij een beursvennootschap is de aankondiging op internet er altijd; een brief uit de statuten komt daarnaast.
 - **2:114b lid 5**: bij een bod mag de termijn eerder beginnen dan de dag na het uitbrengen; zonder uitgebracht bod en zonder gekozen begin loopt zij niet.
 - **2:114b lid 6**: de uitzondering geldt niet voor een statutenwijziging of 2:161a. Andere lezing: opzeggen van het vertrouwen is een voorstel tot ontslag.
 - **2:114a en 2:115**: terugtellen gaat in gewone dagen; de Algemene termijnenwet is niet toegepast.
 - **2:115 lid 2**: de termijn van de rechter gaat ook bij een beursvennootschap voor; de sanctie van lid 1 geldt ook voor de 42 en de tien dagen.
 - **2:118 lid 4**: een plafond is toelaatbaar als een groter bezit per gewone stem nooit meer krijgt dan een kleiner. Een staffel die naar beneden afrondt, kan daardoor afvallen.
 - **2:118a lid 2**: zonder gemotiveerde mededeling werkt de weigering niet; een sanctie noemt het lid niet.
+- **2:114 lid 1 onder c**: kun je zowel met een volmacht als elektronisch meedoen, dan noemt de oproeping beide procedures. Andere lezing: één is genoeg, want er staat "of".
+- **2:116 en 2:226 lid 1**: een digitale vergadering die niet mag, geldt als een vergadering "elders dan behoort". Andere lezing: de besluiten zijn vernietigbaar of nietig (2:14 en 2:15), ook als iedereen er was.
+- **2:38 lid 7, 2:117a lid 2, 2:117aa lid 4, 2:227a lid 2 en 5:127 lid 8**: wie geen stem heeft, hoeft met het middel niet te kunnen stemmen. De andere vier eisen gelden ook voor hem.
+- **2:117aa lid 3**: een omstandigheid die buiten de statuten is bepaald en niet bij de oproeping voor de statutenwijziging stond, telt niet. Andere lezing: zij telt wel, maar dat besluit is aan te tasten.
+- **2:117a lid 5, 2:117aa lid 7 en 2:227a lid 5**: een noodvergadering die niet als zodanig in de oproeping staat, mag niet digitaal. Andere lezing: dat is een gebrek in de oproeping.
+- **Overgang naar 2027** (art. IV Stb. 2026, 161): een oproeping wordt beoordeeld naar het recht van de dag waarop zij is gedaan. Voor de e-mail bij de vereniging (2:41 lid 5) en de bv (2:223 lid 2) regelt lid 1 dat niet.
+  "De wijze van oproeping" omvat ook wat de oproeping moet vermelden. Wie in 2027 voor het oude recht kiest (lid 4), roept ook volgens het oude recht op.
+- **2:224 lid 1 en 2:227a lid 5**: ook de oproeping voor een noodvergadering van een bv zegt hoe je digitaal meedoet. Andere lezing: lid 5 noemt alleen lid 2 en 3.
 - **2:119 lid 1**: een machtiging voor langer dan vijf jaar geldt de eerste vijf jaar. Andere lezing: zij is helemaal ongeldig.
 - **2:120 lid 1**: zonder uitgebrachte stemmen is er geen staking, maar geen besluit.
 - **2:120 lid 5**: onthoudingen zijn geen uitgebrachte stemmen.

@@ -3,10 +3,12 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Huurprijs
 /-!
 # Burgerlijk Wetboek Boek 7, titel 4, afdeling 5: servicekosten, waarborgsom en de uitspraak van de huurcommissie (art. 7:258–7:265)
 
-Bron: BWBR0005290, toestand 9 december 2026.
-<https://wetten.overheid.nl/BWBR0005290/2026-12-09>
+Bron: BWBR0005290, toestand 1 januari 2027.
+<https://wetten.overheid.nl/BWBR0005290/2027-01-01>
 
 De termijnen voor de huurcommissie staan in `Huurcommissieverzoek` (`Huurprijs.lean`), en welke bepaling voor welke huur geldt in `Huurprijsbepaling.geldt`. Bedragen in centen.
+
+Art. 7:258 lid 1 en 2, 7:259 lid 1 en 2, 7:260 lid 1 en 7:261 lid 1 gelden in hun tekst van 2027 alleen voor huurcontracten vanaf 1 januari 2027 (art. 208ga Overgangswet, Stb. 2025, 156). De oude regels staan in `Servicekosten2026.lean`.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -25,7 +27,7 @@ structure Splitsingsvoorstel where
   schriftelijk : Bool := true
   /-- Lid 2 onder a: de geldende prijs. -/
   geldendePrijs : Bool := true
-  /-- Onder b, c en d: de nieuwe huurprijs, het voorschot en de ingangsdag. -/
+  /-- Onder b, c en d: de nieuwe huurprijs, het voorschot van de servicekosten en de ingangsdag. -/
   nieuweHuurprijs : Bool := true
   voorschot : Bool := true
   ingangsdag : Bool := true
@@ -66,13 +68,14 @@ theorem art7_258_lid3_commissie (d : Dag) (h v : Nat) : let s : Splitsingsvoorst
 
 /-! ## Wat de huurder voor energie en diensten betaalt (art. 7:259 en 7:260) -/
 
-/-- Art. 7:259 lid 1: de betalingsverplichting voor een kostensoort. `afgesproken`: het bedrag waarover huurder en verhuurder het eens zijn. Anders bij een eigen meter het wettelijke tarief of een redelijke vergoeding (`redelijk`), en bij servicekosten het bedrag uit de
-ministeriële regeling (nog niet in Lean). -/
-@[artikel "7:259" 1]
-def art7_259_verschuldigd (soort : Huurkosten) (afgesproken : Option Nat) (redelijk ministerieel : Nat) : Nat := afgesproken.getD (if soort == .servicekosten then ministerieel else redelijk)
+/-- Art. 7:259 lid 1: wat de huurder aan servicekosten moet betalen: het bedrag volgens de wettelijke voorschriften voor de berekening (`volgensVoorschrift`, als die er zijn), of anders een redelijke vergoeding, en nooit meer dan het maximum uit de ministeriële regeling (art. 7:237 lid 3; nog niet in Lean). Wat huurder
+en verhuurder afspraken, noemt het lid sinds 2027 niet meer. -/
+@[artikel "7:259" 1, artikel "7:237" 3]
+def art7_259_verschuldigd (volgensVoorschrift : Option Nat) (redelijk : Nat) (maximum : Option Nat) : Nat := let bedrag := volgensVoorschrift.getD redelijk; maximum.elim bedrag (min bedrag)
 
-/-- **Zonder afspraak over servicekosten bepaalt de minister wat redelijk is, niet de verhuurder.** Voor stroom via een eigen meter telt het echte tarief. -/
-theorem art7_259_geenAfspraak (r m a : Nat) (s : Huurkosten) : art7_259_verschuldigd .servicekosten none r m = m ∧ art7_259_verschuldigd .nutsvoorzieningen none r m = r ∧ art7_259_verschuldigd s (some a) r m = a := ⟨rfl, rfl, rfl⟩
+/-- **Het voorschrift gaat voor op wat redelijk is, en het maximum van de minister op allebei.** -/
+theorem art7_259_lid1_bedrag (v r m : Nat) : art7_259_verschuldigd none r none = r ∧ art7_259_verschuldigd (some v) r none = v ∧ art7_259_verschuldigd (some v) r (some m) ≤ m ∧ art7_259_verschuldigd none r (some m) ≤ r ∧ art7_259_verschuldigd none 9000 (some 8000) = 8000 := by
+  refine ⟨rfl, rfl, Nat.min_le_right .., Nat.min_le_left .., by decide⟩
 
 /-- Art. 7:259 lid 2: de laatste dag voor het jaaroverzicht over kalenderjaar `jaar`, zes maanden na afloop. -/
 @[artikel "7:259" 2]
@@ -133,34 +136,39 @@ theorem art7_259_afrekening : overzichtUiterlijk 2025 = Datum.nr ⟨2026, 6, 30�
     overzichtTijdvak 2026 (some (Datum.nr ⟨2026, 5, 15⟩)) = (Datum.nr ⟨2026, 1, 1⟩, Datum.nr ⟨2026, 5, 15⟩) ∧ overzichtTijdvak 2026 none = (Datum.nr ⟨2026, 1, 1⟩, Datum.nr ⟨2026, 12, 31⟩) ∧ overzichtTijdvak 2026 (some (Datum.nr ⟨2027, 2, 1⟩)) = overzichtTijdvak 2026 none ∧
     art7_259_inzage true true = true ∧ art7_259_inzage false true = false ∧ art7_259_inzage true false = false := by decide +kernel
 
-/-- Een verzoek over servicekosten of energie (art. 7:260). -/
+/-- Een verzoek over servicekosten (art. 7:260). -/
 @[artikel "7:260" 1, artikel "7:260" 2, artikel "7:260" 3]
 structure Servicekostenverzoek where
-  /-- De kostensoorten, elk met de tijdvakken in maanden waarover het verzoek gaat. -/
-  tijdvakken : List (Huurkosten × List Nat)
+  /-- De kostensoorten, zoals gas of meubels, elk met de tijdvakken in maanden waarover het verzoek gaat. -/
+  tijdvakken : List (Huurpost × List Nat)
   doorVerhuurder : Bool := false
-  /-- Lid 3: de verhuurder vulde het voorgeschreven formulier in. -/
+  /-- Lid 3: de verhuurder vulde het formulier in, sinds 2027 dat van de huurcommissie en niet meer dat van de minister. -/
   formulier : Bool := false
   /-- Huurder en verhuurder zijn het al eens. -/
   eens : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:260: kan de huurcommissie dit verzoek behandelen? Per kostensoort hoogstens één tijdvak van hoogstens twaalf maanden, ook als dezelfde soort twee keer in de lijst staat. Leeskeuze: het formulier van lid 3 is alleen nodig bij een verzoek van de verhuurder. -/
+/-- Art. 7:260: kan de huurcommissie dit verzoek behandelen? Het gaat alleen over servicekosten (`isServicekosten`: de indeling van art. 7:237, voor oudere contracten `Huurpost.valtOnderGeschil2026`), en per kostensoort over hoogstens één tijdvak van hoogstens twaalf maanden, ook als dezelfde soort twee keer
+in de lijst staat. Leeskeuze: het formulier van lid 3 is alleen nodig bij een verzoek van de verhuurder. -/
 @[artikel "7:260" 1, artikel "7:260" 2, artikel "7:260" 3]
-def Servicekostenverzoek.ontvankelijk (s : Servicekostenverzoek) : Bool := !s.eens && s.tijdvakken.all (fun t => decide (((s.tijdvakken.filter (·.1 == t.1)).flatMap (·.2)).length ≤ 1) && t.2.all (· ≤ 12)) && (!s.doorVerhuurder || s.formulier)
+def Servicekostenverzoek.ontvankelijk (s : Servicekostenverzoek) (isServicekosten : Huurpost → Bool := (·.soort == some .servicekosten)) : Bool :=
+  !s.eens && s.tijdvakken.all (fun t => isServicekosten t.1 && decide (((s.tijdvakken.filter (·.1 == t.1)).flatMap (·.2)).length ≤ 1) && t.2.all (· ≤ 12)) && (!s.doorVerhuurder || s.formulier)
 
-/-- **Drie jaar servicekosten in één keer laten toetsen kan niet**: per jaar een verzoek. Gas en servicekosten over hetzelfde jaar kunnen wel samen. -/
-theorem art7_260_drieJaar : Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12, 12, 12])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12]), (.nutsvoorzieningen, [12])] } = true ∧
-    Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [13])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12])], doorVerhuurder := true } = false ∧
-    Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12])], doorVerhuurder := true, formulier := true } = true ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12])], eens := true } = false := by decide
+/-- **Drie jaar servicekosten in één keer laten toetsen kan niet**: per jaar een verzoek. Gas en meubels over hetzelfde jaar kunnen wel samen. Over een dienst die geen servicekosten is, gaat de huurcommissie hier niet. -/
+theorem art7_260_drieJaar : let meubels := Huurpost.dienst .roerendeZaken; let gas := Huurpost.nutsvoorziening true
+    Servicekostenverzoek.ontvankelijk { tijdvakken := [(meubels, [12, 12, 12])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(meubels, [12]), (gas, [12])] } = true ∧
+    Servicekostenverzoek.ontvankelijk { tijdvakken := [(meubels, [13])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(meubels, [12])], doorVerhuurder := true } = false ∧
+    Servicekostenverzoek.ontvankelijk { tijdvakken := [(meubels, [12])], doorVerhuurder := true, formulier := true } = true ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(meubels, [12])], eens := true } = false ∧
+    Servicekostenverzoek.ontvankelijk { tijdvakken := [(.dienst .andere, [12])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(.gebruik, [12])] } = false := by decide
 
 /-- Twee halve jaren zijn ook twee tijdvakken, en één soort met een te lang tijdvak bederft het hele verzoek. Wie dezelfde soort op twee regels zet, vraagt nog steeds twee tijdvakken. -/
-theorem art7_260_tweeHalven : Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [6, 6])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(.nutsvoorzieningen, [12]), (.servicekosten, [13])] } = false ∧
-    Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12]), (.servicekosten, [12])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12]), (.servicekosten, [])] } = true := by decide
+theorem art7_260_tweeHalven : let meubels := Huurpost.dienst .roerendeZaken; let gas := Huurpost.nutsvoorziening true
+    Servicekostenverzoek.ontvankelijk { tijdvakken := [(meubels, [6, 6])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(gas, [12]), (meubels, [13])] } = false ∧
+    Servicekostenverzoek.ontvankelijk { tijdvakken := [(meubels, [12]), (meubels, [12])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(meubels, [12]), (meubels, [])] } = true := by decide
 
 /-! ## Het voorschot (art. 7:261) -/
 
-/-- Waarom de verhuurder het voorschot voor energie verhoogt (art. 7:261 lid 1). -/
+/-- Waarom de verhuurder het voorschot voor de servicekosten verhoogt (art. 7:261 lid 1). Tot 2027, en nu nog bij oudere contracten, ging dit alleen over energie met een eigen meter. -/
 @[artikel "7:261" 1]
 inductive Voorschotgrond where
   /-- Na het ingaan van de huur zo afgesproken, vanaf deze dag. -/
@@ -241,7 +249,7 @@ namespace Huurwaarborg
 @[artikel "7:261b" 1, artikel "7:261b" 2]
 def toegestaan (w : Huurwaarborg) : Nat := if w.afgesproken then min w.bedrag (2 * w.huurprijs) else 0
 
-/-- Art. 7:261b lid 3: wat de verhuurder mag aftrekken: aangetoonde kosten van schade waarvoor de huurder aansprakelijk is, en open huur, servicekosten en energieprestatievergoeding. Energie met een eigen meter noemt de wet niet. -/
+/-- Art. 7:261b lid 3: wat de verhuurder mag aftrekken: aangetoonde kosten van schade waarvoor de huurder aansprakelijk is, en open huur, servicekosten en energieprestatievergoeding. Energie hoort bij de servicekosten; alleen bij een contract van vóór 2027 is energie met een eigen meter (`nutsvoorzieningen`) een eigen soort, en die noemt de wet niet. -/
 @[artikel "7:261b" 3]
 def aftrek (w : Huurwaarborg) : Nat := ((w.schade.filter (·.1.aansprakelijk)).map (·.2)).sum + ((w.open_.filter (·.1 != .nutsvoorzieningen)).map (·.2)).sum
 
@@ -265,9 +273,9 @@ theorem art7_261b_borg : let e := Datum.nr ⟨2026, 3, 31⟩; let w : Huurwaarbo
     Huurwaarborg.terug { w with schade := [({}, 20000)] } = 120000 ∧ Huurwaarborg.uiterlijk { w with schade := [({}, 20000)] } e = Datum.nr ⟨2026, 4, 30⟩ ∧ Huurwaarborg.specificatie { w with schade := [({}, 20000)] } = true ∧
     Huurwaarborg.terug { w with schade := [({ buitenzijde := true }, 20000)] } = 140000 ∧ Huurwaarborg.terug { w with open_ := [(.huurprijs, 70000), (.servicekosten, 5000)] } = 65000 := by decide +kernel
 
-/-- **Een open energierekening via de tussenmeter mag de verhuurder niet van de borg aftrekken**: art. 7:261b lid 3 onder b noemt de huurprijs, de servicekosten en de energieprestatievergoeding, maar niet de nutsvoorzieningen met een eigen meter. -/
-theorem art7_261b_energie (b h n : Nat) : let w : Huurwaarborg := { bedrag := b, huurprijs := h, open_ := [(.nutsvoorzieningen, n)] }
-    w.terug = b ∧ ({ w with open_ := [(.energieprestatievergoeding, n)] } : Huurwaarborg).terug = b - n := by simp [Huurwaarborg.terug, Huurwaarborg.aftrek]
+/-- **Een open energierekening via de tussenmeter mag de verhuurder bij een contract vanaf 2027 van de borg aftrekken, bij een ouder contract niet**: art. 7:261b lid 3 onder b noemt de huurprijs, de servicekosten en de energieprestatievergoeding, en gas via een eigen meter hoort pas sinds 2027 bij de servicekosten. -/
+theorem art7_261b_energie (b h n : Nat) : let w (k : Huurkosten) : Huurwaarborg := { bedrag := b, huurprijs := h, open_ := [(k, n)] }
+    (Huurpost.nutsvoorziening true).soort = some .servicekosten ∧ (w .servicekosten).terug = b - n ∧ (w .nutsvoorzieningen).terug = b ∧ (w .energieprestatievergoeding).terug = b - n := by simp [Huurwaarborg.terug, Huurwaarborg.aftrek, Huurpost.soort, BesluitServicekosten.Servicepost.aangewezen]
 
 /-! ## Na de uitspraak, en verboden voordelen (art. 7:262–7:265) -/
 

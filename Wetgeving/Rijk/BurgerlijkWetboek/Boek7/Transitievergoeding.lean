@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.OvergangOnderneming
 /-!
 # Burgerlijk Wetboek Boek 7, titel 10, afdeling 9: de transitievergoeding (art. 7:673)
 
-Bron: BWBR0005290, toestand 9 december 2026.
-<https://wetten.overheid.nl/BWBR0005290/2026-12-09>
+Bron: BWBR0005290, toestand 1 januari 2027.
+<https://wetten.overheid.nl/BWBR0005290/2027-01-01>
 
 Wat de werkgever aan het einde betaalt, in vier stappen: is er recht (`Transitiegeval.recht`, lid 1, 7 en 8), hoeveel volgens lid 2 tot en met 4 (`lid2Bedrag`), wat gaat eraf omdat eerder is betaald (`voorKosten`, lid 5), en wat gaat eraf voor kosten (`verschuldigd`, lid 6).
 Bedragen in centen, als breuk (teller, noemer) zonder afronding. `none`: het bedrag is niet te zeggen, omdat het maximum van dat jaar niet is ingevoerd en wel uitmaakt.
@@ -210,9 +210,13 @@ theorem art7_673_lid1_naVoortzetting : let vast : Arbeidscontract := { ingang :=
 
 /-! ## De werknemer en zijn overeenkomsten -/
 
-/-- Het bedrag van art. 7:673 lid 2, derde zin, en het kalenderjaar waarvoor het geldt: het is op 1 januari 2026 ingegaan. -/
+/-- Het bedrag van art. 7:673 lid 2, derde zin, en het kalenderjaar waarvoor het geldt: € 106.000 is op 1 januari 2027 ingegaan (Stcrt. 2026, 44362, art. II onder C). -/
 @[artikel "7:673" 2, artikel "7:673" 3]
-def transitiemaximumInTekst : Nat × Nat := (2026, 10200000)
+def transitiemaximumInTekst : Nat × Nat := (2027, 10600000)
+
+/-- Art. 7:673 lid 3: de bekende maxima. Een gewijzigd bedrag geldt "uitsluitend (…) indien de arbeidsovereenkomst op of na de datum van de wijziging eindigt of niet wordt voortgezet", dus wie in 2026 uit dienst ging, houdt € 102.000 (Stcrt. 2025, 43567). -/
+@[artikel "7:673" 2, artikel "7:673" 3]
+def transitiemaxima : List (Nat × Nat) := [(2026, 10200000), transitiemaximumInTekst]
 
 /-- Kosten die de werkgever op de transitievergoeding in mindering wil brengen (art. 7:673 lid 6). -/
 @[artikel "7:673" 6]
@@ -246,7 +250,7 @@ structure Transitiegeval where
   /-- Lid 4 onder b, tweede zin: werkgevers die "redelijkerwijze geacht moeten worden elkaars opvolger te zijn". -/
   opvolgers : List (Nat × Nat) := []
   /-- Lid 3: het maximumbedrag van elk kalenderjaar dat bekend is. -/
-  maxima : List (Nat × Nat) := [transitiemaximumInTekst]
+  maxima : List (Nat × Nat) := transitiemaxima
   kosten : List Transitiekosten := []
   deriving DecidableEq, Repr
 
@@ -505,19 +509,20 @@ theorem transitiebedrag_ondergrens (loon m : Nat) (maanden b : Bedragbreuk) (h :
     · simp only [Nat.mul_one]
       omega
 
-/-- **Nooit meer dan € 102.000, behalve voor wie in een jaar meer verdient.** Bij € 8.500 per maand is het jaarloon precies dat bedrag; een cent per maand meer, en het jaarloon is de grens. -/
-theorem art7_673_lid2_maximum : let b (loon jaren : Nat) := transitiebedrag loon (12 * jaren, 1) (transitiemaximumOp [transitiemaximumInTekst] (Datum.nr ⟨2026, 6, 30⟩))
+/-- **In 2027 is het nooit meer dan € 106.000, behalve voor wie in een jaar meer verdient.** In 2026 was dat € 102.000: bij € 8.500 per maand is het jaarloon precies dat bedrag; een cent per maand meer, en het jaarloon is de grens. -/
+theorem art7_673_lid2_maximum : let in_ (jaar loon jaren : Nat) := transitiebedrag loon (12 * jaren, 1) (transitiemaximumOp transitiemaxima (Datum.nr ⟨jaar, 6, 30⟩)); let b := in_ 2026; let n := in_ 2027
+    n 800000 39 = some (10400000, 1) ∧ n 800000 40 = some (10600000, 1) ∧ n 883333 40 = some (10600000, 1) ∧ n 883334 40 = some (10600008, 1) ∧ n 850001 40 = some (10600000, 1) ∧ n 2000000 40 = some (24000000, 1) ∧
     b 800000 38 = some (30400000, 3) ∧ b 800000 39 = some (10200000, 1) ∧ b 850000 40 = some (10200000, 1) ∧ b 850001 40 = some (10200012, 1) ∧ b 2000000 40 = some (24000000, 1) ∧ b 2000000 35 = some (70000000, 3) := by decide +kernel
 
-/-- **Elk jaar op 1 januari stijgt het maximum mee met de lonen, in stappen van € 1.000.** Bij 3,9% komt € 102.000 op € 105.978 en dus € 106.000; bij 3,4% op € 105.468 en dus € 105.000. Precies halverwege gaat het omhoog. Wie op 31 december eindigt, krijgt nog het oude maximum. De bedragen voor 2025 en 2027 zijn verzonnen. -/
-theorem art7_673_lid3 : gewijzigdTransitiemaximum 10200000 10390 = 10600000 ∧ gewijzigdTransitiemaximum 10200000 10340 = 10500000 ∧ gewijzigdTransitiemaximum 10000000 10050 = 10100000 ∧ gewijzigdTransitiemaximum 10000000 10049 = 10000000 ∧ gewijzigdTransitiemaximum 10200000 10000 = 10200000 ∧
-    (let m := [(2025, 5000000), transitiemaximumInTekst, (2027, 10600000)]; transitiemaximumOp m (Datum.nr ⟨2025, 12, 31⟩) = some 5000000 ∧ transitiemaximumOp m (Datum.nr ⟨2026, 1, 1⟩) = some 10200000 ∧ transitiemaximumOp m (Datum.nr ⟨2026, 12, 31⟩) = some 10200000 ∧ transitiemaximumOp m (Datum.nr ⟨2027, 1, 1⟩) = some 10600000) ∧
-    (let g (tot : Datum) := { voorbeeldTransitie { voorbeeldTransitiedeel with maandloon := 840000, dienst := { ingang := Datum.nr ⟨1986, 1, 1⟩, andersGeeindigd := some tot.nr } } with geboren := ⟨1960, 5, 1⟩, maxima := [transitiemaximumInTekst, (2027, 10600000)] };
+/-- **Elk jaar op 1 januari stijgt het maximum mee met de lonen, in stappen van € 1.000.** Voor 2027 waren de lonen op 3,8% meer geraamd: € 102.000 werd € 105.876 en dus € 106.000; bij 3,4% op € 105.468 en dus € 105.000. Precies halverwege gaat het omhoog. Wie op 31 december eindigt, krijgt nog het oude maximum. Het bedrag voor 2025 is verzonnen. -/
+theorem art7_673_lid3 : gewijzigdTransitiemaximum 10200000 10380 = transitiemaximumInTekst.2 ∧ gewijzigdTransitiemaximum 10200000 10340 = 10500000 ∧ gewijzigdTransitiemaximum 10000000 10050 = 10100000 ∧ gewijzigdTransitiemaximum 10000000 10049 = 10000000 ∧ gewijzigdTransitiemaximum 10200000 10000 = 10200000 ∧
+    (let m := (2025, 5000000) :: transitiemaxima; transitiemaximumOp m (Datum.nr ⟨2025, 12, 31⟩) = some 5000000 ∧ transitiemaximumOp m (Datum.nr ⟨2026, 1, 1⟩) = some 10200000 ∧ transitiemaximumOp m (Datum.nr ⟨2026, 12, 31⟩) = some 10200000 ∧ transitiemaximumOp m (Datum.nr ⟨2027, 1, 1⟩) = some 10600000) ∧
+    (let g (tot : Datum) := { voorbeeldTransitie { voorbeeldTransitiedeel with maandloon := 840000, dienst := { ingang := Datum.nr ⟨1986, 1, 1⟩, andersGeeindigd := some tot.nr } } with geboren := ⟨1960, 5, 1⟩ };
       (g ⟨2026, 12, 31⟩).verschuldigd = some (10200000, 1) ∧ (g ⟨2027, 1, 1⟩).verschuldigd = some (10600000, 1)) := by decide +kernel
 
-/-- **Het bedrag in de wet geldt alleen voor 2026; voor een ander jaar is het maximum onbekend en niet stil € 102.000.** Wie er na meer dan 36 jaar mee te maken krijgt, heeft dan geen uitkomst. Voor een korter dienstverband maakt het maximum niet uit en is het bedrag gewoon bekend. -/
-theorem art7_673_lid3_onbekend : let m := transitiemaximumOp [transitiemaximumInTekst]; let g (van tot : Datum) := { voorbeeldTransitie { voorbeeldTransitiedeel with dienst := { ingang := van.nr, andersGeeindigd := some tot.nr } } with geboren := ⟨1960, 5, 1⟩ }.verschuldigd
-    m (Datum.nr ⟨2025, 12, 31⟩) = none ∧ m (Datum.nr ⟨2026, 1, 1⟩) = some 10200000 ∧ m (Datum.nr ⟨2026, 12, 31⟩) = some 10200000 ∧ m (Datum.nr ⟨2027, 1, 1⟩) = none ∧
+/-- **De maxima voor 2026 en 2027 zijn bekend; voor een ander jaar is het maximum onbekend en niet stil € 106.000.** Wie er na meer dan 36 jaar mee te maken krijgt, heeft dan geen uitkomst. Voor een korter dienstverband maakt het maximum niet uit en is het bedrag gewoon bekend. -/
+theorem art7_673_lid3_onbekend : let m := transitiemaximumOp transitiemaxima; let g (van tot : Datum) := { voorbeeldTransitie { voorbeeldTransitiedeel with dienst := { ingang := van.nr, andersGeeindigd := some tot.nr } } with geboren := ⟨1960, 5, 1⟩ }.verschuldigd
+    m (Datum.nr ⟨2025, 12, 31⟩) = none ∧ m (Datum.nr ⟨2026, 1, 1⟩) = some 10200000 ∧ m (Datum.nr ⟨2026, 12, 31⟩) = some 10200000 ∧ m (Datum.nr ⟨2027, 1, 1⟩) = some 10600000 ∧ m (Datum.nr ⟨2027, 12, 31⟩) = some 10600000 ∧ m (Datum.nr ⟨2028, 1, 1⟩) = none ∧
     g ⟨1999, 1, 1⟩ ⟨2034, 12, 31⟩ = some (4320000, 1) ∧ g ⟨1999, 1, 1⟩ ⟨2035, 1, 1⟩ = none ∧ g ⟨1989, 1, 1⟩ ⟨2025, 12, 31⟩ = none ∧ g ⟨1989, 1, 1⟩ ⟨2026, 1, 1⟩ = some (4440000 * 31 + 10000, 31) := by decide +kernel
 
 /-! ## Stellingen over de duur -/

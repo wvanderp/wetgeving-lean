@@ -1,6 +1,7 @@
 import Basis.Verwijzing
 import Basis.Kalender
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
+import Wetgeving.Rijk.Archiefwet2026.H06.Archiefdiensten
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Vormen
 import Wetgeving.Rijk.WetOpDeRechterlijkeIndeling.H01.Arrondissementen
 import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Bewijs
@@ -8,8 +9,11 @@ import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Bewijs
 /-!
 # Burgerlijk Wetboek Boek 1, titel 4: ambtenaar, registers, bewijs en verbetering (art. 1:16–1:18d en 1:22–1:24b)
 
-Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
-<https://wetten.overheid.nl/BWBR0002656/2025-07-05>
+Bron: BWBR0002656, toestand 1 januari 2027.
+<https://wetten.overheid.nl/BWBR0002656/2027-01-01>
+
+Sinds die dag gaan oude registers naar de decentrale archiefdienst van de Archiefwet 2026 en beheert een archivaris ze (art. 1:17a en 1:17b, Stb. 2026, 149). Tot en met 2026 waren dat
+de gemeentelijke archiefbewaarplaats en haar beheerder.
 
 Art. 1:18 lid 4 (akten in elektronische vorm) is volgens de tekst zelf nog niet in werking getreden. Wel verwijst art. 1:18b lid 1 onder c
 ernaar.
@@ -287,7 +291,7 @@ inductive Delegatiewijze where
 inductive StandAmvb where
   /-- Art. 1:16d: de voorzieningen van burgemeester en wethouders, en verder de taak van de ambtenaar. -/
   | voorzieningenEnTaak
-  /-- Art. 1:17c: ook wat de archiefbeheerder van art. 1:17b met de registers doet. -/
+  /-- Art. 1:17c: ook wat de archivaris van art. 1:17b met de registers doet. -/
   | inrichtingRegisters
   /-- Art. 1:18 lid 5. -/
   | opmakenAkten
@@ -381,8 +385,8 @@ def Standregister.jarenInGemeentehuis : Standregister → Option Nat
   | .overlijden => some 50
   | .rechterlijkeUitspraken => none
 
-/-- Art. 1:17a: mag het register naar de gemeentelijke archiefbewaarplaats? Overbrengen "vindt eerst plaats" na de termijn van lid 2. Waar de wet geen termijn noemt, houdt zij
-het niet tegen. Tot de overbrenging ligt het register in het gemeentehuis (lid 1). -/
+/-- Art. 1:17a: mag het register naar de archiefdienst? De dienst moet er zijn (`Archiefwet2026.art6_2_plek`); dat staat in `art1_17a_bestemming`. Overbrengen "vindt eerst plaats" na de termijn van lid 2. Waar de wet geen termijn noemt, houdt zij
+het niet tegen. Lezing: het mag vanaf dezelfde datum vijftig, vijfenzeventig of honderd jaar later; andere lezing: pas een dag daarna. Tot de overbrenging ligt het register in het gemeentehuis (lid 1). -/
 @[artikel "1:17a" 1, artikel "1:17a" 2]
 def Standregister.overbrengenMag (r : Standregister) (afgesloten op : Dag) : Bool :=
   r.jarenInGemeentehuis.all fun n => decide (Kalender.jarenLater afgesloten n ≤ op)
@@ -406,11 +410,25 @@ theorem art1_17a_haagsRegister (r : Standregister) : (∀ afgesloten op, r.overb
   · intro h; have := h 366 0; cases r <;> first | rfl | exact absurd this (by decide +kernel)
   · rintro rfl _ _; rfl
 
+/-- Art. 1:17a lid 1: waar een register van de gemeente op dag `op` heen kan: de plek die het college op dag `aangewezen` aanwees, als de wachttijd voorbij is. `none`: het register
+blijft in het gemeentehuis. Een plek van vóór 2027 telt vanzelf als decentrale archiefdienst (art. 12.4 lid 1 Archiefwet 2026). -/
+@[artikel "1:17a" 1, artikel "1:17a" 2]
+def Standregister.art1_17a_bestemming (r : Standregister) (afgesloten : Dag) (aangewezen : Option Dag) (op : Dag) : Option Archiefwet2026.Bewaarplek :=
+  if r.overbrengenMag afgesloten op then Archiefwet2026.art6_2_plek aangewezen op else none
+
+/-- **Het overlijdensregister van 1975 kan op 31 december 2026 nog naar de archiefbewaarplaats en een dag later naar de decentrale archiefdienst**, ook als het college geen nieuw
+besluit nam. Zonder aangewezen plek, of vóór het einde van de wachttijd, blijft het in het gemeentehuis. -/
+theorem art1_17a_bestemming_2027 :
+    let naar := Standregister.overlijden.art1_17a_bestemming (Datum.nr ⟨1975, 12, 31⟩)
+    naar (some (Datum.nr ⟨2010, 5, 1⟩)) (Datum.nr ⟨2026, 12, 31⟩) = some .archiefbewaarplaats ∧
+      naar (some (Datum.nr ⟨2010, 5, 1⟩)) (Datum.nr ⟨2027, 1, 1⟩) = some .decentraleArchiefdienst ∧ naar none (Datum.nr ⟨2027, 1, 1⟩) = none ∧
+      naar (some (Datum.nr ⟨2010, 5, 1⟩)) (Datum.nr ⟨2025, 12, 30⟩) = none := by decide +kernel
+
 /-- Art. 1:17a en 1:17b: onder wie een register berust. -/
 @[artikel "1:17a" 1, artikel "1:17b"]
 inductive Registerbewaarder where
   | ambtenaar
-  /-- De beheerder van de archiefbewaarplaats. -/
+  /-- De archivaris van de decentrale archiefdienst; tot en met 2026 de beheerder van de archiefbewaarplaats. -/
   | archiefbeheerder
   deriving DecidableEq, Repr
 
@@ -423,24 +441,39 @@ inductive Registertaak where
   | afschriftenEnUittreksels
   deriving DecidableEq, Repr
 
-/-- Art. 1:17a lid 1: `overgebracht` is de dag waarop het register naar de archiefbewaarplaats ging. -/
+/-- Art. 1:17a lid 1: `overgebracht` is de dag waarop het register naar de archiefdienst (tot 2027: de archiefbewaarplaats) ging. -/
 @[artikel "1:17a" 1, artikel "1:17b"]
 def art1_17b_bewaarder (overgebracht : Option Dag) (op : Dag) : Registerbewaarder := if overgebracht.any (decide <| · ≤ op) then .archiefbeheerder else .ambtenaar
 
-/-- Art. 1:17b: de archiefbeheerder is belast met het bewaren, met latere vermeldingen en met afschriften en uittreksels. Nieuwe akten opnemen doet alleen de ambtenaar (art. 1:16a lid 1). -/
+/-- Art. 1:17b: de archivaris is belast met het bewaren, met latere vermeldingen en met afschriften en uittreksels. Nieuwe akten opnemen doet alleen de ambtenaar (art. 1:16a lid 1). -/
 @[artikel "1:16a" 1, artikel "1:17b"]
 def Registerbewaarder.belast : Registerbewaarder → Registertaak → Bool
   | .archiefbeheerder, .aktenOpnemen => false
   | _, _ => true
 
-/-- **Voor een afschrift van een akte in het archief ga je naar de archiefbeheerder; hij schrijft er ook nieuwe vermeldingen bij**, maar neemt geen akten op. Tot de dag van de overbrenging
+/-- **Voor een afschrift van een akte in het archief ga je naar de archivaris; die schrijft er ook nieuwe vermeldingen bij**, maar neemt geen akten op. Tot de dag van de overbrenging
 doet de ambtenaar alles. -/
 theorem art1_17b_archief (d op : Dag) (t : Registertaak) :
     ((art1_17b_bewaarder (some d) op).belast t = false ↔ d ≤ op ∧ t = .aktenOpnemen) ∧ (d ≤ op → art1_17b_bewaarder (some d) op = .archiefbeheerder) ∧
       (op < d → art1_17b_bewaarder (some d) op = .ambtenaar) ∧ art1_17b_bewaarder none op = .ambtenaar := by
   by_cases h : d ≤ op <;> cases t <;> simp [art1_17b_bewaarder, Registerbewaarder.belast, h] <;> omega
 
-vereist Archiefwet1995 voor Standregister.overbrengenMag omdat "art. 1:17a lid 1: de gemeentelijke archiefbewaarplaats"
+/-- Art. 1:17b: wie bij een overgebracht register in persoon de taken heeft. Tot en met 2026 was dat "de beheerder van een archiefbewaarplaats": de gemeentearchivaris, of zonder
+archivaris de secretaris. Sinds 2027 noemt het artikel alleen "de archivaris". `none`: het register is niet overgebracht, of er is niemand.
+Ook een register dat vóór 2027 is overgebracht, telt als bewaard door de decentrale archiefdienst (art. 12.4 lid 2 Archiefwet 2026). -/
+@[artikel "1:17b"]
+def art1_17b_persoon (overgebracht archivarisSinds : Option Dag) (op : Dag) : Option Archiefwet2026.Beheerder :=
+  if art1_17b_bewaarder overgebracht op = .archiefbeheerder then Archiefwet2026.art6_2_beheerder archivarisSinds op else none
+
+/-- **Heeft een gemeente geen archivaris, dan heeft in 2027 en 2028 niemand de taken van art. 1:17b voor haar overgebrachte registers, zonder dat zij in gebreke is**: de ambtenaar heeft het
+register niet meer, en de secretaris mag niet meer invallen. De Archiefwet 2026 geeft zo'n gemeente tot en met 31 december 2028 om een archivaris aan te wijzen (art. 12.6 lid 2). -/
+theorem art1_17b_zonderArchivaris (d : Dag) (h : d ≤ Datum.nr ⟨2026, 12, 31⟩) (op : Dag) (h1 : Archiefwet2026.inwerking ≤ op) (h2 : op < Archiefwet2026.art12_6_teLaatVanaf) :
+    art1_17b_persoon (some d) none (Datum.nr ⟨2026, 12, 31⟩) = some .secretaris ∧ art1_17b_persoon (some d) none op = none ∧
+      art1_17b_bewaarder (some d) op ≠ .ambtenaar ∧ Archiefwet2026.art12_6_inGebreke none op = false := by
+  have h0 : Datum.nr ⟨2026, 12, 31⟩ < Archiefwet2026.inwerking := by decide +kernel
+  have hd : d ≤ op := Nat.le_trans h (Nat.le_trans (Nat.le_of_lt h0) h1)
+  simp [art1_17b_persoon, art1_17b_bewaarder, Archiefwet2026.art6_2_beheerder, Archiefwet2026.art12_6_inGebreke, h, h0, hd, Nat.not_lt.mpr h1, Nat.not_le.mpr h2]
+
 vereist AlgemeneWetGelijkeBehandeling art "1" voor StandAmbtenaar.aanwijsbaar omdat "art. 1:16 lid 2: het onderscheid"
 
 /-! ## Akten en partijen (art. 1:18–1:18d) -/
@@ -920,11 +953,12 @@ theorem art1_23b_zonderAfstamming (gs : List Stukgegeven) (a : Registerakte) (g 
     (g ∈ (Aktestuk.uittreksel a).inhoud gs ↔ g ∈ gs ∧ g.toontAfstamming = false) ∧ (g ∈ (Aktestuk.afschrift a).inhoud gs ↔ g ∈ gs) := by
   simp [Aktestuk.inhoud]
 
-/-- Lid 1 en 2: berust de akte onder deze ambtenaar? Dat is de ambtenaar van de gemeente van het register (`akteIn`), of na de overbrenging de beheerder van haar archiefbewaarplaats (art. 1:17b). Is die
-gemeente opgeheven, dan berusten haar registers in de archieven van een andere gemeente (`archiefBij`, art. 1:24 lid 2). -/
+/-- Lid 1 en 2: berust de akte onder deze ambtenaar? Dat is de ambtenaar van de gemeente van het register (`akteIn`), of na de overbrenging de archivaris van haar archiefdienst (art. 1:17b). Is die
+gemeente opgeheven, dan berusten haar registers in de archieven van een andere gemeente (`archiefBij`, art. 1:24 lid 2). Bij het archief moet er iemand zijn die het register onder zich heeft
+(`art1_17b_persoon`): zonder archivaris (`archivarisSinds := none`) kan sinds 2027 niemand er een stuk geven. Staat er niets, dan heeft de gemeente al lang een archivaris. -/
 @[artikel "1:23b" 1, artikel "1:23b" 2, artikel "1:17b", artikel "1:24" 2]
-def art1_23b_berust (balieIn akteIn : String) (balie : Registerbewaarder) (overgebracht : Option Dag) (op : Dag) (archiefBij : Option String := none) : Bool :=
-  balieIn == archiefBij.getD akteIn && art1_17b_bewaarder overgebracht op == balie
+def art1_23b_berust (balieIn akteIn : String) (balie : Registerbewaarder) (overgebracht : Option Dag) (op : Dag) (archiefBij : Option String := none) (archivarisSinds : Option Dag := some 0) : Bool :=
+  balieIn == archiefBij.getD akteIn && art1_17b_bewaarder overgebracht op == balie && (balie == .ambtenaar || (art1_17b_persoon overgebracht archivarisSinds op).isSome)
 
 /-- Waarom het stuk niet wordt afgegeven. -/
 @[artikel "1:23b" 1, artikel "1:23b" 2, artikel "1:23b" 3]
@@ -961,12 +995,19 @@ theorem art1_23b_lid5_altijdReden (s : Aktestuk) (o p b : Bool) :
     (s.afgeven o p b = false ↔ (s.opgave o p b).isSome = true) ∧ s.opgave o p b ≠ some [] := by
   cases h : s.afgeven o p b <;> simp_all [Aktestuk.opgave, Aktestuk.afgeven]
 
-/-- **Voor een akte uit Zwolle hoef je niet in Breda te zijn, en voor een akte in het archief niet bij de ambtenaar**, maar bij de beheerder van de archiefbewaarplaats (art. 1:17b). Dat geldt ook met een
+/-- **Voor een akte uit Zwolle hoef je niet in Breda te zijn, en voor een akte in het archief niet bij de ambtenaar**, maar bij de archivaris van de archiefdienst (art. 1:17b). Dat geldt ook met een
 gerechtvaardigd belang. -/
 theorem art1_23b_juisteBalie (s : Aktestuk) (d op : Dag) (h : d ≤ op) (b : Bool) :
     s.afgeven (art1_23b_berust "Breda" "Zwolle" .ambtenaar none op) true b = false ∧ s.afgeven (art1_23b_berust "Zwolle" "Zwolle" .ambtenaar (some d) op) true b = false ∧
       art1_23b_berust "Zwolle" "Zwolle" .archiefbeheerder (some d) op = true ∧ art1_23b_berust "Zwolle" "Zwolle" .ambtenaar none op = true := by
-  simp [Aktestuk.afgeven, Aktestuk.gronden, art1_23b_berust, art1_17b_bewaarder, h]
+  simp [Aktestuk.afgeven, Aktestuk.gronden, art1_23b_berust, art1_17b_bewaarder, art1_17b_persoon, Archiefwet2026.art6_2_beheerder, h]
+
+/-- **Heeft Zwolle geen archivaris, dan geeft sinds 1 januari 2027 geen enkele balie een afschrift uit een overgebracht register**; op 31 december 2026 deed de secretaris dat nog. -/
+theorem art1_23b_zonderArchivaris (s : Aktestuk) (balie : Registerbewaarder) (b p : Bool) : let d := Datum.nr ⟨2020, 1, 1⟩
+    s.afgeven (art1_23b_berust "Zwolle" "Zwolle" balie (some d) (Datum.nr ⟨2027, 1, 1⟩) none none) p b = false ∧
+      art1_23b_berust "Zwolle" "Zwolle" .archiefbeheerder (some d) (Datum.nr ⟨2026, 12, 31⟩) none none = true := by
+  have h1 : art1_23b_berust "Zwolle" "Zwolle" balie (some (Datum.nr ⟨2020, 1, 1⟩)) (Datum.nr ⟨2027, 1, 1⟩) none none = false := by cases balie <;> decide +kernel
+  exact ⟨by simp only [h1]; simp [Aktestuk.afgeven, Aktestuk.gronden], by decide +kernel⟩
 
 /-- **Uit een akte van erkenning kan niemand een uittreksel eisen**, wel met een gerechtvaardigd belang een afschrift. Van een andere akte krijgt ieder een afschrift. -/
 theorem art1_23b_erkenning (b : Bool) : (Aktestuk.uittreksel .erkenningOfOntkenning).afgeven true true b = false ∧ (Aktestuk.afschrift .erkenningOfOntkenning).afgeven true true b = b ∧
@@ -1132,7 +1173,7 @@ theorem art1_23b_opgeheven (gemeente balie : String) (archiefBij : Option String
     (art1_23b_berust balie gemeente .ambtenaar none op archiefBij = true ↔ art1_24_lid2_afschriftNaar b op gemeente archiefBij = some balie) ∧
       art1_23b_berust "Rotterdam" "Rozenburg" .ambtenaar none op (some "Rotterdam") = true ∧ art1_23b_berust "Rozenburg" "Rozenburg" .ambtenaar none op (some "Rotterdam") = false := by
   refine ⟨?_, by simp [art1_23b_berust, art1_17b_bewaarder], by simp [art1_23b_berust]⟩
-  simp only [art1_23b_berust, art1_17b_bewaarder, art1_24_lid2_afschriftNaar, h, Option.any_none, Bool.false_eq_true, ite_true, ite_false, beq_self_eq_true, Bool.and_true, beq_iff_eq,
+  simp only [art1_23b_berust, art1_17b_bewaarder, art1_24_lid2_afschriftNaar, h, Option.any_none, Bool.false_eq_true, ite_true, ite_false, beq_self_eq_true, Bool.and_true, Bool.true_or, beq_iff_eq,
     Option.some.injEq]
   exact eq_comm
 

@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvVergadering
 /-!
 # Burgerlijk Wetboek Boek 2, titel 4 afdeling 4: stemmen, besluiten en statuten wijzigen (art. 2:117–2:128)
 
-Bron: BWBR0003045, toestand 1 juli 2026.
-<https://wetten.overheid.nl/BWBR0003045/2026-07-01>
+Bron: BWBR0003045, toestand 1 januari 2027.
+<https://wetten.overheid.nl/BWBR0003045/2027-01-01>
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -22,7 +22,7 @@ inductive Gemachtigde where
 
 /-- Art. 2:117 lid 1, 2, 6 en 7: hij mag met zijn volmacht namens de houder komen. De volmacht is schriftelijk of elektronisch vastgelegd; de statuten kunnen vertegenwoordiging beperken, maar niet door de beroepsbeoefenaars en niet bij een
 beursvennootschap. -/
-@[artikel "2:117" 1, artikel "2:117" 2, artikel "2:117" 6, artikel "2:117" 7, artikel "2:117a" 5]
+@[artikel "2:117" 1, artikel "2:117" 2, artikel "2:117" 6, artikel "2:117" 7]
 def Gemachtigde.toegelaten (g : Gemachtigde) (schriftelijkOfElektronisch statutenSluitenUit : Bool) (n : Notering) : Bool := schriftelijkOfElektronisch && (!statutenSluitenUit || g == .beroepsbeoefenaar || n.beurs)
 
 /-- Wie iets in de vergadering wil doen. -/
@@ -90,12 +90,12 @@ theorem art2_117_lid3_bewijs : art2_117_lid3_inbewaring true true 101 100 .geen 
     Aanwezige.certificaathouder.bewijsInOrde true 95 (some 96) = false ∧ Aanwezige.certificaathouder.bewijsInOrde true 95 none = false ∧
     Aanwezige.aandeelhouder.bewijsInOrde false 95 none = true ∧ Aanwezige.bestuurderOfCommissaris.bewijsInOrde true 95 none = true := by decide
 
-/-- Art. 2:117 lid 6 en 2:117a lid 5: een beursvennootschap moet de volmacht ook elektronisch kunnen ontvangen. -/
-@[artikel "2:117" 6, artikel "2:117a" 5]
+/-- Art. 2:117 lid 6: een beursvennootschap moet de volmacht ook elektronisch kunnen ontvangen. -/
+@[artikel "2:117" 6]
 def volmachtElektronischTeMelden (n : Notering) : Bool := n.beurs
 
 /-- Een voorwaarde aan het gebruik van het elektronische communicatiemiddel. -/
-@[artikel "2:117a" 3]
+@[artikel "2:117a" 3, artikel "2:117aa" 5]
 structure Toegangsvoorwaarde where
   /-- Redelijk en nodig voor identificatie, betrouwbaarheid en veiligheid. -/
   redelijkEnNoodzakelijk : Bool
@@ -104,21 +104,29 @@ structure Toegangsvoorwaarde where
   inOproeping : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 2:117a lid 3: de voorwaarde geldt. Staat zij niet in de statuten zelf, of gaat het om een beursvennootschap, dan moet de oproeping haar noemen. -/
-@[artikel "2:117a" 3]
+/-- Art. 2:117a lid 3 en 2:117aa lid 5: de voorwaarde geldt. Staat zij niet in de statuten zelf, of is art. 2:114 lid 1 onder d van toepassing (`Notering.beurs`), dan moet de oproeping haar noemen. -/
+@[artikel "2:117a" 3, artikel "2:117aa" 5]
 def Toegangsvoorwaarde.geldt (t : Toegangsvoorwaarde) (n : Notering) : Bool := t.redelijkEnNoodzakelijk && ((t.inStatutenZelf && !n.beurs) || t.inOproeping)
 
-/-- Art. 2:117a lid 1, 2 en 4: elektronische deelname voldoet: in de statuten, met identificatie, rechtstreeks volgen en stemmen, en meepraten als de statuten dat vragen. Voor certificaathouders geldt hetzelfde. Dezelfde eisen gelden bij de vereniging
-(art. 2:38 lid 6 en 7). -/
-@[artikel "2:117a" 1, artikel "2:117a" 2, artikel "2:117a" 4]
-def art2_117a_deelname (inStatuten identificeerbaar volgen stemmen meepratenVereist meepraten : Bool) : Bool := art2_38_elektronisch inStatuten identificeerbaar volgen stemmen meepratenVereist meepraten []
+/-- Art. 2:117a lid 1–3 en 2:117aa lid 2–5: iemand kan op afstand meedoen aan een vergadering van een nv: de toegang is in orde, en hij voldoet aan elke voorwaarde die geldt (`voorwaarden`: met of hij eraan voldoet). -/
+@[artikel "2:117a" 1, artikel "2:117a" 2, artikel "2:117a" 3, artikel "2:117aa" 2, artikel "2:117aa" 4, artikel "2:117aa" 5]
+def art2_117a_kanMeedoen (t : Toegangsregeling) (n : Notering) (overJaarrekening : Bool) (v : Toegangsvorm) (m : Vergadermiddel) (metStemrecht : Bool) (voorwaarden : List (Toegangsvoorwaarde × Bool)) : Bool :=
+  t.opAfstand n overJaarrekening v m metStemrecht && voorwaarden.all fun (w, voldaan) => voldaan || !w.geldt n
 
-/-- **Zonder regel in de statuten is er geen digitale vergadering, en een livestream zonder stemknop is er ook geen.** Een onverwachte technische eis moet in de oproeping staan. -/
-theorem art2_117a_livestream : art2_117a_deelname false true true true false true = false ∧ art2_117a_deelname true true true false false true = false ∧ art2_117a_deelname true true true true false false = true ∧ art2_117a_deelname true true true true true false = false ∧
-    art2_117a_deelname true false true true false true = false ∧ art2_117a_deelname true true false true false true = false ∧ Toegangsvoorwaarde.geldt ⟨true, false, false⟩ .geen = false ∧ Toegangsvoorwaarde.geldt ⟨true, false, true⟩ .geen = true ∧
-    Toegangsvoorwaarde.geldt ⟨true, true, false⟩ .geen = true ∧ Toegangsvoorwaarde.geldt ⟨true, true, false⟩ .gereglementeerdeMarkt = false ∧ Toegangsvoorwaarde.geldt ⟨false, true, true⟩ .geen = false ∧
+/-- **Een eis die in de oproeping ontbreekt, houdt op de beurs niemand buiten, ook als hij in de statuten staat.** Buiten de beurs wel. -/
+theorem art2_117a_eisVergeten : let t : Toegangsregeling := { statuten := [.hybride] }; let eis : Toegangsvoorwaarde := ⟨true, true, false⟩; let f (n : Notering) (v : Bool) := art2_117a_kanMeedoen t n false .hybride {} true [(eis, v)]
+    f .geen false = false ∧ f .geen true = true ∧ f .gereglementeerdeMarkt false = true ∧ art2_117a_kanMeedoen {} .geen false .hybride {} true [] = false := by decide
+
+/-- **Een onverwachte technische eis moet in de oproeping staan, op de beurs ook als zij al in de statuten stond.** Een eis die niet nodig is voor identificatie of veiligheid, geldt nooit. Een volmacht kan op
+de beurs altijd elektronisch worden gemeld. -/
+theorem art2_117a_voorwaarden : Toegangsvoorwaarde.geldt ⟨true, false, false⟩ .geen = false ∧ Toegangsvoorwaarde.geldt ⟨true, false, true⟩ .geen = true ∧
+    Toegangsvoorwaarde.geldt ⟨true, true, false⟩ .geen = true ∧ Toegangsvoorwaarde.geldt ⟨true, true, false⟩ .gereglementeerdeMarkt = false ∧ Toegangsvoorwaarde.geldt ⟨true, true, true⟩ .gereglementeerdeMarkt = true ∧ Toegangsvoorwaarde.geldt ⟨false, true, true⟩ .geen = false ∧
     volmachtElektronischTeMelden .gereglementeerdeMarkt = true ∧ volmachtElektronischTeMelden .multilateraleHandelsfaciliteit = false ∧ art2_117_lid3_inbewaring true true 93 100 .geen = true ∧ art2_117_lid3_inbewaring true true 92 100 .geen = false ∧
     art2_117_lid3_inbewaring true true 93 100 .gereglementeerdeMarkt = false ∧ art2_117_lid3_inbewaring false true 93 100 .geen = false := by decide
+
+/-- **Art. 2:117a lid 3 noemt de beursoproeping van art. 2:114 lid 1 onder d, maar geldt voor geen enkele vennootschap die haar moet doen**: lid 6 zondert die allemaal uit, en voor hen geldt art. 2:117aa lid 5.
+In New York genoteerde vennootschappen vallen ook onder art. 2:117aa, maar hoeven een eis uit de statuten niet in de oproeping te herhalen. -/
+theorem art2_117a_lid3_dodeVerwijzing (n : Notering) : (n.digitaleBeurskring = false → n.beurs = false) ∧ Toegangsvoorwaarde.geldt ⟨true, true, false⟩ .vergelijkbaarBuitenEU = true := by cases n <;> decide
 
 /-- Art. 2:117b lid 3 en 5 en 2:119 lid 2 en 4: de dag van registratie: de achtentwintigste dag voor de vergadering, of bij een noodemissie van een bank (art. 2:115 lid 3) de dag uit de statuten. -/
 @[artikel "2:117b" 3, artikel "2:117b" 5, artikel "2:119" 2, artikel "2:119" 4]
@@ -167,7 +175,8 @@ def Registratiegrond.dag (g : Registratiegrond) (vergadering : Dag) : Dag := mat
   | _ => registratiedag vergadering none
 
 /-- Art. 2:119 lid 1 en 4: hij is stem- of vergadergerechtigd: met een registratiedag telt wie de aandelen of certificaten toen had en was ingeschreven, zonder registratiedag
-wie ze bij de vergadering heeft. Bij een beursvennootschap geldt de achtentwintigste dag ook zonder toereikende grond (lid 1, derde zin). -/
+wie ze bij de vergadering heeft. Bij een beursvennootschap geldt de achtentwintigste dag ook zonder toereikende grond (lid 1, derde zin). Het gaat om de rechten van art. 2:117 lid 1 en 2, in de zaal of op
+afstand (art. 2:117a lid 1 en 4, en voor de beurs art. 2:117aa lid 2 en 6; zie `Verwijzingen.lean`). -/
 @[artikel "2:119" 1, artikel "2:119" 4]
 def Aandelenperiode.magStemmen (a : Aandelenperiode) (bijeengeroepen vergadering : Dag) (n : Notering) (g : Option Registratiegrond) : Bool :=
   match g.filter (·.toereikend bijeengeroepen) with

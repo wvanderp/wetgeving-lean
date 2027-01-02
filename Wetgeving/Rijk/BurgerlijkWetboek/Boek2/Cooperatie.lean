@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.DigitaleVergadering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Kapitaalvennootschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Verenigingsbestuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Evenredig
@@ -6,8 +7,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Verrekening
 /-!
 # Burgerlijk Wetboek Boek 2, titel 3: coöperatie en onderlinge waarborgmaatschappij (art. 2:53a–2:63)
 
-Bron: BWBR0003045, toestand 1 juli 2026.
-<https://wetten.overheid.nl/BWBR0003045/2026-07-01>
+Bron: BWBR0003045, toestand 1 januari 2027.
+<https://wetten.overheid.nl/BWBR0003045/2027-01-01>
 
 Wat een coöperatie en een onderlinge zijn (art. 2:53), staat in `Boek2/Rechtsvormen.lean`; de raad van commissarissen bij de grote coöperatie in
 `Boek2/CooperatieToezicht.lean`.
@@ -15,7 +16,7 @@ Wat een coöperatie en een onderlinge zijn (art. 2:53), staat in `Boek2/Rechtsvo
 
 namespace Wetgeving.BurgerlijkWetboek
 
-/-! ## Het verenigingsrecht geldt, met twee uitzonderingen (art. 2:53a) -/
+/-! ## Het verenigingsrecht geldt, met drie uitzonderingen (art. 2:53a) -/
 
 /-- De bepalingen van titel 2 die art. 2:53a lid 1 uitzondert. -/
 @[artikel "2:53a" 1]
@@ -24,6 +25,8 @@ inductive Verenigingsbepaling where
   | winstverbod
   /-- Art. 2:44 lid 2: registergoederen en zekerheid voor anderen alleen als de statuten het toelaten. -/
   | bijzondereOvereenkomsten
+  /-- Art. 2:38 lid 6, 7, 9 en 10: wie over een digitale vergadering beslist, en de eisen daaraan. Lid 8, over stemmen vooraf, hoort er niet bij. -/
+  | digitaleVergadering
   /-- Elke andere bepaling van titel 2. -/
   | andere
   deriving DecidableEq, Repr
@@ -54,6 +57,28 @@ theorem art2_53a_verschil : Verenigingsbepaling.winstverbod.geldt false .verenig
     Verenigingsbepaling.andere.geldt false .onderlingeWaarborgmaatschappij = true ∧ Verenigingsbepaling.andere.geldt true .cooperatie = false ∧
     art2_53a_bestuursbevoegdheid .cooperatie true false true = true ∧ art2_53a_bestuursbevoegdheid .vereniging true false true = false ∧
     art2_53a_bestuursbevoegdheid .cooperatie true false false = false := by decide
+
+/-- Art. 2:53a lid 1 en 3: mag deze rechtspersoon in deze vorm vergaderen? Bij de vereniging beslist de algemene vergadering met een machtiging (art. 2:38 lid 6), bij de coöperatie en de onderlinge staat het in de
+statuten (art. 2:227a lid 1). `statuten`: wat zij over deze vorm bepalen, toelaten of verbieden. Voor een andere rechtsvorm zegt dit artikel niets (`none`). -/
+@[artikel "2:53a" 1, artikel "2:53a" 3]
+def art2_53a_vormToegestaan (r : Rechtsvorm) (statuten : Option Bool) (gemachtigdDoorVergadering : Bool) (v : Toegangsvorm) : Option Bool :=
+  if Verenigingsbepaling.digitaleVergadering.geldt false r then some (art2_38_toegestaan statuten gemachtigdDoorVergadering v)
+  else if r == .cooperatie || r == .onderlingeWaarborgmaatschappij then some (art2_53a_lid3_toegestaan (if statuten == some true then [v] else []) v) else none
+
+/-- **De leden van een vereniging kunnen met één besluit online gaan vergaderen; die van een coöperatie moeten eerst de statuten wijzigen.** -/
+theorem art2_53a_machtigingNietGenoeg (v : Toegangsvorm) (h : v.elektronisch = true) : art2_53a_vormToegestaan .vereniging none true v = some true ∧ art2_53a_vormToegestaan .cooperatie none true v = some false ∧
+    art2_53a_vormToegestaan .vereniging (some false) true v = some false ∧ art2_53a_vormToegestaan .onderlingeWaarborgmaatschappij (some true) false v = some true ∧ art2_53a_vormToegestaan .stichting (some true) true v = none := by cases v <;> first | exact absurd h (by decide) | decide
+
+/-- Art. 2:53a lid 3 met 2:227a lid 1 tot en met 3: iemand kan op afstand meedoen aan een vergadering van een coöperatie of onderlinge: de statuten laten de vorm toe, het middel voldoet, en geen voorwaarde staat in de weg. Een voorwaarde die niet in de statuten zelf staat, moet "bij de
+oproeping bekend gemaakt" zijn, zoals bij de vereniging. Wat de oproeping over de procedure zegt, staat in `oproepingNoemtProcedure`. -/
+@[artikel "2:53a" 3, artikel "2:227a" 1, artikel "2:227a" 2, artikel "2:227a" 3]
+def art2_53a_lid3_opAfstand (inStatuten : List Toegangsvorm) (v : Toegangsvorm) (m : Vergadermiddel) (metStemrecht : Bool) (voorwaarden : List Communicatievoorwaarde) : Bool :=
+  v.elektronisch && art2_53a_lid3_toegestaan inStatuten v && m.voldoet metStemrecht && voorwaarden.all (·.houdtNietTegen)
+
+/-- **Bij een coöperatie gelden voor meedoen op afstand dezelfde eisen als bij een bv**: stemmen, meepraten, en een technische eis alleen als hij in de statuten of de oproeping staat. -/
+theorem art2_53a_lid3_online : let eis : Communicatievoorwaarde := {}; let f := art2_53a_lid3_opAfstand [.hybride]
+    f .hybride {} true [eis] = true ∧ f .hybride {} true [{ eis with bijOproepingBekend := true }] = false ∧ f .hybride { stemt := false } true [] = false ∧ f .hybride { beraadslaagt := false } true [] = false ∧ f .digitaal {} true [] = false ∧
+    f .fysiek {} true [] = false := by decide
 
 /-- Art. 2:53a lid 2: de regels over het bezoldigingsbeleid van art. 2:135 gelden ook hier. -/
 @[artikel "2:53a" 2]

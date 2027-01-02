@@ -28,7 +28,7 @@ Binnen welke tijd de werknemer moet komen, staat in art. 7:686a lid 4 (`OntslagP
 
 10. *De bestuurder (7:682 en 7:683).* Boek 2 verbiedt de rechter om herstel van de arbeidsovereenkomst van de bestuurder van een vereniging, coöperatie, onderlinge waarborgmaatschappij, nv, bv of stichting uit te spreken. Dat gaat voor, ook als hij met toestemming is ontslagen. Een billijke vergoeding blijft mogelijk waar de wet haar geeft. Voor de bestuurder van een buitenlandse rechtspersoon geldt Boek 2 niet.
     Vernietigen (7:681) noemt Boek 2 niet, dus een bestuurder die in strijd met een opzegverbod is ontslagen, kan dat vragen. Andere lezing: ook vernietigen is dan uitgesloten.
-11. *Onderscheid (7:681 lid 1 onder c).* De opzegging zelf is het onderscheid, dus gaat het bij art. 7:646 om "de opzegging" en bij art. 7:648 om de voorwaarden bij het opzeggen. Art. 7:649 gaat over de arbeidsvoorwaarden. Omdat art. 7:681 spreekt van een opzegging "in strijd met artikel … 649", rekenen wij opzeggen omdat iemand tijdelijk werkt hier tot die voorwaarden; anders had die verwijzing geen betekenis. Andere lezing: volgens lezing 6 van `ArbeidGelijkeBehandeling.lean` valt opzeggen er niet onder, en dan is een opzegging nooit in strijd met art. 7:649.
+11. *Onderscheid (7:681 lid 1 onder c).* De opzegging zelf is het onderscheid, dus gaat het bij art. 7:646 om "de opzegging" en bij art. 7:648 om de voorwaarden bij het opzeggen. Art. 7:649 gaat over de arbeidsvoorwaarden. Omdat art. 7:681 spreekt van een opzegging "in strijd met artikel … 649", hoort opzeggen omdat iemand tijdelijk werkt daarbij; anders had die verwijzing geen betekenis. Dat is ook lezing 6 van `ArbeidGelijkeBehandeling.lean`, die deze regel gebruikt. Andere lezing: opzeggen valt er niet onder, en dan is een opzegging nooit in strijd met art. 7:649.
     Steeds moet de opzegging zelf het verboden onderscheid zijn. Dat de werkgever een tijdelijke werknemer ook een bonus onthield, maakt een ontslag om een andere reden niet vernietigbaar.
     Een beroep op art. 7:646, 7:648 of 7:649 is ruimer beschermd dan in die artikelen zelf: art. 7:681 noemt het hele artikel, niet alleen lid 1. Een uitzendkracht is bij art. 7:649 niet beschermd (lid 5). Andere lezing: wel, want art. 7:681 maakt die uitzondering niet.
 12. *De looneis (7:680a).* Die steunt op de vernietigbaarheid als de opzegging kan worden vernietigd, op grond van art. 7:681 of van art. 7:677 lid 4. Is zij al nietig of heeft zij nooit plaatsgevonden, dan valt er niets te vernietigen en kan de rechter niet matigen.
@@ -140,7 +140,7 @@ def Onderscheidsopzegging.verboden (o : Onderscheidsopzegging) (c : Contract) (t
   | .geslacht g rv => Onderscheidsgeval.verboden { gedraging := g, moment := .opzegging, rechtvaardiging := rv }
   | .intimidatie g wegens => art7_646_lid9_verboden g wegens true
   | .arbeidsduur goed => art7_648_lid1_verboden { verschil := .arbeidsduur, punt := .bijOpzeggen, objectiefGerechtvaardigd := goed }
-  | .tijdelijk goed => art7_649_lid1_verboden { verschil := .tijdelijkKarakter, punt := .arbeidsvoorwaarde, objectiefGerechtvaardigd := goed } c ter
+  | .tijdelijk goed => art7_649_lid1_verboden { verschil := .tijdelijkKarakter, punt := .bijOpzeggen, objectiefGerechtvaardigd := goed } c ter
   | .ander inStrijd => inStrijd
   | .opgekomen v wegens => (wegens.wijze == .beroep || wegens.wijze == .bijstand) && (v != .bw649 || art7_649_lid5_geldt c ter)
 
@@ -267,10 +267,11 @@ theorem art7_681_lid1_c : let w := voorbeeldVernietiging.opzegging; let proef :=
     o proef (.geslacht (.neutraleMaatstaf true) none) = [.c] ∧ o proef (.geslacht (.neutraleMaatstaf true) (some {})) = [] ∧ o proef (.geslacht (.neutraleMaatstaf false) none) = [] ∧ o proef (.intimidatie handtastelijk .afgewezen) = [.c] ∧ o proef (.intimidatie handtastelijk .anders) = [] ∧
     o proef (.arbeidsduur false) = [.c] ∧ o proef (.arbeidsduur true) = [] ∧ o proef (.ander true) = [.c] ∧ o proef (.ander false) = [] := by decide +kernel
 
-/-- **Opzeggen omdat iemand tijdelijk werkt, mag alleen met een goede reden.** Een uitzendkracht kan zich niet op art. 7:649 beroepen, wel op art. 7:648. Zou opzeggen niet tot de arbeidsvoorwaarden horen, dan was een opzegging nooit in strijd met art. 7:649, met of zonder goede reden (lezing 11). -/
+/-- **Opzeggen omdat iemand tijdelijk werkt, mag alleen met een goede reden.** Een uitzendkracht kan zich niet op art. 7:649 beroepen, wel op art. 7:648. Voor het loon van een tijdelijke werknemer geldt dezelfde maatstaf; een tijdelijk contract niet voortzetten is geen opzegging en valt er niet onder (lezing 11). -/
 theorem art7_681_lid1_c_tijdelijk (goed : Bool) : let o (ter : Option Terbeschikkingstelling) (x : Onderscheidsopzegging) := x.verboden voorbeeldTijdelijk ter; let bureau : Option Terbeschikkingstelling := some ⟨true, true, true⟩
     o none (.tijdelijk goed) = !goed ∧ o bureau (.tijdelijk goed) = false ∧ o bureau (.arbeidsduur false) = true ∧
-    art7_649_lid1_verboden { verschil := .tijdelijkKarakter, punt := .bijOpzeggen, objectiefGerechtvaardigd := goed } voorbeeldTijdelijk none = false := by cases goed <;> decide
+    o none (.tijdelijk goed) = art7_649_lid1_verboden { verschil := .tijdelijkKarakter, objectiefGerechtvaardigd := goed } voorbeeldTijdelijk none ∧
+    art7_649_lid1_verboden { verschil := .tijdelijkKarakter, punt := .bijVoortzetten, objectiefGerechtvaardigd := goed } voorbeeldTijdelijk none = false := by cases goed <;> decide
 
 /-- **Een verbod op onderscheid helpt alleen als de opzegging zelf dat onderscheid is.** Kreeg een vrouw, een deeltijder of een tijdelijke werknemer een bonus niet, dan is dat verboden, maar een ontslag met toestemming wordt daardoor niet vernietigbaar. Dat is zo als de opzegging geen onderscheid maakt, en bij een deeltijder of een tijdelijke werknemer ook als zij dat wel doet maar daar een goede reden voor is. -/
 theorem art7_681_lid1_c_bonus : let w := voorbeeldVernietiging.opzegging; let goed := { w with toestemming671a := true }

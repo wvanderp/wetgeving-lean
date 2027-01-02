@@ -3,8 +3,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.BvVermogen
 /-!
 # Burgerlijk Wetboek Boek 2, titel 5 afdeling 1 en 4: de algemene vergadering van een bv (art. 2:187 en 2:217–2:238)
 
-Bron: BWBR0003045, toestand 1 juli 2026.
-<https://wetten.overheid.nl/BWBR0003045/2026-07-01>
+Bron: BWBR0003045, toestand 1 januari 2027.
+<https://wetten.overheid.nl/BWBR0003045/2027-01-01>
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -37,12 +37,11 @@ def Vergaderpersoon.vergaderrecht : Vergaderpersoon → Bool
 /-- Een regel over de vergadering van een bv die art. 2:187 voor een beursgenoteerde bv vervangt door die van de nv. -/
 @[artikel "2:187"]
 inductive VervangenBvRegel where
-  /-- 2:223 lid 1, door 2:113 lid 6 -/ | wijzeVanOproepen
+  /-- 2:223 lid 1, door 2:113 lid 5 -/ | wijzeVanOproepen
   /-- 2:224 lid 1 en 3, door 2:114 lid 1 en 3 -/ | inhoudOproeping
   /-- 2:224a lid 1, door 2:114a lid 1 -/ | agendaverzoek
   /-- 2:225, door 2:115 lid 2 -/ | oproeptermijn
   /-- 2:227 lid 5, eerste zin, door 2:117 lid 7 -/ | volmacht
-  /-- 2:227a lid 3, door 2:117a lid 3 -/ | elektronischeVoorwaarden
   /-- 2:227b, door 2:117b -/ | stemVooraf
   /-- 2:220 lid 1 en 2:228 worden niet vervangen. -/ | nietVervangen
   deriving DecidableEq, Repr
@@ -57,7 +56,7 @@ vereist WetOpHetFinancieelToezicht art "1:1" voor VervangenBvRegel.nvRegelGeldt 
 @[artikel "2:187"]
 inductive AanvullendNvArtikel where
   /-- 2:114b -/ | bedenktijd
-  /-- 2:117 lid 6, tweede volzin, en 2:117a lid 5, tweede volzin -/ | volmachtElektronischMelden
+  /-- 2:117 lid 6, tweede volzin -/ | volmachtElektronischMelden
   /-- 2:117c -/ | ontvangstbevestiging
   /-- 2:119 en 2:120 lid 5 en 6 -/ | registratiedagEnStemuitslag
   /-- 2:129 lid 1, tweede zin -/ | strategieBijBestuur
@@ -75,7 +74,7 @@ def AanvullendNvArtikel.geldtVoorBv (a : AanvullendNvArtikel) (n : Notering) : B
 theorem art2_187_beurs (r : VervangenBvRegel) (a : AanvullendNvArtikel) : r.nvRegelGeldt .gereglementeerdeMarkt = decide (r ≠ .nietVervangen) ∧ r.nvRegelGeldt .vergelijkbaarBuitenEU = false ∧ r.nvRegelGeldt .geen = false ∧
     a.geldtVoorBv .gereglementeerdeMarkt = decide (a ≠ .nietGenoemd) ∧ a.geldtVoorBv .multilateraleHandelsfaciliteit = false := by cases r <;> cases a <;> decide
 
--- Art. 2:187 noemt ook art. 2:117 lid 6, tweede volzin, 2:117a lid 5, tweede volzin, 2:117c en 2:120 lid 6.
+-- Art. 2:187 noemt ook art. 2:117 lid 6, tweede volzin, 2:117c en 2:120 lid 6.
 attribute [artikel "2:187"] volmachtElektronischTeMelden stembevestiging
 
 /-- Art. 2:187, tweede tot en met vierde zin: welke bepaling van titel 5 bij een beursgenoteerde bv wordt gelezen voor de bepaling van titel 4 die in het toegepaste artikel staat. Wat het artikel niet noemt, blijft staan. -/
@@ -186,13 +185,14 @@ theorem art2_218_eenmans (g : Bool) : art2_218_voldaan 0 (some { aandeelhouders 
 
 /-! ## De oproeping (art. 2:223–2:226) -/
 
-/-- Art. 2:223: zo kan een aandeelhouder of andere vergadergerechtigde van een bv worden opgeroepen: per brief aan het adres in het register, of per e-mail als hij daarmee instemt en de statuten dat niet uitsluiten. Bij een beursgenoteerde bv komt de website in de
-plaats van de brief (art. 2:187 en 2:113 lid 6). -/
+/-- Art. 2:223: zo kan een aandeelhouder of andere vergadergerechtigde van een bv worden opgeroepen: per brief aan het adres in het register, of per e-mail aan zijn adres als de statuten dat niet uitsluiten. Of hij met e-mail
+instemt, maakt sinds 2027 niet meer uit. Bij een beursgenoteerde bv komt de website in de
+plaats van de brief (art. 2:187 en 2:113 lid 5). -/
 @[artikel "2:223" 1, artikel "2:223" 2, artikel "2:187"]
 def art2_223_kan (notering : Notering) (statutenGeenEmail : Bool) : Oproepmiddel → Bool
   | .landelijkDagblad => false
   | .brief => !VervangenBvRegel.wijzeVanOproepen.nvRegelGeldt notering
-  | .email i l a => i && l && a && !statutenGeenEmail
+  | .email _ leesbaar _ zijnAdres => leesbaar && zijnAdres && !statutenGeenEmail
   | .website => VervangenBvRegel.wijzeVanOproepen.nvRegelGeldt notering
 
 /-- Art. 2:223, 2:187 en 2:221 lid 1: met deze middelen samen is hij goed opgeroepen. Stelde de voorzieningenrechter "de vorm" vast, dan geldt die. Bij een beursgenoteerde bv is de
@@ -248,6 +248,13 @@ structure VergaderbesluitBv where
   agendaverzoek : Option (Agendaverzoek × Bool) := none
   /-- De plaats in de statuten kan ook buiten Nederland zijn (art. 2:226 lid 1). -/
   plaats : Vergaderplaats := { gemeente := 1, woonplaats := 1 }
+  toegang : Toegangsvorm := .fysiek
+  /-- Wat is geregeld over vergaderen op afstand (art. 2:227a). -/
+  toegangsregeling : Toegangsregeling := {}
+  /-- Op de vergadering wordt de jaarrekening vastgesteld (art. 2:117aa lid 2 onder a, via art. 2:227a lid 6). -/
+  overJaarrekening : Bool := false
+  /-- De vennootschap houdt deze vergadering volgens het recht van vóór 2027 (`toegangsversie`). -/
+  kiestOudRecht : Bool := false
   /-- Alle vergadergerechtigden stemden ermee in dat toch, of over dit onderwerp, wordt besloten (art. 2:224 lid 2 en 2:225). -/
   allenStemmenIn : Bool := false
   /-- Alle vergadergerechtigden stemden in met de plaats (art. 2:226 lid 3). -/
@@ -267,12 +274,18 @@ def VergaderbesluitBv.aangekondigd (b : VergaderbesluitBv) : Bool := match b.ond
       b.agendaverzoek.any fun (a, zwaarwichtig) => a.moetOpAgendaBv b.notering b.vergadering zwaarwichtig
   | .niet => false
 
+/-- Art. 2:226 lid 1 en 2:227a: de vergadering wordt gehouden waar dat hoort: op de juiste plaats, of zonder plaats als zij alleen digitaal mag zijn. Lezing: een digitale vergadering die niet mag, is er een "elders dan
+behoort" (lid 3). Onder het recht van vóór 2027 mag het nooit. Bij een hybride vergadering telt hier alleen de zaal. -/
+@[artikel "2:226" 1, artikel "2:227a" 1]
+def VergaderbesluitBv.waarHetHoort (b : VergaderbesluitBv) : Bool :=
+  if b.toegang == .digitaal then toegangsversie b.vergadering b.kiestOudRecht == .vanaf2027 && b.toegangsregeling.toegestaan b.notering b.overJaarrekening .digitaal else b.plaats.volgensRegel
+
 /-- Art. 2:224 lid 2, 2:225 en 2:226 lid 3: er kan een wettig besluit worden genomen. Een gebrek in de oproeping, het onderwerp of de plaats is te herstellen als alle vergadergerechtigden instemmen en bestuurders en commissarissen konden adviseren. Instemmen met de plaats is niet
 instemmen met een te late oproeping, en omgekeerd. -/
 @[artikel "2:224" 2, artikel "2:225", artikel "2:226" 1, artikel "2:226" 3]
 def VergaderbesluitBv.wettig (b : VergaderbesluitBv) : Bool :=
   ((b.opgeroepen.any (oproepingOpTijd b.machtiging (art2_225_oproepdagen b.notering) · b.vergadering) && b.aangekondigd) || (b.allenStemmenIn && b.adviesMogelijk)) &&
-    (b.plaats.volgensRegel || (b.allenStemmenInMetPlaats && b.adviesMogelijk))
+    (b.waarHetHoort || (b.allenStemmenInMetPlaats && b.adviesMogelijk))
 
 /-- **Een bv roept acht dagen van tevoren op, een nv vijftien.** Is het te laat, dan hoeft bij een bv niemand vóór het voorstel te zijn: het is genoeg dat iedereen goedvindt dat erover wordt gestemd. Bij een nv moeten dan alle stemmen voor zijn. -/
 theorem art2_225_achtDagen : let v := Datum.nr ⟨2026, 9, 30⟩; let s : Stemming := { voor := 60, uitgebracht := 100, vertegenwoordigd := 100, geplaatst := 100 }; let b : VergaderbesluitBv := { opgeroepen := some (v - 8), vergadering := v, stemming := s }
@@ -283,6 +296,15 @@ theorem art2_225_achtDagen : let v := Datum.nr ⟨2026, 9, 30⟩; let s : Stemmi
     ({ b with opgeroepen := none, allenStemmenInMetPlaats := true, adviesMogelijk := true } : VergaderbesluitBv).wettig = false ∧ ({ b with plaats := { gemeente := 2, woonplaats := 1 }, allenStemmenInMetPlaats := true } : VergaderbesluitBv).wettig = false ∧ ({ b with notering := .gereglementeerdeMarkt } : VergaderbesluitBv).wettig = false ∧ ({ b with notering := .gereglementeerdeMarkt, opgeroepen := some (v - 42) } : VergaderbesluitBv).wettig = true ∧ ({ b with notering := .gereglementeerdeMarkt, opgeroepen := some (v - 41) } : VergaderbesluitBv).wettig = false ∧
     ({ b with notering := .multilateraleHandelsfaciliteit } : VergaderbesluitBv).wettig = true ∧ ({ b with machtiging := some { termijn := 3 }, opgeroepen := some (v - 3) } : VergaderbesluitBv).wettig = true ∧ ({ b with machtiging := some { termijn := 10 } } : VergaderbesluitBv).wettig = false ∧ ({ b with machtiging := some { termijn := 3, vermeld := false } } : VergaderbesluitBv).wettig = false := by decide +kernel
 
+/-- **Een bv kan alleen online vergaderen als haar statuten dat toelaten, als er nood is of als iedereen het goedvindt.** Hybride vergadert zij in de zaal waar dat hoort. -/
+theorem art2_226_digitaal : let v := Datum.nr ⟨2027, 5, 28⟩; let b : VergaderbesluitBv := { opgeroepen := some (v - 8), vergadering := v, toegang := .digitaal, stemming := { voor := 6, uitgebracht := 10 } }
+    b.wettig = false ∧ ({ b with toegangsregeling := { statuten := [.digitaal] } } : VergaderbesluitBv).wettig = true ∧ ({ b with toegangsregeling := { statuten := [.digitaal] }, kiestOudRecht := true } : VergaderbesluitBv).wettig = false ∧
+    ({ b with toegangsregeling := { statuten := [.digitaal] }, opgeroepen := some (Datum.nr ⟨2026, 12, 1⟩), vergadering := Datum.nr ⟨2026, 12, 31⟩ } : VergaderbesluitBv).wettig = false ∧ ({ b with allenStemmenInMetPlaats := true, adviesMogelijk := true } : VergaderbesluitBv).wettig = true ∧
+    ({ b with toegangsregeling := { nood := some { uitzonderlijk := true, continuiteitInGevaar := true, inOproeping := true } } } : VergaderbesluitBv).wettig = true ∧
+    ({ b with toegang := .hybride, toegangsregeling := { statuten := [.hybride] }, plaats := { gemeente := 2, woonplaats := 1 } } : VergaderbesluitBv).wettig = false ∧
+    ({ b with toegangsregeling := { statuten := [.digitaal], omstandigheden := [{}] }, notering := .vergelijkbaarBuitenEU } : VergaderbesluitBv).wettig = true ∧
+    ({ b with toegangsregeling := { statuten := [.digitaal], omstandigheden := [{}] }, notering := .vergelijkbaarBuitenEU, overJaarrekening := true } : VergaderbesluitBv).wettig = false := by decide +kernel
+
 /-- **Wie tijdig om een onderwerp vraagt, krijgt het op de agenda, ook als de oproeping al weg is.** Zonder zo'n verzoek, te laat of op een andere wijze telt een latere aankondiging niet. -/
 theorem art2_224a_naOproeping : let v := Datum.nr ⟨2026, 9, 30⟩; let a : Agendaverzoek := { kapitaal := 1, geplaatst := 100, ontvangen := v - 30 }
     let b : VergaderbesluitBv := { opgeroepen := some (v - 40), vergadering := v, onderwerp := .later (v - 8) true, agendaverzoek := some (a, false), stemming := { voor := 6, uitgebracht := 10 } }
@@ -290,18 +312,21 @@ theorem art2_224a_naOproeping : let v := Datum.nr ⟨2026, 9, 30⟩; let a : Age
     ({ b with agendaverzoek := some ({ a with ontvangen := v - 29 }, false) } : VergaderbesluitBv).wettig = false ∧ ({ b with onderwerp := .later (v - 7) true } : VergaderbesluitBv).wettig = false ∧
     ({ b with onderwerp := .later (v - 8) false } : VergaderbesluitBv).wettig = false := by decide +kernel
 
-/-- Art. 2:224 lid 1 en 3 en 2:187: de oproeping noemt de onderwerpen; bij een beursgenoteerde bv ook wat art. 2:114 lid 1 vraagt. Plaats en tijd noemt lid 1 niet apart. -/
-@[artikel "2:224" 1, artikel "2:187"]
+/-- Art. 2:224 lid 1 en 3, 2:227a lid 1, tweede zin, en 2:187: de oproeping noemt de onderwerpen en, als je op afstand kunt meedoen, hoe dat gaat; bij een beursgenoteerde bv ook wat art. 2:114 lid 1 vraagt. Plaats en
+tijd noemt lid 1 niet apart. Staat de bv op een beurs buiten de EU, dan geldt art. 2:227a lid 1 niet (lid 6) en art. 2:114 ook niet: dan hoeft de procedure er naar de letter niet in. Lezing: ook bij een noodvergadering (art. 2:227a lid 5) moet de procedure erin, al noemt dat lid alleen "de leden 2 en 3". -/
+@[artikel "2:224" 1, artikel "2:227a" 1, artikel "2:227a" 6, artikel "2:187"]
 def art2_224_volledig (n : Notering) (elektronischeDeelname : Bool) (vermeld : List Oproepgegeven) : Bool :=
-  if VervangenBvRegel.inhoudOproeping.nvRegelGeldt n then art2_114_volledig n elektronischeDeelname false vermeld else vermeld.contains .onderwerpen
+  if VervangenBvRegel.inhoudOproeping.nvRegelGeldt n then art2_114_volledig n elektronischeDeelname false vermeld else
+    vermeld.contains .onderwerpen && (!elektronischeDeelname || n.digitaleBeurskring || vermeld.contains .procedureElektronisch)
 
 -- Art. 2:224 lid 3: een mededeling kan in de oproeping, of in een stuk op kantoor waarnaar zij verwijst, zoals art. 2:114 lid 3. Er staat "in de oproeping alsmede, in voorkomend geval, in het stuk", waar de nv "hetzij … hetzij" zegt; de README noemt de lezing.
 attribute [artikel "2:224" 3] art2_114_lid3_meegedeeld
 
 /-- **Een bv kan niet volstaan met een advertentie, en een nv niet zomaar met een brief.** Een bv kent al haar aandeelhouders uit het register. Alleen op de beurs komt de website in de plaats van de brief. -/
 theorem art2_223_brief (s : Bool) : art2_223_kan .geen s .brief = true ∧ art2_223_kan .geen s .landelijkDagblad = false ∧ Opgeroepene.kan { opNaam := true } .brief = false ∧ Opgeroepene.kan { opNaam := true } .landelijkDagblad = true ∧ art2_223_kan .geen false (.email true true true) = true ∧
-    art2_223_kan .geen false (.email false true true) = false ∧ art2_223_kan .geen true (.email true true true) = false ∧ art2_223_kan .geen false (.email true true false) = false ∧ art2_223_kan .geen false (.email true false true) = false ∧ art2_223_kan .gereglementeerdeMarkt s .brief = false ∧ art2_223_kan .gereglementeerdeMarkt s .website = true ∧ art2_223_kan .geen s .website = false ∧
-    art2_224_volledig .geen false [.onderwerpen] = true ∧ art2_224_volledig .geen false [.plaatsEnTijd] = false ∧ art2_224_volledig .gereglementeerdeMarkt false [.onderwerpen] = false ∧ art2_224_volledig .gereglementeerdeMarkt false [.onderwerpen, .plaatsEnTijd, .procedureVolmacht, .websiteadres] = true ∧
+    art2_223_kan .geen false (.email false true false) = true ∧ art2_223_kan .geen true (.email true true true) = false ∧ art2_223_kan .geen false (.email true true false false) = false ∧ art2_223_kan .geen false (.email true false true) = false ∧ art2_223_kan .gereglementeerdeMarkt s .brief = false ∧ art2_223_kan .gereglementeerdeMarkt s .website = true ∧ art2_223_kan .geen s .website = false ∧
+    art2_224_volledig .geen false [.onderwerpen] = true ∧ art2_224_volledig .geen false [.plaatsEnTijd] = false ∧ art2_224_volledig .gereglementeerdeMarkt false [.onderwerpen] = false ∧ art2_224_volledig .gereglementeerdeMarkt false [.onderwerpen, .plaatsEnTijd, .procedureVolmacht, .procedureDeelname, .websiteadres] = true ∧
+    art2_224_volledig .geen true [.onderwerpen] = false ∧ art2_224_volledig .geen true [.onderwerpen, .procedureElektronisch] = true ∧ art2_224_volledig .vergelijkbaarBuitenEU true [.onderwerpen] = true ∧
     art2_114_lid3_meegedeeld false true false = false := by cases s <;> decide
 
 /-- **Eén procent van de aandeelhouders van een bv zet iets op de agenda, tot een maand voor de vergadering.** Bij een nv is het drie procent en twee maanden, en moet er een reden bij. Gaat de bv naar de beurs, dan gaat zij mee met de nv. -/
@@ -343,8 +368,8 @@ theorem art2_227_zaal : (Vergaderpersoon.aandeelhouder true).recht false false =
 @[artikel "2:227" 4]
 def art2_227_lid4_afnemen (stemtIn voorbehouden : Bool) : Bool := stemtIn || voorbehouden
 
--- Art. 2:227 lid 5 en 8 en 2:227a lid 5: dezelfde vertegenwoordigers en dezelfde elektronische volmacht als art. 2:117 lid 1, 2 en 6; bij een beursgenoteerde bv kan niemand worden geweerd (art. 2:187).
-attribute [artikel "2:227" 5, artikel "2:227" 8, artikel "2:227a" 5] Gemachtigde.toegelaten
+-- Art. 2:227 lid 5 en 8: dezelfde vertegenwoordigers en dezelfde elektronische volmacht als art. 2:117 lid 1, 2 en 6; bij een beursgenoteerde bv kan niemand worden geweerd (art. 2:187).
+attribute [artikel "2:227" 5, artikel "2:227" 8] Gemachtigde.toegelaten
 
 /-- Art. 2:227 lid 6: de uiterste dag om je aan te melden mag zo worden gesteld: volgens de statuten, vermeld in de oproeping, en niet vroeger dan de derde dag voor de vergadering. Een dag na de vergadering is geen aanmelddag meer. -/
 @[artikel "2:227" 6]
@@ -354,18 +379,25 @@ def art2_227_lid6_aanmelden (inStatuten inOproeping : Bool) (uiterlijk vergaderi
 theorem art2_227_advocaat (v : Bool) : Gemachtigde.beroepsbeoefenaar.toegelaten true true .geen = true ∧ Gemachtigde.ander.toegelaten true true .geen = false ∧ Gemachtigde.ander.toegelaten true true .gereglementeerdeMarkt = true ∧ art2_227_lid6_aanmelden true true 97 100 = true ∧ art2_227_lid6_aanmelden true true 96 100 = false ∧ art2_227_lid6_aanmelden true true 100 100 = true ∧ art2_227_lid6_aanmelden true true 101 100 = false ∧
     art2_117_lid3_inbewaring true true 96 100 .geen = true ∧ art2_227_lid6_aanmelden false true 97 100 = false ∧ art2_227_lid6_aanmelden true false 97 100 = false ∧ art2_227_lid4_afnemen false v = v ∧ art2_227_lid4_afnemen true v = true := by cases v <;> decide
 
-/-- Art. 2:227a lid 1, 2 en 4: dezelfde eisen aan deelname op afstand als art. 2:117a lid 1, 2 en 4. Voor een andere vergadergerechtigde gelden zij "van overeenkomstige toepassing": wie geen stemrecht heeft, hoeft niet te kunnen stemmen. -/
-@[artikel "2:227a" 1, artikel "2:227a" 2, artikel "2:227a" 4]
-def art2_227a_deelname (metStemrecht inStatuten identificeerbaar volgen stemmen meepratenVereist meepraten : Bool) : Bool :=
-  art2_117a_deelname inStatuten identificeerbaar volgen (stemmen || !metStemrecht) meepratenVereist meepraten
+/-- Art. 2:227a lid 3, 5 en 6: een voorwaarde aan het elektronische middel geldt. Anders dan bij de nv hoeft zij niet noodzakelijk te zijn; staat zij niet in de statuten zelf, dan moet de oproeping haar noemen. Ook
+voor een bv op de beurs: lid 6 verklaart van art. 2:117aa alleen lid 2 tot en met 4 van toepassing. Alleen bij een noodvergadering van zo'n bv (`nood`) geldt art. 2:117aa lid 5, via lid 7 daarvan. -/
+@[artikel "2:227a" 3, artikel "2:227a" 5, artikel "2:227a" 6, artikel "2:117aa" 7]
+def Toegangsvoorwaarde.geldtBv (t : Toegangsvoorwaarde) (n : Notering) (nood : Bool := false) : Bool := if n.digitaleBeurskring && nood then t.geldt n else t.inStatutenZelf || t.inOproeping
 
-/-- **Een certificaathouder kan via het scherm meedoen, ook als hij daar niet kan stemmen**: dat kon hij in de zaal ook niet. Een aandeelhouder moet ook op afstand kunnen stemmen. -/
-theorem art2_227a_scherm : art2_227a_deelname false true true true false false false = true ∧ art2_227a_deelname true true true true false false false = false ∧ art2_227a_deelname true true true true true false false = true ∧ art2_227a_deelname false true false true false false false = false ∧
-    art2_227a_deelname false true true false false false false = false ∧ art2_227a_deelname false false true true false false false = false ∧ art2_227a_deelname true true true true true true false = false := by decide
+/-- Art. 2:227a lid 1–3, 5 en 6: iemand kan op afstand meedoen aan een vergadering van een bv: de toegang is in orde, en hij voldoet aan elke voorwaarde die geldt. Het is een noodvergadering als de statuten deze vorm niet toelaten. -/
+@[artikel "2:227a" 1, artikel "2:227a" 2, artikel "2:227a" 3, artikel "2:227a" 5, artikel "2:227a" 6]
+def art2_227a_kanMeedoen (t : Toegangsregeling) (n : Notering) (overJaarrekening : Bool) (v : Toegangsvorm) (m : Vergadermiddel) (metStemrecht : Bool) (voorwaarden : List (Toegangsvoorwaarde × Bool)) : Bool :=
+  t.opAfstand n overJaarrekening v m metStemrecht && voorwaarden.all fun (w, voldaan) => voldaan || !w.geldtBv n (!t.volgensStatuten n overJaarrekening v)
 
-/-- Art. 2:227a lid 3: een voorwaarde aan het elektronische middel geldt. Anders dan bij de nv hoeft zij niet noodzakelijk te zijn; staat zij niet in de statuten zelf, dan moet de oproeping haar noemen. Bij een beursgenoteerde bv geldt art. 2:117a lid 3. -/
-@[artikel "2:227a" 3, artikel "2:187"]
-def Toegangsvoorwaarde.geldtBv (t : Toegangsvoorwaarde) (n : Notering) : Bool := if VervangenBvRegel.elektronischeVoorwaarden.nvRegelGeldt n then t.geldt n else t.inStatutenZelf || t.inOproeping
+/-- **Een onnodige eis uit de statuten houdt bij een beurs-bv iemand buiten, behalve bij een noodvergadering.** -/
+theorem art2_227a_onnodigeEis : let eis : Toegangsvoorwaarde := ⟨false, true, true⟩; let s : Toegangsregeling := { statuten := [.digitaal], omstandigheden := [{}] }; let nood : Toegangsregeling := { nood := some { uitzonderlijk := true, continuiteitInGevaar := true, inOproeping := true } }
+    let b := Notering.gereglementeerdeMarkt
+    art2_227a_kanMeedoen s b false .digitaal {} true [(eis, false)] = false ∧ art2_227a_kanMeedoen s b false .digitaal {} true [(eis, true)] = true ∧ art2_227a_kanMeedoen nood b false .digitaal {} true [(eis, false)] = true ∧
+    art2_227a_kanMeedoen nood .geen false .digitaal {} true [(eis, false)] = false ∧ art2_227a_kanMeedoen {} b false .digitaal {} true [] = false := by decide
+
+/-- **Een bv op de beurs mag een eis stellen die een nv op de beurs niet mag**: sinds 2027 vraagt de wet bij de bv niet meer dat zij redelijk en noodzakelijk is, behalve bij een noodvergadering. -/
+theorem art2_227a_beurseisRuimer (inStatuten : Bool) : let t : Toegangsvoorwaarde := ⟨false, inStatuten, true⟩; let b := Notering.gereglementeerdeMarkt
+    t.geldt b = false ∧ t.geldtBv b = true ∧ t.geldtBv b true = false ∧ t.geldtBv .geen true = true := by cases inStatuten <;> decide
 
 /-- Art. 2:227b: een elektronische stem vooraf telt: de statuten staan het toe en zij is niet eerder dan op de dertigste dag voor de vergadering uitgebracht. Een brief noemt het artikel niet. Bij een beursgenoteerde bv geldt art. 2:117b,
 dus moet `houder` ook op de registratiedag de aandelen hebben gehad en zijn ingeschreven; art. 2:227b zelf kent geen registratiedag.
@@ -382,7 +414,7 @@ niet gestemd, tenzij de statuten een registratiedag kennen; op de beurs telt zij
 theorem art2_227b_vooraf (e : Bool) : let h : Aandelenperiode := { gekregen := 0 }
     art2_227b_telt .geen h none true true 70 100 = true ∧ art2_227b_telt .geen h none true true 69 100 = false ∧ art2_227b_telt .geen h none true false 90 100 = false ∧ art2_227b_telt .geen h none false true 90 100 = false ∧ art2_227b_telt .geen h none true true 101 100 = false ∧ art2_227b_telt .geen h none true true 100 100 = true ∧
     art2_227b_telt .gereglementeerdeMarkt h none true false 72 100 = true ∧ art2_227b_telt .gereglementeerdeMarkt h none true e 71 100 = false ∧ Toegangsvoorwaarde.geldtBv ⟨false, true, false⟩ .geen = true ∧ Toegangsvoorwaarde.geldt ⟨false, true, false⟩ .geen = false ∧ Toegangsvoorwaarde.geldtBv ⟨true, false, false⟩ .geen = false ∧
-    Toegangsvoorwaarde.geldtBv ⟨true, false, true⟩ .geen = true ∧ Toegangsvoorwaarde.geldtBv ⟨true, true, false⟩ .gereglementeerdeMarkt = false ∧ art2_117a_deelname true true true false false true = false ∧
+    Toegangsvoorwaarde.geldtBv ⟨true, false, true⟩ .geen = true ∧ Toegangsvoorwaarde.geldtBv ⟨true, true, false⟩ .gereglementeerdeMarkt = true ∧ Toegangsvoorwaarde.geldtBv ⟨true, true, false⟩ .gereglementeerdeMarkt true = false ∧
     art2_227b_telt .gereglementeerdeMarkt { gekregen := 73 } none true true 80 100 = false ∧ art2_227b_telt .gereglementeerdeMarkt { gekregen := 72, verkocht := some 90 } none true true 80 100 = true ∧
     art2_227b_telt .gereglementeerdeMarkt { h with ingeschreven := false } none true true 80 100 = false ∧
     art2_227b_telt .geen { gekregen := 0, verkocht := some 90 } none true true 80 100 = false ∧ art2_227b_telt .geen { gekregen := 200 } none true true 80 100 = false ∧

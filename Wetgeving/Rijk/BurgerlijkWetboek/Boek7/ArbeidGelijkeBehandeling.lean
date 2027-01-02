@@ -16,7 +16,9 @@ Art. 7:647 is vervallen.
 4. *Intimidatie en lid 1 (7:646 lid 6).* Het verbod van intimidatie is een deel van het verbod van direct onderscheid en geldt dus in dezelfde zes gevallen; gedrag op het werk valt onder de arbeidsomstandigheden. Wie zich op dit verbod beroept, beroept zich op lid 1 (lid 14). Andere lezing: lid 6 is een eigen verbod, ook
    buiten die gevallen, en lid 14 beschermt wie zich erop beroept dan niet. Ook wie zich op de nietigheid van lid 11 beroept, beroept zich op lid 1.
 5. *Feiten aanvoeren (7:646 lid 12).* De feiten moeten vaststaan volgens art. 149 Rv: niet voldoende betwist of bewezen. Andere lezing: aanvoeren is genoeg.
-6. *Voorwaarden (7:648 en 7:649).* Art. 7:648 gaat over de voorwaarden bij aangaan, voortzetten en opzeggen; de arbeidsvoorwaarden zijn voorwaarden waaronder de overeenkomst wordt voortgezet. Art. 7:649 gaat alleen over de arbeidsvoorwaarden. Andere lezing: "arbeidsvoorwaarden" in 7:649 dekt ook de voorwaarden bij aangaan en opzeggen.
+6. *Voorwaarden (7:648 en 7:649).* Art. 7:648 gaat over de voorwaarden bij aangaan, voortzetten en opzeggen; de arbeidsvoorwaarden zijn voorwaarden waaronder de overeenkomst wordt voortgezet. Art. 7:649 gaat over de arbeidsvoorwaarden, en daartoe rekenen wij ook het opzeggen: art. 7:681 lid 1 onder c spreekt
+   van een opzegging "in strijd met artikel 646, 648 of 649", en die verwijzing zou anders geen betekenis hebben. Voor het aangaan en voortzetten is zo'n aanwijzing er niet. Andere lezing: opzeggen valt er niet onder, omdat art. 7:646 "de arbeidsvoorwaarden" en "de opzegging" apart noemt en art. 7:648 het opzeggen
+   met zoveel woorden noemt; dan is een opzegging nooit in strijd met art. 7:649.
 7. *Doel of gevolg (7:646 lid 7).* Na "tot doel of gevolg heeft" volgen twee zinnen met "dat", verbonden door "en". Beide moeten samen het doel zijn, of samen het gevolg. Andere, ruimere lezing: het is ook genoeg als de ene het doel is en de andere het gevolg.
 8. *Respectievelijk (7:646 lid 2).* Art. 5 lid 3 van de Wet gelijke behandeling van mannen en vrouwen noemt eerst "beroepsactiviteiten en hiervoor noodzakelijke opleidingen" en dan "respectievelijk opleiden voor geestelijke ambten dan wel beroepsactiviteiten die … zijn aangewezen". Woord voor woord gekoppeld klopt dat niet: dan
    horen de beroepsactiviteiten bij het opleiden. Wij laten beide soorten gelden, zowel bij het aangaan als bij onderricht. Andere lezing: de volgorde is omgedraaid bedoeld, zodat het opleiden alleen bij onderricht telt en de aangewezen activiteiten alleen bij het aangaan.
@@ -361,10 +363,10 @@ def art7_648_lid2_beding (w : Werknemersonderscheid) : Geldigheid := if w.inBedi
 @[artikel "7:649" 5]
 def art7_649_lid5_geldt (c : Contract) (ter : Option Terbeschikkingstelling) : Bool := !ter.any (art7_690_uitzendovereenkomst c)
 
-/-- Art. 7:649 lid 1 en 5: gaat het om onderscheid "in de arbeidsvoorwaarden op grond van het al dan niet tijdelijke karakter", bij een overeenkomst waarvoor dit artikel geldt? -/
+/-- Art. 7:649 lid 1 en 5: gaat het om onderscheid "in de arbeidsvoorwaarden op grond van het al dan niet tijdelijke karakter", bij een overeenkomst waarvoor dit artikel geldt? Opzeggen omdat iemand tijdelijk werkt, hoort daarbij (lezing 6 en art. 7:681 lid 1 onder c). -/
 @[artikel "7:649" 1, artikel "7:649" 5]
 def Werknemersonderscheid.naarTijdelijkheid (w : Werknemersonderscheid) (c : Contract) (ter : Option Terbeschikkingstelling) : Bool :=
-  w.verschil == .tijdelijkKarakter && w.punt == .arbeidsvoorwaarde && art7_649_lid5_geldt c ter
+  w.verschil == .tijdelijkKarakter && (w.punt == .arbeidsvoorwaarde || w.punt == .bijOpzeggen) && art7_649_lid5_geldt c ter
 
 /-- Art. 7:649 lid 1: is het verboden? -/
 @[artikel "7:649" 1, artikel "7:649" 5]
@@ -377,12 +379,12 @@ def art7_649_lid2_beding (w : Werknemersonderscheid) (c : Contract) (ter : Optio
 /-- Een tijdelijke arbeidsovereenkomst tegen loon. -/
 def voorbeeldTijdelijk : Contract := ⟨.werk .dienst true .bepaald, .geld⟩
 
-/-- **Een deeltijder krijgt dezelfde voorwaarden, bij het begin, tijdens het werk en bij het ontslag, tenzij er een goede reden is.** Voor een tijdelijke werknemer geldt dat alleen voor de arbeidsvoorwaarden. Het ene artikel helpt niet bij het andere verschil. -/
+/-- **Een deeltijder krijgt dezelfde voorwaarden, bij het begin, tijdens het werk en bij het ontslag, tenzij er een goede reden is.** Voor een tijdelijke werknemer geldt dat voor de arbeidsvoorwaarden en het ontslag, niet voor het aangaan en voortzetten. Het ene artikel helpt niet bij het andere verschil. -/
 theorem art7_648_naast_649 (p : Onderscheidspunt) (b : Bool) : let w (v : Werknemersverschil) (o : Bool) : Werknemersonderscheid := { verschil := v, punt := p, objectiefGerechtvaardigd := o, inBeding := b }
-    (art7_648_lid1_verboden (w .arbeidsduur false) = true ↔ p ≠ .anders) ∧ (art7_649_lid1_verboden (w .tijdelijkKarakter false) voorbeeldTijdelijk none = true ↔ p = .arbeidsvoorwaarde) ∧
+    (art7_648_lid1_verboden (w .arbeidsduur false) = true ↔ p ≠ .anders) ∧ (art7_649_lid1_verboden (w .tijdelijkKarakter false) voorbeeldTijdelijk none = true ↔ p = .arbeidsvoorwaarde ∨ p = .bijOpzeggen) ∧
     (∀ v ∈ [Werknemersverschil.tijdelijkKarakter, .ander], art7_648_lid1_verboden (w v false) = false) ∧ (∀ v ∈ [Werknemersverschil.arbeidsduur, .ander], art7_649_lid1_verboden (w v false) voorbeeldTijdelijk none = false) ∧
     (∀ v ∈ [Werknemersverschil.arbeidsduur, .tijdelijkKarakter, .ander], art7_648_lid1_verboden (w v true) = false ∧ art7_649_lid1_verboden (w v true) voorbeeldTijdelijk none = false) ∧
-    (art7_648_lid2_beding (w .arbeidsduur false) = .nietig ↔ b = true ∧ p ≠ .anders) ∧ (art7_649_lid2_beding (w .tijdelijkKarakter false) voorbeeldTijdelijk none = .nietig ↔ b = true ∧ p = .arbeidsvoorwaarde) := by
+    (art7_648_lid2_beding (w .arbeidsduur false) = .nietig ↔ b = true ∧ p ≠ .anders) ∧ (art7_649_lid2_beding (w .tijdelijkKarakter false) voorbeeldTijdelijk none = .nietig ↔ b = true ∧ (p = .arbeidsvoorwaarde ∨ p = .bijOpzeggen)) := by
   cases p <;> cases b <;> decide
 
 /-- **Een uitzendkracht kan zich niet op art. 7:649 beroepen, maar als deeltijder wel op art. 7:648.** Ontbreekt iets van art. 7:690, zoals leiding door de derde, dan geldt art. 7:649 gewoon. -/

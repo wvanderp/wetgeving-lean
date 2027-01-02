@@ -1,4 +1,5 @@
 import Bronnen.Ministeries.H01.Geschiedenis
+import Wetgeving.Rijk.BesluitServicekosten.Bijlage
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurAfwijken
 import Wetgeving.Rijk.Omgevingswet.H05.BevoegdGezag
@@ -6,8 +7,8 @@ import Wetgeving.Rijk.Omgevingswet.H05.BevoegdGezag
 /-!
 # Burgerlijk Wetboek Boek 7, titel 4, afdeling 5: woonruimte, algemeen (art. 7:232–7:245)
 
-Bron: BWBR0005290, toestand 9 december 2026.
-<https://wetten.overheid.nl/BWBR0005290/2026-12-09>
+Bron: BWBR0005290, toestand 1 januari 2027.
+<https://wetten.overheid.nl/BWBR0005290/2027-01-01>
 
 `Verhuurobject.woonruimte` en `Woning.zelfstandig` (art. 7:233 en 7:234) staan in `Verhuurobject.lean`, kleine herstellingen en onderverhuur (art. 7:217, 7:240 en 7:244) in `HuurHuurder.lean`, en aangewezen gebreken (art. 7:241) in `HuurGebreken.lean`. Bedragen in centen.
 
@@ -199,28 +200,27 @@ theorem art7_244_vakantiehuis (d : Dag) (v b : Bool) : let h : Woonhuur := { obj
 inductive Huurpost where
   /-- Het enkele gebruik van de woonruimte. -/
   | gebruik
-  /-- Elektriciteit, gas of water voor het woongedeelte; `eigenMeter`: op basis van een individuele meter in dat gedeelte. -/
+  /-- Elektriciteit, gas of water voor het woongedeelte; `eigenMeter`: op basis van een individuele meter in dat gedeelte. Dat verschil telt alleen nog bij een huurcontract van vóór 2027. -/
   | nutsvoorziening (eigenMeter : Bool)
-  /-- Een andere zaak of dienst in verband met de bewoning, zoals schoonmaak of warmte uit een blokketel. -/
-  | dienst
+  /-- Een andere zaak of dienst in verband met de bewoning, zoals meubels of warmte uit een blokketel, met de groep van het Besluit servicekosten. -/
+  | dienst (post : BesluitServicekosten.Servicepost)
   /-- Een vergoeding voor een gegarandeerde energieprestatie, door energie besparen én opwekken. -/
   | energieprestatie (schriftelijk : Bool)
-  /-- Lid 3, slot: een zaak of dienst waarvan een algemene maatregel van bestuur zegt dat de vergoeding servicekosten is (het besluit staat nog niet in Lean). -/
-  | aangewezen
   deriving DecidableEq, Repr
 
-/-- De soorten bedragen waarvoor afdeling 5 eigen regels heeft. -/
+/-- De soorten bedragen waarvoor afdeling 5 eigen regels heeft. `nutsvoorzieningen`, energie met een eigen meter, is sinds 2027 geen eigen soort meer; zij komt alleen voor bij oudere huurcontracten (`Servicekosten2026.lean`). -/
 @[artikel "7:237" 2, artikel "7:237" 3, artikel "7:237" 4]
 inductive Huurkosten where
   | huurprijs | nutsvoorzieningen | servicekosten | energieprestatievergoeding
   deriving DecidableEq, Repr
 
-/-- Art. 7:237 lid 2–4: wat een post is; `none`: een energieprestatievergoeding die niet schriftelijk is afgesproken. Energie zonder eigen meter hoort bij de servicekosten. -/
+/-- Art. 7:237 lid 2–4: wat een post is bij een huurcontract vanaf 2027. Servicekosten zijn alleen "de bij algemene maatregel van bestuur aangewezen zaken en diensten"; energie hoort daarbij, met of zonder eigen meter. `none`: een zaak of dienst die niet is aangewezen, of een
+energieprestatievergoeding die niet schriftelijk is afgesproken: wel een deel van de prijs, maar geen van de vier soorten. Voor oudere contracten geldt `Huurpost.soort2026`. -/
 @[artikel "7:237" 2, artikel "7:237" 3, artikel "7:237" 4]
 def Huurpost.soort : Huurpost → Option Huurkosten
   | .gebruik => some .huurprijs
-  | .nutsvoorziening eigenMeter => some (if eigenMeter then .nutsvoorzieningen else .servicekosten)
-  | .dienst | .aangewezen => some .servicekosten
+  | .nutsvoorziening _ => if BesluitServicekosten.Servicepost.elektriciteitGasWater.aangewezen then some .servicekosten else none
+  | .dienst post => if post.aangewezen then some .servicekosten else none
   | .energieprestatie schriftelijk => if schriftelijk then some .energieprestatievergoeding else none
 
 /-- Wat de huurder per maand betaalt. -/
@@ -230,19 +230,18 @@ abbrev Huurrekening := List (Huurpost × Nat)
 @[artikel "7:237" 1]
 def Huurrekening.prijs (r : Huurrekening) : Nat := (r.map (·.2)).sum
 
-/-- Het deel van één soort. -/
+/-- Het deel van één soort. `indeling`: de regel die zegt wat een post is; zonder opgave die voor contracten vanaf 2027. -/
 @[artikel "7:237" 2, artikel "7:237" 3, artikel "7:237" 4]
-def Huurrekening.deel (r : Huurrekening) (s : Huurkosten) : Nat := ((r.filter (·.1.soort == some s)).map (·.2)).sum
+def Huurrekening.deel (r : Huurrekening) (s : Huurkosten) (indeling : Huurpost → Option Huurkosten := Huurpost.soort) : Nat := ((r.filter (fun p => indeling p.1 == some s)).map (·.2)).sum
 
-/-- **De "huur" van € 900 op je bankafschrift is meestal niet de huurprijs.** Hier is € 650 huurprijs; alleen daarop zien de huurverhoging en de waarborgsom. Warmte van de blokverwarming is servicekosten, ook al heeft de woning een warmtemeter: de wet noemt bij de eigen meter alleen
-elektriciteit, gas en water. -/
-theorem art7_237_afschrift : let r : Huurrekening := [(.gebruik, 65000), (.nutsvoorziening true, 12000), (.nutsvoorziening false, 3000), (.dienst, 10000)]
-    r.prijs = 90000 ∧ r.deel .huurprijs = 65000 ∧ r.deel .nutsvoorzieningen = 12000 ∧ r.deel .servicekosten = 13000 ∧ r.deel .energieprestatievergoeding = 0 := by decide
+/-- **De "huur" van € 900 op je bankafschrift is meestal niet de huurprijs.** Hier is € 650 huurprijs; alleen daarop zien de huurverhoging en de waarborgsom. Stroom, gas, water en warmte zijn servicekosten, met of zonder eigen meter. -/
+theorem art7_237_afschrift : let r : Huurrekening := [(.gebruik, 65000), (.nutsvoorziening true, 12000), (.nutsvoorziening false, 3000), (.dienst .warmteEnKoude, 10000)]
+    r.prijs = 90000 ∧ r.deel .huurprijs = 65000 ∧ r.deel .nutsvoorzieningen = 0 ∧ r.deel .servicekosten = 25000 ∧ r.deel .energieprestatievergoeding = 0 := by decide
 
-/-- **Niets op de rekening valt tussen de soorten weg**, behalve een energieprestatievergoeding zonder schriftelijke afspraak. -/
-theorem art7_237_geheel (r : Huurrekening) (h : r.all (·.1 != .energieprestatie false) = true) :
-    r.prijs = r.deel .huurprijs + r.deel .nutsvoorzieningen + r.deel .servicekosten + r.deel .energieprestatievergoeding := by
-  have stap (p : Huurpost) (n : Nat) (xs : Huurrekening) (s : Huurkosten) : Huurrekening.deel ((p, n) :: xs) s = (if p.soort == some s then n else 0) + Huurrekening.deel xs s := by
+/-- **Niets op de rekening valt tussen de soorten weg**, behalve wat geen soort heeft: een dienst die niet op de lijst van het besluit staat en een energieprestatievergoeding zonder schriftelijke afspraak. Dit geldt voor elke indeling, dus ook voor die van vóór 2027. -/
+theorem art7_237_geheel (indeling : Huurpost → Option Huurkosten) (r : Huurrekening) (h : r.all (indeling ·.1 |>.isSome) = true) :
+    r.prijs = r.deel .huurprijs indeling + r.deel .nutsvoorzieningen indeling + r.deel .servicekosten indeling + r.deel .energieprestatievergoeding indeling := by
+  have stap (p : Huurpost) (n : Nat) (xs : Huurrekening) (s : Huurkosten) : Huurrekening.deel ((p, n) :: xs) s indeling = (if indeling p == some s then n else 0) + Huurrekening.deel xs s indeling := by
     simp only [Huurrekening.deel, List.filter_cons]; split <;> simp
   induction r with
   | nil => rfl
@@ -252,19 +251,13 @@ theorem art7_237_geheel (r : Huurrekening) (h : r.all (·.1 != .energieprestatie
     have ih := ih h.2
     have hp : Huurrekening.prijs ((p, n) :: xs) = n + Huurrekening.prijs xs := by simp [Huurrekening.prijs]
     rw [hp, stap, stap, stap, stap, ih]
-    have h1 := h.1
-    rcases p with _ | b | _ | b | _
-    · simp [Huurpost.soort]; omega
-    · cases b <;> simp [Huurpost.soort] <;> omega
-    · simp [Huurpost.soort]; omega
-    · cases b
-      · simp at h1
-      · simp [Huurpost.soort]; omega
-    · simp [Huurpost.soort]; omega
+    obtain ⟨k, hk⟩ := Option.isSome_iff_exists.mp h.1
+    cases k <;> simp [hk] <;> omega
 
-/-- **Wat het besluit als servicekosten aanwijst, telt niet mee voor de huurprijs**, maar voor de servicekosten (art. 7:237 lid 3, slot). -/
-theorem art7_237_aangewezen (n k : Nat) : let r : Huurrekening := [(.gebruik, k), (.aangewezen, n)]
-    r.deel .huurprijs = k ∧ r.deel .servicekosten = n ∧ r.deel .nutsvoorzieningen = 0 := by simp [Huurrekening.deel, Huurpost.soort]
+/-- **Rekent de verhuurder een dienst die niet op de lijst staat, dan is dat geen servicekosten en ook geen huurprijs** (art. 7:237 lid 3). De huurder betaalt haar wel als deel van de prijs, zonder dat de regels over servicekosten of de huurprijs haar begrenzen. -/
+theorem art7_237_nietAangewezen (n k : Nat) (post : BesluitServicekosten.Servicepost) : let r : Huurrekening := [(.gebruik, k), (.dienst post, n)]
+    r.deel .huurprijs = k ∧ r.deel .servicekosten = (if post = .andere then 0 else n) ∧ r.prijs = k + n := by
+  cases post <;> simp [Huurrekening.deel, Huurrekening.prijs, Huurpost.soort, BesluitServicekosten.Servicepost.aangewezen]
 
 /-! ## Onze Minister (art. 7:239) -/
 

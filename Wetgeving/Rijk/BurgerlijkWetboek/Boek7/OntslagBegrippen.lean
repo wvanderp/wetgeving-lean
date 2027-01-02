@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.DringendeReden
 /-!
 # Burgerlijk Wetboek Boek 7, titel 10, afdeling 9: gedeelde begrippen over het einde van de arbeidsovereenkomst
 
-Bron: BWBR0005290, toestand 9 december 2026.
-<https://wetten.overheid.nl/BWBR0005290/2026-12-09>
+Bron: BWBR0005290, toestand 1 januari 2027.
+<https://wetten.overheid.nl/BWBR0005290/2027-01-01>
 
 Hier staat alleen wat meer artikelen van afdeling 9 tot en met 11 delen: een dienstverband, de namen van de gronden voor opzegging, en wanneer arbeidsovereenkomsten elkaar opvolgen.
 

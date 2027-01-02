@@ -6,8 +6,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Transitievergoeding
 /-!
 # Burgerlijk Wetboek Boek 7, titel 10, afdeling 9: cao, insolventie en compensatie bij de transitievergoeding (art. 7:673b, 7:673c en 7:673e)
 
-Bron: BWBR0005290, toestand 9 december 2026.
-<https://wetten.overheid.nl/BWBR0005290/2026-12-09>
+Bron: BWBR0005290, toestand 1 januari 2027.
+<https://wetten.overheid.nl/BWBR0005290/2027-01-01>
 
 Wanneer een cao de transitievergoeding vervangt (`Transitiecao.vervangt`), wanneer de werkgever haar niet of in delen betaalt (`Transitieschuld`), en wat hij van het UWV terugkrijgt (`Compensatieverzoek.vergoeding`). Art. 7:673a en 7:673d zijn vervallen. Bedragen in centen, als breuk; `none`: het bedrag is niet te zeggen, omdat een maximum van art. 7:673 lid 2 ontbreekt en ertoe doet.
 
@@ -514,7 +514,7 @@ theorem art7_673e_lid2_onbekendMetAftrek : let v (n : Nat) := voorbeeldCompensat
     na 3730000 = some (3730000, 1) ∧ na 3730001 = none ∧ toe 9900000 = some (1000000, 1) ∧ toe 500000 = some (500000, 1) := by decide +kernel
 
 /-- **Is een van de twee maxima bekend, dan herziet het UWV daarop, ook als het andere onbekend is.** In dienst van 1 januari 1985 tot en met 30 juni 2026 en ziek sinds 1 juli 2023: het eerste maximum is € 49.800, maar het maximum voor 2025, het jaar van de dag na twee jaar, ontbreekt. Van € 99.000 moet minstens € 49.200 terug. -/
-theorem art7_673e_lid5_eersteMaximum : let v := voorbeeldCompensatieLang 1985 9900000; let v := { v with grond := .ziekte (voorbeeldZiek ⟨2023, 7, 1⟩) true none, geval := { v.geval with maxima := [transitiemaximumInTekst], laatste := { v.geval.laatste with dienst := { v.geval.laatste.dienst with ingang := Datum.nr ⟨1985, 1, 1⟩ } } } }
+theorem art7_673e_lid5_eersteMaximum : let v := voorbeeldCompensatieLang 1985 9900000; let v := { v with grond := .ziekte (voorbeeldZiek ⟨2023, 7, 1⟩) true none, geval := { v.geval with maxima := transitiemaxima, laatste := { v.geval.laatste with dienst := { v.geval.laatste.dienst with ingang := Datum.nr ⟨1985, 1, 1⟩ } } } }
     v.eersteMaximum = some (4980000, 1) ∧ v.maximumdag = some (Datum.nr ⟨2025, 7, 1⟩) ∧ v.tweedeMaximum (Datum.nr ⟨2025, 7, 1⟩) = none ∧ v.vergoeding = none ∧ v.bovengrens = 4980000 ∧ v.herzien 9900000 = true ∧ v.terugvordering 9900000 9900000 = 4920000 ∧ v.herzien 4980000 = false := by decide +kernel
 
 /-- **Is de vergoeding niet te zeggen, dan herziet het UWV alleen voor zover vaststaat dat het te veel is.** Was er € 1 verstrekt en € 99.000 toegekend, dan moet de rest terug; was er € 99.000 verstrekt en is geen maximum bekend, dan staat niets vast en is een dwangbevel niet mogelijk. -/

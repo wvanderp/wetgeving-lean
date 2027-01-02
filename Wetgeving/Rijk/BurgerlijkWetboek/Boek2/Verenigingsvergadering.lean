@@ -89,16 +89,16 @@ een van de twee wijzen. Wie de vergadering dan leidt, zegt `art2_38_leider`. -/
 def art2_41_verzoekersRiepenBijeen (verzoek : Option Dag × Bool) (wijze : Verzoekersoproep) : Bool :=
   verzoek.2 && wijze != .anders
 
-/-- Art. 2:41 lid 5: elektronische oproeping vergt instemming en verzending van
-een leesbaar en reproduceerbaar bericht naar het voor dat doel gemelde adres.
-De statuten kunnen elektronische oproeping uitsluiten. -/
+/-- Art. 2:41 lid 5: oproepen kan elektronisch, met een leesbaar en reproduceerbaar bericht "aan het adres van het lid of de afgevaardigde".
+De statuten kunnen dat uitsluiten. Sinds 2027 hoeft het lid er niet mee in te stemmen en het adres niet voor dit doel te hebben opgegeven;
+het oude recht staat in `art2_41_magElektronischOproepen2026`. -/
 @[artikel "2:41" 5]
-def art2_41_magElektronischOproepen (instemming leesbaar reproduceerbaar naarGemeldAdres statutenAnders : Bool) : Bool :=
-  instemming && leesbaar && reproduceerbaar && naarGemeldAdres && !statutenAnders
+def art2_41_magElektronischOproepen (leesbaar reproduceerbaar naarZijnAdres statutenAnders : Bool) : Bool :=
+  leesbaar && reproduceerbaar && naarZijnAdres && !statutenAnders
 
 /-- Tien van honderd stemmen volstaan voor het oproepverzoek. De verzoekers
 mogen pas na de reactietermijn zelf oproepen. Een advertentie in de plaatselijke krant is goed, een briefje in de kantine niet.
-Een mail zonder instemming is geen geldige elektronische oproeping. -/
+Een mail naar het adres van een ander is geen oproeping. -/
 theorem art2_41_tienStemmen :
     let d := Datum.nr ⟨2026, 9, 1⟩
     art2_41_verzoek d (d + 14) 10 100 none false true false false false = (some (d + 28), false) ∧
@@ -118,9 +118,9 @@ theorem art2_41_tienStemmen :
     art2_41_verzoek d (d + 15) 0 10 (some 0) true false false false false = (none, false) ∧
     art2_41_gewoneOproep true false true false = true ∧ art2_41_gewoneOproep true false false false = false ∧
     art2_41_gewoneOproep false true true false = false ∧ art2_41_gewoneOproep false false false true = true ∧
-    art2_41_magElektronischOproepen true true true true false = true ∧
-    art2_41_magElektronischOproepen true true true true true = false ∧
-    art2_41_magElektronischOproepen false true true true false = false := by decide +kernel
+    art2_41_magElektronischOproepen true true true false = true ∧ art2_41_magElektronischOproepen true true true true = false ∧
+    art2_41_magElektronischOproepen true true false false = false ∧ art2_41_magElektronischOproepen false true true false = false ∧
+    art2_41_magElektronischOproepen true false true false = false := by decide +kernel
 
 /-- Art. 2:42 lid 1–3: de vergadering over een statutenwijziging is goed voorbereid. De oproeping noemt het voorstel, ten minste zeven
 dagen vooraf. Een afschrift met de woordelijke wijziging ligt ten minste vijf dagen vooraf, tot na afloop van de dag van de vergadering,

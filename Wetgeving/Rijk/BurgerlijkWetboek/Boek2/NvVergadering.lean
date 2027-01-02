@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvVermogen
 /-!
 # Burgerlijk Wetboek Boek 2, titel 4 afdeling 4: de algemene vergadering bijeenroepen (art. 2:107–2:116)
 
-Bron: BWBR0003045, toestand 1 juli 2026.
-<https://wetten.overheid.nl/BWBR0003045/2026-07-01>
+Bron: BWBR0003045, toestand 1 januari 2027.
+<https://wetten.overheid.nl/BWBR0003045/2027-01-01>
 
 Stemmen en statuten wijzigen staan in `Boek2/NvStemmen.lean`. Waar de wet certificaathouders gelijkstelt met aandeelhouders, gaat het om certificaten die met medewerking van de vennootschap zijn uitgegeven.
 -/
@@ -298,19 +298,20 @@ theorem art2_111_vergissing (t : Bool) : art2_111_lid2_geldig true t = true ∧ 
 /-! ## De oproeping (art. 2:113–2:115) -/
 
 /-- Hoe iemand voor de vergadering is opgeroepen. -/
-@[artikel "2:113" 2, artikel "2:113" 3, artikel "2:113" 4, artikel "2:113" 5, artikel "2:113" 6]
+@[artikel "2:113" 2, artikel "2:113" 3, artikel "2:113" 4, artikel "2:113" 5]
 inductive Oproepmiddel where
   | landelijkDagblad
   /-- Brief aan het adres in het register. -/
   | brief
-  /-- E-mail. `opgegevenAdres`: "aan het adres dat door hem voor dit doel aan de vennootschap is bekend gemaakt". -/
-  | email (stemdeIn leesbaarEnReproduceerbaar opgegevenAdres : Bool)
+  /-- E-mail. `zijnAdres`: het is "het adres van de houder". Of hij ermee instemde en het adres zelf "voor dit doel aan de vennootschap" opgaf, telt alleen nog bij een oproeping volgens het recht van vóór
+  2027 (`Boek2/Vergadering2026.lean`). -/
+  | email (stemdeIn leesbaarEnReproduceerbaar opgegevenAdres : Bool) (zijnAdres : Bool := true)
   /-- Een aankondiging op internet, tot de vergadering rechtstreeks en permanent toegankelijk. -/
   | website
   deriving DecidableEq, Repr
 
 /-- Wie wordt opgeroepen, en wat de statuten over de wijze bepalen. -/
-@[artikel "2:113" 1, artikel "2:113" 3, artikel "2:113" 4, artikel "2:113" 5]
+@[artikel "2:113" 1, artikel "2:113" 3, artikel "2:113" 4]
 structure Opgeroepene where
   /-- Houder van aandelen op naam; anders van aandelen aan toonder. -/
   opNaam : Bool
@@ -320,7 +321,7 @@ structure Opgeroepene where
   metMedewerking : Bool := true
   /-- Lid 3: de statuten bepalen dat houders van aandelen op naam per brief worden opgeroepen. -/
   statutenBrief : Bool := false
-  /-- Lid 5: de statuten bepalen dat houders van toonderaandelen en certificaten via een aankondiging op internet worden opgeroepen. -/
+  /-- Alleen voor het recht van vóór 2027 (lid 5 oud): de statuten bepalen dat houders van toonderaandelen en certificaten via een aankondiging op internet worden opgeroepen. -/
   statutenWebsite : Bool := false
   statutenGeenEmail : Bool := false
   notering : Notering := .geen
@@ -332,26 +333,21 @@ structure Opgeroepene where
 @[artikel "2:113" 3]
 def Opgeroepene.perBrief (o : Opgeroepene) : Bool := o.opNaam && !o.certificaathouder && o.statutenBrief
 
-/-- Art. 2:113 lid 5: hij wordt volgens de statuten via internet opgeroepen. -/
-@[artikel "2:113" 5]
-def Opgeroepene.perWebsite (o : Opgeroepene) : Bool := o.statutenWebsite && (!o.opNaam || o.certificaathouder)
-
-/-- Art. 2:113 lid 2–6: op deze manier kan hij zelf worden opgeroepen. Een beursvennootschap doet het op haar website in plaats van in de krant. Bepalen de
-statuten dat hij per brief of via internet wordt opgeroepen, dan is de krant niet genoeg, en bij de beurs de website niet (lezing: "onverminderd de leden 3
-en 4"). Stelde de rechter de vorm vast (art. 2:111 lid 1), dan geldt die. Of de hele oproeping klopt, zegt `Opgeroepene.goedOpgeroepen`. -/
-@[artikel "2:113" 2, artikel "2:113" 3, artikel "2:113" 4, artikel "2:113" 5, artikel "2:113" 6, artikel "2:111" 1]
+/-- Art. 2:113 lid 2–5: op deze manier kan hij zelf worden opgeroepen. De vennootschap kiest tussen een landelijk dagblad en een aankondiging op internet; een beursvennootschap moet op internet. Bepalen de
+statuten dat hij per brief wordt opgeroepen, dan zijn de krant en de website niet genoeg (lezing, bij de beurs: "onverminderd de leden 3 en 4"). Een e-mail kan zonder zijn instemming. Stelde de rechter de vorm vast (art. 2:111 lid 1), dan geldt die. Of de hele oproeping klopt, zegt `Opgeroepene.goedOpgeroepen`. -/
+@[artikel "2:113" 2, artikel "2:113" 3, artikel "2:113" 4, artikel "2:113" 5, artikel "2:111" 1]
 def Opgeroepene.kan (o : Opgeroepene) (m : Oproepmiddel) : Bool :=
   match o.vormRechter with
   | some r => m == r
   | none => match m with
-    | .landelijkDagblad => !o.notering.beurs && !o.perBrief && !o.perWebsite
+    | .landelijkDagblad => !o.notering.beurs && !o.perBrief
     | .brief => o.perBrief
-    | .email i l a => i && l && a && !o.statutenGeenEmail && (o.opNaam || o.certificaathouder)
-    | .website => o.perWebsite || (o.notering.beurs && !o.perBrief)
+    | .email _ leesbaar _ zijnAdres => leesbaar && zijnAdres && !o.statutenGeenEmail && (o.opNaam || o.certificaathouder)
+    | .website => !o.perBrief
 
 /-- Art. 2:113: met deze middelen samen is hij goed opgeroepen. Bij een beursvennootschap geschiedt de oproeping altijd ook door de elektronische aankondiging van
-lid 6; een brief of e-mail komt daarnaast, niet daarvoor in de plaats. -/
-@[artikel "2:113" 2, artikel "2:113" 3, artikel "2:113" 4, artikel "2:113" 5, artikel "2:113" 6, artikel "2:111" 1]
+lid 5; een brief of e-mail komt daarnaast, niet daarvoor in de plaats. -/
+@[artikel "2:113" 2, artikel "2:113" 3, artikel "2:113" 4, artikel "2:113" 5, artikel "2:111" 1]
 def Opgeroepene.goedOpgeroepen (o : Opgeroepene) (middelen : List Oproepmiddel) : Bool :=
   middelen.any o.kan && (o.vormRechter.isSome || !o.notering.beurs || middelen.contains .website)
 
@@ -362,7 +358,7 @@ def art2_113_allenOpgeroepen (l : List (Opgeroepene × List Oproepmiddel)) : Boo
   l.all fun (o, m) => (o.certificaathouder && !o.metMedewerking) || o.goedOpgeroepen m
 
 /-- **Wie de certificaathouders vergeet, heeft niet goed opgeroepen**, tenzij de certificaten buiten de nv om zijn uitgegeven. Beloven de statuten een
-brief, dan is de krant niet genoeg. Een e-mail naar een zelf gevonden adres telt niet. Schrijft de rechter een brief voor, dan wordt het een brief. -/
+brief, dan is de krant niet genoeg. Een e-mail naar het adres van een ander telt niet; of hij het zelf opgaf, maakt niet uit. Schrijft de rechter een brief voor, dan wordt het een brief. -/
 theorem art2_113_vergeten : let o : Opgeroepene := { opNaam := true }; let c : Opgeroepene := { opNaam := true, certificaathouder := true }
     art2_113_allenOpgeroepen [(o, [.landelijkDagblad]), (c, [.landelijkDagblad])] = true ∧
     art2_113_allenOpgeroepen [(o, [.landelijkDagblad]), (c, [])] = false ∧
@@ -370,16 +366,15 @@ theorem art2_113_vergeten : let o : Opgeroepene := { opNaam := true }; let c : O
     art2_113_allenOpgeroepen [({ o with metMedewerking := false }, [])] = false ∧
     ({ o with statutenBrief := true } : Opgeroepene).kan .landelijkDagblad = false ∧
     ({ c with statutenBrief := true } : Opgeroepene).kan .landelijkDagblad = true ∧
-    ({ c with statutenWebsite := true } : Opgeroepene).kan .landelijkDagblad = false ∧ o.kan (.email true true false) = false ∧
+    ({ c with statutenWebsite := true } : Opgeroepene).kan .landelijkDagblad = true ∧ o.kan (.email false true false false) = false ∧ o.kan (.email false true false) = true ∧
     ({ o with vormRechter := some .brief } : Opgeroepene).kan .brief = true ∧
     ({ o with vormRechter := some .brief } : Opgeroepene).kan .landelijkDagblad = false := by decide
 
-/-- **Een gewone nv zet haar vergadering in de krant, een beursfonds op zijn website.** Een e-mail kan alleen als de houder instemde. De houder van aandelen aan toonder is niet per e-mail te bereiken, omdat de nv hem niet kent. -/
+/-- **Een gewone nv kiest tussen de krant en haar website, een beursfonds moet op zijn website.** Een e-mail kan ook als de houder niet instemde, tenzij de statuten het uitsluiten. De houder van aandelen aan toonder is niet per e-mail te bereiken, omdat de nv hem niet kent. -/
 theorem art2_113_krant : let o : Opgeroepene := { opNaam := true }
     o.kan .landelijkDagblad = true ∧ o.kan .brief = false ∧ ({ o with statutenBrief := true } : Opgeroepene).kan .brief = true ∧ ({ o with statutenBrief := true, certificaathouder := true } : Opgeroepene).kan .brief = false ∧
-    ({ opNaam := false, statutenBrief := true } : Opgeroepene).kan .brief = false ∧ o.kan (.email true true true) = true ∧ o.kan (.email false true true) = false ∧ o.kan (.email true false true) = false ∧ ({ o with statutenGeenEmail := true } : Opgeroepene).kan (.email true true true) = false ∧
-    ({ opNaam := false } : Opgeroepene).kan (.email true true true) = false ∧ ({ opNaam := false, certificaathouder := true } : Opgeroepene).kan (.email true true true) = true ∧ o.kan .website = false ∧ ({ o with statutenWebsite := true } : Opgeroepene).kan .website = false ∧
-    ({ opNaam := false, statutenWebsite := true } : Opgeroepene).kan .website = true ∧ ({ o with statutenWebsite := true, certificaathouder := true } : Opgeroepene).kan .website = true ∧
+    ({ opNaam := false, statutenBrief := true } : Opgeroepene).kan .brief = false ∧ o.kan (.email true true true) = true ∧ o.kan (.email false true true) = true ∧ o.kan (.email true false true) = false ∧ ({ o with statutenGeenEmail := true } : Opgeroepene).kan (.email true true true) = false ∧
+    ({ opNaam := false } : Opgeroepene).kan (.email true true true) = false ∧ ({ opNaam := false, certificaathouder := true } : Opgeroepene).kan (.email true true true) = true ∧ o.kan .website = true ∧ ({ o with statutenBrief := true } : Opgeroepene).kan .website = false ∧ ({ opNaam := false } : Opgeroepene).kan .website = true ∧
     ({ o with notering := .gereglementeerdeMarkt } : Opgeroepene).kan .website = true ∧ ({ o with notering := .gereglementeerdeMarkt } : Opgeroepene).kan .landelijkDagblad = false ∧
     ({ o with notering := .multilateraleHandelsfaciliteit } : Opgeroepene).kan .landelijkDagblad = true := by decide
 
@@ -396,17 +391,19 @@ theorem art2_113_beursbrief : let o : Opgeroepene := { opNaam := true, notering 
 @[artikel "2:114" 1]
 inductive Oproepgegeven where
   /-- a -/ | onderwerpen
-  /-- b -/ | plaatsEnTijd
-  /-- c -/ | procedureVolmacht
-  /-- d: bij een beursvennootschap: deelname en stemmen op afstand, als dat volgens art. 2:117a kan. -/ | procedureElektronisch
+  /-- b: "de plaats of de elektronische weg en het tijdstip" -/ | plaatsEnTijd
+  /-- c: deelname bij schriftelijk gevolmachtigde -/ | procedureVolmacht
+  /-- c: deelname langs elektronische weg en elektronisch stemmen, als dat volgens art. 2:117a of 2:117aa kan -/ | procedureElektronisch
+  /-- d: bij een beursvennootschap "de procedure voor deelname aan de algemene vergadering" -/ | procedureDeelname
   /-- d: het adres van de website. -/ | websiteadres
   deriving DecidableEq, Repr
 
-/-- Art. 2:114 lid 1 en 4: de oproeping is volledig. Buiten de beurs mag zij voor de onderwerpen en de volmacht verwijzen naar het kantoor. -/
+/-- Art. 2:114 lid 1 en 4: de oproeping is volledig. Buiten de beurs mag zij voor de onderwerpen en de procedures van onderdeel c verwijzen naar het kantoor. Lezing: kan iemand zowel met een volmacht als
+elektronisch meedoen, dan noemt zij beide, al staat er "of"; andere lezing: één van de twee is genoeg. -/
 @[artikel "2:114" 1, artikel "2:114" 4]
 def art2_114_volledig (notering : Notering) (elektronischeDeelname verwijstNaarKantoor : Bool) (vermeld : List Oproepgegeven) : Bool :=
-  let altijd := Oproepgegeven.plaatsEnTijd :: if verwijstNaarKantoor && !notering.beurs then [] else [.onderwerpen, .procedureVolmacht]
-  (altijd ++ if notering.beurs then Oproepgegeven.websiteadres :: (if elektronischeDeelname then [Oproepgegeven.procedureElektronisch] else []) else []).all vermeld.contains
+  let opKantoor := [Oproepgegeven.onderwerpen, .procedureVolmacht] ++ if elektronischeDeelname then [.procedureElektronisch] else []
+  ([Oproepgegeven.plaatsEnTijd] ++ (if verwijstNaarKantoor && !notering.beurs then [] else opKantoor) ++ if notering.beurs then [Oproepgegeven.procedureDeelname, .websiteadres] else []).all vermeld.contains
 
 vereist WetOpHetFinancieelToezicht art "5:25ka" voor art2_114_volledig omdat "art. 2:114 lid 1 onder d: de website van de vennootschap"
 
@@ -490,7 +487,7 @@ inductive Agendering where
   | niet
   deriving DecidableEq, Repr
 
-/-- Waar wordt vergaderd. Gemeenten zijn nummers. -/
+/-- Waar wordt vergaderd, als de vergadering niet alleen digitaal is. Gemeenten zijn nummers. -/
 @[artikel "2:116", artikel "2:226" 1]
 structure Vergaderplaats where
   gemeente : Nat
@@ -523,8 +520,21 @@ structure Vergaderbesluit where
   noodemissie : Option Noodemissie := none
   onderwerp : Agendering := .inOproeping
   plaats : Vergaderplaats := { gemeente := 1, woonplaats := 1 }
+  toegang : Toegangsvorm := .fysiek
+  /-- Wat is geregeld over vergaderen op afstand (art. 2:117a en 2:117aa). -/
+  toegangsregeling : Toegangsregeling := {}
+  /-- Op de vergadering wordt "een besluit tot vaststelling van de jaarrekening" genomen (art. 2:117aa lid 2 onder a). -/
+  overJaarrekening : Bool := false
+  /-- De vennootschap houdt deze vergadering volgens het recht van vóór 2027 (`toegangsversie`). -/
+  kiestOudRecht : Bool := false
   stemming : Stemming
   deriving DecidableEq, Repr
+
+/-- Art. 2:116: de vergadering wordt gehouden waar dat hoort: op de juiste plaats, of zonder plaats als zij alleen digitaal mag zijn. Lezing: een digitale vergadering die niet mag, is er een "gehouden elders dan behoort". Onder het recht van
+vóór 2027 mag het nooit. Bij een hybride vergadering telt hier alleen de zaal; of wie op afstand meedoet geldig stemt, zegt `Toegangsregeling.opAfstand`. -/
+@[artikel "2:116", artikel "2:117a" 1, artikel "2:117aa" 2]
+def Vergaderbesluit.waarHetHoort (b : Vergaderbesluit) : Bool :=
+  if b.toegang == .digitaal then toegangsversie b.vergadering b.kiestOudRecht == .vanaf2027 && b.toegangsregeling.toegestaan b.notering b.overJaarrekening .digitaal else b.plaats.juistVoorNv
 
 /-- Art. 2:114 lid 2, 2:115 en 2:116: er kan een wettig besluit worden genomen. Is er te laat of niet opgeroepen, of was het onderwerp niet aangekondigd, dan alleen met algemene stemmen van het hele kapitaal; op een verkeerde plaats is het genoeg dat
 het hele kapitaal er is. Lezingen: de termijn van de rechter gaat ook bij een beursvennootschap voor, al staat "Behoudens" alleen in art. 2:115 lid 1; en de sanctie van
@@ -537,7 +547,7 @@ def Vergaderbesluit.wettig (b : Vergaderbesluit) : Bool :=
     | .later op wijze => wijze && opTijd op b.vergadering
     | .niet => false
   ((b.opgeroepen.any (opTijd · b.vergadering) && aangekondigd) || b.stemming.eenstemmigVoltallig) &&
-    (b.plaats.juistVoorNv || decide (b.stemming.geplaatst ≤ b.stemming.vertegenwoordigd))
+    (b.waarHetHoort || decide (b.stemming.geplaatst ≤ b.stemming.vertegenwoordigd))
 
 /-- **Een verrassing op de agenda kan alleen als iedereen er is en iedereen ja zegt.** Te laat oproepen heeft hetzelfde gevolg. Op Ibiza vergaderen kan als niemand ontbreekt; daar is een gewone meerderheid genoeg. -/
 theorem art2_115_verrassing : let v := Datum.nr ⟨2026, 9, 30⟩
@@ -549,6 +559,18 @@ theorem art2_115_verrassing : let v := Datum.nr ⟨2026, 9, 30⟩
     ({ b with notering := .gereglementeerdeMarkt } : Vergaderbesluit).wettig = false ∧ ({ b with notering := .gereglementeerdeMarkt, opgeroepen := some (v - 42) } : Vergaderbesluit).wettig = true ∧ ({ b with notering := .gereglementeerdeMarkt, opgeroepen := some (v - 41) } : Vergaderbesluit).wettig = false ∧
     ({ b with notering := .gereglementeerdeMarkt, noodemissie := some {}, opgeroepen := some (v - 10) } : Vergaderbesluit).wettig = true ∧ ({ b with noodemissie := some {}, opgeroepen := some (v - 9) } : Vergaderbesluit).wettig = false ∧
     ({ b with machtiging := some { termijn := 5 }, opgeroepen := some (v - 5) } : Vergaderbesluit).wettig = true ∧ art2_115_lid4_aangenomen s = false := by decide +kernel
+
+/-- **Een nv die alleen online vergadert, hoeft geen zaal in Nederland te hebben, maar haar statuten moeten het toelaten, of er moet nood zijn.** Anders kan zij alleen besluiten als het hele kapitaal er is. In
+2026 kon het nog niet, en ook niet als zij in 2027 voor het oude recht kiest. Een hybride vergadering heeft wel een zaal, op de goede plaats. -/
+theorem art2_116_digitaal : let v := Datum.nr ⟨2027, 5, 28⟩; let d : Toegangsregeling := { statuten := [.hybride, .digitaal] }
+    let b : Vergaderbesluit := { opgeroepen := some (v - 50), vergadering := v, plaats := { gemeente := 9, inNederland := false, woonplaats := 1 }, stemming := { voor := 60, uitgebracht := 90, vertegenwoordigd := 90, geplaatst := 100 } }
+    b.wettig = false ∧ ({ b with toegang := .digitaal } : Vergaderbesluit).wettig = false ∧ ({ b with toegang := .digitaal, toegangsregeling := d } : Vergaderbesluit).wettig = true ∧
+    ({ b with toegang := .hybride, toegangsregeling := d } : Vergaderbesluit).wettig = false ∧ ({ b with toegang := .digitaal, stemming := { b.stemming with vertegenwoordigd := 100 } } : Vergaderbesluit).wettig = true ∧
+    ({ b with toegang := .digitaal, toegangsregeling := d, overJaarrekening := true } : Vergaderbesluit).wettig = true ∧
+    ({ b with toegang := .digitaal, toegangsregeling := d, kiestOudRecht := true } : Vergaderbesluit).wettig = false ∧ ({ b with toegang := .digitaal, toegangsregeling := d, opgeroepen := some (Datum.nr ⟨2026, 11, 1⟩), vergadering := Datum.nr ⟨2026, 12, 31⟩ } : Vergaderbesluit).wettig = false ∧
+    ({ b with toegang := .digitaal, toegangsregeling := { nood := some { uitzonderlijk := true, veiligheidEnGezondheidInGevaar := true, inOproeping := true } } } : Vergaderbesluit).wettig = true ∧
+    ({ b with toegang := .digitaal, toegangsregeling := { d with omstandigheden := [{}] }, notering := .gereglementeerdeMarkt, overJaarrekening := true } : Vergaderbesluit).wettig = false ∧
+    ({ b with toegang := .digitaal, toegangsregeling := { d with omstandigheden := [{}] }, notering := .gereglementeerdeMarkt } : Vergaderbesluit).wettig = true := by decide +kernel
 
 /-- **De verkorte oproeping is alleen voor nieuwe aandelen in nood.** Een ander besluit in dezelfde haast is niet wettig, en ook niet als de entiteit, de
 voorwaarden van de Wet op het financieel toezicht, de noodzaak of een deugdelijke bepaling in de statuten ontbreekt. -/
@@ -576,11 +598,12 @@ theorem art2_111_besluitBlijft (t : Bool) : let v := Datum.nr ⟨2026, 9, 30⟩
 /-- **Een besluit zonder geldige oproeping is niet zomaar nietig**: het is een gebrek in de totstandkoming, dus vernietigbaar (art. 2:15). -/
 theorem art2_115_vernietigbaar (b : Vergaderbesluit) (h : b.wettig = false) : Besluitgebreken.geldigheid { totstandkomingsgebrek := !b.wettig } = .vernietigbaar := by rw [h]; decide
 
-/-- **De agenda mag buiten de beurs op kantoor liggen**, maar plaats en tijd moeten altijd in de oproeping staan. -/
+/-- **De agenda mag buiten de beurs op kantoor liggen**, maar plaats (of elektronische weg) en tijd moeten altijd in de oproeping staan. Kun je op afstand meedoen, dan zegt sinds 2027 ook een gewone nv hoe. -/
 theorem art2_114_agenda : art2_114_volledig .geen false true [.plaatsEnTijd] = true ∧ art2_114_volledig .gereglementeerdeMarkt false true [.plaatsEnTijd, .websiteadres] = false ∧ art2_114_volledig .geen false false [.plaatsEnTijd, .onderwerpen] = false ∧
-    art2_114_volledig .geen false false [.plaatsEnTijd, .procedureVolmacht] = false ∧ art2_114_volledig .geen true false [.plaatsEnTijd, .onderwerpen, .procedureVolmacht] = true ∧ art2_114_volledig .geen false true [.onderwerpen, .procedureVolmacht] = false ∧
-    art2_114_volledig .gereglementeerdeMarkt false false [.plaatsEnTijd, .onderwerpen, .procedureVolmacht, .websiteadres] = true ∧ art2_114_volledig .gereglementeerdeMarkt true false [.plaatsEnTijd, .onderwerpen, .procedureVolmacht, .websiteadres] = false ∧
-    art2_114_volledig .gereglementeerdeMarkt false false [.plaatsEnTijd, .onderwerpen, .procedureVolmacht] = false ∧ art2_114_lid3_meegedeeld false true false = false ∧ art2_114_lid3_meegedeeld false true true = true ∧ art2_114_lid3_meegedeeld true false false = true ∧
+    art2_114_volledig .geen false false [.plaatsEnTijd, .procedureVolmacht] = false ∧ art2_114_volledig .geen true false [.plaatsEnTijd, .onderwerpen, .procedureVolmacht] = false ∧ art2_114_volledig .geen true false [.plaatsEnTijd, .onderwerpen, .procedureVolmacht, .procedureElektronisch] = true ∧ art2_114_volledig .geen true true [.plaatsEnTijd] = true ∧ art2_114_volledig .geen false true [.onderwerpen, .procedureVolmacht] = false ∧
+    art2_114_volledig .gereglementeerdeMarkt false false [.plaatsEnTijd, .onderwerpen, .procedureVolmacht, .procedureDeelname, .websiteadres] = true ∧ art2_114_volledig .gereglementeerdeMarkt true false [.plaatsEnTijd, .onderwerpen, .procedureVolmacht, .procedureDeelname, .websiteadres] = false ∧
+    art2_114_volledig .gereglementeerdeMarkt false false [.plaatsEnTijd, .onderwerpen, .procedureVolmacht, .websiteadres] = false ∧
+    art2_114_volledig .gereglementeerdeMarkt false false [.plaatsEnTijd, .onderwerpen, .procedureVolmacht, .procedureDeelname] = false ∧ art2_114_lid3_meegedeeld false true false = false ∧ art2_114_lid3_meegedeeld false true true = true ∧ art2_114_lid3_meegedeeld true false false = true ∧
     art2_114_lid3_meegedeeld false false true = false := by decide
 
 /-! ## Een onderwerp op de agenda zetten (art. 2:114a) -/

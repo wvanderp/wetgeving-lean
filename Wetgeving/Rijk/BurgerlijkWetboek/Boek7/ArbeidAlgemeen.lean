@@ -9,8 +9,8 @@ import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Bewijs
 /-!
 # Burgerlijk Wetboek Boek 7, titel 10, afdeling 1: de arbeidsovereenkomst, algemene bepalingen (art. 7:610–7:614)
 
-Bron: BWBR0005290, toestand 9 december 2026.
-<https://wetten.overheid.nl/BWBR0005290/2026-12-09>
+Bron: BWBR0005290, toestand 1 januari 2027.
+<https://wetten.overheid.nl/BWBR0005290/2027-01-01>
 
 Art. 7:610 lid 1 staat in `Overeenkomsten.lean`, art. 7:612 lid 1, eerste zin, in `Boek3/Handelingsbekwaamheid.lean`. Art. 7:613a tot en met 7:613c en 7:615 zijn vervallen.
 
@@ -28,6 +28,9 @@ Art. 7:610 lid 1 staat in `Overeenkomsten.lean`, art. 7:612 lid 1, eerste zin, i
 11. *Ten behoeve van een ander (7:610a).* Degene voor wie het werk wordt gedaan. Wie via een bureau werkt, werkt ten behoeve van de inlener. Andere lezing: ook ten behoeve van het bureau, dat dan als betaler wel onder het vermoeden valt.
 12. *Verhaald op (7:611a lid 4).* Elk verhaal van de kosten op de werknemer, uit welk geld hij ook betaalt. Andere lezing: alleen verhaal op en verrekening met "geldelijke inkomsten uit hoofde van de dienstbetrekking".
 13. *Toegekende rechten (7:611a lid 5).* Het verbod beschermt wie een beroep op lid 2 of 4 doet, ook als later blijkt dat dit lid voor hem niet gold. Andere lezing: alleen wie het recht werkelijk heeft.
+
+14. *Het uurtarief (7:610aa).* Voor elke dag arbeid telt het bedrag dat op die dag geldt, ook als de afspraak ouder is: Stb. 2026, 158 heeft geen overgangsrecht. Over arbeid van vóór 31 december 2026 geeft het artikel geen vermoeden. Andere lezing: beslissend is het bedrag bij het aangaan.
+15. *De ander (7:610aa).* Net als bij 7:610a telt alleen een beloning die de ander zelf geeft aan wie ten behoeve van hem werkt (lezing 11). Andere lezing: het bureau dat betaalt, is ook zo'n ander.
 
 **Invoer.** Open normen: goed werkgever en goed werknemer, noodzakelijke scholing, "redelijkerwijs", "nagenoeg uitsluitend" en het zwaarwichtige belang.
 -/
@@ -164,6 +167,94 @@ open WetboekVanBurgerlijkeRechtsvordering (Procespartij art150_bewijslast art150
 theorem art7_610a_bewijslast (vermoeden : Bool) (s : Werksoort) :
     art7_610a_krachtensArbeidsovereenkomst {} vermoeden s = art150_wintOpDitPunt { inGeding := true, voldoendeBetwist := true } (art150_bewijslast .eiser (if vermoeden then some .gedaagde else none)) .eiser := by
   cases vermoeden <;> cases s <;> decide
+
+/-! ## Vermoeden bij een laag uurtarief (art. 7:610aa) -/
+
+/-- Een bedrag van art. 7:610aa: in euro's en centen vóór het afronden, en de dagen waarop het geldt (`tot`: niet tot en met). -/
+@[artikel "7:610aa" 1, artikel "7:610aa" 2]
+structure Uurtariefgrens where
+  van : Dag
+  tot : Dag
+  onafgerond : Nat
+  deriving DecidableEq, Repr
+
+/-- Art. 7:610aa lid 2: het bedrag van lid 1 in hele euro's: "naar boven afgerond op gehele euro's". -/
+@[artikel "7:610aa" 2]
+def naarHeleEuros (centen : Nat) : Nat := (centen + 99) / 100
+
+/-- Art. 7:610aa lid 1: de bekende bedragen, uit de ministeriële regeling van 8 december 2026 (Stcrt. 2026, 44362, art. II en de toelichting): € 37,79, afgerond € 38, op 31 december 2026, de eerste dag van het artikel (Stb. 2026, 207), en € 38,54, afgerond € 39, vanaf 1 januari 2027. Op 1 juli 2027 volgt een nieuw bedrag (art. 14 lid 2
+Wet minimumloon en minimumvakantiebijslag). De € 36 uit de wet zelf heeft nooit gegolden (Stb. 2026, 158, art. III lid 2). -/
+@[artikel "7:610aa" 1, artikel "7:610aa" 2]
+def uurtariefgrenzen : List Uurtariefgrens :=
+  [⟨Datum.nr ⟨2026, 12, 31⟩, Datum.nr ⟨2027, 1, 1⟩, 3779⟩, ⟨Datum.nr ⟨2027, 1, 1⟩, Datum.nr ⟨2027, 7, 1⟩, 3854⟩]
+
+/-- Art. 7:610aa lid 1: het hoogste uurtarief in hele euro's waarbij op dag `op` het vermoeden geldt. `none`: het artikel gold nog niet, of het bedrag is nog niet bekend. -/
+@[artikel "7:610aa" 1, artikel "7:610aa" 2]
+def art7_610aa_grens (grenzen : List Uurtariefgrens) (op : Dag) : Option Nat := (grenzen.find? fun g => decide (g.van ≤ op) && decide (op < g.tot)).map (naarHeleEuros ·.onafgerond)
+
+/-- Art. 7:610aa lid 2: het bedrag na een aantal herzieningen, in hele euro's. Elke herziening is een factor in tienduizendsten, zoals 10200 voor 2% erbij; hoe hoog zij is, volgt uit de ontwikkeling van de contractlonen (art. 14 lid 1 en 2 Wet minimumloon en minimumvakantiebijslag). "Bij de wijziging wordt uitgegaan van het niet-afgeronde
+bedrag": afgerond wordt pas aan het eind. -/
+@[artikel "7:610aa" 2]
+def art7_610aa_herzien (onafgerond : Nat) (factoren : List Nat) : Nat := let deler := 100 * 10000 ^ factoren.length; (onafgerond * factoren.foldl (· * ·) 1 + (deler - 1)) / deler
+
+vereist WetMinimumloonEnMinimumvakantiebijslag art "14" lid 1 voor art7_610aa_herzien omdat "art. 7:610aa lid 2: de herziening op 1 januari"
+vereist WetMinimumloonEnMinimumvakantiebijslag art "14" lid 2 voor art7_610aa_herzien omdat "art. 7:610aa lid 2: de herziening op 1 juli"
+
+/-- **Alleen op oudejaarsdag 2026 was de grens € 38; sinds nieuwjaarsdag is zij € 39**, tot en met 30 juni 2027. Daarvoor was er geen vermoeden, en wat er daarna geldt, is nog niet bekend. -/
+theorem art7_610aa_bedragen : let g := art7_610aa_grens uurtariefgrenzen
+    g (Datum.nr ⟨2026, 12, 30⟩) = none ∧ g (Datum.nr ⟨2026, 12, 31⟩) = some 38 ∧ g (Datum.nr ⟨2027, 1, 1⟩) = some 39 ∧ g (Datum.nr ⟨2027, 6, 30⟩) = some 39 ∧ g (Datum.nr ⟨2027, 7, 1⟩) = none := by decide +kernel
+
+/-- **Afronden telt niet door.** Komt er twee keer 1% bij € 38,54, dan is het eerst € 38,93 en dus nog € 39, en pas daarna € 39,31 en dus € 40. Wie van de afgeronde € 39 uitgaat, zit er een half jaar te vroeg op. Een heel bedrag wordt niet verhoogd. -/
+theorem art7_610aa_lid2_afronden : art7_610aa_herzien 3854 [] = 39 ∧ art7_610aa_herzien 3779 [] = 38 ∧ art7_610aa_herzien 3854 [10100] = 39 ∧ art7_610aa_herzien 3854 [10100, 10100] = 40 ∧ art7_610aa_herzien 3900 [10100] = 40 ∧ art7_610aa_herzien 3900 [] = 39 ∧
+    (uurtariefgrenzen.all fun g => naarHeleEuros g.onafgerond == art7_610aa_herzien g.onafgerond []) = true := by decide
+
+/-- **Dalen de geraamde lonen, dan kan dit bedrag omlaag, anders dan het minimumloon**: art. 7:610aa lid 2 noemt alleen lid 1 en 2 van art. 14 Wet minimumloon en minimumvakantiebijslag, niet lid 4, dat een verlaging van het minimumloon uitsluit. -/
+theorem art7_610aa_lid2_kanDalen : art7_610aa_herzien 3854 [9800] = 38 ∧ art7_610aa_herzien 3854 [9800] < art7_610aa_herzien 3854 [] := by decide
+
+/-- Arbeid met een uurtarief (art. 7:610aa). -/
+@[artikel "7:610aa" 1, artikel "7:610aa" 3]
+structure Uurtariefarbeid where
+  /-- De dag, de duur, voor wie het werk is en wie betaalt. -/
+  beurt : Arbeidsbeurt
+  /-- De beloning voor deze beurt, in centen. -/
+  beloning : Nat
+  /-- Lid 3: de ander is een natuurlijke persoon. -/
+  anderIsMens : Bool := false
+  /-- Lid 3: de ander handelt "in de uitoefening van een beroep of bedrijf". -/
+  anderInBeroepOfBedrijf : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 7:610aa lid 3: geldt het artikel tegenover deze ander? Niet als hij "een natuurlijke persoon is die niet handelt in de uitoefening van een beroep of bedrijf". Een vereniging of stichting is geen natuurlijke persoon en valt er dus wel onder. -/
+@[artikel "7:610aa" 3]
+def Uurtariefarbeid.vanToepassing (u : Uurtariefarbeid) : Bool := !u.anderIsMens || u.anderInBeroepOfBedrijf
+
+/-- Art. 7:610aa lid 1 en 3: ontstaat tegenover `ander` het vermoeden van een arbeidsovereenkomst? De beloning is "ten hoogste" het bedrag per uur, en de ander geeft haar zelf. Hoe lang of hoe vaak er is gewerkt, maakt niet uit. -/
+@[artikel "7:610aa" 1, artikel "7:610aa" 3]
+def art7_610aa_vermoeden (u : Uurtariefarbeid) (ander : Nat) (grenzen : List Uurtariefgrens := uurtariefgrenzen) : Bool :=
+  u.vanToepassing && u.beurt.tenBehoeveVan == ander && u.beurt.beloningDoor == some ander && decide (0 < u.beurt.minuten) && (art7_610aa_grens grenzen u.beurt.op).any fun g => decide (60 * u.beloning ≤ 100 * g * u.beurt.minuten)
+
+-- Art. 7:610aa lid 1 heeft hetzelfde gevolg als art. 7:610a: de arbeid "wordt vermoed (…) te verrichten krachtens arbeidsovereenkomst". Tegenbewijs en bewijslast zijn dus gelijk.
+attribute [artikel "7:610aa" 1] Arbeidsbewijs Arbeidsbewijs.contract art7_610a_krachtensArbeidsovereenkomst
+
+/-- Art. 7:610a en 7:610aa naast elkaar: een van de twee vermoedens is genoeg. -/
+@[artikel "7:610a", artikel "7:610aa" 1]
+def arbeidsvermoeden (beurten : List Arbeidsbeurt) (tarieven : List Uurtariefarbeid) (ander : Nat) (van : Dag) : Bool := art7_610a_vermoeden beurten ander van || tarieven.any (art7_610aa_vermoeden · ander)
+
+/-- **Eén uur voor € 39 is genoeg voor het vermoeden, voor een cent meer niet.** Op oudejaarsdag 2026 lag de grens bij € 38, en een dag eerder was er geen. Het gaat om het tarief per uur: € 58,50 voor anderhalf uur is ook € 39. Betaalt een bureau, dan geldt het tegenover niemand. -/
+theorem art7_610aa_uurtarief : let n := Datum.nr ⟨2027, 1, 1⟩; let u (op minuten beloning : Nat) : Uurtariefarbeid := { beurt := { op := op, minuten := minuten }, beloning := beloning }; let v (x : Uurtariefarbeid) := art7_610aa_vermoeden x 1
+    v (u n 60 3900) = true ∧ v (u n 60 3901) = false ∧ v (u (n - 1) 60 3800) = true ∧ v (u (n - 1) 60 3801) = false ∧ v (u (n - 2) 60 1500) = false ∧ v (u n 90 5850) = true ∧ v (u n 90 5851) = false ∧ v (u n 0 0) = false ∧
+    (let bureau : Uurtariefarbeid := { beurt := { op := n, minuten := 60, beloningDoor := some 2 }, beloning := 2000 }; art7_610aa_vermoeden bureau 1 = false ∧ art7_610aa_vermoeden bureau 2 = false) ∧
+    v { beurt := { op := n, minuten := 60, beloningDoor := none }, beloning := 0 } = false := by decide +kernel
+
+/-- **De klusser die voor € 25 per uur bij iemand thuis schildert, heeft dit vermoeden niet, bij een winkel of een vereniging wel** (lid 3). Wie bij dezelfde particulier drie maanden elke week werkt, heeft wel het vermoeden van art. 7:610a, dat geen uitzondering voor particulieren kent. -/
+theorem art7_610aa_particulier : let van := Datum.nr ⟨2027, 1, 4⟩; let beurten : List Arbeidsbeurt := (List.range 12).map fun w => { op := van + 7 * w, minuten := 240 }; let bij (mens zaak : Bool) : Uurtariefarbeid := { beurt := { op := van, minuten := 240 }, beloning := 10000, anderIsMens := mens, anderInBeroepOfBedrijf := zaak }
+    art7_610aa_vermoeden (bij true false) 1 = false ∧ art7_610aa_vermoeden (bij true true) 1 = true ∧ art7_610aa_vermoeden (bij false false) 1 = true ∧ arbeidsvermoeden beurten [bij true false] 1 van = true ∧ arbeidsvermoeden (beurten.take 1) [bij true false] 1 van = false ∧
+    arbeidsvermoeden (beurten.take 1) [bij false true] 1 van = true := by decide +kernel
+
+/-- **Ook bij een laag tarief kan de opdrachtgever bewijzen dat er geen arbeidsovereenkomst is**: bewijst hij dat de werkende niet in zijn dienst was, dan is het een opdracht (art. 7:400). Bewijst niemand iets, dan geldt de werkende bij € 39 als werknemer en bij € 40 niet. -/
+theorem art7_610aa_tegenbewijs : let u (b : Nat) : Uurtariefarbeid := { beurt := { op := Datum.nr ⟨2027, 3, 1⟩, minuten := 60 }, beloning := b }; let v (b : Nat) := art7_610aa_vermoeden (u b) 1; let zelfstandig : Arbeidsbewijs := { inDienst := some false }
+    art7_610a_krachtensArbeidsovereenkomst {} (v 3900) .dienst = true ∧ art7_610a_krachtensArbeidsovereenkomst {} (v 4000) .dienst = false ∧ art7_610a_krachtensArbeidsovereenkomst zelfstandig (v 3900) .dienst = false ∧
+    art7_400_opdracht (zelfstandig.contract (v 3900) .dienst) = true := by decide +kernel
 
 /-! ## Vermoeden over de omvang (art. 7:610b) -/
 

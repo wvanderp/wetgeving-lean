@@ -40,18 +40,18 @@ inductive Notering where
   | vergelijkbaarBuitenEU
   deriving DecidableEq, Repr
 
-/-- "toegelaten tot de handel op een gereglementeerde markt": de smalle kring, bijvoorbeeld in art. 2:113 lid 6, 2:135a en 2:167. -/
-@[artikel "2:113" 6, artikel "2:135a" 1, artikel "2:167" 1]
+/-- "toegelaten tot de handel op een gereglementeerde markt": de smalle kring, bijvoorbeeld in art. 2:113 lid 5, 2:135a en 2:167. -/
+@[artikel "2:113" 5, artikel "2:135a" 1, artikel "2:167" 1]
 def Notering.beurs (n : Notering) : Bool := n == .gereglementeerdeMarkt
 
 /-- "een gereglementeerde markt of een multilaterale handelsfaciliteit … of een … vergelijkbaar systeem": de ruime kring, bijvoorbeeld in art. 2:86c, 2:98 en 2:114b. -/
 @[artikel "2:86c" 1, artikel "2:98" 2, artikel "2:114b" 1]
 def Notering.ruim (n : Notering) : Bool := n != .geen
 
-/-- "aandelen … of met medewerking van de vennootschap uitgegeven certificaten daarvan" (art. 2:113 lid 6, 2:135a lid 1 en 2:167 lid 1; art. 2:114b
+/-- "aandelen … of met medewerking van de vennootschap uitgegeven certificaten daarvan" (art. 2:113 lid 5, 2:135a lid 1 en 2:167 lid 1; art. 2:114b
 lid 10 stelt alleen zulke certificaten met aandelen gelijk): de notering die voor die artikelen telt. Art. 2:86c lid 1 en 2:98 lid 9 noemen
 certificaten zonder die eis. -/
-@[artikel "2:113" 6, artikel "2:114b" 10, artikel "2:135a" 1, artikel "2:167" 1]
+@[artikel "2:113" 5, artikel "2:114b" 10, artikel "2:135a" 1, artikel "2:167" 1]
 def Notering.metMedewerking (n : Notering) (aandelenGenoteerd certificatenMetMedewerking : Bool) : Notering :=
   if aandelenGenoteerd || certificatenMetMedewerking then n else .geen
 
