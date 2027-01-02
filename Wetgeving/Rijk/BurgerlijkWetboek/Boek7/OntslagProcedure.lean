@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.Slotbepalingen
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvBestuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Vernietiging
@@ -224,7 +225,7 @@ structure Vervaldagen where
 
 /-- De laatste dag van een vervaltermijn van zoveel maanden na dag `na`, zo nodig verlengd volgens art. 1 Algemene termijnenwet. -/
 @[artikel "7:686a" 4]
-def ontslagvervaldag (maanden : Nat) (na : Dag) : Dag := AlgemeneTermijnenwet.verschuif (termijnEindeMaanden na maanden)
+def ontslagvervaldag (maanden : Nat) (na : Dag) : Dag := art7A_2031_verschuif .art7_686a_lid4 (termijnEindeMaanden na maanden)
 
 /-- Art. 7:686a lid 4: de laatste dag volgens dit onderdeel. Onderdeel c kent twee grenzen; de eerste telt. -/
 @[artikel "7:686a" 4]

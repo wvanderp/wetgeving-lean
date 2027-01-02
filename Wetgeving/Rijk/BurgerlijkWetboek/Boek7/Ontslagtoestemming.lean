@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.Slotbepalingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.OpzeggingMetInstemming
 import Wetgeving.Rijk.WetOpDeOndernemingsraden.H03.Samenstelling
 
@@ -16,7 +17,7 @@ Wil de werkgever opzeggen omdat arbeidsplaatsen vervallen of omdat de werknemer 
    De twee jaar worden geteld zoals de jaren van art. 7:672 lid 2 (`heeftGeduurd`): wie op 29 februari 2024 begon, heeft ze op 1 maart 2026. Andere lezing: al op 28 februari, zoals `Werknemersvereniging.erkend` bij art. 9 van de Wet op de ondernemingsraden telt.
 3. *Wat de instantie toetst.* Lid 1 en 2 gaan over toestemming "op grond van artikel 669, lid 3", dus aan dat artikel moet zijn voldaan op de dag van de beslissing. Lid 5 en 11 komen daarbij.
 4. *Wie eerst weg moet (lid 5).* Wie onder a tot en met d valt: de onderdelen gelden naast elkaar. Een ingeleende kracht heeft geen arbeidsrelatie met de werkgever en valt alleen onder c. Een zelfstandige valt onder a.
-5. *Vier weken geldig (lid 6).* Van de dag van de dagtekening tot en met de dag vier weken later. De Algemene termijnenwet verlengt dat als die dag geen werkdag is. Andere lezing: het is een geldigheidsduur en geen termijn die kan worden verlengd.
+5. *Vier weken geldig (lid 6).* Van de dag van de dagtekening tot en met de dag vier weken later, ook als dat geen werkdag is: art. 7A:2031 lid 1 sluit de Algemene termijnenwet uit voor titel 10.
 6. *Schriftelijk opzeggen (lid 6).* Een mondelinge opzegging die alleen op de toestemming steunt, is nietig (art. 3:39). Was de toestemming niet nodig, bijvoorbeeld omdat de werknemer schriftelijk instemde, dan geldt deze eis niet. Ontbreekt alleen de reden, dan is lid 6 geschonden maar noemt de wet geen gevolg.
 7. *Opzegverboden (lid 11).* Of een verbod geldt, volgt uit art. 7:670 en 7:670a op de dag van de dagtekening. Bij ziekte telt de dag waarop het verzoek is ontvangen, ook als het nog niet volledig was: art. 7:670 lid 1 vraagt niet naar een volledig verzoek, lid 4 van dit artikel en art. 7:672 lid 6 wel.
 8. *Binnen vier weken na de dagtekening (lid 11).* Dezelfde vier weken als in lid 6, zodat de werkgever de toestemming nog kan gebruiken.
@@ -229,17 +230,17 @@ theorem art7_671a_lid5_lid7 (grond : RedelijkeOntslaggrond) (hg : grond ≠ .a) 
 
 /-- Art. 7:671a lid 6 en 11: de laatste van de "vier weken na de dagtekening van de beslissing". -/
 @[artikel "7:671a" 6, artikel "7:671a" 11]
-def toestemmingGeldigTot (dagtekening : Dag) : Dag := (AlgemeneTermijnenwet.einddag dagtekening (.weken 4)).getD dagtekening
+def toestemmingGeldigTot (dagtekening : Dag) : Dag := (art7A_2031_einddag .titel7_10 dagtekening (.weken 4)).getD dagtekening
 
 /-- Art. 7:671a lid 11: welke van deze opzegverboden houden de toestemming tegen? Alleen die van art. 7:670 lid 1 tot en met 4 en 10 en wat daarop lijkt. `verwacht`: van een verbod de eerste dag waarop het naar redelijke verwachting "niet meer geldt". -/
 @[artikel "7:671a" 11]
 def art7_671a_lid11_beletsels (verboden : List Opzegverbod) (verwacht : List (Opzegverbod × Dag)) (dagtekening : Dag) : List Opzegverbod :=
   verboden.filter fun v => v.gedurendeLid.isSome && !verwacht.any fun (w, vrij) => w == v && decide (vrij ≤ toestemmingGeldigTot dagtekening)
 
-/-- **Is de werknemer naar verwachting binnen vier weken beter, dan kan de toestemming toch worden verleend.** Een dag later niet. Eindigen de vier weken op tweede paasdag, dan telt de dinsdag nog mee. Verwacht herstel helpt niet tegen een ander verbod. -/
+/-- **Is de werknemer naar verwachting binnen vier weken beter, dan kan de toestemming toch worden verleend.** Een dag later niet. Eindigen de vier weken op tweede paasdag, dan telt de dinsdag niet meer mee. Verwacht herstel helpt niet tegen een ander verbod. -/
 theorem art7_671a_lid11_verwachting (v w : Opzegverbod) (hv : v.gedurendeLid.isSome = true) (hw : (w == v) = false) (d : Dag) : let r (vrij : Dag) := art7_671a_lid11_beletsels [v] [(v, vrij)] d
     r (toestemmingGeldigTot d) = [] ∧ r (toestemmingGeldigTot d + 1) = [v] ∧ art7_671a_lid11_beletsels [v] [] d = [v] ∧ art7_671a_lid11_beletsels [v] [(w, d)] d = [v] ∧
-    toestemmingGeldigTot (Datum.nr ⟨2026, 9, 1⟩) = Datum.nr ⟨2026, 9, 29⟩ ∧ toestemmingGeldigTot (Datum.nr ⟨2027, 3, 1⟩) = Datum.nr ⟨2027, 3, 30⟩ := by
+    toestemmingGeldigTot (Datum.nr ⟨2026, 9, 1⟩) = Datum.nr ⟨2026, 9, 29⟩ ∧ toestemmingGeldigTot (Datum.nr ⟨2027, 3, 1⟩) = Datum.nr ⟨2027, 3, 29⟩ := by
   have h : ¬ toestemmingGeldigTot d + 1 ≤ toestemmingGeldigTot d := Nat.not_succ_le_self _
   refine ⟨?_, ?_, ?_, ?_, by decide +kernel, by decide +kernel⟩ <;> simp [art7_671a_lid11_beletsels, hv, hw, h, List.filter]
 
